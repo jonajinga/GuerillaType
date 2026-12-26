@@ -17,7 +17,7 @@
 // picture that wears the item sets (lib/og/outfit.js). Every other color
 // is the item's own and fixed (plans/boards.md, "GuerillaCoin and the
 // Supply Depot", lists them).
-import { writeFileSync, mkdirSync, readdirSync, rmSync } from "node:fs";
+import { writeFileSync, mkdirSync, readdirSync, rmSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as D from "../art/depot/draw.mjs";
@@ -261,6 +261,44 @@ for (const it of P2.items) {
 }
 for (const it of items) if (!it.grade) throw new Error(`depot-art: no grade for ${it.id}`);
 
+/* Colors (art/depot/draw.mjs, COLORS): each an item that is held and
+   never worn, as a keyboard is. A part that takes color names it
+   (lib/og/dye.js), so it has no drawing on the picture; its portrait in
+   the Shop is a bottle of dye (src/assets/js/shop-art/). */
+for (const c of D.COLORS) items.push({ id: `color-${c.id}`, name: c.name, slot: "color", group: "color", grade: "standard", season: null, color: c.color });
+
+/* Cloth that takes color (lib/og/dye.js; the coordinating session in the
+   owner's place, December 25, 2026): a part whose cloth is one plain
+   field, and which still reads as itself in every color. Each names the
+   colors of that cloth in its drawing, the field first, then its shade
+   and its light; nothing else in the drawing moves. The berets keep
+   their colors (the owner's rule), and a hat that is what it is by its
+   color, or whose cloth is patterned, is not here. */
+export const CLOTH = {
+  "head-cap": ["#5F6B3A", "#50572F", "#7C845A"],
+  "head-boonie": ["#98A257", "#7C8145", "#ABB172"],
+  "head-jungle": ["#B8A57A", "#958460", "#C5B48F"],
+  "head-beanie": ["#C8372D", "#A22E24", "#D25A4F"],
+  "neck-scarf": ["#5F6B3A", "#4B552E", "#4A532D", "#3B4224", "#839350", "#728146"],
+};
+for (const [id, cloth] of Object.entries(CLOTH)) {
+  for (const a of [art[id], FULL[id]].filter(Boolean)) {
+    const text = JSON.stringify(a);
+    for (const h of cloth) if (!text.includes(h)) throw new Error(`depot-art: ${id} has no cloth of ${h}`);
+    a.cloth = cloth;
+  }
+  if (!art[id]) throw new Error(`depot-art: no drawing for ${id}, which takes color`);
+}
+/* A hat's band, which takes the deep tone of the color its cloth takes
+   (the coordinating session in the owner's place, December 25, 2026): a
+   green band on a blue hat looks like a mistake. In its own color the
+   hat keeps the band it has. */
+export const TRIM = { "head-boonie": ["#5F6B3A"], "head-jungle": ["#8A6A3E", "#715632"] };
+for (const [id, trim] of Object.entries(TRIM)) {
+  for (const h of trim) if (!JSON.stringify(art[id]).includes(h)) throw new Error(`depot-art: ${id} has no trim of ${h}`);
+  art[id].trim = trim;
+}
+
 /* The coin and the grade marks, for the Depot's cards. */
 const coin = inline(D.coinSvg(16).replace(/^<svg[^>]*>|<\/svg>$/g, "").replace(/coin-\d+/g, "coin"));
 const grades = Object.fromEntries(Object.keys(D.GRADES).map((g) => [g, inline(D.gradeSvg(g, 16).replace(/^<svg[^>]*>|<\/svg>$/g, ""))]));
@@ -379,7 +417,16 @@ export const SEASON_NAMES = Object.freeze(${j(SEASONS)});
 `;
 }
 
+/* The engine's copy of lib/og/dye.js. The pages' own modules that the
+   Node gates load (social/my-outfit.js, social/trade-sync.js) cannot
+   reach lib/og from the source tree, where it is not yet beside them, so
+   the same text is kept in the engine, word for word under a line that
+   says so; npm run dye fails if the two differ. */
+export const DYE_JS = join(ROOT, "lib/og/dye.js"), DYE_ENGINE_JS = join(ROOT, "src/assets/js/engine/dye.js");
+export const dyeEngineSource = () => `/* A copy of lib/og/dye.js, written by scripts/depot-art.mjs; do not edit. */\n${readFileSync(DYE_JS, "utf8")}`;
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  writeFileSync(DYE_ENGINE_JS, dyeEngineSource());
   writeFileSync(ART_JS, artSource());
   writeFileSync(CATALOG_JS, catalogSource());
   writeFileSync(ANCHORS_JS, anchorsSource());

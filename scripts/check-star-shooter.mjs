@@ -449,7 +449,7 @@ console.log("\n## 11. A phone");
   const ui = await p.evaluate(() => {
     const pause = document.getElementById("game-pause").getBoundingClientRect();
     const st = document.getElementById("gx-stage").getBoundingClientRect();
-    const cv = document.querySelector("#gx-stage canvas");
+    const cv = document.querySelector("#gx-stage .gx-place"); // the box that holds the sheets
     return { pw: Math.round(pause.width), ph: Math.round(pause.height), stageW: Math.round(st.width), canvasW: cv ? Math.round(cv.getBoundingClientRect().width) : 0, overflowX: document.documentElement.scrollWidth > innerWidth };
   });
   chk(minFont >= 16 && most >= 1 && most <= 3, "words at 16 px or more, and at most three asteroids at once", JSON.stringify({ minFont, most }));

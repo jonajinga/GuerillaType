@@ -11,6 +11,8 @@
 import { dealOfDay } from "./constellations-day.js";
 
 const FIRST = "2026-12-24";
+/* Thirty more come in with the second deck, well after their release. */
+const SECOND = "2027-01-13";
 const from = (day, rows) => rows.map(([con, name, pic]) => Object.freeze({ con, name, pic, from: day }));
 export const DECK = Object.freeze([
   ...from(FIRST, [
@@ -34,6 +36,38 @@ export const DECK = Object.freeze([
     ["lakes", "The Great Lakes", "nasa-iss031e123071-1"],
     ["heron", "Green Heron", "green-heron-1"],
     ["ospreys", "Young Ospreys", "nasa-2010-3209-1"],
+  ]),
+  ...from(SECOND, [
+    ["seasons", "The Four Seasons", "the-four-seasons-1"],
+    ["southern", "Southern Lights", "nasa-iss023e058455-1"],
+    ["nightclouds", "Clouds That Shine at Night", "nasa-iss031e116058-1"],
+    ["seaice", "Arctic Ice", "nasa-gsfc-20171208-archive-e001711-1"],
+    ["geese", "Wild Geese", "wild-geese-1"],
+    ["storms", "Storms over Brazil", "nasa-iss020e047807-1"],
+    ["italy", "An Italian View", "italian-landscape-1"],
+    ["dunes", "Dunes on Mars", "nasa-pia23849-1"],
+    ["grasses", "Flowers and Grasses", "flowers-and-grasses-1"],
+    ["pathway", "The Forest Path", "pathway-in-the-forest-of-fontainebleau-1"],
+    ["fisherman", "The Fisherman", "the-fisherman-le-pecheur-1"],
+    ["cyclops", "Cyclops Rock", "cyclops-rock-star-trails-1"],
+    ["autumn", "Autumn Mountains", "landscape-album-in-various-styles-traveling-1"],
+    ["moonlit", "Moonlit Landscape", "moonlit-landscape-one-of-a-pair-1"],
+    ["buspa", "A Himalayan Valley", "the-upper-himmalayahs-view-in-the-buspa-vall-1"],
+    ["moon", "The Moon through the Air", "nasa-iss002e9767-1"],
+    ["emmerich", "View of Emmerich", "view-of-emmerich-1"],
+    ["pepin", "Lake Pepin", "view-of-lake-pepin-minnesota-1"],
+    ["milkyway", "The Milky Way", "milky-way-landscape-1"],
+    ["sinai", "Sinai from Space", "nasa-s40-152-180-1"],
+    ["musashi", "Musashi Plain", "autumn-evening-with-full-moon-on-musashino-p-1"],
+    ["pelicans", "White Pelicans", "nasa-ksc-04pd0897-1"],
+    ["island", "A Small Island", "nasa-iss047e141619-1"],
+    ["sequoia", "A Young Sequoia", "hope-for-the-future-sequoia-seedling-survive-1"],
+    ["ranch", "The Ranch by the River", "back-to-prairie-1"],
+    ["flour", "Glacier Flour", "glacier-landforms-glacier-flour-1"],
+    ["osprey", "The Osprey", "nasa-ksc-04pd1258-1"],
+    ["greenland", "South Greenland", "nasa-s45-152-105-1"],
+    ["bahamas", "The Bahamas", "nasa-sts052-153-102-1"],
+    ["eagle", "The Bald Eagle", "nasa-ksc-20230410-ph-jbs01-0040-1"],
   ]),
 ]);
 const BY = new Map(DECK.map((r) => [r.con, r])), PIC = new Map(DECK.map((r) => [r.pic, r]));

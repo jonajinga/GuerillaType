@@ -448,6 +448,7 @@ export default withPlaceIcons([
     goal: "Keep the airship above the treetops and bring the mail in.",
     hook: "A patched airship carries the mail. Type your orders to call them, and work your own controls by name.",
     why: "It trains you to type cleanly while you read, since a wrong key takes the whole word from your crew.",
+    music: true,
     wins: true,
     modes: [
       { id: "mail", pace: true, key: "crew-mail", label: "Mail run", line: "Five legs with three crew the game plays. Bring the mail in at the pace you choose." },

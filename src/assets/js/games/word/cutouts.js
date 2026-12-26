@@ -24,6 +24,7 @@
                       a number that changes when it is painted again,
                       a name (data-is), and a mark for how sharp it is
                       (data-sharp, scripts/check-games-sharp.mjs): near if none
+     onto(c, k)       the layer as it stands, drawn on a canvas
      clip(x, y, w, h)  show the layer only in this box, in units */
 /* Out of sight without a new layout, which hiding it would ask for. */
 const AWAY = "translate(-9999px,0)";
@@ -70,6 +71,8 @@ export function createCutouts(el) {
         /* What has lain idle for a while leaves the page's layers, and a second
            canvas is let go. */
         if (tick % 30 === 0) for (const v of known) { for (const s of v.slots) if (!s.gone && s.tick < tick - 30) { s.gone = true; s.c.style.display = "none"; } while (v.slots.length > 1 && v.slots.at(-1).tick < tick - 60) v.slots.pop().c.remove(); if (v.tick < tick - 600 || v.by !== me) known.delete(v); } },
+      /* What is laid, on a canvas: for a gate, or a picture of the stage. */
+      onto(c, k = 1) { c.save(); for (const q of [...laid].sort((a, b) => a.z - b.z)) { c.setTransform(q.A * k, q.B * k, q.C * k, q.E * k, (q.x + dx) * k, (q.y + dy) * k); c.globalAlpha = q.a; c.drawImage(q.c, 0, 0, q.w * S, q.h * S); } c.restore(); },
       drop() { box.textContent = ""; laid.clear(); known.clear(); me.halos.clear(); },
     };
     g.cut = me; all.push(me); return me;

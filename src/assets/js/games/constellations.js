@@ -195,7 +195,7 @@ export default {
           score: wpm, ...(daily ? { posts: clear } : {}), count: s.clears.length, counts: done, speedKeys: keys + game.credit(), typedMs, untilMs: typedMs,
           title: done ? `${nameOf(con)} is whole` : "Round ended",
           rows: [["Stars clear", `${clear} of ${of}`], kept],
-          tip: !done ? "A figure is kept when its last star is up." : clear < of ? "A star typed with a wrong key hangs in haze. Type the story again to clear it." : "",
+          tip: !done ? "A figure is kept when its last star is up." : clear < of ? "Type the story again to clear the haze." : "",
           ...(then ? { next: { label: `Next: ${inLine(then)}`, go: () => choose(then) } } : {}),
           keep,
         };

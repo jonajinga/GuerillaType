@@ -1,6 +1,6 @@
 import { HttpError } from "../http.js";
 import { spendDaily } from "../live/limits.js";
-import { NO_MORE } from "../../../../src/assets/js/together/messages.js";
+import { GAMES, NO_MORE } from "../../../../src/assets/js/together/messages.js";
 import type { Env } from "../env.js";
 
 /* What the games' rooms may use in a day (plans/games.md, section 7,
@@ -23,6 +23,15 @@ export const ROUNDS_EACH = 100;
    was counted for. A raid is over in three minutes or so. */
 export const ROUND_MS = 3.5 * 60_000;
 export const ROUND_MESSAGES = 2400;
+/* A game whose round is longer says how many rounds one of its own counts
+   as (`counts` in GAMES, together/messages.js; one when it says nothing).
+   That many are counted when it starts, and they pay for that many times
+   the length and the messages, so each count is still worth no more than
+   test/play-cost.test.ts holds it to, and the day's sum stands. */
+export const roundOf = (game: string) => {
+  const counts = Math.min(8, Math.max(1, Math.floor(Number((GAMES as Record<string, { counts?: number }>)[game]?.counts) || 1)));
+  return { counts, ms: counts * ROUND_MS, messages: counts * ROUND_MESSAGES };
+};
 
 const num = (v: string | undefined, d: number) => {
   const n = Number(v);
@@ -34,11 +43,14 @@ export const playCaps = (env: Env) => ({
 });
 
 /* A room opened or a round started, by the person `who` ("u:" and the
-   account, as a seat's key), or a refusal past either count. */
-export async function spendPlay(env: Env, who: string, kind: "play_room" | "play_round"): Promise<void> {
+   account, as a seat's key), or a refusal past either count. `by` is how
+   many rounds it counts as, all or none for the person; the site's count
+   is then taken, and a refusal there leaves the person's spent, as it
+   always has. */
+export async function spendPlay(env: Env, who: string, kind: "play_room" | "play_round", by = 1): Promise<void> {
   const caps = playCaps(env), room = kind === "play_room";
-  await spendDaily(env, who, kind, room ? ROOMS_EACH : ROUNDS_EACH, NO_MORE);
-  await spendDaily(env, "all", kind, room ? caps.rooms : caps.rounds, NO_MORE);
+  await spendDaily(env, who, kind, room ? ROOMS_EACH : ROUNDS_EACH, NO_MORE, by);
+  await spendDaily(env, "all", kind, room ? caps.rooms : caps.rounds, NO_MORE, by);
 }
 
 /* The platform refused, since the day's allowance is used up. Its words

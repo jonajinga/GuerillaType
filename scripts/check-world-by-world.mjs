@@ -85,7 +85,7 @@ if (B) {
     chk(e.state === "end" && /is whole/.test(e.title) && !e.out.length && !e.cut, `4. ${w}: Enter opens the end card and presses nothing on it; its words fit`, JSON.stringify({ state: e.state, title: e.title, out: e.out }));
     chk(e.stats.includes(`${of - slips} of ${of}`), `5. ${w}: the end card says how many lines are clear`, e.stats);
     chk(e.kept && e.kept.figures[world] && e.kept.figures[world].n === 1 && e.kept.figures[world].c === of - slips && e.found.startsWith(`1/${ORDER.length}`), `4. ${w}: the profile keeps it, and the page counts it`, JSON.stringify([e.kept, e.found]));
-    await p.locator("#wbw-list").scrollIntoViewIfNeeded(); await p.waitForTimeout(2500);
+    chk(await p.evaluate((id) => { const all = [...document.querySelectorAll("#wbw-list details")], open = all.filter((d) => d.open); for (const d of all) d.open = true; return open.length === 1 && !!open[0].querySelector(`[data-world="${id}"]`); }, world), `4. ${w}: the list opens at the group of the world just told, and there alone`); await p.locator("#wbw-list").scrollIntoViewIfNeeded(); await p.waitForTimeout(2500);
     const lit = await p.evaluate((id) => [...document.querySelectorAll("#wbw-list [data-world]")].map((b) => { const c = b.firstElementChild, k = document.createElement("canvas"); k.width = k.height = 40; k.getContext("2d").drawImage(c, 0, 0, 40, 40); const d = k.getContext("2d").getImageData(0, 0, 40, 40).data; let most = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) most = Math.max(most, d[i], d[i + 1]); return [b.dataset.world === id, most]; }), world);
     chk(lit.length === ORDER.length && lit.every(([mine, most]) => (mine ? most > 150 : most > 20 && most < 110)), `4. ${w}: the world found shows its picture, and the others are dark`, JSON.stringify(lit));
     await p.click("#gx-next"); await p.waitForFunction(() => window.__ttGame.state === "play", null, { timeout: 15000 }).catch(() => {}); const n = await snap(p); chk(n.state === "play" && n.id === then, `4. ${w}: Next begins the next world`, `${e.next}: ${n.id}`);
@@ -144,10 +144,10 @@ if (B) {
     const near = (v) => v.most > 2 || (v.most === 2 && v.next > 0.2);
     chk(!near(r.light) && !near(r.red) && r.calm === 0, `10. ${world}, ${w} by ${h}, ${wpm} wpm: ${Math.max(r.light.most, r.red.most)} flashes at most in a second, with nothing left out`, `${r.light.next} of a part goes through one more, at ${r.light.at} s; red ${r.red.most}, ${r.red.next}${r.calm ? "; THE SKY WAS LIGHTENED" : ""}`); await p.context().close();
   };
-  const SIZES = [[390, 400], [390, 610], [768, 700], [1280, 640], [1440, 640]], ALL = ORDER.flatMap((c) => SIZES.flatMap(([w, h]) => [25, 60, 130, 180].map((s) => `${c} ${w} ${h} ${s}`))), FLASHES = !process.env.FLASH ? ["saturn 1440 640 180", "uranus 390 610 130"] : process.env.FLASH === "all" ? ALL : process.env.FLASH.split(",");
+  const SIZES = [[390, 400], [390, 610], [768, 700], [1280, 640], [1440, 640]], ALL = ORDER.flatMap((c) => SIZES.flatMap(([w, h]) => [25, 60, 130, 180].map((s) => `${c} ${w} ${h} ${s}`))), FLASHES = !process.env.FLASH ? ["saturn 1440 640 180", "uranus 390 610 130", "io 390 610 60"] : process.env.FLASH === "all" ? ALL : process.env.FLASH.split(",");
 
   console.log("\nIn a browser");
-  const jobs = [...(process.env.FLASH ? [] : [fetched, () => ends({ width: 1440, height: 900 }, "dark", "sun", 0, "mercury"), () => ends({ width: 390, height: 844 }, "light", "saturn", 2, "uranus"), () => fits({ width: 390, height: 460 }), () => fits({ width: 320, height: 568 }), () => fits({ width: 1440, height: 900 }), still]), ...FLASHES.map((f) => () => flash(f))];
+  const jobs = [...(process.env.FLASH ? [] : [fetched, () => ends({ width: 1440, height: 900 }, "dark", "sun", 0, "mercury"), () => ends({ width: 390, height: 844 }, "light", "saturn", 2, "enceladus"), () => fits({ width: 390, height: 460 }), () => fits({ width: 320, height: 568 }), () => fits({ width: 1440, height: 900 }), still]), ...FLASHES.map((f) => () => flash(f))];
   const one = async (j) => { try { await j(); } catch (e) { chk(false, "a part of the gate ran to its end", e.message.split("\n")[0]); } };
   await Promise.all(Array.from({ length: Number(process.env.JOBS) || 3 }, async () => { for (let j; (j = jobs.shift());) await one(j); }));
   /* By themselves, since they are timed. */

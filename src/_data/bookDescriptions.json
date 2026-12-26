@@ -52,6 +52,12 @@
   ],
   "ours": true
  },
+ "a-child-of-the-jago": {
+  "paras": [
+   "Dicky Perrott is small, quick, and eight or nine years old, and lives in the worst streets of the East End of London, where men fight in the road and no one is called to stop it. A priest tries to help him, and so, in his own way, does a man who buys stolen goods. Morrison drew the Jago from a real place, soon pulled down."
+  ],
+  "ours": true
+ },
  "a-christmas-carol": {
   "paras": [
    "Charles Dickens wrote <i>A Christmas Carol</i> in 1843 and the first edition, published on 19th December, was so successful that it sold out in just six days. The publishers had to produce two further editions between Christmas and the new year to meet the demand, and the novella has never been out of print.",
@@ -447,6 +453,12 @@
   ],
   "commit": "68a80798e516e593cf0547fa9735b8edd72d78aa"
  },
+ "a-wonder-book": {
+  "paras": [
+   "Eustace Bright, eighteen years old and proud of it, tells Greek myths to a crowd of children in the hills of western Massachusetts. Perseus cuts off the Gorgon’s head, Midas turns his own daughter to gold, and Pandora cannot leave the box alone. Between the stories they go nutting, throw snowballs, and tell him what was wrong with the last one."
+  ],
+  "ours": true
+ },
  "a-yankee-in-the-trenches": {
   "paras": [
    "Before the United States entered the First World War, Robert Derby Holmes made his way from Boston to England to join the British army. He’s looking for adventure, and has some vague sympathy for the Allied side. Afterwards, he wrote this personal memoir about his experiences. The narrative ranges from the everyday discomforts of living in the trenches—with the mud, “cooties,” and work details—to the terrifying and deadly battles against the Germans on the Western Front. The horror of war is lightened by Holmes’ sense of humor, and scenes include going “over the top,” sneaking around on patrol, and seeing some of the first tanks in action."
@@ -804,6 +816,12 @@
    "<i>Anne of the Island</i> is chronologically the third novel in the Anne of Green Gables series, but is the fourth one to have been published. It’s written with L. M. Montgomery’s signature blend of humor, literary allusions, keen observations of human nature, and enchanting descriptions of the natural world."
   ],
   "commit": "50c104b59522f846001455c33bfa179943359efd"
+ },
+ "anne-woolson": {
+  "paras": [
+   "Anne Douglas grows up on Mackinac Island, where the mail comes over the ice by dog sled, and is promised to a boy she has known all her life. Her great-aunt sends her to school in New York, and there she learns what love is, and it is not the boy. The end of the book is a murder, a trial, and Anne looking for the man who did it."
+  ],
+  "ours": true
  },
  "annes-house-of-dreams": {
   "paras": [
@@ -1267,6 +1285,12 @@
   ],
   "commit": "1755ed25a226041d59fca8780c548ee22ecfac0c"
  },
+ "bob-son-of-battle": {
+  "paras": [
+   "In the north of England two sheepdogs run against each other for the Shepherds’ Trophy: Bob, the gray dog of Kenmuir, and Red Wull, who belongs to a bitter little Scot named M’Adam. Then something begins to kill sheep by night. The best of it is M’Adam, who has no friend on earth but his dog."
+  ],
+  "ours": true
+ },
  "born-in-exile": {
   "paras": [
    "Godwin Peak is clever, poor, and ashamed of his uncle’s eating shop, which is to open beside his college. He believes nothing that the church teaches. Then he meets a gentle family with a daughter, and tells them that he is going to be a clergyman. Gissing said that Peak was himself, or one side of him."
@@ -1485,6 +1509,12 @@
   ],
   "ours": true
  },
+ "casanovas-homecoming": {
+  "paras": [
+   "Casanova is fifty-three, shabby, and longing to be let back into Venice. At a friend’s farm near Mantua he meets a young woman who studies mathematics and does not look at him twice. What he does next is the meanest act of his life. Schnitzler, who was a doctor, sets down the old man’s mind without pity and without scorn."
+  ],
+  "ours": true
+ },
  "castle-rackrent": {
   "paras": [
    "In eighteenth-century Ireland, a privileged class of Anglo-Irish landowners known as the “Protestant Ascendancy” lived on great estates, with the mostly Catholic Irish as their tenants and servants.",
@@ -1655,6 +1685,12 @@
    "Twain’s talent for humor and satire are on full display in <i>Yankee</i>, and he doesn’t waste the opportunity to use Hank as a mouthpiece for his views on things like politics, capitalism, and justice. Many consider it to be his best work."
   ],
   "commit": "36274ed2a529e9963c560465003aa770c369caa8"
+ },
+ "consequences": {
+  "paras": [
+   "Alex Clare is the eldest child, and bossy, and wants too much to be loved. In the London of the 1890s a girl may marry or she may not, and Alex breaks off the one engagement she is offered. She thinks that a convent may be the answer. It is a sad book and an angry one, and it does not look away."
+  ],
+  "ours": true
  },
  "considerations-on-representative-government": {
   "paras": [
@@ -2380,6 +2416,12 @@
   ],
   "ours": true
  },
+ "eothen": {
+  "paras": [
+   "Kinglake crossed the Danube at Semlin, where the plague began, and rode through Turkey, Cyprus, and Palestine to Cairo, and back by Damascus. He leaves out statistics, history, and useful facts, and tells only what he felt. In the middle of the desert he passes another Englishman on a camel, and neither can think of anything to say."
+  ],
+  "ours": true
+ },
  "erewhon": {
   "paras": [
    "In a desire for better sheep-farming land on an unnamed British colony, Higgs decides to traverse the distant mountain range. On the other side he discovers not the empty rolling plains of his imagination but an entirely new civilization: the land of Erewhon. Inducted into the ways of their culture, he attempts to transcribe as best he can their thoughts on birth, death, machines, the production of food, their financial system, and many more subjects that on first glance seem absurd to the narrator but often end up revealing absurdity in his own thinking.",
@@ -2903,6 +2945,12 @@
    "The stories in this collection are ordered by the date they first appeared in magazine form, and are mostly from the English editions—the main difference from the U.S. editions being the names and locations of the golf clubs."
   ],
   "commit": "b651980cd7f7a1277f60aab84b003c57b63fa962"
+ },
+ "grannys-wonderful-chair": {
+  "paras": [
+   "Snowflower’s grandmother goes on a journey and leaves her a chair that will carry her anywhere and tell her a story whenever she asks. It takes her to the court of King Winwealth, where the chair tells one tale each night and the girl is moved, a little at a time, from the kitchen to the best hall. Frances Browne had been blind since she was a baby."
+  ],
+  "ours": true
  },
  "great-expectations": {
   "paras": [
@@ -3998,6 +4046,12 @@
   ],
   "commit": "ad98331228a88d2d8306943d50166d021d49eec9"
  },
+ "lad-a-dog": {
+  "paras": [
+   "Lad was a collie who lived with the Terhunes in New Jersey, and these stories are about him. He fights for his mate, finds his way home from New York with a muzzle on, and keeps guard over a child who cannot walk. The author loved him past all reason, and says so. An afterword tells which parts are true."
+  ],
+  "ours": true
+ },
  "lady-audleys-secret": {
   "paras": [
    "<i>Lady Audley’s Secret</i> was the most successful of a long series of novels written by Mary Elizabeth Braddon in what was then called the “sensation” genre because of the inventive and slightly scandalous plots of such works.",
@@ -4497,6 +4551,12 @@
   ],
   "commit": "9a3a2019fab4754ba8515a2601bee9a697ea8086"
  },
+ "main-travelled-roads": {
+  "paras": [
+   "The farms of Wisconsin and Iowa, by a man who had worked on one. A son comes home rich and finds his mother poor. A soldier walks back from the war to a mortgage. A farmer mends another man’s land and is made to pay for the mending. Garland loved the country and would not tell lies about the work."
+  ],
+  "ours": true
+ },
  "maiwas-revenge": {
   "paras": [
    "After a day’s worth of shooting at his estate, legendary hunter Allan Quatermain settles down, lights a pipe, and tells his companions of a journey he undertook in the wilds of Africa.",
@@ -4572,6 +4632,12 @@
    "<i>Mansfield Park</i> is unusual in that despite it being a great public success, with the first edition selling out in six months and a second edition selling out two years later, it wasn’t publicly reviewed until 1821, seven years after it was first published. Contemporary reviews were generally good, praising the novel’s morality. Modern reviews are more mixed, making it one of Austen’s more controversial works. Modern critics have called it everything from eccentric and difficult to thoughtful and profound, with any number of interpretations possible depending on the lens one views the work through."
   ],
   "commit": "a956d305bf82eab817f41adfbd4246cb070915ef"
+ },
+ "many-cargoes": {
+  "paras": [
+   "Twenty-one stories, most of them of the little ships that traded along the English coast, and of the men in them. A skipper who loves to play the doctor finds his whole crew ill. Another loses his clothes and must sail home in a skirt. It was the first book by Jacobs, a clerk who had grown up on the docks at Wapping."
+  ],
+  "ours": true
  },
  "marguerite-de-valois": {
   "paras": [
@@ -4875,6 +4941,18 @@
   ],
   "commit": "1abd21a521fc183b1ab6c63f2cb0fc765dd20e4b"
  },
+ "miss-lulu-bett": {
+  "paras": [
+   "Miss Lulu Bett does the cooking in her sister’s house, and is told so at every meal by her brother-in-law Dwight, who is a dentist, a magistrate, and a wit. One evening at a supper, for a joke, she goes through the words of a wedding with Dwight’s brother. The magistrate then remembers that he is one."
+  ],
+  "ours": true
+ },
+ "miss-mapp": {
+  "paras": [
+   "Miss Elizabeth Mapp sits in the window of her garden-room in Tilling with a pair of opera glasses, and nothing escapes her. She wants to know why the Major’s lights burn so late, who is hoarding food, and how Diva came by the same frock. War is carried on by way of bridge, card tables, chintz roses, and tea."
+  ],
+  "ours": true
+ },
  "miss-marjoribanks": {
   "paras": [
    "When Dr. Marjoribanks’s wife dies, his teenage daughter makes it her purpose in life “to be a comfort to dear papa.” At least, Lucilla thinks, ten years of such devotion might suffice, by which time she might have begun to “go off.” But beneath this grand intention lies a yet more ambitious plan: to revolutionize the moribund and constricted social life of Carlingford. She is remarkably well-endowed for such an aspiration, being of able mind and otherwise ample proportions.",
@@ -4929,6 +5007,12 @@
   ],
   "commit": "1e07ef58de79f5032f5a824b20ed1d91c68039fb"
  },
+ "montezumas-daughter": {
+  "paras": [
+   "Thomas Wingfield of Norfolk swears to kill the Spaniard who murdered his mother, and follows him across the ocean. Thrown into the sea from a slave ship, he drifts ashore in Mexico in a barrel. He is made a god for a year, with an altar at the end of it, and marries a daughter of the emperor. He sees Cortés come, and the city in the lake fall."
+  ],
+  "ours": true
+ },
  "moon-and-sixpence": {
   "paras": [
    "<i>The Moon and Sixpence</i> tells the story of English stockbroker Charles Strickland, who abandons his wife and child to travel to Paris to become a painter. First published in 1919 in the United Kingdom by Heinemann, the story is inspired by the life of the French artist Paul Gauguin. It’s told in episodic form from a first-person perspective. The narrator, who came to know Strickland through his wife’s literary parties, begins the story as Strickland leaves for Paris. Strickland’s new life becomes a stark contrast to his life in London. While he was once a well-off banker living a comfortable life, he must now sleep in cheap hotels while suffering both illness and hunger.",
@@ -4944,6 +5028,12 @@
    "<i>Moonfleet</i> was hugely popular in its day and was even sometimes studied in schools. Adaptations to screen, radio, and theater continue today."
   ],
   "commit": "e94b94c226a68a15c4202a265975f40bc2763739"
+ },
+ "mopsa-the-fairy": {
+  "paras": [
+   "Jack finds a nest of young fairies in a hollow tree and puts them into his pockets. An albatross carries him to Fairyland, where worn-out horses grow young again and money is of small use. One of his fairies, Mopsa, begins to grow, and by the time she is as tall as he is she has become a queen."
+  ],
+  "ours": true
  },
  "moral-letters-to-lucilius": {
   "paras": [
@@ -4964,6 +5054,12 @@
  "mosses-from-an-old-manse": {
   "paras": [
    "Hawthorne wrote most of these stories in the old house in Concord that he describes at the start. A scientist cannot leave his wife’s birthmark alone. A young man walks into the woods at night and finds the whole village there. A girl is brought up among poisonous flowers."
+  ],
+  "ours": true
+ },
+ "mother-gorky": {
+  "paras": [
+   "Pelagueya Nilovna has been beaten by her husband for twenty years and is afraid of everything. When he dies, their son Pavel begins to bring home books and friends from the factory, and she sees that they are kind and that they will be arrested. She learns to read, and then to carry the forbidden papers under her skirts."
   ],
   "ours": true
  },
@@ -4989,6 +5085,12 @@
    "First published in 1916, when the cost of the war was becoming clear even if its outcome was still in doubt, <i>Mr. Britling Sees it Through</i> is H. G. Wells’s eulogy to a world destroyed. He uses the war as a way to explore ideas about religion, society, and humanity, as well as life and beauty."
   ],
   "commit": "fe09c6eca430f4f4f77a187ab2bfca29fd00bc7e"
+ },
+ "mr-dooley-in-peace-and-in-war": {
+  "paras": [
+   "Mr. Dooley keeps a saloon on Archey Road in Chicago and explains the news across the bar to his friend Hennessy. He is an authority on Admiral Dewey, who he believes is a cousin, on golf, on the Dreyfus case, and on the charity of the rich. He talks in the speech of Roscommon, and it is well to read him aloud."
+  ],
+  "ours": true
  },
  "mr-incouls-misadventure": {
   "paras": [
@@ -5996,6 +6098,12 @@
   ],
   "commit": "53fb4cc8088f93b129e17b733c55a68422a2c7dd"
  },
+ "plain-tales-from-the-hills": {
+  "paras": [
+   "Simla is the town in the hills to which the English in India went when the plains grew too hot. Kipling wrote most of these stories to fit a column in his newspaper, and was twenty-two when they came out as a book. Most are of flirting and of getting on in the service, and some are of what the English did not see. They are short, knowing, and sometimes cruel."
+  ],
+  "ours": true
+ },
  "planet-of-the-damned": {
   "paras": [
    "The pinnacle of achievement on the planet Anvhar is winning the Twenties: their annual physical and mental games. Brion Brandd has pushed himself beyond all his limits to claim the trophy, but his post-success recuperation is interrupted by a previous Winner, named Ihelj, on a mission. Ihelj’s story about the upcoming mutual destruction of two planets in a far-flung system, combined with subtle emotional manipulation, is enough to convince Brion that in saving human life he has a hitherto unforeseen job to do.",
@@ -6374,6 +6482,12 @@
   ],
   "commit": "a30fc2bf6b1a561471bba47a88594be341807464"
  },
+ "prejudices": {
+  "paras": [
+   "Mencken reviews the authors of his day as a man beats carpets. He calls Arnold Bennett a fine craftsman who believes in nothing, takes the professors by the ear, says what is the matter with the late novels of Wells, and stops to praise Poe and Jack London. One need not agree with a line of it to enjoy the noise."
+  ],
+  "ours": true
+ },
  "pride-and-prejudice": {
   "paras": [
    "<i>Pride and Prejudice</i> may today be one of Jane Austen’s most enduring novels, having been widely adapted to stage, screen, and other media since its publication in 1813. The novel tells the tale of five unmarried sisters and how their lives change when a wealthy eligible bachelor moves in to their neighborhood."
@@ -6616,6 +6730,12 @@
   ],
   "commit": "49eaa501d92df037623fdc9093aec73b24ff7e88"
  },
+ "red-pottage": {
+  "paras": [
+   "Two men draw lots in a study in London, and the one who draws the short one is to be dead within five months. In the country Hester Gresley is writing a book in the house of her brother, a clergyman, who thinks he knows best about it. A great many people read the novel when it was new, and some of the clergy were not pleased."
+  ],
+  "ours": true
+ },
  "redburn": {
   "paras": [
    "Wellingborough Redburn goes to sea at the bottom of the crew, in his brother’s shooting jacket, on a merchant ship bound for Liverpool. He has his father’s old guidebook to the city, and nothing in it is where it was. Melville drew on his own first voyage."
@@ -6664,6 +6784,12 @@
    "The story picks up shortly after the events in the first book as Tarzan is traveling to France from the United States. While on the ship, he intervenes in the plots of a man named Nikolas Rokoff and his companion Alexis Paulvitch. Upon reaching Paris, Rokoff executes the first of many revenge plots, which plunge Tarzan into a series of adventures."
   ],
   "commit": "473b1d7fa3f28ed9e5830b04507974c69ad418b7"
+ },
+ "reuben-sachs": {
+  "paras": [
+   "Reuben Sachs, a rising young barrister, means to go into Parliament. Judith Quixano, who is poor and lives with rich cousins, loves him, and he knows it. Amy Levy wrote of the Jewish families of Bayswater from inside, with a sharp tongue, and was blamed for it. She was not yet thirty, and had less than a year to live."
+  ],
+  "ours": true
  },
  "revelations-of-divine-love": {
   "paras": [
@@ -6873,6 +6999,12 @@
   ],
   "commit": "19f5693deff33178806e1b1511889f92c46e3b58"
  },
+ "ruth-hall": {
+  "paras": [
+   "Ruth Hall is left a widow with two small girls and hardly a dollar. Her father, her husband’s parents, and her brother, a fashionable editor, all explain why they cannot help. So she writes for the newspapers and becomes famous. Fanny Fern was telling her own story, and everyone in New York knew who the brother was."
+  ],
+  "ours": true
+ },
  "sadhana": {
   "paras": [
    "Eight talks, some of which Tagore gave at Harvard, on how he was brought up to read the old books of India. He writes that the forest, not the walled city, taught his people to feel one with the world, and he goes on to evil, the self, love, work, and beauty."
@@ -7062,6 +7194,18 @@
    "<i>The Secret Agent</i> is widely considered one of Conrad’s finest novels, with modern critics praising its prescient forecast of 20th century politics and society."
   ],
   "commit": "5153808ff953a466f100d47e0572cf3da25aa938"
+ },
+ "seldwyla-folks": {
+  "paras": [
+   "Seldwyla is a small Swiss town that Keller made up, where everyone is cheerful and no one pays his debts. Three journeymen combmakers, all of them dreadfully upright, run a race for a wife and a shop. A boy is saved from the gallows by a little girl. Two farmers’ children, whose fathers have ruined each other over a field, have one day together. The second of the three came out in 1874, with later tales."
+  ],
+  "ours": true
+ },
+ "selected-stories-harte": {
+  "paras": [
+   "Harte wrote of the mining camps of California and the gamblers, drunkards, and schoolteachers who were thrown together there. A baby is born in Roaring Camp and the men begin to wash. Four outcasts are caught by snow above Poker Flat. The best-known of these stories came out as a book in 1870, and others over the thirty years after."
+  ],
+  "ours": true
  },
  "self-help": {
   "paras": [
@@ -7909,6 +8053,12 @@
   ],
   "commit": "b94a5aaefc2991e156b715b9bd074425773e3276"
  },
+ "st-elmo": {
+  "paras": [
+   "Edna Earl, a blacksmith’s granddaughter, is left alone in the world, hurt in a railroad wreck, and taken in by a rich widow. She learns Latin, Greek, and Hebrew, and means to write. The widow’s son, St. Elmo Murray, is wicked, scornful, and handsome, and has killed a man. Towns, steamboats, and a great many babies were named after him."
+  ],
+  "ours": true
+ },
  "stand-by-for-mars": {
   "paras": [
    "Inspired by Robert A. Heinlein’s 1948 novel <i>Space Cadet</i>, the Tom Corbett series started as a TV show in 1950. It stayed on the air for five years and, among other things, spawned a series of novels published by Grosset &amp; Dunlap. Written by unknown authors, they were published under the pseudonym Carey Rockwell, with Willy Ley (the TV show’s technical director) listed as technical advisor.",
@@ -8114,6 +8264,12 @@
  "talks-to-teachers-on-psychology": {
   "paras": [
    "William James told the teachers of Cambridge what he thought they could use of the new science of the mind: habit, attention, interest, memory, and will. He warns them not to expect too much of it. Three talks to students follow, one of them on what makes a life worth living."
+  ],
+  "ours": true
+ },
+ "tanglewood-tales": {
+  "paras": [
+   "Six more of the old Greek stories as Eustace Bright, a student, would tell them to children. Theseus goes into the maze, Cadmus sows a dragon’s teeth, Circe makes pigs of the sailors, and Jason goes after the golden fleece. Hawthorne cuts what he thinks will not do for the young and puts in weather, jokes, and good dinners."
   ],
   "ours": true
  },
@@ -8545,6 +8701,12 @@
   ],
   "commit": "d57f9d3e517f6844ce0b0c591e021d367d0ae1e8"
  },
+ "the-bee-man-of-orn": {
+  "paras": [
+   "A young sorcerer tells an old man who lives among bees that he has been changed from something else, and the old man sets out to learn what it was. A griffin comes to see his own likeness over a church door and takes a liking to the priest. Here are nine tales in which nothing goes as it does in other fairy tales."
+  ],
+  "ours": true
+ },
  "the-beetle": {
   "paras": [
    "<i>The Beetle</i> was published in 1897, the same year as <i>Dracula</i>—and outsold it six to one that year. Like <i>Dracula</i>, the novel is steeped in the evil mysteries of an ancient horror: in this case, a mysterious ancient Egyptian creature bent on revenge.",
@@ -8856,6 +9018,12 @@
   ],
   "ours": true
  },
+ "the-carved-lions": {
+  "paras": [
+   "Geraldine and her brother Haddie love two great wooden lions that stand in a furniture shop. When their parents must go to South America, Geraldine is sent to a school where nobody believes what she says. One wet evening she runs away, creeps into the shop, and falls asleep beside the lions. In her dream they carry her over the sea."
+  ],
+  "ours": true
+ },
  "the-case-of-charles-dexter-ward": {
   "paras": [
    "Charles Dexter Ward is the heir of a wealthy family from Providence, Rhode Island, whose family wealth allows him to dedicate himself to scholarly pursuits. As a young man, he starts to research antiquarianism and architecture.",
@@ -8981,6 +9149,12 @@
  "the-children-of-odin": {
   "paras": [
    "Padraic Colum tells the myths of the North as one long story for the young: Odin’s search for wisdom, Thor among the giants, Loki’s mischief and his treason, Sigurd and Brynhild, and the twilight of the gods."
+  ],
+  "ours": true
+ },
+ "the-children-of-the-new-forest": {
+  "paras": [
+   "In 1647 the four children of a Cavalier colonel are thought to have died when soldiers burn their house. An old forester has hidden them in his cottage. They learn to stalk deer, trap wild cattle, bake, and keep hens, while the king loses his head and Cromwell rules. It was among the last books that Marryat wrote."
   ],
   "ours": true
  },
@@ -9472,6 +9646,12 @@
   ],
   "commit": "3411d0ecae4983e83bd799f684c0cb95b2590975"
  },
+ "the-desert-and-the-sown": {
+  "paras": [
+   "In 1905 Gertrude Bell rode from Jerusalem through the Druze hills and Syria to Antioch with a cook and a few muleteers. She slept in black tents and drank coffee with sheikhs, and she writes down what they said about poetry, blood feuds, taxes, and one another. She let them talk, and it is their voices that one remembers."
+  ],
+  "ours": true
+ },
  "the-devils-dictionary": {
   "paras": [
    "“Dictionary<i>, n</i>: A malevolent literary device for cramping the growth of a language and making it hard and inelastic. This dictionary, however, is a most useful work.”",
@@ -9510,6 +9690,12 @@
    "After Pepys’ death he left his large library of books and manuscripts first to his nephew, which was then passed on to Magdalene College, Cambridge, where it survives to this day. The diary, originally written in a shorthand, was included in this trove and was eventually deciphered in the early 19th century, and published by Lord Baybrooke in 1825. This early release censored large amounts of the text, and it was only in the 1970s that an uncensored version was published. Presented here is the 1893 edition, which restores the majority of the originally censored content but omits “a few passages which cannot possibly be printed.” The rich collection of endnotes serves to further illustrate the lives of the people Pepys meets and the state of internal politics and international relations during the English Restoration."
   ],
   "commit": "e3c22bd4440977ab128fb63e0736a57f19eca92e"
+ },
+ "the-diary-of-a-nobody": {
+  "paras": [
+   "Mr. Pooter, a clerk in the City, does not see why his diary should not be as interesting as anyone’s. He paints the bath red, makes a joke and laughs at it in the night, and is hurt by tradesmen, by his friends Cummings and Gowing, and by his son Lupin. George Grossmith wrote it with his brother Weedon, who drew the pictures."
+  ],
+  "ours": true
  },
  "the-divine-comedy": {
   "paras": [
@@ -9776,6 +9962,12 @@
   ],
   "commit": "d125bae1c1ef710185ec85ae767b73d6c1572779"
  },
+ "the-family-at-gilje": {
+  "paras": [
+   "Captain Jäger, stout and hot-tempered, commands a company of soldiers in a mountain valley in the Norway of the 1840s. His wife counts the candles and worries about husbands for the girls. The best of them, Inger-Johanna, is sent to town to be polished and offered a fine match, and finds that she would rather think for herself."
+  ],
+  "ours": true
+ },
  "the-faraway-bride": {
   "paras": [
    "For unconvincing reasons Old Sergei Malinin has gone blind; the family’s woes are compounded when their shop in Chi-tao-kou, Manchuria is raided by the Red Army. They’re left relying on what little money can be scraped together from their daughter Anna’s sewing and their son Seryozha’s timberwork. Luckily, Old Sergei, ever the businessman, has remembered that ten years ago he lent his old friend Gavril Ilitch Isaev two hundred yen, a sum that, with interest, would now be immensely valuable to the Malinins. The money is in Seoul, but a three week walk through the Korean mountains to a city sounds like the perfect adventure to Seryozha, and the unexpected appearance of an English-educated Chinese lawyer who happens to know the way is enough to tip Anna over the edge into agreeing with the plan.",
@@ -9786,6 +9978,12 @@
  "the-fat-and-the-thin": {
   "paras": [
    "Florent has escaped from prison in Guiana and comes back to Paris starving, on a cart full of carrots. His brother keeps a pork shop beside the new central markets. Among mountains of cheese, fish, and cabbages, the well fed begin to look with suspicion at a thin man."
+  ],
+  "ours": true
+ },
+ "the-female-quixote": {
+  "paras": [
+   "Arabella has grown up alone in a castle with her mother’s library of French romances, and believes every word. A gardener must be a great lord in disguise, and any man who rides past must mean to carry her off. She is clever, kind, and perfectly sure of herself, so that the people around her hardly know how to begin to put her right."
   ],
   "ours": true
  },
@@ -10040,6 +10238,12 @@
    "<i>The Grand Babylon Hotel</i> proceeds at a pace that betrays the novel’s roots: it was originally serialized in 1901 in the <i>Golden Penny</i>. It was Arnold Bennett’s second novel, and was followed by at least forty works of fiction along with numerous plays and non-fiction works. Since its original publication <i>The Grand Babylon Hotel</i> has remained in print, and it has also been adapted for film and radio."
   ],
   "commit": "93c3d0e61ad58f8518e3b379e57c71f5c2ec951b"
+ },
+ "the-grandissimes": {
+  "paras": [
+   "A young man from the North opens an apothecary’s shop in New Orleans in 1803, just as Louisiana is sold to the United States. He finds that two men there bear the same name, one white and one not, and that they are brothers. The old Creole families keep their feuds, their pride, and the memory of a slave called Bras-Coupé."
+  ],
+  "ours": true
  },
  "the-great-airport-mystery": {
   "paras": [
@@ -10541,6 +10745,12 @@
   ],
   "commit": "86e1d627415b3181deab09a6041381cc26e5d900"
  },
+ "the-king-of-schnorrers": {
+  "paras": [
+   "Manasseh da Costa begs his bread in the London of George III, and does it as if he were conferring a favor. He is a Spanish Jew, learned, ragged, and sublime, and takes a rich man’s dinner, his salmon, and his second-best clothes by sheer force of argument. After him come a dozen and more shorter tales and jests."
+  ],
+  "ours": true
+ },
  "the-kingdom-of-god-is-within-you": {
   "paras": [
    "<i>The Kingdom of God Is Within You</i> is the most influential work of Christian anarchism. It might be considered the founding work of that tradition if it didn’t itself claim to merely be pointing out Christian anarchism as the plain meaning of the gospels.",
@@ -10729,6 +10939,12 @@
  "the-life-of-the-bee": {
   "paras": [
    "Maeterlinck, a poet and playwright, kept bees for twenty years. He follows one hive through its year: the swarm, the building of the comb, the duel of the young queens, the flight in which one male dies, and the killing of the rest. He tells what he has seen, and then wonders what the hive wants."
+  ],
+  "ours": true
+ },
+ "the-life-of-the-spider": {
+  "paras": [
+   "Fabre was a schoolmaster in the south of France who lay on his stomach in stony fields for a lifetime to see what insects do. Here he coaxes a tarantula from her burrow with a stalk of grass, watches the young ones ride on her back for months, and sits up with a lantern while a garden spider spins her web."
   ],
   "ours": true
  },
@@ -11197,6 +11413,12 @@
   ],
   "commit": "81eafac7022dbdb26f52fa90377fb7bba9996808"
  },
+ "the-morgesons": {
+  "paras": [
+   "“That child,” says her aunt, “is possessed.” Cassandra Morgeson grows up by the sea in Massachusetts in a house where nobody explains anything. She goes away to school, falls in love with a married cousin, and comes home with scars. The talk is short and strange, and few people read the book until long after its author was dead."
+  ],
+  "ours": true
+ },
  "the-mother": {
   "paras": [
    "In <i>The Mother</i>, the story begins in a rural Chinese farming community, where a mother juggles her labor on the land with caring for her children. The setting is simple yet demanding, reflecting themes of survival, motherhood, and family duty. Her deep connection to the land is both nurturing and burdensome, hinting at underlying tensions. The quiet struggles within this family’s daily life raise questions about what challenges might unfold as the story progresses.",
@@ -11639,6 +11861,12 @@
   ],
   "commit": "c1f3cfc0145f148530ebcf34c8ef88fbb2254027"
  },
+ "the-peterkin-papers": {
+  "paras": [
+   "Mrs. Peterkin has put salt in her coffee. The family sends for the chemist and then for the herb-woman, until the lady from Philadelphia asks why she does not pour a fresh cup. The Peterkins are kind, learned, and full of plans, and the little boys wear rubber boots through all of them."
+  ],
+  "ours": true
+ },
  "the-philippines-a-century-hence": {
   "paras": [
    "José Rizal asked in 1889 what would become of his country in a hundred years, and answered that Spain must reform its rule there or lose it. Spain lost it nine years later. The book also holds his last poem and the defense he wrote at his trial in 1896."
@@ -12074,6 +12302,12 @@
   ],
   "commit": "7376be7e2f8d75ee5e2a978a585350814a94b697"
  },
+ "the-romance-of-leonardo-da-vinci": {
+  "paras": [
+   "Leonardo goes from court to court in the Italy of the Borgias, at work on a flying machine, a bronze horse, and a painting of the Last Supper. His pupils love him and cannot tell whether he serves God or the devil. Savonarola burns the pictures in Florence, and a lady sits for her portrait. The book is packed with what its author found in the notebooks."
+  ],
+  "ours": true
+ },
  "the-romance-of-the-forest": {
   "paras": [
    "A ruined gentleman, running from Paris by night, is made at pistol point to take a strange girl away with him. They hide in an abbey in a forest. There is a skeleton in a chest, a rusty dagger, and an old manuscript that Adeline reads by a failing lamp, and then the abbey’s owner arrives."
@@ -12321,6 +12555,12 @@
   ],
   "commit": "edfae232ea7b69ea097569bd6ceabdd4fc54369c"
  },
+ "the-shepherd-of-the-hills": {
+  "paras": [
+   "An old man in city clothes walks into the Ozark hills with some trouble he will not speak of, and stays to mind the sheep. He teaches Sammy Lane, who rides like the wind, what it is to be a lady. There are masked riders on the ridge, a strong man named Young Matt, and a boy, Pete, who sees things in the mist."
+  ],
+  "ours": true
+ },
  "the-shore-road-mystery": {
   "paras": [
    "The city of Bayport is at the mercy of a ring of car thieves! Vehicles have been disappearing off of the well-traveled Shore Road for three weeks; eventually, the gang gets bolder and starts moving their sights to the city. With the police and even Fenton Hardy running into dead ends, the town is in an uproar. The ring runs like a well-oiled machine: no one sees the thieves and the cars seemingly disappear into thin air despite patrols on either end of the Shore Road. Incentivized by a victimized friend, the Hardy Boys are determined to bring down the gang … but at what cost?",
@@ -12407,6 +12647,12 @@
    "The work explores how an artist’s early life influences their work. In the novel, Thea Kronborg discovers her talent as a singer, and goes on to achieve great fame and success once she leaves her tiny village of Moonstone. Cather eschewed depicting rural life as being idyllic, instead focusing on the conservative, restricted, patriarchal structures that its inhabitants live by. Her work is thus considered to be one of the earliest so-called “Revolt Novels.” She depicts a time at the end of the 19th century when the American West was expanding rapidly and Americans were gaining sophistication in their understanding of culture and artists, particularly compared to Europe. The title of the novel comes from the name of a 1884 painting by Jules Breton, which is described and considered in the book itself."
   ],
   "commit": "6d069edad3b5bf84a1e897d5c20adb9a322a1357"
+ },
+ "the-sorrows-of-satan": {
+  "paras": [
+   "Geoffrey Tempest, a starving author, comes into five millions, and on the same evening meets Prince Lucio Rimânez, who is handsome, rich, and very sad. The prince warns him to choose another friend. The critics tore the book to pieces and the public bought it as no novel had been bought before."
+  ],
+  "ours": true
  },
  "the-soul-of-man-under-socialism": {
   "paras": [
@@ -12512,6 +12758,12 @@
  "the-story-girl": {
   "paras": [
    "Two brothers are sent to spend a summer with cousins on Prince Edward Island. One of the cousins is Sara Stanley, who is not pretty but has a voice that can make the multiplication table sound like music. She has a story for every tree, chest, and neighbor. Of her own books, Montgomery liked this one best."
+  ],
+  "ours": true
+ },
+ "the-story-of-a-bad-boy": {
+  "paras": [
+   "Tom Bailey says he was not a very bad boy, only not a very good one. He is sent from New Orleans to live with his grandfather in a New England seaport, where he acts plays in the barn, fights Conway, helps to burn a stagecoach on the Fourth of July, and fires off a row of old cannon at midnight. Most of it was the author’s own boyhood."
   ],
   "ours": true
  },
@@ -12673,6 +12925,12 @@
    "This is the third in Anna Katharine Green’s Detective Gryce series, but in this story, Detective Gryce plays a minor role and isn’t involved in the central mystery. Instead, the novel focuses on themes of guilt, repentance, redemption, mercy, and, of course, the main characters’ love interests."
   ],
   "commit": "363b706a9d612cc5719ed9eaf95435804c58b512"
+ },
+ "the-symbolist-movement-in-literature": {
+  "paras": [
+   "Symons knew Verlaine, went to Mallarmé’s Tuesdays, and came back to tell the English what was happening in Paris. He writes of Nerval, who led a lobster on a ribbon, of Rimbaud, who stopped, and of Laforgue. The young T. S. Eliot found the book in a library and said that it changed his life. This is the longer edition of 1919."
+  ],
+  "ours": true
  },
  "the-tale-of-genji": {
   "paras": [
@@ -13189,6 +13447,12 @@
   ],
   "ours": true
  },
+ "the-wide-wide-world": {
+  "paras": [
+   "Ellen Montgomery’s mother is ill and must go abroad, and Ellen is sent to live with Aunt Fortune, who has a farm, a sharp tongue, and no use for children. She weeps a great deal, and learns to pray, to churn, and to be patient. It was one of the first American books to be read by almost everyone. Jo March cries over it in an apple tree."
+  ],
+  "ours": true
+ },
  "the-will-to-believe": {
   "paras": [
    "Ten essays by William James, who gave most of them first as talks. The one that names the book argues that where proof cannot be had and a choice must be made, a person has a right to believe. Others ask whether life is worth living, what makes a great man, and what research into spirits had shown."
@@ -13509,6 +13773,12 @@
   ],
   "commit": "15d414231b9bc6be05034db5a57bb6740dfbaca1"
  },
+ "to-have-and-to-hold": {
+  "paras": [
+   "In 1621 a shipload of maids comes to Virginia to be married to the planters, and Captain Ralph Percy throws dice to see whether he will take one. The lady he brings home is no maid of that sort. She has run away from the king’s favorite, who sails after her. There are pirates, poison, a trial, and a war with the Powhatans."
+  ],
+  "ours": true
+ },
  "to-the-lighthouse": {
   "paras": [
    "Set on an island off the Scottish coast, <i>To the Lighthouse</i> minutely examines the fleeting impressions of a large cast of family, friends, lovers, and hangers-on. Who can we be, Virginia Woolf invites us to ask, if no one can ever know our hearts—if they’re unknowable even to ourselves? <i>To the Lighthouse</i> remains one of the most important Modernist novels, exquisitely composed by one of the most gifted writers of the Modernist movement.",
@@ -13802,6 +14072,12 @@
   ],
   "ours": true
  },
+ "uncle-remus": {
+  "paras": [
+   "An old man on a Georgia farm, once a slave there, tells a small boy each evening how Brer Rabbit got the better of Brer Fox. The tales belonged to the Black people of the South, who had brought some of them from Africa. Harris, a white newspaperman, wrote them down in dialect as he had heard them, and set around them songs and sketches that show the notions of his own time."
+  ],
+  "ours": true
+ },
  "uncle-silas": {
   "paras": [
    "<i>Uncle Silas</i> is told from the account of Maud Ruthyn, an heiress living with her reclusive father, Austin Ruthyn. She learns about her uncle, Silas Ruthyn, and his past reputation marred by gambling and the apparent suicide of a man to which Silas owed a large gambling debt that occurred in a locked room in Silas’ residence.",
@@ -13830,6 +14106,12 @@
  "under-the-greenwood-tree": {
   "paras": [
    "The old men and boys of the church band play their fiddles in the gallery, as their fathers did, until a new vicar wants an organ. The new schoolmistress can play one, and Dick Dewy, whose father drives the cart, has fallen in love with her. It is Hardy’s sunniest novel."
+  ],
+  "ours": true
+ },
+ "under-two-flags": {
+  "paras": [
+   "Bertie Cecil, of the Life Guards, is handsome, idle, and in debt. To shield a lady and a younger brother he lets himself be thought a forger, vanishes, and enlists under the French flag in Algeria. There he finds hard war, a cruel colonel, and Cigarette, a girl who rides with the army and fears nothing at all."
   ],
   "ours": true
  },
@@ -13959,6 +14241,12 @@
   ],
   "commit": "74d47741a0980c3712c1f62d1394c569ca46f50d"
  },
+ "vice-versa": {
+  "paras": [
+   "Mr. Bultitude tells his son Dick, who is going back to boarding school, that he only wishes he were a boy again. He is holding a stone from India when he says it. So the father goes to Dr. Grimstone’s school in his son’s body, among boys who do not care for his manner, and Dick stays at home with the cigars."
+  ],
+  "ours": true
+ },
  "vicomte-bragelonne": {
   "paras": [
    "The last and longest of Dumas’ three d’Artagnan novels, <i>The Vicomte de Bragelonne</i> finds the four musketeers, Aramis, Athos, Porthos, and d’Artagnan, in their later years, and for the first time keeping secrets that are not to be shared with each other.",
@@ -14009,12 +14297,24 @@
   ],
   "ours": true
  },
+ "virginia": {
+  "paras": [
+   "Virginia Pendleton has been brought up in a small Southern town to be good, pretty, and of use to a husband. She marries a man who means to write great plays. She does all that she was taught to do, for more than twenty-five years, and Ellen Glasgow shows, without raising her voice, what comes of it."
+  ],
+  "ours": true
+ },
  "voodoo-planet": {
   "paras": [
    "<i>Voodoo Planet</i> is the third in a series of novels featuring the adventures of Dane Thorson and the spaceship <i>Solar Queen</i>, written in the 1950s by Andre Norton under her male pseudonym, Andrew North. In this installment, Dane and his shipmates land on the safari planet Khatka, settled by African refugees of an atomic race war on Earth. They soon face off with a witch doctor seeking to take over the planet.",
    "This short work was originally published as a double title paperback by Ace Books in 1959 along with a reprint of <i>Plague Ship</i>, the second novel in the series. Norton followed it with a sequel ten years later and then co-authored a revival of the series in the 1990s."
   ],
   "commit": "dc19fcdda870bffc426472ed18a03d325d645032"
+ },
+ "wake-robin": {
+  "paras": [
+   "Burroughs kept a vault at the Treasury in Washington, and wrote about birds at a desk that faced its iron wall. This was his first book on nature. He tells how the birds come back in spring, where the hermit thrush sings, and what it is to camp in the Adirondacks, or to be lost in the woods of the Catskills. It is, he says, mainly an invitation to go and look."
+  ],
+  "ours": true
  },
  "walden": {
   "paras": [
@@ -14147,6 +14447,12 @@
    "This English translation was originally published with the title <i>A Vital Question</i>; this Standard Ebooks edition uses the more common modern title."
   ],
   "commit": "9502264757b82530006ac12c5086cb723321738b"
+ },
+ "what-katy-did": {
+  "paras": [
+   "Katy Carr is twelve, the eldest of six, and all legs and elbows. She means to be beautiful and good some day, and in the meantime tears her frock and forgets her promises. Then a swing breaks, and she must learn to be useful from a bed upstairs. The children’s games on the roof and in the loft are as good as any in books."
+  ],
+  "ours": true
  },
  "whats-wrong-with-the-world": {
   "paras": [

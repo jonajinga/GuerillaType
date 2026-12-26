@@ -301,6 +301,9 @@
 .results__tally-foot > .btn{flex:none}
 .results__achievement-count{color:var(--fg-2)}
 .results__achievement-name{display:block}
+/* The badge of an achievement earned (honors/badge-art.js) stands before its name; it comes in with its row, and is still with motion off. */
+.results__achievement-name:has(.results__badge){display:flex;align-items:center;gap:var(--space-2);flex-wrap:wrap}
+.results__badge{flex:none}
 .results__ribbons{display:flex;flex-wrap:wrap;gap:2px var(--space-3)}
 .results__ribbon{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .results__ribbon .rib{flex:none;width:36px;height:auto}

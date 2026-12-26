@@ -28,9 +28,7 @@ pageSlug: games
     pages/games-loops.js plays them. A phone has two columns, and pictures
     taken square, so that their words stay large. The picture stands in the
     icon's place, and both it and its loop are decoration: the tile's name is its words. -#}
-{%- macro pic(id, first) -%}
-<span class="game-tile__pic" aria-hidden="true"><picture><source media="(max-width:599.98px)" srcset="{{ gameLoops[id].squareStill }}" width="480" height="480"><img src="{{ gameLoops[id].still }}" alt="" width="800" height="500" decoding="async"{% if not first %} loading="lazy"{% endif %}></picture></span>
-{%- endmacro %}
+{%- from "partials/game-pic.njk" import pic %}
 <div class="games-page">
   <header class="page-title ap-title">
     {#- With accounts the games are Compete's last group (the owner,
@@ -49,7 +47,7 @@ pageSlug: games
   <div class="game-grid">
     {%- for g in games %}
     <a class="game-item game-tile" href="{{ g.url }}" data-game-id="{{ g.id }}" data-game-url="{{ g.url }}" data-game-keys="{% for m in g.modes %}{% if not m.counts %}{% if not loop.first %} {% endif %}{{ m.key }}{% for k in m.was %} {{ k }}{% endfor %}{% endif %}{% endfor %}"{% if g.id == "race" or g.id == "starbystar" %} data-game-speed{% endif %}{% for m in g.modes %}{% if m.times %} data-game-times="{{ m.key }}"{% endif %}{% endfor %} data-loop="{{ gameLoops[g.id].loop }}" data-loop-square="{{ gameLoops[g.id].squareLoop }}">
-      {{ pic(g.id, loop.index < 3) }}
+      {{ pic(gameLoops[g.id], loop.index < 3) }}
       <span class="game-tile__title">{{ g.title }}</span>
       <span class="game-tile__best" data-game-top="{{ g.id }}" hidden></span>
       {%- if site.accounts.enabled %}<span class="game-item__place" data-game-place="{{ g.id }}" hidden></span>{% endif %}
@@ -57,14 +55,14 @@ pageSlug: games
     {%- endfor %}
     {#- Two at one keyboard (plans/families.md, F7). It keeps no best. -#}
     <a class="game-tile" href="/games/race-of-two/" data-loop="{{ gameLoops.two.loop }}" data-loop-square="{{ gameLoops.two.squareLoop }}">
-      {{ pic("two") }}
+      {{ pic(gameLoops.two) }}
       <span class="game-tile__title">A race of two</span>
     </a>
     {#- Boss raid and Tug of War, on one page of their own. Listed once
         friends can play there. -#}
     {%- if site.accounts.enabled and site.playRooms %}
     <a class="game-tile" href="/games/together/" data-loop="{{ gameLoops.together.loop }}" data-loop-square="{{ gameLoops.together.squareLoop }}">
-      {{ pic("together") }}
+      {{ pic(gameLoops.together) }}
       <span class="game-tile__title">Play together</span>
     </a>
     {%- endif %}

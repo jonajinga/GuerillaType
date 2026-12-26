@@ -134,7 +134,7 @@ if (!API) {
     chk(!/account-card|data-account-line|data-account-root|signin-google|account-panel|you-boot|you-partner/i.test(html), `${p} carries no account markup`);
   }
   for (const p of ["/you/account/", "/you/account/passkeys/", "/you/friends/", "/you/friends/people/", "/you/books/", "/you/rival/", "/you/page/", "/camps/", "/camps/race/", "/camps/reading/"]) {
-    chk((await fetch(B + p)).status === 404, `${p} is not built`);
+    chk((await fetch(B + p, { method: "HEAD" })).status === 404, `${p} is not built`);
   }
 
   console.log("\n## B. A browsing session loads no account code and calls nothing API-shaped");

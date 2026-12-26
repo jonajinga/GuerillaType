@@ -34,7 +34,7 @@
         it; the picture page has no line for the owner.
      T. Node only. The tabs (release 259, the quiet pass, step 6;
         plans/quiet.md): src/you-picture.njk has one tablist of four
-        tabs, Character, Face, Bandana and More, in the editor's order,
+        tabs, Character, Face, Colors and More, in the editor's order,
         each a role=tab button with aria-selected and aria-controls
         naming its role=tabpanel, labelled by the tab; the first is the
         one Tab stop and every other panel starts hidden; the cut sits
@@ -356,13 +356,13 @@ console.log("\nT. The tabs (release 259)");
   chk(!!list && (njk.match(/picture-tabs[^"]*" role="tablist"/g) || []).length === 1 && (njk.match(/role="tablist"/g) || []).length === 2, "one tablist on the page, named, and one in the build's sheet", list && list[1]);
   const block = njk.slice(njk.indexOf('role="tablist"'), njk.indexOf("</div>", njk.indexOf('role="tablist"')));
   const tabs = [...block.matchAll(/\{ id: "([a-z]+)", name: "([^"]+)", also: "([^"]*)" \}/g)].map((m) => ({ id: m[1], name: m[2], also: m[3] }));
-  chk(JSON.stringify(tabs.map((t) => t.name)) === JSON.stringify(["Character", "Face", "Bandana", "More"]), "four tabs in the editor's order: Character, Face, Bandana and More", tabs.map((t) => t.name).join(", "));
+  chk(JSON.stringify(tabs.map((t) => t.name)) === JSON.stringify(["Character", "Face", "Colors", "More"]), "four tabs in the editor's order: Character, Face, Colors and More", tabs.map((t) => t.name).join(", "));
   chk(/role="tab" id="picture-tab-\{\{ t\.id \}\}" aria-controls="picture-panel-\{\{ t\.id \}\}" aria-selected="\{\{ 'true' if loop\.first else 'false' \}\}" tabindex="\{\{ '0' if loop\.first else '-1' \}\}"/.test(block), "each a role=tab button with aria-controls, aria-selected and one Tab stop, the first");
   const panels = [...njk.matchAll(/<div class="[^"]*" role="tabpanel" id="picture-panel-([a-z]+)" aria-labelledby="picture-tab-([a-z]+)"([^>]*)>/g)].map((m) => ({ id: m[1], by: m[2], hidden: /\bhidden\b/.test(m[3]) }));
   chk(JSON.stringify(panels.map((x) => x.id)) === JSON.stringify(tabs.map((t) => t.id)) && panels.every((x) => x.by === x.id), "a role=tabpanel for each tab, in order, labelled by its tab", JSON.stringify(panels));
   chk(panels.length === 4 && !panels[0].hidden && panels.slice(1).every((x) => x.hidden), "only the first panel shows before any script");
   const panelOf = (needle) => { const at = njk.indexOf(needle); const before = njk.slice(0, at); const m = [...before.matchAll(/id="picture-panel-([a-z]+)"/g)].pop(); return m ? m[1] : null; };
-  chk(panelOf('name="picture-who"') === "who" && panelOf('id="picture-build"') === "who" && panelOf('name="picture-face"') === "face" && panelOf('name="picture-band"') === "bandana", "the characters and the row for the build in Character, the faces in Face, the bandanas in Bandana");
+  chk(panelOf('name="picture-who"') === "who" && panelOf('id="picture-build"') === "who" && panelOf('name="picture-face"') === "face" && panelOf('name="picture-band"') === "bandana", "the characters and the row for the build in Character, the faces in Face, the bandanas in Colors");
   chk(panelOf("data-picture-cuts") === "more" && panelOf('id="picture-other"') === "more" && panelOf('id="picture-gear"') === "more" && panelOf('id="picture-none"') === "more", "the cut, A picture or a book cover, Gear and No picture in More");
   chk(/<dialog class="[^"]*build-sheet[^"]*" id="build-sheet" aria-labelledby="build-sheet-title">/.test(njk) && /id="picture-build" data-opens="build-sheet" aria-haspopup="dialog"/.test(njk) && (njk.match(/name="picture-build"/g) || []).length === 1 && njk.indexOf('name="picture-build"') > njk.indexOf('id="build-sheet"'), "the row for the build opens a sheet, and the six builds are in it");
   chk(njk.indexOf("data-picture-preview") < njk.indexOf('role="tablist"'), "the preview stands above the tabs");
@@ -582,16 +582,16 @@ if (BASE) {
       };
     });
     let s0 = await state();
-    chk(s0.lists === 1 && s0.names.join(",") === "Character,Face,Bandana,More" && s0.controls, "a tablist of Character, Face, Bandana and More, each tab naming its panel", JSON.stringify(s0));
+    chk(s0.lists === 1 && s0.names.join(",") === "Character,Face,Colors,More" && s0.controls, "a tablist of Character, Face, Colors and More, each tab naming its panel", JSON.stringify(s0));
     chk(s0.selected.join() === "Character" && s0.stops.join() === "Character" && s0.shown.join() === "picture-panel-who", "a first visit: Character chosen, the one Tab stop, and its panel alone shown", JSON.stringify(s0));
     chk(s0.previewAbove && s0.cut, "the preview above the tabs, and no tab's name cut", JSON.stringify(s0));
     await tp.locator("#picture-tab-who").focus();
-    const steps = [["ArrowRight", "Face"], ["ArrowRight", "Bandana"], ["End", "More"], ["ArrowRight", "Character"], ["ArrowLeft", "More"], ["Home", "Character"], ["ArrowLeft", "More"]];
+    const steps = [["ArrowRight", "Face"], ["ArrowRight", "Colors"], ["End", "More"], ["ArrowRight", "Character"], ["ArrowLeft", "More"], ["Home", "Character"], ["ArrowLeft", "More"]];
     let keysOk = true, keysAt = "";
     for (const [key, want] of steps) {
       await tp.keyboard.press(key);
       const st = await state();
-      const panel = "picture-panel-" + { Character: "who", Face: "face", Bandana: "bandana", More: "more" }[want];
+      const panel = "picture-panel-" + { Character: "who", Face: "face", Colors: "bandana", More: "more" }[want];
       if (!(st.selected.join() === want && st.stops.join() === want && st.focus === want && st.shown.join() === panel)) { keysOk = false; keysAt = `${key}: ${JSON.stringify(st)}`; break; }
     }
     chk(keysOk, "Right, Left (round the ends), Home and End move the choice, the Tab stop and the focus, and one panel shows at a time", keysAt);
@@ -604,7 +604,7 @@ if (BASE) {
     await tp.reload({ waitUntil: "networkidle" });
     s0 = await state();
     chk(s0.selected.join() === "Face" && s0.shown.join() === "picture-panel-face", "and it opens again on the next visit", JSON.stringify(s0));
-    for (const [hash, want, panel] of [["#bandana", "Bandana", "picture-panel-bandana"], ["#build", "Character", "picture-panel-who"], ["#cut", "More", "picture-panel-more"], ["#gear", "More", "picture-panel-more"]]) {
+    for (const [hash, want, panel] of [["#bandana", "Colors", "picture-panel-bandana"], ["#hat", "Colors", "picture-panel-bandana"], ["#colors", "Colors", "picture-panel-bandana"], ["#build", "Character", "picture-panel-who"], ["#cut", "More", "picture-panel-more"], ["#gear", "More", "picture-panel-more"]]) {
       /* A fresh load, so the page's early script reads the anchor. */
       await tp.goto("about:blank");
       await tp.goto(BASE + "/you/picture/" + hash, { waitUntil: "networkidle" });

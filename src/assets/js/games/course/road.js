@@ -48,8 +48,15 @@ export function stripOn(g, W) {
   for (let i = 0; i < 2; i++) for (let j = 0; j < 5; j++) { g.fillStyle = (i + j) % 2 ? "#f6eedd" : "#141218"; g.fillRect(x1 + i * 4, y - 10 + j * 4, 4, 4); }
 }
 
-export function createRoad(host, { rival: who = { id: "toad" }, place = "coast", chars = 160, dark = false, own, reduced = false, onEvent = () => {} }) {
+export function createRoad(host, { rival: who = { id: "toad" }, place = "coast", chars = 160, dark = false, own, reduced = false, low = false, onEvent = () => {} }) {
   const land = LANDS[place] || LANDS.coast, L = light(land.hours[dark ? 1 : 0], land.season), k = (q) => css(L.paint(q)), len = chars * STEP;
+  /* `low`: on a stage too low for the line along the top and the cars under it,
+     as on a phone held sideways, the line lies along the foot, before the
+     wheels, and the road is as small as it must be for a whole car, its driver
+     and the tallest hat with it. A car from its wheels up, in units: the
+     player's 142 with the most it hops, the creatures' 92. */
+  const CAR = NEAR + 142, tallest = Math.max(CAR, FAR + (who.id ? 92 : 123)), LINE = 56;
+  let foot = false;
   let w = 0, h = 0, res = 1, S = 1, W = 1, planes = null, sky = null, you, rival, boats = [], g = null, fx, crowd, cloth, water, way, sp = null, films = null, seaAt = -9, wayAt = -9, fxAt = -9;
   const r = mulberry32(chars * 7 + 3), at0 = 0.33;
   /* where each car is, in units along the road */
@@ -58,7 +65,7 @@ export function createRoad(host, { rival: who = { id: "toad" }, place = "coast",
 
   function resize(width, height, dpr = 1) {
     if (planes && width === w && height === h) return;
-    w = width; h = height; res = Math.min(dpr, w < 600 ? 2 : 1.6); S = Math.max(0.6, h / TALL); W = w / S;
+    w = width; h = height; res = Math.min(dpr, w < 600 ? 2 : 1.6); S = Math.max(0.6, h / TALL); foot = low && h / S < tallest + LINE; if (foot) S = Math.min(S, h / tallest); W = w / S;
     const lead = W * at0, end = lead + len, wide = len + W + 460, X = (e) => lead + e * len, at = (x) => (x - lead) / len, opt = { u: S, res, L };
     host.replaceChildren(); sky = sheet(host, w, h, 1, false); const sg = sky.g; skyOn(sg, L, w, h, { north: land.season === "winter", sun: [w * 0.2, h - (SEA + 34) * S, 15 * Math.max(0.8, S)], horizon: h - SEA * S, clouds: 6 });
     const farWide = (f) => W + (len + 460) * f + 40;
@@ -78,7 +85,7 @@ export function createRoad(host, { rival: who = { id: "toad" }, place = "coast",
     sp = { rivalUnder: sprite(host, under, S * 0.94, res), rival: sprite(host, box, S * 0.94, res), youUnder: sprite(host, under, S * 1.06, res), you: sprite(host, box, S * 1.06, res), gate: sprite(host, [-60, -290, 130, 300], S, res) }; const gateEl = sp.gate; sp.gateEl = () => gateEl.node;
     fx = sheet(host, w, Math.min(h, 340 * S), Math.min(res, 1.25)); fx.cv.style.display = "none"; host.append(planes.grass.el); films = null; fxAt = -9;
     if (land.falls && !reduced) { const hh = h, veil = sheet(host, w + 60, hh * 2, 1); falling(veil.g, land.falls, w + 60, hh * 2, r); /* the second half is the first again, so that the fall never shows a seam */ veil.g.clearRect(0, hh, w + 60, hh); veil.g.drawImage(veil.cv, 0, 0, w + 60, hh, 0, hh, w + 60, hh); veil.cv.style.willChange = "transform"; veil.cv.animate([{ transform: "translate3d(0,0,0)" }, { transform: `translate3d(${land.falls === "rain" ? -14 : 0}px,${hh}px,0)` }], { duration: land.falls === "rain" ? 620 : 9000, iterations: Infinity }); }
-    way = sheet(host, w, h, 1); way.cv.style.height = 56 * S + "px"; way.cv.style.bottom = "auto"; way.cv.style.top = 0; way.cv.height = Math.round(56 * S * res); way.cv.width = Math.round(w * res); seaAt = wayAt = -9;
+    way = sheet(host, w, h, 1); way.cv.style.height = 56 * S + "px"; way.cv.className = "gx-race__line"; way.cv.style.bottom = foot ? 0 : "auto"; way.cv.style.top = foot ? "auto" : 0; way.cv.height = Math.round(56 * S * res); way.cv.width = Math.round(w * res); seaAt = wayAt = -9;
     boats = [{ x: W * 0.36, y: -SEA + 46, s: 0.42, go: 5, kind: "sail" }, { x: W * 0.9, y: -SEA + 20, s: 0.24, go: -3, kind: "trawler" }, { x: W * 1.25, y: -SEA + 58, s: 0.5, go: 4, kind: "sail" }, { x: W * 0.1, y: -SEA + 14, s: 0.18, go: 3, kind: "sail" }];
     you = makeCar("own", { L, k: S * res * 1.05, own }); rival = makeCar(who.id || "own", { L, k: S * res, own: who.own || null, paint: who.paint || null });
     folk = Array.from({ length: 16 }, (_, i) => ({ x: len - 190 + i * 30 + r() * 16, o: { coat: COATS[Math.floor(r() * 9)], hair: HAIR[Math.floor(r() * 6)], skin: SKIN[Math.floor(r() * 5)], hat: r() < 0.3 ? "#d9b04c" : null, does: r() < 0.75 ? "cheers" : "lifts", turn: -1 }, s: 50 + r() * 9, at: r() * 6, up: 0 }));
@@ -154,7 +161,7 @@ export function createRoad(host, { rival: who = { id: "toad" }, place = "coast",
       films.gulls.forEach((f, i) => { const b = gulls[i]; f.show(!!b); if (b) { f.frame(reduced ? 1 : st.t * 11 + i * 3); f.at(yx + b.x, b.y + (reduced ? 0 : Math.sin(st.t * 2 + b.at) * 5)); } });
       sp.you.show(false); sp.rival.show(false);
     } else { sp.you.paint((c) => you.draw(c, 0, 0, 1, { ...mine(), hop: 0, tilt: 0, bare: true })); sp.rival.paint((c) => rival.draw(c, 0, 0, 1, { ...theirs(), hop: 0, bare: true })); sp.you.at(yx, -NEAR); sp.rival.at(rx, -FAR); }
-    if (Math.abs(st.t - wayAt) > 0.1) { wayAt = st.t; way.cv.style.display = st.over ? "none" : ""; for (const [q, u] of [["youPip", st.you], ["rivalPip", st.rival]]) { sp[q].show(!st.over); sp[q].at(48 + (W - 96) * Math.min(1, u / len), -h / S + 10 + (q === "youPip" ? 24 : 38)); } }
+    if (Math.abs(st.t - wayAt) > 0.1) { wayAt = st.t; way.cv.style.display = st.over ? "none" : ""; for (const [q, u] of [["youPip", st.you], ["rivalPip", st.rival]]) { sp[q].show(!st.over); sp[q].at(48 + (W - 96) * Math.min(1, u / len), (foot ? -LINE : -h / S) + 10 + (q === "youPip" ? 24 : 38)); } }
     /* The key comes first: a frame that answers one only moves things, and so
        do most. What is still painted is the sea, and the end. */
     if (!st.moved) { if (land.sea) sea(units(water), from); return; }
@@ -204,10 +211,11 @@ export function createRoad(host, { rival: who = { id: "toad" }, place = "coast",
   const pips = () => { if (sp) for (const [q, car] of [["rivalPip", rival], ["youPip", you]]) sp[q].paint((c) => car.draw(c, 0, 0, 0.23, { t: 0, v: 200, roll: 0, plain: true })); };
   const strip = () => stripOn(units({ ...way, res }), W);
   return {
-    resize, step, draw, ...ev, state: st, step1: STEP, whole, get size() { return { w, h, S, W, res }; }, L,
+    resize, step, draw, ...ev, state: st, step1: STEP, whole, get size() { return { w, h, S, W, res, foot }; }, L,
     /* The photograph: the line, as it is at this moment, or as it was at a mark
-       made then and painted later, when no key is waiting. */
+       made then and painted later, when no key is waiting. A low stage is seen
+       taller in it, so that a car is whole. */
     mark: () => ({ ...st }),
-    photo(then = null) { const now = { ...st }; if (then) Object.assign(st, then); for (const q of ["near", "town", "hills", "grass"]) planes[q].soft(0); const all = whole(len + 30 - W * (0.52 - at0), Math.max(1, 640 / w)), sw = Math.min(all.width, all.height * 1.3), sh = (sw * 500) / 760, out = canvas(760, 500); out.getContext("2d").drawImage(all, (all.width - sw) / 2, all.height * 0.98 - sh, sw, sh, 0, 0, 760, 500); Object.assign(st, now); return out; },
+    photo(then = null) { const now = { ...st }, seen = h; if (then) Object.assign(st, then); h = Math.max(h, 330 * S); for (const q of ["near", "town", "hills", "grass"]) planes[q].soft(0); const all = whole(len + 30 - W * (0.52 - at0), Math.max(1, 640 / w) * Math.max(1, 0.6 / S)); h = seen; const sw = Math.min(all.width, all.height * 1.3), sh = (sw * 500) / 760, out = canvas(760, 500); out.getContext("2d").drawImage(all, (all.width - sw) / 2, all.height * 0.98 - sh, sw, sh, 0, 0, 760, 500); Object.assign(st, now); return out; },
   };
 }

@@ -40,7 +40,15 @@ hideBreadcrumbs: true
    which is the village itself by night; Race a friend, with accounts, and
    Type a story without; and For a child. The race is Typing Race's own
    road, and the story a picture story of the site's, both fetched when
-   their door is first pressed. #}
+   their door is first pressed.
+
+   The fifth release (W5) is the page under the first screen: a shelf of
+   twelve books, whose covers open the book room at their own book; the
+   games, by the games page's own moving pictures; and the other places, each
+   by its icon with its count. It is HTML, CSS, and lazy pictures; the covers
+   are links until assets/js/pages/welcome-rooms.js is in, and the games ask
+   for nothing until they are near. #}
+{%- from "partials/game-pic.njk" import pic %}
 {%- set rooms = [
   { id: "learn", href: "/lessons/", place: "Lessons" },
   { id: "faster", href: "/practice/", place: "Typing test" },
@@ -213,6 +221,16 @@ hideBreadcrumbs: true
         import("/assets/js/pages/welcome-rooms.js?v={{ cssVersion }}").catch(function () {});
       }, { timeout: 2000 });
     });
+    /* The games under the shelf: their pictures, and the games page's own
+       player of their loops, once the row is near the view. */
+    var games = $("games-row");
+    if (window.IntersectionObserver) new IntersectionObserver(function (seen, o) {
+      if (!seen.some(function (e) { return e.isIntersecting; })) return;
+      o.disconnect();
+      games.setAttribute("data-near", "");
+      import("/assets/js/pages/games-loops.js?v={{ cssVersion }}").catch(function () {});
+    }, { rootMargin: "400px 0px" }).observe(games);
+    else games.setAttribute("data-near", "");
   });
 
   function draw(text) {
@@ -421,4 +439,59 @@ hideBreadcrumbs: true
   {%- endif %}
   <a class="welcome-door" href="/first-keys/" data-door="child"><span class="welcome-door__pic welcome-door__pic--child">{% mascot "original", 96 %}</span><span>For a child</span></a>
 </nav>
+{#- A child's place and a class are only in the build with accounts, and so
+    are their articles of the guide. -#}
+{%- if site.accounts.enabled %}
+<p class="welcome-grown" data-not-for-a-child><a href="/guide/a-childs-place/">For parents</a> <a href="/guide/classes/">For teachers</a></p>
+{%- endif %}
+</div>
+
+<div class="welcome-below">
+{#- Twelve books (src/_data/welcomeBooks.js), each a link to its own page. A
+    cover pressed opens the book room at that book, so its first paragraph
+    is here as lines to type (data-lines, a stroke between two): about 5 KB,
+    less than a file fetched for it would cost a press on a slow phone. No
+    line is over 52 letters, so that none makes the typing box taller at any
+    width, and opening a book moves nothing. In a
+    child's place the books that are not for a child go
+    (src/child-place-css.njk), and so do the figures that count them. -#}
+<section aria-labelledby="welcome-library">
+  <div class="welcome-head"><h2 id="welcome-library">Library</h2><span class="welcome-count" data-not-for-a-child>{{ books.length | num }}</span></div>
+  <ul class="welcome-shelf" data-calm-content>
+    {%- for slug in welcomeBooks %}{% set b = books | bookOf(slug) %}{% set cv = b | cover %}
+    <li><a class="welcome-cover" href="{{ b.permalink }}" data-by="{{ b.author }}" data-full="{{ cv.avif }}" data-lines="{{ b.first[0] | openingLines(52) | join("|") }}"><img src="{{ cv.avif | shelfCover }}" alt="" width="270" height="405" loading="lazy" decoding="async" fetchpriority="low"><span>{{ b.title }}</span></a></li>
+    {%- endfor %}
+  </ul>
+  <a class="btn btn--quiet welcome-all" href="/library/">Browse the library</a>
+</section>
+
+{#- The games, each by the picture and the loop its tile has on the games page
+    (partials/game-pic.njk). There are as many dozens as there are, which fill
+    whole rows of four and of six, in the games' own order, and All games leads to the rest. Neither a picture
+    nor the player is asked for until the row is near: the script above marks
+    it then (data-near), and the stylesheet lays no picture out before. With
+    scripts off they are lazy pictures. -#}
+{%- set whole = games.length - games.length % 12 %}
+<section aria-labelledby="welcome-games">
+  <div class="welcome-head"><h2 id="welcome-games">Games</h2><span class="welcome-count" data-not-for-a-child>{{ games.length | num }}</span></div>
+  <ul class="welcome-shelf welcome-games game-grid" id="welcome-games-row" data-calm-content>
+    {%- for g in games %}{% if loop.index <= whole %}
+    <li><a class="welcome-game game-tile" href="{{ g.url }}" data-loop="{{ gameLoops[g.id].loop }}" data-loop-square="{{ gameLoops[g.id].squareLoop }}">{{ pic(gameLoops[g.id]) }}<span>{{ g.title }}</span></a></li>
+    {%- endif %}{% endfor %}
+  </ul>
+  {%- if whole < games.length %}
+  <a class="btn btn--quiet welcome-all" href="/games/">All games</a>
+  {%- endif %}
+</section>
+
+{#- The places not shown above, each by its icon (src/_data/welcomePlaces.js,
+    from the menus and src/_data/everything.js). -#}
+<section aria-labelledby="welcome-everything">
+  <h2 id="welcome-everything">Everything</h2>
+  <ul class="welcome-places">
+    {%- for p in welcomePlaces %}
+    <li><a href="{{ p.href }}">{% inlineSvg p.icon, 48 %}<span><span>{{ p.name }}</span>{% if p.count %} <span class="welcome-count" data-not-for-a-child>{{ p.count }}</span>{% endif %}</span></a></li>
+    {%- endfor %}
+  </ul>
+</section>
 </div>
