@@ -23,7 +23,10 @@ export function createFigure(figureOf, { px, turn = "right", warm = [255, 170, 9
         c.globalCompositeOperation = "source-atop"; const g = c.createLinearGradient(warmSide > 0 ? w : 0, 0, warmSide > 0 ? 0 : w, h * 0.4); g.addColorStop(0, css(warm, 0.26)); g.addColorStop(0.4, css(warm, 0.04)); g.addColorStop(1, "rgba(8,10,30,.34)"); c.fillStyle = g; c.fillRect(0, 0, w, h);
         const at = ([x, y]) => [(x - bx) * u + pad, (y - by) * u + pad];
         kept.set(id(view, pose, face), { cv: out, w, h, feet: at(made.points.feet), head: at(made.points.head), hand: at(made.points.hand), px }); done();
-      }; im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(made.svg);
+      };
+      /* A framed figure's drawing is cut to its own room too, so that what is laid in the cut box is the body and not the whole frame made small. */
+      const svg = made.grow && made.fit ? made.svg.replace(/viewBox="[^"]*" width="[^"]*" height="[^"]*"/, `viewBox="${made.fit.join(" ")}" width="${Math.ceil(made.fit[2])}" height="${Math.ceil(made.fit[3])}"`) : made.svg;
+      im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
     });
   }
   const ready = Promise.all(poses.map(make));

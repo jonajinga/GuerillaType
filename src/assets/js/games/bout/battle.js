@@ -31,7 +31,7 @@ const CAST = [["gorilla", "own"], ["female", "blue"], ["orangutan", "orange"], [
 const HUES = ["#f2d99a", "#6fb1e8", "#f08a5a", "#5cc79e"];
 
 export async function createBattle(host, api, { calm = false, first, party = null }) {
-  /* frame: true asks for a body from the front (plans/gorilla-body.md). The player's own is read by ownFigure. Another seat stands in the plain body of its own kind: what another person chose for their body is not yet sent to a room. */
+  /* A figure asked for with its frame set true is a body from the front, drawn and sized by bout/figures.js (plans/gorilla-body.md). The player's own is read by ownFigure. Another seat stands in the plain body of its own kind: what another person chose for their body is not yet sent to a room. */
   const figureFor = (who, band) => (o) => { try { const how = { ...o }; if (how.frame === true) { how.frame = ""; how.dark = false; } return figureSvgWith(outfitSvgLoaded, { who, band, worn: [], ink: "#0b0f0e", paper: "#f1ead8", seed: "bout", ...how }); } catch { return null; } };
   const mineIs = { figureOf: await ownFigure(), color: HUES[0] }, me = party ? party.me : 0;
   const players = party ? party.seats.map(({ pic, mark: k = 0 }, n) => {

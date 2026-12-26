@@ -2,6 +2,12 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: your own body in Boss Battle (2026-12-26)
+
+- The fifth piece of `plans/gorilla-body.md`, begun from the train after Boss Battle's own branch joined it. `games/bout/figures.js` asks for the body (`frame: true`) wherever a figure faces us: the cheer, with one arm up, and the fall. It cuts the picture to the body's own room (`fit`), as the word games do, and scales by `grow`, so the body stands as tall as the old figure sat, with its feet and its hand where the stage places them. Seen from the back a figure is what it was, until the body has a back.
+- The player's own figure takes the player's body. Every other seat stands in the plain body of its kind (`figureFor` in `games/bout/battle.js`), since a seat's body is not yet sent to a room. `boss` and `boss-flash` pass.
+- **Punctuation Storm.** The plate that names a key and its hand lay over the character's head when a fragment came near the lamp. `plateSpot` in `games/storm.js` now chooses the plate's place: beside the fragment, on its other side, under it, over it, and then just past the keeper, taking the first that is inside the stage and clear of the keeper. The scene gives the keeper's room (`keeper` in `games/word/storm-scene.js`). The gate asks the rule for every place a fragment can be, at 390 and at 1440 wide: none of 29,240 and 218,144 places puts a plate on the keeper or off the stage.
+
 ## Release 1022: your own body in four games (2026-12-26)
 
 - The fourth release of `plans/gorilla-body.md`: the body in the games where the whole figure faces us all the time, Skyline Guard, Catch the Word, Punctuation Storm, and Ciphers. The player's own figure only. Keep the Fire and Tug of War wait for the side body, and Boss Battle for its own session's branch.
