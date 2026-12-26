@@ -10,6 +10,29 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - What is left, about 20 ms at that speed, is the rules for the page with the keys up, and the page's few more bytes. About 5 of it is other work in the train.
 - Gate: `touch-keyboard`, section F: the text first, and the same room before and after the keys come, on five screens.
 
+## Release 1068: a new subject, The body (2026-12-26)
+
+- A ninth subject, The body, after The Earth, and the first unit written for it, The heart and the blood, for age 11 and up (art/stories/heart.mjs, art/subjects/body-heart.mjs). Twelve lines, six terms, and six questions, from four pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-heart.md). One red blood cell with a white ring is followed twice through the heart. By the rule of plans/the-body.md every sentence and caption stands on a page of the National Library of Medicine, and the notes name the words that carry it. Each unit of the subject ends with a line on whom to ask, which the page takes from the subject (close), and check-courses holds it.
+- The second unit of The body, Eating, for age 11 and up (art/stories/eat.mjs, art/subjects/body-eating.mjs). Twelve lines, six terms, and six questions, all twelve lines from one page of a public body, read against it by somebody who had not written them, and signed (notes/boards/stories/unit-eating.md). One bite of a sandwich is followed from the mouth to the end. Its starch is a chain of beads, its protein a chain of blocks, and its fat one piece, and each comes apart only where a page says so.
+- The third unit of The body, Seeing and hearing, for age 11 and up (art/stories/see.mjs, art/subjects/body-senses.mjs). Twelve lines, six terms, and six questions, from three pages of public bodies, one of them made for children, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-senses.md). One hand bell is rung once. Its light is followed through an eye and its sound through an ear, step for step alike, to the brain. The words tell what an eye and an ear do, and never what anybody sees or hears.
+- Subjects sets three folded cards to a row, since there are nine, and two where the text is large or the page very narrow. All of them are on the first screen, and the page is shorter than it was with eight. On a phone the arrow stands on the picture's corner, so that a name has the whole width.
+
+## Release 1067: First keys, a second hill, for the hands (2026-12-26)
+
+- Release Y3 of `plans/young-children.md`. The path is two hills now, as decided past twelve stops: the first holds Play, the name, the letters, and the words; the second, at dusk, holds Two bumps, Echo, and Rest. A signpost leads from one to the other, and the page opens on the hill of the stop that is next.
+- The hands (`firstkeys/hands.js`) are redrawn: one outline to a hand, creases where a finger bends, a soft second tone, and a wrist that runs off the picture. They lie over the keys with each fingertip on its own key, measured from the drawn keys so that they fit every layout, and the thumbs rest on a long key drawn beneath. The finger that should press is brass. Nothing says a finger was wrong, since the page cannot know.
+- Echo (`firstkeys/echo.js`, `places/echo.js`): four frogs, each with a key and a note. Five tunes of two to four keys; the child plays each back. No clock: a tune waits and comes again by itself, and a wrong key brings it back a little slower.
+- Rest (`firstkeys/rest.js`, `places/rest.js`): the fingers come down on the eight resting keys, bump first, and are held while two owls sleep and five stars come out. It is also the test of whether a hand can hold four keys at once. Where a keyboard cannot feel eight keys together, each hand takes its turn.
+- On a screen with no keyboard of its own, a stop of the second hill shows its place and says "This one needs a real keyboard."; the first real key begins it. Until now the two bumps were left out there.
+- `child-start` holds the two hills, the way between them, the hands under the keys, and the stop with no keyboard.
+- Not tried yet: no child has played it, no real slow tablet has drawn it, and nobody has listened to its voice or its notes.
+
+## Release 1066: the road in a race has sounds (2026-12-26)
+
+- The road in a live race takes Typing Race's own sounds (`games/course/tunes.js`, unchanged): a note for each right key, the engine by the racer's own speed, and a few bars at their line. The maker is laid in the countdown and kept shut until the first key, and every sound is made from the page's frame, never from a key (`live/road-track.js`).
+- The games' switch (`gameSounds`) governs it, with the games' volume and Mute all sounds. A quiet switch, Game sounds, stands beside Leave while the road is the track; the code that saves the choice is asked for at the press, so the typing page carries none of it.
+- `scripts/check-live.mjs`: three checks of the sounds, and the watchers' check of the race's bar now allows the switch.
+
 ## The privacy and license pages under their calm ceilings (2026-12-26)
 
 - `calm` failed on three measures of the two pages, and no ceiling moves.
@@ -162,6 +185,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Calm: `/leagues/` gives up its ceilings; the week has its own, `rating-week`, from a first measure (42 and 85 words, 11 controls, where the old page had 52, 95 and 9); `/rating/` may show 14 controls in the first screen, for the switch (`plans/quiet.md`), and its words come down to what is measured.
 - Gates changed with what they pin: `leagues` (the page is Rating's week; the old address has a redirect and no page).
 
+- Small mends after a look (the coordinating session, December 26, 2026): Find a codename stands off the card above it, and no empty gap is left over Leave weekly leagues; Find and Your place are one kind of button and one height, and on a phone share the line under the field; the card over the league says only when the week resets, since the switch already says This week. In a competition's standings a long codename takes a second line and no longer runs under the points on a phone.
 ## Release 1052: the person on a shared picture is the person on the site (2026-12-26)
 
 - `plans/avatar-engine.md`, section 9, the first of what was still to do. The picture of a run made in the browser (`share/local-card.js`) dressed its person through a call of its own, which knew what was worn and nothing else: a person who had made a character with a coat, or put a color on a hat, was shown as the plain gorilla in the hat's first color. It now goes through the one call that draws a person (`lib/og/look.js`, `drawLook`), given what is worn, the colors on the parts, and the body.

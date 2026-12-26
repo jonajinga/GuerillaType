@@ -294,7 +294,13 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
   const barTitle = el("span", "live-bar__title");
   barMark.append(barTitle);
   const leaveBtn = btn(`${P}-leave-race`, "Leave", "btn btn--small");
-  barHead.append(barMark, leaveBtn);
+  /* The road's sounds, the games' own switch (games/sounds.js): shown while the road is the track. */
+  const soundBtn = btn(`${P}-sound`, "", "btn btn--small btn--icon live-sound");
+  soundBtn.hidden = true;
+  soundBtn.setAttribute("aria-label", "Game sounds");
+  const soundShow = (v) => { soundBtn.setAttribute("aria-pressed", String(v)); soundBtn.innerHTML = icon(v ? "volume-2" : "volume-x"); };
+  soundShow(true);
+  barHead.append(barMark, soundBtn, leaveBtn);
   const confirmBox = el("div", "live-confirm");
   confirmBox.id = `${P}-confirm`;
   confirmBox.hidden = true;
@@ -1333,8 +1339,8 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
         /* If the road cannot come, or falls behind, the strip takes its
            place in the same room, so the text stays where it is. */
         const giveWay = () => { if (!road) return; road = false; dropNames(); trackHost.style.minHeight = `${trackHost.offsetHeight}px`; if (trackBuild === build) build(); };
-        import("../live/road-track.js").then((k) => k.createRoadTrack({ shell, racers: onRoad, chars: Math.max(1, (S.text || "").length), seed: [...String(S.code || "")].reduce((a, c) => a + c.charCodeAt(0), 0), reduced: reducedMotion(), onSlow: giveWay }))
-          .then((t) => { if (at !== S.startSeq || trackBuild !== build || !road) { t.destroy(); return; } trk = t; t.measure(); moveTrack(); })
+        import("../live/road-track.js").then((k) => k.createRoadTrack({ shell, racers: onRoad, chars: Math.max(1, (S.text || "").length), seed: [...String(S.code || "")].reduce((a, c) => a + c.charCodeAt(0), 0), reduced: reducedMotion(), onSlow: giveWay, prefs: trackPrefs }))
+          .then((t) => { if (at !== S.startSeq || trackBuild !== build || !road) { t.destroy(); return; } trk = t; soundShow(t.loud); soundBtn.hidden = false; t.measure(); moveTrack(); })
           .catch(giveWay);
         return;
       }
@@ -1350,7 +1356,14 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     for (const r of racers) if (!r.rec) (r.you ? m.myKeys() : m.keysOf(r.name)).then((k) => { if (k && trk === t) t.keys(r.n, k); });
   }
   let trackBuild = null;
-  function dropTrack(keep = false) { dropNames(); if (trk) trk.destroy(); trk = null; trackBuild = null; trackHost.replaceChildren(); trackHost.style.minHeight = ""; if (!keep) delete trackHost.dataset.road; }
+  /* The games' own switch, written as Settings writes it; that code is asked for at the press. */
+  soundBtn.addEventListener("click", () => {
+    const v = soundBtn.getAttribute("aria-pressed") !== "true";
+    soundShow(v);
+    if (trk && trk.sound) trk.sound(v);
+    import("../util/pref-write.js").then((m) => { m.writePreference("gameSounds", v); }).catch(() => {});
+  });
+  function dropTrack(keep = false) { soundBtn.hidden = true; dropNames(); if (trk) trk.destroy(); trk = null; trackBuild = null; trackHost.replaceChildren(); trackHost.style.minHeight = ""; if (!keep) delete trackHost.dataset.road; }
   if (wide.addEventListener) wide.addEventListener("change", () => { if (trackBuild) trackBuild(); });
   /* Everyone on your own run's clock, as their cursors are. A rival takes
      the flag when the room has said they finished, and not before. */
