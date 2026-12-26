@@ -2,7 +2,7 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
-## Release 1002-earth-rocks: an armadillo, three stones, and one grain of quartz (2026-12-26)
+## Release 1002: an armadillo, three stones, and one grain of quartz (2026-12-26)
 
 - A seventh subject, The Earth, after Astronomy, and its first unit, Rocks, for age 11 and up (art/stories/rocks.mjs, art/subjects/earth-rocks.mjs). Twelve lines, six terms, and six questions, from twelve pages of two public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-rocks.md). The crystals are worked out by a small program, so that each stone has the second reader's share of each mineral and no gaps.
 - The six units planned are in plans/the-earth.md, and the mistakes that the sources hold are in notes/boards/stories/subject-earth.md.
