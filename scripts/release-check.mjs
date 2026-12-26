@@ -444,7 +444,7 @@ const BOTH_BUILDS = ["play", "touch-keyboard", "child-settings", "boot-recovery"
      and the quiet it brings differ with accounts on (the picture menu). */
   "motion"];
 /* keystroke and frame timings: nothing else running (games-frames: the games at a slowed processor; fireworks: its scene has 4 ms; crew times a scripted typist; quarters-perf slows the CPU four times and times the picture's draw) */
-const ALONE = ["typing-perf", "quarters-perf", "games-frames", "games-sharp", "game-music", "game-music-keys", "fireworks", "race-road", "golf-links", "boss", "sky-stage", "footer", "crew", "first-load", "welcome", "touch-keyboard"];
+const ALONE = ["typing-perf", "quarters-perf", "games-frames", "games-sharp", "game-music", "game-music-keys", "fireworks", "race-road", "golf-links", "boss", "sky-stage", "footer", "crew", "first-load", "welcome", "touch-keyboard", "together"];
 const LAST = "upgrade";
 const NOT_RUN = {
   "crew-flash": "not part of this run: it counts flashes in sixteen cases in two themes and takes about an hour; run `npm run crew-flash` on its own after a change to the game's drawing",

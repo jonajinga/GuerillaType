@@ -343,7 +343,7 @@ if (B) {
         await p.waitForTimeout(250);
         const about = await p.evaluate((k) => { const d = document.getElementById(k + "-about"); return d && d.open ? d.textContent.replace(/\s+/g, " ") : ""; }, kind === "myth" ? "myths" : "correspondence");
         const eds = kind === "myth" ? [M.meta.source] : L.meta.sources;
-        chk(about.includes(`${D.items.length.toLocaleString("en-US")} ${kind === "myth" ? "tellings" : "letters"}`) && eds.every((s) => about.includes(s.title)) && /public domain in the United States/.test(about), `${url}: the i box counts the ${one} from the data and credits ${eds.length === 1 ? "the edition" : `each of the ${eds.length} editions`}`, about.slice(0, 240));
+        chk(about.includes(`${D.items.length.toLocaleString("en-US")} ${kind === "myth" ? "tellings" : "letters"}`) && eds.every((s) => about.includes(s.title)) && /Public domain/.test(about), `${url}: the i box counts the ${one} from the data and credits ${eds.length === 1 ? "the edition" : `each of the ${eds.length} editions`}`, about.slice(0, 240));
       }
       await ctx.close();
     }

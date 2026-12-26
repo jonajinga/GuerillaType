@@ -432,7 +432,7 @@ export const STORIES = Object.freeze([
     lines: [
       ["sky", "These three young ospreys hatched in one nest."],
       ["left", "Their parents feed them until they are ready to fly."],
-      ["middle", "The osprey is also called the fish hawk, and eats only fish."],
+      ["middle", "The osprey is also called the fish hawk, and eats mostly fish."],
       ["right", "Sharp spines on its soles hold a slippery fish."],
       ["nest", "The nest is on a platform in a parking lot."],
       ["twigs", "It stands at the Kennedy Space Center in Florida."],
@@ -693,7 +693,7 @@ export const STORIES = Object.freeze([
       ["lamps", "The bright streak is light from climbers' lamps."],
       ["tree", "A Joshua tree stands beside the rock."],
       ["ground", "A campground is near, so now and then people climb at night."],
-      ["hills", "Lamps for safety are the only lights allowed on the rocks."],
+      ["hills", "No light may be cast on the rocks but headlamps for safety."],
     ],
     parts: [
       ["stars"],
@@ -856,7 +856,7 @@ export const STORIES = Object.freeze([
     lines: [
       ["space", "This was taken from a space shuttle in June of 1991."],
       ["sinai", "The Sinai Peninsula fills the middle of the view."],
-      ["sea", "The land is so dry that no rivers muddy the Red Sea."],
+      ["sea", "The climate is so dry that the sea is clear of river mud."],
       ["gulf", "A great rift runs north from this gulf through the Dead Sea."],
       ["east", "It runs on as far as Turkey, at the top right."],
       ["med", "The haze over the Mediterranean may be dust on the wind."],
@@ -1002,7 +1002,7 @@ export const STORIES = Object.freeze([
       ["head", "It stares hard at its prey."],
       ["left", "The osprey is known as a fish hawk."],
       ["right", "Ospreys are often seen flying with a fish in their talons."],
-      ["body", "Fish are the only thing an osprey eats."],
+      ["body", "An osprey eats hardly anything but fish."],
       ["feet", "Here it reaches out with its talons."],
       ["tail", "It may nest in a tree, on a pole, on a rock, or on the ground."],
     ],

@@ -35,9 +35,11 @@
     10. Today names the day's picture and opens it.
     11. The list shows nineteen and Show all, which brings the rest.
     12. The large picture, from a stand-in for the data host. The first key and
-        the whole of a round wait for it nowhere; when it comes, the parts and
+        the whole of a round wait for it nowhere; nothing of it is laid within
+        300 ms of a key, though a round is typed without a pause; when it comes, the parts and
         the end take it, and the end is itself, point for point; if it is not
-        there the library's wide one is asked for; and a phone, and a device
+        there the library's wide one is asked for, and if neither is, the small
+        one stands and nothing is said; and a phone, and a device
         that asks to save data, ask for neither.
 
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-coming-to-light.mjs */
@@ -205,7 +207,7 @@ if (B) {
     const p = await open(view, id, { way, ...rest, before: async (p) => {
       if (saves) await p.addInitScript(() => Object.defineProperty(navigator, "connection", { value: { saveData: true } }));
       await p.route(/\/practice\/coming-to-light\//, async (r) => { const a = await r.fetch(), t = await a.text(); await r.fulfill({ response: a, body: t.replace(/<meta[^>]*gt-data[^>]*>/, `<meta name="gt-data" content="${HOST}">`) }); });
-      await p.route(`${HOST}/**`, async (r) => { const u = r.request().url(); if (!u.includes(STORIES.find((s) => s.id === id).pic)) return r.abort(); asked.push(u.match(/-(\w+)\.avif$/)[1]); await gate; return u.includes(none || "nothing") ? r.fulfill({ status: 404, body: "" }) : r.fulfill({ contentType: "image/avif", body }); });
+      await p.route(`${HOST}/**`, async (r) => { const u = r.request().url(); if (!u.includes(STORIES.find((s) => s.id === id).pic)) return r.abort(); asked.push(u.match(/-(\w+)\.avif$/)[1]); await gate; return u.includes(none || "nothing") ? r.fulfill({ status: 404, headers: { "access-control-allow-origin": "*" }, body: "" }) : r.fulfill({ contentType: "image/avif", headers: { "access-control-allow-origin": "*" }, body }); });
     } });
     const now = () => p.evaluate(() => { const i = document.querySelector(".gx-ctl__whole"), c = [...document.querySelectorAll(".gx-ctl__sheet canvas")]; return { wide: i.naturalWidth, widest: Math.max(0, ...c.map((e) => e.width)), parts: c.length, told: document.querySelector('meta[name="gt-data"]').content }; });
     return { p, asked, free, now };
@@ -220,6 +222,12 @@ if (B) {
     { const { p, free, now } = await larger(big, id, { held: true, way: "darkroom" }); await begin(p); await tell(p); await p.waitForTimeout(1600); const a = await now(); free(); const came = await until(p); await itself(p, "12. come after the end");
       chk(a.wide === 960 && came && !p.errors.length, "12. a round ends without it, and the end takes it when it comes", JSON.stringify([a, p.errors])); await p.context().close(); }
     { const { p, asked } = await larger(big, id, { none: "-sharp" }); await begin(p); chk(await until(p) && asked.join() === "sharp,wide", "12. where there is no such cut, the library's wide one is taken", asked.join()); await p.context().close(); }
+    { const { p, asked, now } = await larger(big, id, { none: "pictures/" }); await begin(p); await tell(p); await p.waitForTimeout(1600); const a = await now(), said = await p.textContent("#gx-live");
+      chk(a.wide === 960 && asked.join() === "sharp,wide" && !p.errors.length && !/not|could|error/i.test(said), "12. where there is neither, the small one stands and nothing is said", JSON.stringify([a, asked, said, p.errors])); await p.context().close(); }
+    { const { p, free, now } = await larger(big, id, { held: true }); await begin(p);
+      await p.evaluate(() => { window.__k = -1e9; window.__near = []; addEventListener("keydown", () => { window.__k = performance.now(); }, true); new MutationObserver((l) => { if (l.some((m) => m.addedNodes.length)) window.__near.push(Math.round(performance.now() - window.__k)); }).observe(document.querySelector(".gx-ctl__sheet"), { childList: true }); });
+      for (const [, text] of STORIES[0].lines) { await p.keyboard.type(text, { delay: 60 }); free(); } const came = await until(p), near = await p.evaluate(() => window.__near);
+      chk(came && near.length && near.every((n) => n >= 300) && (await now()).wide === 1600, "12. nothing of it is laid within 300 ms of a key, and the end takes it", near.join()); await p.context().close(); }
     for (const [name, view, extra] of [["a phone", { width: 390, height: 844 }, { deviceScaleFactor: 3, isMobile: true, hasTouch: true, screen: { width: 390, height: 844 } }], ["a phone on its side", { width: 844, height: 390 }, { deviceScaleFactor: 3, isMobile: true, hasTouch: true, screen: { width: 844, height: 390 } }], ["a device that asks to save data", big, { saves: true }]]) {
       const { p, asked, now } = await larger(view, id, extra); await begin(p); await tell(p); await p.waitForTimeout(1600); const a = await now(); await p.click('[data-ctl="full"]'); await p.waitForTimeout(500);
       chk(a.told === HOST && a.wide === 960 && !asked.length, `12. ${name} keeps the small one, on the full screen too`, JSON.stringify([a, asked])); await p.context().close();

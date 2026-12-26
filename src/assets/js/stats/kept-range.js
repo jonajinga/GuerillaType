@@ -16,6 +16,7 @@
    that reaches such a day is "cut", and the page says it counts from the
    runs kept. Pure functions of the profile, for node. */
 
+import { isLine } from "../engine/run-counts.js";
 import { SESSIONS_CAP } from "../engine/limits.js";
 
 const pad = (n) => String(n).padStart(2, "0");
@@ -23,7 +24,7 @@ export const localDay = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pa
 const num = (x) => Number(x) || 0;
 const time = (s) => (s && s.at ? Date.parse(s.at) : NaN);
 /* A run Stats averages: not flagged, typed something, with a speed. */
-export const counted = (s) => s && !s.suspect && Number.isFinite(Number(s.wpm)) && Number(s.chars) > 0 && Number.isFinite(time(s));
+export const counted = (s) => s && !s.suspect && !isLine(s) && Number.isFinite(Number(s.wpm)) && Number(s.chars) > 0 && Number.isFinite(time(s));
 
 /* The first moment of the day `days` days before tomorrow: today and
    the days - 1 before it. */

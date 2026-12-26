@@ -32,7 +32,7 @@ import { currentStreak } from "../engine/public-summary.js";
 import { fillDisc, setDiscPatch } from "../social/person.js";
 import { shownPicture, pictureChosen, PICTURE_EVENT } from "../social/my-picture.js";
 import { readSessionCache } from "../util/session-cache.js";
-import { myWorn, OUTFIT_EVENT } from "../social/my-outfit.js";
+import { myWorn, myWornLook, OUTFIT_EVENT } from "../social/my-outfit.js";
 /* Your whole body beside your picture (plans/gorilla-body.md). */
 import { parsePicture, DEFAULT_MARK } from "../og/picture.js";
 import { bodyFigureSvgWith } from "../og/body-figure.js";
@@ -227,8 +227,9 @@ export function mountYouHead(head = document.querySelector("[data-you-head]")) {
     const shown = cur && cur.l >= 1 ? ownShown(p) : null;
     const rank = shown ? shown.rank : null;
     /* What your picture wears from the Supply Depot (social/my-outfit.js). */
-    fillDisc(disc, handle, pic, rank && rank.n, myWorn(p), { patch: !rank || plateShown(head), hold: true });
-    paintBody(head, pic, myWorn(p), p);
+    /* With the colors on the parts that take them (og/dye.js), on the picture and on the body alike. */
+    fillDisc(disc, handle, pic, rank && rank.n, myWornLook(p), { patch: !rank || plateShown(head), hold: true });
+    paintBody(head, pic, myWornLook(p), p);
     paintDepotHead(head, myWorn(p), rank ? rank.name : "", handle || level);
     const unit = speedUnit(p);
     /* The line under the codename: the level and, when it is another

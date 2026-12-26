@@ -663,6 +663,29 @@ test("a book bookmark follows whoever read last, and marks for a different editi
 
 /* ---------------- rule 4: last writer, per field ---------------- */
 
+/* A set keeps the whole look beside it, in preferences.kitLooks, and not
+   in the set (social/my-sets.js). An older page knows no such preference:
+   whenever it saves a set it rewrites every set as a name and its things,
+   and it never writes kitLooks. Saving after a newer page, it must not
+   take the looks away. */
+test("a set's look, kept on a new page, is not lost to an older page that saves after it", () => {
+  const look = { field: { pic: "m:head:grin:teal:chimpanzee", body: "", dyes: ["dye-head-cobalt"], worn: "head-cap" } };
+  const fresh = device("devNew"), old = device("devOld");
+  fresh.p.preferences = { ...fresh.p.preferences, kits: [{ name: "Field", worn: ["head-cap"] }], kitLooks: look };
+  fresh.p.preferencesAt = { kits: "2026-03-01T00:00:00.000Z", kitLooks: "2026-03-01T00:00:00.000Z" };
+  /* The older page, four days later: it adds a set, writes the list as it knows it, and stamps the list alone. */
+  old.p.preferences = { ...old.p.preferences, kits: [{ name: "Field", worn: ["head-cap"] }, { name: "Parade", worn: ["frame-rope"] }] };
+  old.p.preferencesAt = { kits: "2026-03-05T00:00:00.000Z" };
+  catchUp(fresh, [upload(old)]); catchUp(old, [upload(fresh)]);
+  for (const d of [fresh, old]) {
+    eq(d.p.preferences.kitLooks, look, d.id);
+    eq(d.p.preferences.kits.map((k) => k.name).sort(), ["Field", "Parade"], d.id);
+  }
+  /* And a second round changes nothing. */
+  catchUp(fresh, [upload(old)]); catchUp(old, [upload(fresh)]);
+  for (const d of [fresh, old]) eq(d.p.preferences.kitLooks, look, d.id);
+});
+
 test("settings are last-writer-wins PER FIELD, so two devices changing different things both keep theirs", () => {
   const a = device("devA"), b = device("devB");
   a.p.preferences = { ...a.p.preferences, themePreset: "nord", soundTheme: "off" };

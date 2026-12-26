@@ -41,6 +41,7 @@
         account service's to test (workers/api/test/game-boards.test.ts).
     12. With accounts: the day's round posts itself, and what it sends
         passes the very check the service makes; told again, it is practice.
+    13. A figure that leans, at any lean, touches no mountain and no side.
 
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-star-by-star.mjs */
 import { chromium } from "./lib/gate-browser.mjs";
@@ -231,6 +232,23 @@ if (B) {
     chk(!bad.length, `7. ${view.width} by ${view.height}: every line of every story is whole and in view`, bad.slice(0, 5).join(", "));
   };
 
+  /* Every figure at every lean, every twelve degrees round, against the hill
+     as it is painted: its picture touches no mountain and no side. */
+  const leans = async ([w, h]) => {
+    const p = await open({ width: w, height: h + 100 }, "");
+    const r = await p.evaluate(async ([w, h, base]) => {
+      const [{ createHeavens }, { fetchFigure, storyOf }, { COUNTS }, { FIGURE }] = await Promise.all(["sky", "figures", "index"].map((n) => import(`${base}constellations-${n}.js`)).concat(import(`${base}constellation-field.js`)));
+      const box = document.createElement("div"); box.style.cssText = `position:fixed;left:0;top:0;width:${w}px;height:${h}px;z-index:9999`; document.body.append(box); const sky = createHeavens(box, { reduced: true }), bad = []; let ground = null, n = 0; sky.resize(w, h);
+      for (const con of Object.keys(COUNTS)) { await fetchFigure(con); const f = FIGURE[con], go = storyOf(con).lines.map(([l]) => f.stars.findIndex((v) => v[4] === l)); for (let d = -180; d < 180; d += 12) {
+        sky.open(f, go, (d * Math.PI) / 180);
+        if (!ground) { sky.step(0.016); const k = document.createElement("canvas"); k.width = w; k.height = h; const g = k.getContext("2d"); g.drawImage(sky.canvases[3], 0, 0, w, h); const e = g.getImageData(0, 0, w, h).data; ground = Array.from({ length: w }, (_, x) => { for (let y = 0; y < h; y++) if (e[(y * w + x) * 4 + 3] > 100) return y; return h; }); }
+        n++; if (sky.outline.some(([x, y]) => x < 0 || x > w || y < 0 || y > ground[Math.min(w - 1, Math.max(0, Math.round(x)))])) bad.push(`${con} ${d}`);
+      } }
+      return { n, bad, crest: Math.min(...ground) };
+    }, [w, h, `${B}/assets/js/games/`]);
+    chk(!r.bad.length && r.crest > 0 && r.crest < h, `13. ${w} by ${h}: no figure meets the hill or a side, at any of ${r.n} leans`, r.bad.slice(0, 8).join(", ")); await p.context().close();
+  };
+
   const tabs = async () => {
     const p = await open({ width: 320, height: 640 }, ""), out = [];
     for (const w of [320, 390, 1440]) { await p.setViewportSize({ width: w, height: 800 }); await p.waitForTimeout(150); out.push(...await p.evaluate((w) => [...document.querySelectorAll(".gx-mode, #game-start, #sbs-all, #sbs-list button")].filter((b) => b.scrollWidth > b.clientWidth + 1 || [...b.querySelectorAll("span")].some((s) => { const r = s.getBoundingClientRect(), q = b.getBoundingClientRect(); return !s.classList.contains("visually-hidden") && r.width && (r.left < q.left - 0.5 || r.right > q.right + 0.5 || s.scrollWidth > s.clientWidth + 1 && s.clientWidth > 0); })).map((b) => `${w} ${b.textContent.trim()}`), w)); }
@@ -334,7 +352,7 @@ if (B) {
     await p.context().close();
   };
   console.log("\nIn a browser");
-  const jobs = [...(process.env.FLASH ? [] : [fetched, () => grown({ width: 390, height: 844 }), () => grown({ width: 1440, height: 900 }), () => once({ width: 390, height: 844 }), () => once({ width: 1440, height: 900 }), () => ends({ width: 1440, height: 900 }, "dark", "Cru", 0, "Sco"), () => ends({ width: 390, height: 844 }, "light", "Leo", 2, "Cru"), () => fits({ width: 390, height: 460 }), () => fits({ width: 320, height: 568 }), () => fits({ width: 1440, height: 900 }), still, tabs, today, posts, () => nights({ width: 1440, height: 900 }, "north"), () => nights({ width: 390, height: 844 }, "south")]), ...FLASHES.map((f) => () => flash(f))];
+  const jobs = [...(process.env.FLASH ? [] : [fetched, () => grown({ width: 390, height: 844 }), () => grown({ width: 1440, height: 900 }), () => once({ width: 390, height: 844 }), () => once({ width: 1440, height: 900 }), () => ends({ width: 1440, height: 900 }, "dark", "Cru", 0, "Sco"), () => ends({ width: 390, height: 844 }, "light", "Leo", 2, "Cru"), () => fits({ width: 390, height: 460 }), () => fits({ width: 320, height: 568 }), () => fits({ width: 1440, height: 900 }), still, () => leans([390, 610]), () => leans([1440, 640]), tabs, today, posts, () => nights({ width: 1440, height: 900 }, "north"), () => nights({ width: 390, height: 844 }, "south")]), ...FLASHES.map((f) => () => flash(f))];
   const wide = Number(process.env.JOBS) || 3; await Promise.all(Array.from({ length: wide }, async () => { for (let j; (j = jobs.shift());) try { await j(); } catch (e) { chk(false, "a part of the gate ran to its end", e.message.split("\n")[0]); } }));
   await browser.close();
 }

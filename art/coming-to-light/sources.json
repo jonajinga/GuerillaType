@@ -1,5 +1,5 @@
 {
- "about": "Where each line of Coming to Light was read. `from` names the works, each with the day it was opened. `second` says when a reader who had not written the lines read the source again, and what came of it. `dealt` is the day's story on the first five days, which never change.",
+ "about": "Where each line of Coming to Light was read. `from` names the works, each with the day it was opened. `second` says when a reader who had not written the lines read the source again, and what came of it. `note` tells of a line that does not say just what its page says. `dealt` is the day's story on the first five days, which never change.",
  "dealt": "forest prairiedog molokai paris europa",
  "works": {
   "glaciers": {
@@ -896,8 +896,9 @@
      "from": "ospreys"
     },
     {
-     "text": "The osprey is also called the fish hawk, and eats only fish.",
-     "from": "ospreys"
+     "text": "The osprey is also called the fish hawk, and eats mostly fish.",
+     "from": "ospreys",
+     "note": "NASA's caption says fish make up its entire diet; the wording here was made milder on December 26, 2026, since ospreys now and then take other prey."
     },
     {
      "text": "Sharp spines on its soles hold a slippery fish.",
@@ -1292,7 +1293,7 @@
      "from": "cyclops"
     },
     {
-     "text": "Lamps for safety are the only lights allowed on the rocks.",
+     "text": "No light may be cast on the rocks but headlamps for safety.",
      "from": "cyclops"
     }
    ]
@@ -1524,7 +1525,7 @@
      "from": "sinai"
     },
     {
-     "text": "The land is so dry that no rivers muddy the Red Sea.",
+     "text": "The climate is so dry that the sea is clear of river mud.",
      "from": "sinai"
     },
     {
@@ -1743,8 +1744,9 @@
      "from": "osprey"
     },
     {
-     "text": "Fish are the only thing an osprey eats.",
-     "from": "osprey"
+     "text": "An osprey eats hardly anything but fish.",
+     "from": "osprey",
+     "note": "NASA's caption says fish are their sole food; the wording here was made milder on December 26, 2026, since ospreys now and then take other prey."
     },
     {
      "text": "Here it reaches out with its talons.",

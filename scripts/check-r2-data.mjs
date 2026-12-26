@@ -60,7 +60,7 @@ const rel = (p) => path.relative(ROOT, p);
 /* ── A. the sources ───────────────────────────────────────────────── */
 console.log("\nA. every address of the moved files goes through the base");
 {
-  const LIT = /["'`]\/(?:data\/(?:books|eb1911|dictionary)|assets\/img\/(?:covers|backgrounds|space|myths|game-loops))\/(?!sheets\/)/;
+  const LIT = /["'`]\/(?:data\/(?:books|eb1911|dictionary)|assets\/img\/(?:covers|backgrounds|space|myths|moon|game-loops))\/(?!sheets\/)/;
   const WRAP = /\b(?:dataUrl|DU|dataHref)\(/;
   const isComment = (l) => /^\s*(\/\/|\/\*|\*|\{#|#|<!--)/.test(l);
   const files = [
@@ -152,7 +152,7 @@ if (!NO_BUILD) {
 
     /* Every concrete address of a moved file. Unprefixed: a path at the
        start of a value. Prefixed: the base and the path. */
-    const PATHS = "(?:assets\\/img\\/(?:covers|(?:backgrounds|space|myths)(?!\\/sheets\\/|\\/[a-z0-9-]+-160\\.))\\/[A-Za-z0-9._\\/-]+\\.(?:avif|webp)|assets\\/img\\/game-loops\\/[a-z0-9-]+\\.mp4|data\\/(?:books|eb1911|dictionary)\\/[A-Za-z0-9._%\\/-]+\\.json)";
+    const PATHS = "(?:assets\\/img\\/(?:covers|(?:backgrounds|space|myths|moon)(?!\\/sheets\\/|\\/[a-z0-9-]+-160\\.))\\/[A-Za-z0-9._\\/-]+\\.(?:avif|webp)|assets\\/img\\/game-loops\\/[a-z0-9-]+\\.mp4|data\\/(?:books|eb1911|dictionary)\\/[A-Za-z0-9._%\\/-]+\\.json)";
     const BARE = new RegExp(`(?<![A-Za-z0-9.:_/-])\\/${PATHS}`, "g");
     const FULL = new RegExp(`${origin ? origin.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&") : "(?!)"}\\/${PATHS}`, "g");
     const moved = [...DATA_DIRS, COVER_DIR].map((d) => path.join(SITE, d) + path.sep);

@@ -245,7 +245,7 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-arena > :is(.gx-catch,.gx-storm,.gx-ciph){max-width:none;width:auto;margin-inline:calc(-1 * max(var(--gutter), env(safe-area-inset-left)))}
 .gx-place,.gx-place canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .gx-place__cut{position:absolute;inset:0;z-index:0;overflow:hidden;contain:strict}
-.gx-place .gx-place__bit{inset:0 auto auto 0;transform-origin:0 0;will-change:transform;overflow:visible}
+.gx-place__cut .gx-place__bit{position:absolute;display:block;inset:0 auto auto 0;pointer-events:none;transform-origin:0 0;will-change:transform;overflow:visible}
 /* The tag a word hangs on in the orchard: ink, paper, wood, and red, with
    blue for a frost and gold for a clear, each 4.5 to 1 or better. The stage
    is painted, so these keep their colors in both themes. */
@@ -334,7 +334,6 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 
 /* ── Star Shooter (games/stars.js): one canvas, drawn in the theme's
    ink and paper; the banner says which power-up is on. ── */
-.gx-stars__sky{position:absolute;inset:0;display:block;width:100%;height:100%}
 /* A new personal best: fireworks over the end screen, never in the way. */
 
 /* ── Typing Golf (games/golf.js): the hole's text set large, done
@@ -682,12 +681,21 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
    each a key, its picture on a night of its own in every theme. */
 .wbw{max-width:72rem;margin:0 auto}
 .gx:is([data-state="count"],[data-state="play"],[data-state="pause"],[data-state="loading"]) ~ .wbw{display:none}
-.wbw__list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(6.25rem,11vw,9.5rem),1fr));gap:var(--space-4) var(--space-3)}
+.wbw__list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(5rem,9vw,8.75rem),1fr));gap:var(--space-3)}
+.wbw__group{border-top:1px solid var(--rule-soft)}
+.wbw__group summary{display:flex;align-items:center;gap:var(--space-3);min-height:3rem;cursor:pointer;list-style:none}
+.wbw__group summary::-webkit-details-marker{display:none}
+.wbw__group summary h3{margin:0;font-size:var(--fs-400)}
+.wbw__group summary small{color:var(--fg-2);font-size:var(--fs-300);font-variant-numeric:tabular-nums}
+.wbw__group summary::after{content:"";width:.5rem;height:.5rem;margin:-.25rem .25rem 0 auto;border:solid var(--fg-2);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);transition:transform var(--t-fast) var(--ease)}
+.wbw__group[open] summary::after{margin-top:.25rem;transform:rotate(225deg)}
+.wbw__group[open]{padding-bottom:var(--space-4)}
 .wbw__list li{margin:0}
 .wbw__list button{display:grid;grid-template-rows:auto 1fr auto;gap:var(--space-1);width:100%;height:100%;padding:0 0 var(--space-2);border:0;background:none;color:var(--fg-0);font:inherit;text-align:left;cursor:pointer}
 .wbw__list canvas{display:block;width:100%;aspect-ratio:1;border-radius:var(--radius);background:#0a1024}
 .wbw__list button:hover > span{text-decoration:underline;text-underline-offset:3px}
 .wbw__list small{display:flex;flex-wrap:wrap;gap:0 var(--space-3);color:var(--fg-2);font-size:var(--fs-300);font-variant-numeric:tabular-nums}
+.wbw__list small:not(:has(b)){position:absolute}
 .wbw__list b{font-weight:var(--fw-regular)}
 /* ── All Hands (games/crew.js): an airship's stage over the crew's
    machines ──

@@ -476,6 +476,51 @@ Not proven: a real phone, Safari, Firefox, and the worker's memory.
 - To come with the race's own branch: the rival drives on when it is in first, and the person's car still crosses the line (`rivalHome`, `arrive`); the four lines the welcome added to the road are carried there.
 - Not proven: a real phone, Safari, Firefox, a real screen reader. The slowed phone slows the page's thread and probably not a worker.
 
+### W5 as built (December 25, 2026)
+
+- Under the first screen: a shelf of twelve books and every place by name, then the camp at the foot, which the layout already drew. It is HTML, CSS, and lazy pictures; nothing new loads before the first screen is answered, and the first screen is the same to the pixel at 390 by 844 and 1440 by 900, but for the two links under the doors with accounts.
+- **The shelf** (`src/_data/welcomeBooks.js`): the library's six starters and six more as well known, no author twice. A cover is a link to its book; once the rooms' script is in, a press opens that book in the Read a book room with its own title, author, and first paragraph. The lines are in the page (about 5 KB), none over 52 letters, so a press waits for nothing and the typing box keeps its height. On a phone the shelf is one row, three whole covers and the edge of a fourth, the measure the owner chose for the library's own shelves; from 768 px it is two rows of six.
+- **The directory** (`src/_data/welcomePlaces.js`): five groups, each name the menus' own, each count from `everything.js` and read by the gate against the data. Yours has no counts, as on You's own page. With accounts Classes stands first under Play. In a child's place the rows and figures not for a child go, by the site's own mechanism.
+- **For parents, For teachers** stand under the doors with accounts, where a child's place and classes are. They open the guide's own articles.
+- Words: 66,231 before and 66,235 after with accounts, ceiling 66,250. The two links are the only new strings. No rule was bent.
+- The page's calm ceilings rose, since it is a longer page by design: words 48 to 97 and 81 to 130 without accounts, 50 to 109 and 90 to 149 with; screens 2.3 to 4.3 on a phone and 2 to 3.6 on a computer; controls in the first screen 13 to 15 with accounts, for the two links.
+- HTML: 37 to 41 KB compressed without accounts, 35 to 39 with. Before load the page asks for about 1,165 KB against 1,126 at W4.
+- The sled stands a third of the way down its slope in a still picture, clear of the pines, on the welcome alone (`e.sled`); Fireworks draws what it drew, pixel for pixel in 48 pictures.
+- The gate `welcome` has parts AF to AL for the lower page, and part W holds a kept Dvorak: the coordinating session found the keyboard room reading the layout from the wrong place, and mended it.
+- **For W6:** a letter typed while the page is scrolled down types the line out of view. On a long page the text must come back into view at the first key.
+- Not proven: a real phone, Safari, Firefox, a real screen reader.
+
+### W6 as built (December 26, 2026)
+
+- A line typed on the first screen is kept as a run. It is in History as a word test of its words, typed as practice, so it sets no personal best, and it is marked `line` in the record (`pk`). A room's line is a demonstration and is not kept. With Save results off nothing is kept or written down.
+- **What a line counts toward.** History, time typed, the day, the streak, the daily goal, and Service: yes. Averages, the trend, usual speed, fastest run, a class's summary, and a game's starting pace: no. Level and rank: no, since no key timings are fed, as with a picture story. Leagues: never, since only ranked runs count there. Missions, achievements that count runs, and their coins: no, since it is a run too short to count (`isLine` in `engine/run-counts.js`). A newcomer's first real test is the whole of their first average, and the gate proves it. One achievement can still come from lines, every finger used, which is read from the keys.
+- **The account service** reads neither the list of kinds nor the mark. The mark travels inside the profile's own copy, which sync stores and returns unread, so an older service keeps the run whole. The service is told the run's time, accuracy, keys, evenness, and date, with no kind.
+- **The figures are the engine's.** The page's inline script judges and counts by the engine's own code, bundled into it at build time (`lib/welcome-engine.js`, about 10 KB, 3.8 compressed). Typing lines up again at each space, speed counts whole right words, and Backspace with Ctrl takes back a word. Before, a letter left out put the rest of the line wrong and the line never ended. A person's own typing rules are not applied here; the run is recorded as standard.
+- **How it is kept.** The finished line is written to localStorage at its last key, and `pages/welcome-keep.js` types it again through `TypingEngine` and keeps what the engine says, through `story/save-run.js`. The line is taken out of storage before it is recorded and its id is its run's, so two tabs count it once. A line left by a page that was closed is kept at the next visit to the welcome, on its own day. The engine is preloaded when the page is idle after the first key (about 380 KB, 134 compressed) and runs only once the line is done; the run is kept about 0.6 seconds after the last key.
+- **Key time** on the slowed phone, median and worst in milliseconds: the first line 14.6 and 31.2 without accounts, 13.4 and 36.1 with; a whole line and into the next, with the engine arriving, 13.8 and 33.2, and 12.6 and 33.6; the same with 1,000 runs already kept, 14.1 and 38.5, and 12.8 and 33.9. The budget is 26 and 50.
+- After a first line under 92% accuracy, Learn the keys is the filled button and opens its room; Next test is filled after every other. The offer to install never follows a line of the welcome.
+- A screen reader is told the start, each word as it is reached, and the end, in the test's own words, as much as Read the test aloud asks for. The rooms say what they said.
+- A key typed with the words scrolled out of sight brings them back at once. With the focus on a link or a button down the page, or in the camp's line, the keys are left alone.
+- The race room's car goes by the page's own count of right letters, and Get faster ends on the result's own speed.
+- Shared files touched: `engine/session-recorder.js` (a run's own time and id, and whether the offer to install may follow), `story/save-run.js` (a test in all but its page), `service-report.js` (a run's own date), `a11y/test-reader.js` (the end's words, exported), `pwa.js`, and the files that average, each by the one test `isLine`.
+- No word was added to the interface. No rule was bent.
+- The gate `welcome` has parts BA to BF: twelve lines typed with the same keys at the same times here and in the typing test, the run kept once, the key time with the engine arriving, the beginner's button, the words said, and the scroll.
+- Not proven: a real phone, Safari, Firefox, a real screen reader, or a signed-in sync of such a run, which was read from the code only.
+- Seen and left: `story/save-run.js` reads a picture story's layout from the wrong place, so a story is always recorded as QWERTY. Told to the coordinating session.
+
+### The lower page, drawn (December 25, 2026)
+
+The coordinating session's judgment on W5 as built: the shelf is right, and the directory was four phone screens of plain text above a footer that lists many of the same places. What changed, and what above no longer holds:
+
+- **Games** stands between the shelf and Everything: the first twelve games, which fill whole rows of four and of six, each the games page's own picture and loop (`partials/game-pic.njk`, `pages/games-loops.js`), with All games under them. On a phone it is the shelf's row, square. The page's own small script asks for the pictures and the player when the row is within 400 px of the view, and not before.
+- **Everything** is only the places the page has not shown: no door's place, no Books, no Games. Each is its address's icon with its name and its count, in one grid. The five groups are gone: with so few places they left holes, and a group of one without accounts.
+- **One measure of space**, 72 px, between the parts and before the camp. Without accounts the first is 104, or Library would show on the first screen at 1440 by 900.
+- The gate `welcome` has the new part AM for the games.
+
+### For W5 or W6, from the coordinating session (December 25, 2026)
+
+New on the site since this plan: Race starts five seconds from the press, newcomers have pictures of their own, and people have whole bodies. The village's figures may be real people of the site's own kinds, and the race room may start as Race now does.
+
 ### The site's own on-screen keyboard (the owner, December 25, 2026)
 
 The site's own on-screen keyboard is to come up first on phones in every mode; another branch builds it. The welcome's line will use it too, and must not load it before the first tap is answered. The way is agreed with that work after its first release. Until then the welcome keeps the phone's own keyboard.

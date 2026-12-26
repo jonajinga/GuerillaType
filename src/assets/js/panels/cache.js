@@ -25,7 +25,8 @@ import { getActive } from "../profiles.js";
 import { myCoat } from "../social/my-picture.js";
 import { coatSvg } from "../og/picture.js";
 import { ITEMS, itemById, ownedIds, MAX_GEAR, gearCount, SLOTS, purchasesOf, depotOf, cleanTrade, setText } from "../engine/depot.js";
-import { myWorn, myKits, saveKit, deleteKit, wearKit, setWorn, onMyOutfit, codenameFlagOn, setCodenameFlag, setShowWorn } from "../social/my-outfit.js";
+import { saveSet, deleteSet, wearSet, setLook, wearingSet, lookNow, sameLook, putBack } from "../social/my-sets.js";
+import { myDyes, myWornLook, withMyDyes, myWorn, myKits, setWorn, onMyOutfit, codenameFlagOn, setCodenameFlag, setShowWorn } from "../social/my-outfit.js";
 import { showWornOn } from "../social/worn.js";
 import { coinsNow } from "../social/my-coins.js";
 import { listedHere } from "../social/purse-kept.js";
@@ -35,8 +36,8 @@ import { room } from "./quarters-part.js";
 import { allEntries as keyboardEntries, SECTIONS as KEYBOARD_SECTIONS, usedNow, openKeyboard } from "./depot-keyboards.js";
 import { isBoardId } from "../keyboards/parts.js";
 import { fillKeyboards, knowPartnerKeyboards } from "../keyboards/draw.js";
-import { myPicture } from "../social/my-picture.js";
-import { parsePicture } from "../og/picture.js";
+import { myPicture, myBodyValue } from "../social/my-picture.js";
+import { parsePicture, coatIn } from "../og/picture.js";
 import { itemArtSvg, outfitSvg } from "../og/outfit.js";
 import { hasPortrait, portraitSvg, portraitMark, fillPortraits } from "../util/shop-portrait.js";
 import { fillDisc } from "../social/person.js";
@@ -66,7 +67,7 @@ const slotName = (it) => (SLOTS.find((s) => s.id === it.slot) || {}).name || "";
 /* The groups of the collection, from the head down, then what is around
    the picture, then what is used, then the keyboards by their shelves. */
 const GROUPS = [
-  ...[["head", "Head"], ["face", "Face"], ["neck", "Neck"], ["back", "Back"], ["flag", "Flags"], ["look", "Face and body"], ["frame", "Frames"], ["bandana", "Bandanas"], ["background", "Backgrounds"], ["nameplate", "Nameplates"], ["cursor", "Cursors"], ["effect", "Personal best effects"]]
+  ...[["head", "Head"], ["face", "Face"], ["neck", "Neck"], ["back", "Back"], ["flag", "Flags"], ["look", "Face and body"], ["frame", "Frames"], ["bandana", "Bandanas"], ["color", "Colors"], ["background", "Backgrounds"], ["nameplate", "Nameplates"], ["cursor", "Cursors"], ["effect", "Personal best effects"]]
     .map(([slot, title]) => ({ key: slot, title, total: ITEMS.filter((it) => it.slot === slot).length })),
   ...KEYBOARD_SECTIONS.map((s) => ({ key: s.slot, title: s.head, keyboard: true, total: s.group === "partners" ? 0 : ITEMS.filter((it) => it.slot === "keyboard" && it.group === s.group).length })),
 ];
@@ -96,10 +97,10 @@ function say(text, back = null) {
 }
 /* Run a change of outfit, and say it with the way back to what was worn. */
 function change(fn) {
-  const was = myWorn();
+  /* The whole look, since a set changes more than the things (social/my-sets.js). */
+  const was = lookNow(myWorn());
   const text = fn();
-  const now = myWorn();
-  say(text, was.length === now.length && was.every((id) => now.includes(id)) ? null : was);
+  say(text, sameLook(was, lookNow(myWorn())) ? null : was);
 }
 
 /* When each thing came, for Newest: the last purchase or trade that
@@ -132,11 +133,11 @@ function paint() {
   root.toggleAttribute("data-empty", nothing);
 
   /* The picture, and how much it wears. */
-  const sig = JSON.stringify([handle, pic, worn]);
+  const sig = JSON.stringify([handle, pic, myWornLook(p), myBodyValue(p)]);
   if (root.dataset.pic !== sig) {
     root.dataset.pic = sig;
-    fillDisc(q("[data-cache-preview]"), handle, pic, 0, worn);
-    fillDisc(q("[data-cache-bar-pic]"), handle, pic, 0, worn);
+    fillDisc(q("[data-cache-preview]"), handle, pic, 0, myWornLook(p));
+    fillDisc(q("[data-cache-bar-pic]"), handle, pic, 0, myWornLook(p));
   }
   const wearing = on.length ? `Wearing ${on.length}` : "Nothing worn", gear = `Gear ${gearCount(worn)} of ${MAX_GEAR}`;
   q("[data-cache-count]").textContent = `${wearing}. ${gear}.`;
@@ -197,15 +198,19 @@ function paintKits(p, worn, any) {
   const el = q("[data-cache-kit-rows]");
   const kits = myKits(p);
   const who = sheetWho();
-  const next = JSON.stringify([kits, worn, who]);
+  /* A set keeps the whole look (social/my-sets.js): its own character, coat and colors are drawn, and it is worn when all of it is on. */
+  const looks = kits.map((k) => setLook(k.name, p));
+  const next = JSON.stringify([kits, worn, who, looks, myPicture(), myBodyValue(p), myWornLook(p)]);
   if (el._sig === next) return;
   el._sig = next;
   const focus = el.contains(document.activeElement) ? document.activeElement.dataset.kit : "";
   el.innerHTML = kits.map((k, i) => {
-    const same = k.worn.length === worn.length && k.worn.every((id) => worn.includes(id));
+    const same = wearingSet(k.name, worn, p);
+    const lk = looks[i], pic = lk && lk.pic ? parsePicture(lk.pic) : null, its = pic && pic.kind === "mark" ? { who: pic.who, face: pic.face, band: pic.band } : who;
+    const coat = lk && lk.body ? coatIn(lk.body, its.who) : myCoat(its.who);
     const n = k.worn.length;
     const name = htmlEscape(k.name);
-    return `<li class="cache-kit"><span class="cache-kit__pic" aria-hidden="true">${coatSvg(outfitSvg({ ...who, worn: k.worn, size: 72, seed: `kit${i}` }), myCoat(who.who))}</span>`
+    return `<li class="cache-kit"><span class="cache-kit__pic" aria-hidden="true">${coatSvg(outfitSvg({ ...its, worn: lk ? [...k.worn, ...lk.dyes] : k.worn, size: 72, seed: `kit${i}` }), coat)}</span>`
       + `<span class="cache-kit__name">${name}</span><span class="cache-kit__what">${n === 1 ? "1 thing" : `${n} things`}</span>`
       + `<button type="button" class="btn cache-kit__wear" data-kit="${name}" aria-pressed="${same}" aria-label="${same ? "Wearing" : "Wear"} the kit ${name}">${same ? `${icon("check")}<span>Wearing it</span>` : "<span>Wear it</span>"}</button>`
       + `<button type="button" class="cache-kit__delete" data-kit-delete="${name}" aria-label="Delete the kit ${name}">${icon("trash-2")}</button></li>`;
@@ -232,6 +237,8 @@ function tile(x) {
   const mark = `<span class="cache-tile__state" data-state></span>`;
   /* A keyboard, or a part of one, opens its sheet: it is fitted on the workbench. */
   if (x.e) return `<li class="cache-tile" id="${id}"><button type="button" class="cache-tile__btn" data-keyboard="${id}" aria-haspopup="dialog"><span class="cache-tile__art kb-art" data-kb="${id}" data-kb-view="portrait" data-kb-width="64" aria-hidden="true"></span><span class="cache-tile__name">${name}</span>${mark}</button></li>`;
+  /* A color is held, never worn: its tile opens its sheet, and a part of your picture names it (og/dye.js). */
+  if (x.it && x.it.slot === "color") return `<li class="cache-tile" id="${id}"><button type="button" class="cache-tile__btn" data-more="${id}" data-color="${id}" aria-haspopup="dialog"><span class="cache-tile__art" aria-hidden="true">${artOf(x.it, 64)}</span><span class="cache-tile__name">${name}</span>${mark}</button></li>`;
   return `<li class="cache-tile" id="${id}"><button type="button" class="cache-tile__btn" data-wear="${id}" aria-pressed="false"><span class="cache-tile__art" aria-hidden="true">${artOf(x.it, 64)}</span><span class="cache-tile__name">${name}</span>${mark}</button>`
     + `<button type="button" class="cache-tile__info" data-more="${id}" aria-haspopup="dialog" aria-label="About ${name}">${icon("info")}</button></li>`;
 }
@@ -256,10 +263,11 @@ function paintCollection(p, owned, boards, worn, fitted) {
     fillKeyboards(el);
   }
   /* What each tile says of itself: written only where it changed. */
+  const inUse = new Set(Object.values(myDyes(p)).filter(Boolean).map((c) => `color-${c}`));
   for (const li of el.querySelectorAll(".cache-tile")) {
     const b = li.querySelector(".cache-tile__btn"), id = li.id;
     const it = b.dataset.wear ? itemById(id) : null;
-    const isOn = it ? worn.includes(id) : fitted.has(id);
+    const isOn = it ? worn.includes(id) : b.dataset.color ? inUse.has(id) : fitted.has(id);
     const text = isOn ? (it && !isUsed(it) ? "Worn" : "In use") : listedHere(id) ? "Listed" : "";
     if (li.dataset.said === text) continue;
     li.dataset.said = text;
@@ -345,7 +353,7 @@ function start(el, opts, scope) {
   const onClose = () => setTimeout(() => { if (scope.alive && (document.activeElement === document.body || !document.activeElement)) focusOn(q("[data-cache-count]")); }, 0);
   const sheet = mountItemSheet({
     art: async (id, o) => (hasPortrait(id) ? portraitSvg(id, (o && o.size) || 112) : itemArtSvg(id, { ...sheetWho(), tight: true, ...o })),
-    picture: async (worn, o) => coatSvg(outfitSvg({ ...sheetWho(), worn, ...o }), myCoat(sheetWho().who)),
+    picture: async (worn, o) => coatSvg(outfitSvg({ ...sheetWho(), worn: withMyDyes(worn), ...o }), myCoat(sheetWho().who)),
     balanceNow,
     buyVia: async () => ({ ok: false, reason: "not-sold" }),
     sellVia,
@@ -371,7 +379,7 @@ function start(el, opts, scope) {
     if ((id = hit("more")) != null && sheet) { sheet.ownIt(id); return; }
     if (e.target.closest("[data-cache-back]")) {
       const back = undo;
-      if (back && setWorn(back)) say("Your picture is as it was.");
+      if (back && putBack(back, setWorn)) say("Your picture is as it was.");
       focusOn(q("[data-cache-count]"));
       return;
     }
@@ -387,9 +395,9 @@ function start(el, opts, scope) {
     if (e.target.closest("[data-cache-top]")) { window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); focusOn(q("[data-cache-count]")); return; }
     if ((id = hit("keyboard")) != null) { const en = keyboardEntries(getActive()).find((x) => x.key === id); if (en) openKeyboard(en, keyboardCtx); return; }
     if ((id = hit("thing")) != null && QUARTERS) { const en = allEntries(getActive()).find((x) => x.key === id); if (en) openQuarters(en, quartersCtx); return; }
-    if ((id = hit("kit")) != null) { change(() => (wearKit(id) ? `Wearing the kit ${id}.` : "This browser could not save that. Try again.")); return; }
+    if ((id = hit("kit")) != null) { change(() => (wearSet(id) ? `Wearing the kit ${id}.` : "This browser could not save that. Try again.")); return; }
     if ((id = hit("kit-delete")) != null) {
-      if (deleteKit(id)) say(`Deleted the kit ${id}.`);
+      if (deleteSet(id)) say(`Deleted the kit ${id}.`);
       paint();
       const first = root.querySelector("[data-kit]") || q("[data-cache-kit-save] summary");
       if (first) first.focus();
@@ -402,7 +410,7 @@ function start(el, opts, scope) {
     if (!name) { say("Give the kit a name first."); input.focus(); return; }
     const had = myKits().some((k) => k.name.toLowerCase() === name.toLowerCase());
     if (!had && myKits().length >= 6) { say("Six kits are saved already. Delete one to save another."); return; }
-    if (saveKit(name)) {
+    if (saveSet(name)) {
       say(had ? `Saved the kit ${name} again with what you wear now.` : `Saved the kit ${name}.`);
       input.value = "";
       const d = q("[data-cache-kit-save]");

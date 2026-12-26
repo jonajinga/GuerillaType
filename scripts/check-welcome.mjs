@@ -78,6 +78,62 @@
       after Backspace, its picture is what story/shape.js says of that count.
    AE. What a room fetches is asked for when its door is first pressed, and
       not before; and how much it is.
+   The page under the first screen (W5):
+   AF. The counts of books and of games, and each count in Everything, are
+      the data's own, read here from the data's files; each name is the menus'
+      or that of the page of everything; each icon is the one its address has
+      there; each link answers; and no place is on the page twice under the
+      first screen, nor in Everything if a door leads to it.
+   AG. For parents and For teachers are under the doors with accounts, fade
+      with them, and answer; without accounts they are not there.
+   AH. The twelve covers: a title, a picture with its room kept, and a link
+      that answers. With scripts off each is a link. Pressed, the first, the
+      seventh, and the last open the book room at their own title, author,
+      cover, and first paragraph; the first line types to its end; nothing
+      moves; and Back returns the focus to the cover, in view. No line a
+      cover brings is taller than the typing box, at any width.
+   AI. Scrolled from top to bottom on the slowed phone, nothing shifts.
+   AJ. No word under the first screen is cut and nothing runs wide at 320,
+      390, 768, and 1440 px, and each link is 44 px tall; the shelf and the
+      games are each one row that shows the edge of a fourth on a phone, and
+      two rows of six from 768, but that the games
+      are three rows of four until 1024 and the first eight, two rows of
+      four, from there. Everything is two to a row on a
+      phone, at most a screen and a half tall, and four to a row from 768. The
+      space between each two parts, and before the camp, is one measure.
+   AK. Nothing of the lower page shows on the first screen, and the camp is
+      whole when it is scrolled to.
+   AL. A child's place shows no place it may not have, no book that is no
+      child's, and no figure that counts them (with accounts).
+   AM. The games: each picture and loop is the games page's own, in its order,
+      the first dozen, and All games. No picture of theirs
+      and no player is asked for before the row is near the view; then each
+      tile has its still. On a phone the tiles in view play one at a time and
+      no other does, and on a computer the one pointed at. With motion off by
+      the device or the site's switch, or the data saver on, none. With scripts
+      off the pictures are there.
+   The lines kept as runs (W6; lib/welcome-engine.js, pages/welcome-keep.js):
+   BA. The same keys at the same times give the same speed and accuracy here
+      and in the typing test's own page: clean, fast, slow, with mistakes left
+      in and put right, with a letter or a space too many or too few; and the
+      run that is kept has the same two figures.
+   BB. A line is in the history once, as a word test of its words, with no
+      best; the next line is another; a room's line and a page opened again
+      add none; one left by a closed page is kept at the next visit, on its
+      own day, once, whatever the tabs; with Save results off none is; and
+      none raises the offer to install. In a child's place it is the child's.
+      It makes no average, usual speed, level, or rank, and earns no
+      achievement and no coin for a run; the first test after it is the whole
+      of the first average.
+   BC. Nothing of the engine is asked for before the first key; and, as E,
+      over a whole line, with the engine arriving, and into the next, while
+      the first is kept, with an empty history and with a long one.
+   BD. Under 92% the filled button is Learn the keys, which opens its room;
+      otherwise it is Next test; always one, and nothing under it moves.
+   BE. A screen reader is told what a test tells it, as much as Read the test
+      aloud asks for; a room says what it said.
+   BF. A key typed with the words scrolled out of sight brings them back and
+      is typed; on a link, or in the camp's own line, it does neither.
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-welcome.mjs
           (npm run welcome; needs _site served; GT_ACCOUNTS=1 for the build
@@ -94,11 +150,12 @@ import { mulberry32 } from "../src/assets/js/util/rng.js";
 const B = (process.env.BASE_URL || "http://localhost:8765").replace(/\/$/, "");
 const SITE = resolve(process.env.SITE || join(process.cwd(), "_site"));
 const ACCOUNTS = process.env.GT_ACCOUNTS === "1";
-const ONLY = new Set(String(process.env.WELCOME_ONLY || "A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,AA,AB,AC,AD,AE").toUpperCase().split(",").map((s) => s.trim()).filter(Boolean));
+const ONLY = new Set(String(process.env.WELCOME_ONLY || "A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,AA,AB,AC,AD,AE,AF,AG,AH,AI,AJ,AK,AL,AM,BA,BB,BC,BD,BE,BF").toUpperCase().split(",").map((s) => s.trim()).filter(Boolean));
 const URL_ = "/welcome/";
 const LINKS = ["/lessons/", "/practice/", "/library/", "/games/", ACCOUNTS ? "/race/" : "/picture-stories/", "/first-keys/"];
-/* H: measured on December 25, 2026. */
-const WORDS = { 390: 26, 1440: 23 };
+/* H: measured on December 25, 2026. With accounts, For parents and For
+   teachers are four words more. */
+const WORDS = ACCOUNTS ? { 390: 30, 1440: 27 } : { 390: 26, 1440: 23 };
 /* D: how many scripts more than /about/ with its camp the page may ask for.
    Nine are the village's own: the page's part, the worker, the painter, five
    of the scenery's, and util/rng.js. Measured on December 25, 2026: 130
@@ -356,7 +413,7 @@ if (ONLY.has("F")) {
   });
   chk(s.shown && /^\d[\d,.]* wpm$/.test(s.speed) && /100(\.0)?% accuracy/.test(s.acc), "the speed and the accuracy show", s.acc.replace(/\s+/g, " "));
   chk(s.filled.length === 1, "with one filled button in main", s.filled.join());
-  chk(s.status.startsWith(s.speed) && /accuracy$/.test(s.status), "the status line holds the result", s.status);
+  chk(s.status.startsWith(`Test finished: ${s.speed.split(" ")[0]} words per minute, 100`) && /percent accuracy\.$/.test(s.status), "the status line holds the result", s.status);
   chk(!s.body, "the focus is not dropped", s.focus);
   chk(faded === "0.25" && s.faded === "1", "the links fade while a line is typed, and return", `${faded}, ${s.faded}`);
   chk(Math.abs(s.top - top) < 0.5, "nothing under the words has moved", `${top} ${s.top}`);
@@ -481,9 +538,9 @@ if (ONLY.has("K")) {
       const ground = (e) => { for (; e; e = e.parentElement) { const g = rgba(getComputedStyle(e).backgroundColor); if (g[3] === 255) return g; } return [255, 255, 255, 255]; };
       const lum = (q) => { const [r, g, b] = q.map((x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
       const ratio = (e) => { const a = lum(rgba(getComputedStyle(e).color)), b = lum(ground(e)); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); };
-      return new Promise((done) => setTimeout(() => done({ bg: ground(document.body).join(), letters: ratio(document.querySelectorAll("#welcome-words .welcome-ch")[3]), names: Math.min(...[...document.querySelectorAll(".welcome-door > span:last-child")].map(ratio)), line: ratio(document.querySelector(".welcome-lead")) }), 400));
+      return new Promise((done) => setTimeout(() => done({ bg: ground(document.body).join(), letters: ratio(document.querySelectorAll("#welcome-words .welcome-ch")[3]), names: Math.min(...[...document.querySelectorAll(".welcome-door > span:last-child, .welcome-grown a, .welcome-below :is(h2, h3, a, span)")].map(ratio)), line: ratio(document.querySelector(".welcome-lead")) }), 400));
     }, theme);
-    chk(Math.min(s.letters, s.names, s.line) >= 4.5, `${theme}: the letters to type, the links' names, and the line are 4.5 to 1`, `${s.letters.toFixed(2)}, ${s.names.toFixed(2)}, ${s.line.toFixed(2)} on ${s.bg}`);
+    chk(Math.min(s.letters, s.names, s.line) >= 4.5, `${theme}: the letters to type, the links' names, the lower page, and the line are 4.5 to 1`, `${s.letters.toFixed(2)}, ${s.names.toFixed(2)}, ${s.line.toFixed(2)} on ${s.bg}`);
     await ctx.close();
   }
 }
@@ -918,6 +975,28 @@ if (ONLY.has("W")) {
   }
   chk(!wrong.length && went > long.length * 0.8, "on a computer the key that stands up is the next letter's, and a key typed goes down", `${wrong.slice(0, 3).join("; ")} ${went} of ${long.length} seen down`);
   await desk.ctx.close();
+  /* A layout kept in Settings is the one drawn: Dvorak's home row, not QWERTY's. */
+  const own = await open(DESK), d = own.p;
+  await doorsUp(d);
+  const kept = await d.evaluate(async () => {
+    const rooms = performance.getEntriesByType("resource").map((e) => e.name).find((n) => /welcome-rooms/.test(n));
+    const { updateActive, getActive } = await import(new URL("../profiles.js", rooms).href);
+    updateActive((q) => { q.settings.layout = "dvorak"; });
+    return getActive().settings.layout;
+  });
+  await d.reload({ waitUntil: "load" });
+  await doorsUp(d);
+  await d.click(doorOf("learn"));
+  await d.waitForFunction(() => document.querySelector(".welcome-keys [data-k='a']"), null, { timeout: 15000 });
+  await d.waitForTimeout(1500);
+  const home = await d.evaluate(() => {
+    const at = (k) => document.querySelector(`.welcome-keys [data-k="${k}"]`).getBoundingClientRect();
+    /* The key wanted stands a little higher than its row. */
+    const y = Math.round(at("o").top);
+    return [..."oeuidhtns"].filter((k) => Math.round(at(k).top) === y).join("") + " " + (Math.abs(at("a").top - y) < 12 && at("a").left < at("o").left && at("o").left < at("e").left);
+  });
+  chk(kept === "dvorak" && home === "oeuidhtns true", "a kept Dvorak is the keyboard drawn: its home row is a o e u i d h t n s", `${kept}: ${home}`);
+  await own.ctx.close();
 }
 
 /* ---- X ---- */
@@ -1072,7 +1151,7 @@ if (ONLY.has("AC") && ACCOUNTS) {
     await paced(p, line, gap);
     await p.waitForTimeout(3200);
     const a = await cars(p); await p.waitForTimeout(600); const b = await cars(p), ahead = a.you - a.rival;
-    chk((name === "fast" ? ahead > 1 : ahead < 0) && a.land === b.land, `${name}: at the end the person's car is ${name === "fast" ? "ahead" : "behind"}, and all is at rest`, `${a.you} and ${a.rival}`);
+    chk((name === "fast" ? ahead > 1 && a.end === 1 && !a.home : ahead < 0 && a.end === 3 && a.home) && a.land === b.land, `${name}: at the end the person's car is ${name === "fast" ? "ahead, and has won" : "behind the other, which drove on, and has crossed the line"}, and all is at rest`, `${a.you} and ${a.rival}, the road's end ${a.end}`);
     await ctx.close();
   }
   for (const [name, context, opts] of [["the device's setting", STILL, {}], ["the site's switch", DESK, { off: true }]]) {
@@ -1175,6 +1254,576 @@ if (ONLY.has("AE")) {
     for (const q of now) { const b = await (await q.response()).body().catch(() => Buffer.alloc(0)); raw += b.length; small += /\.(webp|avif|png|woff2)/.test(q.url()) ? b.length : gzipSync(b).length; names.push(q.url().replace(B, "").replace(/\?.*/, "").split("/").pop()); }
     chk(!early.length, `${name}: nothing of it is asked for before its door is pressed`, early.join(" "));
     chk(id === "game" ? !now.some((q) => /\.js/.test(q.url())) : now.some((q) => heavy(q.url())), `${name}: ${id === "game" ? "it needs no script more" : "and it is once the door is pressed"}`, `${now.length} files, ${Math.round(raw / 1024)} KB, ${Math.round(small / 1024)} compressed: ${names.join(" ")}`);
+    await ctx.close();
+  }
+}
+
+/* ---- The page under the first screen ---- */
+const DATA = "../src/_data/", data = async (name) => (await import(`${DATA}${name}.js`)).default;
+const answers = async (hrefs) => { const bad = []; for (const h of new Set(hrefs)) { const r = await fetch(B + h.replace(/#.*/, ""), { method: "HEAD" }); if (r.status !== 200) bad.push(`${h} ${r.status}`); } return bad; };
+const fig = (n) => Number(n).toLocaleString("en-US");
+
+/* ---- AF ---- */
+const BOOKS = ".welcome-shelf:not(.welcome-games)";
+if (ONLY.has("AF")) {
+  console.log("\n## AF. Everything, against its data");
+  const files = (dir) => readdirSync(dir).filter((f) => f.endsWith(".json")).length;
+  const { STORIES } = await import("../art/stories/index.mjs"), { SUBJECTS } = await import("../art/subjects/index.mjs"), { placeIcon, iconMarkup } = await import("../lib/icon-family.js");
+  const books = await data("books"), games = await data("games"), want = {
+    "/drills/": (await data("drills")).length, "/challenges/": (await data("challenges")).length, "/wordlists/": (await data("wordlistPages")).length,
+    "/courses/": SUBJECTS.length, ...(ACCOUNTS ? { "/picture-stories/": STORIES.length } : {}), "/stories/": (await data("stories")).length, "/speeches/": (await data("speeches")).length,
+    "/poetry/": (await data("poemsAll")).total, "/quotes/": (await data("quotes")).length, "/songs/": (await data("songs")).length };
+  const HREFS = ["/today/", "/drills/", "/challenges/", "/wordlists/", "/courses/", ...(ACCOUNTS ? ["/picture-stories/", "/classes/"] : []), "/stories/", "/speeches/", "/poetry/", "/quotes/", "/songs/",
+    ...(ACCOUNTS ? ["/d/", "/camps/", "/families/", "/leaderboards/"] : []), "/stats/", "/you/shop/#keyboards", "/settings/look/", "/settings/"];
+  const { ctx, p } = await open({ ...DESK, javaScriptEnabled: false });
+  const s = await p.evaluate(() => ({ heads: [...document.querySelectorAll(".welcome-head")].map((h) => `${h.querySelector("h2").textContent} ${h.querySelector(".welcome-count").textContent}`), all: [...document.querySelectorAll(".welcome-below a")].map((a) => a.getAttribute("href")), doors: [...document.querySelectorAll(".welcome-doors a")].map((a) => a.getAttribute("href")),
+    rows: [...document.querySelectorAll(".welcome-places a")].map((a) => ({ href: a.getAttribute("href"), name: a.querySelector("span > span").textContent, count: a.querySelector(".welcome-count")?.textContent || "", icon: [...a.querySelectorAll("svg path")].map((x) => x.getAttribute("d")).join() })) }));
+  await ctx.close();
+  chk(s.heads.join() === `Library ${fig(books.length)},Games ${fig(games.length)}` && books.length > 1000 && books.length <= files("src/data/books"), "the shelf's count is the library's, and the games' the games'", `${s.heads.join("; ")}, of ${files("src/data/books")} files of books`);
+  chk(s.rows.map((r) => r.href).join(" ") === HREFS.join(" "), "the places of Everything are this build's", `${s.rows.length}`);
+  const off = s.rows.filter((r) => r.count !== (want[r.href] ? fig(want[r.href]) : ""));
+  chk(!off.length && s.rows.filter((r) => r.count).length === Object.keys(want).length, "each count is the data's own, and a place with none has none", off.length ? off.map((r) => `${r.name} ${r.count}, for ${want[r.href]}`).join("; ") : s.rows.filter((r) => r.count).map((r) => `${r.name} ${r.count}`).join(", "));
+  const nav = await data("navigation"), every = await data("everything"), named = [...nav.directory.flatMap((g) => g.items), ...nav.sections.flatMap((x) => x.groups.flatMap((g) => g.items)), ...every.pages.flatMap((q) => q.groups.flatMap((g) => g.rows))];
+  const wrong = s.rows.filter((r) => !named.some((n) => n.href === r.href && n.label === r.name));
+  chk(!wrong.length, "each name is the menus' own, or the page of everything's", wrong.map((r) => `${r.name} for ${r.href}`).join("; "));
+  const drawn = (name) => iconMarkup(name, { size: 48 }).match(/ d="([^"]+)"/)[1], menu = (href) => new Set(named.filter((n) => n.href === href && n.icon).map((n) => n.icon));
+  const odd = s.rows.filter((r) => { const id = placeIcon(r.href); return !id || r.icon !== drawn(id) || [...menu(r.href)].some((i) => i !== id); });
+  chk(!odd.length && new Set(s.rows.map((r) => r.icon)).size === s.rows.length, "each has the icon its address has in the menus, and no two are alike", odd.map((r) => `${r.name}: ${[...menu(r.href)]}`).join("; "));
+  const twice = s.all.filter((h, i) => s.all.indexOf(h) !== i), shown = s.rows.filter((r) => s.doors.includes(r.href) || r.href === "/library/");
+  chk(!twice.length && !shown.length && s.doors.length === 6, "no place is there twice, and none that a door leads to is in Everything", [...twice, ...shown.map((r) => r.href)].join(" "));
+  const bad = await answers(s.all);
+  chk(!bad.length, "each link answers", bad.join("; ") || `${s.all.length} links`);
+}
+
+/* ---- AG ---- */
+if (ONLY.has("AG")) {
+  console.log("\n## AG. For parents, and For teachers");
+  const { ctx, p } = await open(PHONE);
+  const links = () => p.evaluate(() => [...document.querySelectorAll(".welcome-grown a")].map((a) => ({ name: a.textContent, href: a.getAttribute("href"), h: a.getBoundingClientRect().height, under: a.getBoundingClientRect().top - document.querySelector(".welcome-doors").getBoundingClientRect().bottom })));
+  const s = await links();
+  if (!ACCOUNTS) chk(!s.length, "neither is in this build", s.map((a) => a.name).join());
+  else {
+    chk(s.map((a) => `${a.name} ${a.href}`).join() === "For parents /guide/a-childs-place/,For teachers /guide/classes/" && s.every((a) => a.h >= 44 && a.under >= 0 && a.under < 40), "both are links under the doors, 44 px tall", JSON.stringify(s));
+    const bad = await answers(s.map((a) => a.href));
+    chk(!bad.length, "and their pages answer", bad.join("; "));
+    const seen = () => p.evaluate(() => getComputedStyle(document.querySelector(".welcome-grown")).opacity);
+    await p.tap("#game-input"); await type(p, (await lineOf(p)).slice(0, 5)); await p.waitForTimeout(400);
+    const faded = await seen(); await p.waitForTimeout(3600);
+    chk(faded === "0.25" && await seen() === "1", "they fade while a line is typed, and return", faded);
+  }
+  await ctx.close();
+}
+
+/* ---- AH ---- */
+if (ONLY.has("AH")) {
+  console.log("\n## AH. The twelve covers");
+  const slugs = await data("welcomeBooks"), book = (slug) => JSON.parse(readFileSync(`src/data/books/${slug}.json`, "utf8"));
+  {
+    const { ctx, p } = await open({ ...DESK, javaScriptEnabled: false });
+    const s = await p.evaluate(() => [...document.querySelectorAll(".welcome-shelf:not(.welcome-games) > li > *")].map((a) => { const i = a.querySelector("img"), r = i.getBoundingClientRect(); return { tag: a.tagName, href: a.getAttribute("href"), title: a.textContent.trim(), lazy: i.loading, room: Math.abs(r.height / r.width - 1.5) < 0.02 && r.width > 90 && i.hasAttribute("width") && i.hasAttribute("height"), src: i.getAttribute("src") }; }));
+    chk(s.length === 12 && new Set(s.map((a) => a.href)).size === 12 && s.every((a, i) => a.tag === "A" && a.href === `/library/${slugs[i]}/`), "with scripts off there are twelve, each a link to its book", s.map((a) => a.href).join(" "));
+    chk(s.every((a, i) => a.title === book(slugs[i]).title), "each has its book's title", s.map((a) => a.title).join(", "));
+    chk(s.every((a) => a.room && a.lazy === "lazy"), "each picture is lazy, and its room is kept");
+    chk(new Set(slugs.map((x) => book(x).author)).size === 12, "no author is there twice");
+    const bad = await answers(s.flatMap((a) => [a.href, a.src]));
+    chk(!bad.length, "each link answers, and each picture", bad.join("; "));
+    await ctx.close();
+  }
+  for (const [name, dev] of [["computer", DESK], ["phone", PHONE]]) {
+    const ctx = await browser.newContext({ ...dev, serviceWorkers: "block" });
+    await ctx.addInitScript(() => { window.__shift = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__shift += e.value; }).observe({ type: "layout-shift", buffered: true }); });
+    const p = await ctx.newPage(), errors = [];
+    p.on("pageerror", (e) => errors.push(e.message));
+    await p.goto(B + URL_, { waitUntil: "load" });
+    await doorsUp(p); await awake(p); await p.waitForTimeout(800);
+    const before = (await roomState(p)).boxes, first = await lineOf(p);
+    for (const i of [0, 6, 11]) {
+      const own = book(slugs[i]), cover = p.locator(".welcome-cover").nth(i);
+      await cover.scrollIntoViewIfNeeded(); await p.waitForTimeout(500);
+      await p.evaluate(() => { window.__shift = 0; });
+      if (dev === PHONE) await cover.tap(); else await cover.click();
+      await p.waitForFunction((src) => { const g = document.querySelector(".welcome-book img"); return g.getAttribute("src").endsWith(src) && g.complete && g.naturalWidth > 300; }, await cover.getAttribute("data-full"), { timeout: 10000 }).catch(() => {});
+      await p.waitForTimeout(300);
+      const s = await roomState(p), b = await p.evaluate(() => { const q = (x) => document.querySelector(`.welcome-book${x}`), g = q(" img"); return { title: q("__title").textContent, by: q("__by").textContent, line: q("__line").textContent, src: g.src, wide: g.naturalWidth }; }), line = await lineOf(p);
+      const lines = (await cover.getAttribute("data-lines")).split("|");
+      chk(s.open === "book" && s.y === 0 && p.url() === B + URL_ && s.status === own.title, `${name}, ${own.title}: pressed, it opens the room in view, and its title is said`, `${s.open}, ${s.status}, at ${s.y}`);
+      const page = readFileSync(join(SITE, "library", slugs[i], "index.html"), "utf8");
+      chk(b.title === own.title && b.by === own.author && b.wide > 300 && page.includes(b.src.replace(B, "")), `${name}, ${own.title}: its title, its author, and its cover are its own`, `${b.by}, ${b.src.replace(/.*\//, "")}`);
+      chk(line === lines[0] && b.line === line && lines.join(" ") === own.chapters[0].paragraphs[0].text, `${name}, ${own.title}: its lines are its first paragraph, letter for letter, from the first`, `${lines.length} lines: ${line}`);
+      if (dev === PHONE) await p.tap("#game-input");
+      else chk(s.focus === "game-input", `${name}, ${own.title}: the line is under the fingers`, s.focus);
+      await paced(p, line, 60); await p.waitForTimeout(400);
+      const m = await marks(p), end = await roomState(p);
+      chk(end.done && m.right === Array.from(line).length && !m.wrong && end.boxes === before && (await p.evaluate(() => window.__shift)) === 0, `${name}, ${own.title}: the line types to its end, and nothing has moved`, `${m.right} right, ${m.wrong} wrong, shift ${await p.evaluate(() => window.__shift)}`);
+      if (dev === PHONE) await p.tap("#welcome-room-book [data-room-back]"); else { await p.keyboard.press("Escape"); await p.keyboard.press("Escape"); }
+      await p.waitForTimeout(400);
+      const back = await cover.evaluate((a) => { const r = a.getBoundingClientRect(); return { on: document.activeElement === a, seen: r.bottom > 60 && r.top < innerHeight && r.left >= 0 && r.right <= innerWidth + 1 }; });
+      chk(back.on && back.seen && !(await roomState(p)).open && await lineOf(p) === first, `${name}, ${own.title}: ${dev === PHONE ? "Back" : "Escape"} returns the village, and the focus to the cover, in view`, JSON.stringify(back));
+    }
+    /* The door after a cover: its own book again, and the focus its own. */
+    await p.evaluate(() => scrollTo(0, 0));
+    await p.click(doorOf("book")); await p.waitForTimeout(300);
+    const own = await p.textContent(".welcome-book__title");
+    await p.click(doorOf("book")); await p.waitForTimeout(200);
+    chk(own === book("peter-pan").title && (await roomState(p)).focus === "book" && !errors.length, `${name}: the door still opens its own book, and returns to the door`, `${own} ${errors.join()}`);
+    await ctx.close();
+  }
+  {
+    const { ctx, p } = await open(DESK), over = [];
+    for (let w = 320; w <= 1440; w += w < 700 ? 4 : 40) {
+      await p.setViewportSize({ width: w, height: 900 });
+      const more = await p.evaluate(() => {
+        const box = document.getElementById("welcome-box"), h = box.getBoundingClientRect().height, model = document.querySelector('[data-room-line="book"]');
+        const all = [...document.querySelectorAll(".welcome-cover")].flatMap((a) => a.dataset.lines.split("|")).map((t) => { const e = model.cloneNode(); e.textContent = t; return e; });
+        box.append(...all);
+        const now = box.getBoundingClientRect().height;
+        all.forEach((e) => e.remove());
+        return now - h;
+      });
+      if (more > 0) over.push(`${w}: ${more}`);
+    }
+    chk(!over.length, "no line of theirs is taller than the typing box, from 320 to 1440 px", over.join("; "));
+    await ctx.close();
+  }
+}
+
+/* ---- AI ---- */
+if (ONLY.has("AI")) {
+  console.log("\n## AI. Scrolled from top to bottom, on a slowed phone");
+  const ctx = await browser.newContext({ ...PHONE, serviceWorkers: "block" });
+  await ctx.addInitScript(() => { window.__shift = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__shift += e.value; }).observe({ type: "layout-shift", buffered: true }); });
+  const p = await ctx.newPage();
+  await slowed(p);
+  const early = [];
+  p.on("request", (q) => { if (/\/img\/shelf\//.test(q.url())) early.push(q.url()); });
+  await p.goto(B + URL_, { waitUntil: "load", timeout: 120000 });
+  const tall = await p.evaluate(() => document.documentElement.scrollHeight);
+  for (let y = 0; y < tall; y += 260) { await p.evaluate((v) => scrollTo(0, v), y); await p.waitForTimeout(300); }
+  await p.waitForTimeout(4000);
+  const s = await p.evaluate(() => ({ shift: window.__shift, y: scrollY + innerHeight, tall: document.documentElement.scrollHeight, covers: [...document.querySelectorAll(".welcome-cover img")].filter((i) => i.complete && i.naturalWidth > 0).length, stills: [...document.querySelectorAll(".welcome-game img")].filter((i) => i.complete && i.naturalWidth > 0).length }));
+  chk(s.shift === 0 && s.y >= s.tall - 2 && s.tall === tall && s.stills >= 3, "nothing shifts, and the page is as tall as it began", `shift ${s.shift}, ${tall} px, ${s.covers} covers and ${s.stills} games' pictures loaded`);
+  await ctx.close();
+}
+
+/* ---- AJ ---- */
+if (ONLY.has("AJ")) {
+  console.log("\n## AJ. Nothing is cut, and the rows");
+  for (const width of [320, 390, 768, 1440]) {
+    const phone = width < 768, { ctx, p } = await open({ ...(phone ? PHONE : DESK), viewport: { width, height: width === 390 ? 844 : 900 } });
+    const s = await p.evaluate((BOOKS) => {
+      const cut = [], rows = [...document.querySelectorAll(".welcome-shelf")], inRow = (e) => innerWidth < 768 && rows.some((r) => r.contains(e));
+      for (const e of document.querySelectorAll(".welcome-grown a, .welcome-below :is(h2, a, span):not([aria-hidden])")) {
+        const r = e.getBoundingClientRect(), c = getComputedStyle(e), t = document.createRange(); t.selectNodeContents(e);
+        const words = t.getBoundingClientRect();
+        if (c.textOverflow === "ellipsis" || (c.display !== "inline" && e.scrollWidth > e.clientWidth + 1) || words.right > r.right + 1 || words.bottom > r.bottom + 1 || (!inRow(e) && (r.left < 0 || r.right > innerWidth + 0.5))) cut.push(e.textContent.trim().slice(0, 30));
+      }
+      const shelf = (row) => { const L = [...row.querySelectorAll("a")].filter((a) => a.getClientRects().length).map((a) => a.getBoundingClientRect()), next = L.find((r) => r.right > innerWidth); return { rows: new Set(L.map((r) => Math.round(r.top))).size, first: L.filter((r) => Math.abs(r.top - L[0].top) < 2).length, scrolls: row.scrollWidth > row.clientWidth + 1, whole: L.filter((r) => r.right <= innerWidth).length, edge: next ? Math.round(innerWidth - next.left) : 0 }; };
+      const at = (q) => document.querySelector(q).getBoundingClientRect(), S = [...document.querySelectorAll(".welcome-below > section")].map((e) => e.getBoundingClientRect()), P = [...document.querySelectorAll(".welcome-places li")].map((e) => e.getBoundingClientRect());
+      return { cut, wide: document.documentElement.scrollWidth - innerWidth, books: shelf(document.querySelector(BOOKS)), games: shelf(document.querySelector(".welcome-games")), tall: Math.round(S[2].height), across: P.filter((r) => Math.abs(r.top - P[0].top) < 2).length,
+        gaps: [S[0].top - at(".welcome-first > :nth-last-child(1 of :not(script))").bottom, S[1].top - S[0].bottom, S[2].top - S[1].bottom, at(".site-footer").top - S[2].bottom].map(Math.round),
+        small: [...document.querySelectorAll(".welcome-grown a, .welcome-below a")].filter((a) => a.getClientRects().length && a.getBoundingClientRect().height < 44).length };
+    }, BOOKS);
+    chk(!s.cut.length && s.wide <= 0 && !s.small, `${width} px: no word is cut, nothing runs wide, and every link is 44 px tall`, `${s.cut.join("; ")} ${s.wide} ${s.small}`);
+    for (const [what, r, rows, across] of [["the shelf", s.books, 2, 6], ["the games", s.games, width < 1024 ? 3 : 2, 4]]) chk(phone ? r.rows === 1 && r.scrolls && r.whole === 3 && r.edge >= 16 && r.edge <= 80 : r.rows === rows && r.first === across && !r.scrolls && !r.edge, `${width} px: ${what}: ${phone ? "one row, three whole and the edge of a fourth" : `${rows} rows of ${across}`}`, JSON.stringify(r));
+    chk(s.across === (phone ? 2 : 4) && (width !== 390 || s.tall <= 844 * 1.5), `${width} px: Everything is ${phone ? "two" : "four"} to a row${width === 390 ? ", and at most a screen and a half tall" : ""}`, `${s.across}, ${s.tall} px, ${(s.tall / 844).toFixed(2)} of a phone's screen`);
+    /* Without accounts the first screen is a line shorter and keeps 32 px more. */
+    chk(s.gaps.slice(1).every((g) => g === s.gaps[1]) && s.gaps[0] === s.gaps[1] + (ACCOUNTS ? 0 : 32), `${width} px: one measure is between the parts, and before the camp`, s.gaps.join(", "));
+    await ctx.close();
+  }
+}
+
+/* ---- AK ---- */
+if (ONLY.has("AK")) {
+  console.log("\n## AK. The first screen above it, and the camp under it");
+  for (const dev of [{ ...PHONE, viewport: { width: 390, height: 844 } }, DESK]) {
+    const { ctx, p } = await open(dev), w = dev.viewport.width;
+    const top = await p.evaluate(() => document.querySelector(".welcome-head").getBoundingClientRect().top - innerHeight);
+    chk(top >= 0, `at ${w} px, the shelf begins under the first screen`, `${Math.round(top)} px under it`);
+    await p.evaluate(() => document.querySelector(".site-footer").scrollIntoView({ block: "end" }));
+    const up = await p.waitForSelector(".site-footer[data-camp] .him", { timeout: 15000, state: "attached" }).then(() => true, () => false);
+    await p.waitForTimeout(500);
+    /* A phone keeps room under it for the bar. */
+    const s = await p.evaluate(() => { const f = document.querySelector(".site-footer"), r = f.getBoundingClientRect(), last = Math.max(...[...document.querySelectorAll(".welcome-places a")].map((a) => a.getBoundingClientRect().bottom)); return { wide: r.width, page: document.documentElement.clientWidth, foot: Math.round(innerHeight - r.bottom), room: Math.round(r.top - last), signs: [...f.querySelectorAll(".site-footer__title")].filter((e) => e.getClientRects().length).length }; });
+    chk(up && s.wide === s.page && s.foot >= 0 && s.foot <= (w < 768 ? 90 : 0) && s.room >= 48 && s.signs === 5, `at ${w} px, the camp is seen at the foot, edge to edge, with room above it`, JSON.stringify(s));
+    await ctx.close();
+  }
+}
+
+/* ---- AL ---- */
+if (ONLY.has("AL") && ACCOUNTS) {
+  console.log("\n## AL. A child's place");
+  const ctx = await browser.newContext({ ...DESK, serviceWorkers: "block" });
+  await ctx.addInitScript(() => localStorage.setItem("gt:room", JSON.stringify({ at: "child", kids: [{ id: "k1", name: "Kid" }] })));
+  const p = await ctx.newPage();
+  await p.goto(B + URL_, { waitUntil: "load" });
+  await p.waitForTimeout(1500);
+  const s = await p.evaluate(() => { const seen = (e) => e.getClientRects().length > 0; return { at: location.pathname, places: [...document.querySelectorAll(".welcome-places a")].filter(seen).map((a) => a.getAttribute("href")), books: [...document.querySelectorAll(".welcome-cover")].filter(seen).map((a) => a.getAttribute("href").split("/")[2]), gaps: [...document.querySelectorAll(".welcome-shelf:not(.welcome-games) > li")].filter(seen).length, games: [...document.querySelectorAll(".welcome-game")].filter(seen).map((a) => a.getAttribute("href")), counts: [...document.querySelectorAll(".welcome-count")].filter(seen).length, grown: [...document.querySelectorAll(".welcome-grown a")].filter(seen).length }; });
+  const child = await data("childAway"), away = new RegExp(child.pattern.slice(1, -1)), kids = new Set((await data("childBooks")).mine), slugs = await data("welcomeBooks");
+  chk(s.at === URL_ && s.places.length > 8 && !s.places.some((h) => away.test(h)), "no place it may not have is in Everything", s.places.join(" "));
+  chk(s.books.join() === slugs.filter((x) => kids.has(x)).join() && s.gaps === s.books.length && s.books.length > 0, "the shelf holds the children's books alone, with no gap", s.books.join(" "));
+  chk(s.games.length === 8 && !s.games.some((h) => away.test(h)), "it has the eight games a computer shows, since each is a child's too", s.games.join(" "));
+  chk(!s.counts && !s.grown, "no figure counts what a child has not, and nothing is for parents or teachers", `${s.counts}, ${s.grown}`);
+  await ctx.close();
+}
+
+/* ---- AM ---- */
+if (ONLY.has("AM")) {
+  console.log("\n## AM. The games, moving");
+  const list = await data("games"), loops = await data("gameLoops"), shown = list.slice(0, list.length - list.length % 12), base = (h) => h.split("/").pop();
+  {
+    const { ctx, p } = await open({ ...DESK, javaScriptEnabled: false });
+    const s = await p.evaluate(() => ({ tiles: [...document.querySelectorAll(".welcome-game")].map((a) => ({ href: a.getAttribute("href"), name: a.textContent.trim(), still: a.querySelector("img").getAttribute("src"), small: a.querySelector("source").getAttribute("srcset"), loop: a.dataset.loop, square: a.dataset.loopSquare, hidden: a.querySelector(".game-tile__pic").getAttribute("aria-hidden"), lazy: a.querySelector("img").loading })), more: document.querySelector(".welcome-games ~ a").textContent }));
+    chk(s.tiles.length === 12 && s.more === "All games" && s.tiles.every((x, i) => { const g = shown[i], l = loops[g.id]; return x.href === g.url && x.name === g.title && x.still === l.still && x.small === l.squareStill && x.loop === l.loop && x.square === l.squareLoop && x.hidden === "true" && x.lazy === "lazy"; }), "twelve games in their own order, each with the games page's picture and loop, and All games", s.tiles.map((x) => x.name).join(", "));
+    await p.locator(".welcome-games").scrollIntoViewIfNeeded(); await p.waitForTimeout(1500);
+    chk(await p.evaluate(() => [...document.querySelectorAll(".welcome-game img")].slice(0, 4).every((i) => i.complete && i.naturalWidth > 0)), "with scripts off the pictures are there");
+    await ctx.close();
+  }
+  const start = async (dev, { before = null, off = false, ...o } = {}) => {
+    const ctx = await browser.newContext({ ...dev, serviceWorkers: "block", ...o }), p = await ctx.newPage(), asked = [], errors = [];
+    if (before) await ctx.addInitScript(before);
+    await ctx.addInitScript(() => { window.__most = 0; window.__played = []; const f = () => { const v = [...document.querySelectorAll(".welcome-games video.is-on")]; window.__most = Math.max(window.__most, v.length); for (const x of v) { const h = x.closest("a").getAttribute("href"); if (window.__played.at(-1) !== h) window.__played.push(h); } requestAnimationFrame(f); }; requestAnimationFrame(f); });
+    if (off) await motionOff(p);
+    p.on("request", (q) => { if (/game-loops\/|pages\/games-loops\.js/.test(q.url())) asked.push(base(q.url().replace(/\?.*/, ""))); });
+    p.on("pageerror", (e) => errors.push(e.message));
+    await p.goto(B + URL_, { waitUntil: "load" });
+    await awake(p); await p.waitForTimeout(3000);
+    return { ctx, p, asked, errors };
+  };
+  const near = (p) => p.evaluate(() => { const r = document.querySelector(".welcome-games .game-tile__pic").getBoundingClientRect(); scrollTo({ top: scrollY + (r.top + r.bottom) / 2 - innerHeight / 2, behavior: "instant" }); });
+  const played = (p) => p.evaluate(() => window.__played), urls = shown.map((g) => g.url);
+  const stills = (p) => p.evaluate(() => [...document.querySelectorAll(".welcome-game")].filter((a) => { const r = a.getBoundingClientRect(); return r.left < innerWidth && r.top < innerHeight && r.bottom > 0; }).every((a) => { const i = a.querySelector("img"); return i.complete && i.naturalWidth > 0; }));
+  {
+    const { ctx, p, asked, errors } = await start(PHONE);
+    chk(!asked.length, "phone: before the row is near, no picture of a game and no player is asked for", asked.join(" "));
+    await near(p); await p.waitForTimeout(1000);
+    chk(asked.filter((x) => x === "games-loops.js").length === 1 && await stills(p), "phone: then the player is, and each tile in view has its still", asked.join(" "));
+    await p.waitForFunction(() => window.__played.length === 3 && !document.querySelector(".welcome-games video"), null, { timeout: 25000 }).catch(() => {});
+    await p.waitForTimeout(800);
+    const first = await played(p);
+    chk(first.join() === urls.slice(0, 3).join(), "phone: the three in view play, one and then the next, each once", first.join(" "));
+    await p.evaluate(() => { const r = document.querySelector(".welcome-games"); r.scrollTo({ left: r.querySelectorAll("li")[4].offsetLeft - r.querySelectorAll("li")[0].offsetLeft, behavior: "instant" }); });
+    await p.waitForFunction(() => window.__played.length === 4, null, { timeout: 6000 }).catch(() => {});
+    const then = (await played(p)).slice(3);
+    chk(then.join() === urls[4] , "phone: scrolled sideways, the first of those now in view plays", then.join(" "));
+    chk(await p.evaluate(() => window.__most) === 1 && asked.filter((x) => /\.mp4$/.test(x)).every((x) => /-square-/.test(x)) && !errors.length, "phone: never two at once, each the square one, and no error", `${await p.evaluate(() => window.__most)} ${errors.join("; ")}`);
+    await ctx.close();
+  }
+  {
+    const { ctx, p, asked, errors } = await start(DESK);
+    chk(!asked.length, "computer: before the row is near, none is asked for", asked.join(" "));
+    await near(p); await p.waitForTimeout(1000);
+    chk(await stills(p) && !asked.some((x) => /\.mp4$/.test(x)), "computer: each tile in view has its still, and no loop is asked for before one is pointed at", asked.join(" "));
+    for (const i of [1, 2]) { await p.locator(".welcome-game").nth(i).hover(); await p.waitForFunction((h) => document.querySelector(".welcome-games video.is-on")?.closest("a").getAttribute("href") === h, urls[i], { timeout: 6000 }).catch(() => {}); }
+    chk((await played(p)).join() === urls.slice(1, 3).join() && await p.evaluate(() => window.__most) === 1 && !errors.length, "computer: the one pointed at plays, one at a time", `${(await played(p)).join(" ")} ${errors.join("; ")}`);
+    await ctx.close();
+  }
+  const saver = () => Object.defineProperty(navigator, "connection", { configurable: true, value: { saveData: true, addEventListener() {} } });
+  for (const [name, o] of [["with reduced motion", { reducedMotion: "reduce" }], ["with motion off in Settings", { off: true }], ["with the data saver on", { before: saver }]]) for (const [on, dev] of [["phone", PHONE], ["computer", DESK]]) {
+    const { ctx, p, asked } = await start(dev, o);
+    await near(p); if (dev === DESK) await p.locator(".welcome-game").nth(1).hover(); await p.waitForTimeout(1800);
+    chk(!asked.some((x) => /\.mp4$/.test(x)) && !(await played(p)).length && await stills(p), `${on}: ${name}, the stills and no loop`, asked.filter((x) => /\.mp4$/.test(x)).join(" "));
+    await ctx.close();
+  }
+}
+
+/* ---- BA to BF: the lines kept as runs ---- */
+/* A line with a slip in it. "<" is Backspace, and "«" Backspace with Ctrl. */
+const press = (p, c) => p.keyboard.press(c === " " ? "Space" : c === "<" ? "Backspace" : c === "«" ? "Control+Backspace" : c);
+const runsOf = (p) => p.evaluate(() => JSON.parse(localStorage.getItem("tt:profiles") || "[]").flatMap((q) => q.sessions || []));
+const shownOf = (p) => p.evaluate(() => [document.getElementById("welcome-speed").textContent, document.getElementById("welcome-accuracy").textContent].map((t) => parseFloat(t.replace(/,/g, ""))));
+const keptOne = (p, n) => p.waitForFunction((want) => !localStorage.getItem("gt:welcome-lines") && JSON.parse(localStorage.getItem("tt:profiles") || "[]").flatMap((q) => q.sessions || []).length >= want, n, { timeout: 20000 }).then(() => true, () => false);
+const wide = async (p, text) => { for (const c of text) { await press(p, c); await p.waitForTimeout(12); } };
+
+if (ONLY.has("BA")) {
+  console.log("\n## BA. The figures are the engine's");
+  /* The page's clock is set by hand, so both places have the same times. */
+  const CLOCK = () => { const real = performance.now.bind(performance); performance.now = () => (window.__at == null ? real() : window.__at); };
+  const LINES = [
+    ["a clean line", (t) => t, 180], ["a fast one", (t) => t, 47], ["a slow one", (t) => t, 913],
+    ["wrong keys left in", (t) => t.replace("roof", "rpof").replace("type", "tyoe"), 210],
+    ["wrong keys put right", (t) => t.replace("roof", "rp<oof").replace("village", "vikk<<llage"), 210],
+    ["a word taken back", (t) => t.replace("every", "evrey«every"), 210],
+    ["a letter left out", (t) => t.replace("snow", "sow"), 210], ["a letter too many", (t) => t.replace("snow", "snoow"), 210],
+    ["a space left out", (t) => t.replace("lies on", "lieson"), 210], ["a space too many", (t) => t.replace("in the", "in  the").replace("while", "wh ile"), 210],
+    ["the last letter wrong", (t) => t.slice(0, -1) + "r", 210], ["most of it wrong", (t) => t.replace(/[aeio]/g, "x"), 210],
+  ];
+  const { ctx, p } = await open(DESK, { wait: 100 });
+  await ctx.addInitScript(CLOCK);
+  await p.goto(B + URL_, { waitUntil: "load" });
+  await p.waitForTimeout(1500);
+  const q = await ctx.newPage();
+  await q.goto(`${B}/practice/?mode=words&words=10`, { waitUntil: "load" });
+  await q.waitForFunction(() => window.__tt && window.__tt.host.dataset.state === "ready", null, { timeout: 60000 });
+  const text = await lineOf(p);
+  for (const [name, slip, gap] of LINES) {
+    const keys = [...slip(text)], on = async (page) => { let at = await page.evaluate(() => (window.__at = Math.ceil(performance.now()) + 5000)); let i = 0; for (const c of keys) { await page.evaluate((v) => { window.__at = v; }, at); await press(page, c); at += gap + (i++ % 7) * 3.3; } };
+    await p.bringToFront();
+    await p.evaluate(() => window.__gtWelcome());
+    const had = (await runsOf(p)).length;
+    await on(p);
+    const here = await shownOf(p), kept = await keptOne(p, had + 1), run = (await runsOf(p))[0];
+    await q.bringToFront();
+    await q.evaluate((t) => { window.__r = null; window.__tt.onFinish = (r) => { window.__r = r; }; window.__tt.start(t); window.__tt.inputEl.focus(); }, text);
+    await on(q);
+    const r = await q.evaluate(() => window.__r && { wpm: window.__r.wpm, accuracy: window.__r.accuracy, ms: window.__r.ms, suspect: window.__r.suspect });
+    const there = r ? [Math.round(r.wpm * 100) / 100, Math.floor(r.accuracy * 10 + 1e-6) / 10] : [];
+    chk(r && here.join() === there.join(), `${name}: the same speed and accuracy as in a test`, `${here.join(" wpm, ")}% here; ${there.join(" wpm, ")}% there`);
+    chk(kept && run && run.wpm === here[0] && run.acc === here[1] && r && run.ms === r.ms, `${name}: and the run that is kept has them`, run && `${run.wpm} wpm, ${run.acc}%, ${run.ms} ms`);
+  }
+  await ctx.close();
+}
+
+if (ONLY.has("BB")) {
+  console.log("\n## BB. A line is kept as a run, once");
+  {
+    const { ctx, p } = await open(DESK, { wait: 1500 });
+    await p.evaluate(() => { const e = new Event("beforeinstallprompt", { cancelable: true }); e.prompt = () => {}; e.userChoice = new Promise(() => {}); window.dispatchEvent(e); });
+    const line = await lineOf(p), many = line.split(" ").length;
+    await type(p, line, 90);
+    const shown = await shownOf(p);
+    await keptOne(p, 1);
+    await p.waitForTimeout(2500);
+    const one = await runsOf(p), chip = await p.evaluate(() => { const e = document.getElementById("pwa-install-chip"); return !!e && !e.hidden; });
+    chk(one.length === 1 && one[0].wpm === shown[0] && one[0].acc === shown[1], "a line is one run, with the speed and accuracy that were shown", `${one.length}: ${one[0] && one[0].wpm}, ${one[0] && one[0].acc}`);
+    chk(one[0] && one[0].mode === "words" && one[0].len === `w:${many}` && one[0].noBest === "practice" && one[0].pk === "line" && one[0].rule === "standard" && one[0].lu === 1, "it is a word test of its words, typed as practice, by the standard rules", JSON.stringify(one[0]));
+    const life = await p.evaluate(() => { const q = JSON.parse(localStorage.getItem("tt:profiles"))[0]; return { bests: Object.keys(q.testBests || {}).length, runs: q.lifetime.sessions, begun: q.lifetime.runsStarted, ended: q.lifetime.runsFinished, day: Object.values(q.daily).map((d) => d.sessions).join(), streak: q.lifetime.streakDays }; });
+    chk(!life.bests && life.runs === 1 && life.begun === 1 && life.ended === 1 && life.day === "1" && life.streak === 1, "it counts toward the day and the streak, and sets no best", JSON.stringify(life));
+    chk(!chip, "it does not raise the offer to install");
+    await p.keyboard.press("Enter");
+    await p.waitForTimeout(100);
+    await type(p, await lineOf(p), 90);
+    await keptOne(p, 2);
+    chk((await runsOf(p)).length === 2, "the next line is a second run");
+    await p.waitForTimeout(1000);
+    await p.click(doorOf("faster"));
+    await p.waitForTimeout(400);
+    await type(p, await lineOf(p), 30);
+    await p.waitForTimeout(2000);
+    chk((await runsOf(p)).length === 2 && !(await p.evaluate(() => localStorage.getItem("gt:welcome-lines"))), "a room's line is none");
+    await p.reload({ waitUntil: "load" });
+    await p.waitForTimeout(4000);
+    chk((await runsOf(p)).length === 2, "the page opened again adds none");
+    /* Two lines, and what a newcomer has from them: a day, and their time;
+       no average, no level, no rank, and nothing for a run. Then a test. */
+    const from = await p.evaluate(async () => {
+      const [prof, kept, now, acc, prog, tot, mis, pace, games, week, camps, ach, depot, rec] = await Promise.all(["profiles", "stats/kept-range", "stats/now-view", "stats/accuracy-view", "stats/progress-snapshot", "engine/profile-totals", "engine/missions", "engine/pace-caret", "games/pace", "social/friend-week", "social/camps", "engine/achievements", "engine/depot", "engine/session-recorder"].map((m) => import(`/assets/js/${m}.js`)));
+      const say = () => { const q = prof.getActive(), days = [...kept.speedDays(q).values()], n = days.reduce((t, d) => t + d.n, 0); return {
+        average: n ? days.reduce((t, d) => t + d.ws, 0) / n : null, month: now.nowSummary(q).month.wpm, accuracy: acc.accuracySummary(q.sessions).average, progress: (prog.buildSnapshot(q) || {}).wpm ?? null, weeks: tot.firstWeeks(q, Date.now(), { open: true })[0],
+        recent: (pace.recentAverage(q, "words") || {}).wpm ?? null, games: games.startPace(q), best: week.weekBest(q), counting: mis.indexProfile(q).sorted.length, level: Object.keys((q.skill || {}).tracks || {}).length, rank: ((q.skill || {}).kept || {}).n || 0,
+        runs: (q.achievements || []).length, earned: q.achievements, coins: depot.ledgerOf(q).balance ?? depot.ledgerOf(q).earned, streak: q.lifetime.streakDays, short: q.lifetime.shortRuns, minutes: q.lifetime.totalMs > 0 }; };
+      const one = say();
+      rec.recordSession({ mode: "time", duration: 30, wpm: 40, raw: 41, accuracy: 95, consistency: 70, chars: 110, correctChars: 100, errors: 5, ms: 30000, target: "", rule: "standard", layout: "qwerty", lang: "en-1k" }, null, null);
+      return [one, say()];
+    });
+    const [none, then] = from;
+    chk([none.average, none.month, none.accuracy, none.progress, none.weeks, none.recent].every((v) => v === null) && none.games === 40 && none.best === 0 && none.counting === 0, "two lines make no average, no usual speed, no fastest run, and no starting pace", JSON.stringify(none));
+    chk(!none.level && !none.rank && none.short === 2 && none.streak === 1 && none.minutes, "nor a level or a rank; they are runs too short to count, and their day and time count", `${none.runs} achievements, ${none.coins} coins`);
+    /* Every finger used is read from the keys and not from a run. */
+    chk(none.earned.every((x) => x === "variety-fingers") && none.coins === none.runs * 10 && then.earned.includes("first-session"), "they earn no achievement that counts or measures a run, and no coin for one; the first test earns First keystroke", none.earned.join());
+    chk(then.average === 40 && then.month === 40 && then.accuracy === 95 && then.progress === 40 && then.weeks === 40 && then.best === 40, "the first test after them is the whole of the first average", JSON.stringify(then));
+    await p.goto(`${B}/stats/`, { waitUntil: "load" });
+    const row = await p.evaluate(async () => { const { buildRows } = await import("/assets/js/stats/history.js"), { modeName } = await import("/assets/js/stats/mode-names.js"); const r = buildRows(JSON.parse(localStorage.getItem("tt:profiles"))[0].sessions).filter((x) => x.mode === "words"); return r.map((x) => `${modeName(x.mode)}, ${x.lenLabel}, ${x.setup}, ${x.pb}`); });
+    chk(row.length === 2 && row[1] === `Words, ${many} words, standard, false`, "History says what it is", row.join("; "));
+    await ctx.close();
+  }
+  {
+    /* The page is closed at the last key, with what keeps a run not yet come. */
+    const ctx = await browser.newContext({ ...DESK, serviceWorkers: "block" });
+    await ctx.route(/welcome-keep\.js/, (r) => r.abort());
+    const p = await ctx.newPage();
+    await p.goto(B + URL_, { waitUntil: "load" });
+    await p.waitForTimeout(1200);
+    await type(p, await lineOf(p), 90);
+    const shown = await shownOf(p);
+    await p.close();
+    await ctx.unroute(/welcome-keep\.js/);
+    const q = await ctx.newPage();
+    await q.goto(`${B}/about/`, { waitUntil: "load" });
+    const left = await q.evaluate(() => { const l = JSON.parse(localStorage.getItem("gt:welcome-lines") || "[]"); if (l[0]) { l[0].at -= 86400000; localStorage.setItem("gt:welcome-lines", JSON.stringify(l)); } const d = new Date(Date.now() - 86400000); return { n: l.length, day: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}` }; });
+    const tabs = await Promise.all([1, 2, 3].map(() => ctx.newPage()));
+    await Promise.all(tabs.map((t) => t.goto(B + URL_, { waitUntil: "load" })));
+    const kept = await keptOne(q, 1);
+    await q.waitForTimeout(3000);
+    const runs = await runsOf(q), days = await q.evaluate(() => Object.keys(JSON.parse(localStorage.getItem("tt:profiles"))[0].daily));
+    chk(left.n === 1 && kept && runs.length === 1 && runs[0].wpm === shown[0] && runs[0].acc === shown[1], "a line whose page was closed at its last key is kept at the next visit, once, with three tabs opened together", `${left.n} left, ${runs.length} kept`);
+    chk(days.join() === left.day, "and on its own day", `${days.join()}, typed on ${left.day}`);
+    await ctx.close();
+  }
+  {
+    const { ctx, p } = await open(DESK, { wait: 1200 });
+    await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((q) => { q.preferences.saveResults = false; return q; }); });
+    await p.reload({ waitUntil: "load" });
+    await p.waitForTimeout(1200);
+    let wrote = 0;
+    for (const c of await lineOf(p)) { await press(p, c); if (await p.evaluate(() => !!localStorage.getItem("gt:welcome-lines"))) wrote++; }
+    await p.waitForTimeout(2000);
+    chk(!wrote && !(await runsOf(p)).length && await p.evaluate(() => document.getElementById("welcome-box").hasAttribute("data-done")), "with Save results off a line is neither kept nor written down");
+    await ctx.close();
+  }
+  if (ACCOUNTS) {
+    const ctx = await browser.newContext({ ...DESK, serviceWorkers: "block" });
+    await ctx.addInitScript(() => localStorage.setItem("gt:room", JSON.stringify({ at: "child", kids: [{ id: "k1", name: "Kid" }] })));
+    const p = await ctx.newPage();
+    await p.goto(B + URL_, { waitUntil: "load" });
+    await p.waitForTimeout(1500);
+    await type(p, await lineOf(p), 30);
+    const kept = await keptOne(p, 1), move = await p.evaluate(async () => { localStorage.setItem("gt:welcome-lines", "[]"); const m = await import("/assets/js/room-move.js"); return "gt:welcome-lines" in m.keysNow(); });
+    chk(kept && (await runsOf(p)).length === 1 && move, "in a child's place a line is the child's run, and one written down would move with the place");
+    await ctx.close();
+  }
+}
+
+if (ONLY.has("BC")) {
+  console.log("\n## BC. The engine arrives behind the typing");
+  const OURS = /\/(typing-engine|session-recorder|metrics|word-line|achievements|save-run|welcome-keep|test-reader)\.js/;
+  for (const [name, runs] of [["an empty history", 0], ["a history of a thousand runs", 1000]]) {
+    const tries = [];
+    for (let i = 0; i < 3; i++) {
+      const ctx = await browser.newContext({ ...PHONE, serviceWorkers: "block" }), p = await ctx.newPage(), asked = [];
+      p.on("request", (r) => { if (OURS.test(r.url())) asked.push(r.url()); });
+      await p.goto(B + URL_, { waitUntil: "load" });
+      if (runs) {
+        await p.evaluate(async (n) => { const m = await import("/assets/js/profiles.js"); m.updateActive((q) => { q.sessions = Array.from({ length: n }, (_, k) => ({ id: `s_old${k}`, at: new Date(Date.now() - (k + 1) * 3600000).toISOString(), mode: "time", duration: 30, wpm: 60 + k % 20, raw: 64, acc: 96, cons: 70, chars: 160, correctChars: 150, errors: 6, lang: "en-1k", layout: "qwerty", suspect: false, ms: 30000, nc: 150, rk: 160, cs: [150, 4, 1, 1], eh: [80, 3, 80, 3], rule: "standard", noBest: "repeat" })); return q; }); }, runs);
+        await p.reload({ waitUntil: "load" });
+      }
+      await p.waitForLoadState("networkidle").catch(() => {});
+      await p.waitForTimeout(1500);
+      const before = asked.length, cdp = await slowed(p);
+      await p.tap("#game-input");
+      await p.waitForTimeout(800);
+      await p.evaluate(() => {
+        window.__k = [];
+        addEventListener("keydown", () => { const t = performance.now(); requestAnimationFrame(() => requestAnimationFrame(() => window.__k.push(performance.now() - t))); }, true);
+        new MutationObserver((l, o) => { if (document.querySelector("#welcome-box[data-done]")) { o.disconnect(); setTimeout(() => document.getElementById("welcome-again").click(), 1010); } }).observe(document.getElementById("welcome-box"), { attributes: true });
+      });
+      const line = await lineOf(p);
+      await timedKeys(p, line);
+      /* Asked at once, the page would answer this in the last key's frames. */
+      await sleep(600);
+      await p.waitForFunction(() => document.getElementById("welcome-words").hasAttribute("data-key-up"), null, { polling: 20 });
+      await timedKeys(p, (await lineOf(p)).slice(0, 20), 2);
+      await p.waitForTimeout(500);
+      const list = await p.evaluate(() => window.__k), kept = await keptOne(p, runs ? runs : 1), all = await runsOf(p);
+      tries.push({ before, after: asked.length, n: list.length, want: line.length + 20, kept: kept && all[0].pk === "line", median: median(list), worst: Math.max(...list) });
+      await cdp.detach().catch(() => {});
+      await ctx.close();
+      if (tries.at(-1).median <= 26 && tries.at(-1).worst <= 50) break;
+    }
+    chk(tries.every((t) => t.before === 0 && t.after > 0), `${name}: nothing of the engine is asked for before the first key`, tries.map((t) => `${t.before}, then ${t.after}`).join("; "));
+    chk(tries.every((t) => t.n === t.want && t.kept) && tries.some((t) => t.median <= 26 && t.worst <= 50), `${name}: every key typed, 26 ms at the median, 50 at the worst, and the line is kept`, tries.map((t) => `${t.n} keys, ${t.median.toFixed(1)} ms at the median, ${t.worst.toFixed(1)} at the worst`).join("; "));
+  }
+}
+
+if (ONLY.has("BD")) {
+  console.log("\n## BD. A beginner's result");
+  for (const [name, dev] of [["computer", DESK], ["phone", PHONE]]) {
+    const { ctx, p } = await open({ ...dev, ...(dev === PHONE ? { viewport: { width: 360, height: 740 } } : {}) }, { wait: 1200 });
+    await doorsUp(p);
+    if (dev === PHONE) await p.tap("#game-input");
+    const top = (await roomState(p)).boxes, look = async () => ({ ...(await roomState(p)), acc: (await shownOf(p))[1] });
+    const line = await lineOf(p), n = line.length, with_ = (k) => [...line].map((c, i) => (c !== " " && i % 3 === 1 && k-- > 0 ? "#" : c)).join("");
+    const few = Math.floor(n * 0.08), said = [];
+    for (const wrong of [few + 1, few, 0]) {
+      await p.evaluate(() => window.__gtWelcome());
+      await wide(p, with_(wrong));
+      await p.waitForTimeout(500);
+      const s = await look();
+      said.push(`${s.acc}%: ${s.filled}`);
+      chk(s.filled === (s.acc < 92 ? "Learn the keys" : "Next test") && (wrong > few) === (s.acc < 92) && s.boxes === top, `${name}: at ${s.acc}% the one filled button is ${s.filled}, and nothing has moved`);
+    }
+    await p.evaluate(() => window.__gtWelcome());
+    await wide(p, with_(n));
+    await p.waitForTimeout(1200);
+    await p.click("#welcome-learn");
+    await p.waitForTimeout(500);
+    const open_ = await roomState(p);
+    if (dev === PHONE) await p.tap("#game-input");
+    await wide(p, (await lineOf(p)).replace(/a/g, "x"));
+    await p.waitForTimeout(400);
+    const inside = await look();
+    chk(open_.open === "learn" && inside.acc < 92 && inside.filled === "Next test", `${name}: Learn the keys opens its room, where a result keeps Next test`, `${open_.open}; ${inside.acc}%, ${inside.filled}`);
+    await ctx.close();
+  }
+}
+
+if (ONLY.has("BE")) {
+  console.log("\n## BE. What a screen reader is told");
+  for (const level of ["words", "words-errors", "results"]) {
+    const { ctx, p } = await open(DESK, { wait: 1200 });
+    await p.evaluate(async (v) => { const m = await import("/assets/js/profiles.js"); m.updateActive((q) => { q.preferences.readAloud = v; return q; }); }, level);
+    await p.reload({ waitUntil: "load" });
+    await doorsUp(p);
+    await p.waitForTimeout(800);
+    await p.evaluate(() => { window.__said = []; window.__want = []; for (const [id, list] of [["status", window.__said], ["wanted", window.__want]]) new MutationObserver(() => { const t = document.getElementById(`welcome-${id}`).textContent; if (t) list.push(t); }).observe(document.getElementById(`welcome-${id}`), { childList: true }); });
+    const line = await lineOf(p), words = line.split(" ");
+    await type(p, line.slice(0, 8), 90);
+    await p.waitForTimeout(1500);
+    await type(p, "#" + line.slice(9), 90);
+    await p.waitForTimeout(600);
+    const said = await p.evaluate(() => window.__said), [w, a] = await p.evaluate(() => [document.getElementById("welcome-speed").textContent, document.getElementById("welcome-accuracy").textContent]);
+    const end = `Test finished: ${w.split(" ")[0]} words per minute, ${a.replace("%", "")} percent accuracy.`, mistake = `Mistake. Expected ${line[8]}.`;
+    const want = level === "results" ? ["Test started.", end] : level === "words" ? ["Test started.", words[1]] : ["Test started.", words[1], mistake];
+    const got = level === "results" ? said : said.slice(0, want.length);
+    chk(got.join("|") === want.join("|") && said.at(-1) === end && !(await p.evaluate(() => window.__want.length)), `${level}: the start, ${level === "results" ? "" : "each word, "}${level === "words-errors" ? "a mistake, " : ""}and the end, in the test's words`, said.join(" | "));
+    if (level === "words") {
+      await p.waitForTimeout(700);
+      await p.keyboard.press("Enter");
+      await p.waitForTimeout(200);
+      await p.evaluate(() => { window.__said.length = 0; });
+      const next = await lineOf(p);
+      await type(p, next, 90);
+      await p.waitForTimeout(600);
+      const all = await p.evaluate(() => window.__said);
+      chk(all.slice(0, -1).join(" ") === ["Test started.", ...next.split(" ").slice(1)].join(" ") && /^Test finished: /.test(all.at(-1)), "a clean line: every word as it is reached, once", all.join(" | "));
+      await p.click(doorOf("faster"));
+      await p.waitForTimeout(400);
+      await p.evaluate(() => { window.__said.length = 0; window.__want.length = 0; });
+      await type(p, "#" + (await lineOf(p)).slice(1), 30);
+      await p.waitForTimeout(400);
+      const room = await p.evaluate(() => [window.__said.join("|"), window.__want.join("|")]);
+      chk(/^[\d.,]+ wpm, [\d.]+% accuracy$/.test(room[0]) && room[1].length > 0, "a room says the letter wanted and its result, as before", room.join("; "));
+    }
+    await ctx.close();
+  }
+}
+
+if (ONLY.has("BF")) {
+  console.log("\n## BF. A key with the words out of sight");
+  const seen = (p) => p.evaluate(() => { const r = document.getElementById("welcome-words").getBoundingClientRect(); return { y: scrollY, seen: r.top >= 56 && r.bottom <= innerHeight, focus: document.activeElement.id || document.activeElement.tagName }; });
+  const down = async (p) => { await p.evaluate(() => document.querySelector(".welcome-places").scrollIntoView({ behavior: "instant" })); await p.waitForTimeout(400); };
+  for (const [name, dev] of [["computer", DESK], ["phone, with a keyboard of its own", PHONE], ["motion off", { ...DESK, reducedMotion: "reduce" }], ["a low window", { viewport: { width: 1000, height: 420 } }]]) {
+    const { ctx, p } = await open(dev, { wait: 1200 });
+    await down(p);
+    const a = await seen(p), line = await lineOf(p);
+    await p.keyboard.press(line[0]);
+    const b = await seen(p), m = await marks(p);
+    chk(a.y > 100 && !a.seen && b.seen && m.right === 1, `${name}: a letter brings the words into view at once, and is typed`, `${a.y} to ${b.y}`);
+    if (dev === DESK) {
+      await p.keyboard.press(line[1]);
+      await down(p);
+      await p.keyboard.press("Backspace");
+      const c = await seen(p);
+      chk(c.seen && (await marks(p)).right === 1, `${name}: in the middle of a line, so does Backspace`, c.y);
+      await p.evaluate(() => window.__gtWelcome());
+      await down(p);
+      await p.focus(".welcome-places a");
+      const d = await seen(p);
+      await p.keyboard.press(line[0]);
+      await p.waitForTimeout(200);
+      const e = await seen(p);
+      chk(!(await marks(p)).right && e.y === d.y && e.focus === "A", `${name}: with the focus on a link it does neither`, `${d.y}, ${e.y}`);
+      const bar = await p.evaluateHandle(() => document.querySelector(".site-footer"));
+      await bar.evaluate((f) => f.scrollIntoView({ block: "end", behavior: "instant" }));
+      await p.waitForSelector(".site-footer .foot-log__line", { state: "attached", timeout: 20000 });
+      await p.waitForTimeout(800);
+      await p.evaluate(() => document.querySelector(".foot-log__line").parentElement.click());
+      await p.waitForTimeout(300);
+      const f = await seen(p);
+      await p.keyboard.press(line[0]);
+      await p.waitForTimeout(200);
+      const g = await seen(p), box = await p.evaluate(() => { const i = document.querySelector(".site-footer input"); return i ? i.value : null; });
+      chk(box === line[0] && !(await marks(p)).right && Math.abs(g.y - f.y) < 2, `${name}: in the camp's own line it is the camp's alone`, `"${box}", ${f.y}, ${g.y}`);
+    }
     await ctx.close();
   }
 }

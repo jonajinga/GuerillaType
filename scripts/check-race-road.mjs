@@ -17,6 +17,11 @@
         pictures in a closed row load when it opens.
      D. The road loads when a race starts, and not before.
      E. With less motion the land stands still between two views.
+     F. On a low stage, a phone held sideways with a keyboard up, both cars are
+        whole and clear of the line that shows the way, by their own paint, with
+        the tallest hat there is and at the top of a hop: at 844 by 390 and 667
+        by 375 with the site's keys at 100 and 140 percent, and at every height
+        from 56 to 300 px.
 
    Usage: BASE_URL=http://127.0.0.1:8765 npm run race-road   (PLACES=city)
    A sweep of the flashing alone, after a change to the scene:
@@ -114,6 +119,45 @@ console.log("\nE. less motion");
   const at = () => p.evaluate(() => { const e = document.querySelectorAll(".gx-race__road > div"); return [...e].map((x) => x.style.transform).filter((t) => /translate3d\(-?\d/.test(t)).slice(0, 3).join(); });
   const seen = []; for (let i = 0; i < 6; i++) { const s = await snap(p); await p.keyboard.type(s.text.slice(s.cursor, s.cursor + 2), { delay: 20 }); await p.waitForTimeout(120); seen.push(await at()); }
   chk(new Set(seen).size <= 2 && !errors.length, "the land does not slide under a car that moves", `${new Set(seen).size} views; ${errors.join(" ")}`); await ctx.close();
+}
+
+console.log("\nF. a low stage");
+{
+  /* The rows a car is painted on, by the frame of its film that shows, and the
+     line's own box: 4 to 46 units of the 56 its sheet is tall. */
+  const read = `(host) => {
+    const at = host.getBoundingClientRect(), line = host.querySelector(".gx-race__line").getBoundingClientRect(), u = line.height / 56, from = line.top + 10 * u, to = line.top + 52 * u, cars = [];
+    for (const d of host.querySelectorAll("div")) {
+      const r = d.getBoundingClientRect(), pic = d.firstElementChild; if (!pic || !/^(IMG|CANVAS)$/.test(pic.tagName) || !r.height || Math.abs(r.width / r.height - 190 / 164) > 0.02) continue;
+      const wide = pic.naturalWidth || pic.width, tall = pic.naturalHeight || pic.height, w = tall * r.width / r.height, i = Math.round((r.left - pic.getBoundingClientRect().left) / r.width), c = document.createElement("canvas"); c.width = Math.floor(w); c.height = tall;
+      const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(pic, -Math.round(i * w), 0); const a = g.getImageData(0, 0, c.width, tall).data; let top = -1, foot = -1;
+      for (let j = 3; j < a.length; j += 4) if (a[j] > 200) { const y = Math.floor(j / 4 / c.width); if (top < 0) top = y; foot = y; }
+      if (top >= 0) cars.push([r.top + (top / tall) * r.height, r.top + (foot / tall) * r.height]);
+    }
+    return { cars: cars.length, tall: Math.round(at.height), ok: cars.every(([a, b]) => a >= at.top - 0.5 && b <= at.bottom + 0.5 && (b <= from + 1 || a >= to - 1)), rows: cars.map((q) => q.map((y) => Math.round(y - at.top))), line: [Math.round(from - at.top), Math.round(to - at.top)] };
+  }`;
+  for (const [width, height] of [[844, 390], [667, 375]]) for (const size of [100, 140]) for (const dark of [false, true]) {
+    const ctx = await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true, colorScheme: dark ? "dark" : "light", serviceWorkers: "block" }), p = await ctx.newPage(); await p.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, (r) => r.abort());
+    await p.addInitScript((size) => { if (localStorage.getItem("tt:profiles")) return; localStorage.setItem("tt:profiles", JSON.stringify([{ id: "p_gate", name: "Default", createdAt: "2020-01-01T00:00:00.000Z", lifetime: {}, preferences: { touchKeysSize: size }, settings: {}, sessions: [], gameStats: { rounds: 0, byMode: {} }, achievements: [] }])); localStorage.setItem("tt:active-profile", JSON.stringify("p_gate")); }, size);
+    await p.goto(`${B}/practice/race/?vkbd=1`, { waitUntil: "load" }); await p.waitForFunction(() => !!window.__ttGame); await p.tap("#game-start"); await p.waitForFunction(() => window.__ttGame.state === "play", null, { timeout: 30000 });
+    const seen = []; for (let i = 0; i < 12; i++) { const c = (await snap(p)).next; await p.locator(`.vkbd [data-k="${c}"]`).first().tap(); await p.waitForTimeout(60); seen.push(await p.evaluate(`(${read})(document.querySelector(".gx-race__road"))`)); }
+    chk(seen.some((s) => s.cars === 2) && seen.every((s) => s.ok), `${width} by ${height}, keys at ${size} percent, ${dark ? "dark" : "light"}: the cars are whole, and clear of the line`, JSON.stringify(seen.find((s) => !s.ok) || seen.at(-1))); await ctx.close();
+  }
+  const { ctx, p, errors } = await open(); await go(p, "coast");
+  const bad = await p.evaluate(async (read) => {
+    const v = [...document.querySelectorAll("script[type=module]")].map((s) => s.src.match(/\?v=\d+/)).find(Boolean)?.[0] || "", J = "/assets/js/";
+    const { createRoad } = await import(J + "games/course/road.js" + v), { figureSvgWith } = await import(J + "og/figure.js" + v), { loadDepotItems, outfitSvgLoaded } = await import(J + "og/outfit-lazy.js" + v);
+    await loadDepotItems(["head-party"]); const see = eval(read), out = [], own = (id) => ({ id, who: "gorilla", figureOf: (o) => figureSvgWith(outfitSvgLoaded, { who: "gorilla", worn: ["head-party"], ink: "#0c0f13", paper: "#f4ead6", seed: "sky", ...o }) }); let n = 0;
+    for (const h of [56, 62, 70, 90, 112, 122, 140, 150, 170, 200, 240, 300]) for (const rival of [{ id: "boar" }, { own: own("gate2"), paint: "#7f97ad" }]) {
+      const box = document.createElement("div"); box.style.cssText = `position:fixed;left:0;top:0;width:667px;height:${h}px;overflow:hidden;z-index:99`; document.body.append(box);
+      const road = createRoad(box, { place: "coast", chars: 60, rival, own: own("gate1"), low: true }); road.resize(667, h, 1); let most = 0;
+      for (let i = 0; i < 60 && most < 2; i++) { await new Promise((r) => setTimeout(r, 50)); road.step(0.016, { you: 4, rival: 2 }); road.draw(); most = see(box).cars; }
+      for (let i = 0; i < 26; i++) { if (i % 9 === 0) { road.word(true); road.key(i); } road.step(0.016, { you: 4 + i * 0.1, rival: 2 + i * 0.1 }); road.draw(); const s = see(box); if (!s.ok || s.cars !== 2) { out.push([h, rival.id || "own", s]); break; } }
+      n++; box.remove();
+    }
+    return { n, out };
+  }, read);
+  chk(bad.n === 24 && !bad.out.length && !errors.length, "from 56 to 300 px tall, with the tallest hat and at the top of a hop", JSON.stringify(bad.out.slice(0, 3)) + errors.join(" ")); await ctx.close();
 }
 await browser.close();
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

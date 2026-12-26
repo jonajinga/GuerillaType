@@ -67,7 +67,7 @@ function full(story, src) {
   const shut = () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); d.close(); };
   d.querySelector("button").addEventListener("click", shut); d.addEventListener("close", () => d.remove());
   d.addEventListener("keydown", (e) => e.stopPropagation());
-  large(story).then((i) => { if (i && d.isConnected) d.querySelector("img").src = i.src; });
+  large(story).then((b) => { if (!b || !d.isConnected) return; const u = URL.createObjectURL(b); d.querySelector("img").src = u; d.addEventListener("close", () => URL.revokeObjectURL(u)); });
   document.body.append(d); d.showModal(); if (d.requestFullscreen) d.requestFullscreen().catch(() => {});
 }
 const credit = (s) => `<cite>${esc(s.title)}</cite>${[s.by, s.date].filter(Boolean).map((t) => `, ${esc(t)}`).join("")}. <a href="${esc(s.page)}" target="_blank" rel="noopener">${esc(s.holder)}</a>`;
@@ -171,7 +171,7 @@ export default {
       resting: () => s.done,
       want: () => game.want(),
       key(ch) {
-        if (s.done) { mendKey(ch); return "ignore"; }
+        sheet.touch(); if (s.done) { mendKey(ch); return "ignore"; }
         const from = s.line, res = game.key(ch), i = s.line, at = s.slipped;
         if (res === "ignore") return "ignore";
         if (s.re) api.amend(s.re);
@@ -195,6 +195,7 @@ export default {
       afterKey() { if (!s.done) api.nextKey(game.want()); },
       ownSlips: true,
       backspace(wide) {
+        sheet.touch();
         if (fix) { if (fix.bad) { fix.bad = false; mend(); } return; }
         if (game.back(wide)) { paint(); api.nextKey(game.want()); }
       },

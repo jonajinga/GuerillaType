@@ -1,7 +1,7 @@
 ---
-release: tba
+release: 1019
 date: 2026-12-26
-order: 1036
+order: 1060
 title: "Fifty pictures in Coming to Light"
 labels: [games]
 ---
