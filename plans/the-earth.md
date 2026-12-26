@@ -1,6 +1,6 @@
 # The Earth: a subject in six units
 
-Written December 24, 2026, and approved the same day, for the seventh subject (`plans/stories-and-courses.md`, Part 3). Rocks and Inside the Earth were drawn on December 26, 2026, and the others are to come; what each unit settled is in `notes/boards/stories/`. For age 11 and up, with twelve lines, six terms, and six questions to a unit, as in the subjects before it. The space half of "Earth and space" is Astronomy.
+Written December 24, 2026, and approved the same day, for the seventh subject (`plans/stories-and-courses.md`, Part 3). All six were drawn on December 26, 2026; what each unit settled is in `notes/boards/stories/`. For age 11 and up, with twelve lines, six terms, and six questions to a unit, as in the subjects before it. The space half of "Earth and space" is Astronomy.
 
 **One idea runs through it:** the ground, the water, and the air all move, some too slowly to see. **What trains the hands:** digits, decimals, the percent sign, and units.
 
@@ -60,7 +60,7 @@ By the coordinating session, in the owner's place, December 24, 2026.
 
 1. **Its name and place:** The Earth, after Astronomy on the page of subjects.
 2. **The order of work:** as above, a unit at a time: the words and the second reader first, then the drawings, and each shown before its gates.
-3. **The wind.** Look first on the hosts already allowed for a page that says that air moves from high pressure to low. If there is none when Weather is written, the owner is asked for the one NOAA host. If that is refused, the unit gives no cause.
+3. **The wind.** Look first on the hosts already allowed for a page that says that air moves from high pressure to low. If there is none when Weather is written, the owner is asked for the one NOAA host. If that is refused, the unit gives no cause. **Found, December 26, 2026:** the Park Service says that differences in temperature make differences in pressure, and that those make wind, on a page about Wind Cave (`www.nps.gov/wica/learn/education/what-causes-the-wind-of-wind-cave.htm`), where the cave breathes in when the pressure outside is high, and out when it is low. No new host is needed.
 4. **The plates.** "As fast as a fingernail grows" is checked against a page's own figure, and the figure is preferred.
 5. **Depths.** The average and the deepest are given with "about", and with the day the page was read, since the agencies differ.
 6. **Two sources for each figure,** where there are two.

@@ -59,6 +59,7 @@ The shell does the rest.
 | Star Shooter | The nearest asteroid | None | The last life, or the last 15 seconds of a Sprint |
 | Catch the Word | The lowest word, or how little of the bar is left | None | The last life, or the last 15 seconds of a round with a clock |
 | Punctuation Storm | The fragment nearest the sea | None | The last lamp, or the last 15 seconds before the storm blows out |
+| All Hands | How low the ship is, or the most used clock | The orders of the leg worked: a drum at each third | The end of the fifth leg, or a ship one missed order from the treetops |
 | Typing Race | The other car within a few letters | None | The last quarter, for whichever car is ahead |
 
 Each lair keeps the chords it has now, with a gait of its own.

@@ -203,6 +203,9 @@ ${[4, 3, 2, 1, 0].map((i, j) => `${S}.is-live${sel("view", "eve")} .ie-f${i}{ani
 ${S}.is-live${sel("view", "press")} .ie-home{animation:ie-home 1.8s ease-out 1}@keyframes ie-home{0%{transform:translate(110px,0)}100%{transform:translate(0,0)}}
 ${S}${sel("names", "off")} .ie-names{opacity:0}${S}[data-box="narrow"] .ie-names text{font-weight:800}`;
 
+/* For the next unit, which has the same ball and the same views from the side. */
+export const globe = { R, line, flat, vec, lands: [NA, EU, GRL, UK, MAD, AF, SA], ice: ANT, edges: [MID, WEST, SOUTH, CAR, TIE, NORTH, CAPE], ridge: RIDGE, under: UNDER };
+
 export const boxes = { wide: "0 0 1260 630", narrow: "315 0 630 630", cover: "210 0 840 630" };
 export const scene = { css, svg, boxes };
 

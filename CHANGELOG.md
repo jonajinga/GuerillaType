@@ -12,6 +12,66 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The privacy page says what is kept and shown; the guide's Ranked runs article says how it works.
 - Gates: `competition` (new: made in a press, joined from the link, standings, Leave, in a browser against the local service), `play`, `menu-coverage`, `signin-button`, `calm`. Worker tests: `competitions.test.ts`.
 
+## Release 1017: a pelican, a float, and a very long line (2026-12-26)
+
+- The sixth and last unit of The Earth, The sea, for age 11 and up (art/stories/ocean.mjs, art/subjects/earth-sea.mjs). Twelve lines, six terms, and six questions, from sixteen pages of two public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-ocean.md). An orange line is followed down to the deepest known place, and its float is followed on the waves and the tide. The two cuts through the sea are at one scale of depth. The shore, the tide, and the full Moon agree with the Sun, the Earth, and the Moon of the line before. The Earth has all its six units.
+
+## Release 1016: All Hands has music (2026-12-26)
+
+- The theme VOYAGE is in C major, the key of the game's bells, at the gait of an engine. Its chords keep off the notes that the bells and the chord for a leg made would rub against.
+- mood() reads the gauge, which turns at 25, and the most used clock for danger; the leg's dots for the drums; and for the last, the end of the fifth leg or a ship that one more order run out would bring down. The rules say how far that is (`DROP`).
+- The game's own sounds for the mail made and the ship down play only where the music does not, since the music has its own end.
+- `game-music` plays it to its win and its loss, and holds the music under its calls and bells, for its keys are silent.
+- Skyline Guard's engines keep a little less while the music plays. Their loudness wanders by some 5 dB from one hearing to the next, and once in six it stood 5.5 dB over the music, where `game-music` allows 5.
+
+## Release 1015: Star Shooter, the bosses, and Tug of War as sharp as the screen (2026-12-26)
+
+- `stars-stage.js` was one canvas at 2 pixels to the point, 1.5 on a slow device. It is in layers now, by `scenery/sharp.js`: the place at the screen's ratio, up to 3; the moons, the asteroids, the ship, its glass, its shield, and the words as small pictures that the browser moves (`word/cutouts.js`); and what flies on one sheet at 1.5. An asteroid and a hull are painted in the light of the way they are turned, and the browser turns them on until that light has changed.
+- A slow device has one opaque sheet instead: at 2 as before, then at 1.5, and at last in every second frame. It has its layers back when it is quick again.
+- By turns with the old stage, uneven keys, slowed before the page loads: as quick or quicker at four, six, and eight times slower. On a quick device a key takes 1 to 2 ms more.
+- `sky-stage` reads a stage in layers as the browser lays it (`scripts/lib/stage-picture.mjs`), counts the slow state for flashes, and times Star Shooter in both states.
+- `bout/tug-stage.js` had the bosses' old rule: 2 pixels to the point, down to 0.85 after a slow spell, for good. It is on `games/scenery/sharp.js` now: both its sheets at the screen's ratio, up to 3. One step down it draws every second frame; from the second step, where a slow device begins, the moving sheet is at 1.5 and drawn in one frame of three, and it comes back.
+- It stays on two sheets. Layers would cost more here than they save, since rope, fists, and river touch everywhere.
+- `games-sharp` plays only the games with a page of their own, so it does not look at this one.
+- The second game on the rule of `games/scenery/sharp.js`, with Boss raid on the same stage. All that moved was on one sheet as large as the stage at 2 pixels to the point, which fell to 0.85 after a slow spell and never came back, in that lair or the next.
+- `bout/boss-stage.js` is in layers now: the lair at the screen's ratio, up to 3; the beast on a sheet cut to the room it takes (`FIVE` in `battle-stage.js` says how much, in every pose); the players and the word in hand as small pictures that the browser moves; and what flies on one sheet at 1.5.
+- One step down, the beast, the players, and what flies are drawn in turn, one to a frame. From the second step, where a slow device begins, all that moves is on the one sheet at 1.5, drawn in one frame of three, without the embers and the breath, over a ground at 2; the layers come back when it is quick again. Layers cost a slow device more than they save, since every sheet laid over another is laid again when either changes.
+- `boss-flash` lays each layer where it stands.
+
+## Release 1014: six great moons (2026-12-26)
+
+- World by World: Io, Europa, Ganymede, Enceladus, Titan, and Triton, ten lines each, so seventeen worlds in all, each moon after its planet (plans/worlds.md). A moon's planet stands in the sky behind it, painted once on the ground of the sky (`behind` in games/worlds-scene.js). Every line was read again against its page by a reader who had not written it (art/worlds/sources.json).
+- Star by Star: at 1440 the Herdsman's left foot went behind a mountain, found by the coordinating session. A picture that leans was measured by an oval, and is now measured by its own points. The sky also kept less room for the hill than its highest mountain takes, so upright pictures dipped behind a peak too: the room is now the highest mountain's. The gate tries every figure at thirty leans, at 390 and 1440.
+
+## Release 1013: a donkey, a washing line, and one red sock (2026-12-26)
+
+- The fifth unit of The Earth, Weather, for age 11 and up (art/stories/weather.mjs, art/subjects/earth-weather.mjs). Twelve lines, six terms, and six questions, from eight pages of three public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-weather.md). One red sock shows the wind through a day in which a cold front goes by. Left is northwest in every picture of the hill, so the wind blows it one way before the front and the other way after.
+
+## Release 1012: one gold molecule goes around with the water (2026-12-26)
+
+- The fourth unit of The Earth, Water, for age 11 and up (art/stories/water.mjs, art/subjects/earth-water.mjs). Twelve lines, six terms, and six questions, from seven pages of three public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-water.md). One gold bead stands for one molecule, and is followed from the sea to the sea again by a cloud, a glacier, a stream, the ground, and a tree. The thousand cups, the liter of sea water with its salt, and the two drops are each at one scale. The second group of the subject, Water and air, begins with it.
+
+## Release 1011: a gecko, a small cone, and a block on a spring (2026-12-26)
+
+- The third unit of The Earth, Volcanoes and earthquakes, for age 11 and up (art/stories/volcano.mjs, art/subjects/earth-volcanoes.mjs). Twelve lines, six terms, and six questions, from ten pages of three public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-volcano.md). The cone keeps to 32 degrees at each of its four heights, the three kinds of volcano stand at one scale, and of the sixty dots on the ball 57 lie on the edges of the plates. It takes its ball, and two of its views, from Inside the Earth.
+
+## Release 1010 (low stage): the race on a phone held sideways (2026-12-26)
+
+- Found by the keyboard's checks: on a phone held sideways, with the site's keys up, Typing Race's stage is 62 to 122 px tall. The line that shows the way lay over the driver's head, and at keys of 140 percent only wheels could be seen. The road's scale never went under 0.6, so 62 px was 103 units, and the line and a car need 246.
+- Where the stage cannot hold the line over the cars (`low`, `games/course/road.js`), the line lies along the foot, before the wheels, and the road is as small as it must be for a whole car: 192 units, by the tallest hat there is at the top of a hop, or 214 where the other car's driver may wear one too. The welcome's race and the race of two do not ask for it, and are as they were.
+- The photograph at the end sees a low stage taller, so that the car that won is whole in it.
+- Typing Golf puts its scene away on a stage this low, and the race of two is 170 px tall there with its cars clear of the line: neither needed a mend.
+- `race-road` reads the cars' own paint at 844 by 390 and 667 by 375, keys at 100 and 140 percent, in both themes, and at twelve heights from 56 to 300 px.
+
+## Release 1009: 51 more books, 2,058 in all (2026-12-26)
+
+- The next 51 books from Project Gutenberg. First books by 43 authors the library lacked, among them Aldrich, Bell, Burroughs, Cable, Corelli, Dunne, Fabre, Garland, Glasgow, Gorky, Grossmith, Harris, Harte, Keller, Kinglake, Lennox, Levy, Marryat, Mencken, Merezhkovsky, Morrison, Ouida, Schnitzler, Stockton, and Symons; and gaps in E. F. Benson, Haggard, Hawthorne, Jacobs, Kipling, Lie, and Zangwill.
+- Every book holds every word it was given (0 missing, 0 extra). Two second readers (coding agents, not people) read samples of all, and what they found was mended in the books' rows. Two more checked the notes on the authors, and one the descriptions and the years. The books were not read whole.
+- Left out, since the bar is whole texts only: Montaigne's _Essays_, whose page has lost its four Greek phrases; Schopenhauer's _Essays_, whose page says that its accents were lost; Mary Kingsley's _Travels in West Africa_, which is her own abridgment; the shorter _Granny's Wonderful Chair_ (the fuller page is used); Santayana's _The Sense of Beauty_, whose page marks no chapters; and three whose translation or parts were in doubt.
+- _Uncle Remus_ is among the short fiction and the myths, not on the children's shelf.
+- `child-start` counts Today's six picks without the daily picture, which stands beside them since release 938.
+- plans/library-growth.md says what a book's page from a function would cost, corrects two points of the older design, and recommends raising the limit of files sent instead.
+
 ## Release 1008: Subjects, two to a row (2026-12-26)
 
 - The page of subjects (/courses/) grew with every subject. From 1024 pixels up, two folded cards now share a row, in the order they are read, and an open one spans both columns with its units under it (src/courses.njk, partials/pages/course.css). The markup's order, and so the Tab key's and a screen reader's, is as it was. A phone and a tablet held upright keep one card to a row.

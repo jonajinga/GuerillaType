@@ -26,11 +26,11 @@ You type and correct as in a test, by your own [settings for mistakes](/guide/mi
 
 ### The worlds under the start screen
 
-Each world has a picture there. One you have typed to the end shows itself, with the lines you had clear and your best speed. The rest are dark. Press any of them to type it.
+The worlds stand in groups. Press a group to open it. Each world has a picture there. One you have typed to the end shows itself, with the lines you had clear and your best speed. The rest are dark. Press any of them to type it.
 
 ### What is to scale, and what is not
 
-The rings of Saturn, Uranus, and Neptune are where they are, and so are the plains of the Moon and the great canyon of Mars. Uranus has thirteen rings, and nine are drawn, wider than they are. The lands of Earth are drawn roughly. The dot beside the Sun is Earth at its true size against it, and the row of thirty Earths under the Moon is true too. The moons are drawn larger and closer than they are, so that they can be seen, but the farther ones go round more slowly, as they do. Under its clouds, Venus has the orange that radar maps are given. The Sun is drawn in gold, as a camera's filter shows it. To the eye it is white. Never look at it.
+The rings of Saturn, Uranus, and Neptune are where they are, and so are the plains of the Moon and the great canyon of Mars. Uranus has thirteen rings, and nine are drawn, wider than they are. The lands of Earth are drawn roughly. The dot beside the Sun is Earth at its true size against it, and the row of thirty Earths under the Moon is true too. Six of the great moons have stories of their own, with their planet in the sky behind them, smaller than it would look from there. In the planets' stories the moons are drawn larger and closer than they are, so that they can be seen, but the farther ones go round more slowly, as they do. Under its clouds, Venus has the orange that radar maps are given. The Sun is drawn in gold, as a camera's filter shows it. To the eye it is white. Never look at it.
 
 The pictures were drawn for this game.
 

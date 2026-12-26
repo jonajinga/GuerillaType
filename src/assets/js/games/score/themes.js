@@ -68,6 +68,18 @@ export const GALE = {
   pulse: "9 . . 5 . . 7 . . 5 . . 7 . 5 .",
   bright: ["2 . . 3 . . 5 . . 4 . . 3 . 4 .", "5 . . 4 . . 3 . . 4 . . 2 . 3 ."], brush: "5 2 2 4 2 2 6 2 2 4 2 2 5 2 4 3",
 };
+/* All Hands: C major, the key of its bells, at the gait of an engine that turns
+   well. The chords keep off the notes that its bells and its chord for a leg
+   made would rub against. */
+export const VOYAGE = {
+  name: "voyage", bpm: 102, level: 0.72, push: 0.56, sing: 0.75,
+  chords: [[36, 60, 64, 67, 72, 76], [45, 60, 64, 69, 72, 76], [41, 60, 65, 69, 72, 79], [43, 62, 67, 69, 72, 74]],
+  far: ["1 . . . 3 . . . . . . . 5 . . .", ". . . . . . 4 . . . . . . . . .", "2 . . . . . . . 4 . . . . . 3 .", ". . . . . . . . . . . . . . . ."],
+  walk: "7 . . . . . 4 . . . 6 . . . . .",
+  pulse: "9 . 5 . . . 7 . . . 6 . 5 . . .",
+  beat: "9 . . . . . 4 . . . 7 . . . . .", more: ". . . . 6 . . . . . . . 7 . . 4", most: "5 . 2 3 4 . 2 . 5 . 3 2 4 . 3 .",
+  bright: ["3 . . 4 . 5 . . 4 . 3 . . 2 3 .", "5 . . 4 . 3 . . 2 . 3 . . 4 5 ."],
+};
 /* Tug of War: eight beats to a heave, which is 3.8 seconds (games/tug-rules.js,
    BEAT_MS), so that each heave falls on the first beat of a chord. The one great
    drum is the heave's; the rest walk up to it. The chords are the place's own. */
