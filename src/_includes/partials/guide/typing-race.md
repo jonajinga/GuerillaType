@@ -13,7 +13,7 @@
 
 ### What you do in Typing Race
 
-You and the other driver type the same text, 30 words from your word list. Your own gorilla drives the red car, in what it wears, and moves with every right key. A word you leave wrong takes it back by that word, until you put it right. A toad drives the other at 40 wpm, a boar at 60, a wolf at 80, and a fox at 100. Each types at exactly its speed, counting five characters as a word, as every speed on the site does, and never makes a mistake. A strip along the top shows the whole road and both cars. On a computer the text is two lines, the one you are typing and the next. On a phone it is three, with yours in the middle.
+You and the other driver type the same text, 30 words from your word list. Your own gorilla drives the red car, in what it wears, and moves with every right key. A word you leave wrong takes it back by that word, until you put it right. A toad drives the other at 40 wpm, a boar at 60, a wolf at 80, and a fox at 100. Each types at exactly its speed, counting five characters as a word, as every speed on the site does, and never makes a mistake. A strip shows the whole road and both cars. On a computer the text is two lines, the one you are typing and the next. On a phone it is three, with yours in the middle.
 
 The road is a coast, a pass, a desert, a city, or snow. One is drawn by chance. To choose, press its picture on the start screen, and press another.
 
