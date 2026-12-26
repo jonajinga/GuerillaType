@@ -765,7 +765,7 @@ describe("the switch and the routes", () => {
 describe("the message shapes (B12)", () => {
   it("lists the plan's types, in its order", () => {
     expect([...CLIENT_TYPES]).toEqual(["hello", "sync", "ready", "start", "p", "done", "say", "mute", "again", "away", "snap", "leave", "watch", "sit"]);
-    expect([...SERVER_TYPES]).toEqual(["room", "sync", "seat", "start", "p", "say", "fin", "result", "again", "watching", "err", "wait", "look"]);
+    expect([...SERVER_TYPES]).toEqual(["room", "sync", "seat", "start", "p", "say", "fin", "result", "again", "watching", "err", "wait", "look", "no"]);
   });
 
   it("accepts every message of B12 and refuses the rest", () => {

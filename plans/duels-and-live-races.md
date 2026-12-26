@@ -396,6 +396,7 @@ From the room to a browser:
 | `err` | `code` | Why a socket is about to close, or why a message was refused. L5 adds `no_watch` (not open to watch; the socket is closed), `no_seat` and `locked` |
 | `wait` | `startsAt`, `more` | A Race now's start, put off by Wait longer, on the room's clock, and whether it can be put off again (release 552) |
 | `look` | `list` | What the pictures of the people named wear, and their flags: each `handle` and `pic`, with `worn` and `flagCc` where there are any. Sent just before the `room` or the `seat` it is about, so a seat keeps its shape and a page from before it drops this message alone (December 22, 2026) |
+| `no` | `handle` | The one asked to this race said Not now: who, and no more. Sent to the lobby alone, never once the race has started, and a page from before it drops this message (Asking, December 26, 2026) |
 
 Speed is not sent. A listener works it out from `i` and `ms`. The room starts no timer and passes each position on as it arrives, so it can sleep between messages. Keep-alive pings are answered by the socket's automatic reply and do not wake the room.
 

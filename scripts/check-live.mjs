@@ -169,7 +169,7 @@ console.log("\n## B. The messages (B12)");
   const fromBrowser = types(b12.slice(0, split)), fromRoom = types(b12.slice(split));
   const mod = await import(pathToFileURL(join(ROOT, MESSAGES)).href);
   chk(fromBrowser.length === 14 && JSON.stringify(mod.CLIENT_TYPES) === JSON.stringify(fromBrowser), "the browser's fourteen types are B12's (eleven, L4's start, and L5's watch and sit), in its order", `${fromBrowser} vs ${mod.CLIENT_TYPES}`);
-  chk(fromRoom.length === 13 && JSON.stringify(mod.SERVER_TYPES) === JSON.stringify(fromRoom), "the room's thirteen types are B12's (ten, L5's watching, release 552's wait, and look), in its order", `${fromRoom} vs ${mod.SERVER_TYPES}`);
+  chk(fromRoom.length === 14 && JSON.stringify(mod.SERVER_TYPES) === JSON.stringify(fromRoom), "the room's fourteen types are B12's (ten, L5's watching, release 552's wait, look, and Asking's no), in its order", `${fromRoom} vs ${mod.SERVER_TYPES}`);
   /* The quick start (release 978): a Race now waits for nobody, so its
      page has no Wait longer, draws no seats for the half second before
      the text, and has its recordings in hand before it draws the race.
