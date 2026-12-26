@@ -129,3 +129,15 @@ What a later session must know:
 - **Not verified:** two real browsers in one room of the fire; anything on a real phone; whether four quick people crowd the wood too much (with four, more creatures pass through the light than there are first letters, so two words may begin alike, and a key takes the seat's own first).
 
 F1 is pushed: `task/fire-together` at 9adeaa60a, on T1. Its private page, with pictures, is https://claude.ai/artifact/45KhHMCp6RLzsGk1wSswFE (slug `18e5e976-7bad-41b7-aff4-f03219701d71`, source in `notes/boards/games-together/`). The party's balance is part 16 of `keep-the-fire`.
+
+## After the first review of F1 (December 26, 2026, later the same day)
+
+The coordinating session's messages reached this session an hour or more late, twice; read the queue before reporting anything as final.
+
+- `task/fire-together` is on `task/train-24` (6aedbb37e) at 8d79909f2 or later. T4 and T1 are in the train.
+- "Do not run wrangler" meant against the platform. The local test service is allowed, so the rooms gate is this session's to run. It has section J now (a whole night between two browsers), `ROOMS_ONLY=fire` and `ROOMS_ONLY=raid` to run a part alone, and five rounds a day for its service.
+- Rules added at the coordinating session's word, in the owner's place: no one side can cost more than half the logs (`mostLost`); a person with nothing begun or done for 20 seconds while a word of theirs is in the light counts as away (`AWAY_MS`); four seats stand, since one key in 227 (later 369) goes astray against a bar of one in 50.
+- The loads were solved again with a typist whose keys come at uneven gaps. The even typist had made a night about a tenth too hard. The gate's part 16 uses the uneven typist.
+- Mends from the review of the pictures: one measure for the ring (`REACH`), no word twice in the wood nor one that begins another, the list of games marks the chosen one, a begun word shown plainly. Only that a word was begun is known, not its letters; the coordinating session was asked whether to send the letters.
+- **Next release, asked for and drawn, not built:** the friends themselves at the fire. `task/fire-friends` holds the stage's part (`keepers`, `look`, a third argument to `scatter`). The drawings are at https://claude.ai/artifact/WxdZ2YPhBcoyBC122SqyfT (source `notes/boards/fire-friends/`). Wait for the coordinating session's word on the drawings before wiring pictures and what friends wear.
+- The container's disk filled once during a build. Old worktrees were removed; `tf` (the fire) and `tk` (the friends) remain in the scratchpad.
