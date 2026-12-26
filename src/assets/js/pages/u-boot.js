@@ -51,6 +51,7 @@ import { fillDisc } from "../social/person.js";
 import { setCodename } from "../social/rank-tag.js";
 import { noteFlags } from "../social/name-flags.js";
 import { noteWorn, ownWorn, showWornOn } from "../social/worn.js";
+import { standBody } from "../social/body-stand.js";
 import { flagCode } from "../og/flags.js";
 import { rankByNo } from "../engine/rank.js";
 import { verifiedMark } from "../lb/verified.js";
@@ -136,6 +137,8 @@ function paint(data) {
   /* The rank and its insignia are in the heading, so the picture has no
      patch (release 252: one insignia per person). */
   fillDisc($("u-disc"), data.handle, data.pic, data.rankNo, undefined, { patch: false });
+  /* Their whole body stands where the picture stood, where the picture is their character (plans/gorilla-body.md). */
+  standBody(document.querySelector("[data-u-body]"), data.handle, data.pic);
 
   const since = longDate(data.since), updated = longDate(data.updatedAt);
   $("u-since").textContent = since ? `Since ${since}` : "";
