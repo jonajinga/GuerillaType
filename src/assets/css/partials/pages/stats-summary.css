@@ -427,10 +427,11 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
 .ach-list--in{background:transparent}
 .lad-grid{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-3);grid-template-columns:minmax(0,1fr)}
 .lad{background:var(--bg-0);border-radius:var(--radius);padding:var(--space-3) var(--space-4);font-family:var(--font-sans);display:flex;flex-direction:column;gap:var(--space-2);min-width:0}
-/* A ladder with a tier earned carries that tier's badge once, at 48 px, beside its three lines: the card is as tall as it was. */
-.lad--badge{display:grid;grid-template-columns:48px minmax(0,1fr);column-gap:var(--space-3);row-gap:var(--space-2);align-items:start}
-.lad--badge > .lad__badge{grid-column:1;grid-row:1 / span 4;align-self:center;display:block}
-.lad--badge > :not(.lad__badge){grid-column:2;min-width:0}
+/* A ladder with a tier earned carries that tier's badge once, at 48 px, beside its name in the card's first line. The marks and the lines under it keep the card's whole width, so that none wraps beside the badge on a phone. */
+.lad--badge{display:grid;grid-template-columns:48px minmax(0,1fr);column-gap:var(--space-3);row-gap:var(--space-2);align-items:center}
+.lad--badge > .lad__badge{grid-column:1;grid-row:1;display:block}
+.lad--badge > .lad__head{grid-column:2;grid-row:1;min-width:0}
+.lad--badge > :not(.lad__badge):not(.lad__head){grid-column:1 / -1;min-width:0}
 .lad__head{cursor:default}
 .lad__head:focus-visible,.ach[tabindex]:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px;border-radius:var(--radius)}
 .tiers{list-style:none;margin:0;padding:0;display:flex;gap:3px;align-items:flex-end}
