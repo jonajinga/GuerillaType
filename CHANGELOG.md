@@ -2,8 +2,9 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
-## Release tba: laws in a state and a town (2026-12-26)
+## Release tba: two more units of How laws are made (2026-12-26)
 
+- An appeal, and a decision that binds, for age 11 and up (art/stories/court.mjs, art/subjects/laws-court.mjs). A stone house of three floors stands for the levels of the federal courts; the papers of a made-up case go up its stairs, and a thread, for a decision that binds, comes down. It has nine lines, since the pages carry no more. Who may appeal, how many judges sit, and how the case ends are left out.
 - Laws in a state and a town, in How laws are made, for age 11 and up (art/stories/towns.mjs, art/subjects/laws-towns.mjs). One road goes from a town, over a line of stones, into another state and another town, and posts beside it show whose law holds. The two states have no names and are alike; Ohio and Nebraska are named only as examples, and their pictures have no road. The seats in the halls can be counted: 99, 33, and 49.
 - That the law can change at a state line is an inference from "States have the authority to create and enforce their own laws", and the notes say so. How a town makes an ordinance is told by no page, and left out.
 
