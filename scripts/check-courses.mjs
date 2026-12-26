@@ -127,6 +127,16 @@ for (const { s, u } of UNITS) {
     });
     chk(off.every(([, cents]) => Math.abs(cents) < 3), "H. each string is in tune", off.map(([n, c]) => `${n} ${c.toFixed(1)}`).join());
   }
+  /* A note on a staff: its height is its letter's, half a space for each, from the E of the bottom line; and what the
+     words sound is on the staff they are typed under. */
+  const drawn = [...scene.svg.matchAll(/data-tone="(\S+) (\S+) (\S+) (\S+)"/g)].map((m) => [m[1], ...m.slice(2).map(Number)]);
+  if (drawn.length) {
+    const step = (n) => "CDEFGAB".indexOf(n[0]) + 7 * n[1] - 30, red = [...scene.css.matchAll(/\[data-at="([A-G]\d)"\] \.\w+-red\{opacity:1;transform:translate\([\d.]+px,([\d.]+)px\)/g)].map((m) => [m[1], Number(m[2]), drawn[0][2], drawn[0][3]]);
+    const off = [...drawn, ...red].filter(([n, y, base, h]) => Math.abs(y - (base - step(n) * h)) > 0.11);
+    const alone = [...new Set(tuneOf(story).filter((x) => x && x.how === "bare").map((x) => x.note))], up = [...new Set(red.map((x) => x[0]))].sort((a, b) => step(a) - step(b));
+    chk(red.length > 0 && !off.length, "H. every note stands where its letter does", off.join(" | "));
+    chk(alone.every((n) => up.includes(n)) && up.every((n, i) => !i || PITCH(n) > PITCH(up[i - 1])), "H. a letter that sounds is shown on the staff, and a higher note is a higher pitch", J([alone, up]));
+  }
   chk(u.check.every((q) => !lines.some((l) => tidy(l) === tidy(q.ask)) && q.why && q.term), "no question repeats a sentence, and each says why");
 }
 {

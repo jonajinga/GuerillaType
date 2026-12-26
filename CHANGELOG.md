@@ -2,6 +2,10 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: one red note climbs a staff (2026-12-26)
+
+- The third unit of Music, Notes on the staff, for age 11 and up (art/stories/staff.mjs, art/subjects/music-staff.mjs). Twelve lines, six terms, and six questions, from two old books, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-staff.md). One red note climbs from the line that the clef marks, and then its shape changes. Every note in the drawing says which tone it stands for, and the gate holds its height to the letter and the letter to the pitch that the word sounds. The staff opens without a clef, and the clef is put there first.
+
 ## Release tba: a finger on the string (2026-12-26)
 
 - The second unit of Music, High and low, for age 11 and up (art/stories/high.mjs, art/subjects/music-high.mjs). Twelve lines, six terms, and six questions, from one old book and three pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-high.md). A finger makes one string shorter, and eight marks under it stand at their true places, worked out from the table of pitches that the sound uses. A lone letter sounds its own pitch. What the units of Music share, their tune, their colors, and their room, is in art/stories/music-room.mjs.
