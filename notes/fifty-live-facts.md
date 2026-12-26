@@ -57,6 +57,7 @@ The coordinating session, deciding for the owner, asked for the other 422 facts 
 | 3 | inventions-1 | 47 | 40 | 6 | 1 | 0 |
 | 3 | flight-1 | 47 | 34 | 11 | 2 | 0 |
 | 3 | plants-1 | 47 | 28 | 17 | 2 | 0 |
+| 4 | oceans-1 | 47 | 33 | 12 | 1 | 0 |
 
 **Stage 1.** False in a detail: lf-space-0016 (every flyby "added speed"), 0031 (the astronauts "called" the device the mailbox, a name the engineers gave it), 0033 (Rosetta "struck a field of pits", where the page has it near one), and 0045 (the Sun's pole seen "straight on", from 17 degrees); lf-history-0011 (the clerks "were told" the building was safe, where their chief was), 0014 (36 hours of walking, where the page has 36 hours without sleep), 0015 (nine patents for wire fences, where the encyclopedia has six more in 1867), and 0044 (Congress passed "it", the plan for 500,000 men, where it passed a smaller one). lf-history-0008 is true by its page, and lost the number of air holes, on which the encyclopedia differs.
 
@@ -67,3 +68,5 @@ The reader of history-1 marked four more, 0012, 0016, 0028, and 0049, and was wr
 lf-arts-0008 was cut afterward, since history-0011 tells the same event, and arts-1 holds 49.
 
 **Stage 3.** False in a detail: lf-inventions-0049 (a mill's rule against books that came "later", of which the page says nothing); lf-flight-0017 ("the last of its three flights", where three craft flew once each) and 0046 (a "surprising idea", which nothing bears out); lf-plants-0018 (a cactus "much hotter" than 138 degrees, where the page has it nearly 60 degrees hotter than the air about it) and 0049 (seeds that woke in August, where the page has them awake after wet months and in bloom by then, and colors the page does not name). The loose ones in plants-1 are the most of any set: a limit dropped ("often", "in northern Colorado", "on the station"), or a figure of speech that says too much ("get no sun", "far below the reach of any swimmer").
+
+**Stage 4, oceans-1.** False in a detail: lf-oceans-0028 (the moon "pulls on the sea about twice as hard as the sun does"). The page says so, and it is wrong: the sun's pull is far the stronger, and it is the raising of tides that the moon does twice as strongly. The encyclopedia showed it. The page of lf-oceans-0036 did not open, so its warm northern winters were taken out, and it rests on the encyclopedia; it is the one fact not in the table.
