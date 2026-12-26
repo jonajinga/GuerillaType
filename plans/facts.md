@@ -135,16 +135,57 @@ So history, the arts, and places will come slowly, a few in each hundred leads. 
 
 ## Bringing the cost down
 
-At about 1.3 million tokens for 100 facts, no further batch starts until the coordinating session says so. Most of that is spent before a word is written, on leads that come to nothing and on pages read twice. The ways to spend less, the most promising first; none has been tried yet:
+The proof cost about 13,300 tokens a fact, not counting the planning session's own. Two trials on December 26, 2026 brought the same count down to about 4,600.
 
-1. **Start from good pages and not from old leads.** Only one lead in 70 served. A page of the Park Service, NASA, or the Geological Survey, or a review paper, is known to open before anyone pays to read it. The old facts then serve as a check on what is still missing.
-2. **Take many facts from one page.** The first nine batches took several facts from each source. Here nearly every fact had a page of its own, so each reading paid for one fact. A page that gives five shares its cost among them, and the reader checks five against one text.
-3. **Give the writer less to read.** Each lead came with up to 3,000 characters of source and article, and more than half the leads were skipped. A program or the smallest model can first answer one question, whether the passage states the point, and pass on only those that do.
-4. **A smaller model for the first reading.** It would mark each claim as found on the page or not, and the middle model would read only what is marked and every "first", "only", and "because". Try it on these 200, whose 60 faults of truth are known: it is good enough only if it finds nearly all of them.
-5. **Smaller tasks.** An agent carries all that it has read through every later step. Ten facts to an agent may cost less than 40, and this can be measured in one trial.
-6. **Never search by hand for a source** for a single old fact. It cost 88,000 tokens a fact.
+| Way | Facts kept | Tokens a fact, writer and reader |
+|---|---|---|
+| The proof: one old lead, one page, one fact | 195 | 13,300 |
+| Five facts from a page, 20 facts to an agent | 19 | 10,300 |
+| The same 20 facts, the smallest model marking claims for the middle one | 19 | 17,900 |
+| Five facts from a page, 100 facts to an agent (`notes/facts-pages-1.md`) | 99 | 4,600 |
+
+What the trials settled:
+
+1. **Start from good pages, and take five facts from each.** Nothing is spent on leads that come to nothing.
+2. **Give an agent a hundred facts, not ten.** Each agent holds about 75,000 tokens of instructions and lists of tools before its task begins, so the more facts share them, the less each costs.
+3. **The smallest model is not to do the first reading.** It cost more and missed every fault that the full reader had found.
+4. **The article check stays, for every fact.** A page can be out of date, and only another source shows it. Choose the article for the fact and not for the page.
+5. **Every mend is read by somebody who did not write it,** and goes through the check for copied words.
+6. **Plan a batch in a new session.** The planning session's own work adds little that is new, but each of its steps reads its whole conversation again, and a long one reads millions of tokens so. They are charged at a lower rate, and are not in the table.
+7. **Never search by hand for a source** for a single old fact. It cost 88,000 tokens a fact.
 
 The second reading of every fact is not a place to save.
+
+A site's refusal of AI readers is looked for by name, in its robots.txt and in the terms on its pages, before a page is given to a writer.
+
+## The next batch
+
+Written so that a new session can begin from this section alone. Read `notes/writing-long-facts.md` and `notes/facts-pages-1.md` first, and no more of the history than that. Whether to begin, and how many to make, is the owner's to say.
+
+**Size.** One session makes 200 facts: two hundreds, one after the other, each from 20 pages with a new writer and a new reader. Then it signs off and ends, and the next 200 are another session's. This is a judgment from one hundred, not a measurement: beyond 200 the session's own conversation grows long enough to cost more than the facts.
+
+**The steps for a hundred**
+
+1. **Choose 24 pages, for 20.** Good pages have 5,000 to 13,000 characters of plain telling about one subject. Take at least six fields and several countries. Leave out pages that a fact on the site already names (`/data/fact-sources.json` has every one).
+2. **Look at the terms and robots.txt first.** `scripts/facts/dossier.py` opens nothing that robots.txt closes to it or to AI readers by name, and drops a page whose terms forbid AI use. Read the site's terms page yourself for any site not used before. A site that refuses is left alone, and no other road to it is sought. Known to refuse: the British Museum, British History Online, Historic England, the National Gallery of Art, the National Archives catalog, Chronicling America, the Library of Congress's pages, the Victoria and Albert Museum, and OpenStax. Known to open: UNESCO (reading for reference, not training), NASA, the European Space Agency, the U.S. Geological Survey, NOAA, the National Park Service, the National Human Genome Research Institute, the Smithsonian's National Zoo, English Heritage, the National Archives, and the medical library's service for programs.
+3. **Trim each page** of menus, other languages, and notices, and put the 20 in one folder, `p00.txt` to `p19.txt`, with a list of what the site already has on each subject.
+4. **One writer, a middle model,** takes the brief in `notes/facts-briefs.md` and writes five facts from each page. Tell it to keep any helper program in a folder of its own.
+5. **Choose the article by the fact's own subject,** not by the page's. For each fact, name the encyclopedia article on the thing it tells of: a fact on Greenland's ice goes beside "Greenland ice sheet", not "Glacier". Fetch the articles from Wikipedia's API, 50 to a request, and give the reader the four sentences nearest to each fact (`scripts/facts/pages/readers.py`, which now chooses by page and needs this change).
+6. **One reader, a middle model that did not write,** reads each page whole and then its facts, each beside its article, by the brief.
+7. **The planning session reads every mend and every fact passed,** beside the page's nearest sentences (`scripts/facts/pages/show.py`). If more than 5 in the 100 still fail on truth, stop and say why.
+8. **Every change made after that goes back to the reader.** Nobody passes their own words.
+9. **Make the batch file and its record** (`scripts/lib/long-facts/README.md`), run `npm run long-facts-check`, and push it unsigned. Another session reads 20 and signs. Then build: `node scripts/import-long-facts.mjs`, and after it `node scripts/import-facts.mjs`.
+
+**What it costs.** For the 99 facts kept of the first hundred:
+
+| Tokens | Writer and reader | Planning session | Together | A fact |
+|---|---|---|---|---|
+| New: read for the first time, or written | 456,000 | 120,000 | 576,000 | 5,800 |
+| Read again: the conversation, at every step | 9.1 million or more | 20 million | 29 million or more | 290,000 or more |
+
+What is read again is charged at a lower rate, so the two rows cannot be added as if they were alike; set each against its own price. The planning session's share was so large because its conversation was already long when the batch began. A new session should read again a small part of that, and the writer and reader can be brought down by taking fewer steps: several pages in one reading, and verdicts in two files, not seven. Neither saving has been measured. Report both rows for every batch.
+
+**What to watch.** A page's "now" is its writer's, not the reader's. A drawn-out ending that adds color and no fact is a fault.
 
 ## Phases
 

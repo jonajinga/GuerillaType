@@ -265,6 +265,7 @@ export default withPlaceIcons([
     url: "/practice/fireworks/",
     icon: "sparkles",
     wins: true,
+    music: true,
     rule: "Clean words launch rockets. Set them off before the fuse ends.",
     goal: "Type the line. Each word with no wrong key launches a rocket.",
     hook: "Every clean word is a rocket. Hold them in the sky, and choose when to set them off.",
@@ -448,6 +449,7 @@ export default withPlaceIcons([
     goal: "Keep the airship above the treetops and bring the mail in.",
     hook: "A patched airship carries the mail. Type your orders to call them, and work your own controls by name.",
     why: "It trains you to type cleanly while you read, since a wrong key takes the whole word from your crew.",
+    music: true,
     wins: true,
     modes: [
       { id: "mail", pace: true, key: "crew-mail", label: "Mail run", line: "Five legs with three crew the game plays. Bring the mail in at the pace you choose." },

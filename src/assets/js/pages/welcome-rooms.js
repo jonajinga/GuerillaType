@@ -89,7 +89,7 @@ function keyboard(stage) {
 /* ---- Get faster: this line's own speed so far, and its climb by the word ---- */
 function speed(stage) {
   const figure = stage.querySelector("span"), unit = stage.querySelector("small"), svg = stage.querySelector("svg"), run = stage.querySelector("polyline");
-  let length = 1, points = [], told = 0;
+  let points = [], told = 0;
   const wpm = (at, ms) => at / 5 / (ms / 60000);
   const say = (w) => { told = performance.now(); figure.textContent = speedValue(w, speedUnit()); };
   function plot(x, w) {
@@ -99,7 +99,7 @@ function speed(stage) {
     svg.style.setProperty("--to", `${(x * 100 + (x ? 1 : 0)).toFixed(1)}%`);
   }
   return {
-    reset(text) { length = text.length; points = []; unit.textContent = speedUnit(); plot(0, 0); say(0); },
+    reset() { points = []; unit.textContent = speedUnit(); plot(0, 0); say(0); },
     /* The first word's end is the first moment there is a speed to tell.
        After it the figure changes four times a second at most, and only at
        a word's end with motion off. */
@@ -108,7 +108,8 @@ function speed(stage) {
       if (word) plot(part, wpm(at, ms));
       if (word || (past && motionAllowed() && performance.now() - told > 250)) say(wpm(at, ms));
     },
-    finish(k, ms) { plot(1, wpm(length, ms)); say(wpm(length, ms)); },
+    /* The speed at the end is the result's own, which counts whole words. */
+    finish(k, ms, w) { plot(1, w); say(w); },
   };
 }
 

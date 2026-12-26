@@ -56,6 +56,7 @@ import { boardSpec, isQuoteBoard, boardPlainLetters, windowOf, periodOf, rankedT
 import { watchUrl, boardName, boardPhrase, dailyLanguage, preflight, reasonText, errorText, periodPhrase, ordinal, ruleNote, RANKED_ENGINE, todayUtc, PENDING_TEXT } from "../lb/boards.js";
 import { icon } from "../util/icons.js";
 import { kindOf } from "../engine/rating.js";
+import { normalizeInvite } from "../social/invites.js";
 import { uncounted } from "../engine/paid.js";
 import { verifiedMark } from "../lb/verified.js";
 import { rememberOwn } from "../lb/percentile.js";
@@ -99,6 +100,12 @@ function ordinaryUrl(spec) {
     : `/practice/?mode=words&words=${spec.words}`;
 }
 
+/* The frozen quotes, for a run on a quote's own board: boardSpec knows
+   such a board only once they are registered. */
+export async function readyQuoteBoards() {
+  if (!hasRankedQuotes()) useRankedQuotes((await import("../engine/ranked-quotes.js")).default);
+}
+
 /* createRankedRun({ board, stage, hintEl })
    -> null when `board` is not a board (the page then ignores ?ranked=),
       or the controller practice-boot.js drives:
@@ -131,7 +138,20 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
   /* The weekly hour (release 63; lb/hour.js): its other run is the same
      text unranked, and its board is its own page. */
   const ordinaryLabel = spec.hour ? "Type it unranked" : "Ordinary test";
-  const boardLink = spec.hour ? "/weekly-hour/" : `/leaderboards/?board=${encodeURIComponent(board)}`;
+  /* A run in a competition (plans/competing.md, release 5): a quote's own
+     board, asked for with the competition's code in the address. Its
+     ticket puts the person in and says which texts are typed; See the
+     board leads to the competition, and the card's first action to the
+     next text not typed yet. */
+  const comp = (() => { try { return (isQuoteBoard(board) && normalizeInvite(new URLSearchParams(location.search).get("comp"))) || ""; } catch { return ""; } })();
+  const compPage = comp ? `/d/${encodeURIComponent(comp)}` : "";
+  const nextInComp = () => {
+    const c = ticket && ticket.comp;
+    if (!c || !Array.isArray(c.texts)) return "";
+    const id = c.texts.find((t) => t !== board && !(c.best && Number(c.best[t]) > 0));
+    return id ? `/practice/?ranked=${encodeURIComponent(id)}&comp=${encodeURIComponent(comp)}` : "";
+  };
+  const boardLink = spec.hour ? "/weekly-hour/" : compPage || `/leaderboards/?board=${encodeURIComponent(board)}`;
 
   let ticket = null;        // the response of POST /lb/ticket for the run on screen
   let text = "";            // rankedText(board, ticket.seed)
@@ -243,6 +263,21 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
     return api;
   }
 
+  /* A guest's ticket, in the shape a ranked ticket has: the note stands
+     where the ticket does, and the token is kept for the next text. */
+  async function guestTicketFor(lb) {
+    const cg = await import("../lb/comp-guest.js");
+    const kept = cg.guestOf(comp);
+    /* The check, when the service asks for one, is drawn on the panel. */
+    const box = document.createElement("div");
+    box.className = "live-check";
+    panel.append(box);
+    const g = await cg.withCheck((check) => lb.guestTicket(comp, { board, token: kept ? kept.token : "", check }), box, (document.getElementById("tt-stage") || stage).dataset.turnstile,
+      (said) => { show(`<p class="ranked-panel__status" role="status">${htmlEscape(said)}</p>`); panel.append(box); }).finally(() => box.remove());
+    cg.keepGuest(comp, { token: g.token, handle: g.handle, best: g.best || {} });
+    return { guest: true, ticket: g.note, token: g.token, seed: 0, board, expiresAt: g.expiresAt, lines: !!g.lines, comp: { code: comp, name: g.name, texts: g.texts, best: g.best || {} } };
+  }
+
   /* Ask for a ticket at once and return the text. A refused ticket
      (rate limit, network) is said on the panel and the person can press
      Try again. */
@@ -254,7 +289,11 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
     show(`<p class="ranked-panel__status" role="status">Starting…</p>`);
     const who = await signedIn();
     if (who === null) { paintUnavailable(); return null; }
-    if (!who) { paintSignedOut(); return null; }
+    /* In a competition someone with no account types as a guest
+       (release 6): a codename made for the visit, a ticket of the
+       competition's own, and a run that counts there and nowhere else. */
+    const guest = !who && !!comp;
+    if (!who && !guest) { paintSignedOut(); return null; }
     if (!(await import("../social/speaks-notice.js")).mayRun(panel, stage, { id: "tt-ranked-title", plain: ordinaryUrl(spec) })) return null;
     if (spec.hour && !(await postingNow(userId))) { paintPostingOff(); return null; }
     for (let tries = 0; ; tries++) {
@@ -267,12 +306,12 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
       }
       try {
         const lb = await loadApi();
-        const t = await lb.getTicket(board);
+        const t = guest ? await guestTicketFor(lb) : await lb.getTicket(board, comp);
         if (!t || t.board !== board) throw new Error("The server answered for another board.");
         ticket = t;
         /* The ticket says whether the run will be posted; an older
            service says nothing, which is on. */
-        if (typeof t.posting === "boolean") rememberPosting(userId, t.posting);
+        if (!guest && typeof t.posting === "boolean") rememberPosting(userId, t.posting);
         /* A language's board, or the code board: its frozen words,
            loaded once; a quote board: the frozen quotes. */
         const words = spec.list === "code" ? `code-${spec.code}` : spec.lang;
@@ -426,7 +465,7 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
     } else {
       verdict.setAttribute("role", "status");
       verdict.dataset.state = "posting";
-      const to = spec.hour ? "the weekly hour" : boardPhrase(board);
+      const to = spec.hour ? "the weekly hour" : ticket.guest ? ticket.comp.name : boardPhrase(board);
       verdictHtml(verdict, `Posting to ${to}…`);
       /* The longest it will ordinarily say, out of sight, holds the room. */
       if (!spec.hour && !known) box.append(roomFor(`Your best this week is still faster: ${speedText(Number.isFinite(r._wpmExact) ? r._wpmExact : r.wpm, speedUnit())}, 1st. Verified on ${to}.`));
@@ -546,6 +585,16 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
       nextBtn.setAttribute("aria-label", "Next run, a new ranked run");
       nextBtn.dataset.tip = "A new ranked run, on a new text from the server.";
     }
+    /* In a competition the first action is the next text not typed yet;
+       with every text typed it stays, and types this one again. */
+    const onward = !quiet && nextInComp();
+    if (onward && nextBtn && next) {
+      next.textContent = "Next text";
+      nextBtn.setAttribute("aria-label", "Next text");
+      delete nextBtn.dataset.tip;
+      nextBtn.removeAttribute("onclick");
+      nextBtn.addEventListener("click", () => { location.assign(onward); });
+    }
     if (!check || !check.ok || ticket.posting === false) return;
     const say = (o) => {
       if (r.uncounted && o.state === "refused") o = { ...o, text: earnedNothing(o.text) };
@@ -664,6 +713,15 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
     return { state: "posted", verified, rank: w.rank, took, above, text: `Your best ${when} is still faster: ${wpm(best.wpm)}, ${place}. ${where}` };
   }
 
+  /* What the service said of a guest's run: its place in the
+     competition, or why it was not counted. */
+  function guestOutcome(res) {
+    if (!res) return { state: "refused", text: notPosted(WHY.no_answer) };
+    if (!res.accepted) return { state: "refused", reason: res.reason, text: notPosted(inUnit(reasonText(res.reason), speedUnit())) };
+    const c = res.comp || {}, ms = Number((res.computed || {}).ms);
+    return { state: "posted", rank: c.place, top: c.place === 1, took: ms > 0 ? `Your time: ${exactTime(ms)}.` : "", text: `${ordinal(c.place)} of ${c.of}.` };
+  }
+
   /* Whether a finished run counts, for what it earns (engine/paid.js):
      `done(true)` when this browser's check or the service says it does
      not, for a reason of that list. The run is posted here, before its
@@ -679,7 +737,7 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
     const now = () => end(false);
     settle = now;
     timer = setTimeout(now, ANSWER_MS);
-    post({ ticket: ticket.ticket, log: check.log, claimed: check.claimed, board, layout: (r && r.layout) || layout }, now)
+    post({ ticket: ticket.ticket, log: check.log, claimed: check.claimed, board, layout: (r && r.layout) || layout, ...(ticket.guest ? { guest: ticket.token } : {}) }, now)
       .then((o) => end(!!o && o.state === "refused" && uncounted(o.reason)), now);
   }
   const settleNow = () => { if (settle) settle(); };
@@ -707,6 +765,12 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
         }
         try {
           const lb = await loadApi();
+          /* A guest's run goes to its competition and nowhere else. */
+          if (body.guest) {
+            const got = await lb.guestRun(comp, { token: body.guest, note: body.ticket, log: body.log });
+            if (got && got.accepted && got.comp) (await import("../lb/comp-guest.js")).keepGuest(comp, { best: got.comp.best || {} });
+            return guestOutcome(got);
+          }
           const res = await lb.submitRun(body);
           const out = outcomeOf(res);
           /* The board's spread has this run in it now, and the line on
@@ -714,6 +778,15 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
           if (out.state === "posted") rememberOwn(userId, board, res.windows);
           /* The rated run's line (S1): what it added to the rating. */
           if (out.state === "posted" && res && res.rating) out.rating = ratingRunLine(res.rating);
+          /* Whoever has just earned a rating meets the card on Compete's
+             page at once (pages/compete-stand.js keeps this note of the
+             last visit; a note already there for this person stands). */
+          if (out.state === "posted" && res && res.rating && Number(res.rating.points) > 0 && userId) {
+            try {
+              const n = JSON.parse(localStorage.getItem("gt:stand") || "null");
+              if (!n || n.id !== userId) localStorage.setItem("gt:stand", JSON.stringify({ id: userId, kind: "plain" }));
+            } catch { /* no storage */ }
+          }
           return out;
         } catch (err) {
           const code = err && err.code;

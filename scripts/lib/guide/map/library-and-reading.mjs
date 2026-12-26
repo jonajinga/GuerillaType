@@ -11,7 +11,7 @@ export default {
       {
         slug: "library", title: "Books",
         summary: "How the library lists its books, what a book's page and details show, how to type a page or a paragraph, and how to read a cover larger.",
-        asks: ["library", "find a book", "type a book", "continue a book", "where did I stop in a book", "chapters", "type one page", "suggest a book", "book details", "cover larger"],
+        asks: ["library", "find a book", "books by kind", "books by length", "all books", "type a book", "continue a book", "where did I stop in a book", "chapters", "type one page", "suggest a book", "book details", "cover larger"],
         covers: ["page:/library/"],
         also: ["short-stories", "first-lines-and-last-lines", "reading", "completion-tracking-and-reset", "your-texts"],
         open: [{ label: "Open the library", href: "/library/" }],

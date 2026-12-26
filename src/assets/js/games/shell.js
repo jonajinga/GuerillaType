@@ -453,7 +453,7 @@ export function runGame(game) {
     streak(n) { if (n > tally.bestStreak) tally.bestStreak = n; },
     /* An accented Latin letter lights its plain letter, which types it
        (games/words.js): the typing keyboard may have no key for it. */
-    nextKey(ch) { if (!vkbd) return; const c = caps.ignore && ch != null ? ch.toLowerCase() : ch; highlightNextKey(c == null ? null : /^[a-z]$/i.test(baseLetter(c)) ? baseLetter(c) : c); },
+    nextKey(ch, near = null) { if (!vkbd) return; const c = caps.ignore && ch != null ? ch.toLowerCase() : ch; highlightNextKey(c == null ? null : /^[a-z]$/i.test(baseLetter(c)) ? baseLetter(c) : c, near); },
     hint(text) { el.hint.textContent = text || ""; },
     /* The round's draws: seeded by the board's ticket, or Math.random. */
     rand: null,
@@ -927,6 +927,8 @@ export function runGame(game) {
     try { el.input.focus({ preventScroll: true }); } catch {}
     layout();
     countdown(pausedFromCount ? pendingStart : null);
+    /* The count has begun: the list of layouts is shut, and the panel of sizes with it. */
+    syncVirtualKeyboard();
   }
   /* A round begun again, or left with the page, reports the typing it
      had (release 311): its points to Service, as a round's are. */
@@ -1269,16 +1271,16 @@ export function runGame(game) {
     return keysForRound(((getActive() || {}).settings || {}).layout || "qwerty", lang === "en" ? own : roundLetters(src, own), lang);
   }
   let keysAre = "";
-  const signOf = (k) => (k ? `${k.id} ${k.needed}` : "");
+  const signOf = (k) => (k ? JSON.stringify(k) : "");
   function mountKeyboard() {
     if (!siteKeyboard("game", prefsNow())) return;
     const keys = roundKeys();
     keysAre = signOf(keys);
     if (!keys) return;
-    const { needed } = keys, put = (id) => mountVirtualKeyboard({
+    const { needed, second } = keys, put = (id) => mountVirtualKeyboard({
       input: el.input,
       layout: id,
-      needed,
+      needed, second,
       lights: "next",
       look: touchLook(), onLook: keepLook,
       onLayout(id) { writeSetting("layout", id); put(id); layout(); },

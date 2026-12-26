@@ -1,5 +1,5 @@
 {
- "about": "Where each line of Coming to Light was read. `from` names the works, each with the day it was opened. `second` says when a reader who had not written the lines read the source again, and what came of it. `dealt` is the day's story on the first five days, which never change.",
+ "about": "Where each line of Coming to Light was read. `from` names the works, each with the day it was opened. `second` says when a reader who had not written the lines read the source again, and what came of it. `note` tells of a line that does not say just what its page says. `dealt` is the day's story on the first five days, which never change.",
  "dealt": "forest prairiedog molokai paris europa",
  "works": {
   "glaciers": {
@@ -116,6 +116,156 @@
    "title": "NASA, the caption of Young ospreys in the nest",
    "url": "https://images.nasa.gov/details/2010-3209",
    "opened": "December 24, 2026"
+  },
+  "seasons": {
+   "title": "Cleveland Museum of Art, the record of The Four Seasons",
+   "url": "https://openaccess-api.clevelandart.org/api/artworks/1992.394.1",
+   "opened": "December 26, 2026"
+  },
+  "southern": {
+   "title": "NASA, the caption of Southern lights, May 2010",
+   "url": "https://images.nasa.gov/details/iss023e058455",
+   "opened": "December 26, 2026"
+  },
+  "nightclouds": {
+   "title": "NASA, the caption of Night-shining clouds, June 2012",
+   "url": "https://images.nasa.gov/details/iss031e116058",
+   "opened": "December 26, 2026"
+  },
+  "seaice": {
+   "title": "NASA, the caption of Sea ice in the Chukchi Sea",
+   "url": "https://images.nasa.gov/details/GSFC_20171208_Archive_e001711",
+   "opened": "December 26, 2026"
+  },
+  "geese": {
+   "title": "Cleveland Museum of Art, the record of Wild Geese",
+   "url": "https://openaccess-api.clevelandart.org/api/artworks/1987.9.1",
+   "opened": "December 26, 2026"
+  },
+  "storms": {
+   "title": "NASA, the caption of Thunderstorms on the Brazilian horizon",
+   "url": "https://images.nasa.gov/details/iss020e047807",
+   "opened": "December 26, 2026"
+  },
+  "italy": {
+   "title": "Cleveland Museum of Art, the record of Italian Landscape",
+   "url": "https://openaccess-api.clevelandart.org/api/artworks/1997.137",
+   "opened": "December 26, 2026"
+  },
+  "dunes": {
+   "title": "NASA, the caption of Wind-blown dunes, Mars",
+   "url": "https://images.nasa.gov/details/PIA23849",
+   "opened": "December 26, 2026"
+  },
+  "grasses": {
+   "title": "Cleveland Museum of Art, the record of Flowers and Grasses",
+   "url": "https://openaccess-api.clevelandart.org/api/artworks/1968.193.1",
+   "opened": "December 26, 2026"
+  },
+  "pathway": {
+   "title": "Cleveland Museum of Art, the record of Pathway in the Forest of Fontainebleau",
+   "url": "https://openaccess-api.clevelandart.org/api/artworks/1988.64",
+   "opened": "December 26, 2026"
+  },
+  "fisherman": {
+   "title": "Cleveland Museum of Art, the record of The Fisherman",
+   "url": "https://openaccess-api.clevelandart.org/api/artworks/1980.18",
+   "opened": "December 26, 2026"
+  },
+  "cyclops": {
+   "title": "National Park Service, the record of Cyclops Rock Star Trails",
+   "url": "https://npgallery.nps.gov/AssetDetail/4b1ce3a3-d230-45b3-87b8-f8717ad94f4c",
+   "opened": "December 26, 2026"
+  },
+  "autumn": {
+   "title": "Cleveland Museum of Art, the record of Landscape Album in Various Styles: Traveling in Autumn Mountains",
+   "url": "https://openaccess-api.clevelandart.org/api/artworks/1955.37.6",
+   "opened": "December 26, 2026"
+  },
+  "moonlit": {
+   "title": "Cleveland Museum of Art, the record of Moonlit Landscape",
+   "url": "https://openaccess-api.clevelandart.org/api/artworks/2015.482.1",
+   "opened": "December 26, 2026"
+  },
+  "buspa": {
+   "title": "Cleveland Museum of Art, the record of The Upper Himmalayahs. View in the Buspa Valley from Sangla",
+   "url": "https://openaccess-api.clevelandart.org/api/artworks/2024.5.22",
+   "opened": "December 26, 2026"
+  },
+  "moon": {
+   "title": "NASA, the caption of The Moon above the Earth",
+   "url": "https://images.nasa.gov/details/iss002e9767",
+   "opened": "December 26, 2026"
+  },
+  "emmerich": {
+   "title": "Cleveland Museum of Art, the record of View of Emmerich",
+   "url": "https://openaccess-api.clevelandart.org/api/artworks/1959.351",
+   "opened": "December 26, 2026"
+  },
+  "pepin": {
+   "title": "Cleveland Museum of Art, the record of View of Lake Pepin, Minnesota",
+   "url": "https://openaccess-api.clevelandart.org/api/artworks/1947.198",
+   "opened": "December 26, 2026"
+  },
+  "milkyway": {
+   "title": "National Park Service, the record of Milky Way Landscape",
+   "url": "https://npgallery.nps.gov/AssetDetail/6528427b-1dd8-b71b-0b05-b2b86da0317a",
+   "opened": "December 26, 2026"
+  },
+  "sinai": {
+   "title": "NASA, the caption of The Sinai Peninsula and the Red Sea",
+   "url": "https://images.nasa.gov/details/s40-152-180",
+   "opened": "December 26, 2026"
+  },
+  "musashi": {
+   "title": "Cleveland Museum of Art, the record of Autumn Evening with Full Moon on Musashino Plain",
+   "url": "https://openaccess-api.clevelandart.org/api/artworks/2000.4.1",
+   "opened": "December 26, 2026"
+  },
+  "pelicans": {
+   "title": "NASA, the caption of White pelicans feeding",
+   "url": "https://images.nasa.gov/details/KSC-04pd0897",
+   "opened": "December 26, 2026"
+  },
+  "island": {
+   "title": "NASA, the caption of Island in a blue sea",
+   "url": "https://images.nasa.gov/details/iss047e141619",
+   "opened": "December 26, 2026"
+  },
+  "sequoia": {
+   "title": "National Park Service, the record of Young sequoia in the fog",
+   "url": "https://npgallery.nps.gov/AssetDetail/048539d4-998c-4b7c-a31f-1c8c0e37388d",
+   "opened": "December 26, 2026"
+  },
+  "ranch": {
+   "title": "National Park Service, the record of Cottonwoods and prairie grass",
+   "url": "https://npgallery.nps.gov/AssetDetail/8d8e68ec-1dd8-b71b-0b19-7028cb7e0d4b",
+   "opened": "December 26, 2026"
+  },
+  "flour": {
+   "title": "National Park Service, the record of Glacial landscape",
+   "url": "https://npgallery.nps.gov/AssetDetail/d0686df8-29cc-439d-8959-572191af6e50",
+   "opened": "December 26, 2026"
+  },
+  "osprey": {
+   "title": "NASA, the caption of Osprey with talons out",
+   "url": "https://images.nasa.gov/details/KSC-04pd1258",
+   "opened": "December 26, 2026"
+  },
+  "greenland": {
+   "title": "NASA, the caption of South Greenland",
+   "url": "https://images.nasa.gov/details/s45-152-105",
+   "opened": "December 26, 2026"
+  },
+  "bahamas": {
+   "title": "NASA, the caption of The Bahamas",
+   "url": "https://images.nasa.gov/details/sts052-153-102",
+   "opened": "December 26, 2026"
+  },
+  "eagle": {
+   "title": "NASA, the caption of Bald eagle coming down to land",
+   "url": "https://images.nasa.gov/details/KSC-20230410-PH-JBS01_0040",
+   "opened": "December 26, 2026"
   }
  },
  "stories": {
@@ -746,8 +896,9 @@
      "from": "ospreys"
     },
     {
-     "text": "The osprey is also called the fish hawk, and eats only fish.",
-     "from": "ospreys"
+     "text": "The osprey is also called the fish hawk, and eats mostly fish.",
+     "from": "ospreys",
+     "note": "NASA's caption says fish make up its entire diet; the wording here was made milder on December 26, 2026, since ospreys now and then take other prey."
     },
     {
      "text": "Sharp spines on its soles hold a slippery fish.",
@@ -760,6 +911,945 @@
     {
      "text": "It stands at the Kennedy Space Center in Florida.",
      "from": "ospreys"
+    }
+   ]
+  },
+  "seasons": {
+   "second": "December 26, 2026: read again against its source, and beside the picture, by a reader who had not written it. What was found wrong was corrected.",
+   "lines": [
+    {
+     "text": "This ink painting of 1668 is on a folding screen.",
+     "from": "seasons"
+    },
+    {
+     "text": "Banks of mist drift across the view.",
+     "from": "seasons"
+    },
+    {
+     "text": "People live and work by the shore of a river or a lake.",
+     "from": "seasons"
+    },
+    {
+     "text": "Japan's painters had drawn such Chinese scenes for centuries.",
+     "from": "seasons"
+    },
+    {
+     "text": "This screen is one of a pair that runs from spring to winter.",
+     "from": "seasons"
+    },
+    {
+     "text": "The shogun had called the painter to Edo when he was young.",
+     "from": "seasons"
+    },
+    {
+     "text": "He was Kano Tan'yū, whose grandfather was a painter too.",
+     "from": "seasons"
+    },
+    {
+     "text": "He finished this in his sixty seventh year.",
+     "from": "seasons"
+    }
+   ]
+  },
+  "southern": {
+   "second": "December 26, 2026: read again against its source, and beside the picture, by a reader who had not written it. What was found wrong was corrected.",
+   "lines": [
+    {
+     "text": "These are the southern lights, seen from the Space Station.",
+     "from": "southern"
+    },
+    {
+     "text": "Particles from the sun stir up the air high above the Earth.",
+     "from": "southern"
+    },
+    {
+     "text": "Oxygen that is stirred up this way gives off green light.",
+     "from": "southern"
+    },
+    {
+     "text": "Near the lower right, the ribbon breaks up into spots.",
+     "from": "southern"
+    },
+    {
+     "text": "Thick cloud can be dimly seen far below.",
+     "from": "southern"
+    },
+    {
+     "text": "The faint blue line is the upper air.",
+     "from": "southern"
+    },
+    {
+     "text": "A few stars are bright points against the black of space.",
+     "from": "southern"
+    }
+   ]
+  },
+  "nightclouds": {
+   "second": "December 26, 2026: read again against its source, and beside the picture, by a reader who had not written it. What was found wrong was corrected.",
+   "lines": [
+    {
+     "text": "The pale threads are clouds that shine at night.",
+     "from": "nightclouds"
+    },
+    {
+     "text": "They form about 50 miles up, where water vapor turns to ice.",
+     "from": "nightclouds"
+    },
+    {
+     "text": "The setting sun still lights them when the ground is dark.",
+     "from": "nightclouds"
+    },
+    {
+     "text": "The Space Station was over Tibet when this was taken, in 2012.",
+     "from": "nightclouds"
+    },
+    {
+     "text": "The dim orange at the edge is lower air.",
+     "from": "nightclouds"
+    },
+    {
+     "text": "Some think that dust from meteors helps to make them.",
+     "from": "nightclouds"
+    }
+   ]
+  },
+  "seaice": {
+   "second": "December 26, 2026: read again against its source, and beside the picture, by a reader who had not written it. What was found wrong was corrected.",
+   "lines": [
+    {
+     "text": "This is sea ice in the Chukchi Sea, in the Arctic.",
+     "from": "seaice"
+    },
+    {
+     "text": "A Coast Guard ship, the Healy, came here in 2011.",
+     "from": "seaice"
+    },
+    {
+     "text": "It met only small patches of ice as its work was ending.",
+     "from": "seaice"
+    },
+    {
+     "text": "Those on board were gathering facts about the ocean.",
+     "from": "seaice"
+    },
+    {
+     "text": "They studied how a changing Arctic affects life in the sea.",
+     "from": "seaice"
+    },
+    {
+     "text": "Most of the work was done in the summers of 2010 and 2011.",
+     "from": "seaice"
+    }
+   ]
+  },
+  "geese": {
+   "second": "December 26, 2026: read again against its source, and beside the picture, by a reader who had not written it. What was found wrong was corrected.",
+   "lines": [
+    {
+     "text": "These geese were painted in ink in Japan about 1600.",
+     "from": "geese"
+    },
+    {
+     "text": "The painter, Sanraku, was head of the chief studio in Kyoto.",
+     "from": "geese"
+    },
+    {
+     "text": "In Japan, geese were painted in ink as early as the 1200s.",
+     "from": "geese"
+    },
+    {
+     "text": "To followers of Zen, such simple birds could mean much.",
+     "from": "geese"
+    },
+    {
+     "text": "The scene is a rural one, and tells no classic or holy story.",
+     "from": "geese"
+    },
+    {
+     "text": "Two small birds fly by at the left.",
+     "from": "geese"
+    },
+    {
+     "text": "Sanraku made other screens in many colors.",
+     "from": "geese"
+    }
+   ]
+  },
+  "storms": {
+   "second": "December 26, 2026: read again against its source, and beside the picture, by a reader who had not written it. What was found wrong was corrected.",
+   "lines": [
+    {
+     "text": "This view from the Space Station looks across Brazil.",
+     "from": "storms"
+    },
+    {
+     "text": "The blue line on the horizon is the Earth's air.",
+     "from": "storms"
+    },
+    {
+     "text": "Thunderstorms stand in a line along it.",
+     "from": "storms"
+    },
+    {
+     "text": "As old storms collapse, they often leave rings of cloud.",
+     "from": "storms"
+    },
+    {
+     "text": "The sun flashes on the waters of the Madeira River.",
+     "from": "storms"
+    },
+    {
+     "text": "Haze over the Amazon turns the flash of the sun orange.",
+     "from": "storms"
+    },
+    {
+     "text": "Smoke may be one cause of the haze.",
+     "from": "storms"
+    }
+   ]
+  },
+  "italy": {
+   "second": "December 26, 2026: read again against its source, and beside the picture, by a reader who had not written it. What was found wrong was corrected.",
+   "lines": [
+    {
+     "text": "This landscape in watercolor was painted about 1790.",
+     "from": "italy"
+    },
+    {
+     "text": "So far no one has named the place. It may be partly made up.",
+     "from": "italy"
+    },
+    {
+     "text": "The left side is like a view of Velletri, near Rome.",
+     "from": "italy"
+    },
+    {
+     "text": "The plain and its winding river seem to be pure invention.",
+     "from": "italy"
+    },
+    {
+     "text": "John Robert Cozens kept to soft greens, grays, and blues.",
+     "from": "italy"
+    },
+    {
+     "text": "The cottage at the right and its trees look English.",
+     "from": "italy"
+    },
+    {
+     "text": "British travelers wanted views of Italy to keep.",
+     "from": "italy"
+    }
+   ]
+  },
+  "dunes": {
+   "second": "December 26, 2026: read again against its source, and beside the picture, by a reader who had not written it. What was found wrong was corrected.",
+   "lines": [
+    {
+     "text": "These are sand dunes on Mars.",
+     "from": "dunes"
+    },
+    {
+     "text": "Sand blown by wind piles up where something stands in its way.",
+     "from": "dunes"
+    },
+    {
+     "text": "Where the wind blows mainly one way, crescent dunes form.",
+     "from": "dunes"
+    },
+    {
+     "text": "With winds from many sides, dunes may grow arms, like stars.",
+     "from": "dunes"
+    },
+    {
+     "text": "Both kinds lie side by side in this part of Mars.",
+     "from": "dunes"
+    },
+    {
+     "text": "It may be that the winds there have changed with time.",
+     "from": "dunes"
+    },
+    {
+     "text": "Later pictures can show if a dune moves, and how fast.",
+     "from": "dunes"
+    }
+   ]
+  },
+  "grasses": {
+   "second": "December 26, 2026: read again against its source, and beside the picture, by a reader who had not written it. What was found wrong was corrected.",
+   "lines": [
+    {
+     "text": "These flowers were painted in Japan in the mid 1600s.",
+     "from": "grasses"
+    },
+    {
+     "text": "Kitagawa Sōsetsu worked for the Maeda, a family of rulers.",
+     "from": "grasses"
+    },
+    {
+     "text": "Screens like this one divided the rooms of their great houses.",
+     "from": "grasses"
+    },
+    {
+     "text": "It is thought to be one of the best things he made.",
+     "from": "grasses"
+    },
+    {
+     "text": "His teacher's teacher may have been a master from Kyoto.",
+     "from": "grasses"
+    },
+    {
+     "text": "The family wished its taste to match the capital's.",
+     "from": "grasses"
+    },
+    {
+     "text": "Kyoto was the seat of the emperor.",
+     "from": "grasses"
+    }
+   ]
+  },
+  "pathway": {
+   "second": "December 26, 2026: read again against its source, and beside the picture, by a reader who had not written it. What was found wrong was corrected.",
+   "lines": [
+    {
+     "text": "This photograph of a forest was made about 1850.",
+     "from": "pathway"
+    },
+    {
+     "text": "Sunlight filters down through the leaves.",
+     "from": "pathway"
+    },
+    {
+     "text": "Gustave Le Gray took many pictures here, not far from Paris.",
+     "from": "pathway"
+    },
+    {
+     "text": "Painters came to work in the same forest.",
+     "from": "pathway"
+    },
+    {
+     "text": "A track for carriages leads in under the trees.",
+     "from": "pathway"
+    },
+    {
+     "text": "He mastered the hard task of picturing leaves and shadows.",
+     "from": "pathway"
+    }
+   ]
+  },
+  "fisherman": {
+   "second": "December 26, 2026: read again against its source, and beside the picture, by a reader who had not written it. What was found wrong was corrected.",
+   "lines": [
+    {
+     "text": "Théodore Rousseau drew this in the early 1840s.",
+     "from": "fisherman"
+    },
+    {
+     "text": "To him, each tree of Fontainebleau was almost human.",
+     "from": "fisherman"
+    },
+    {
+     "text": "The grass and the rocks are drawn with great care.",
+     "from": "fisherman"
+    },
+    {
+     "text": "A fisherman is at rest by the water.",
+     "from": "fisherman"
+    },
+    {
+     "text": "This drawing was likely done on the outskirts of Paris.",
+     "from": "fisherman"
+    },
+    {
+     "text": "For years Rousseau lived in a village cottage with little.",
+     "from": "fisherman"
+    },
+    {
+     "text": "He loved nature, and he painted in a converted barn.",
+     "from": "fisherman"
+    }
+   ]
+  },
+  "cyclops": {
+   "second": "December 26, 2026: read again against its source, and beside the picture, by a reader who had not written it. What was found wrong was corrected.",
+   "lines": [
+    {
+     "text": "The camera watched for an hour, and the stars drew lines.",
+     "from": "cyclops"
+    },
+    {
+     "text": "This is Cyclops Rock, in Joshua Tree National Park.",
+     "from": "cyclops"
+    },
+    {
+     "text": "The bright streak is light from climbers' lamps.",
+     "from": "cyclops"
+    },
+    {
+     "text": "A Joshua tree stands beside the rock.",
+     "from": "cyclops"
+    },
+    {
+     "text": "A campground is near, so now and then people climb at night.",
+     "from": "cyclops"
+    },
+    {
+     "text": "No light may be cast on the rocks but headlamps for safety.",
+     "from": "cyclops"
+    }
+   ]
+  },
+  "autumn": {
+   "second": "December 26, 2026: read again against its source, and beside the picture, by a reader who had not written it. What was found wrong was corrected.",
+   "lines": [
+    {
+     "text": "This page of an album was painted in China in 1684.",
+     "from": "autumn"
+    },
+    {
+     "text": "A scholar on a donkey enjoys the red leaves.",
+     "from": "autumn"
+    },
+    {
+     "text": "A man with a load on a pole comes after.",
+     "from": "autumn"
+    },
+    {
+     "text": "The painter, Zha Shibiao, was 68 years old.",
+     "from": "autumn"
+    },
+    {
+     "text": "The album holds landscapes of the seasons, in many styles.",
+     "from": "autumn"
+    },
+    {
+     "text": "He used fresh colors and wet strokes of the brush.",
+     "from": "autumn"
+    },
+    {
+     "text": "All the album's scenes are typical of the Yangzi delta.",
+     "from": "autumn"
+    }
+   ]
+  },
+  "moonlit": {
+   "second": "December 26, 2026: read again against its source, and beside the picture, by a reader who had not written it. What was found wrong was corrected.",
+   "lines": [
+    {
+     "text": "This screen was painted in ink in Japan in the late 1500s.",
+     "from": "moonlit"
+    },
+    {
+     "text": "No one signed it, so the painter is not known.",
+     "from": "moonlit"
+    },
+    {
+     "text": "It holds four scenes of an old set called the Eight Views.",
+     "from": "moonlit"
+    },
+    {
+     "text": "One is of sails that return off a distant shore.",
+     "from": "moonlit"
+    },
+    {
+     "text": "One is of a temple bell, heard at evening through the mist.",
+     "from": "moonlit"
+    },
+    {
+     "text": "The screen takes us on a summer journey into the next day.",
+     "from": "moonlit"
+    },
+    {
+     "text": "The moon gives the travelers light.",
+     "from": "moonlit"
+    }
+   ]
+  },
+  "buspa": {
+   "second": "December 26, 2026: read again against its source, and beside the picture, by a reader who had not written it. What was found wrong was corrected.",
+   "lines": [
+    {
+     "text": "This is a valley in the Himalayas, in the 1860s.",
+     "from": "buspa"
+    },
+    {
+     "text": "Samuel Bourne had worked in a bank in England.",
+     "from": "buspa"
+    },
+    {
+     "text": "He moved to India, and there took photographs for a living.",
+     "from": "buspa"
+    },
+    {
+     "text": "This is the Buspa Valley, as he saw it from Sangla.",
+     "from": "buspa"
+    },
+    {
+     "text": "The picture is one of 50 in an album.",
+     "from": "buspa"
+    },
+    {
+     "text": "The album goes from the hills down to the great cities.",
+     "from": "buspa"
+    }
+   ]
+  },
+  "moon": {
+   "second": "December 26, 2026: read again against its source, and beside the picture, by a reader who had not written it. What was found wrong was corrected.",
+   "lines": [
+    {
+     "text": "This was taken from the Space Station in 2001.",
+     "from": "moon"
+    },
+    {
+     "text": "The moon has no air, so its edge is crisp against space.",
+     "from": "moon"
+    },
+    {
+     "text": "Here we see the moon through the air of the Earth.",
+     "from": "moon"
+    },
+    {
+     "text": "From the side, our air looks like a halo.",
+     "from": "moon"
+    },
+    {
+     "text": "The glowing halo is called the limb.",
+     "from": "moon"
+    },
+    {
+     "text": "Our air shields life on Earth from cold, dark space.",
+     "from": "moon"
+    }
+   ]
+  },
+  "emmerich": {
+   "second": "December 26, 2026: read again against its source, and beside the picture, by a reader who had not written it. What was found wrong was corrected.",
+   "lines": [
+    {
+     "text": "This is the German city of Emmerich, painted in 1645.",
+     "from": "emmerich"
+    },
+    {
+     "text": "Jan van Goyen painted with quick strokes and few colors.",
+     "from": "emmerich"
+    },
+    {
+     "text": "The city stands on the River Rhine.",
+     "from": "emmerich"
+    },
+    {
+     "text": "He often took trips along the river to sketch.",
+     "from": "emmerich"
+    },
+    {
+     "text": "A low boat takes people, horses, and wagons across.",
+     "from": "emmerich"
+    },
+    {
+     "text": "Cattle rest on the near bank.",
+     "from": "emmerich"
+    },
+    {
+     "text": "He worked in grays, browns, cool blues, and earthy greens.",
+     "from": "emmerich"
+    }
+   ]
+  },
+  "pepin": {
+   "second": "December 26, 2026: read again against its source, and beside the picture, by a reader who had not written it. What was found wrong was corrected.",
+   "lines": [
+    {
+     "text": "Robert Duncanson painted this lake in Minnesota in 1862.",
+     "from": "pepin"
+    },
+    {
+     "text": "He was going up the Mississippi River to Canada.",
+     "from": "pepin"
+    },
+    {
+     "text": "He likely left home to get away from the Civil War.",
+     "from": "pepin"
+    },
+    {
+     "text": "Years later, in 1922, waterskiing was invented here.",
+     "from": "pepin"
+    },
+    {
+     "text": "He worked in Montreal and London, and came home after the war.",
+     "from": "pepin"
+    },
+    {
+     "text": "He was the first African American painter of wide renown.",
+     "from": "pepin"
+    }
+   ]
+  },
+  "milkyway": {
+   "second": "December 26, 2026: read again against its source, and beside the picture, by a reader who had not written it. What was found wrong was corrected.",
+   "lines": [
+    {
+     "text": "This is the night sky over Dinosaur National Monument.",
+     "from": "milkyway"
+    },
+    {
+     "text": "The pale band from top to bottom is the Milky Way.",
+     "from": "milkyway"
+    },
+    {
+     "text": "Moonlight turns the low clouds yellow.",
+     "from": "milkyway"
+    },
+    {
+     "text": "Low hills stand black along the bottom.",
+     "from": "milkyway"
+    },
+    {
+     "text": "The camera took in light for 25 seconds.",
+     "from": "milkyway"
+    },
+    {
+     "text": "It was an August night in 2013.",
+     "from": "milkyway"
+    }
+   ]
+  },
+  "sinai": {
+   "second": "December 26, 2026: read again against its source, and beside the picture, by a reader who had not written it. What was found wrong was corrected.",
+   "lines": [
+    {
+     "text": "This was taken from a space shuttle in June of 1991.",
+     "from": "sinai"
+    },
+    {
+     "text": "The Sinai Peninsula fills the middle of the view.",
+     "from": "sinai"
+    },
+    {
+     "text": "The climate is so dry that the sea is clear of river mud.",
+     "from": "sinai"
+    },
+    {
+     "text": "A great rift runs north from this gulf through the Dead Sea.",
+     "from": "sinai"
+    },
+    {
+     "text": "It runs on as far as Turkey, at the top right.",
+     "from": "sinai"
+    },
+    {
+     "text": "The haze over the Mediterranean may be dust on the wind.",
+     "from": "sinai"
+    },
+    {
+     "text": "The Nile crosses the left side of the picture.",
+     "from": "sinai"
+    }
+   ]
+  },
+  "musashi": {
+   "second": "December 26, 2026: read again against its source, and beside the picture, by a reader who had not written it. What was found wrong was corrected.",
+   "lines": [
+    {
+     "text": "This is the plain of Musashi, painted in the early 1600s.",
+     "from": "musashi"
+    },
+    {
+     "text": "Tall grasses and autumn flowers rise out of the green.",
+     "from": "musashi"
+    },
+    {
+     "text": "Flecks of cut gold stand for the day going into night.",
+     "from": "musashi"
+    },
+    {
+     "text": "Old poems of Japan made the place famous.",
+     "from": "musashi"
+    },
+    {
+     "text": "It was once a wild place with a vast horizon.",
+     "from": "musashi"
+    },
+    {
+     "text": "Today a great many people live there.",
+     "from": "musashi"
+    }
+   ]
+  },
+  "pelicans": {
+   "second": "December 26, 2026: read again against its source, and beside the picture, by a reader who had not written it. What was found wrong was corrected.",
+   "lines": [
+    {
+     "text": "White pelicans feed in a lake in Florida.",
+     "from": "pelicans"
+    },
+    {
+     "text": "Behind them are other white birds, ibis and herons.",
+     "from": "pelicans"
+    },
+    {
+     "text": "The lake is north of the Kennedy Space Center.",
+     "from": "pelicans"
+    },
+    {
+     "text": "The Center is next to a large wildlife refuge.",
+     "from": "pelicans"
+    },
+    {
+     "text": "More than 310 kinds of birds make use of the refuge.",
+     "from": "pelicans"
+    },
+    {
+     "text": "It is a winter home for 23 kinds of migrating waterfowl.",
+     "from": "pelicans"
+    }
+   ]
+  },
+  "island": {
+   "second": "December 26, 2026: read again against its source, and beside the picture, by a reader who had not written it. What was found wrong was corrected.",
+   "lines": [
+    {
+     "text": "This sea lies between Madagascar and Mozambique.",
+     "from": "island"
+    },
+    {
+     "text": "The island is Juan de Nova. It is less than four miles long.",
+     "from": "island"
+    },
+    {
+     "text": "Reefs lie all around it.",
+     "from": "island"
+    },
+    {
+     "text": "Sea turtles nest on its beaches.",
+     "from": "island"
+    },
+    {
+     "text": "Forest covers about half of the land.",
+     "from": "island"
+    },
+    {
+     "text": "Hardly anyone lives there, but it has a weather station.",
+     "from": "island"
+    }
+   ]
+  },
+  "sequoia": {
+   "second": "December 26, 2026: read again against its source, and beside the picture, by a reader who had not written it. What was found wrong was corrected.",
+   "lines": [
+    {
+     "text": "This young giant sequoia is about a foot tall.",
+     "from": "sequoia"
+    },
+    {
+     "text": "Pines, firs, and other sequoias stand in the fog.",
+     "from": "sequoia"
+    },
+    {
+     "text": "It took root at least two years before a great fire came.",
+     "from": "sequoia"
+    },
+    {
+     "text": "It grows inside the area that the fire reached.",
+     "from": "sequoia"
+    },
+    {
+     "text": "Yet the spot where it grows did not burn.",
+     "from": "sequoia"
+    },
+    {
+     "text": "Many must sprout for a few to live and grow tall.",
+     "from": "sequoia"
+    }
+   ]
+  },
+  "ranch": {
+   "second": "December 26, 2026: read again against its source, and beside the picture, by a reader who had not written it. What was found wrong was corrected.",
+   "lines": [
+    {
+     "text": "Theodore Roosevelt's ranch house once stood here.",
+     "from": "ranch"
+    },
+    {
+     "text": "Tall cottonwoods rise over the place.",
+     "from": "ranch"
+    },
+    {
+     "text": "From his porch he would have looked past these trees.",
+     "from": "ranch"
+    },
+    {
+     "text": "Just beyond them he would have seen the river rush by.",
+     "from": "ranch"
+    },
+    {
+     "text": "Now grass and sage cover the ground.",
+     "from": "ranch"
+    },
+    {
+     "text": "A fence goes around the spot where the house was.",
+     "from": "ranch"
+    },
+    {
+     "text": "The river has since moved farther from the trees.",
+     "from": "ranch"
+    }
+   ]
+  },
+  "flour": {
+   "second": "December 26, 2026: read again against its source, and beside the picture, by a reader who had not written it. What was found wrong was corrected.",
+   "lines": [
+    {
+     "text": "This is where the Guyot Glacier ends, in Alaska.",
+     "from": "flour"
+    },
+    {
+     "text": "The ice comes up to the edge of a cliff.",
+     "from": "flour"
+    },
+    {
+     "text": "Water runs off it into Icy Bay.",
+     "from": "flour"
+    },
+    {
+     "text": "Glacial flour, held in the water, makes it cloudy.",
+     "from": "flour"
+    },
+    {
+     "text": "At the right there is less of it.",
+     "from": "flour"
+    },
+    {
+     "text": "The cloudy and the clearer water make a striking contrast.",
+     "from": "flour"
+    }
+   ]
+  },
+  "osprey": {
+   "second": "December 26, 2026: read again against its source, and beside the picture, by a reader who had not written it. What was found wrong was corrected.",
+   "lines": [
+    {
+     "text": "This osprey has its eye on something to eat.",
+     "from": "osprey"
+    },
+    {
+     "text": "It stares hard at its prey.",
+     "from": "osprey"
+    },
+    {
+     "text": "The osprey is known as a fish hawk.",
+     "from": "osprey"
+    },
+    {
+     "text": "Ospreys are often seen flying with a fish in their talons.",
+     "from": "osprey"
+    },
+    {
+     "text": "An osprey eats hardly anything but fish.",
+     "from": "osprey",
+     "note": "NASA's caption says fish are their sole food; the wording here was made milder on December 26, 2026, since ospreys now and then take other prey."
+    },
+    {
+     "text": "Here it reaches out with its talons.",
+     "from": "osprey"
+    },
+    {
+     "text": "It may nest in a tree, on a pole, on a rock, or on the ground.",
+     "from": "osprey"
+    }
+   ]
+  },
+  "greenland": {
+   "second": "December 26, 2026: read again against its source, and beside the picture, by a reader who had not written it. What was found wrong was corrected.",
+   "lines": [
+    {
+     "text": "This is the south of Greenland, seen from space.",
+     "from": "greenland"
+    },
+    {
+     "text": "In the middle of Greenland, ice is up to 10,000 feet thick.",
+     "from": "greenland"
+    },
+    {
+     "text": "Glaciers of the last ice age cut the long inlets.",
+     "from": "greenland"
+    },
+    {
+     "text": "Many of the inlets hold small settlements.",
+     "from": "greenland"
+    },
+    {
+     "text": "Great rivers of ice still flow down to the sea.",
+     "from": "greenland"
+    },
+    {
+     "text": "There they melt, or break off as icebergs.",
+     "from": "greenland"
+    }
+   ]
+  },
+  "bahamas": {
+   "second": "December 26, 2026: read again against its source, and beside the picture, by a reader who had not written it. What was found wrong was corrected.",
+   "lines": [
+    {
+     "text": "These are the Bahamas, seen from space in 1992.",
+     "from": "bahamas"
+    },
+    {
+     "text": "The land in front is Andros Island.",
+     "from": "bahamas"
+    },
+    {
+     "text": "Where the blue is light, the water is shallow.",
+     "from": "bahamas"
+    },
+    {
+     "text": "The dark blue channels are very deep.",
+     "from": "bahamas"
+    },
+    {
+     "text": "Beyond are the Exuma Islands.",
+     "from": "bahamas"
+    },
+    {
+     "text": "A mineral forms right in the water here, and builds islands.",
+     "from": "bahamas"
+    },
+    {
+     "text": "The Atlantic Ocean is at the back.",
+     "from": "bahamas"
+    }
+   ]
+  },
+  "eagle": {
+   "second": "December 26, 2026: read again against its source, and beside the picture, by a reader who had not written it. What was found wrong was corrected.",
+   "lines": [
+    {
+     "text": "This bald eagle is coming down to land on a pole.",
+     "from": "eagle"
+    },
+    {
+     "text": "The pole is at the Kennedy Space Center, in Florida.",
+     "from": "eagle"
+    },
+    {
+     "text": "This eagle and its mate come there in nesting season.",
+     "from": "eagle"
+    },
+    {
+     "text": "In 2023 the pair had one baby eagle to raise.",
+     "from": "eagle"
+    },
+    {
+     "text": "Their nest was in a tree near a road.",
+     "from": "eagle"
+    },
+    {
+     "text": "It was about two miles from the Vehicle Assembly Building.",
+     "from": "eagle"
+    },
+    {
+     "text": "About 20 pairs of bald eagles nest at the Center.",
+     "from": "eagle"
     }
    ]
   }

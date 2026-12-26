@@ -187,7 +187,7 @@ const expectFor = {
   },
   rising(p) {
     const tr = trendOf(measuredReadings(p, NOW).points, NOW);
-    return [`about ${speedFigure(Math.abs(tr.slope * 7), 1)} wpm a week over the last ${tr.weeks} weeks`];
+    return [`about ${speedFigure(Math.abs(tr.slope * 7), 1)} wpm a week over ${tr.weeks} weeks`];
   },
   slipping(p) { return expectFor.rising(p); },
   "short-runs"(p) {
@@ -219,7 +219,7 @@ const expectFor = {
   "review-due"(p) {
     const order = courseOrder(COURSE_STAGES.flatMap(stageIds));
     const due = reviewDue(p.lessonResults, p.lessonBests, NOW).map((id) => order.indexOf(id) + 1).sort((a, b) => a - b);
-    return [`${due.length} lessons are waiting for a second try`, `Lesson ${due[0]} is the first`];
+    return [`${due.length} lessons are waiting for a second try`, `Start with lesson ${due[0]}`];
   },
   "next-lesson"(p) {
     const order = courseOrder(COURSE_STAGES.flatMap(stageIds));
@@ -591,7 +591,7 @@ const prog = (sessions, plan = impPlan, now = NOW) => progress(plan, { sessions 
   chk(!m("slow-words", pk("mixups")) && !m("slow-words", pk("review")) && !m("mix-ups", pk("slow")) && !m("mix-ups", pk("review")) && !m("review", pk("slow")) && !m("review", pk("mixups")), "J. matches: and for neither of the other two");
   chk(!m("slow-words", pk("missed")) && !m("mix-ups", pk("missed")) && !m("review", pk("missed")) && !m("slow-words", pk("other")), "J. matches: Practice my mistakes, or a kind not known, counts for none of the three");
   chk(!m("slow-words", words({ pk: "slow" })) && !m("punctuation", pk("slow")), "J. matches: the mark alone, on a run that is not practice, counts for nothing");
-  chk(PRACTICE_KINDS.join() === "missed,slow,mixups,review", "J. the kinds a run may be marked as are the four word practices");
+  chk(PRACTICE_KINDS.join() === "missed,slow,mixups,review,line" && !m("slow-words", pk("line")) && !m("mix-ups", pk("line")) && !m("review", pk("line")), "J. the kinds a run may be marked as are the four word practices, and a line of the welcome, which counts for no step");
   chk(m("next-lesson", runRecord(NOW, { mode: "lesson", duration: null, link: { v: 1, lessonId: "412" } }), "/practice/?lesson=412&coach=next-lesson") && !m("next-lesson", runRecord(NOW, { mode: "lesson", duration: null, link: { v: 1, lessonId: "413" } }), "/practice/?lesson=412&coach=next-lesson") && !m("next-lesson", runRecord(NOW, { mode: "lesson", duration: null }), "/practice/?lesson=412&coach=next-lesson"), "J. matches: the lesson by its id");
   chk(m("stamina", runRecord(NOW, { sp: [[50, 96], [50, 96], [49, 96], [48, 96]], duration: 1800, ms: 240000 })) && !m("stamina", test60(NOW)), "J. matches: a stamina run by its splits");
   chk(!m("quote", quoteRun(NOW, { failed: true })) && !m("quote", null) && !m("nonsense", quoteRun(NOW)) && !matches(null, quoteRun(NOW)), "J. matches: a failed run, no run, an unknown step never match");
@@ -691,13 +691,13 @@ const base = { ...impHistory.profile };
   const [a1, a2, a3] = c3.coach.plan.steps;
   chk(c3.changed && c3.coach.log.length === 2 && c3.coach.log[0].week === "2026-11-30" && c3.coach.log[1].week === "2026-11-23" && c3.coach.plan.week === "2026-12-07", "K. after two weeks the log holds both, newest first");
   chk(a1.id === "adaptive" && a1.alt === true && a1.label === "Adaptive practice on y, b, and p" && a1.href === "/practice/?mode=adaptive&coach=adaptive" && a1.measure.id === "keys-acc" && a1.finding === "weak-keys", "K. two followed weeks with no gain: the keys come in adaptive practice", JSON.stringify(a1));
-  chk(altWords(a1) === "Two weeks of drills did not move y, b, and p. This week they come in adaptive practice.", "K. altWords for adaptive practice", altWords(a1));
+  chk(altWords(a1) === "Drills did not move y, b, and p. This week, adaptive practice.", "K. altWords for adaptive practice", altWords(a1));
   chk(a2.id === "test-30" && a2.alt === true && a2.count === 2 && a2.aim && a2.aim.acc === 96 && a2.label === "Two 30-second tests at 96% or better" && a2.href === "/practice/?mode=time&duration=30&coach=test-30", "K. the accuracy tests become 30-second tests at the same aim", JSON.stringify(a2));
-  chk(altWords(a2) === "Two weeks of 60-second tests did not move your accuracy. This week the tests are 30 seconds." && a3.id === "quote" && a3.alt === false && altWords(a3) === "", "K. altWords for the tests; a step with no alternative says nothing");
+  chk(altWords(a2) === "60-second tests did not move your accuracy. This week, 30 seconds." && a3.id === "quote" && a3.alt === false && altWords(a3) === "", "K. altWords for the tests; a step with no alternative says nothing");
   const sprintsLog = [0, 1].map((i) => ({ week: `2026-11-${i ? 23 : 30}`, aim: "auto", sittings: { done: 3, of: 5 }, followed: true, steps: ["sprints", "quote"], measures: [{ id: "speed", finding: "plateau", keys: [], before: 54, after: 54, better: false }] }));
   const fast = histories.find((h) => h.name === "fast-flat");
   const pf = makePlan(results.get("fast-flat"), fast.profile, { now: NOW, log: sprintsLog });
-  chk(pf.steps[0].id === "test-60" && pf.steps[0].alt === true && pf.steps[0].count === 2 && altWords(pf.steps[0]) === "Two weeks of sprints did not move your speed. This week you test for 60 seconds.", "K. sprints that did not move speed become 60-second tests", JSON.stringify(pf.steps[0]));
+  chk(pf.steps[0].id === "test-60" && pf.steps[0].alt === true && pf.steps[0].count === 2 && altWords(pf.steps[0]) === "Sprints did not move your speed. This week, 60 seconds.", "K. sprints that did not move speed become 60-second tests", JSON.stringify(pf.steps[0]));
   /* Controls: no alternative when a week was better, not followed, or the keys changed. */
   const prof2b = { ...profile0, perKey: improvedKeys, coach: c2.coach };
   const c3b = advance(prof2b, impResult, { now: NOW });
@@ -819,7 +819,7 @@ console.log("M. Plan voice and purity");
   chk(sub.every((s) => /^You did \d of \d sittings\.( Speed (held at|rose to) [\d.,]+ (wpm|cpm|wps|cps|wph)\.)?$/.test(s)), "M. last week's sub: the sittings, then speed when it held or rose", sub.find((s) => !/^You did \d of \d sittings\./.test(s)));
   const alts = [{ id: "adaptive", alt: true, measure: { keys: ["b", "y"] } }, { id: "test-30", alt: true, measure: { keys: [] } }, { id: "test-60", alt: true, measure: { keys: [] } }].map((s) => ["text", altWords(s)]);
   voice("M. the alternative's sentences keep the voice", alts);
-  chk(alts.every(([, s]) => s.startsWith("Two weeks of ") && s.split(". ").length === 2 && s.endsWith(".")), "M. each alternative's sentence says what did not move and what changes");
+  chk(alts.every(([, s]) => /did not move .*\. This week, /.test(s) && s.split(". ").length === 2 && s.endsWith(".")), "M. each alternative's sentence says what did not move and what changes");
   voice("M. the aim line keeps the voice", [["text", aimLine("test-accuracy", { coach: { plan: impPlan } }, { now: NOW })]]);
   chk(aimLine("test-accuracy", { coach: { plan: impPlan } }, { now: NOW }) === "Coach: aim for 96% or better." && aimLine("quote", { coach: { plan: impPlan } }, { now: NOW }) === "" && aimLine("test-accuracy", {}, { now: NOW }) === "" && aimLine("test-accuracy", { coach: { plan: { ...impPlan, week: "2026-11-30" } } }, { now: NOW }) === "", "M. aimLine: the line for a step with an aim, otherwise nothing");
   const dir = join(ROOT, "src/assets/js/engine/coach");
@@ -1057,7 +1057,7 @@ console.log("P. The answer's shape");
 console.log("S. Notice late");
 {
   const f = results.get("notice-late").findings.find((x) => x.id === "notice-late");
-  chk(f && f.title === "You notice mistakes late" && f.sub === "They cost you 2.6 wpm a run, and you take longer to see one than to fix it." && f.go.href === "/practice/?mode=time&duration=60&coach=notice-late" && f.stats.href === "/stats/#error-kinds", "S. fires over 20 runs that kept the cost: the words, the practice and the link", JSON.stringify(f && [f.title, f.sub]));
+  chk(f && f.title === "You notice mistakes late" && f.sub === "They cost you 2.6 wpm a run, and take longer to see than to fix." && f.go.href === "/practice/?mode=time&duration=60&coach=notice-late" && f.stats.href === "/stats/#error-kinds", "S. fires over 20 runs that kept the cost: the words, the practice and the link", JSON.stringify(f && [f.title, f.sub]));
   chk(f && f.facts.map((x) => x.join(": ")).join("|") === "Noticing, a run: 0.9 s|Fixing, a run: 0.4 s|Cost, a run: 2.6 wpm|Runs counted: 30", "S. its facts: the means of noticing and fixing, the cost, the runs", JSON.stringify(f && f.facts));
   voice("S. the finding keeps the voice", itemsOf(f));
   chk(results.get("notice-late").summary.findings.join() === "notice-late", "S. the summary names it");

@@ -70,6 +70,8 @@ One file for each larger effort, written before the work and kept as its record.
 - [stats-and-profiles.md](stats-and-profiles.md): Stats, public profiles and site totals. See the plan.
 - [support.md](support.md): one gift link, once a year. See the plan.
 - [test-coins.md](test-coins.md): coins for testing, an owner's desk tool. See the plan.
+- [the-earth.md](the-earth.md): The Earth, a subject in six units. All six are drawn (December 26, 2026).
+- [music.md](music.md): Music, a subject in six units, with one tune that the words play. The first four are drawn (December 26, 2026).
 - [todays-picks.md](todays-picks.md): the Today page. See the plan.
 - [transcription.md](transcription.md): typing books from page scans. Waiting: held, an idea only.
 - [wave-quarters-words.md](wave-quarters-words.md): draft words for the Quarters wave and the keyboards. See the plan.

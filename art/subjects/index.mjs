@@ -25,6 +25,16 @@ import { unit as eclipses } from "./astronomy-eclipses.mjs";
 import { unit as planets } from "./astronomy-planets.mjs";
 import { unit as orbits } from "./astronomy-orbits.mjs";
 import { unit as stars } from "./astronomy-stars.mjs";
+import { unit as rocks } from "./earth-rocks.mjs";
+import { unit as inside } from "./earth-inside.mjs";
+import { unit as volcano } from "./earth-volcanoes.mjs";
+import { unit as water } from "./earth-water.mjs";
+import { unit as weather } from "./earth-weather.mjs";
+import { unit as ocean } from "./earth-sea.mjs";
+import { unit as tones } from "./music-tones.mjs";
+import { unit as high } from "./music-high.mjs";
+import { unit as staff } from "./music-staff.mjs";
+import { unit as beat } from "./music-beat.mjs";
 import { unit as bits } from "./computers-bits.mjs";
 import { unit as memory } from "./computers-memory.mjs";
 import { unit as logic } from "./computers-logic.mjs";
@@ -65,6 +75,14 @@ export const SUBJECTS = [
     { title: "Earth and Moon", units: [seasons, moon, eclipses] },
     { title: "The solar system", units: [planets, orbits] },
     { title: "The stars", units: [stars] },
+  ] }),
+  subject({ id: "earth", title: "The Earth", about: "What the ground, the water, and the air are made of, and how they move.", groups: [
+    { title: "The ground", units: [rocks, inside, volcano] },
+    { title: "Water and air", units: [water, weather, ocean] },
+  ] }),
+  subject({ id: "music", title: "Music", about: "What a tone is, and how tones make a tune.", groups: [
+    { title: "Tones", units: [tones, high] },
+    { title: "Written music", units: [staff, beat] },
   ] }),
   subject({ id: "computers", title: "How computers work", about: "How a machine made of switches keeps numbers, words, pictures, and sounds.", groups: [
     { title: "Inside a computer", units: [bits, memory, logic, programs] },

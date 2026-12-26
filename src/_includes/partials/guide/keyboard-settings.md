@@ -35,5 +35,5 @@ Both settings here belong to this device.{% if site.accounts.enabled %} Your acc
 
 | Setting | What it does | Choices |
 |---|---|---|
-| **[This device has a physical keyboard](/settings/keyboard/#pref-physicalKeyboard)** | On a phone or tablet the site waits for a tap on the text before a run, to bring up the phone's keyboard. Turn this on if you type on a physical keyboard there, and each run takes your keys at once. Told in [A physical keyboard on a phone or tablet](/guide/physical-keyboard-on-a-phone/). | On or off. Starts off. |
-| **[Typing keyboard](/settings/keyboard/#pref-mobileKeyboard)** | The keys you tap on a phone or tablet: the site's own, in the layout chosen above, or your device's. Close, above its keys, brings your own back. | In games, everywhere, or never. Starts at In games. |
+| **[This device has a physical keyboard](/settings/keyboard/#pref-physicalKeyboard)** | A phone or tablet shows the site's own keys to tap. Turn this on if you type on a physical keyboard there: the keys stay away, and each run takes your typing at once. Told in [A physical keyboard on a phone or tablet](/guide/physical-keyboard-on-a-phone/). | On or off. Starts off. |
+| **[Typing keyboard](/settings/keyboard/#pref-mobileKeyboard)** | The keys you tap on a phone or tablet: the site's own, in the layout chosen above, or your device's. Close, above its keys, brings your own back. | The site's, on a touch screen; Always the site's; or Your device's. Starts at The site's. |

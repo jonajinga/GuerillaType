@@ -23,6 +23,9 @@ Branch `task/art-sky`, level with `task/train-16` at release 931. The brief is `
 - A container's processor may run at two speeds, so a limit in milliseconds can judge the machine and not the art. `scripts/lib/yardstick.mjs` reads the machine beside each timing: poor figures on a slow machine are NOT JUDGED, and `release-check` lists them as owed. The machine must be slow on both sides of a timing. With one side enough, a single stumble excused a true loss.
 - A kept picture laid between two points costs sixteen times what it costs on whole ones, without a graphics chip.
 
+- Star Shooter is as sharp as the screen (December 26, 2026): layers on a quick device, one opaque sheet on a slow one, at 2 and then at 1.5. `window.__ttSlowShow = 4` holds the slow state, for counting flashes. Skyline Guard's sharpness is the word games' session's.
+- Light added on a layer of its own also makes the layer more solid, and hides what lies behind it. Lay a glow over, a little stronger.
+
 ## Open
 
 - The start screen's shared part is the race's and the bouts'. One line in `game.css` is this branch's: a game with exactly two modes shows them in two columns on a phone.

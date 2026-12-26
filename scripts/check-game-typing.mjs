@@ -214,6 +214,9 @@ for (const g of GAMES.filter((x) => x.runs && mine(x.id))) {
     await p.click("#game-start");
     await p.waitForFunction(() => window.__ttGame.state === "play", null, { timeout: 20000 });
     const now = async (n = 1) => { for (let i = 0; i < 400; i++) { const s = await p.evaluate(() => window.__ttGame.snapshot()), r = s.state === "play" ? g.read(s) : null; if (r && r.rest.length >= n) return r; await p.waitForTimeout(30); } return null; };
+    /* A show's words come one at a time, and one wrong key ends a word of
+       one letter: begin on a word of three or more. */
+    if (g.onward) for (let i = 0; i < 20; i++) { const w = await now(); if (!w || (w.at === 0 && w.rest.length >= 3)) break; for (const c of plain(w.rest)) await p.keyboard.press(c === " " ? "Space" : c); }
     const s = await now(1);
     await p.keyboard.press("#");
     const a = await now(); await p.keyboard.press("Backspace"); const b = await now();

@@ -729,7 +729,28 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
      scripts off leaves them: a ranked chip keeps its ranked address, which
      nav.js changes for a visitor who is not signed in, and the chip only
      the signed in see is hidden by the page's style. */
+  /* Compete's page (plans/competing.md, release 3, its second part) is its
+     own short list, from the data's `front`: Play, Race, the sign-in line,
+     the rows of On now that a visitor sees, the leaderboards, and the
+     last row. Its header panel is still the whole menu. */
+  const frontShown = (s, scriptsOff) => {
+    const f = s.front, pn = s.page.panel;
+    return [
+      [pn.first.label, scriptsOff ? pn.first.href : pn.first.unranked || pn.first.href],
+      [f.race.label, f.race.href],
+      ["Sign in to get ranked", "/you/account/"],
+      ...f.now.items.filter((i) => !i.signedIn).map((i) => [i.label, scriptsOff ? i.href : i.unranked || i.href]),
+      ...f.more.map((i) => [i.label, i.href]),
+      [pn.last.label, pn.last.href],
+    ];
+  };
+  /* Under Race, Make a competition, and the field for a code with its
+     button (releases 5 and 6): three controls that are not links, and
+     their words. */
+  const FRONT_FIELD = 3;
+  const frontWords = (s) => [s.page.panel.first.label, s.front.race.label, "Make a competition", "Have a code?", "Join", "Sign in to get ranked", s.front.now.label, ...s.front.now.items.filter((i) => !i.signedIn).map((i) => i.label), ...s.front.more.map((i) => i.label), s.page.panel.last.label];
   const menuShown = (m, scriptsOff = false) => {
+    if (m.section.front) return frontShown(m.section, scriptsOff);
     const pn = m.section.page.panel, q = pn.quick;
     return [
       /* Play's address is its unranked one for a visitor not signed in, as a ranked chip's is. */
@@ -749,6 +770,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
      label and its chips, the join words, each block's title over its rows,
      the last row. */
   const menuWords = (m) => {
+    if (m.section.front) return frontWords(m.section);
     const pn = m.section.page.panel, q = pn.quick;
     return [
       ...(pn.first ? [pn.first.label, ...(pn.first.id === "mission" ? ["0/N tasks done"] : []), ...(pn.first.id === "today" ? ["0/N picks typed"] : [])] : []),
@@ -862,7 +884,8 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
      It may scroll by one row and no more. Its last row starts above the
      bar, so the page shows that there is more, and scrolled to its end
      the whole row stands above the bar. */
-  const NEARLY = "/menu/learn/", ROW = 48, PEEK = 10;
+  /* Compete's page is short too since it holds a handful of links (plans/competing.md, release 3). */
+  const NEARLY = new Set(["/menu/learn/", "/menu/compete/"]), ROW = 48, PEEK = 10;
   const fitReport = [], colReport = [];
   const bad = { everything: [], h1: [], links: [], repeat: [], words: [], groups: [], rowShape: [], rowSize: [], rowFit: [], counts: [], youValues: [], find: [], held: [], primary: [], back: [], sideways: [], current: [], errors: [] };
   let rowsSeen = 0, rowsAt390 = 0, findsTried = 0;
@@ -905,12 +928,13 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
         const s = m.section, wantMenu = menuShown(m);
         const a = got.all;
         if (!got.page || !a || a.text !== s.everything || a.href !== s.page.all || a.h < 43.5 || a.w < 43.5) bad.everything.push(`${where}: the last row is ${JSON.stringify(a)}, wanted "${s.everything}" to ${s.page.all}`);
-        if (JSON.stringify(got.links) !== JSON.stringify(wantMenu) || JSON.stringify(got.menuLinks) !== JSON.stringify(wantMenu) || got.everyLinks.length || got.controls !== wantMenu.length) bad.links.push(`${where}: ${JSON.stringify(got.links)}, ${got.controls} controls, wanted ${JSON.stringify(wantMenu)}`);
+        if (JSON.stringify(got.links) !== JSON.stringify(wantMenu) || JSON.stringify(got.menuLinks) !== JSON.stringify(wantMenu) || got.everyLinks.length || got.controls !== wantMenu.length + (s.front ? FRONT_FIELD : 0)) bad.links.push(`${where}: ${JSON.stringify(got.links)}, ${got.controls} controls, wanted ${JSON.stringify(wantMenu)}`);
         const twice = repeats(got.links.map(([, h]) => h));
         if (twice.length) bad.repeat.push(`${where}: ${twice.join(" ")}`);
         if (got.menuSmall.length) bad.rowSize.push(`${where}: under 44 px: ${got.menuSmall.join(", ")}`);
         const allowed = [m.title, ...menuWords(m)].join(" ");
-        const words = got.words.replace(/\b0\/\d+ tasks done/, "0/N tasks done").replace(/\b0\/\d+ picks typed/, "0/N picks typed").trim();
+        /* A row of Compete's On now says how long it has left, from the clock (lb/compete-values.js). */
+        const words = got.words.replace(/\b0\/\d+ tasks done/, "0/N tasks done").replace(/\b0\/\d+ picks typed/, "0/N picks typed").replace(/ (Opens in|Resets in|Closes in) (\d+ (d|h|min) ?)+/g, " ").replace(/ Open now\b/, "").replace(/\s+/g, " ").trim();
         if (words !== allowed) bad.words.push(`${where}: "${got.words.slice(0, 200)}" wanted "${allowed.slice(0, 200)}"`);
         if (got.back || got.find) bad.back.push(`${where}: a way back or a find field on a section's page`);
         if (size.name === "390x844") fitReport.push({ href: m.href, scroll: got.scroll, rowStarts: a ? Math.round(a.bottom - a.h) : 0, rowEnds: a ? Math.round(a.bottom) : 0, barTop: Math.round(got.barTop) });
@@ -1034,9 +1058,9 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
   chk(colReport.filter((r) => r.href === "/menu/you/").every((r) => r.lastBottom <= 900), "J. and every group of You's is in view at 1440 by 900, with nothing to scroll for", JSON.stringify(colReport.filter((r) => r.href === "/menu/you/")));
   chk(rowsAt390 > 100 && bad.rowFit.length === 0, `J. at 390 px no row's name wraps, and at no width is a name or a value cut short (${rowsAt390} rows at 390 px)`, bad.rowFit.slice(0, 4).join(" | "));
   console.log(`  ....  at 390 by 844: ${JSON.stringify(fitReport)}`);
-  chk(fitReport.length === (ON ? 4 : 3) && fitReport.every((r) => r.rowEnds - Math.max(0, r.scroll) <= r.barTop && (r.href === NEARLY) === (r.scroll <= ROW)
-      && (r.href !== NEARLY || r.rowEnds <= r.barTop || r.rowStarts <= r.barTop - PEEK)),
-    "J. at 390 by 844 Learn's page scrolls by one row at most, and its last row starts above the bar; Practice's, Compete's, and the Library's are longer; and scrolled to its end each page shows its last row whole above the bar (releases 407 and 436; December 23, 2026)", fitReport.map((r) => `${r.href} scrolls ${r.scroll} px, last row ${r.rowStarts} to ${r.rowEnds}, bar ${r.barTop}`).join(" | "));
+  chk(fitReport.length === (ON ? 4 : 3) && fitReport.every((r) => r.rowEnds - Math.max(0, r.scroll) <= r.barTop && NEARLY.has(r.href) === (r.scroll <= ROW)
+      && (!NEARLY.has(r.href) || r.rowEnds <= r.barTop || r.rowStarts <= r.barTop - PEEK)),
+    "J. at 390 by 844 Learn's page and Compete's scroll by one row at most, and the last row of each starts above the bar; Practice's and the Library's are longer; and scrolled to its end each page shows its last row whole above the bar (releases 407 and 436; December 23, 2026)", fitReport.map((r) => `${r.href} scrolls ${r.scroll} px, last row ${r.rowStarts} to ${r.rowEnds}, bar ${r.barTop}`).join(" | "));
   chk(bad.everything.length === 0, "J. a section's page ends with one row, Everything in <section>, a link to that section's Everything page at every width, 44 px at least; the fold-out list of release 407 is gone from every page (release 436; the owner, December 11, 2026)", bad.everything.slice(0, 2).join(" | "));
   chk(bad.primary.length === 0, "J. no filled button on a section's page or an Everything page", bad.primary.slice(0, 2).join(" | "));
   chk(bad.back.length === 0, "J. a section's page has no way back and no find field; an Everything page's way back is its section's name, to its section's page, 44 px; You's and The site's have none", bad.back.slice(0, 2).join(" | "));
@@ -1788,6 +1812,8 @@ for (const w of WIDTHS.filter((x) => x.how === "panels")) {
     "/keyboard/shelf/": { href: "/keyboard/", label: index.get("/keyboard/") },
     "/keyboard/your-hands/": { href: "/keyboard/", label: index.get("/keyboard/") },
   };
+  /* So do the ways into the library, from its front page. */
+  for (const u of pages) if (/^\/library\/(kinds|lengths|translated)\/$/.test(u)) OWN_BACK[u] = { href: "/library/", label: "Books" };
   /* So do the drills of a language, whose title has Drills over it. */
   for (const u of pages) if (/^\/drills\/[^/]+\/$/.test(u)) OWN_BACK[u] = { href: "/drills/", label: "Drills" };
   const twoBacks = [];

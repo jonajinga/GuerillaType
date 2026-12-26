@@ -36,14 +36,14 @@ A round pauses when you press <kbd>Escape</kbd> or the Pause button, when you le
 
 {% if site.gameSounds %}The games make sounds of their own: a hit, a word destroyed, a life lost, a win. They start on, at a low volume, and begin with the first key you type in a round. The speaker button on the start screen, and **Game sounds** in the pause menu, turn them off and on. [Game volume](/settings/sound/#pref-gameSoundVolume) sets how loud they are.
 
-Some of the games have music as well. It begins softly, a pulse joins when danger is near, and it is quicker at the last. The speaker button turns it off and on with the sounds, and [**Game music**](/settings/sound/#pref-gameMusic) turns it off alone. It gives way to a background sound.{% endif %}
+Some of the games have music as well. It begins softly, a pulse joins when danger is near, and it is fuller at the last. The speaker button turns it off and on with the sounds, and [**Game music**](/settings/sound/#pref-gameMusic) turns it off alone. It gives way to a background sound.{% endif %}
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
 The round fills the screen above the keyboard. Type on [the site's own keyboard](/guide/physical-keyboard-on-a-phone/#typing-keyboard), which comes up with the round. Close, above its keys, brings your phone's own. Fewer words, asteroids, or fragments are on screen at once than on a computer.
 {% endguideTab %}
 {% guideTab "On a computer" %}
-The round sits under the site's header, and you type on your keyboard. <kbd>Escape</kbd> pauses and resumes. You can type on the site's drawn keys here too: choose Everywhere under [Typing keyboard](/settings/keyboard/#pref-mobileKeyboard).
+The round sits under the site's header, and you type on your keyboard. <kbd>Escape</kbd> pauses and resumes. You can type on the site's drawn keys here too: choose Always the site's under [Typing keyboard](/settings/keyboard/#pref-mobileKeyboard).
 {% endguideTab %}
 {% endguideTabs %}
 

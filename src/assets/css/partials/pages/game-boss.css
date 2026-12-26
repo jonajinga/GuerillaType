@@ -116,7 +116,7 @@
    of their own that is the same in both themes. */
 .gx-boss--lit{--lit-paper:#f6efdd;--lit-ink:#0c0f1a}
 .gx-arena > .gx-boss--lit{max-width:none;width:auto;margin-inline:calc(-1 * max(var(--gutter), env(safe-area-inset-left)));background:var(--lit-ink)}
-.gx-boss__lair{position:absolute;inset:0;overflow:hidden}
+.gx-boss__lair{position:absolute;inset:0;overflow:hidden;isolation:isolate}
 .gx-boss--lit .gx-boss__fig{display:none}
 .gx-boss--lit .gx-boss__top{position:relative;z-index:1;max-width:none;padding:var(--space-2) var(--gutter) var(--space-3);color:var(--lit-paper);text-shadow:0 1px 2px var(--lit-ink),0 0 6px var(--lit-ink);background:linear-gradient(rgb(12 15 26 / .8),rgb(12 15 26 / .66) 78%,rgb(12 15 26 / 0))}
 .gx-boss--lit .gx-boss__name{max-width:none}

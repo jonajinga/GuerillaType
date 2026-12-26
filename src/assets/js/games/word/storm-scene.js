@@ -13,7 +13,8 @@ const REST = 1.5;
 
 export function openStorm(box, { dark = false, reduced = false } = {}) {
   const st = createStage(box, { place: headlandPlace, reduced }), k = st.k, T = 78, lit = "#ffcf7a";
-  const me = { sit: gorilla(T, { view: "front", lit }), right: gorilla(T, { view: "front", pose: "throw", lit }), left: gorilla(T, { view: "front", pose: "throw", turn: "left", lit }), glad: gorilla(T, { view: "front", pose: "throw", face: "grin", lit }), low: gorilla(T, { view: "front", face: "tired" }) };
+  /* The lamp burns behind the keeper, to the left: its warmth along that side. */
+  const me = { sit: gorilla(T, { view: "front", lit, litFrom: "left" }), right: gorilla(T, { view: "front", pose: "throw", lit, litFrom: "left" }), left: gorilla(T, { view: "front", pose: "throw", turn: "left", lit, litFrom: "left" }), glad: gorilla(T, { view: "front", pose: "throw", face: "grin", lit, litFrom: "left" }), low: gorilla(T, { view: "front", face: "tired" }) };
   const top = st.patch(), crown = st.layer(); let sheets = null, t = 0, s = spot(200), beam, storm, fx, lamps, lampNow, bolt, lastBolt, surge, done, way, shipX, gust, smoke, warm, drift = 0, lookWas = "", still = 0;
   function reset() { beam = { a: 0.2, on: 0.35, haste: 0.7, hush: 1 }; storm = 0.5; fx = []; lamps = 3; lampNow = 1; bolt = null; lastBolt = -9; surge = 0; done = null; way = 0; shipX = null; gust = 0; smoke = []; warm = 0; st.forget(); st.light("lift", dark ? 0 : 0.4, 0); }
   reset();
@@ -154,7 +155,10 @@ export function openStorm(box, { dark = false, reduced = false } = {}) {
   /* Painted once for each width, to the nearest 24 px. */
   function scrap(w) { const c = document.createElement("canvas"), r = st.res, h = 40; c.width = w * r; c.height = h * r; const g = c.getContext("2d"); g.scale(r, r); for (const [col, dy, z] of [["#0b1222", 4, 1], ["#33435f", 0, 1], ["#566a8d", -5, 0.8]]) { g.fillStyle = col; g.save(); g.translate(w / 2, 26 + dy); g.scale((w * z) / 86, 1); g.beginPath(); const n = Math.max(4, Math.round(w / 26)); for (let i = 0; i < n; i++) { const p = (i + 0.5) / n, a = 8 + 7 * Math.sin(p * Math.PI) * (0.7 + ((i * 37) % 10) / 22); g.moveTo((p - 0.5) * 72 + (a * 86) / w, -4); g.ellipse((p - 0.5) * 72, -4 - a * 0.25, (a * 1.5 * 86) / w, a, 0, 0, TAU); } g.fill(); g.restore(); } return c; }
   return {
-    st, frame: st.paced(frame, 2), struck, strike, cleared, leaked, wrong, reset, cloudlet, resize, get spot() { return s; }, get level() { return storm; }, get lamps() { return lamps; }, get beam() { return { off: beam.off || 0, on: beam.on }; },
+    st, frame: st.paced(frame, 2), struck, strike, cleared, leaked, wrong, reset, cloudlet, resize, get spot() { return s; },
+    /* Where the keeper stands on the gallery, in the stage's units, with room for the tallest build and what it wears: [left, top, right, bottom]. A plate on the page keeps clear of it (games/storm.js). */
+    get keeper() { return [s.x + 38 - T * 0.62, s.deck - T * 1.7, s.x + 38 + T * 0.74, s.deck + 2]; },
+    get level() { return storm; }, get lamps() { return lamps; }, get beam() { return { off: beam.off || 0, on: beam.on }; },
     finish({ won }) { done = { won, at: t }; if (won) { way = 1; st.light("lit", 0, 600); st.light("lift", 1, 1200); setTimeout(() => st.light("morn", 1, 2600), 500); } else { lamps = 0; st.light("lift", 0, 1500); } },
     set lamps(v) { lamps = v; }, set way(v) { way = v; }, remove() { st.remove(); },
   };

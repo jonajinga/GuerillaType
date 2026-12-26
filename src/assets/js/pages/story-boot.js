@@ -29,8 +29,8 @@ import { gamePlayer } from "../games/sounds.js";
 import { applyCursorLook, cursorLook, rendererCursor, watchCursorInks } from "../util/cursor-look.js";
 import { showDepotCursor } from "../util/depot-cursor.js";
 import { createEmulator } from "../engine/layout-emulation.js";
-import { mountVirtualKeyboard, unmountVirtualKeyboard, virtualKeyboardOn, highlightNextKey } from "../engine/virtual-keyboard.js";
-import { siteKeyboard, layoutToTap, usePhones, touchLook, keepLook } from "../keyboards/touch-choice.js";
+import { unmountVirtualKeyboard, virtualKeyboardOn, highlightNextKey } from "../engine/virtual-keyboard.js";
+import { tapKeys, siteKeyboard } from "../keyboards/touch-choice.js";
 import { writePreference } from "../util/pref-write.js";
 import { icon } from "../util/icons.js";
 import { lastPage } from "../story/last-page.js";
@@ -45,7 +45,7 @@ const prefs = () => (getActive() || {}).preferences || {};
 
 let unit = null;                             // a unit of a subject: pages/unit-boot.js
 let story = null, scene = null, player = null, tell = null, reader = null, sounds = null, book = null, reached = 0;
-let last = null, presses = [], saving = null;      // the last page; each press of this run; story/save-run.js
+let last = null, presses = [], saving = null, tune = null;      // the last page; each press of this run; story/save-run.js
 
 /* ---- the person's choices ---- */
 function paintView() {
@@ -54,6 +54,14 @@ function paintView() {
   for (const b of root.querySelectorAll("[data-story-view]")) b.setAttribute("aria-pressed", String(b.dataset.storyView === view));
 }
 for (const b of root.querySelectorAll("[data-story-view]")) b.addEventListener("click", () => { writePreference("storyView", b.dataset.storyView); paintView(); });
+
+/* A unit of Music, whose words sound the notes of a tune (story/tune.js).
+   It loads, and works out its notes, only where sounds are on. */
+function readyTune() {
+  if (!story || !story.tune || tune || !sounds.on) return;
+  tune = import("../story/tune.js").then((m) => m.createTune(story, sounds)).catch((err) => { console.warn("[story] the tune did not load", err); return null; });
+  tune.then((t) => { tune = t; });
+}
 
 /* The games' player and volume, with a switch of the stories' own. Mute
    all sounds silences these too. */
@@ -71,6 +79,7 @@ $("story-sound").addEventListener("click", () => {
   if (on && prefs().gameSoundVolume === 0) writePreference("gameSoundVolume", 0.3);
   sounds.set(soundPrefs());
   paintSound();
+  readyTune();
   if (root.dataset.state === "run") player.focus();
 });
 
@@ -136,6 +145,7 @@ function onWord(done, before) {
     const beat = beatAt.get(done);
     /* A word typed again after Backspace makes its sound once. */
     if (beat && done > reached) sounds.play(beat.sound, { combo: beat.step || 0 });
+    if (done > reached && tune && tune.word) tune.word(done - 1);
     reached = Math.max(reached, done);
   }
   place();
@@ -164,7 +174,7 @@ function engineOptions() {
     cursor: rendererCursor(cursorLook(pr, p.settings)),
     enterBreaks: TALK(),
     autoScroll: false,                          // the page is one screen, and never scrolls by itself
-    physicalKeyboard: () => physicalKeyboardOn(),
+    physicalKeyboard: () => physicalKeyboardOn() || siteKeyboard("text"),
     adaptive: { onChar: (prev, ch, ok, ms, prev2) => { if (presses.length < 20000) presses.push([prev, ch, ok, ms, prev2]); } },
   };
 }
@@ -181,6 +191,7 @@ function play(from) {
   reached = from;
   scene.show(stateAt(story, from).set);
   sounds.set(soundPrefs());
+  if (story.tune) sounds.ready();            // the way out is opened at the press, not under the first key
   player.start({ from });
   if (reader) reader.detach();
   const level = readAloudLevel(prefs());
@@ -190,11 +201,7 @@ function play(from) {
   place();
   mendSaid = -1;
   mendNow();
-  const needed = linesOf(story).join(""), tapped = siteKeyboard("text") && layoutToTap((getActive() || {}).settings?.layout || "qwerty", needed);
-  if (tapped) {
-    mountVirtualKeyboard({ layout: tapped, needed, input, look: touchLook(), onLook: keepLook, onClose: usePhones });
-    highlightNextKey(player.engine.targetArr[0]);
-  }
+  if (tapKeys(input, linesOf(story).join(""), { onHeight: fit })) highlightNextKey(player.engine.targetArr[0]);
   scrollTo(0, 0);
   fit();
   player.focus();
@@ -289,8 +296,9 @@ async function boot() {
   story = data.story;
   const recipe = (s) => ({ ms: s.ms, long: s.long, make: (v) => { for (const [voice, o] of s.parts) v[voice](o); } });
   sounds = gamePlayer(Object.fromEntries(Object.entries(story.sounds || {}).map(([k, s]) => [k, recipe(s)])), soundPrefs());
-  $("story-sound").hidden = !story.sounds;
+  $("story-sound").hidden = !story.sounds && !story.tune;
   paintSound();
+  readyTune();
   let n = 0;
   for (const p of story.pages) for (let i = 0; i < p.lines.length; i++) {
     for (const b of p.beats) if (b.at[0] === i && b.sound) beatAt.set(n + b.at[1] + 1, b);

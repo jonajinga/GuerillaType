@@ -274,9 +274,12 @@ async function browserHalf(B) {
     if (vpName === "computer" && h.href) {
       const r = await ctx.newPage();
       await r.goto(B + h.href, { waitUntil: "load" });
-      /* The passage's opening words, which begin its first paragraph. */
+      /* The passage's opening words. A short first speech leaves room for
+         the next one, which stands in a paragraph of its own. The reader
+         sets "..." as one ellipsis (readingForm, util/typeset.js), where the
+         test has three keys to press: the same words, so read as such. */
       const first = text.slice(0, 40);
-      const shown = await r.waitForFunction((f) => document.body.innerText.includes(f), first, { timeout: 15000 }).then(() => true).catch(() => false);
+      const shown = await r.waitForFunction((f) => document.body.innerText.replace(/\u2060/g, "").replace(/\u2026/g, "...").replace(/\s+/g, " ").includes(f), first, { timeout: 15000 }).then(() => true).catch(() => false);
       chk(shown, "H. the reader opens at the passage", first);
       await r.close();
     }

@@ -21,6 +21,7 @@ import { createSky } from "./crew-scene.js";
 import { BANDS, createPeople, seatShape } from "./crew-ship.js";
 import { controlTile } from "./crew-controls.js";
 import sounds from "./crew-sounds.js";
+import { VOYAGE } from "./score/themes.js";
 import { getActive } from "../profiles.js";
 import { myPicture } from "../social/my-picture.js";
 import { ownWorn, showWornOn } from "../social/worn.js";
@@ -104,6 +105,7 @@ function themeNow(node) {
 export default {
   id: "crew",
   sounds,
+  score: () => VOYAGE,
   ownsLine: true,
   needed: "abcdefghijklmnopqrstuvwxyz ",
   hud: () => [{ id: "leg", label: LINES.hud.leg }, { id: "score", label: LINES.hud.score }],
@@ -307,7 +309,8 @@ export default {
       } else if (name === "lost" || name === "made") {
         sky.on(name, d);
         announce(fill(LINES.live.runOver, run.legsMade));
-        sound(name);
+        /* The music has an end of its own (score/music.js). */
+        if (!(api.score && api.score.chord() !== null)) sound(name);
       }
     }
 
@@ -1025,6 +1028,20 @@ export default {
       enter() { game.letGo(0); run.dirty = true; paintPage(); return "handled"; },
       paintLine() {},
       resize() { reframe(); },
+      /* For the music (score/music.js): how low the ship is, by the gauge, which
+         turns at 25; the most used clock, but not while all hands are called, when
+         the clocks stand still; the leg's envelope and its dots. The
+         last is the end of the fifth leg, or a ship that one more order run out
+         would bring down. */
+      mood() {
+        const flying = !S.over && S.rest <= 0, done = S.need ? S.worked / S.need : 0;
+        return {
+          danger: flying ? Math.max(0, (45 - S.height) / 45, S.hands ? 0.6 : (game.strain() - 0.4) / 0.6) : 0,
+          progress: done,
+          last: !S.over && (S.height <= game.DROP || (S.leg === game.LEGS - 1 && done >= 2 / 3)),
+          over: S.over ? S.over === "made" : undefined, score: S.tally[0].score,
+        };
+      },
       summary(out) {
         const t = S.tally[0], made = S.over === "made", quit = !!out.quit && !S.over;
         const avg = (a) => a.reduce((x, y) => x + y, 0) / a.length;

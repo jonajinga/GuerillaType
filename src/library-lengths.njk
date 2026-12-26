@@ -1,0 +1,25 @@
+---
+layout: layouts/base.njk
+title: "Books by length"
+permalink: "/library/lengths/"
+hideBreadcrumbs: true
+---
+{#- A way into the library (src/library.njk): the four lengths of the
+    list's Length filter, each with how long its books take to type, at
+    the person's own speed once they have runs (util/time-fill.js). The
+    limits are util/book-length.js. -#}
+{% import "partials/apple.njk" as apple %}
+{% import "partials/time.njk" as time %}
+<div class="section-page" id="library-lengths">
+  {{ apple.title("Length", { back: "Books", backHref: "/library/", lede: "How long each book takes to type from its start to its end.", more: [time.basisText(timeDefaultWpm)], info: { label: "About the library", guide: "library", tip: true } }) }}
+  <div class="glist ap-rows">
+    <section class="glist__group" aria-label="Lengths">
+      <ul class="glist__rows">
+        {%- for l in libraryWays.lengths %}
+        {%- set sub %}{% if not l.from %}Under {{ time.type(l.to) }}{% elif not l.to %}Over {{ time.type(l.from) }}{% else %}{{ time.type(l.from) }} to {{ time.type(l.to) }}{% endif %}{% endset %}
+        {{ apple.row({ label: l.name, sub: sub | safe, value: l.count | num, href: l.href }) }}
+        {%- endfor %}
+      </ul>
+    </section>
+  </div>
+</div>

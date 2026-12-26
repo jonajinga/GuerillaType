@@ -612,6 +612,96 @@ console.log("\nC. A color on a part (lib/og/dye.js)");
   await ctx.close();
 }
 
+console.log("\nU. A way back after a shuffle, and a set that keeps the whole look");
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+  const p = await ctx.newPage();
+  p.on("pageerror", (e) => errors.push(`looks: ${String(e).slice(0, 200)}`));
+  await p.goto(`${B}/privacy/`, { waitUntil: "load" });
+  await p.evaluate(async () => {
+    const m = await import("/assets/js/profiles.js");
+    const own = ["head-cap", "color-cobalt", "frame-rope", "band-plum"];
+    m.updateActive((x) => {
+      x.depot = { bought: Object.fromEntries(own.map((id) => [id, { at: new Date(Date.now() - 3e8).toISOString(), price: 50 }])), banked: {}, drops: {} };
+      x.preferences = { ...(x.preferences || {}), picture: "m:head:grin:teal:chimpanzee", outfit: ["head-cap", "dye-head-cobalt"] };
+      return x;
+    });
+  });
+  const prefs = () => p.evaluate(async () => { const x = (await import("/assets/js/profiles.js")).getActive().preferences; return { pic: x.picture, outfit: x.outfit, kits: x.kits, looks: x.kitLooks }; });
+  const pic = async () => (await prefs()).pic;
+  await p.goto(`${B}/you/picture/`, { waitUntil: "load" });
+  await p.waitForFunction(() => document.querySelector("[data-picture-preview] svg"), null, { timeout: 15000 }).catch(() => {});
+  const undo = p.locator("#picture-undo"), shuffle = p.locator("#picture-surprise");
+  const at = () => p.evaluate(() => { const r = (sel) => { const b = document.querySelector(sel).getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)].join(); }; return [r(".picture-tabs"), r("#picture-surprise"), r(".picture-page__figure, .picture-page figure")].join(" | "); });
+  const before = await at();
+  chk(await undo.isHidden() && await undo.getAttribute("aria-label") === "Undo", "before the first shuffle there is no way back to show");
+  const seen = [await pic()];
+  for (let i = 0; i < 3; i++) { await shuffle.click(); await p.waitForFunction((was) => window.__gtPic !== was, null).catch(() => {}); await p.waitForTimeout(200); seen.push(await pic()); }
+  chk(new Set(seen).size === 4 && await undo.isVisible(), "after a shuffle the way back is there");
+  chk(await at() === before, "and nothing moved when it came: the tabs, the shuffle button, and the picture's box stand where they stood", `${before} -> ${await at()}`);
+  /* A face chosen by hand after the shuffles is a picture too. */
+  await p.locator("#picture-tab-face").click();
+  const face = seen[3].split(":")[2] === "sleepy" ? "proud" : "sleepy";
+  await p.locator(`#picture-face-${face}`).check({ force: true });
+  await p.waitForTimeout(200);
+  seen.push(await pic());
+  chk(seen[4].split(":")[2] === face && seen[4] !== seen[3], "a face chosen by hand after a shuffle is kept as a picture of its own");
+  const back = [], focus = [];
+  for (let i = 0; i < 4; i++) { await undo.focus(); await p.keyboard.press("Enter"); await p.waitForTimeout(200); back.push(await pic()); focus.push(await p.evaluate(() => document.activeElement.id)); }
+  chk(JSON.stringify(back) === JSON.stringify(seen.slice(0, 4).reverse()), "each press goes one picture further back, the hand-made one among them, to the picture the page opened with", `${seen.join(" ")} -> ${back.join(" ")}`);
+  chk(focus.slice(0, 3).every((f) => f === "picture-undo") && focus[3] === "picture-surprise" && await undo.isHidden(), "focus stays on it while there is more behind; with nothing behind it goes away, and focus goes to the shuffle");
+  /* Ten are kept. */
+  for (let i = 0; i < 12; i++) { await shuffle.click(); await p.waitForTimeout(120); }
+  let n = 0;
+  while (await undo.isVisible() && n < 20) { await undo.click(); await p.waitForTimeout(120); n++; }
+  chk(n === 10, "ten pictures are kept behind, and no more", String(n));
+  /* A color held on the bandana leaves it for a shuffle's own bandana, and Undo brings it back. */
+  await p.evaluate(async () => { const o = await import("/assets/js/social/my-outfit.js"); o.setDye("band", "plum"); });
+  await p.reload({ waitUntil: "load" });
+  await p.waitForFunction(() => document.querySelector("[data-picture-preview] svg"), null, { timeout: 15000 }).catch(() => {});
+  await shuffle.click(); await p.waitForTimeout(250);
+  const mid = (await prefs()).outfit;
+  await undo.click(); await p.waitForTimeout(250);
+  chk(!mid.includes("dye-band-plum") && (await prefs()).outfit.includes("dye-band-plum"), "a shuffle shows its own bandana, and the way back returns the color held that was on it", JSON.stringify([mid, (await prefs()).outfit]));
+
+  /* A set keeps the whole look (social/my-sets.js). */
+  await p.goto(`${B}/you/items/`, { waitUntil: "load" });
+  await p.waitForSelector("[data-cache-kit-name], #cache-kit-name, input[name=kit]", { timeout: 15000 }).catch(() => {});
+  const start = await prefs();
+  const sets = await p.evaluate(async () => {
+    const S = await import("/assets/js/social/my-sets.js"), O = await import("/assets/js/social/my-outfit.js"), P = await import("/assets/js/social/my-picture.js"), M = await import("/assets/js/profiles.js");
+    const state = () => { const x = M.getActive().preferences; return { pic: x.picture, outfit: (x.outfit || []).slice(), body: x.body || "" }; };
+    const out = { saved: S.saveSet("Field"), was: state() };
+    P.setMyPicture("m:head:wink:red:orangutan"); O.setWorn(["frame-rope"]); O.setDyes([]);
+    out.other = { ...state(), wearing: S.wearingSet("Field", O.myWorn()) };
+    out.wore = S.wearSet("Field"); out.now = { ...state(), wearing: S.wearingSet("Field", O.myWorn()) };
+    /* A set from before: a name and its things, with no look. */
+    M.updateActive((x) => { x.preferences = { ...x.preferences, kits: [...x.preferences.kits, { name: "Old", worn: ["frame-rope"] }] }; return x; });
+    P.setMyPicture("m:head:calm:gold:female");
+    out.oldWore = S.wearSet("Old"); out.old = state();
+    /* An older page saves "Field" again with other things: its old look no longer answers to it. */
+    M.updateActive((x) => { x.preferences = { ...x.preferences, kits: x.preferences.kits.map((k) => (k.name === "Field" ? { name: "Field", worn: ["frame-rope"] } : { name: k.name, worn: k.worn })) }; return x; });
+    out.stale = S.setLook("Field"); out.staleWore = S.wearSet("Field"); out.afterStale = state();
+    /* A set with its look, for the card's own buttons below; then another picture, so that wearing it shows. */
+    S.saveSet("Parade");
+    P.setMyPicture("m:head:proud:blue:chimpanzee");
+    return out;
+  });
+  chk(sets.saved && sets.wore && !sets.other.wearing && sets.now.wearing && sets.now.pic === sets.was.pic && JSON.stringify(sets.now.outfit) === JSON.stringify(sets.was.outfit) && sets.now.outfit.some((id) => id.startsWith("dye-")), "a set brings back the whole look: the things, the character, the face, the bandana, and the colors on the parts", JSON.stringify(sets).slice(0, 380));
+  chk(sets.oldWore && sets.old.pic === "m:head:calm:gold:female" && sets.old.outfit.filter((id) => !id.startsWith("dye-")).join() === "frame-rope", "a set from before wears as it always did: the things alone, and the picture as it is");
+  chk(sets.stale === null && sets.staleWore && sets.afterStale.pic === "m:head:calm:gold:female", "a set saved again on an older page, with other things, no longer answers to its old look");
+  const cards = await p.evaluate(() => [...document.querySelectorAll(".cache-kit")].map((li) => ({ name: li.querySelector(".cache-kit__name").textContent, drawn: !!li.querySelector(".cache-kit__pic svg") })));
+  chk(cards.length >= 2 && cards.every((c) => c.drawn), "each set is drawn on Your items", JSON.stringify(cards));
+  /* On the card: Wear it brings the set's picture back, and Put it back undoes the whole of it. */
+  await p.locator('[data-kit="Parade"]').click();
+  await p.waitForTimeout(300);
+  const worePic = await pic(), pressed = await p.locator('[data-kit="Parade"]').getAttribute("aria-pressed");
+  await p.locator("[data-cache-back]:not([hidden])").first().click();
+  await p.waitForTimeout(300);
+  chk(worePic === "m:head:calm:gold:female" && pressed === "true" && await pic() === "m:head:proud:blue:chimpanzee", "a set's own button wears the whole look, and Put it back undoes the whole of it", JSON.stringify([worePic, pressed, await pic()]));
+  await ctx.close();
+}
+
 chk(!errors.length, "no page errors", errors.join(" | "));
 await browser.close();
 console.log(`\n${pass} passed, ${fail} failed${ON ? "" : "   (accounts OFF build)"}`);

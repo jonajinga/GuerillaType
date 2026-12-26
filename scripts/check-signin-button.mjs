@@ -44,9 +44,22 @@
 
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-signin-button.mjs
           (a build with the same GT_ACCOUNTS as this run) */
+import { readFileSync } from "node:fs";
 import site from "../src/_data/site.js";
 import { sectionOf } from "../src/assets/js/nav-current.js";
 import { chromium } from "./lib/gate-browser.mjs";
+
+/* The account service is not there for this gate: being signed in is a
+   session in the browser's storage. In the release run another gate may
+   have a service of its own up at the build's address in the same
+   minute, and it would rightly say that this stand-in session is
+   nobody's; so a page that asks is answered at once, here. A check that
+   answers for the service itself adds its own route after this one. */
+async function quietService(ctx) {
+  let at = "";
+  try { at = ((/<meta[^>]*gt-api[^>]*>/.exec(readFileSync(new URL("../_site/settings/index.html", import.meta.url), "utf8")) || [""])[0].match(/https?:\/\/[^\s"'>]+/) || [""])[0]; } catch { /* a build with no accounts */ }
+  if (at) await ctx.route((u) => u.href.startsWith(at), (r) => r.fulfill({ status: 503, contentType: "application/json", body: "{}" }));
+}
 
 const B = (process.env.BASE_URL || "").replace(/\/$/, "");
 if (!B) { console.log("0 passed, 0 failed   (needs BASE_URL)"); process.exit(0); }
@@ -87,7 +100,7 @@ if (!ON) {
   /* From 768 px the You button is the account button (the owner's
      request of 13 November 2026). */
   for (const [w, h] of [[1280, 800], [768, 900]]) {
-    const ctx = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: "block" });
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: "block" }); await quietService(ctx);
     const p = await ctx.newPage();
     await p.goto(B + "/", { waitUntil: "load" });
     /* Since release 367 Sign in stands in the name's place in the card
@@ -140,7 +153,7 @@ if (!ON) {
      row of the You page while signed out, and the handle in its place
      once signed in. */
   for (const [w, h] of [[390, 800]]) {
-    const ctx = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: "block", hasTouch: true, isMobile: true });
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: "block", hasTouch: true, isMobile: true }); await quietService(ctx);
     const p = await ctx.newPage();
     const errs = [];
     p.on("pageerror", (e) => errs.push(String(e)));
@@ -180,7 +193,7 @@ if (!ON) {
   }
 
   console.log("\nC. Play");
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: "block" });
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: "block" }); await quietService(ctx);
   const p = await ctx.newPage();
   await p.goto(B + "/", { waitUntil: "load" });
   const c = await p.evaluate(() => {
@@ -230,7 +243,7 @@ if (!ON) {
   chk(!c.you.some((l) => /Leaderboards|ranked/i.test(l)), "You no longer lists them", c.you.join(", "));
   await ctx.close();
   {
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block", hasTouch: true, isMobile: true });
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block", hasTouch: true, isMobile: true }); await quietService(ctx);
     const p = await ctx.newPage();
     await p.goto(B + "/privacy/", { waitUntil: "load" });
     const tabs = await p.evaluate(() => [...document.querySelectorAll(".tab-bar [data-tab]")].map((t) => t.dataset.tab));
@@ -257,7 +270,7 @@ if (!ON) {
       return "";
     };
     for (const signedIn of [false, true]) {
-      const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: "block" });
+      const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: "block" }); await quietService(ctx);
       const p = await ctx.newPage();
       if (signedIn) await p.addInitScript(() => localStorage.setItem("tt:session.v1", JSON.stringify({ user: { id: "u", handle: "Brave-otter-42" }, expiresAt: new Date(Date.now() + 864e5).toISOString(), lastVerifiedAt: new Date().toISOString() })));
       const who = signedIn ? "signed in" : "signed out";
@@ -266,8 +279,18 @@ if (!ON) {
       await p.setViewportSize({ width: 390, height: 844 });
       await p.goto(B + "/menu/compete/", { waitUntil: "load" });
       await p.waitForFunction((si) => document.documentElement.hasAttribute("data-signed-in") === si && !!document.querySelector(".mc--page a[data-unranked-href]") && (si || document.querySelector(".mc--page a[data-unranked-href]").getAttribute("href") === document.querySelector(".mc--page a[data-unranked-href]").dataset.unrankedHref), signedIn, { timeout: 10000 }).catch(() => {});
-      const onPage = await p.evaluate(read, ".mc--page");
-      chk(verdict(onPage, signedIn) === "", `${who}, /menu/compete/ at 390 px: ${signedIn ? "the nine keep their /practice/?ranked= addresses, the weekly challenge is shown and the join link is not" : "each of the nine ranked choices that have an unranked address (the weekly challenge has none) has its data-unranked-href (an ordinary /practice/?mode= address, no ranked) as its href, Sign in to get ranked is shown and goes to /you/account/, and the weekly challenge is not shown"}`, verdict(onPage, signedIn));
+      /* Compete's page (plans/competing.md, release 3, its second part): Play
+         and the Daily are the two links with an unranked address, the Weekly
+         challenge and Your rival show only signed in, and the join line only
+         signed out. Make a competition shows to everyone (release 6). */
+      const onPage = await p.evaluate(() => ({
+        un: [...document.querySelectorAll(".mc--page a[data-unranked-href]")].map((a) => ({ href: a.getAttribute("href"), un: a.dataset.unrankedHref })),
+        weekly: [...document.querySelectorAll(".mc--page [data-signed-in-only]")].map((a) => a.getClientRects().length > 0),
+        join: [...document.querySelectorAll(".mc--page a.mc-join")].map((a) => ({ shown: a.getClientRects().length > 0, href: a.getAttribute("href"), text: a.textContent.trim() })),
+      }));
+      const pageOk = onPage.un.length === 2 && onPage.un.every((c) => c.un.startsWith("/practice/?") && !/ranked/.test(c.un) && (signedIn ? /^\/practice\/\?ranked=/.test(c.href) : c.href === c.un))
+        && onPage.weekly.length === 2 && onPage.weekly.every((shown) => shown === signedIn) && onPage.join.length === 1 && onPage.join[0].href === "/you/account/" && onPage.join[0].shown !== signedIn && onPage.join[0].text === "Sign in to get ranked";
+      chk(pageOk, `${who}, /menu/compete/ at 390 px: ${signedIn ? "Play and the Daily keep their /practice/?ranked= addresses, the Weekly challenge and Your rival are shown and the join link is not" : "Play and the Daily have their unranked addresses, Sign in to get ranked is shown and goes to /you/account/, and the Weekly challenge and Your rival are not shown"}`, JSON.stringify(onPage));
       /* The panel, opened, on a wide screen. */
       await p.setViewportSize({ width: 1280, height: 800 });
       await p.goto(B + "/", { waitUntil: "load" });
@@ -307,7 +330,7 @@ if (ON) {
   console.log("\nE. the check that a person is asking for a link");
   const NAMES = "Google, GitHub or a passkey";
   async function open({ mode = "pass", reply = { status: 200, body: { ok: true } }, theme = "light", width = 390, key = true, early = false } = {}) {
-    const ctx = await browser.newContext({ viewport: { width, height: 844 }, serviceWorkers: "block" });
+    const ctx = await browser.newContext({ viewport: { width, height: 844 }, serviceWorkers: "block" }); await quietService(ctx);
     await ctx.addInitScript((t) => { try { localStorage.setItem("tt:age13", "yes"); localStorage.setItem("tt:theme", t); } catch {} }, theme);
     const seen = { script: 0, sent: [], errors: [] };
     const p = await ctx.newPage();

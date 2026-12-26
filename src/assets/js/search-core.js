@@ -186,11 +186,22 @@ export function* textEntries(sources) {
 }
 
 /* The titles file (/data/search-titles.json, written by the build:
-   scripts/lib/search-titles.mjs): { kinds, rows: [[kind, title, sub,
-   url], ...] }, the kinds that are found by their name, and no text. */
+   scripts/lib/search-titles.mjs): { kinds, at, rows }, the kinds that
+   are found by their name, and no text. A row is [kind, title, sub, name]:
+   its address is its kind's start and end (`at`) around its name, and the
+   name is left out where the title makes it. This gives the rows with
+   their addresses whole; every reader of the file goes through it. It
+   uses nothing outside itself: src/child-place-js.njk takes its source
+   (src/_data/titleRows.js). */
+export function titleRows(data) {
+  const rows = data && Array.isArray(data.rows) ? data.rows : [], at = data && data.at;
+  if (!Array.isArray(at)) return rows;
+  const name = (t) => String(t).normalize("NFD").replace(/[\u0300-\u036f'\u2018\u2019]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return rows.map((r) => (at[r[0]] ? [r[0], r[1], r[2], at[r[0]][0] + (r[3] == null ? name(r[1]) : r[3]) + at[r[0]][1]] : r));
+}
 export function* titleEntries(data) {
   const kinds = data && Array.isArray(data.kinds) ? data.kinds : [];
-  const rows = data && Array.isArray(data.rows) ? data.rows : [];
+  const rows = titleRows(data);
   for (const r of rows) {
     const kind = kinds[r[0]];
     if (!kind || !r[1] || !r[3]) continue;

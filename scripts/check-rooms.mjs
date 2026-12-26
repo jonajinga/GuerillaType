@@ -12,6 +12,9 @@
      D. The end: every card tells the same story, and the room plays again.
      E. Tug of War from the other side: yours is always on the left.
      G. A camp: its row on Camps, the room its members see, and the way in.
+     J. Keep the Fire with two people by a link: each on a side, the same
+        night in both browsers, a word typed by one gone for the other, a
+        page reloaded, and a whole night to one end on both cards.
      I. The day's rounds used up: Start says so, the room stays, and
         playing alone still works.
      F. No text is cut and nothing scrolls sideways, on a phone or a
@@ -32,10 +35,12 @@ const ROOT = fileURLToPath(new URL("..", import.meta.url)), B = (process.env.BAS
 if (!B || !existsSync(join(ROOT, "_site", "games", "together", "index.html"))) { console.log("SKIP  rooms needs BASE_URL and a build with accounts and rooms: GT_ACCOUNTS=1, and GT_PLAY_ROOMS=1 while PLAY_ON is \"0\""); process.exit(0); }
 let passed = 0, failed = 0;
 const chk = (ok, what, seen = "") => { ok ? passed++ : failed++; console.log(`${ok ? "PASS" : "FAIL"}  ${what}${!ok && seen !== "" ? `: ${typeof seen === "string" ? seen : JSON.stringify(seen)}` : ""}`); };
-const service = await localService(ROOT, B, ["PLAY_ON:1", "LIVE_ON:1", "PLAY_ROUNDS_DAILY:3"]);
-const browser = await chromium.launch(), errors = [], faults = new Set();
+/* The day's rounds, for section I: two raids and a match, and a night of the fire, which counts as two. */
+const service = await localService(ROOT, B, ["PLAY_ON:1", "LIVE_ON:1", "PLAY_ROUNDS_DAILY:5"]);
+const browser = await chromium.launch(), errors = [], faults = new Set(), open = [];
 async function person(name, o = {}) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block", ...o }), p = await ctx.newPage();
+  open.push(ctx);
   p.on("pageerror", (e) => errors.push(`${name}: ${e}`));
   /* What a screen reader is given to say. */
   await p.addInitScript(() => { window.__heard = []; document.addEventListener("DOMContentLoaded", () => { const l = document.getElementById("tg-live"); if (l) new MutationObserver(() => { if (l.textContent) window.__heard.push(l.textContent); }).observe(l, { childList: true, characterData: true, subtree: true }); }); });
@@ -89,9 +94,18 @@ async function raid() {
   await Promise.all([F.waitForURL(/together/), F.click('#inbox-list [data-kind="play_ask"] [data-action="join"]')]);
 
   /* Held before it can know who is there, a link offers nothing to press. */
-  await G.addInitScript(() => { window.__offered = []; const see = () => { const b = document.getElementById("tg-go"), t = document.getElementById("tg-go-text"); if (b && t && b.getClientRects().length) window.__offered.push(t.textContent); requestAnimationFrame(see); }; requestAnimationFrame(see); });
+  /* Seen at every change of the page, not at every frame: a page that is not in front may be given no
+     frames at all, and then nothing was seen and the check failed for no fault of the page (two runs in
+     five, December 26, 2026). A change of the page is what could offer a button, so each one is looked at. */
+  await G.addInitScript(() => {
+    window.__offered = [];
+    const see = () => { const b = document.getElementById("tg-go"), t = document.getElementById("tg-go-text"); if (b && t && b.getClientRects().length && window.__offered.at(-1) !== t.textContent) window.__offered.push(t.textContent); };
+    new MutationObserver(see).observe(document, { subtree: true, childList: true, attributes: true, characterData: true });
+  });
   await G.goto(`${B}/games/together/?room=${code}`);
   await wait(G, () => document.getElementById("tg-go-text").textContent === "Join as a guest");
+  /* The recorder looks once a frame, and the first thing it saw is judged. */
+  await wait(G, () => window.__offered.length > 0);
   const offered = await G.evaluate(() => [window.__offered[0], document.getElementById("tg-note").textContent]);
   chk(offered[0] === "Join as a guest" && /or sign in/.test(offered[1]), "B. a link offers nothing to press until the page knows who opened it", offered);
   await look(G, "2-asked");
@@ -155,7 +169,7 @@ async function tug() {
   await Promise.all([A.waitForURL(/together/), A.click('[data-group-action="play"]')]);
   await must(A, () => document.getElementById("tg-make-text").textContent === "Invite the camp" && !document.getElementById("tg-make").hidden);
   chk(/^Everyone in .+ will see the room you open\.$/.test(await A.textContent("#tg-note")), "G. from a camp's page, the room is offered to the camp", await A.textContent("#tg-note"));
-  await A.click('[data-tg-game="tug"]'); await look(A, "8-camp"); await A.click("#tg-make"); await A.waitForSelector("#tg-invite:not([hidden])");
+  await A.click("#tg-game"); await A.click('[data-tg-game="tug"]'); await look(A, "8-camp"); await A.click("#tg-make"); await A.waitForSelector("#tg-invite:not([hidden])");
   await F.goto(`${B}/camps/`);
   const open = await wait(F, () => { const v = document.querySelector('[data-group-action="play"] .glist__value'); return v && v.textContent === "A room is open"; });
   await look(F, "8-camp"); await Promise.all([F.waitForURL(/together/), F.click('[data-group-action="play"]')]);
@@ -183,6 +197,62 @@ async function tug() {
 
 /* The raid was started twice and the rope once: three, all this service
    allows in a day. */
+/* Keep the Fire, one fire side by side: two people by a link, a whole night. */
+async function fire() {
+  const A = await person("keeper", { viewport: { width: 1440, height: 900 }, colorScheme: "dark" }), F = await person("other");
+  await signIn(A, B, service.api, "room-f@example.com"); await signIn(F, B, service.api, "room-g@example.com");
+  await A.goto(`${B}/games/together/?game=fire`);
+  await A.click("#tg-make"); await A.waitForSelector("#tg-invite:not([hidden])", { timeout: 15000 });
+  const code = new URL(A.url()).searchParams.get("room");
+  await F.goto(`${B}/games/together/?room=${code}`);
+  await must(F, () => document.getElementById("tg-go-text").textContent === "I am ready");
+  chk((await F.textContent("#tg-game-text")) === "Keep the Fire" && (await F.textContent("#tg-rule")).startsWith("Keep one fire together."), "J. a link to a room of Keep the Fire opens that game", await F.textContent("#tg-game-text"));
+  await F.click("#tg-go");
+  await must(A, () => document.querySelectorAll(".tg-seat__note")[1].textContent === "Ready");
+  await Promise.all([look(A, "10-fire-room"), look(F, "10-fire-room")]);
+  await A.click("#tg-go");
+  await Promise.all([must(A, () => window.__ttRaid.state === "play" && (window.__ttRaid.snapshot().creatures || []).length >= 2, 30000), must(F, () => window.__ttRaid.state === "play" && (window.__ttRaid.snapshot().creatures || []).length >= 2, 30000)]);
+  const [sa, sf] = [await snap(A), await snap(F)];
+  chk(sa.side === "the left" && sf.side === "the right" && sa.creatures.some((c) => c.seat === 1) && sf.creatures.some((c) => c.seat === 0), "J. each has a side of the wood, and sees the other's creatures", [sa.side, sf.side]);
+  chk(sa.creatures.filter((c) => c.seat === 1 && c.p > 0.5).every((c) => c.dim) && sa.creatures.filter((c) => c.seat === 0).every((c) => !c.dim), "J. another side's creatures are dim among the trees, and one's own are plain");
+  const same = (x, y) => { const mine = new Map(x.creatures.map((c) => [c.id, c.text])); return y.creatures.filter((c) => mine.has(c.id)).every((c) => mine.get(c.id) === c.text); };
+  chk(same(sa, sf) && sa.room.from === sf.room.from, "J. both browsers lay out the same night: the same words on the same creatures, from the same moment");
+  await Promise.all([look(A, "11-fire"), look(F, "11-fire")]);
+  /* The keeper types one of its own: the other sees it gone, and counted. */
+  const mine = sa.creatures.filter((c) => c.seat === 0).sort((x, y) => x.p - y.p)[0];
+  for (const ch of mine.text) await A.keyboard.type(ch, { delay: 40 });
+  chk(await wait(F, (id) => { const s = window.__ttRaid.snapshot(); return s.room.seats[0][1] >= 1 && !s.creatures.some((c) => c.id === id); }, mine.id, 6000), "J. a word typed by one is gone for the other, and counted to its seat");
+  /* A page reloaded in mid-night is back on its side, in the same wave. */
+  await F.reload();
+  chk((await wait(F, () => window.__ttRaid && window.__ttRaid.state === "play" && (window.__ttRaid.snapshot().creatures || []).length > 0, null, 20000)) && (await snap(F)).side === "the right", "J. a page reloaded in mid-night is back on its side, playing");
+  /* Back in the middle of a wave, it holds what the other holds: the logs, the count, and a word the other has half typed. */
+  await must(A, () => window.__ttRaid.snapshot().creatures.some((c) => c.seat === 1 && !c.dim && !c.held && c.text.length >= 4), 60000);
+  const half = (await snap(A)).creatures.filter((c) => c.seat === 1 && !c.dim && !c.held && c.text.length >= 4).sort((x, y) => y.p - x.p)[0];
+  for (const ch of half.text.slice(0, 2)) await A.keyboard.type(ch, { delay: 40 });
+  const seen = await wait(F, (id) => { const c = window.__ttRaid.snapshot().creatures.find((x) => x.id === id), el = [...document.querySelectorAll(".gx-fire__plate.is-held")]; return !!c && c.held && el.some((e) => e.querySelector(".tg-mark")); }, half.id, 5000);
+  const [ha, hf] = [await snap(A), await snap(F)];
+  chk(seen && (ha.creatures.find((c) => c.id === half.id) || {}).done === 2, "J. a word half typed by one is shown to the other as begun, with the beginner's mark, and is not the other's to take", JSON.stringify({ seen, word: half.text }));
+  chk(ha.room.logs === hf.room.logs && ha.room.wave === hf.room.wave && JSON.stringify(ha.room.seats.map((x) => x.slice(0, 4))) === JSON.stringify(hf.room.seats.map((x) => x.slice(0, 4))), "J. the page that came back holds the same logs, wave and counts as the other", JSON.stringify([ha.room.logs, hf.room.logs, ha.room.seats, hf.room.seats]));
+  await Promise.all([look(A, "11b-fire-held"), look(F, "11b-fire-held")]);
+  for (const ch of half.text.slice(2)) await A.keyboard.type(ch, { delay: 40 });
+  /* Both type to the end of the night: the nearest the fire that is theirs to type. */
+  const play = async (p) => {
+    for (const t0 = Date.now(); Date.now() - t0 < 330000;) {
+      const s = await snap(p);
+      if (s.state === "end") return true;
+      const all = s.creatures || [], held = all.find((c) => c.id === s.target), next = held || all.filter((c) => !c.dim && !c.held).sort((x, y) => x.p - y.p)[0];
+      if (s.phase === "wave" && next) { await p.keyboard.press([...next.text][next.done]); await p.waitForTimeout(40); } else await p.waitForTimeout(60);
+    }
+    return false;
+  };
+  const ended = await Promise.all([play(A), play(F)]);
+  await Promise.all([A, F].map((p) => p.waitForSelector("#tg-end-card tbody tr", { timeout: 10000 }).catch(() => {})));
+  const cards = await Promise.all([A, F].map((p) => p.evaluate(() => ({ title: document.getElementById("tg-end-title").textContent, big: document.getElementById("tg-end-big").textContent, cells: [...document.querySelectorAll("#tg-end-card tbody td")].map((c) => c.textContent).join(), again: document.getElementById("tg-again-text").textContent, played: document.querySelectorAll("#tg-end-card .tg-played").length }))));
+  chk(ended.every(Boolean) && /till dawn|fire is out/.test(cards[0].title) && cards[0].title === cards[1].title && cards[0].big === cards[1].big, "J. the night ends for both at once, and both are told the same end", cards.map((c) => `${c.title}, ${c.big}`));
+  chk(cards[0].cells === cards[1].cells && cards[0].cells.split(",").slice(0, 1).every((x) => Number(x) > 10) && cards.every((c) => c.played === 0 && /^(Again, together|Play again|Ready)$/.test(c.again)), "J. both end cards hold the same figures, and name no seat as the game's", JSON.stringify(cards.map((c) => [c.cells, c.played, c.again])));
+  await Promise.all([look(A, "12-fire-end"), look(F, "12-fire-end")]);
+}
+
 async function spent() {
   const A = await person("late"), line = /^There are no more rounds with friends today\. Try again tomorrow\. You can still play alone\.$/;
   await signIn(A, B, service.api, "room-e@example.com");
@@ -195,8 +265,14 @@ async function spent() {
 }
 
 try {
-  await Promise.all([raid(), tug()]);
-  await spent();
+  /* ROOMS_ONLY=fire runs the fire's night alone, and ROOMS_ONLY=raid the raid's sections alone, when that is what is being mended. */
+  if (process.env.ROOMS_ONLY === "raid") await raid();
+  else if (process.env.ROOMS_ONLY !== "fire") await Promise.all([raid(), tug()]);
+  /* The pages of the raid and the match are closed first: eight pages that
+     each still draw leave the night's two too little of the machine to draw in. */
+  await Promise.all(open.splice(0).map((c) => c.close().catch(() => {})));
+  if (process.env.ROOMS_ONLY !== "raid") await fire();
+  if (!process.env.ROOMS_ONLY) await spent();
   chk(!faults.size, "F. no text is cut and nothing scrolls sideways", [...faults].slice(0, 8));
   chk(!errors.length, "no page error", errors.slice(0, 4));
 } catch (e) { chk(false, "the gate ran to its end", String(e).slice(0, 700) + " | " + errors.slice(0, 3).join(" | ")); }

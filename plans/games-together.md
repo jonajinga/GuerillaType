@@ -37,11 +37,20 @@ A child's place has none of it: `src/_data/childAway.js` leaves out `/games/toge
 
 Four releases, each small. Every game in the room gains from each.
 
-**T1. The round's proof.** When a round ends, each browser posts its key log to the room, as a race posts its run. The room plays it again on the game's rules, `replay(seed, seat, keys)`, which each rules module exports. A seat whose log replays to what its messages claimed is marked "Typed by a person". A seat the game played is marked "Played by the game". A seat whose log does not replay keeps its place in the picture, is marked as the game's, and earns nothing. The replay runs inside the room, which has far more time for one request than the service's plain requests do. A log is a few kilobytes, well past the 256 bytes a socket message may carry, which is why it goes by a request.
+**T1. The round's proof.** When a round ends, each browser posts its seat's key log to the room, as a race posts its run. The room plays it again on the game's rules and compares the result with what it took from that seat's messages. A seat whose log replays to that is marked "Typed by a person". A seat the game played is marked "Played by the game". A seat whose log does not replay keeps its place in the picture, is marked as the game's, and earns nothing. The replay runs inside the room, which has far more time for one request than the service's plain requests do. A log is a few kilobytes, well past the 256 bytes a socket message may carry, which is why it goes by a request.
+
+As built (December 26, 2026), and agreed with the crew game's session:
+
+- The function is `replay(round, seat, log)`, not `replay(seed, seat, keys)`. In a game with a shared place, one seat's keys cannot be played again from the seed alone: what it was offered depends on what the others took. So the game's rules hand the room `round()` at the end, which holds the seed, each seat's pace, and whatever the others did that the replay needs, and the room keeps it without reading it. `together/acts.js` holds the three parts a game gives: `part(rules, seat)`, `replay(round, seat, log)`, and an optional `same(a, b)`.
+- A log is `together/keylog.js`: `[t, ch]` for each key, `t` in whole ms on the room's clock, the same module in the browser and the room. At most 64 KB and 20,000 keys.
+- The request is `POST /play/room/<code>/proof { seat, round, keys }`, by the seat's own token, once a seat a round. The room answers with the seat's mark and tells everyone with a `marks` message.
+- An `act` may answer with a small object, which the room sends to every seat, the sender too, with its own time (`did`). A game whose seats must apply each other's keys in one order uses it.
+- A room taken out of memory in mid-round has lost part of what it took. Its seats are never marked, and the card says nothing of them.
+- **Boss raid and Tug of War have no proof** (the coordinating session, in the owner's place, December 26, 2026). Neither has a board or gives anything by its score, and both draw their words in the browser, so a proof for them would mean a key log in each page for nothing that rests on it. The proof is for games made on the base from now on; its first user is a small made-up game in the Worker's tests. If a board for either is ever wanted, that release brings the log.
 
 **T2. Play now, for strangers.** One button in the lobby. It needs an account, waits up to 20 seconds for others near the same pace, and then starts with the game in the open seats. It is made as Race now is (`live/now.ts`), with one small table of rooms that are waiting. It is behind a switch and stays off until the owner says (decision 3).
 
-**T3. A round's limits, by game.** `ROUND_MS` and `ROUND_MESSAGES` are one figure for every game. Each game states its own length and its own most messages, a longer round is counted as more than one against the day, and `play-cost.test.ts` does the sum for every game at every size, as it does now for two. The crew game's run is about six minutes and relays more, and its plan gives its measured figures.
+**T3. A round's limits, by game.** `ROUND_MS` and `ROUND_MESSAGES` were one figure for every game. As built, a game states how many rounds one of its own counts as (`counts` in `GAMES`); that many are counted against the day when it starts, and they pay for that many times the length and the messages, and `play-cost.test.ts` does the sum for every game at every size, as it does now for two. The crew game's run is about six minutes and relays more, and its plan gives its measured figures.
 
 **T4. One end card.** One frame for every game: each seat's mark and name, its pace, its part in the round, and who typed it. It holds up to eight seats, and wraps. Then the round's own line, and "Again, together". A round played together is on no board, and the card says so.
 
@@ -67,6 +76,22 @@ In full in `plans/keep-the-fire.md`, section 6. In short:
 - **One fire, side by side.** The wood in sides, the ring for everyone, shared logs. **Recommended first.**
 - **Two camps, two fires.** The same night at both, nothing thrown across.
 - **A watch shared through the night.** One on watch, the others tending with clean lines. Tried by hand first.
+
+### As built (F1, December 26, 2026)
+
+One fire, side by side, is built: `games/fire-room-rules.js`, `together/fire.js`, and a seat for `games/fire.js`. What differs from the sketch above, and why:
+
+- **The night is laid out wholly from the seed and each side's pace.** A creature's place is a function of its wave's start and the clock, so the room needs no tick and nothing is sent to move a creature. A wave's start is set when the wave before it ends.
+- **Three messages:** a word begun (`mine`), a word done (`word`), and the flare. There is no message for gnats or cards, since the first release has neither.
+- **Left for a second release:** the cards between waves, the gnats, and the Elder. Each is a shared thing with rules of its own. The guide says a night with friends has none of them.
+- **No proof yet.** The room knows no words (they are drawn in the browser from the common English list), so it cannot play a seat's keys again without a word list in the service. The end card names the game's seats and says nothing of the people's.
+- **Two set phrases, not four:** "Help in the ring." and "Use the flare." A side goes by the seat, so "I take the left." and "I take the right." would not be true to the game.
+- **A seat the game plays** loses no log of its own and takes three in ten of a person's creatures far into the light, so that one person beside the game fares as two people do.
+- **No one side can cost more than half the logs** (the coordinating session, in the owner's place, December 26, 2026: a slow person beside a quick one must have something to do, and the fire must never go out by their fault alone). Past half, a creature of that side that reaches the fire is burned away and takes nothing.
+- **A person who stops typing counts as away** (the same session, the same day): 20 seconds with no word begun or done while a word of theirs is in the light. Nothing new starts from their side and nothing more is lost to it until they type again.
+- **Balance** is held by `keep-the-fire`, part 16, with a scripted party whose keys come at uneven gaps: two people at their own paces see dawn in 73 to 90 nights of 100 at every pace; a person at 25 beside one at 100 in 77. A night turns sharply on speed, as the game alone does.
+- **Four quick seats, measured** (the same decision's test): at 60, 80, 100 and 120 wpm one key in 227 goes to a word its typist did not mean, against a bar of one in 50, so the woods are not thinned and four seats stand. Two words in the light begin alike at 8 first keys in 100; a key takes the seat's own word first, then the one nearer the fire. Hands must still say how four feels on a phone.
+- **The second release, F1b:** the cards between waves, offered to all (a card for the fire helps everyone, a card for the hands is its taker's); the gnats; the Elder at the last wave; and the proof, with the common words in the service. Planned, not built.
 
 ## 5. Fireworks
 
@@ -171,7 +196,7 @@ Each is one release with its What's new entry, worth having alone. The first of 
 
 | # | Release | Size | Needs | Gates | Ceilings | Database |
 |---|---|---|---|---|---|---|
-| T1 | The round's proof, for Boss raid and Tug of War first | M | nothing | `play` and `play-cost` Worker tests, `together`, `rooms` | none | none |
+| T1 | The round's proof, for games made on the base from now on | M | nothing | `play` and `play-cost` Worker tests, `together`, `rooms` | none | none |
 | T3 | A round's limits, by game | S | nothing | `play-cost` | none | none |
 | T4 | The one end card | S | T1 | `together`, `calm` (`together.json`), `voice` | `together.json`: `words` by the mark's few words, to be measured | none |
 | F1 | Keep the Fire: one fire, side by side | L | K5, T1, T3 | `together`, `rooms`, `keep-the-fire`, `balance`, `play-cost` | `together.json`: `words` by about 14, `first` by 1 | none |

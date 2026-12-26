@@ -5,7 +5,7 @@ import { HANDLE_RE, boardHeaders, cacheHeaders, limitClient, limitUser, readJson
 import { FLAG_PREFIX } from "../../../../lib/og/flags.js";
 import {
   BEST_RUNS, D_MAX, D_MIN, blendDifficulty, isFreshBoard, isSeason, isShortBoard, kindOf, observeDifficulty, placeText,
-  priorOf, countedRuns, ratingOf, raceKindOf, runPoints, seasonOf, textKey,
+  priorOf, countedRuns, ratingOf, ratingByDay, raceKindOf, runPoints, seasonOf, textKey,
 } from "../../../../src/assets/js/engine/rating.js";
 import { boardLang, boardSpec, periodEnd, periodOf, periodStart, rankedText, shiftPeriod } from "../../../../src/assets/js/engine/ranked.js";
 import { TICKET_TTL_MS } from "./ticket.js";
@@ -68,6 +68,14 @@ async function difficultyOf(env: Env, board: string, text: string, key: string, 
     `INSERT INTO text_difficulty (key, prior, n, observed, d, updated) VALUES (?, ?, 0, NULL, ?, ?) ON CONFLICT (key) DO NOTHING`,
   ).bind(key, prior, clamp(prior, D_MIN, D_MAX), new Date(nowMs).toISOString()).run();
   return { prior, d: clamp(prior, D_MIN, D_MAX) };
+}
+
+/* What a run of a fixed text is worth, by the rating's own measure, for
+   someone with no account (a guest in a competition, comp/competitions.ts):
+   the text's kept difficulty and the same formula. No run is kept. */
+export async function pointsOfFixed(env: Env, board: string, text: string, wpm: number, chars: number, nowMs: number): Promise<number> {
+  const { d } = await difficultyOf(env, board, text, textKey(text), chars, nowMs);
+  return runPoints({ wpm, d, chars });
 }
 
 /* The key a run's text is kept under: the words of a fixed text, or the
@@ -246,7 +254,8 @@ async function isPublic(env: Env, userId: string): Promise<boolean> {
   return !(await optedOut(env, userId, "rating"));
 }
 
-/* GET /rating/me?season= -> { season, current, points, runs, full, place, of, placeText, kinds, best, public } */
+/* GET /rating/me?season= -> { season, current, points, runs, full, place, of, placeText, kinds, best, line, public }
+   `line` is the season's rating by day (engine/rating.js, ratingByDay), from the runs already read. */
 export async function mine(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const { user } = await requireUser(request, env, ctx);
   const nowMs = Date.now();
@@ -256,6 +265,7 @@ export async function mine(request: Request, env: Env, ctx: ExecutionContext): P
   return json({
     season, current: season === seasonOf(nowMs), points: s.rating, runs: s.counted, full: BEST_RUNS,
     place: p.place, of: p.of, placeText: placeText(p.place ?? 0, p.of), kinds: s.kinds, best: s.best,
+    line: ratingByDay(s.runs),
     public: await isPublic(env, user.id),
   }, request, env, { headers: cacheHeaders(true) });
 }

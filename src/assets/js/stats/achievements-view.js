@@ -22,8 +22,9 @@
 import { htmlEscape } from "../util/dom.js";
 import { inUnit, floorValue, ruleValue, unitDecimals } from "../util/speed-unit.js";
 import { statsIcon } from "./icons.js";
+import { badgeSvg } from "../honors/badge-art.js";
 import { earnedCount, byId } from "../engine/achievements.js";
-import { familiesOf, nearestTiers, FIRST_GOALS, ladderOfId, tierMark, tierValue as tierGoalValue } from "../engine/achievement-families.js";
+import { familiesOf, nearestTiers, FIRST_GOALS, ladderOfId, tierMark, tierValue as tierGoalValue, badgeOf } from "../engine/achievement-families.js";
 import { tierLabel, tierGoal } from "../engine/achievement-tiers.js";
 
 /* What one profile is shown: every achievement it can earn, and those
@@ -106,8 +107,10 @@ function ladderCard(c, UNIT) {
       nextLine = `<div class="lad__next"><span class="lad__nexttext">Next: ${htmlEscape(label)}</span><span class="ach__count"><span aria-hidden="true">${htmlEscape(f.vis)}</span><span class="visually-hidden">${htmlEscape(f.said)}</span></span></div>${meter(c.figure / next1.value, c.figure > 0 ? 2 : 0)}`;
     } else nextLine = `<div class="lad__next"><span class="lad__nexttext">Next: ${htmlEscape(label)}</span></div>`;
   }
-  return `<li class="lad${c.done ? " lad--on" : ""}" data-ladder="${htmlEscape(ladder.key)}">
-    <div class="lad__head"${tip(`${said}${cond}`)}><span class="ach__name">${htmlEscape(ladder.title)}</span>${count(c.done, tiers.length, `${c.done} of ${tiers.length} tiers earned. ${said}`)}<span class="lad__ribbon" data-slot="ribbon"></span></div>
+  /* The badge of the highest tier earned, once on the card (honors/badge-art.js): a picture, with the tier in words beside it as before. */
+  const b = top ? badgeOf(top.a) : null;
+  return `<li class="lad${c.done ? " lad--on" : ""}${b ? " lad--badge" : ""}" data-ladder="${htmlEscape(ladder.key)}">
+    ${b ? badgeSvg(b.family, b.grade, { size: 48, cls: "lad__badge" }) : ""}<div class="lad__head"${tip(`${said}${cond}`)}><span class="ach__name">${htmlEscape(ladder.title)}</span>${count(c.done, tiers.length, `${c.done} of ${tiers.length} tiers earned. ${said}`)}<span class="lad__ribbon" data-slot="ribbon"></span></div>
     ${tierMarks(c, UNIT)}
     ${nextLine}
   </li>`;
@@ -144,7 +147,7 @@ function singleRow(s, UNIT) {
   const state = s.earned ? (date ? `Earned ${date}.` : "Earned earlier.") : "Not earned yet.";
   const desc = inUnit(a.desc, UNIT);
   return `<li class="ach ${s.earned ? "ach--earned" : "ach--locked"}" data-id="${htmlEscape(a.id)}"${tip(`${state} ${desc}`)}>
-    <span class="ach__medal ach__medal--sm ${s.earned ? "ach__medal--on" : "ach__medal--off"}" aria-hidden="true">${s.earned ? statsIcon("check") : '<i class="ring"></i>'}</span>
+    ${s.earned && badgeOf(a) ? `<span class="ach__medal ach__medal--sm ach__medal--badge" aria-hidden="true">${badgeSvg(badgeOf(a).family, badgeOf(a).grade, { size: 32 })}</span>` : `<span class="ach__medal ach__medal--sm ${s.earned ? "ach__medal--on" : "ach__medal--off"}" aria-hidden="true">${s.earned ? statsIcon("check") : '<i class="ring"></i>'}</span>`}
     <span class="ach__name">${htmlEscape(inUnit(a.name, UNIT))}</span><span class="visually-hidden">. ${htmlEscape(state)} ${htmlEscape(desc)}</span></li>`;
 }
 

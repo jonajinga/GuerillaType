@@ -29,6 +29,33 @@
 .vkbd[hidden]{display:none}
 /* Not while the results card is up: it is the card's turn. */
 html[data-results-up] body .vkbd{display:none}
+/* Nor while the text is being read. */
+html[data-read-mode] body .vkbd{display:none}
+/* With the keys up nothing has to be tapped first. */
+html body.has-vkbd :is(.tt-focus-prompt,.welcome-hint){display:none!important}
+/* What stands under the text moves up into the room of the readouts, which show only
+   in a run, so that the bar above the keys covers none of it. */
+@media (max-width:767.98px){
+  body.has-vkbd .tt-welcome{margin-top:-2.25rem}
+  body.has-vkbd .tt-caption{margin-top:2px}
+}
+@media (max-width:767.98px) and (min-height:500px) and (max-height:700px){body:is(.has-vkbd,.vkbd-away) .practice-page{margin-top:-.5rem;padding-top:0}}
+@media (max-width:767.98px) and (min-height:500px) and (max-height:650px){
+  body:is(.has-vkbd,.vkbd-away) .practice-page{margin-top:-.75rem}
+  body.has-vkbd .tt-caption{font-size:.8125rem;line-height:1.3}
+}
+/* The smallest phones have no room under the text: New here? stands in the row over
+   it, which shows figures only in a run. */
+@media (max-width:767.98px) and (min-height:500px) and (max-height:600px){
+  body.has-vkbd .practice-page{position:relative}
+  body.has-vkbd .tt-welcome{position:absolute;top:0;left:0;right:0;margin:0}
+}
+
+/* The card before a lesson with new keys stands first; the keys wait below the
+   screen and rise when it is put away. */
+.vkbd{transition:transform var(--t-fast) var(--ease)}
+:root[data-motion="off"] .vkbd{transition:none}
+body:has(#tt-key-card[open]) .vkbd{transform:translateY(100%)}
 
 /* The bar above the keys: the layout's name, and Close. */
 .vkbd{--bar-h:36px}
@@ -38,12 +65,15 @@ html[data-results-up] body .vkbd{display:none}
    list itself lies over the name, clear, so that a phone opens its own. */
 .vkbd__layout{position:relative;display:inline-flex;align-items:center;gap:.25rem;min-height:var(--bar-h);padding:0 .5rem;border-radius:var(--radius-sm)}
 .vkbd__layout .vkbd__name{font-size:.8125rem;letter-spacing:0;color:var(--fg-1)}
+.vkbd__bar > .vkbd__name{padding:0 .5rem;font-size:.8125rem;letter-spacing:0;color:var(--fg-1)}
 .vkbd__layout .icon{width:.875rem;height:.875rem;flex:none}
 .vkbd__list{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;font-size:16px;cursor:pointer;appearance:none;-webkit-appearance:none}
 .vkbd__layout:focus-within{outline:2px solid var(--ring,var(--fg-0));outline-offset:-2px}
 .vkbd[data-locked] .vkbd__layout .icon,.vkbd[data-locked] .vkbd__tool{visibility:hidden}
 .vkbd[data-locked] .vkbd__list{cursor:default}
 .vkbd__tools{display:inline-flex;align-items:center;gap:var(--space-1)}
+/* Each is 44 px to a finger: 8 of them lie over the edge, in the gap to the page. */
+@media (min-height:501px){.vkbd :is(.vkbd__layout,.vkbd__tool,.vkbd__close){min-height:calc(var(--bar-h) + 8px);margin-top:-8px;padding-top:8px}}
 .vkbd__tool{display:inline-flex;align-items:center;justify-content:center;width:44px;min-height:var(--bar-h);padding:0;color:var(--fg-1);background:transparent;border:0;border-radius:var(--radius-sm);cursor:pointer}
 .vkbd__tool .icon{width:1.125rem;height:1.125rem}
 .vkbd__look{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2) var(--space-3);padding:var(--space-1) var(--space-2) var(--space-2);font-family:var(--font-sans);font-size:.875rem;color:var(--fg-1)}
@@ -91,6 +121,7 @@ html[data-results-up] body .vkbd{display:none}
 }
 .vkbd__key .icon{width:1.375rem;height:1.375rem}
 .vkbd__key--mod .vkbd__cap{background:var(--bg-2);color:var(--fg-1);font-family:var(--font-sans);font-size:clamp(.8125rem, calc(var(--key-h) * .3), 1.125rem)}
+.vkbd__key--alphabet .vkbd__cap{font-size:.8125rem;letter-spacing:-.01em}
 /* Shift and Backspace stand a little apart from the letters beside them. The
    room between is still theirs to touch. */
 .vkbd__key--apart.vkbd__key--shift{padding-right:11px}
@@ -150,6 +181,18 @@ html[data-results-up] body .vkbd{display:none}
 .vkbd__key--return[data-artisan] .vkbd__cap>.icon{position:absolute;right:3px;bottom:3px;width:12px;height:12px}
 /* The home keys' bumps, where the build's own keyboard has them. */
 .vkbd__bump{position:absolute;left:32%;right:32%;bottom:calc(var(--key-h) * .08);height:2px;border-radius:1px;background:currentColor;opacity:.6}
+/* In a lesson that teaches keys, the next one in its finger's color, the colors of
+   live-aids.css, inside the ring every next key has. */
+.vkbd__key.is-next[data-finger="L_pinky"]{--nf:#c1413c}
+.vkbd__key.is-next[data-finger="L_ring"]{--nf:#e58060}
+.vkbd__key.is-next[data-finger="L_middle"]{--nf:#e3b873}
+.vkbd__key.is-next[data-finger="L_index"]{--nf:#b58900}
+.vkbd__key.is-next[data-finger="R_index"]{--nf:#859900}
+.vkbd__key.is-next[data-finger="R_middle"]{--nf:#6ba9b3}
+.vkbd__key.is-next[data-finger="R_ring"]{--nf:#6c71c4}
+.vkbd__key.is-next[data-finger="R_pinky"]{--nf:#d33682}
+.vkbd__key.is-next[data-finger="R_thumb"]{--nf:#b88930}
+.vkbd .vkbd__key.is-next[data-finger]:not([data-finger=""]) .vkbd__cap{background-color:color-mix(in oklab, var(--nf) 34%, var(--vk-cap,var(--bg-0)));color:var(--vk-ink,var(--fg-0))}
 /* The accented letters of a held key, in a row above it. */
 .vkbd__pop{
   position:absolute;z-index:1;display:flex;
@@ -175,13 +218,17 @@ html[data-results-up] body .vkbd{display:none}
 @media (max-height:500px){
   .vkbd{--key-h:calc(clamp(28px, 8.2svh, 32px) * var(--size, 1));--bar-h:30px;max-width:720px}
   .vkbd__cap{font-size:1.0625rem}
+  /* The keys keep to the middle, and their ground runs the whole width. */
+  .vkbd::before,.vkbd::after{content:"";position:absolute;top:-1px;bottom:0;width:max(0px, calc(50vw - 50%));background:var(--bg-1);border-top:1px solid var(--rule)}
+  .vkbd::before{right:100%}
+  .vkbd::after{left:100%}
 }
 
 /* The page keeps the keyboard's height clear under the text. */
 body.has-vkbd .practice-page{padding-bottom:calc(var(--vkbd-h, 240px) + var(--space-3))}
 
 @media (prefers-reduced-motion:reduce){
-  .vkbd__cap{transition:none}
+  .vkbd,.vkbd__cap{transition:none}
 }
 @media (forced-colors:active){
   .vkbd__cap{border-color:ButtonText}

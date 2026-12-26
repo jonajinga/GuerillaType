@@ -22,7 +22,8 @@ export function tower(p, x, y, deck) {
   for (const q of [0.3, 0.62]) pane(p, x - 13, y - h * q - 22, 13, 21, { round: true, lit: true, who: false });
   p.f("#4d2a22"); c.beginPath(); c.moveTo(x - 9, y + 2); c.lineTo(x - 9, y - 24); c.arc(x, y - 24, 9, Math.PI, 0); c.lineTo(x + 9, y + 2); c.fill();
   /* The gallery: wide enough for a keeper of some size. */
-  p.f("#2b3040"); poly(c, [[x - 30, deck + 16], [x - 62, deck + 2], [x + 62, deck + 2], [x + 30, deck + 16]]); c.fill(); p.f("#59617a"); c.fillRect(x - 66, deck - 3, 132, 6); p.f("#8d97b0"); c.fillRect(x - 66, deck - 3, 132, 1.8);
+  /* It runs past a keeper of the broadest build with the board stood at its hip (plans/gorilla-body.md), so both feet and the board stand over it. */
+  p.f("#2b3040"); poly(c, [[x - 30, deck + 16], [x - 62, deck + 2], [x + 74, deck + 2], [x + 34, deck + 16]]); c.fill(); p.f("#59617a"); c.fillRect(x - 66, deck - 3, 144, 6); p.f("#8d97b0"); c.fillRect(x - 66, deck - 3, 144, 1.8);
   /* The lamp room, its panes and its cap. */
   p.f("#2b3040"); c.fillRect(x - 24, deck - 12, 48, 10); p.f("#f4e3b0"); c.fillRect(x - 21, deck - 58, 42, 47); p.f("#2b3040"); for (const q of [-23, -8.4, 5.6, 20]) c.fillRect(x + q, deck - 60, 3, 50);
   p.f("#a93428"); c.beginPath(); c.moveTo(x - 30, deck - 58); c.quadraticCurveTo(x - 24, deck - 88, x, deck - 91); c.quadraticCurveTo(x + 24, deck - 88, x + 30, deck - 58); c.fill(); p.f("#d8604a"); c.beginPath(); c.moveTo(x - 30, deck - 58); c.quadraticCurveTo(x - 24, deck - 88, x, deck - 91); c.quadraticCurveTo(x - 14, deck - 80, x - 16, deck - 58); c.fill(); p.f("#2b3040"); c.fillRect(x - 32, deck - 61, 64, 4); c.fillRect(x - 1.6, deck - 106, 3.2, 17); p.f("#d9b04c"); c.beginPath(); c.arc(x, deck - 107, 3.6, 0, TAU); c.fill();

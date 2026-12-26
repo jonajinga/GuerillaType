@@ -1577,6 +1577,8 @@ export async function mountSettings({ signal } = {}) {
     try { localStorage.removeItem("gt:books"); } catch {}
     // The two names of a race at one keyboard (games/two/rules.js).
     try { localStorage.removeItem("gt:two"); } catch {}
+    // The stops of First keys that are done (firstkeys/kept.js).
+    try { localStorage.removeItem("gt:first-keys"); } catch {}
     // And the counts of a child's letters (key-weeks.js).
     try { localStorage.removeItem("gt:key-weeks"); } catch {}
     location.reload();

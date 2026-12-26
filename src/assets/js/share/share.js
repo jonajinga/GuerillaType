@@ -1205,20 +1205,17 @@ export function videoSupport() {
   } catch { return { ok: false, reason: "recorder" }; }
 }
 
+const NO_VIDEO = "This browser cannot record video. The link still works.";
 const VIDEO_WHY = {
-  recorder: "This browser cannot record video, so it cannot make one of this run. The link and the image still work.",
-  codec: "This browser cannot record video, so it cannot make one of this run. The link and the image still work.",
+  recorder: NO_VIDEO,
+  codec: NO_VIDEO,
   noreplay: "There is no video of this run: its link carries no replay to make one from.",
   failed: "That could not be made. Try again, or share the link instead.",
 };
 
-/* The same sentences for the video of a race (what is "race"): the run's
-   words, with the noun changed and the image left out. */
+/* The same sentences serve the video of a race, which always has its replay. */
 export function videoWhy(reason, what = "run") {
-  if (what === "run") return VIDEO_WHY[reason] || VIDEO_WHY.failed;
-  if (reason === "recorder") return `This browser cannot record video, so it cannot make one of this ${what}. The link still works.`;
-  if (reason === "codec") return `This browser cannot record video, so it cannot make one of this ${what}. The link still works.`;
-  return VIDEO_WHY.failed;
+  return (what !== "run" && reason === "noreplay" ? "" : VIDEO_WHY[reason]) || VIDEO_WHY.failed;
 }
 /* The file's name, as the run's: guerillatype-run.mp4, guerillatype-race.webm. */
 export function videoFileName(v, what = "run") {

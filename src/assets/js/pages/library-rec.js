@@ -56,7 +56,7 @@ export function pick(seeds, similar, skip) {
   return [...score.entries()].sort((a, b) => (b[1].pts - a[1].pts) || (a[0] - b[0])).slice(0, SHOWN).map(([i, v]) => ({ i, from: v.from }));
 }
 
-export async function mountRecommended(section, list, onDrawn) {
+export async function mountRecommended(section, list) {
   const books = (list && list.books) || [];
   const at = new Map(books.map((b, i) => [b[0], i]));
   const profile = getActive() || {};
@@ -82,17 +82,24 @@ export async function mountRecommended(section, list, onDrawn) {
      started, or read in the reader. */
   const how = new Map(seeds.map((s) => [s.i, s.how === "read" ? "read" : s.n >= (Number(books[s.i][6]) || Infinity) ? "typed" : "started"]));
   const coverOf = await coverFiles();
-  const ul = section.querySelector(".rec__list");
   /* Cards as the build writes the starting books (partials/shelf.njk):
      the cover, the title, the author and why. */
-  ul.innerHTML = picks.map(({ i, from }) => {
+  const cards = picks.map(({ i, from }) => {
     const [slug, title, author] = books[i];
     const src = books[from];
-    const why = src ? `Like ${src[1]}, which you ${how.get(from)}` : "";
-    return cardHtml({ slug, title, cover: coverOf(slug), line: esc(author), why, cls: "rec__item", now: true });
-  }).join("");
+    return { slug, title, cover: coverOf(slug), by: author, why: src ? `Like ${src[1]}, which you ${how.get(from)}` : "" };
+  });
+  drawRecommended(section, cards);
+  return cards;
+}
+
+/* The row drawn: from the books just worked out, or from those kept in
+   this browser when nothing has been typed or read since
+   (pages/library-front.js). */
+export function drawRecommended(section, cards) {
+  const ul = section.querySelector(".rec__list");
+  ul.innerHTML = cards.map((c) => cardHtml({ ...c, line: esc(c.by), cls: "rec__item", now: true })).join("");
   ul.scrollLeft = 0;
   section.querySelector(".rec__title").textContent = "Recommended for you";
   section.dataset.personal = "true";
-  if (onDrawn) onDrawn(section);
 }

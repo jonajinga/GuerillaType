@@ -205,7 +205,7 @@ if (!B) {
 } else {
   console.log("\nC. served");
   {
-    const status = async (u) => { try { return (await fetch(B + u, { redirect: "manual" })).status; } catch { return 0; } };
+    const status = async (u) => { try { return (await fetch(B + u, { method: "HEAD", redirect: "manual" })).status; } catch { return 0; } };
     const answered = [];
     for (const s of DRAFT) {
       const a = await status(`/library/${s}/`), b = await status(`/data/books/${s}.json`), c = await status(`/data/books/${s}/index.json`);
@@ -290,12 +290,12 @@ if (!B) {
   console.log("\nD. saved progress on a draft");
   {
     const draft = DRAFT.includes("frankenstein") ? "frankenstein" : DRAFT[0];
-    // A book on the list's first page (the list is a hundred to a page).
-    const firstPage = [...readFileSync(join(SITE, "library/index.html"), "utf8").matchAll(/data-slug="?([a-z0-9-]+)/g)].map((m) => m[1]);
+    // A book on the first page of all books (a hundred to a page).
+    const firstPage = [...readFileSync(join(SITE, "library/page/1/index.html"), "utf8").matchAll(/data-slug="?([a-z0-9-]+)/g)].map((m) => m[1]);
     const liveSlug = firstPage.includes("pride-and-prejudice") ? "pride-and-prejudice" : firstPage.find((s) => LIVE.includes(s));
     const p2 = await (await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block" })).newPage();
     p2.on("pageerror", (e) => errors.push(`${p2.url().replace(B, "")}: ${String(e).slice(0, 120)}`));
-    await p2.goto(`${B}/library/`, { waitUntil: "load" });
+    await p2.goto(`${B}/library/page/1/`, { waitUntil: "load" });
     const before = await p2.evaluate(async ([d, l]) => {
       const m = await import("/assets/js/profiles.js");
       m.updateActive((p) => {

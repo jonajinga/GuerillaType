@@ -252,6 +252,16 @@ To run the service on your own machine, read `workers/api/README.md`.
 | PUT | `/duels/standing/switch` | Turns standing duels on or off. Off deletes them. |
 | GET | `/duels/waiting` | Duels with friends that are open and not yet typed. |
 
+### Competitions
+
+| Method | Path | What it does |
+|---|---|---|
+| POST | `/comp` | Makes a competition: five quotes for a day, with a code to send. |
+| POST | `/comp/:code/guest-run` | Takes a guest's finished run in a competition, with its keystrokes, and returns the place. |
+| POST | `/comp/:code/guest-ticket` | Gives a guest a ticket and a text for one run in a competition. |
+| POST | `/comp/:code/leave` | Takes the person out of a competition. |
+| POST | `/comp/guest-make` | Makes a competition for a person who is not signed in, under a codename made for the visit, and returns its code. |
+
 ### Live races
 
 | Method | Path | What it does |
@@ -271,6 +281,7 @@ To run the service on your own machine, read `workers/api/README.md`.
 | PUT | `/live/names-switch` | Turns that on or off. |
 | POST | `/live/now` | Race now: finds or makes a race. |
 | GET | `/live/now/:id` | The recordings behind a Race now room. |
+| GET | `/live/now/:id/track` | live/now/<code>/track. |
 | POST | `/live/now/:id/wait` | Waits longer for someone to join. |
 | GET | `/live/online` | Who is online now to race. |
 | GET | `/live/online-switch` | Whether the account shows as online. |

@@ -47,6 +47,7 @@
    Pure: the gate (scripts/check-people-like-you.mjs) and the Worker's
    tests call it with plain objects. */
 
+import { isLine } from "./run-counts.js";
 export const BAND = 10;
 export const TOP_BAND = 150;
 export const WEEKS = 5;
@@ -68,7 +69,7 @@ const localDay = (t) => { const d = new Date(t); return `${d.getFullYear()}-${pa
 const timeOf = (s) => { const t = new Date(s && s.at).getTime(); return Number.isFinite(t) ? t : null; };
 /* A run that counts toward speed, as Stats' average speed counts it
    (stats/summary-view.js): not flagged, a speed, characters typed. */
-const counted = (s) => s && !s.suspect && Number.isFinite(Number(s.wpm)) && Number(s.wpm) > 0 && Number(s.chars) > 0 && timeOf(s) != null;
+const counted = (s) => s && !s.suspect && !isLine(s) && Number.isFinite(Number(s.wpm)) && Number(s.wpm) > 0 && Number(s.chars) > 0 && timeOf(s) != null;
 
 /* The average speed of each of the profile's first WEEKS weeks, counted
    from its first run, whole wpm. A week with no run is null, and so is

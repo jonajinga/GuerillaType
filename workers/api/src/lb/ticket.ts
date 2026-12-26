@@ -37,6 +37,7 @@ export interface TicketPayload {
   s: number;   // text seed
   i: number;   // issued at, epoch ms
   r?: 1;       // the run lines up at each space (engine/word-line.js)
+  c?: string;  // the competition the run is typed in (comp/competitions.ts)
 }
 
 async function sign(env: Env, body: string): Promise<string> {
@@ -49,7 +50,7 @@ function randomSeed(): number {
 
 /* Issue a ticket and record its nonce. `nowMs` is a parameter so tests
    can issue one that was taken some time ago. */
-export async function issueTicket(env: Env, userId: string, board: string, nowMs: number = Date.now()) {
+export async function issueTicket(env: Env, userId: string, board: string, nowMs: number = Date.now(), comp?: string) {
   const spec = boardSpec(board);
   if (!spec) throw new HttpError(400, "bad_board", "No such board.");
   const period = periodFor(board, nowMs)!;
@@ -63,6 +64,7 @@ export async function issueTicket(env: Env, userId: string, board: string, nowMs
     s: spec.yearly ? yearSeed(period) : spec.daily ? dailySeed(period) : spec.weekly ? weeklySeed(period) : spec.hour ? await hourSeed(env, period) : randomSeed(),
     i: nowMs,
     ...(judgeOf(env).linesUp(nowMs) ? { r: 1 as const } : {}),
+    ...(comp ? { c: comp } : {}),
   };
   const body = b64urlText(JSON.stringify(payload));
   const ticket = `${body}.${await sign(env, body)}`;

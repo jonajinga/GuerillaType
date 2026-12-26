@@ -63,6 +63,7 @@
 import { getLayout, keyCellFor } from "../src/assets/js/engine/layouts.js";
 import { keyFor } from "../src/assets/js/engine/plain-keys.js";
 import { chromium } from "./lib/gate-browser.mjs";
+import { ownKeyboard } from "./lib/own-keyboard.mjs";
 
 const BASE = (process.env.BASE_URL || "http://127.0.0.1:8765").replace(/\/$/, "");
 const PAGES = ["/", "/privacy/", "/practice/", "/settings/"];
@@ -459,6 +460,7 @@ try {
   {
     /* A phone keyboard whose keys have no name: the letters come in the field alone. */
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: "block" });
+    await ownKeyboard(ctx, BASE);
     const { p, release } = await openHeld(ctx, "/");
     await p.waitForSelector("#tt-text .tt-char");
     await p.tap("#tt-text");

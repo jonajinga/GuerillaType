@@ -245,7 +245,7 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-arena > :is(.gx-catch,.gx-storm,.gx-ciph){max-width:none;width:auto;margin-inline:calc(-1 * max(var(--gutter), env(safe-area-inset-left)))}
 .gx-place,.gx-place canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .gx-place__cut{position:absolute;inset:0;z-index:0;overflow:hidden;contain:strict}
-.gx-place .gx-place__bit{inset:0 auto auto 0;transform-origin:0 0;will-change:transform;overflow:visible}
+.gx-place__cut .gx-place__bit{position:absolute;display:block;inset:0 auto auto 0;pointer-events:none;transform-origin:0 0;will-change:transform;overflow:visible}
 /* The tag a word hangs on in the orchard: ink, paper, wood, and red, with
    blue for a frost and gold for a clear, each 4.5 to 1 or better. The stage
    is painted, so these keep their colors in both themes. */
@@ -334,7 +334,6 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 
 /* ── Star Shooter (games/stars.js): one canvas, drawn in the theme's
    ink and paper; the banner says which power-up is on. ── */
-.gx-stars__sky{position:absolute;inset:0;display:block;width:100%;height:100%}
 /* A new personal best: fireworks over the end screen, never in the way. */
 
 /* ── Typing Golf (games/golf.js): the hole's text set large, done
@@ -590,6 +589,13 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-fire__plates{position:absolute;inset:0;pointer-events:none}
 .gx-fire__plate{position:absolute;left:0;top:0;padding:1px 8px;border-radius:var(--radius-sm);background:var(--bg-0);color:var(--fg-0);font-family:var(--font-typing);font-size:1.25rem;line-height:1.4;white-space:pre;will-change:transform;box-shadow:0 0 0 1px color-mix(in srgb, var(--fire-3) 45%, transparent)}
 .gx-fire__plate.is-far{opacity:.86}
+/* One fire kept by several people (together/fire.js): a word on another side is dim until it is in the light, and carries its seat's mark. */
+.gx-fire__plate.is-theirs{opacity:.55}
+/* A word someone else has begun: plain, their mark in its color, and the word underlined as one in hand is. */
+.gx-fire__plate.is-held{opacity:1;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.gx-fire__plate .tg-mark{width:11px;height:11px;margin-right:5px;vertical-align:-1px}
+.gx-fire__side{position:absolute;left:0;top:0;display:flex;align-items:center;gap:4px;padding:1px 6px;border-radius:var(--radius-sm);background:rgba(8,10,24,.62);color:#f1ead8;font-size:.8125rem;line-height:1.4;pointer-events:none}
+.gx-fire__side .tg-mark{width:11px;height:11px}
 .gx-fire__plate.is-target{box-shadow:0 0 0 2px var(--fire-2)}
 .gx-fire__plate--elder{font-weight:var(--fw-semibold)}
 .gx-fire__plate--gnats{padding:0;background:none;box-shadow:none}
@@ -682,12 +688,21 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
    each a key, its picture on a night of its own in every theme. */
 .wbw{max-width:72rem;margin:0 auto}
 .gx:is([data-state="count"],[data-state="play"],[data-state="pause"],[data-state="loading"]) ~ .wbw{display:none}
-.wbw__list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(6.25rem,11vw,9.5rem),1fr));gap:var(--space-4) var(--space-3)}
+.wbw__list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(5rem,9vw,8.75rem),1fr));gap:var(--space-3)}
+.wbw__group{border-top:1px solid var(--rule-soft)}
+.wbw__group summary{display:flex;align-items:center;gap:var(--space-3);min-height:3rem;cursor:pointer;list-style:none}
+.wbw__group summary::-webkit-details-marker{display:none}
+.wbw__group summary h3{margin:0;font-size:var(--fs-400)}
+.wbw__group summary small{color:var(--fg-2);font-size:var(--fs-300);font-variant-numeric:tabular-nums}
+.wbw__group summary::after{content:"";width:.5rem;height:.5rem;margin:-.25rem .25rem 0 auto;border:solid var(--fg-2);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);transition:transform var(--t-fast) var(--ease)}
+.wbw__group[open] summary::after{margin-top:.25rem;transform:rotate(225deg)}
+.wbw__group[open]{padding-bottom:var(--space-4)}
 .wbw__list li{margin:0}
 .wbw__list button{display:grid;grid-template-rows:auto 1fr auto;gap:var(--space-1);width:100%;height:100%;padding:0 0 var(--space-2);border:0;background:none;color:var(--fg-0);font:inherit;text-align:left;cursor:pointer}
 .wbw__list canvas{display:block;width:100%;aspect-ratio:1;border-radius:var(--radius);background:#0a1024}
 .wbw__list button:hover > span{text-decoration:underline;text-underline-offset:3px}
 .wbw__list small{display:flex;flex-wrap:wrap;gap:0 var(--space-3);color:var(--fg-2);font-size:var(--fs-300);font-variant-numeric:tabular-nums}
+.wbw__list small:not(:has(b)){position:absolute}
 .wbw__list b{font-weight:var(--fw-regular)}
 /* ── All Hands (games/crew.js): an airship's stage over the crew's
    machines ──
@@ -995,6 +1010,19 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
   .gx-arena[data-short] .gx-crew__hands{gap:2px;padding:4px}
   .gx-arena[data-short] .gx-crew__word{font-size:1.625rem}
 }
+/* A phone on its side, with the keys under both: the sky, the calls, and the
+   order at the left, and the machines beside them, all in sight. */
+@media (min-width:560px) and (max-width:899.98px) and (max-height:500px){
+  .gx-arena[data-short] > .gx-crew{flex-direction:row}
+  .gx-arena[data-short] .gx-crew__flight{flex:1 1 46%;min-width:0;--under:128px}
+  .gx-arena[data-short] .gx-crew__console{flex:1 1 54%;min-width:0}
+  .gx-arena[data-short]:has(.gx-crew) .gx-hud{right:calc(54% + 4px)}
+  .gx-arena[data-short] .gx-crew .ctl{--stage:clamp(42px,calc((100cqh - 62px) / 2),84px);max-width:none;margin-inline:0}
+}
+/* A small tablet with the keys up: the sky gives the machines what they lack. */
+@media (min-width:640px) and (max-width:899.98px){
+  .gx-arena:not([data-short]) .gx-crew__flight{--scene-h:clamp(180px,calc(100cqh - 540px),380px)}
+}
 @media (min-width:900px){
   .gx-crew__flight{flex:1 1 auto;min-height:0;margin:8px 12px 0}
   .gx-crew__scene{flex:1;height:auto;min-height:0;border-radius:var(--radius);overflow:hidden}
@@ -1135,8 +1163,11 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx:is([data-state="count"],[data-state="play"],[data-state="pause"],[data-state="loading"]) ~ .ctl{display:none}
 .ctl__list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,13rem),1fr));gap:var(--space-4)}
 .ctl__list li{margin:0}
+.ctl__list li[hidden]{display:none}
 .ctl__list button{display:grid;gap:2px;width:100%;padding:0;border:0;background:none;color:var(--fg-0);font:inherit;text-align:left;cursor:pointer}
 .ctl__thumb{display:block;width:100%;aspect-ratio:8/5;border-radius:var(--radius);background:url(/assets/img/coming-to-light/list.avif) 0 0/500% auto;opacity:.3;filter:grayscale(1)}
+.ctl__thumb--more{background-image:url(/assets/img/coming-to-light/list-2.avif)}
+.ctl__list .ctl__all{place-content:center;aspect-ratio:8/5;border:1px solid var(--rule);border-radius:var(--radius);text-align:center}
 .ctl__list [data-found] .ctl__thumb{opacity:1;filter:none}
 .ctl__list span{line-height:1.3}
 .ctl__list button:hover > span{text-decoration:underline;text-underline-offset:3px}

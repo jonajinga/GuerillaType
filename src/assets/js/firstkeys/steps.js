@@ -58,3 +58,32 @@ export function drawnRows(layout) {
   const least = Math.min(...rows.map((r) => r[0].x));
   return rows.map((r) => ({ in: r[0].x - least, keys: r.map((k) => ({ ch: k.ch.toLowerCase(), code: k.code, letter: isLetter(k.ch) })) }));
 }
+
+/* ---- the letters of the whole keyboard, a few at a time (plans/young-children.md, stage 2) ---- */
+
+/* The plainest shapes and the commonest letters first. A layout's other
+   letters follow in the order of its rows. */
+const ORDER = "amostenirldhucpbgfwykvjxqz";
+export const AT_ONCE = 6;
+export function findGroups(layout = "qwerty") {
+  const have = drawnRows(layout).flatMap((r) => r.keys).filter((k) => k.letter).map((k) => k.ch);
+  const all = [...new Set([...[...ORDER].filter((c) => have.includes(c)), ...have.filter((c) => !ORDER.includes(c))])];
+  const out = [];
+  for (let i = 0; i < all.length; i += AT_ONCE) out.push(all.slice(i, i + AT_ONCE));
+  /* A last group of one or two takes from the one before it, so that none is too short to be a lesson. */
+  while (out.length > 1 && out[out.length - 1].length < 3) out[out.length - 1].unshift(out[out.length - 2].pop());
+  return out;
+}
+/* Each key once with its key lit, then the same keys alone in another order. */
+export function findSteps(letters) {
+  const n = letters.length, alone = letters.map((_, i) => (i * 2 + 3) % n).filter((v, i, a) => a.indexOf(v) === i);
+  for (let i = 0; i < n; i++) if (!alone.includes(i)) alone.push(i);
+  return [...letters.map((ch, at) => ({ ch, at, lit: true })), ...alone.map((at) => ({ ch: letters[at], at, lit: false }))];
+}
+/* The stops of the path, in order: the name, each group of letters in a place of its own, and the two bumps where there is a keyboard to feel them on. */
+export const PLACES = ["meadow", "pond", "orchard", "hill", "brook"];
+export function stops(layout = "qwerty", touch = false) {
+  const out = [{ id: "name", kind: "name" }, ...findGroups(layout).map((letters, i) => ({ id: `find-${letters.join("")}`, kind: "find", letters, place: PLACES[i % PLACES.length] }))];
+  if (!touch) out.push({ id: "bumps", kind: "bumps", letters: bumpSteps(layout).slice(0, 2).map((s) => s.ch) });
+  return out;
+}

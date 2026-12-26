@@ -13,6 +13,8 @@ import { sweepRacePast, tellPastRaces } from "./live/past.js";
 import { sweepCampRooms } from "./play/camps.js";
 import { sweepLiveOpen } from "./live/open-rooms.js";
 import { sweepRaceCodes } from "./live/codes.js";
+import { sweepCompetitions } from "./comp/guests.js";
+import { sweepTracks } from "./live/open-track.js";
 import { sweepMisses, sweepTicker } from "./totals/routes.js";
 import { buildProfileTotals } from "./totals/people.js";
 import { pairRivals, sweepRivals } from "./social/rival.js";
@@ -282,6 +284,11 @@ export async function runSweep(env: Env): Promise<void> {
   await sweepLiveOpen(env);
   /* What a code is (migration 0129): a race's row, a day past its end. */
   await sweepRaceCodes(env);
+  /* A competition's guests, and one a visitor made, 30 days after it
+     ends (migration 0133). */
+  await sweepCompetitions(env);
+  /* The open track (migration 0131): a row an hour old. */
+  await sweepTracks(env);
   /* A camp's room (src/play/camps.ts): the row, a day on. */
   await sweepCampRooms(env);
   /* Words everyone misses (release 53): a day's misses after 15 days,
