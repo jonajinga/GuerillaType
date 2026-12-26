@@ -16,6 +16,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - When a profile is removed because it was deleted on another device, the card's sentence stays, though the same cycle's upload comes a moment later. "1 uploaded" used to take its place, which `sync-e2e` saw on a busy machine.
 - The rank's patch shows beside the whole body in You's head while a nameplate is worn. It was drawn on the round picture, which has been hidden there since the body stands alone; `one-insignia` found it.
+- `game-typing`, `game-sounds`, and `small-details` ask only for a page's head when they want to know whether it is there. A whole page left unread could end the check halfway with an error of the fetching code.
 - `auto-advance` asks for the present words of the hint about a physical keyboard.
 
 ## Release 994: a finished run never reads 900,000 wpm (2026-12-25)

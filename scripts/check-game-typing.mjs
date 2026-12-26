@@ -283,7 +283,7 @@ for (const g of GAMES.filter((x) => x.runs && mine(x.id))) {
 }
 
 /* Boss raid and Tug of War, alone with seats the game plays. */
-if ((await fetch(`${B}/games/together/`)).ok) for (const [id, read] of [
+if ((await fetch(`${B}/games/together/`, { method: "HEAD" })).ok) for (const [id, read] of [
   ["raid", (s) => (s.phase === "fight" && s.word && s.hearts > 0 && !s.wind ? { at: s.typed, rest: s.word.slice(s.typed) } : null)],
   ["tug", (s) => (s.pair && s.left > 2500 ? { at: s.typed, rest: s.pair[s.mine ? s.mine - 1 : 1].slice(s.typed) } : null)],
 ].filter(([id]) => mine(id))) {
