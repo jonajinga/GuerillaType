@@ -244,23 +244,6 @@ console.log("\n## 7. The storm");
   const L = [0, 10, 30, 60, 90].map((t) => R.loadAt(t * 1000, 40));
   chk(L.every((x, i) => !i || x > L[i - 1]) && L[0] < 0.4 && L[4] > 1.2 && R.loadAt(300000, 40) === L[4], "it asks for more with time, from under half of what the typist can do to more than all", L.map((x) => x.toFixed(2)).join(" "));
   chk([20, 40, 80].every((p, i, a) => !i || R.gapMs("(a, b, c)", 50000, p) < R.gapMs("(a, b, c)", 50000, a[i - 1])) && R.fallMs("(sic!)", 80000, 40) < R.fallMs("(sic!)", 0, 40), "a higher pace brings them closer together, and they fall faster toward the end");
-  const { ctx, p } = await game("mixed", { rate: 6, prefs: { gamePace: { "storm-mixed-90": 40 } } });
-  let most = 0, long = 0, hints = 0, wrongKey = [];
-  for (;;) {
-    const s = await snap(p);
-    if (s.state !== "play" || s.gameMs >= 19000) break;
-    most = Math.max(most, s.fragments.length);
-    if (s.fragments[0]) {
-      const t = s.fragments[0].text;
-      if (R.costOf(t) > R.STORM.SHORT) long++;
-      const key = await p.evaluate(() => { const k = document.querySelector(".gx-storm__hint kbd"), f = document.querySelector("[data-frag]:not(.is-caught)"); if (!k || !f) return null; /* not one still fading */ const a = k.getBoundingClientRect(), b = f.getBoundingClientRect(), st = document.getElementById("gx-stage").getBoundingClientRect(); return { ch: k.textContent, hand: document.querySelector(".gx-storm__hint span")?.textContent || "", px: parseFloat(getComputedStyle(k).fontSize), clear: a.left >= b.right - 1 || a.right <= b.left + 1, inside: a.left >= st.left - 1 && a.right <= st.right + 1 }; });
-      if (key) { hints++; if (!t.includes(key.ch) || !/[^A-Za-z0-9 ]/.test(key.ch) || !/^(left|right) hand$/.test(key.hand) || key.px < 24 || !key.clear || !key.inside) wrongKey.push([t, key]); }
-      await p.keyboard.type(t, { delay: 3 });
-    }
-    await p.waitForTimeout(60);
-  }
-  chk(most === 1 && long === 0, "the first 20 seconds bring one short fragment at a time", JSON.stringify({ most, long }));
-  chk(hints >= 3 && !wrongKey.length, "its hardest key stands beside it, large, over nothing, with the hand that reaches it", JSON.stringify({ hints, wrong: wrongKey.slice(0, 2) }));
   /* No plate ever lies on the keeper. The game's own rule for where a plate
      stands (plateSpot in games/storm.js) is asked for every place a fragment
      can be, on a phone and on a wide screen, with the keeper where the stage
@@ -282,6 +265,24 @@ console.log("\n## 7. The storm");
     chk(seen.asked > 2000 && seen.on === 0 && seen.out === 0 && seen.keeperInStage && seen.tall > 40, `on ${name}, the plate of a key and its hand never lies on the keeper, wherever its fragment is (${seen.asked} places)`, JSON.stringify(seen));
     await g.ctx.close();
   }
+  /* The round below is kept going across several steps, so nothing else is opened while it runs. */
+  const { ctx, p } = await game("mixed", { rate: 6, prefs: { gamePace: { "storm-mixed-90": 40 } } });
+  let most = 0, long = 0, hints = 0, wrongKey = [];
+  for (;;) {
+    const s = await snap(p);
+    if (s.state !== "play" || s.gameMs >= 19000) break;
+    most = Math.max(most, s.fragments.length);
+    if (s.fragments[0]) {
+      const t = s.fragments[0].text;
+      if (R.costOf(t) > R.STORM.SHORT) long++;
+      const key = await p.evaluate(() => { const k = document.querySelector(".gx-storm__hint kbd"), f = document.querySelector("[data-frag]:not(.is-caught)"); if (!k || !f) return null; /* not one still fading */ const a = k.getBoundingClientRect(), b = f.getBoundingClientRect(), st = document.getElementById("gx-stage").getBoundingClientRect(); return { ch: k.textContent, hand: document.querySelector(".gx-storm__hint span")?.textContent || "", px: parseFloat(getComputedStyle(k).fontSize), clear: a.left >= b.right - 1 || a.right <= b.left + 1, inside: a.left >= st.left - 1 && a.right <= st.right + 1 }; });
+      if (key) { hints++; if (!t.includes(key.ch) || !/[^A-Za-z0-9 ]/.test(key.ch) || !/^(left|right) hand$/.test(key.hand) || key.px < 24 || !key.clear || !key.inside) wrongKey.push([t, key]); }
+      await p.keyboard.type(t, { delay: 3 });
+    }
+    await p.waitForTimeout(60);
+  }
+  chk(most === 1 && long === 0, "the first 20 seconds bring one short fragment at a time", JSON.stringify({ most, long }));
+  chk(hints >= 3 && !wrongKey.length, "its hardest key stands beside it, large, over nothing, with the hand that reaches it", JSON.stringify({ hints, wrong: wrongKey.slice(0, 2) }));
   /* The opening's last piece keeps its key until it is typed; no later
      piece has one. */
   let withKey = 0, seen = 0;
