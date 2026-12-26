@@ -300,11 +300,17 @@ const LANE_BOTH = ["you-picture", "messages", "board", "votes", "first-second", 
    live (a lane gate since release 479, in LANE_BOTH above) holds live
    races: the race room's wiring in the account service, B12's message
    types, B11's numbers, that no page's first load holds live code, and
-   with accounts, two signed-in browsers against wrangler dev. */
+   with accounts, two signed-in browsers against wrangler dev;
+   live-2 is the second half of that gate's races (what is raced against
+   recordings), split off on December 26, 2026, when the
+   one gate took over half an hour. It runs beside live and beside
+   anything else. Without accounts it has nothing to drive and says so. */
 /* child-start is first here since December 26, 2026: its checks of a child's page and of what a child may read run only with accounts, and most children come to that build. */
 const BOTH_BUILDS = ["child-start", "play", "touch-keyboard", "child-settings", "boot-recovery", "keyboard-one-for-one", "page-marks", "small-details", "share-page", "race-first-frame", "pd-year", "texts-remove", "texts-organize", "text-edit", "text-edit-chapter", "text-send", "text-rtl", "text-share", "scan-read", "text-ways", "text-kinds", "early-paint", "first-load", "coach", "equal-height", "ribbons", "workbench", "keyboard-morph", "key-jobs", "layout-bridge", "free-board", "own-layout", "keyboard-wear", "keyboard-real", "keyboard-together", "keyboard-tune", "any-hand", "panels", "page-meta", "seo", "agent-search", "markdown", "agent-discovery", "indexnow", "llms", "ranks", "missions", "depot", "books", "book-speed", "library-speed", "poems", "service", "layouts", "picture-menu", "search", "site-totals", "text-page", "typing-golf", "service-mark", "menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
   "bottom-bar", "footer", "header-keys", "start-key", "signin-button", "nav-scroll", "custom-lengths", "zen-bests", "keyboard-paths", "calm", "one-button", "words", "welcome", "no-cut", "targets", "anchors", "settings-copy", "settings-pages", "results-settings", "results-verdict", "results-faults", "results-details", "results-modes", "results-layout", "results-ranked", "changelog", "pinned",
   "shop-previews", "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "rating", "speaks", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "popular-passages", "classes", "families", "class-lesson", "picture-story", "story-keys", "courses", "your-groups", "desk", "push", "leaderboards-hub", "dialogue", "dialogue-page", "add-friend", "quiet-header", "qualifying-runs", "time-skill-boards", "dictionary", "dictionary-page", "friend-invites", "account-invite", "announcements", "open-duels", "daily-duel",
+  /* The second half of the live gate (see `live` below): no lane gate, since it serves the site itself and starts a service of its own on free ports. */
+  "live-2",
   /* Giving (plans/support.md): off, nothing of it is in the build; on, in a
      copy it builds itself, every place and rule. */
   "support",

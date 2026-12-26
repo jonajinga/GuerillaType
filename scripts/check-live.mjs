@@ -113,6 +113,16 @@ function guideText() {
 let pass = 0, fail = 0;
 const chk = (ok, label, detail = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${label}${!ok && detail ? "  " + String(detail).slice(0, 300) : ""}`); ok ? pass++ : fail++; };
 const read = (p) => readFileSync(join(ROOT, p), "utf8");
+/* The gate is two that run beside each other (npm run live, npm run
+   live-2), since one took over half an hour. This file is both halves:
+   1, the default, holds the source checks, the races of two, a guest,
+   Say, watching, the replay and the video, a group race, and Race this;
+   2 (scripts/check-live-2.mjs sets it) holds what is raced against
+   recordings: Make a race, a person's look, the road, the open track, R,
+   and Race now signed out, with the room's Ask friends and Words. Each
+   half signs its own two friends in, on a service of its own. LIVE_PART=all
+   runs the whole as one, as it ran before. */
+const PART = process.env.LIVE_PART === "2" ? "2" : process.env.LIVE_PART === "all" ? "all" : "1";
 const exists = (p) => existsSync(join(ROOT, p));
 const walk = (dir, out = []) => {
   for (const f of readdirSync(dir)) {
@@ -123,6 +133,8 @@ const walk = (dir, out = []) => {
 };
 const MESSAGES = "src/assets/js/live/messages.js";
 
+/* The source checks, in the first half alone. Not indented, so that each line keeps its history. */
+if (PART !== "2") {
 console.log("## A. The account service");
 {
   const w = read("workers/api/wrangler.jsonc");
@@ -609,6 +621,7 @@ console.log("\n## F3. Between races, an idle racer, and Follow (S5)");
   chk(/\.live-watch--follow \.live-watch__text\{max-height/.test(css), "the followed text scrolls inside a window, and text that fits does not scroll");
 }
 
+}
 console.log("\n## G. The browser half (two signed-in browsers against wrangler dev)");
 await browserHalf();
 
@@ -617,15 +630,23 @@ async function browserHalf() {
   if (!existsSync(SETTINGS)) { console.log("  SKIP  no _site/settings/index.html: build first (accounts on) and serve _site"); return; }
   const tag = (readFileSync(SETTINGS, "utf8").match(/<meta\b[^>]*\bname=["']?gt-api["']?[^>]*>/i) || [])[0];
   const m = tag && tag.match(/\bcontent=(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
-  const API = m && (m[1] ?? m[2] ?? m[3]) ? (m[1] ?? m[2] ?? m[3]).replace(/\/$/, "") : null;
+  let API = m && (m[1] ?? m[2] ?? m[3]) ? (m[1] ?? m[2] ?? m[3]).replace(/\/$/, "") : null;
   if (!API) { console.log("  SKIP  this build has no accounts (no gt-api tag), so it has no live races to drive"); return; }
-  const BASE = (process.env.BASE_URL || "").replace(/\/$/, "");
+  let BASE = (process.env.BASE_URL || "").replace(/\/$/, "");
   if (!BASE) { console.log("  SKIP  no BASE_URL: serve the accounts build and set it to drive two browsers (use localhost, not 127.0.0.1)"); return; }
   const WRANGLER = join(ROOT, "workers", "api", "node_modules", "wrangler", "bin", "wrangler.js");
   if (!existsSync(WRANGLER)) { console.log("  SKIP  workers/api/node_modules is missing: npm --prefix workers/api ci"); return; }
   let apiUrl;
   try { apiUrl = new URL(API); } catch { chk(false, `the gt-api tag is a URL: ${API}`); return; }
   if (!/^(localhost|127\.0\.0\.1)$/.test(apiUrl.hostname) || apiUrl.protocol !== "http:") { console.log(`  SKIP  this build points at ${API}; this gate drives a LOCAL Worker only`); return; }
+  /* The second half serves the built site itself, on a port of its own,
+     with the service's address put to another port, and starts its
+     service there, so that it can run beside the first (lib/second-site.mjs). */
+  let second = null;
+  if (PART === "2") {
+    second = await (await import("./lib/second-site.mjs")).secondSite(ROOT, API);
+    API = second.api; BASE = second.base; apiUrl = new URL(API);
+  }
   const { spawn, spawnSync } = await import("node:child_process");
   const { mkdtempSync, rmSync, writeFileSync } = await import("node:fs");
   const { tmpdir } = await import("node:os");
@@ -645,7 +666,7 @@ async function browserHalf() {
   ], { cwd: join(ROOT, "workers", "api"), env: wrEnv });
   api.stdout.on("data", (d) => { apiLog += d; });
   api.stderr.on("data", (d) => { apiLog += d; });
-  const stopApi = () => { try { api.kill("SIGTERM"); } catch {} try { rmSync(stateDir, { recursive: true, force: true }); } catch {} };
+  const stopApi = () => { try { api.kill("SIGTERM"); } catch {} try { rmSync(stateDir, { recursive: true, force: true }); } catch {} if (second) second.stop(); };
   process.on("exit", stopApi);
   let up = false;
   for (let i = 0; i < 120 && !up; i++) {
@@ -752,6 +773,7 @@ async function browserHalf() {
     p.on("response", async (r) => { if (/\/live\/race\/[^/]+\/run$/.test(r.url()) && r.request().method() === "POST") { try { list.push(await r.json()); } catch {} } });
   }
   try {
+    if (PART !== "2") {
     console.log("  Signed out");
     {
       const ctx = await newCtx();
@@ -763,12 +785,38 @@ async function browserHalf() {
       chk(o.title === "The live race could not open" && !o.sign && o.rec === "/d/ABCD-EFGH", "signed out, a link with no room open is the recorded duel, as before, and is not sent to sign in", JSON.stringify(o));
       await ctx.close();
     }
+    }
 
+    /* Both halves: two friends, signed in. The first half counts it as a check; the second only needs it. */
     const a = await signIn(pA, "live-a@example.com");
     const b = await signIn(pB, "live-b@example.com");
-    chk(!!(a && a.handle && b && b.handle), "two accounts signed in", JSON.stringify([a, b]));
+    if (PART !== "2") chk(!!(a && a.handle && b && b.handle), "two accounts signed in", JSON.stringify([a, b]));
+    else if (!(a && a.handle && b && b.handle)) throw new Error("two accounts did not sign in: " + JSON.stringify([a, b]));
     await apiCall(pA, "POST", `/friends/${b.handle}`);
     await apiCall(pB, "POST", `/friends/${a.handle}`);
+
+    /* A plain static server has no /d/<code> (the site serves one page for them all, and a page
+       made up by the test could not reach the local Worker), so the page's own script is run
+       again on /d/ with the address set to the code's. */
+    const openDOn = async (pg, code) => {
+      await pg.goto(`${BASE}/d/`, { waitUntil: "load" });
+      await pg.evaluate(async (c) => {
+        history.replaceState(null, "", `/d/${c}`);
+        const src = document.querySelector('script[type="module"][src*="open-duel-page"]').src;
+        await import(`${src}${src.includes("?") ? "&" : "?"}g=${Date.now()}`);
+      }, code);
+    };
+
+    /* Helpers both halves use, which stood among the first half's races. */
+    /* Playwright has no call that hides a page, so the page is told. */
+    const setHidden = (p, hidden) => p.evaluate((h) => {
+      Object.defineProperty(document, "hidden", { configurable: true, get: () => h });
+      Object.defineProperty(document, "visibilityState", { configurable: true, get: () => (h ? "hidden" : "visible") });
+      document.dispatchEvent(new Event("visibilitychange"));
+    }, hidden);
+
+    /* The first half: the races of two and of a group. Not indented, so that each line keeps its history. */
+    if (PART !== "2") {
 
     console.log("  A room that cannot open");
     {
@@ -1016,17 +1064,6 @@ async function browserHalf() {
     const made = (await apiCall(pA, "POST", "/duels/open", { board: "words-10" })).body;
     const mkRoom = await apiCall(pA, "POST", "/live/race", { code: made.code, kind: "duel", seats: 2 });
     chk(mkRoom.status === 200, "a room opens for the duel the gate made", JSON.stringify(mkRoom));
-    /* A plain static server has no /d/<code> (the site serves one page for them all, and a page
-       made up by the test could not reach the local Worker), so the page's own script is run
-       again on /d/ with the address set to the code's. */
-    const openDOn = async (pg, code) => {
-      await pg.goto(`${BASE}/d/`, { waitUntil: "load" });
-      await pg.evaluate(async (c) => {
-        history.replaceState(null, "", `/d/${c}`);
-        const src = document.querySelector('script[type="module"][src*="open-duel-page"]').src;
-        await import(`${src}${src.includes("?") ? "&" : "?"}g=${Date.now()}`);
-      }, code);
-    };
     const openD = (code) => openDOn(pB, code);
     await openD(made.code);
     await pB.waitForSelector("#od-join:not([hidden])", { timeout: 20000 });
@@ -1215,12 +1252,6 @@ async function browserHalf() {
     }
 
     console.log("  A page out of view: a duel waits for it");
-    /* Playwright has no call that hides a page, so the page is told. */
-    const setHidden = (p, hidden) => p.evaluate((h) => {
-      Object.defineProperty(document, "hidden", { configurable: true, get: () => h });
-      Object.defineProperty(document, "visibilityState", { configurable: true, get: () => (h ? "hidden" : "visible") });
-      document.dispatchEvent(new Event("visibilitychange"));
-    }, hidden);
     const awayRoom = async (maker, guest, guestSeen) => {
       const made = (await apiCall(maker, "POST", "/duels/open", { board: "words-10" })).body;
       chk((await apiCall(maker, "POST", "/live/race", { code: made.code, kind: "duel", seats: 2 })).status === 200, "a room opens for the duel with a hidden page");
@@ -1919,6 +1950,10 @@ async function browserHalf() {
     await ctxH.close();
     await ctxM.close();
 
+    } /* the first half, as far as here */
+
+    /* The second half: what is raced against recordings. Not indented, so that each line keeps its history. */
+    if (PART !== "1") {
     /* Race now (release 540; plans/races-more.md, change 3): one person and
        a recording. A counted run kept from a race above becomes a
        leaderboard entry with its log in the local bucket, as a posted run's
@@ -1929,7 +1964,8 @@ async function browserHalf() {
       /* Race now draws only rated texts (release 584, P5): 50 words is the words
          test the rating rates, and the races above are 10 words, so the kept
          run is a typist's run of 50 words, made here, in a racer's name. */
-      const base = (sqlj(`SELECT r.user_id FROM live_race_runs r WHERE r.user_id IS NOT NULL ORDER BY r.race_id LIMIT 1`) || [])[0];
+      /* In the gate's second half nobody has raced yet: the run is kept in the name of the first account there is. */
+      const base = (sqlj(`SELECT r.user_id FROM live_race_runs r WHERE r.user_id IS NOT NULL ORDER BY r.race_id LIMIT 1`) || [])[0] || (sqlj(`SELECT id AS user_id FROM users ORDER BY created_at LIMIT 1`) || [])[0];
       let row = null;
       if (base) {
         const { rankedText } = await import("../src/assets/js/engine/ranked.js");
@@ -2420,12 +2456,13 @@ async function browserHalf() {
         }
       }
     }
+    } /* the second half, as far as here */
 
     /* Race this and Races to watch (release 546; plans/races-more.md,
        change 6): a fresh account finds a race above under Races to watch,
        opens its replay, presses Race this, races its racers' recordings,
        and is told where it would have finished. */
-    {
+    if (PART !== "2") {
       const ctxP = await newCtx();
       const pP = await ctxP.newPage();
       watchErrors("P", pP);
@@ -2514,6 +2551,7 @@ async function browserHalf() {
     /* The room has what the sheet had (release 990): its maker asks a
        friend from it, and sets its length, and nothing a person could do
        before is lost. A is B's friend. */
+    if (PART !== "1") {
     console.log("  In the room: Ask friends, and Words");
     const aH = (await apiCall(pA, "GET", "/auth/me")).body.user.handle, bH = (await apiCall(pB, "GET", "/auth/me")).body.user.handle;
     await pA.goto(BASE + "/race/", { waitUntil: "load" });
@@ -2539,6 +2577,7 @@ async function browserHalf() {
     const asked = await pB.$$eval('#inbox-list [data-kind="live_duel"]', (lis) => lis.map((li) => ({ text: li.querySelector(".inbox__line").textContent, join: (li.querySelector('[data-action="join"]') || {}).href || "" })));
     chk(asked.some((n) => n.text === `${aH} asks you to race now.` && n.join.endsWith(`/practice/?live=${roomCode}`)), "the friend gets the notice the sheet sent, with Join to this room", JSON.stringify(asked.slice(0, 3)));
     chk((await fits(pA, "#tt-lr")).length === 0, "and the room, with Ask friends and Words, fits at 390 px", (await fits(pA, "#tt-lr")).join(", "));
+    }
     await ctxA.close();
     await ctxB.close();
     await browser.close();
