@@ -10,6 +10,20 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The wait after the names goes by how many there are: 4 seconds, and a quarter of a second for each
 - `npm run off-the-earth` plays both chapters
 
+## Release 1076: the letters come back after an apostrophe (2026-12-26)
+
+- On the site's keyboard an apostrophe is on the 123 page, and the page stayed up, so "don't" took 123, the apostrophe, ABC, and t. The letters now come back by themselves after an apostrophe, and after a space, on any page but the letters (`engine/touch-keys.js`). It is always so and reads nothing of the text ahead, as decided by the coordinating session.
+- A text of figures alone (Number pad, the digits of pi) starts on the figures and stays there, spaces and all. While 123 is held, the page lasts as long as the finger, as before.
+- Found by the check of the Ukrainian words, a few of which have an apostrophe.
+- Gate: `touch-keyboard`, section A.
+
+## Release 1075: a friend's own body in a Boss raid (2026-12-26)
+
+- In a raid every seat but the player's own turned to face us in the plain body of its kind (release 1036), because a room carried no body. The room now tells each page how every seat looks (release 1055's look message), and the page's `seatArt` gives a seat's `worn` and `body`. `figureFor` in `games/bout/battle.js` takes both: a friend's seat stands in the body they chose, wearing what their picture wears. A seat the game plays, a guest, and a person who chose no body stand in the plain body of their kind, as before.
+- What the other seats wear is loaded before the figures are made (`loadDepotItems`), since the loaded drawer leaves out, without a word, anything whose drawing has not arrived. Everything is read once as the round's figures are made, so nothing changes in the middle of a round.
+- The figure gate failed on the train's head since release 1055, by a rule of this session's own: every game file that names a frame must itself read how much taller to draw the figure. Keep the Fire names the option in `games/fire.js` and makes the figure in `games/fire-stage.js`, which reads it. The rule now accepts a file whose own stage file reads the size.
+- The word-games session, whose file it is, asked that this session make the change. Tug of War makes its seats in `bout/pull.js` from the side and waits for the side body.
+
 ## Release 1074: the oldest long facts read again at their sources (2026-12-26)
 
 - Fifty of the 762 long facts live before release 1051, drawn by a seed written down first, and then the other 422 of the nine rated sets, were read whole at their pages by fresh readers (notes/fifty-live-facts.md). None was false in its main point. Twenty were false in a detail and 90 loosely said, and those are mended; two were cut.
