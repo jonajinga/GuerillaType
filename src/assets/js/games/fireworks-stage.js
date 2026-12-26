@@ -37,7 +37,7 @@ const ROOM = 2.5;
 
 export function createStage(box, { place, hour = "night", season = "summer", weather = "clear", reduced = false, people = null } = {}) {
   const make = (inPage = true) => { const c = document.createElement("canvas"); c.setAttribute("aria-hidden", "true"); if (inPage) { c.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block"; box.append(c); } return c; };
-  const back = make(), air = make(), low = make(false); back.dataset.sharp = "ground"; air.dataset.sharp = "near"; let lastN = 0, lastM = 0, front = make(), spareFront = null, piece = null, name = "", left = 0; const took = {};
+  const back = make(), air = make(), low = make(false); back.dataset.sharp = "ground"; air.dataset.sharp = "near"; let lastN = 0, lastM = 0, keyed = false, front = make(), spareFront = null, piece = null, name = "", left = 0; const took = {};
   let w = 0, h = 0, u = 400, dpr = 1, fine = 1, t = 0, sky = null, ground = null, land = null, glows = [], boards = [], swell = null, dim = 0, slow = 0, turn = 0, since = 0, wait = 0, share = 1, busyLow = false, sent = false, held = false, look = { place, hour, season, weather };
   /* A gate counts flashes in the last state too: window.__ttFullShow = "slow". */
   const sharp = createSharp(), bent = () => window.__ttFullShow === "slow", lean = () => bent() || sharp.level === sharp.last;
@@ -128,6 +128,9 @@ export function createStage(box, { place, hour = "night", season = "summer", wea
      had of this frame, which the ground then goes without. */
   function step(dt, draw = true, spent = 0) {
     t += dt; since += dt; if (!sky || !draw) return 0;
+    /* The frame after a key is the letter's: on a device that has given
+       something up, the sky waits for it, unless a rocket has just gone up. */
+    if (keyed) { keyed = false; if (sky.spare > 1 && !sent && (!window.__ttFullShow || bent())) { before = performance.now(); return lastN + lastM; } }
     reflect();
     /* Before anything is painted, never after: easing empties the canvas, and
        an empty frame in the middle of a show is a flash of the whole sky. */
@@ -204,7 +207,7 @@ export function createStage(box, { place, hour = "night", season = "summer", wea
   /* One hiccup is not a slow machine: the round after next tries a step more. */
   lightest = Math.max(0, lightest - 1);
   return {
-    resize, step, send, warm, swell(at) { swell = { t0: t, at }; }, still, clear, move, forget: (e, age) => sky.forget(e, age), release(outward) { if (sky) sky.release(t, outward); }, crowd(n) { share = n / 100; if (land) land.crowd(share); }, cheer(s) { if (land) land.cheer(s); },
+    resize, step, send, warm, keyed() { keyed = true; }, swell(at) { swell = { t0: t, at }; }, still, clear, move, forget: (e, age) => sky.forget(e, age), release(outward) { if (sky) sky.release(t, outward); }, crowd(n) { share = n / 100; if (land) land.crowd(share); }, cheer(s) { if (land) land.cheer(s); },
     remove() { clearTimeout(hush); clearTimeout(next); for (const c of [back, air, front, spareFront]) if (c) c.remove(); },
     get now() { return t; }, get pictures() { return { put: pictures, waiting: waiting.length }; }, get size() { return { w, h, u, foot: land ? land.foot : h, at: land ? land.at : null }; }, get look() { return look; }, get people() { return land ? land.people : 0; }, reduced, get spare() { return sky.spare; },
   };

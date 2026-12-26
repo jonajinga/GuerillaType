@@ -324,7 +324,7 @@ export default {
         paint();
         return res;
       },
-      afterKey() { nextKey(); },
+      afterKey() { nextKey(); sky.keyed(); },
       ownSlips: true,
       backspace(wide) { if (game.backspace(wide)) { paint(); nextKey(); } },
       enter() { setOff(); return "handled"; },

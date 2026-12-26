@@ -157,6 +157,8 @@ export function createShow(box, { place, id = place.id, hour = "night", season =
     after(s, run) { later.push({ t: stage.now + s, run }); },
     /* The place changes under the show, and the people stay. */
     go(next, name) { here = name; opened = []; stage.move(next); },
+    /* A key has been pressed: the next frame is its letter's. */
+    keyed() { stage.keyed(); },
     crowd(n) { watching = n; stage.crowd(n); },
     cheer(s = 0.9) { if (!reduced) stage.cheer(s); },
     resize(w, h) { stage.resize(w, h); stage.crowd(watching || 100); opened = []; },

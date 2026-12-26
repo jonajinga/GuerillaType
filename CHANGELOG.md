@@ -6,6 +6,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - The sky, the shells, and the place are drawn at the screen's own ratio, up to 3 on a phone, and as far as the budget of pixels lets them on a wide screen (`scenery/sharp.js`). They were held to 2, and fell to 1 and less on a device that fell behind. Now they are never under 1.5, and the sharpness comes back.
 - A device that is not a quick one begins at the last step. There the shells and the ground take turns, a frame each, and only the frame that answers a key is never left out (`fireworks-stage.js`).
+- On a device that has given something up, the frame after a key is left to the letter, and the sky waits one frame for it (`keyed` in `fireworks-stage.js`). The slow device's flash count has this in it.
 - What a stage has given up is remembered when a line of text goes away and its engines are made anew. Before, a slow phone was asked for the whole of it again in the middle of a round.
 - The bare painting of a place, which only the light of a burst uses, at half size, is painted at one dot to the point. Making a place takes less time and room, in every game that uses the engine (`scenery/engine.js`).
 - The gate `fireworks-flash` counts a slow device's show too (a last word, `slow`), and `games-sharp` holds the game.
