@@ -9,6 +9,7 @@
      worlds-scene.js           the sky, and how a thing comes
      worlds-trip.js            the sky of the long way out, which is a story
                                of all of them (worlds/outward.js)
+     moon-walk.js              the sky of a walk on the Moon
      worlds-art.js, worlds-pencil.js   the balls, the rings, the craft
      story-line.js             the line under the sky
      worlds-chart.js           the worlds under the start screen
@@ -26,11 +27,13 @@ import { speedText } from "../util/speed-unit.js";
 
 export const ORDER = Object.keys(COUNTS);
 export const nameOf = (id) => NAMES[id];
-/* What is said when a story is told: the long way out makes no world whole. */
-const wholeOf = (id) => (id === "outward" ? "You came to Pluto" : `${NAMES[id]} is whole`);
+/* What is said when a story is told: the long way out and a walk make no
+   world whole. */
+const wholeOf = (id) => (id === "outward" ? "You came to Pluto" : WALKS.has(id) ? `You walked ${inLine(id)}` : `${NAMES[id]} is whole`);
 /* The list on the page, in groups: its name, and whose it is. */
 const MOONS = new Set(["moon", "io", "europa", "ganymede", "enceladus", "titan", "triton"]);
-export const GROUPS = [["Out from the Sun", ORDER.filter((id) => !MOONS.has(id))], ["Moons", ORDER.filter((id) => MOONS.has(id))]];
+const WALKS = new Set(["seas", "craters", "heights", "landings", "poles", "farside"]);
+export const GROUPS = [["Out from the Sun", ORDER.filter((id) => !MOONS.has(id) && !WALKS.has(id))], ["Moons", ORDER.filter((id) => MOONS.has(id))], ["Walks on the Moon", ORDER.filter((id) => WALKS.has(id))]];
 export const inLine = (id) => NAMES[id].replace(/^The /, "the ");
 export const foundNow = () => cleanFound(((getActive() || {}).gameStats || {}).worldbyworld, COUNTS);
 

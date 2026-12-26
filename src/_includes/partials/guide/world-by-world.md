@@ -38,6 +38,12 @@ The pictures were drawn for this game.
 
 The last story goes from the Sun to Pluto with the light, and each line is a stop. The strip at the foot has the worlds at their average distances from the Sun, to scale, so the near ones crowd together. When the last line is typed, all ten stand in a row, which is not to scale.
 
+### Walks on the Moon
+
+After the long way out come six walks on the Moon: its seas, its craters, its mountains, the landing places, the poles, and the far side. Each line brings a new piece of ground, and the light goes over it as you type. The small Moon in the corner shows where you are. A gold ring marks the spot where a craft came down. At the end the whole Moon has a mark for each place you came to: full for a clear line, and a ring for the others.
+
+The heights of the ground are measured, by a laser on a craft of NASA's, and the shadows are worked out from them. The tones of the seas and the bright rays are painted by eye. The Sun is put where it shows the ground best.
+
 ### Where the lines come from
 
 Each line was written from a page that was opened and read, and was then checked against that page a second time.

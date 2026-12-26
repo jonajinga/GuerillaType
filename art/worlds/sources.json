@@ -1,6 +1,6 @@
 {
  "about": "Where each line of World by World was read. `from` names the works. `drawn` says where a picture's measures were read. All were read on December 24, 2026.",
- "second": "December 24, 2026: every line and closing text was read again against its page by a reader who had not written it. None was false; the four that said a little more than their pages, or said it less plainly, were corrected, and one was given the page that holds it. The ten of Saturn had been read the same way earlier that day. The six that followed were read the same way: of their 60 lines and 6 closing texts one was wrong, that Neptune was found before anyone saw it move, and it and five loose ones were corrected; five more were made plainer. December 24, 2026, the six great moons: of 60 lines one was wrong, that the bands of Europa fit one another, and nine were loose or behind newer findings; all are corrected, and six more made plainer. The long way out was read the same way that day: none of its twelve lines was false, and eleven were corrected or made plainer.",
+ "second": "December 24, 2026: every line and closing text was read again against its page by a reader who had not written it. None was false; the four that said a little more than their pages, or said it less plainly, were corrected, and one was given the page that holds it. The ten of Saturn had been read the same way earlier that day. The six that followed were read the same way: of their 60 lines and 6 closing texts one was wrong, that Neptune was found before anyone saw it move, and it and five loose ones were corrected; five more were made plainer. December 24, 2026, the six great moons: of 60 lines one was wrong, that the bands of Europa fit one another, and nine were loose or behind newer findings; all are corrected, and six more made plainer. The long way out was read the same way that day: none of its twelve lines was false, and eleven were corrected or made plainer. December 26, 2026, the walks on the Moon: of their 60 lines and 6 closing texts none was wrong, and eleven were loose and are corrected.",
  "works": {
   "sun": {
    "title": "NASA, Sun: Facts",
@@ -237,6 +237,178 @@
   "sizes": {
    "title": "NASA, Planet sizes and locations in our solar system",
    "url": "https://science.nasa.gov/solar-system/planet-sizes-and-locations-in-our-solar-system/"
+  },
+  "mw1": {
+   "title": "NASA, Apod 2026 july 25 tranquility and serenity",
+   "url": "https://science.nasa.gov/image-article/apod/apod-2026-july-25-tranquility-and-serenity/"
+  },
+  "mw2": {
+   "title": "ESA, Edge of oceanus procellarum",
+   "url": "https://www.esa.int/media/edge-of-oceanus-procellarum"
+  },
+  "mw3": {
+   "title": "NASA, On and around mons piton",
+   "url": "https://science.nasa.gov/resource/on-and-around-mons-piton/"
+  },
+  "mw4": {
+   "title": "NASA, Apod 2026 february 12 the bay of rainbows",
+   "url": "https://science.nasa.gov/image-article/apod-2026-february-12-the-bay-of-rainbows/"
+  },
+  "mw5": {
+   "title": "NASA, Apod 2020 october 8 mare frigoris",
+   "url": "https://science.nasa.gov/image-article/apod-2020-october-8-mare-frigoris/"
+  },
+  "mw6": {
+   "title": "NASA, 20100528",
+   "url": "https://science.nasa.gov/image-detail/20100528/"
+  },
+  "mw7": {
+   "title": "NASA, 20100702lg",
+   "url": "https://science.nasa.gov/image-detail/20100702lg/"
+  },
+  "mw8": {
+   "title": "NASA, Apod 2017 december 2 messier craters in stereo",
+   "url": "https://science.nasa.gov/image-article/apod-2017-december-2-messier-craters-in-stereo/"
+  },
+  "mw9": {
+   "title": "USGS, Nectarian system new lunar time stratigraphic unit",
+   "url": "https://www.usgs.gov/publications/nectarian-system-new-lunar-time-stratigraphic-unit"
+  },
+  "mw10": {
+   "title": "ESA, Smart 1 maps humorum edge where highlands and mare mix",
+   "url": "https://www.esa.int/articles/about-us/directorates/science/smart-1/smart-1-maps-humorum-edge-where-highlands-and-mare-mix"
+  },
+  "mw11": {
+   "title": "NASA, Tycho crater on the moon labeled",
+   "url": "https://science.nasa.gov/resource/tycho-crater-on-the-moon-labeled/"
+  },
+  "mw12": {
+   "title": "NASA, Apod 2021 august 5 tycho and clavius",
+   "url": "https://science.nasa.gov/image-article/apod-2021-august-5-tycho-and-clavius/"
+  },
+  "mw13": {
+   "title": "NASA, Copernicus central peak another layered target",
+   "url": "https://science.nasa.gov/resource/copernicus-central-peak-another-layered-target/"
+  },
+  "mw14": {
+   "title": "NASA, Copernicus crater",
+   "url": "https://science.nasa.gov/resource/copernicus-crater/"
+  },
+  "mw15": {
+   "title": "ESA, Kepler crater as seen by smart 1",
+   "url": "https://www.esa.int/articles/about-us/directorates/science/smart-1/kepler-crater-as-seen-by-smart-1"
+  },
+  "mw16": {
+   "title": "NASA, Aristarchus plateau on the moon",
+   "url": "https://science.nasa.gov/asset/hubble/aristarchus-plateau-on-the-moon/"
+  },
+  "mw17": {
+   "title": "assets.science.nasa.gov, Moon_Map_2026_Northern",
+   "url": "https://assets.science.nasa.gov/content/dam/science/psd/earths-moon/observe-the-moon/Moon_Map_2026_Northern.pdf"
+  },
+  "mw18": {
+   "title": "assets.science.nasa.gov, Moon_Map_2025_Northern",
+   "url": "https://assets.science.nasa.gov/content/dam/science/psd/earths-moon/observe-the-moon/Moon_Map_2025_Northern.pdf"
+  },
+  "mw19": {
+   "title": "ESA, Alpine landscape on the moon",
+   "url": "https://www.esa.int/articles/about-us/directorates/science/smart-1/alpine-landscape-on-the-moon"
+  },
+  "mw20": {
+   "title": "NASA, Moon features",
+   "url": "https://science.nasa.gov/wp-content/uploads/2024/01/moon-features.pdf"
+  },
+  "mw21": {
+   "title": "NASA, Rille within a rille",
+   "url": "https://science.nasa.gov/photojournal/rille-within-a-rille/"
+  },
+  "mw22": {
+   "title": "NASA, Marius hills pit lava tube skylight",
+   "url": "https://science.nasa.gov/photojournal/marius-hills-pit-lava-tube-skylight/"
+  },
+  "mw23": {
+   "title": "ESA, 3 february",
+   "url": "https://www.esa.int/articles/about-us/directorates/science/3-february"
+  },
+  "mw24": {
+   "title": "NASA, Revisiting the moon landing",
+   "url": "https://science.nasa.gov/svs/revisiting-the-moon-landing/"
+  },
+  "mw25": {
+   "title": "NASA, Luna 16",
+   "url": "https://science.nasa.gov/photojournal/luna-16/"
+  },
+  "mw26": {
+   "title": "NASA, Beyond earth tagged",
+   "url": "https://www.nasa.gov/wp-content/uploads/2018/09/beyond-earth-tagged.pdf"
+  },
+  "mw27": {
+   "title": "NASA, Trail of discovery at fra mauro",
+   "url": "https://science.nasa.gov/photojournal/trail-of-discovery-at-fra-mauro/"
+  },
+  "mw28": {
+   "title": "NASA, Apollo 15 mission details",
+   "url": "https://www.nasa.gov/missions/apollo/apollo-15-mission-details/"
+  },
+  "mw29": {
+   "title": "NASA, Nasa science continues after fireflys first moon mission concludes",
+   "url": "https://www.nasa.gov/news-release/nasa-science-continues-after-fireflys-first-moon-mission-concludes/"
+  },
+  "mw30": {
+   "title": "NASA, Shackleton craters illuminated rim shadowed interior",
+   "url": "https://science.nasa.gov/resource/shackleton-craters-illuminated-rim-shadowed-interior/"
+  },
+  "mw31": {
+   "title": "NASA, Malapert massif",
+   "url": "https://science.nasa.gov/resource/malapert-massif/"
+  },
+  "mw32": {
+   "title": "NASA, Nasas lro lunar ice deposits are widespread",
+   "url": "https://science.nasa.gov/solar-system/moon/nasas-lro-lunar-ice-deposits-are-widespread/"
+  },
+  "mw33": {
+   "title": "NASA, Missions",
+   "url": "https://science.nasa.gov/moon/missions/"
+  },
+  "mw34": {
+   "title": "ESA, Smart 1 travel maps of the lunar north pole",
+   "url": "https://www.esa.int/articles/about-us/directorates/science/smart-1/smart-1-travel-maps-of-the-lunar-north-pole"
+  },
+  "mw35": {
+   "title": "NASA, Hermite",
+   "url": "https://science.nasa.gov/image-detail/hermite/"
+  },
+  "mw36": {
+   "title": "NASA, First close up of the far side of moon",
+   "url": "https://science.nasa.gov/resource/first-close-up-of-the-far-side-of-moon/"
+  },
+  "mw37": {
+   "title": "NASA, First photo of the lunar far side",
+   "url": "https://science.nasa.gov/resource/first-photo-of-the-lunar-far-side/"
+  },
+  "mw38": {
+   "title": "NASA, Tsiolkovsky",
+   "url": "https://science.nasa.gov/image-detail/tsiolkovsky/"
+  },
+  "mw39": {
+   "title": "NASA, 20100611",
+   "url": "https://science.nasa.gov/image-detail/20100611/"
+  },
+  "mw40": {
+   "title": "NASA, Orientale impact basin for the cover of science",
+   "url": "https://science.nasa.gov/svs/orientale-impact-basin-for-the-cover-of-science/"
+  },
+  "mw41": {
+   "title": "NASA, The moons largest impact basin",
+   "url": "https://science.nasa.gov/photojournal/the-moons-largest-impact-basin/"
+  },
+  "mw42": {
+   "title": "NASA, First look change 4",
+   "url": "https://science.nasa.gov/resource/first-look-change-4/"
+  },
+  "mw43": {
+   "title": "NASA, Central peak of jackson crater",
+   "url": "https://science.nasa.gov/resource/central-peak-of-jackson-crater/"
   },
   "dawnfaq": {
    "title": "NASA, Dawn: Frequently asked questions",
@@ -1115,6 +1287,294 @@
     "text": "From the Sun to Pluto, about five and a half hours at the speed of light.",
     "from": "plu"
    }
+  },
+  "seas": {
+   "lines": [
+    {
+     "text": "The dark seas of the Moon are old lava in the scars of great blows.",
+     "from": "mw1"
+    },
+    {
+     "text": "The Ocean of Storms is the largest of them.",
+     "from": "mw2"
+    },
+    {
+     "text": "An asteroid dug the Sea of Rains, and lava slowly filled it.",
+     "from": "mw3"
+    },
+    {
+     "text": "Part of a crater's wall still rings the Bay of Rainbows.",
+     "from": "mw4"
+    },
+    {
+     "text": "The Sea of Cold is paler than most of the others.",
+     "from": "mw5"
+    },
+    {
+     "text": "Several basins meet at the ragged edge of the Sea of Tranquility.",
+     "from": "mw6"
+    },
+    {
+     "text": "The Sea of Crises lies more than a mile below the Moon's mean level.",
+     "from": "mw7"
+    },
+    {
+     "text": "Two long craters in the Sea of Fertility were cut by one low blow.",
+     "from": "mw8"
+    },
+    {
+     "text": "The Sea of Nectar gave its name to an age of the Moon.",
+     "from": "mw9"
+    },
+    {
+     "text": "Lava may lie nearly two miles deep in the Sea of Moisture.",
+     "from": "mw10"
+    }
+   ],
+   "after": {
+    "text": "The dark seas, which are plains of old lava.",
+    "from": "mw1"
+   }
+  },
+  "craters": {
+   "lines": [
+    {
+     "text": "Tycho is young for the Moon: about a hundred million years old.",
+     "from": "mw11"
+    },
+    {
+     "text": "Rock that Tycho threw out may lie twelve hundred miles away.",
+     "from": "mw12"
+    },
+    {
+     "text": "The wall of Copernicus drops more than two miles to its floor.",
+     "from": "mw13"
+    },
+    {
+     "text": "Rock it threw out cut chains of small craters in the plain.",
+     "from": "mw14"
+    },
+    {
+     "text": "Kepler is twenty miles wide, and its rays run far beyond it.",
+     "from": "mw15"
+    },
+    {
+     "text": "Aristarchus is one of the youngest large craters on the Moon.",
+     "from": "mw16"
+    },
+    {
+     "text": "Lava filled Plato and left a smooth, dark floor.",
+     "from": "mw17"
+    },
+    {
+     "text": "Sunlit soil in the crater Clavius holds a little water.",
+     "from": "water"
+    },
+    {
+     "text": "Magma pushed up the floor of Alphonsus long ago.",
+     "from": "mw17"
+    },
+    {
+     "text": "Schiller is far longer than it is wide, and no one knows why.",
+     "from": "mw18"
+    }
+   ],
+   "after": {
+    "text": "The great craters, the young and the old.",
+    "from": "mw12"
+   }
+  },
+  "heights": {
+   "lines": [
+    {
+     "text": "The Apennines of the Moon are part of the rim of a great basin.",
+     "from": "mw17"
+    },
+    {
+     "text": "Their peaks rise more than three miles.",
+     "from": "mw17"
+    },
+    {
+     "text": "The Alps of the Moon were made in an instant.",
+     "from": "mw19"
+    },
+    {
+     "text": "A straight valley runs through them for a hundred miles.",
+     "from": "mw17"
+    },
+    {
+     "text": "Flowing lava cut the valley called Hadley Rille.",
+     "from": "mw20"
+    },
+    {
+     "text": "The Straight Wall looks like a cliff, but its slope is gentle.",
+     "from": "mw17"
+    },
+    {
+     "text": "Mount Piton is one peak of a ring of mountains that lava drowned.",
+     "from": "mw3"
+    },
+    {
+     "text": "The Moon's largest lava-cut valley begins at Cobra Head.",
+     "from": "mw21"
+    },
+    {
+     "text": "In the Ocean of Storms, twenty or more low volcanoes overlap.",
+     "from": "mw18"
+    },
+    {
+     "text": "A hole in the Marius Hills may open into a cave that lava left.",
+     "from": "mw22"
+    }
+   ],
+   "after": {
+    "text": "The mountains and the valleys, some of them cut by lava.",
+    "from": "mw18"
+   }
+  },
+  "landings": {
+   "lines": [
+    {
+     "text": "In 1966 Luna 9 was the first craft to land on the Moon safely.",
+     "from": "mw23"
+    },
+    {
+     "text": "In July 1969 two people walked here, the first on another world.",
+     "from": "mw24"
+    },
+    {
+     "text": "Apollo 12 set down by a robot that had stood here since 1967.",
+     "from": "mw18"
+    },
+    {
+     "text": "In 1970 a robot dug soil here in the dark, and brought it home.",
+     "from": "mw25"
+    },
+    {
+     "text": "The first rover was meant to last three lunar days, and ran for 11.",
+     "from": "mw26"
+    },
+    {
+     "text": "Apollo 14's crew missed the rim they sought by a hundred feet.",
+     "from": "mw27"
+    },
+    {
+     "text": "Apollo 15's crew were the first to drive a car on the Moon.",
+     "from": "mw28"
+    },
+    {
+     "text": "Apollo 16 was the first crew to land in the rough highlands.",
+     "from": "mw17"
+    },
+    {
+     "text": "Apollo 17 landed in a valley deeper than the Grand Canyon.",
+     "from": "mw17"
+    },
+    {
+     "text": "In 2025 a craft in the Sea of Crises saw Earth cover the Sun.",
+     "from": "mw29"
+    }
+   ],
+   "after": {
+    "text": "The landing places, of robots and of people.",
+    "from": "mw18"
+   }
+  },
+  "poles": {
+   "lines": [
+    {
+     "text": "At the south pole the Sun skims the horizon all year.",
+     "from": "mw30"
+    },
+    {
+     "text": "The Moon leans only 1.5 degrees, where Earth leans 23.5.",
+     "from": "mw30"
+    },
+    {
+     "text": "Peaks on Shackleton's rim are nearly always in sun, its floor never.",
+     "from": "mw30"
+    },
+    {
+     "text": "Malapert Mountain stands three miles above its base.",
+     "from": "mw31"
+    },
+    {
+     "text": "In 2009 a rocket was crashed into Cabeus, and ice flew up.",
+     "from": "water"
+    },
+    {
+     "text": "Shadows like these can keep ice for billions of years.",
+     "from": "mw32"
+    },
+    {
+     "text": "In 2023 a craft from India was the first to land near this pole.",
+     "from": "mw33"
+    },
+    {
+     "text": "Near Peary, by the north pole, some ground is lit even in winter.",
+     "from": "mw34"
+    },
+    {
+     "text": "In 2009 the coldest place yet measured was in the crater Hermite.",
+     "from": "mw35"
+    },
+    {
+     "text": "Plaskett has been suggested as a place to practice for Mars.",
+     "from": "mw34"
+    }
+   ],
+   "after": {
+    "text": "The poles, where the light lies low.",
+    "from": "mw30"
+   }
+  },
+  "farside": {
+   "lines": [
+    {
+     "text": "The first pictures of the far side came in October 1959.",
+     "from": "mw36"
+    },
+    {
+     "text": "The seas are almost missing here.",
+     "from": "mw37"
+    },
+    {
+     "text": "In the crater Tsiolkovskiy a peak rises two miles from its floor.",
+     "from": "mw38"
+    },
+    {
+     "text": "The Sea of Moscow is one of the few large seas on this side.",
+     "from": "mw39"
+    },
+    {
+     "text": "Orientale is the youngest of the great basins, and the best kept.",
+     "from": "mw40"
+    },
+    {
+     "text": "The largest crater known reaches nearly a quarter of the way round.",
+     "from": "mw41"
+    },
+    {
+     "text": "In 2019 a craft made the first landing on the far side, here.",
+     "from": "mw42"
+    },
+    {
+     "text": "Jackson was made in minutes, in the time of the dinosaurs.",
+     "from": "mw43"
+    },
+    {
+     "text": "Giordano Bruno may be less than ten million years old.",
+     "from": "crat"
+    },
+    {
+     "text": "In 2024 a craft brought home the first soil from the far side.",
+     "from": "mw33"
+    }
+   ],
+   "after": {
+    "text": "The far side, which never turns toward Earth.",
+    "from": "mw37"
+   }
   }
  },
  "drawn": [
@@ -1147,6 +1607,11 @@
    "what": "The widths of the planets against Earth",
    "from": "NASA, Planet sizes and locations in our solar system",
    "url": "https://science.nasa.gov/solar-system/planet-sizes-and-locations-in-our-solar-system/"
+  },
+  {
+   "what": "The ground under the walks on the Moon: its measured heights, half a meter to a step, 16 and 64 to a degree (ldem_16_uint.tif and ldem_64_uint.tif). The light and the shadows are worked out from them. The tones of the seas and the rays are painted by eye, from no photograph",
+   "from": "NASA's Lunar Orbiter Laser Altimeter, in the CGI Moon Kit",
+   "url": "https://science.nasa.gov/svs/cgi-moon-kit/"
   }
  ]
 }

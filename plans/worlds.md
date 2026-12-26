@@ -2,7 +2,7 @@
 
 The owner asked on December 24, 2026: "I wonder if we could the make a planet offshoot of that game where a story about the planet is told and perhaps its moons/satellites etc. , thoughts?" They saw Saturn as a playable sketch and said: "yes build it whole". Built whole means the Sun, the eight planets, our Moon, Pluto, and the great moons, such as Titan, Europa, and Triton, each with a story, and one long trip from the Sun to Pluto.
 
-**State, December 24, 2026.** Built: the page, the engine, and seventeen worlds, ten lines each: the Sun, the eight planets, our Moon, six more of the great moons, and Pluto; and the long way out, twelve lines from the Sun to Pluto with the light.
+**State, December 24, 2026.** Built: the page, the engine, and seventeen worlds, ten lines each: the Sun, the eight planets, our Moon, six more of the great moons, and Pluto; and the long way out, twelve lines from the Sun to Pluto with the light. December 26, 2026: six walks on the Moon, ten lines each.
 
 ## The game in short
 
@@ -20,6 +20,8 @@ It is Star by Star's other half, and shares its rules (`games/constellations-rul
 | `games/worlds-pencil.js` | What more than one world draws: the craft, small clouds, a spray, our Earth |
 | `games/worlds/<name>.js` | One world: its story, and a thing for each line |
 | `games/worlds-trip.js` | The sky of the long way out (`games/worlds/outward.js`): one world after another, and a strip with every average distance to scale |
+| `games/moon-walk.js` | The sky of a walk on the Moon: a picture for each line, and the light that goes over it |
+| `art/moon/moon.mjs`, `art/moon/make.mjs` | Paint those pictures from the ground's measured heights |
 | `games/worlds-chart.js` | The worlds under the start screen |
 | `art/worlds/index.mjs` | Writes the index and the list of stories; run it after a world is added |
 | `art/worlds/sources.json` | Where each line was read, and the second reading |
@@ -39,4 +41,4 @@ It is Star by Star's other half, and shares its rules (`games/constellations-rul
 
 Nothing is owed: every world the owner asked for is here.
 
-A mode for the Moon's own map, and one for people in space, wait for the owner's answer.
+The story of people in space, one chapter at a time.

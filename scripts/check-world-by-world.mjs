@@ -33,7 +33,7 @@ import { chromium } from "./lib/gate-browser.mjs";
 import { counter } from "./lib/flash.mjs";
 import { pathToFileURL, fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), ".."), B = (process.env.BASE_URL || "").replace(/\/$/, "");
@@ -41,13 +41,13 @@ let pass = 0, fail = 0;
 const chk = (ok, name, extra = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${extra !== "" ? "  " + String(extra).slice(0, 400) : ""}`); ok ? pass++ : fail++; };
 globalThis.localStorage = globalThis.localStorage || { getItem: () => null, setItem() {}, removeItem() {}, key: () => null, length: 0 };
 const mod = (p) => import(pathToFileURL(resolve(ROOT, "src/assets/js", p)).href);
-const { STORIES } = await mod("games/worlds-lines.js"), I = await mod("games/worlds-index.js"), { blockedIn } = await mod("engine/wordfilter.js"), READ = JSON.parse(readFileSync(resolve(ROOT, "art/worlds/sources.json"), "utf8")), ORDER = Object.keys(I.COUNTS);
+const { STORIES } = await mod("games/worlds-lines.js"), I = await mod("games/worlds-index.js"), { blockedIn } = await mod("engine/wordfilter.js"), { spot, pictureOf } = await mod("games/moon-walk.js"), READ = JSON.parse(readFileSync(resolve(ROOT, "art/worlds/sources.json"), "utf8")), ORDER = Object.keys(I.COUNTS);
 
 console.log("1. The stories");
 for (const s of STORIES) {
-  const { scene, trip } = await mod(`games/worlds/${s.con}.js`), all = s.lines.map((l) => l[1]).join(" "), src = READ.worlds[s.con] || { lines: [], after: {} };
+  const { scene, trip, walk } = await mod(`games/worlds/${s.con}.js`), all = s.lines.map((l) => l[1]).join(" "), src = READ.worlds[s.con] || { lines: [], after: {} };
   const typed = /^[A-Za-z0-9 .,:'?-]+$/.test(all), same = src.lines.length === s.lines.length && s.lines.every((l, i) => src.lines[i].text === l[1]) && src.after.text === s.after, read = [...src.lines, src.after].every((l) => l.from && l.from.split(" ").every((k) => READ.works[k] && /^https:/.test(READ.works[k].url))), stopped = blockedIn(all.toLowerCase().split(/[^a-z']+/).filter(Boolean));
-  const long = s.lines.filter((l) => l[1].length > 70).length, things = trip ? trip.length === s.lines.length && trip.every((v, i) => !i || v.at > trip[i - 1].at) : scene.things.length === s.lines.length && scene.things.every((v) => v.skin != null || v.ring || v.moon || v.moons || v.draw || v.plate);
+  const long = s.lines.filter((l) => l[1].length > 70).length, things = walk ? walk.stills.length === s.lines.length && walk.stills.every((v, i) => existsSync(resolve(ROOT, `src${pictureOf(s.con, i + 1)}`)) && walk.homes.some((m) => spot(v, m).near)) : trip ? trip.length === s.lines.length && trip.every((v, i) => !i || v.at > trip[i - 1].at) : scene.things.length === s.lines.length && scene.things.every((v) => v.skin != null || v.ring || v.moon || v.moons || v.draw || v.plate);
   chk(typed && same && read && things && !long && !/[\u2013\u2014]/.test(all + s.after) && !(stopped && stopped.length), `${I.NAMES[s.con]}: ${s.lines.length} lines, each with its thing and the page it was read in`, JSON.stringify({ typed, same, read, things, long, stopped }));
 }
 const joined = spawnSync(process.execPath, [resolve(ROOT, "art/worlds/index.mjs"), "--check"], { encoding: "utf8" });
@@ -101,6 +101,11 @@ if (B) {
     chk(!bad.length, `7. ${view.width} by ${view.height}: every line of every story is whole and in view`, bad.slice(0, 5).join(", "));
   };
 
+  /* A walk whose pictures do not come: the story goes on without them. */
+  const lost = async () => {
+    const p = await open({ width: 390, height: 844 }, "poles"); await p.route(/img\/moon\/poles-[2-9]/, (v) => v.abort()); await begin(p); await line(p); await line(p); await p.waitForTimeout(900); const sky = await p.evaluate(() => { const c = document.querySelectorAll("#gx-stage canvas")[1], k = document.createElement("canvas"); k.width = 30; k.height = 30; k.getContext("2d").drawImage(c, 0, 0, 30, 30); return [...k.getContext("2d").getImageData(0, 0, 30, 12).data].filter((v, i) => i % 4 === 0).reduce((a, v) => a + v, 0) / 360; }); while (await line(p)) await p.waitForTimeout(30); await p.waitForTimeout(400); const s = await snap(p);
+    chk(s.done && s.clears.length === 10 && sky < 40 && !p.errors.length, "3. a walk whose pictures do not come is told to its end, over a dark ground", `${Math.round(sky)} ${p.errors.join()}`); await p.context().close();
+  };
   const still = async () => {
     const p = await open({ width: 390, height: 844 }, "saturn", { reducedMotion: "reduce" }); await begin(p); await p.waitForFunction(() => !window.__ttGame.snapshot().left, null, { timeout: 30000 }); await line(p); await p.waitForTimeout(300);
     const look = () => p.evaluate(() => [...document.querySelectorAll("#gx-stage canvas")].map((c) => { const k = document.createElement("canvas"); k.width = 60; k.height = 100; k.getContext("2d").drawImage(c, 0, 0, 60, 100); return k.toDataURL(); }).join());
@@ -133,7 +138,7 @@ if (B) {
     const r = await p.evaluate(async ([world, w, h, wpm, z, base, src]) => {
       window.__ttFullShow = true;
       const counter = (0, eval)(`(${src})`), { createWorld } = await import(`${base}worlds-scene.js`), { story, scene, sky: own } = await import(`${base}worlds/${world}.js`), box = document.createElement("div"); box.style.cssText = `position:fixed;left:0;top:0;width:${w}px;height:${h}px;z-index:9999`; document.body.append(box);
-      const sky = own ? own(box, {}) : createWorld(box, scene), cw = Math.round(w / z), ch = Math.round(h / z), c = document.createElement("canvas"); c.width = cw; c.height = ch; const x = c.getContext("2d", { willReadFrequently: true }), n = counter(cw, ch, z); sky.resize(w, h); sky.work(1e6);
+      const sky = own ? own(box, {}) : createWorld(box, scene), cw = Math.round(w / z), ch = Math.round(h / z), c = document.createElement("canvas"); c.width = cw; c.height = ch; const x = c.getContext("2d", { willReadFrequently: true }), n = counter(cw, ch, z); sky.resize(w, h); sky.work(1e6); await sky.ready;
       let t = 0, due = 0.5, tail = 0, frames = 0, seed = 7, i = 0, at = 0; const gap = 12 / wpm, rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }, lines = story.lines.map((l) => l[1].length);
       while (tail < 20) {
         t += 1 / 60; if (i >= lines.length) tail += 1 / 60; else while (t >= due && i < lines.length) { due += gap * (0.75 + rand() * 0.5); if (++at === lines[i]) { sky.done(true); i++; at = 0; } else sky.come(at / lines[i]); }
@@ -144,14 +149,14 @@ if (B) {
     const near = (v) => v.most > 2 || (v.most === 2 && v.next > 0.2);
     chk(!near(r.light) && !near(r.red) && r.calm === 0, `10. ${world}, ${w} by ${h}, ${wpm} wpm: ${Math.max(r.light.most, r.red.most)} flashes at most in a second, with nothing left out`, `${r.light.next} of a part goes through one more, at ${r.light.at} s; red ${r.red.most}, ${r.red.next}${r.calm ? "; THE SKY WAS LIGHTENED" : ""}`); await p.context().close();
   };
-  const SIZES = [[390, 400], [390, 610], [768, 700], [1280, 640], [1440, 640]], ALL = ORDER.flatMap((c) => SIZES.flatMap(([w, h]) => [25, 60, 130, 180].map((s) => `${c} ${w} ${h} ${s}`))), FLASHES = !process.env.FLASH ? ["saturn 1440 640 180", "uranus 390 610 130", "io 390 610 60", "outward 390 610 180"] : process.env.FLASH === "all" ? ALL : process.env.FLASH.split(",");
+  const SIZES = [[390, 400], [390, 610], [768, 700], [1280, 640], [1440, 640]], ALL = ORDER.flatMap((c) => SIZES.flatMap(([w, h]) => [25, 60, 130, 180].map((s) => `${c} ${w} ${h} ${s}`))), FLASHES = !process.env.FLASH ? ["saturn 1440 640 180", "uranus 390 610 130", "io 390 610 60", "outward 390 610 180", "heights 1440 640 180"] : process.env.FLASH === "all" ? ALL : process.env.FLASH.split(",");
 
   console.log("\nIn a browser");
-  const jobs = [...(process.env.FLASH ? [] : [fetched, () => ends({ width: 1440, height: 900 }, "dark", "sun", 0, "mercury"), () => ends({ width: 390, height: 844 }, "light", "saturn", 2, "enceladus"), () => fits({ width: 390, height: 460 }), () => fits({ width: 320, height: 568 }), () => fits({ width: 1440, height: 900 }), still]), ...FLASHES.map((f) => () => flash(f))];
+  const jobs = [...(process.env.FLASH ? [] : [fetched, () => ends({ width: 1440, height: 900 }, "dark", "sun", 0, "mercury"), () => ends({ width: 390, height: 844 }, "light", "saturn", 2, "enceladus"), () => fits({ width: 390, height: 460 }), () => fits({ width: 320, height: 568 }), () => fits({ width: 1440, height: 900 }), still, lost]), ...FLASHES.map((f) => () => flash(f))];
   const one = async (j) => { try { await j(); } catch (e) { chk(false, "a part of the gate ran to its end", e.message.split("\n")[0]); } };
   await Promise.all(Array.from({ length: Number(process.env.JOBS) || 3 }, async () => { for (let j; (j = jobs.shift());) await one(j); }));
   /* By themselves, since they are timed. */
-  if (!process.env.FLASH) for (const id of ["saturn", "mercury", "outward"]) await one(() => quick(id));
+  if (!process.env.FLASH) for (const id of ["saturn", "mercury", "outward", "craters"]) await one(() => quick(id));
   await browser.close();
 }
 console.log(`\n${pass} passed, ${fail} failed`);
