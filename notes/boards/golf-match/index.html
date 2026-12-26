@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Typing Golf: a match</title>
+<meta name="claude:search" content="Boards for a match of Typing Golf between two to four people: the start, a hole for two and for four, the wait, and the end card, on a phone and on a wide screen, light and dark. One hole can be typed. Three small sketches of other games played together stand at the foot.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="board.css">
+<style>
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:40px;align-items:center;max-width:1240px;margin:0 auto;padding:40px 20px 24px}
+.top h1{font-size:clamp(32px,5vw,50px)}.top p{margin:14px 0 0;max-width:60ch}.top .soft{color:var(--soft)}
+.bar{display:flex;gap:8px;margin-top:20px}.bar [aria-pressed=true]{background:var(--on);color:var(--off);font-weight:600}
+section{border-top:1px solid var(--line);padding:32px 20px}section>div{max-width:1240px;margin:0 auto}section h2{font-size:26px;letter-spacing:-.01em;margin:0 0 6px}section p{max-width:70ch;color:var(--soft)}
+.pair{display:flex;gap:28px;align-items:flex-start;margin-top:20px}.pair figure{margin:0}.pair .wide{flex:1;margin:0;width:auto}.pair figcaption{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--soft);padding:6px 2px}.pair a{color:inherit}
+.fr{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:10px;background:var(--fill)}.fr iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}.pair{flex-direction:column}.pair figure,.pair .wide{width:100%}}
+</style></head><body>
+<header class="top"><div><h1>Typing Golf: a match for two to four</h1>
+<p>The same nine holes for everyone. The fewest strokes over par win, and time never counts, so 30 wpm and 90 wpm meet as equals.</p>
+<p>By a link that waits seven days first, then together on the course. Nobody waits on a tee.</p>
+<p class="soft">These are boards, and nothing here is built. The names and scores are made up. This hole can be typed.</p>
+<div class="bar"><button type="button" id="light" aria-pressed="true">Light</button><button type="button" id="dark" aria-pressed="false">Dark</button></div></div>
+<div class="fr" data-b="two" data-w="720" data-h="780"></div></header>
+<main id="list"></main>
+<script>
+{
+const B = [["start", "The start", "Match stands with Short, Long, and Daily. It asks who, and nothing else."],
+["two", "A hole for two", "Otter 21's ball lies where it came down. Yours flies over the same water. The card fills with both."],
+["four", "A hole for four", "Together, each at their own pace. The map shows who is where. It opens on hole 6, with two balls already down."],
+["wait", "The wait", "Whoever is done first putts on the practice green, where nothing counts, and may send one of the site's phrases."],
+["end2", "The end, for two", "The ninth green, with both on it, and one line that says how it stands. A flag marks a hole and wins nothing."],
+["end4", "The end, for four", "The winner holds the flag."],
+["sky", "After golf: Star Shooter", "A sketch. Two to four under one sky, with the shields shared. A rock that somebody has begun wears their color, so that two do not type one word."],
+["storm", "After golf: Punctuation Storm", "A sketch. Two to four on one coast. The storm passes when every house still has its light."],
+["baskets", "After golf: Catch the Word", "A sketch. Two baskets, weighed together against the season. It is for two, since four cannot be told apart on a phone."]];
+let theme = matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light"; try { theme = localStorage.getItem("gm-theme") || theme; } catch {}
+document.getElementById("list").innerHTML = B.map(([b, t, s]) => `<section><div><h2>${t}</h2><p>${s}</p><div class="pair"><figure><div class="fr" data-b="${b}" data-w="390" data-h="844" data-show="340" style="max-width:100%"></div><figcaption><span>390 wide</span><a href="board.html#${b}-light" data-open="${b}">Open it alone</a></figcaption></figure><figure class="wide"><div class="fr" data-b="${b}" data-w="1440" data-h="900"></div><figcaption><span>1440 wide</span></figcaption></figure></div></div></section>`).join("");
+const all = [...document.querySelectorAll(".fr")];
+const size = (f) => { const w = +f.dataset.w, h = +f.dataset.h; if (f.dataset.show) f.style.width = f.dataset.show + "px"; const k = f.clientWidth / w; f.style.height = h * k + "px"; const i = f.firstChild; if (i) i.style.transform = `scale(${k})`; };
+const put = (f) => { const i = document.createElement("iframe"); i.width = f.dataset.w; i.height = f.dataset.h; i.title = `${f.dataset.b}, ${f.dataset.w} wide`; i.src = `board.html#${f.dataset.b}-${theme}`; f.replaceChildren(i); size(f); };
+/* A board far from view is taken away, so that few of them draw at once. */
+const seen = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { if (!e.target.firstChild) put(e.target); } else if (e.target.firstChild) e.target.replaceChildren(); }), { rootMargin: "300px" });
+const set = (t) => { theme = t; try { localStorage.setItem("gm-theme", t); } catch {} document.documentElement.dataset.theme = t; for (const x of ["light", "dark"]) document.getElementById(x).setAttribute("aria-pressed", String(x === t)); document.querySelectorAll("[data-open]").forEach((a) => { a.href = `board.html#${a.dataset.open}-${t}`; }); all.forEach((f) => { if (f.firstChild) put(f); }); };
+for (const x of ["light", "dark"]) document.getElementById(x).onclick = () => set(x);
+if (innerWidth < 700) Object.assign(all[0].dataset, { w: 390, h: 760 });
+set(theme); all.forEach((f) => { size(f); seen.observe(f); }); addEventListener("resize", () => all.forEach(size));
+}
+</script></body></html>
