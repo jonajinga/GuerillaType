@@ -26,7 +26,9 @@
    Eyes Ahead (plans/new-games.md, section 10) is the race at night with
    only the words ahead lit: four of them, beginning at the word in hand,
    and then one, two, and three words past it as the player types clean. A
-   word in the dark is a bar of its length; what is typed of it shows.
+   word in the dark is a bar of its length; what is typed of it shows. It
+   has a stage of its own, the road seen from behind the car
+   (games/course/night-road.js), and a passage of its own (ahead-lines.js).
 
    The end card shows a photograph of the finish and draws the race: both places against the time, and how far
    apart they were at the end (race-look.js, chase). */
@@ -55,6 +57,11 @@ const recording = (name) => `${icon("history")}<span>Recording: ${esc(name)}</sp
 
 const picks = gamePicks();
 gameFolds();
+/* Eyes Ahead has one road, so the choice of place is put away while it is the way chosen. */
+{
+  const way = document.querySelector('[data-gx-mode="ahead"]'), place = [document.querySelector('[data-gx-fold="gx-picks"]'), document.getElementById("gx-picks")].filter(Boolean);
+  if (way && place.length) { const see = () => { const off = way.getAttribute("aria-pressed") === "true"; for (const e of place) e.toggleAttribute("data-gx-away", off); }; new MutationObserver(see).observe(way, { attributes: true, attributeFilter: ["aria-pressed"] }); see(); }
+}
 /* Who drives the other car. Your best is yourself, in a silver car, and the
    record somebody else, in a gold one. */
 const RIVALS = { easy: ["toad", "The toad"], medium: ["boar", "The boar"], hard: ["wolf", "The wolf"], pro: ["fox", "The fox"], best: ["", "Your best"], record: ["", "The record"], ahead: ["", "The pacer"] };
@@ -148,7 +155,8 @@ export default {
     } else {
       const got = await loadWords("race");
       lang = got.lang;
-      text = raceText(got.words, api.rand || Math.random);
+      /* Eyes Ahead is typed in sentences, where the word list is English. */
+      text = mode === "ahead" && (lang || "en") === "en" ? (await import("./ahead-lines.js")).aheadText(api.rand || Math.random) : raceText(got.words, api.rand || Math.random);
     }
     /* The pacer of Eyes Ahead drives at four fifths of the person's usual
        speed, the middle of their last runs (util/time-fill.js), and at
@@ -157,11 +165,11 @@ export default {
     const ghostWpm = rec ? rec.wpm : mode === "ahead" ? (usual ? Math.max(PACER_LEAST, Math.round(usual * 0.8)) : PACER_NEW) : ghostOf(mode, DATA);
     const N = text.length;
     /* The road and the figures load here, when a race is to be run. */
-    const [{ createRoad }, { createTunes }, { ownFigure }, { parsePicture }, { shownPicture }] = await Promise.all([import("./course/road.js"), import("./course/tunes.js"), import("./own-figure.js"), import("../og/picture.js"), import("../social/my-picture.js")]);
+    const [{ createRoad }, { createTunes }, { ownFigure }, { parsePicture }, { shownPicture }] = await Promise.all([import(mode === "ahead" ? "./course/night-road.js" : "./course/road.js"), import("./course/tunes.js"), import("./own-figure.js"), import("../og/picture.js"), import("../social/my-picture.js")]);
     const stage = api.stage, place = picks.take() || "coast", arena = document.getElementById("gx-arena");
     const typed = document.getElementById("gx-typed");
-    let who = "gorilla";
-    try { who = (parsePicture(shownPicture()) || {}).who || who; } catch { /* the plain gorilla will do */ }
+    let who = "gorilla", picture = {};
+    try { picture = parsePicture(shownPicture()) || {}; who = picture.who || who; } catch { /* the plain gorilla will do */ }
     const own = { id: "own", who, figureOf: await ownFigure() }, [beast] = RIVALS[mode] || RIVALS.easy;
     const rivalOf = beast ? { id: beast } : mode === "best" ? { own, paint: "#7f97ad" } : mode === "ahead" ? { own: { id: "pacer", who: "gorilla", figureOf: await plainFigure() }, paint: "#6f8f7a" } : { own: { id: "record", who: "gorilla", figureOf: await plainFigure() }, paint: "#c9a227" };
     /* The line as it is typed, by the person's own settings, and the car's
@@ -187,7 +195,7 @@ export default {
     stage.innerHTML = `<div class="gx-race__road"></div>${rec ? `<p class="gx-race__note">${recording(rec.name)}<span>, ${esc(speedText(rec.wpm, api.unit))}</span></p>` : ""}`;
     const tunes = createTunes({ bus: api.soundBus, chordNow: api.score && api.score.chord }), HORN = { toad: 0.62, boar: 0.5, wolf: 0.8, fox: 1 };
     const darkNow = () => { const t = document.documentElement.dataset.theme; return t === "dark" || (t !== "light" && matchMedia("(prefers-color-scheme: dark)").matches); };
-    const road = createRoad(stage.querySelector(".gx-race__road"), { rival: rivalOf, place, chars: N, dark: dim || darkNow(), own, reduced: api.reduced, low: true, onEvent: (e) => tunes.horn(e === "pass" ? 1.25 : HORN[beast] || 0.9, e === "pass" ? -0.2 : 0.3) });
+    const road = createRoad(stage.querySelector(".gx-race__road"), { rival: rivalOf, place, chars: N, dark: darkNow(), own, picture, reduced: api.reduced, low: true, onEvent: (e) => tunes.horn(e === "pass" ? 1.25 : HORN[beast] || 0.9, e === "pass" ? -0.2 : 0.3) });
     /* The drivers' pictures come a moment after the road. */
     const late = [120, 400, 900].map((ms) => setTimeout(() => { if (!api.gameMs) road.draw(); }, ms));
 
@@ -211,7 +219,7 @@ export default {
     }
     /* The words a screen reader has not been given yet, up to the first in the light. */
     function hear(wi) { const to = Math.min(begins.length - 1, wi + gap), from = Math.max(wi, said + 1); said = Math.max(said, to); const w = text.split(" "); return (from <= to ? w.slice(from, to + 1) : [w[wi] || ""]).join(" "); }
-    function light(to) { gap = to; top = Math.max(top, gap); road.reach(1 + gap * 0.3); }
+    function light(to) { gap = to; top = Math.max(top, gap); road.reach(gap); }
     veil();
     paintRow(chars, row);
 

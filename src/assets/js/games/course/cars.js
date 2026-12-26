@@ -106,8 +106,6 @@ export function makeCar(id, { L, k: px, own = null, paint = null }) {
     d, k,
     /* Whether its driver's pictures have come. */
     get ready() { return !own || !!(head("determined") && head("grin")); },
-    /* Where its lamp is, about its own foot: a beam is lengthened from there (road.js, reach). */
-    get lamp() { return d.lamp; },
     /* st: t, v (units a second), roll (the wheels' turn), hop, tilt, lean,
        glad, struck, look, key, finger; under: the beam of its lamp alone;
        bare: all but that */

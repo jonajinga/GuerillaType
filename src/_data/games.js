@@ -78,7 +78,7 @@ export default withPlaceIcons([
       { id: "hard", key: "race-hard", label: "80 wpm", ghost: 80, line: "The wolf types at 80 wpm." },
       { id: "pro", key: "race-pro", label: "100 wpm", ghost: 100, line: "The fox types at 100 wpm." },
       { id: "best", key: "race-best", label: "Your best", line: "You race yourself at the speed of your fastest win." },
-      { id: "ahead", key: "race-ahead", label: "Eyes Ahead", line: "At night, with only the words ahead lit. A pacer drives at four fifths of your usual speed." },
+      { id: "ahead", key: "race-ahead", label: "Eyes Ahead", line: "A night road from behind the wheel, with only the words ahead lit. A pacer drives at four fifths of your usual speed." },
       /* `accounts`: a mode only the build with accounts has, so the
          achievements that ask for every mode leave it out. */
       ...(ACCOUNTS ? [{ id: "record", key: "race-record", accounts: true, label: "The record", line: "The other car is the fastest run posted on a ranked text, played back key for key." }] : []),
@@ -89,7 +89,7 @@ export default withPlaceIcons([
       "You type and correct as in a test. Your car moves with every right key, and back by a word left wrong.",
       "Finish ahead to win. Your speed in a win is your personal best for that speed if it is your fastest.",
       "Your best races you, in a silver car, at the speed of your fastest win, so there is always one race you have not won yet.",
-      "In Eyes Ahead four words are lit, from the one you type. Type five words in a row with no wrong key and the light begins one word farther on, up to three, so the word you type is dark: read it before you reach it. A word with a wrong key is lit again, and two of them in five words bring the light back a word. The pacer drives at four fifths of your usual speed, the middle of your last 20 runs, or at 20 wpm before you have three.",
+      "Eyes Ahead is a passage of about 50 words on a night road, seen from behind the wheel. Four words are lit, from the one you type. Type five words in a row with no wrong key and the light begins one word farther on, up to three, so the word you type is dark: read it before you reach it. A word with a wrong key is lit again, and two of them in five words bring the light back a word. The pacer drives at four fifths of your usual speed, the middle of your last 20 runs, or at 20 wpm before you have three.",
       ...(ACCOUNTS ? ["The record is a quote someone has typed for the leaderboards. The other car is the fastest posted run on it, mistakes and all, named with its speed. It is practice: your race is not posted."] : []),
     ],
   },
