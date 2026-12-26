@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: three mends to the road at the countdown (2026-12-26)
+
+- The numeral is the road's while the road is the track: it is moved into the road's frame, in the right half, between the frame's edge and the line of progress (`--road-top`, `--road-foot`, set by `live/road-track.js` from the road's own measure), in the road's cream with a dark edge. Its size and motion are unchanged, and with no road it lies over the text as before.
+- On a phone the names are no longer a plate over the road: they stand under the text, in the place of the sentence that counts the racers, until Go.
+- At the line the rival stands 80 back and the others from 160 back, 26 apart, only where a road has more than one other car, and each comes to its true place within its first 20 letters (`games/course/road.js`, two lines). The cars take those places in the first frame: the road's first step in the countdown is a long one, since a step of no time moved nothing, which is why three cars stood on one spot.
+- `scripts/check-live.mjs` holds the first two at 320, 390, 820, and 1440, with two racers and with eight.
+
 ## Release 1055: the friends themselves at the fire (2026-12-26)
 
 - A person who played Keep the Fire with three others saw only their own gorilla. Each seat's own character now sits on its own side of the fire (`keepers` in `games/fire-stage.js`): the person's as the one keeper always was, a friend's from their picture and what it wears, and a plain gorilla in a bandana near the seat's mark's color for a seat the game plays. The two that sit behind and before the fire sit a little aside, so the flames hide nobody.

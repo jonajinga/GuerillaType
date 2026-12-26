@@ -2158,12 +2158,12 @@ async function browserHalf() {
               await p.click("#race-now");
               await p.waitForSelector("#tt-lr-track", { timeout: 40000 });
               await p.waitForTimeout(900);
-              const before = await p.evaluate(() => { const t = document.getElementById("tt-lr-track"), vis = (q) => { const x = t.querySelector(q); return x && x.checkVisibility() ? x.innerText.replace(/\s+/g, " ").trim() : ""; }; return { road: t.classList.contains("race-track--road"), strip: t.classList.contains("race-track--strip"), hidden: t.getAttribute("aria-hidden"), over: vis(".race-track__names"), under: vis(".race-track__key"), you: (() => { const m = t.querySelector(".race-track__names li .racer-mark, .race-track__key li .racer-mark"); return m ? m.style.color : ""; })() }; });
+              const before = await p.evaluate(() => { const t = document.getElementById("tt-lr-track"), vis = (q, from = t) => { const x = from.querySelector(q); return x && x.checkVisibility() ? x.innerText.replace(/\s+/g, " ").trim() : ""; }; return { road: t.classList.contains("race-track--road"), strip: t.classList.contains("race-track--strip"), hidden: t.getAttribute("aria-hidden"), onRoad: !!t.querySelector(".race-track__names"), over: vis("#tt-caption + .race-track__names", document), said: vis("#tt-caption", document), under: vis(".race-track__key"), you: (() => { const m = document.querySelector(".race-track__names li .racer-mark, .race-track__key li .racer-mark"); return m ? m.style.color : ""; })() }; });
               await p.waitForSelector("#tt-stage[data-live-go]", { timeout: 40000 });
               await p.click(".tt-stage").catch(() => {});
               await p.keyboard.type((await surface(p)).slice(0, 1));
               await p.waitForTimeout(700);
-              const mid = await p.evaluate(() => { const t = document.getElementById("tt-lr-track"); const vis = (q) => { const x = t && t.querySelector(q); return !!x && x.checkVisibility(); }; return { tops: [...new Set(window.__tops)], over: vis(".race-track__names"), parts: t ? t.querySelectorAll(".race-track__road > *").length : 0, rows: [...document.querySelectorAll("#tt-lr-places .place-list__row")].map((x) => x.getAttribute("aria-label") || ""), sideways: document.documentElement.scrollWidth > innerWidth + 1, strip: !!t && t.classList.contains("race-track--strip") }; });
+              const mid = await p.evaluate(() => { const t = document.getElementById("tt-lr-track"); return { tops: [...new Set(window.__tops)], over: !!document.querySelector(".race-track__names"), parts: t ? t.querySelectorAll(".race-track__road > *").length : 0, rows: [...document.querySelectorAll("#tt-lr-places .place-list__row")].map((x) => x.getAttribute("aria-label") || ""), sideways: document.documentElement.scrollWidth > innerWidth + 1, strip: !!t && t.classList.contains("race-track--strip") }; });
               const rest = (await surface(p)).slice(1);
               for (const ch of rest) await p.keyboard.type(ch, { delay: 60 + Math.floor(Math.random() * 90) + (Math.random() < 0.12 ? 160 : 0) });
               const ended = await p.waitForSelector("#tt-lr-actions", { timeout: 60000 }).then(() => true, () => false);
@@ -2171,10 +2171,45 @@ async function browserHalf() {
               return { before, after: mid, ended };
             };
             const ph = await roadRace();
-            chk(ph.before.road && ph.before.hidden === "true" && /^You .+/.test(ph.before.over) && ph.before.under === "" && ph.after.parts >= 10 && !ph.after.over && !ph.after.sideways && ph.ended, "on a phone a race is on the road: it is drawn, the racers are named over it until Go and not after, a screen reader is spared it, and the race runs to its finish", JSON.stringify(ph));
+            chk(ph.before.road && ph.before.hidden === "true" && /^You .+/.test(ph.before.over) && !ph.before.onRoad && ph.before.said === "" && ph.before.under === "" && ph.after.parts >= 10 && !ph.after.over && !ph.after.sideways && ph.ended, "on a phone a race is on the road: it is drawn, the racers are named under the text until Go, in the place of the sentence that counts them, and not after, a screen reader is spared it, and the race runs to its finish", JSON.stringify(ph));
             chk(ph.after.tops.length === 1, "and the text holds one place from the moment it shows until Go", JSON.stringify(ph.after.tops));
             chk(ph.after.rows.length >= 2 && ph.after.rows.every((r) => /, .+ wpm$|no speed yet$/.test(r)), "the place list still says who is where, in words", JSON.stringify(ph.after.rows));
             chk(/^(#c63a2c|rgb\(198, 58, 44\))$/i.test(ph.before.you), "You carries the red of your own car", ph.before.you);
+            /* The countdown on the road, at four widths, with two racers
+               and with eight: the numeral is the road's, in its frame, in
+               the open half, clear of the line of progress, cream with a
+               dark edge; and the names are never on the road. The field is
+               made eight by giving the page more of the recordings it was
+               sent. */
+            const atCount = async (w, h, others) => {
+              const c = await newCtx({ viewport: { width: w, height: h } });
+              const p = await c.newPage();
+              watchErrors(`countdown ${w} ${others}`, p);
+              await signIn(p, `count-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`);
+              await p.route(/\/live\/now\/[A-Z0-9-]+$/, async (route) => { const res = await route.fetch(); let j; try { j = await res.json(); } catch { return route.fulfill({ response: res }); } if (Array.isArray(j.recs) && j.recs.length) j.recs = Array.from({ length: others }, (_, i) => ({ ...j.recs[i % j.recs.length], handle: i < j.recs.length ? j.recs[i].handle : `GateRacer${100 + i}` })); await route.fulfill({ response: res, json: j }); });
+              await p.goto(BASE + "/race/", { waitUntil: "load" });
+              await p.waitForSelector("#race-now:not([disabled])", { timeout: 15000 });
+              await p.click("#race-now");
+              const got = await p.waitForFunction(() => { const o = document.getElementById("tt-lr-count"); return !!o && o.textContent === "2" && !!document.querySelector(".race-track--road canvas"); }, null, { timeout: 60000, polling: 50 }).then(() => true, () => false);
+              await p.waitForTimeout(300);
+              const m = got ? await p.evaluate(() => {
+                const box = (x) => { if (!x || !x.checkVisibility()) return null; const b = x.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; };
+                const o = document.getElementById("tt-lr-count"), rt = document.querySelector(".race-track--road"), rd = rt && rt.querySelector(".race-track__road"), cs = getComputedStyle(o);
+                const px = (v) => parseFloat(rt.style.getPropertyValue(v)) || 0;
+                return { racers: document.querySelectorAll(".race-track__key li").length, inRoad: o.parentNode === rt, road: box(rd), num: box(o), top: px("--road-top"), foot: px("--road-foot"), size: parseFloat(cs.fontSize), color: cs.color, edge: cs.webkitTextStrokeColor, edgeW: parseFloat(cs.webkitTextStrokeWidth), names: box(document.querySelector(".race-track__names")), onRoad: !!rt.querySelector(".race-track__names"), key: box(rt.querySelector(".race-track__key")), text: box(document.getElementById("tt-text")), sideways: document.documentElement.scrollWidth > innerWidth + 1 };
+              }) : null;
+              await c.close();
+              return m;
+            };
+            for (const [w, h] of [[320, 640], [390, 844], [820, 1100], [1440, 900]]) for (const others of [1, 7]) {
+              const m = await atCount(w, h, others), r = m && m.road, n = m && m.num;
+              /* The glyph is about three quarters of its size high, and stands in the middle of its box. */
+              const fits = !!m && !!r && !!n && m.inRoad && n[0] >= (r[0] + r[2]) / 2 - 1 && n[2] <= r[2] + 1 && n[1] >= r[1] + m.top - 1 && n[3] <= r[3] - m.foot + 1 && m.size * 0.75 <= n[3] - n[1] && m.top + m.foot > 20;
+              const cream = !!m && /^rgb\(244, 234, 214\)$/.test(m.color) && /^rgb\(12, 15, 19\)$/.test(m.edge) && m.edgeW > 1;
+              const named = !!m && !m.onRoad && (w < 640 ? !!m.names && !m.key && m.names[1] >= m.text[3] - 1 : !m.names && !!m.key && m.key[1] >= r[3] - 1);
+              chk(!!m && m.racers === others + 1 && fits && cream && named && !m.sideways, `at ${w} with ${others + 1} racers the numeral is on the road, in its open half, clear of the line of progress, cream with a dark edge, and the names are ${w < 640 ? "under the text" : "beneath the road"}`, JSON.stringify(m));
+            }
+            chk(/more\.length \? 80 \* Math\.max\(0, 1 - m \/ 20\) : 0/.test(rd) && /- \(160 \+ o\.i \* 26\) \* Math\.max\(0, 1 - c \/ 20\)/.test(rd) && /road\.step\(stood \? 0 : 1, where\(\)\)/.test(rt), "at the line the first three cars stand apart, each at its place from the first frame, and come to their true places within their first words; a road with one other car is as it was");
             const wd = await roadRace({ wide: true });
             chk(wd.before.road && wd.before.over === "" && /^You .+/.test(wd.before.under) && wd.after.tops.length === 1 && wd.ended, "on a wide screen the racers are named beneath the road, and the text holds its place", JSON.stringify([wd.before, wd.after.tops]));
             const fb = await roadRace({ block: true });
