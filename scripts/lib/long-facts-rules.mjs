@@ -107,7 +107,8 @@ export function evidenceOf(f, article, source) {
     for (const s of spans) {
       if (!numberFound(n, [s])) continue;
       const q = quoteAround(source, s);
-      const score = new Set(words(q).filter((w) => mineWords.has(w))).size;
+      /* The menu round a page is quoted only when the number stands nowhere else. */
+      const score = /Create account Log in/.test(q) ? -0.5 : new Set(words(q).filter((w) => mineWords.has(w))).size;
       if (score > bestScore) { best = q; bestScore = score; }
     }
     list.push({ in: n.text, quote: best });
