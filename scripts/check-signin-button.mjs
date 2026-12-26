@@ -266,8 +266,18 @@ if (!ON) {
       await p.setViewportSize({ width: 390, height: 844 });
       await p.goto(B + "/menu/compete/", { waitUntil: "load" });
       await p.waitForFunction((si) => document.documentElement.hasAttribute("data-signed-in") === si && !!document.querySelector(".mc--page a[data-unranked-href]") && (si || document.querySelector(".mc--page a[data-unranked-href]").getAttribute("href") === document.querySelector(".mc--page a[data-unranked-href]").dataset.unrankedHref), signedIn, { timeout: 10000 }).catch(() => {});
-      const onPage = await p.evaluate(read, ".mc--page");
-      chk(verdict(onPage, signedIn) === "", `${who}, /menu/compete/ at 390 px: ${signedIn ? "the nine keep their /practice/?ranked= addresses, the weekly challenge is shown and the join link is not" : "each of the nine ranked choices that have an unranked address (the weekly challenge has none) has its data-unranked-href (an ordinary /practice/?mode= address, no ranked) as its href, Sign in to get ranked is shown and goes to /you/account/, and the weekly challenge is not shown"}`, verdict(onPage, signedIn));
+      /* Compete's page (plans/competing.md, release 3, its second part): Play
+         and the Daily are the two links with an unranked address, the Weekly
+         challenge and Your rival show only signed in, and the join line only
+         signed out. */
+      const onPage = await p.evaluate(() => ({
+        un: [...document.querySelectorAll(".mc--page a[data-unranked-href]")].map((a) => ({ href: a.getAttribute("href"), un: a.dataset.unrankedHref })),
+        weekly: [...document.querySelectorAll(".mc--page [data-signed-in-only]")].map((a) => a.getClientRects().length > 0),
+        join: [...document.querySelectorAll(".mc--page a.mc-join")].map((a) => ({ shown: a.getClientRects().length > 0, href: a.getAttribute("href"), text: a.textContent.trim() })),
+      }));
+      const pageOk = onPage.un.length === 2 && onPage.un.every((c) => c.un.startsWith("/practice/?") && !/ranked/.test(c.un) && (signedIn ? /^\/practice\/\?ranked=/.test(c.href) : c.href === c.un))
+        && onPage.weekly.length === 2 && onPage.weekly.every((shown) => shown === signedIn) && onPage.join.length === 1 && onPage.join[0].href === "/you/account/" && onPage.join[0].shown !== signedIn && onPage.join[0].text === "Sign in to get ranked";
+      chk(pageOk, `${who}, /menu/compete/ at 390 px: ${signedIn ? "Play and the Daily keep their /practice/?ranked= addresses, the Weekly challenge and Your rival are shown and the join link is not" : "Play and the Daily have their unranked addresses, Sign in to get ranked is shown and goes to /you/account/, and the Weekly challenge and Your rival are not shown"}`, JSON.stringify(onPage));
       /* The panel, opened, on a wide screen. */
       await p.setViewportSize({ width: 1280, height: 800 });
       await p.goto(B + "/", { waitUntil: "load" });

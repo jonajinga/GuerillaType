@@ -92,6 +92,8 @@ async function raid() {
   await G.addInitScript(() => { window.__offered = []; const see = () => { const b = document.getElementById("tg-go"), t = document.getElementById("tg-go-text"); if (b && t && b.getClientRects().length) window.__offered.push(t.textContent); requestAnimationFrame(see); }; requestAnimationFrame(see); });
   await G.goto(`${B}/games/together/?room=${code}`);
   await wait(G, () => document.getElementById("tg-go-text").textContent === "Join as a guest");
+  /* The recorder looks once a frame, and the first thing it saw is judged. */
+  await wait(G, () => window.__offered.length > 0);
   const offered = await G.evaluate(() => [window.__offered[0], document.getElementById("tg-note").textContent]);
   chk(offered[0] === "Join as a guest" && /or sign in/.test(offered[1]), "B. a link offers nothing to press until the page knows who opened it", offered);
   await look(G, "2-asked");

@@ -181,6 +181,8 @@ Each is on its own branch, in both builds, with its What's new entry.
 
 A new gate, `npm run footer`, grows from `art/footer/check.cjs`, and measures the built pages.
 
+**When the camp is next touched: friends by the one call.** One call draws a person everywhere (`lib/og/look.js`, `drawLook`; the coordinating session in the owner's place, December 25, 2026), and the disc, the header, and the try-ons use it. The friends at the fire do not yet: `foot/mine.js` draws each head with `markSvg` from a picture's id alone, so a friend sits there without what they wear and without their coat, and does not look as on their own page. The next change to the camp moves them to the one call, with the body and what is worn that the account service names beside a picture. The person's own figure there is a body that acts, and stays with the games' figure.
+
 **Gates that must change with it.** `menu-coverage` reads `.site-footer`, its toggles, and the release as the last link, and allows no address twice in the footer; the key for where to go next needs one named exception. `support` looks for `site-footer__links`. `small-details` compares the plate with the one in What's new. `calm` holds a ceiling of words and screens on each page, and a ceiling only goes down: the line and the Next key add about 15 words by my estimate, and the height adds about a third of a screen on a phone, so the owner's yes to this plan must cover that one rise, or room must be found on each page. Keeping today's class names in release 1 spares most of this.
 
 ### Decisions for the owner

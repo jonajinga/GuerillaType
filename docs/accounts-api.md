@@ -263,6 +263,7 @@ To run the service on your own machine, read `workers/api/README.md`.
 | GET | `/live/daily-switch` | Whether the daily race reminder is on. |
 | PUT | `/live/daily-switch` | Turns it on or off. |
 | POST | `/live/guest` | A guest token, so a person without an account can join a race. |
+| POST | `/live/guest-make` | Makes a race of eight for a person who is not signed in, under a codename made for the visit, and returns its code. |
 | POST | `/live/guest-race` | A race against recordings for someone who is not signed in. Keeps a day's count and nothing else. |
 | POST | `/live/guest-race/run` | Replays that race's run and answers its place. |
 | GET | `/live/mine` | Your averages over your last races, and how many you raced today. |
@@ -270,6 +271,7 @@ To run the service on your own machine, read `workers/api/README.md`.
 | PUT | `/live/names-switch` | Turns that on or off. |
 | POST | `/live/now` | Race now: finds or makes a race. |
 | GET | `/live/now/:id` | The recordings behind a Race now room. |
+| GET | `/live/now/:id/track` | live/now/<code>/track. |
 | POST | `/live/now/:id/wait` | Waits longer for someone to join. |
 | GET | `/live/online` | Who is online now to race. |
 | GET | `/live/online-switch` | Whether the account shows as online. |

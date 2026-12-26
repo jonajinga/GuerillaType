@@ -247,6 +247,7 @@ const DESCRIBE = {
   "PUT /live/race/:id/open": "Opens or closes the room to anyone.",
   "PUT /live/race/:id/board": "The maker sets the race's length, before its first start.",
   "POST /live/guest": "A guest token, so a person without an account can join a race.",
+  "POST /live/guest-make": "Makes a race of eight for a person who is not signed in, under a codename made for the visit, and returns its code.",
   "GET /live/status": "Answers yes when live races are on. Every live route answers 404 when they are off.",
   "GET /live/today": "Today's count and any race on now.",
   "GET /live/online": "Who is online now to race.",

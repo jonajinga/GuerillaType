@@ -714,6 +714,15 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
           if (out.state === "posted") rememberOwn(userId, board, res.windows);
           /* The rated run's line (S1): what it added to the rating. */
           if (out.state === "posted" && res && res.rating) out.rating = ratingRunLine(res.rating);
+          /* Whoever has just earned a rating meets the card on Compete's
+             page at once (pages/compete-stand.js keeps this note of the
+             last visit; a note already there for this person stands). */
+          if (out.state === "posted" && res && res.rating && Number(res.rating.points) > 0 && userId) {
+            try {
+              const n = JSON.parse(localStorage.getItem("gt:stand") || "null");
+              if (!n || n.id !== userId) localStorage.setItem("gt:stand", JSON.stringify({ id: userId, kind: "plain" }));
+            } catch { /* no storage */ }
+          }
           return out;
         } catch (err) {
           const code = err && err.code;

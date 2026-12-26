@@ -180,7 +180,8 @@ console.log("\n## S. Signed out");
   const sees = await page.evaluate(() => { const l = document.querySelector("#rival-sees"); const h = document.getElementById("rival-sees-h"); return { tag: l && l.tagName, labelled: l && l.getAttribute("aria-labelledby") === "rival-sees-h", head: h && h.textContent, items: l ? [...l.children].map((x) => x.textContent.trim()) : [], footnote: document.querySelector("#rival-switch .glist__footnote").textContent.length, help: document.getElementById("rival-help") ? document.getElementById("rival-help").textContent : "" }; });
   chk(sees.tag === "UL" && sees.labelled && /You and your rival see these about each other/.test(sees.head) && JSON.stringify(sees.items) === JSON.stringify(["Rank", "Codename", "Speed this week", "Change since last week", "Practiced today"]), "the Rival page shows what each of you sees as a short labelled list", JSON.stringify(sees));
   chk(sees.footnote < 100 && /Being rivals gives neither of you a way to write to the other/.test(sees.help), "the explanation is in the i box, and the note on the page is one short line", `${sees.footnote} characters`);
-  await page.goto(B + "/menu/compete/", { waitUntil: "load" });
+  /* The row is on Everything in Compete since Compete's page holds a handful of links (plans/competing.md, release 3). */
+  await page.goto(B + "/menu/compete/all/", { waitUntil: "load" });
   await page.waitForTimeout(500);
   chk((await competeRow(page, false)).value === "", "Compete's Your rival row shows no value");
   chk(asked.length === 0, "nothing asked the account service about a rival", asked.join(" "));

@@ -85,7 +85,7 @@ async function open(path, { width = 390, wait = 1200, first = true, duel = false
       /* `above`: somebody stands just ahead on this week's board. */
       const w = (window, period) => ({ window, period, rank: above && window === "week" ? 2 : 1, best, improved: first, ...(above && window === "week" ? { above: { handle: above, wpm: Number(best.wpm) + 1.2 } } : {}) });
       return json({ accepted: true, rank: 1, best, improved: first, computed: { ...mine, ms: 21345 }, board: b.board, period: "all", windows: b.board === "daily" ? [w("day", today)] : [w("all", "all"), w("week", WEEK)],
-        ...(b.board === "words-10" ? {} : { rating: { runPlace: first ? 1 : 2, added: first ? 80 : 47, improved: true } }) });
+        ...(b.board === "words-10" ? {} : { rating: { runPlace: first ? 1 : 2, added: first ? 80 : 47, improved: true, points: 880 } }) });
     }
     if (/\/spread$/.test(u.pathname)) { p.spreads++; return json({ total: spread.length, bands: spread }); }
     if (/^\/lb\/[^/]+\/proof\//.test(u.pathname)) { p.proofs.push(u.pathname + u.search); return json({ error: "not_found", message: "That run is no longer on the board." }, 404); }
@@ -145,6 +145,9 @@ const ranked = runs.map(async ({ width, first }) => {
   chk(b.title < b.verdictAt && b.verdictAt < b.side && b.side < b.noteAt && !b.eyebrow && !b.usual, `A. ${at}, the speed is first, the place under it, the rating under the figures`, JSON.stringify(b));
   chk(b.note === (first ? "+80 to your rating, your best run. Your time: 0:21.345." : "+47 to your rating, your 2nd best run. Your time: 0:21.345."), `A. ${at}, the rating and the exact time are one line`, b.note);
   chk(b.setup === "Ranked · 50 words", `A. ${at}, the line over the speed says the run is ranked`, b.setup);
+  /* A run that earned a rating leaves the note Compete's page reads, so its card is there at the next visit (pages/compete-stand.js). */
+  const stand = await p.evaluate(() => localStorage.getItem("gt:stand"));
+  chk(stand === JSON.stringify({ id: "u-1", kind: "plain" }), `A. ${at}, a rated run leaves the note that Compete's page keeps room by`, stand);
   chk(JSON.stringify(a.fixed) === JSON.stringify(b.fixed) && !b.wide, `A. ${at}, nothing moves when the answer comes (${first ? "a new best" : "a slower run"})`, JSON.stringify([a.fixed, b.fixed]));
   chk(!b.beat && p.spreads === 0, `C. ${at}, the card says its place, and not how much of the board it beat`, `${b.beat} ${p.spreads}`);
   if (first) {

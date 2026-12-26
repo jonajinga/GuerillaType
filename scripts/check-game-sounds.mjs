@@ -234,7 +234,7 @@ for (const g of GAMES) {
   chk(h.contexts === 0 && k.contexts === 1 && k.voices > 0 && !errors.length, "a round begun with no press makes it at the first key", JSON.stringify({ h, k, errors }));
   await ctx.close();
 }
-if ((await fetch(B + "/games/together/")).status === 200) {
+if ((await fetch(B + "/games/together/", { method: "HEAD" })).status === 200) {
   for (const [name, prefs, want] of [["on", {}, 1], ["off", { gameSounds: false }, 0]]) {
     const { ctx, p } = await open("/games/together/", prefs, { width: 390, height: 844 });
     await p.click('[data-tg-game="tug"]');

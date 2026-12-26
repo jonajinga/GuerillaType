@@ -36,4 +36,4 @@ Games and Endless lead to the page of each game and group (see [Game boards](/gu
 
 ### Where Compete is
 
-[Compete](/menu/compete/) is a menu of everything on this page and the pages beside it: ranked runs, the rating, weekly leagues, the weekly hour, your rival and duels. [Everything in Compete](/menu/compete/all/) lists each page. Under Compete → [Leaderboards](/menu/compete/#leaderboards), signed in, the Leaderboards row shows your best place.
+[Compete](/menu/compete/) opens with your rating this season, once you are signed in and have one, and Play. Under them are Race, what is on now with the time each has left, and Leaderboards, whose row shows your best place when you are signed in. [Everything in Compete](/menu/compete/all/) lists each page: ranked runs, the rating, weekly leagues, the weekly hour, your rival and duels.
