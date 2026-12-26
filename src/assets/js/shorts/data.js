@@ -19,10 +19,11 @@
    so the scripts can import it too. */
 
 import { SONG_ID } from "../engine/book-structure.js";
+import { dataUrl } from "../engine/data-url.js";
 
 export const SHORTS = {
   selftalk: { kind: "selftalk", dir: "self-talk", shards: 2, list: "/self-talk/", listName: "self-talk", one: "line", many: "lines", mode: "selftalk" },
-  fact: { kind: "fact", dir: "facts", shards: 4, longDir: "long-facts", longShards: 8, list: "/facts/", listName: "facts", one: "fact", many: "facts", mode: "fact" },
+  fact: { kind: "fact", dir: "facts", shards: 4, longDir: "long-facts", list: "/facts/", listName: "facts", one: "fact", many: "facts", mode: "fact" },
 };
 
 export const THEMES = [["calm", "Calm"], ["courage", "Courage"], ["persistence", "Persistence"], ["focus", "Focus"], ["kindness", "Kindness"], ["growth", "Growth"]];
@@ -42,16 +43,12 @@ export function shortShard(kind, id) {
 }
 
 /* A long fact (plans/rating-and-competition.md, "Long facts") is a fact
-   whose id starts "lf-"; it is kept in its own files, /data/long-facts/
-   <n>.json, in longShards of them, by the same hash. scripts/import-long-
-   facts.mjs writes them with this function. */
+   whose id starts "lf-" and names its topic: "lf-space-0012". The long
+   facts are kept a file to a topic, /data/long-facts/<topic>.json, on the
+   data host (engine/data-url.js), each an object of records by id in the
+   list's order (scripts/import-long-facts.mjs). */
 export const isLongId = (id) => typeof id === "string" && id.startsWith("lf-");
-export function longShard(id) {
-  let h = 2166136261;
-  const s = String(id);
-  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
-  return (h >>> 0) % SHORTS.fact.longShards;
-}
+export const longTopic = (id) => { const m = /^lf-([a-z]+)-\d+$/.exec(String(id)); return m && TOPIC_NAME.has(m[1]) ? m[1] : null; };
 
 export const isShortId = (id) => typeof id === "string" && id.length <= 80 && SONG_ID.test(id);
 
@@ -59,7 +56,7 @@ const files = new Map();
 function shard(kind, n, long = false) {
   const key = `${kind}${long ? "-long" : ""}:${n}`;
   if (!files.has(key)) {
-    const p = fetch(`/data/${long ? SHORTS[kind].longDir : SHORTS[kind].dir}/${n}.json`, { cache: "default" }).then((r) => {
+    const p = fetch(long ? dataUrl(`/data/long-facts/${n}.json`) : `/data/${SHORTS[kind].dir}/${n}.json`, { cache: "default" }).then((r) => {
       if (!r.ok) throw Object.assign(new Error(`${kind} ${n}: HTTP ${r.status}`), { kind: "offline" });
       return r.json();
     });
@@ -75,10 +72,25 @@ function shard(kind, n, long = false) {
 export async function loadShort(kind, id) {
   if (!SHORTS[kind] || !isShortId(id)) return null;
   const long = kind === "fact" && isLongId(id);
-  const all = await shard(kind, long ? longShard(id) : shortShard(kind, id), long);
+  if (long && !longTopic(id)) return null;
+  const all = await shard(kind, long ? longTopic(id) : shortShard(kind, id), long);
   const r = all && Object.prototype.hasOwnProperty.call(all, id) ? all[id] : null;
   if (!r || typeof r.text !== "string") return null;
   return { ...r, kind, title: shortTitle(kind, r), chapters: [{ title: "", paragraphs: [{ id: "p0", text: r.text }] }] };
+}
+
+/* A topic's long facts, in the list's order. Throws as loadShort does. */
+export const longFacts = async (topic) => Object.values(await shard("fact", topic, true));
+
+/* What Next and Previous go through, each row { id, text }: a line's whole
+   list, and for a fact its own topic's, long or short. */
+export async function siblingRows(kind, id) {
+  if (kind === "fact" && isLongId(id)) return longFacts(longTopic(id));
+  const r = await fetch(`/data/${SHORTS[kind].dir}.json`, { cache: "default" });
+  const rows = r.ok ? await r.json() : [];
+  if (!Array.isArray(rows)) return [];
+  const me = kind === "fact" ? rows.find((x) => x && x.id === id) : null;
+  return me ? rows.filter((x) => x.topic === me.topic) : rows;
 }
 
 export const topicName = (t) => TOPIC_NAME.get(t) || "Fact";

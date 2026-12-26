@@ -28,7 +28,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { batchNames, buildShards, signOff } from "./import-long-facts.mjs";
+import { batchNames, buildTopics, signOff } from "./import-long-facts.mjs";
 import { typedOk } from "../src/assets/js/util/typeset.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -50,9 +50,9 @@ if (FROZEN && fs.existsSync(OUT)) {
   process.exit(1);
 }
 
-/* The facts as buildShards gives them to the site, in id order. */
+/* The facts as buildTopics gives them to the site, in id order. */
 const built = {};
-for (const shard of buildShards([batch])) Object.assign(built, shard);
+for (const shard of Object.values(buildTopics([batch]))) Object.assign(built, shard);
 const list = Object.values(built)
   .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
   .map((f) => ({ id: f.id, topic: f.topic, band: f.band, text: f.text, source: { title: f.source.title, publisher: f.source.publisher, url: f.source.url } }));

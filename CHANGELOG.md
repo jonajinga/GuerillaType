@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 1070: the long facts by topic, from the data host (2026-12-26)
+
+- plans/facts.md, "The Facts page and the data host". The long facts are kept a file to a topic and served from the data host. **Run `npm run r2-sync` before the deploy.**
+- /facts/ asks for a topic when its fold is opened, with a line and Try again when the host does not answer. Each topic has a plain page, /facts/<topic>/, sixteen in all.
+- Next and Previous on a fact stay in its topic, in the reader and on the practice page. /data/long-facts.json and the eight numbered files are gone; a page left open from before the deploy says that a long fact did not load, until it is reloaded.
+- Gates: `long-facts` holds each of these pages under 60 KB compressed, and `facts` opens the folds, cuts the host off, and tries again. `r2-data` knows the folder.
+
 ## Release 1069: the text before the keys (2026-12-26)
 
 - Release 1039 drew the site's keys in the first paint with the text, and the text waited for them. On a phone slowed four times, on a line of 3.2 Mbit/s with 100 ms of delay, pages compressed as the site sends them, the middle of 15 rounds by turns: the text of a test came at 781 ms, from 728 before that release. It now comes at 748, a lesson's at 774 (from 810, and 754 before), and a book page's at 862 (from 912, and 840 before).

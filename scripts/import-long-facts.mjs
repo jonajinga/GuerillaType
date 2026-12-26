@@ -4,7 +4,7 @@
    checked against the source the Wikipedia article cites for it.
 
    A batch is scripts/lib/long-facts/<batch>.json (see its README). This
-   builds src/data/long-facts/<n>.json from every batch that has the
+   builds src/data/long-facts/<topic>.json from every batch that has the
    sign-off, notes/long-facts/<batch>.md, and from no other. With
    no signed batch it builds nothing, and the site says nothing of long
    facts.
@@ -31,13 +31,12 @@ import fs from "node:fs";
 import path from "node:path";
 import { EVIDENCE_DIR, evidenceFile, batchEvidence, numbers, numberSpans, numberFound, words } from "./lib/long-facts-rules.mjs";
 import { typesetProse } from "./lib/typeset.mjs";
-import { SHORTS, longShard } from "../src/assets/js/shorts/data.js";
+import { longTopic, TOPICS } from "../src/assets/js/shorts/data.js";
 
 export const BATCH_DIR = "scripts/lib/long-facts";
 export const NOTES_DIR = "notes/long-facts";
 export const OUT = "src/data/long-facts";
 export const CACHE = ".cache/long-facts";
-export const SHARDS = SHORTS.fact.longShards;
 
 export const wordCount = (s) => (String(s).match(/[\p{L}\p{N}]+(?:['’][\p{L}]+)?/gu) || []).length;
 
@@ -65,17 +64,22 @@ export function signOff(name, dir = NOTES_DIR) {
 
 export const signedBatches = () => batchNames().filter((n) => signOff(n).ok);
 
-export function buildShards(names = signedBatches()) {
-  const shards = Array.from({ length: SHARDS }, () => ({}));
-  for (const name of names) {
-    for (const f of readBatch(name)) {
-      shards[longShard(f.id)][f.id] = {
+/* Every signed fact, a file to a topic: { space: { <id>: record } }, each in
+   the order of its ids. An id names its topic, and the pages find a fact's
+   file by it, so one that names another stops the build. */
+export function buildTopics(names = signedBatches()) {
+  const out = {};
+  const all = names.flatMap(readBatch).sort((a, b) => (a.id < b.id ? -1 : 1));
+  for (const [topic] of TOPICS) {
+    for (const f of all.filter((x) => x.topic === topic)) {
+      if (longTopic(f.id) !== topic) throw new Error(`${f.id} is about ${topic}, and its id names another topic`);
+      (out[topic] ||= {})[f.id] = {
         id: f.id, text: typesetProse(f.text), words: wordCount(f.text), topic: f.topic, band: f.band, long: true,
         source: { title: f.source.title, publisher: f.source.publisher, url: f.source.url, checked: f.checked },
       };
     }
   }
-  return shards;
+  return out;
 }
 
 /* Where a fact's two pages are kept. */
@@ -249,11 +253,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   }
   const names = signedBatches();
   for (const n of batchNames()) if (!names.includes(n)) console.log(`not built: ${n} (${signOff(n).why})`);
-  const shards = buildShards(names);
+  const topics = buildTopics(names);
   fs.mkdirSync(OUT, { recursive: true });
   for (const f of fs.readdirSync(OUT)) fs.unlinkSync(path.join(OUT, f));
   let total = 0;
-  shards.forEach((o, n) => { const c = Object.keys(o).length; total += c; if (c) fs.writeFileSync(path.join(OUT, `${n}.json`), JSON.stringify(o) + "\n"); });
+  for (const [topic, o] of Object.entries(topics)) { total += Object.keys(o).length; fs.writeFileSync(path.join(OUT, `${topic}.json`), JSON.stringify(o) + "\n"); }
   if (!total) fs.rmSync(OUT, { recursive: true, force: true });
   console.log(`${total} long facts from ${names.length} signed batches. Now run scripts/import-facts.mjs, which lists their sources.`);
 }

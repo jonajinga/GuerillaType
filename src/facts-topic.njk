@@ -1,0 +1,31 @@
+---
+layout: layouts/base.njk
+pagination:
+  data: facts.longTopics
+  size: 1
+  alias: topic
+  addAllPagesToCollections: true
+permalink: "/facts/{{ topic.id }}/"
+eleventyComputed:
+  title: "Long facts: {{ topic.name }}"
+  description: "{{ topic.facts.length }} long facts, {{ topic.name | lower }}: two to four sentences each, checked against a named source. Read one or type it."
+---
+{#- One topic's long facts, whole in the page: what a person without
+    scripts and a search engine read, since /facts/ asks for a topic's facts
+    only when its fold is opened (plans/facts.md, "The Facts page and the
+    data host"). A row is the one shorts/long-folds.js draws. No script of
+    its own. -#}
+<header class="page-title ap-title">
+  <h1 class="page-title__heading">{{ topic.name }}</h1>
+</header>
+<ul class="lib-list lc-list">
+  {%- for f in topic.facts %}
+  <li class="lib-item lc-row short-row">
+    <div class="lib-item__main">
+      <a class="lib-item__title short-row__text" id="{{ f.id }}" href="/practice/?book=fact:{{ f.id }}">{{ f.text | reading }}</a>
+      <p class="lib-item__line">{{ f.words }} words · Source: <a href="{{ f.source.url }}" rel="noopener">{{ f.source.title }}</a>, {{ f.source.publisher }}</p>
+    </div>
+    <a class="btn btn--small lib-item__type" href="/read/?fact={{ f.id }}" aria-describedby="{{ f.id }}">Read</a>
+  </li>
+  {%- endfor %}
+</ul>
