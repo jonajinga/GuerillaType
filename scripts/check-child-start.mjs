@@ -52,13 +52,13 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { asks, big, bumpSteps, drawnRows, ends, findGroups, findSteps, lettersOf, MOST, nameSteps, PLACES, shows, stops } from "../src/assets/js/firstkeys/steps.js";
-import { WORD_LESSONS, wordSteps } from "../src/assets/js/firstkeys/words.js";
+import { ROW_LESSONS, rowSteps, WORD_LESSONS, wordSteps } from "../src/assets/js/firstkeys/words.js";
 import { isBlocked } from "../src/assets/js/engine/wordfilter.js";
 import { home, place } from "../src/assets/js/firstkeys/places.js";
 import "../src/assets/js/firstkeys/places-more.js";
 import CHILD from "../src/_data/childAway.js";
 import READING from "../src/_data/childBooks.js";
-import { getLayout, LAYOUT_LIST } from "../src/assets/js/engine/layouts.js";
+import { fingerForKey, getLayout, LAYOUT_LIST } from "../src/assets/js/engine/layouts.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (f) => readFileSync(join(ROOT, f), "utf8"), bare = (f) => read(f).replace(/\/\*[\s\S]*?\*\//g, "");
@@ -96,7 +96,15 @@ console.log("\n## A2. The path, in every layout");
   chk(st.length === 12 && st.slice(0, 6).every((x) => x.lit) && st.slice(6).every((x) => !x.lit) && st.slice(6).map((x) => x.ch).sort().join("") === "aemost" && st.slice(6).map((x) => x.ch).join("") !== "amoste", "a lesson is each key shown, then the same keys alone in another order");
   chk([3, 4, 5, 6].every((n) => { const l = [..."abcdef"].slice(0, n), t = findSteps(l); return t.length === 2 * n && new Set(t.slice(n).map((x) => x.ch)).size === n; }), "whatever the number of letters");
   const list = stops("qwerty"), touch = stops("qwerty", true);
-  chk(list.map((x) => x.kind).join(" ") === "play name find find find find find word word word word bumps echo rest" && J(touch) === J(list) && list.map((x) => x.hill).join("") === "11111111111222" && !stops("russian").some((x) => x.kind === "word"), "the stops: play, a name, the letters, and the words where the layout has their letters, on the first hill; the two bumps, Echo, and Rest on the second");
+  chk(list.map((x) => x.kind).join(" ") === "play name find find find find find word word word word bumps echo rest row row story" && J(touch) === J(list) && list.map((x) => x.hill).join("") === "11111111111222222" && !stops("russian").some((x) => x.kind === "word") && !stops("dvorak").some((x) => x.kind === "row" || x.kind === "story"), "the stops: play, a name, the letters, and the words where the layout has their letters, on the first hill; the two bumps, Echo, Rest, and, where the middle row has their letters, its words and its story on the second");
+  {
+    /* The middle row in words. */
+    const words = ROW_LESSONS.flatMap((l) => l.words), st = rowSteps(["dad", "lad", "flag"], (c) => fingerForKey(c, "qwerty"));
+    chk(words.every((w) => /^[asdfghjkl]{3,5}$/.test(w)) && new Set(words).size === words.length && !words.some((w) => isBlocked(w)), `the words of the middle row: made of its nine letters, none twice, and all through the word filter (${words.length})`, words.filter((w) => isBlocked(w)).join());
+    chk(st.map((x) => x.ch).join("") === "dad lad flag" && st.filter((x) => x.space).length === 2 && st.filter((x) => !x.space).every((x, i) => x.at === i) && st[0].finger === "L_middle" && st[11].finger === "L_index" && asks(st[0]) === "Press D with your left middle finger." && asks(st[2]) === "Press D." && asks(st[3]) === "Press the long key with a thumb.", "a lesson of the middle row is its words with the long key between them, each key with its finger, told the first time the key comes");
+    const drawn = ROW_LESSONS.map((l) => [l.id, place(`row-${l.id}`), l.words.join("").length]).filter(([, svg, n]) => { const ns = new Set([...svg.matchAll(/class="fkw" data-n="(\d+)"/g)].map((m) => +m[1])); return ns.size !== n || Math.max(...ns) !== n || !/fkp-pet/.test(svg) || !/aria-label="[A-Z][^"]{8,}\."/.test(svg) || /<text|undefined|NaN|<image|filter=/.test(svg); });
+    chk(!drawn.length, "each lesson of the middle row has a place where every letter draws a part, with something alive and a sentence that tells it, and no word written in the picture", drawn.map((x) => x[0]).join());
+  }
   {
     const words = WORD_LESSONS.flatMap((l) => l.words), st = wordSteps(["sun", "owl", "bee"]);
     chk(WORD_LESSONS.every((l) => l.words.length === 3) && words.every((w) => /^[a-z]{3}$/.test(w)) && new Set(words).size === words.length && !words.some((w) => isBlocked(w)), `the words: three to a lesson, three letters each, none twice, and all through the word filter (${words.length})`, words.filter((w) => isBlocked(w)).join());
@@ -283,7 +291,7 @@ else {
     /* The second hill: the hands. */
     await p.click("[data-hill]");
     const more = await p.$$eval(".fkp-stop", (e) => e.map((x) => x.getAttribute("aria-label")));
-    chk(J(more) === J(["Two bumps, F and J", "Echo", "Rest", "Back"]) && await p.evaluate(() => document.activeElement && document.activeElement.hasAttribute("data-hill")), "the second hill has the two bumps, Echo, and Rest, and a way back, which the keyboard is left on", J(more));
+    chk(J(more) === J(["Two bumps, F and J", "Echo", "Rest", "dad, lad, flag", "glass, flask, salad", "A Sad Salad", "Back"]) && await p.evaluate(() => document.activeElement && document.activeElement.hasAttribute("data-hill")), "the second hill has the two bumps, Echo, Rest, the words of the middle row, and its story, and a way back, which the keyboard is left on", J(more));
     await p.keyboard.press("Enter");
     chk(await p.locator("[data-stop]").count() === 11, "and Enter there goes back");
     await p.evaluate(() => document.activeElement && document.activeElement.blur());
@@ -417,6 +425,13 @@ else {
       await d.close();
     }
   }
+  /* No letter is cut by a finger: by measure, the box of each letter shown and the box of the hands (with their line) do not meet. */
+  const apart = (q, letters, within) => q.evaluate(([sel, box]) => {
+    const line = parseFloat(document.querySelector(`${box} .fkh-line`).getAttribute("stroke-width")) / 2, hands = [...document.querySelectorAll(`${box} .fkh-hand .fkh-line`)].map((h) => h.getBoundingClientRect());
+    const top = Math.min(...hands.map((h) => h.top)) - line, out = [];
+    for (const e of document.querySelectorAll(sel)) { const t = [...e.childNodes].find((x) => x.nodeType === 3 && x.textContent.trim()) || e.querySelector("svg") || e; let r; if (t.nodeType === 3) { const g = document.createRange(); g.selectNodeContents(t); r = g.getBoundingClientRect(); } else r = t.getBoundingClientRect(); if (r.width && r.bottom > top) out.push(`${e.textContent.trim()} ${Math.round(r.bottom - top)}`); }
+    return { n: document.querySelectorAll(sel).length, hands: hands.length, out };
+  }, [letters, within]);
   console.log("\n## N. Echo and Rest");
   {
     /* Echo: the frogs sing a tune, its keys stand in the words, and the child plays it back. Five tunes, a lily for each. */
@@ -462,12 +477,7 @@ else {
     for (const k of "fdsajkl;") await p.keyboard.up(k);
     await c.close();
     /* No letter is cut by a finger: by measure, the box of each letter shown and the box of the hands (with their line) do not meet. At 1440, on a tablet's width, and at the narrowest width a real keyboard is likely at. */
-    const apart = (q, letters, within) => q.evaluate(([sel, box]) => {
-      const line = parseFloat(document.querySelector(`${box} .fkh-line`).getAttribute("stroke-width")) / 2, hands = [...document.querySelectorAll(`${box} .fkh-hand .fkh-line`)].map((h) => h.getBoundingClientRect());
-      const top = Math.min(...hands.map((h) => h.top)) - line, out = [];
-      for (const e of document.querySelectorAll(sel)) { const t = [...e.childNodes].find((x) => x.nodeType === 3 && x.textContent.trim()) || e.querySelector("svg") || e; let r; if (t.nodeType === 3) { const g = document.createRange(); g.selectNodeContents(t); r = g.getBoundingClientRect(); } else r = t.getBoundingClientRect(); if (r.width && r.bottom > top) out.push(`${e.textContent.trim()} ${Math.round(r.bottom - top)}`); }
-      return { n: document.querySelectorAll(sel).length, hands: hands.length, out };
-    }, [letters, within]);
+
     for (const [width, height] of [[1440, 900], [820, 1180], [600, 800]]) {
       const { p: q, c: d } = await open({ viewport: { width, height } });
       await q.click("[data-hill]"); await q.click('[data-stop="bumps"]'); await until(q, "F has a small bump. Press F with your left pointing finger.");
@@ -478,6 +488,44 @@ else {
       await q.click("#fk-leave"); await q.click('[data-stop="rest"]'); await readUntil(() => ask(q), (t) => t === "Hold F.");
       const b = await apart(q, ".fkl-rest-cap", "#fk-live");
       chk(b.n === 8 && b.hands === 2 && !b.out.length, `${width} wide, Rest: all eight letters stand whole above the fingertips`, J(b));
+      await d.close();
+    }
+  }
+  console.log("\n## P. The middle row in words");
+  {
+    const { p, c } = await open({ prefs: { firstKeysVoice: false } });
+    await p.click("[data-hill]"); await p.click('[data-stop="row-picnic"]');
+    chk(await until(p, "Press D with your left middle finger.") && await p.getAttribute("#fk-scene svg", "data-place") === "row-picnic" && await p.locator(".fk__row").evaluateAll((e) => e.filter((x) => x.getBoundingClientRect().height > 0).length) === 1 && await p.locator("#fk-hands .fkh-hand").count() === 2, "a lesson of the middle row opens in its place, with that row alone drawn under two hands, and asks for a key by its finger");
+    /* The brass finger lies on the key asked for, and no shown letter is under a finger. */
+    const on = () => p.evaluate(() => { const k = document.querySelector(".fk__cap.is-lit, .fk__cap.is-want"), f = document.querySelector("#fk-hands .fkh-now"); if (!k || !f) return false; const a = k.getBoundingClientRect(), b = f.getBoundingClientRect(); return b.left < a.right && b.right > a.left && b.top > a.top && b.top < a.bottom; });
+    chk(await on(), "the finger in brass lies on the key asked for");
+    const keys = "dad lad flag"; let parts = 0, spaced = false, reach = false, told = [];
+    for (const k of keys) {
+      const want = k === " " ? "Press the long key with a thumb." : null;
+      await readUntil(() => ask(p), (t) => (want ? t === want : new RegExp(`^Press ${k.toUpperCase()}[ .]`).test(t)));
+      told.push(await ask(p));
+      if (k === " ") spaced = spaced || (await p.locator("#fk-hands .fkh-long.is-lit").count() === 1 && await p.locator("#fk-hands .fkh-now").count() === 2);
+      if (k === "g") reach = await p.evaluate(() => { const g = [...document.querySelectorAll(".fk__cap")].find((e) => e.dataset.ch === "g").getBoundingClientRect(), f = document.querySelector("#fk-hands .fkh-now").getBoundingClientRect(); return f.left < g.right && f.right > g.left && f.top > g.top && f.top < g.bottom; });
+      await p.waitForTimeout(80); await p.keyboard.press(k === " " ? "Space" : k); await p.waitForTimeout(720);
+      if (k !== " ") parts++;
+      if (k === "d" && parts === 1) chk(await p.locator("#fk-scene .fkw.is-on").evaluateAll((e) => new Set(e.map((x) => x.dataset.n)).size) === 1, "the first letter draws the first part");
+    }
+    chk(spaced, "between words the long key and both thumbs are brass, and the long key is asked for in words");
+    chk(reach, "for G the pointing finger reaches: its tip lies on the G key");
+    chk(told[0] === "Press D with your left middle finger." && told[2] === "Press D." && told[4] === "Press L with your right ring finger.", "a key's finger is named the first time that key comes, and then the key alone", J(told.slice(0, 5)));
+    chk(await readUntil(() => state(p), (t) => t === "end", { timeout: 6000 }) === "end" && await p.locator("#fk-scene .fkw.is-on").evaluateAll((e) => new Set(e.map((x) => x.dataset.n)).size) === 10 && (await p.evaluate(() => localStorage.getItem("gt:first-keys"))).includes('"row-picnic"'), "ten letters draw ten parts, the long key draws none, and the stop is done");
+    await p.click("#fk-out"); await p.click("[data-hill]");
+    /* The story of the middle row is a picture story on its own page; the stop is done once it is opened. */
+    await p.click('[data-stop="story-salad"]');
+    await p.waitForURL(/\/picture-stories\/play\/\?s=salad/);
+    chk(await p.waitForSelector("#story[data-ready]").then(() => true, () => false) && (await p.evaluate(() => localStorage.getItem("gt:first-keys"))).includes('"story-salad"'), "the last stop opens the picture story written for the middle row, and is done");
+    await c.close();
+    for (const [width, height] of [[1440, 900], [1280, 720], [820, 1180], [600, 800]]) {
+      const { p: q, c: d } = await open({ viewport: { width, height } });
+      await q.click("[data-hill]"); await q.click('[data-stop="row-table"]'); await until(q, "Press G with your left pointing finger.");
+      const a = await apart(q, ".fk__row.is-home .fk__legend", "#fk-hands");
+      const v = await q.evaluate(() => { const r = [...document.querySelectorAll("#fk-ask,#fk-tiles,#fk-hands,#fk-scene")].map((e) => e.getBoundingClientRect()); return { foot: Math.round(Math.max(...r.map((x) => x.bottom))), wide: document.documentElement.scrollWidth <= innerWidth }; });
+      chk(a.n === 9 && a.hands === 2 && !a.out.length && v.wide && v.foot <= height, `${width} by ${height}, the middle row: the place, the word, and the hands to the wrist are on one screen, and no letter is under a finger`, J({ ...a, ...v }));
       await d.close();
     }
   }

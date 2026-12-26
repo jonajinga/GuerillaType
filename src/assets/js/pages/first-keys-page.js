@@ -15,11 +15,12 @@
 
 import { getActive } from "../profiles.js";
 import { asks, big, bumpSteps, drawnRows, ends, findSteps, homeKeys, lettersOf, nameSteps, shows, stops } from "../firstkeys/steps.js";
+import { fingerForKey } from "../engine/layouts.js";
 import { over } from "../firstkeys/hands.js";
 import { start as startEcho } from "../firstkeys/echo.js";
 import { start as startRest } from "../firstkeys/rest.js";
 import { markDone, readDone } from "../firstkeys/kept.js";
-import { wordSteps } from "../firstkeys/words.js";
+import { rowSteps, wordSteps } from "../firstkeys/words.js";
 import { home, place, TALL_STEP, view } from "../firstkeys/places.js";
 import { putLetter } from "../firstkeys/letters.js";
 import "../firstkeys/places-more.js";
@@ -106,7 +107,7 @@ function drawBoard() {
   board.style.setProperty("--wide", wide);
   board.replaceChildren(...rows.map((r) => {
     const row = document.createElement("div");
-    row.className = "fk__row";
+    row.className = r.keys.some((k) => k.code === "KeyF") ? "fk__row is-home" : "fk__row";
     row.style.setProperty("--in", r.in);
     for (const k of r.keys) {
       const e = document.createElement(touch ? "button" : "span");
@@ -129,9 +130,9 @@ function drawBoard() {
 }
 /* The two hands, laid over the drawn keyboard with each fingertip on its own key and the thumbs on a long key drawn beneath (firstkeys/hands.js). They are measured from the keys themselves, so that they fit any layout and any width. */
 const handsBox = $("fk-hands");
-let handsFor = "";
-function drawHands(finger = handsFor) {
-  handsFor = finger;
+let handsFor = "", handsReach = "";
+function drawHands(finger = handsFor, reach = handsReach) {
+  handsFor = finger; handsReach = reach;
   handsBox.hidden = !finger;
   root.classList.toggle("fk--hands", !!finger);
   if (!finger) return;
@@ -143,12 +144,16 @@ function drawHands(finger = handsFor) {
   const blank = [], lone = (x, y) => { const k = board.querySelector(".fk__cap").getBoundingClientRect(), b = parseFloat(getComputedStyle(board.querySelector(".fk__cap")).borderLeftWidth) || 0; blank.push([x - k.width / 2 + b, y - k.height / 2, k.width - 2 * b, k.height]); return [x, y]; };
   if (!at.Semicolon) at.Semicolon = lone(at.KeyL[0] + (at.KeyL[0] - at.KeyK[0]), at.KeyL[1]);
   if (!at.KeyA) at.KeyA = lone(at.KeyS[0] - (at.KeyD[0] - at.KeyS[0]), at.KeyS[1]);
-  const first = rows[0].getBoundingClientRect(), last = rows[rows.length - 1].getBoundingClientRect(), pitch = rows.length > 1 ? (last.top - first.top) / (rows.length - 1) : u * 1.24;
+  /* A pointing finger reaches to the key beside its own (G or H on the middle row): its tip goes there. */
+  const far = reach && [...board.querySelectorAll(".fk__cap")].find((e) => e.dataset.ch === reach), [side, which] = finger.split("_");
+  if (far && which === "index") { const r = far.getBoundingClientRect(); at[side === "L" ? "KeyF" : "KeyJ"] = [r.left - box.left + r.width / 2, r.top - box.top + r.height / 2, r.width]; }
+  /* In a lesson of the middle row only that row is drawn, and the long key lies right beneath it. */
+  const seen = rows.filter((r) => r.getBoundingClientRect().height > 0), first = seen[0].getBoundingClientRect(), last = seen[seen.length - 1].getBoundingClientRect(), pitch = seen.length > 1 ? (last.top - first.top) / (seen.length - 1) : last.height * 1.3;
   const long = [at.KeyD[0] - u / 2, last.top - box.top + pitch, at.KeyK[0] - at.KeyD[0] + u, last.height];
   const height = long[1] + u * 2.2;
   /* The hands may reach a key's width past the keys on either side, where the drawn keyboard stops short of the little finger's key. */
   handsBox.style.cssText = `height:${height}px;left:${-u}px;width:${box.width + 2 * u}px`;
-  handsBox.innerHTML = over({ u, pad: u, blank, width: box.width, height, long, L: { pinky: at.KeyA, ring: at.KeyS, middle: at.KeyD, index: at.KeyF }, R: { index: at.KeyJ, middle: at.KeyK, ring: at.KeyL, pinky: at.Semicolon } }, finger);
+  handsBox.innerHTML = over({ u, pad: u, blank, lit: which === "thumb", width: box.width, height, long, L: { pinky: at.KeyA, ring: at.KeyS, middle: at.KeyD, index: at.KeyF }, R: { index: at.KeyJ, middle: at.KeyK, ring: at.KeyL, pinky: at.Semicolon } }, finger);
 }
 addEventListener("resize", () => { if (handsFor) drawHands(); });
 /* The first time a letter is asked for, it shows on its key a little before the hand comes, so that a child sees the letter and then where to press. */
@@ -177,14 +182,17 @@ function show() {
   if (s.word == null) for (const [i, t] of [...$("fk-tiles").children].entries()) t.classList.toggle("is-now", i === s.at);
   light(s.lit, s.lit && !told.has(`lit ${s.ch}`));
   /* In Two bumps the two hands lie under the keys, and the finger that should press is brass. */
-  drawHands(s.finger || "");
+  drawHands(s.finger || "", s.finger && s.word != null ? s.ch : "");
   for (const h of scene.querySelectorAll(".fkp-h")) h.classList.toggle("is-now", +h.dataset.at === s.at);
   if (!s.lit) { if (s.word != null) flyTo($("fk-tiles").children[s.letter] || $("fk-tiles"), true); else flyTo(scene.querySelector(`.fkp-h[data-at="${s.at}"]`) || $("fk-key")); }
   /* The voice names a key the first time it is asked for, speaks once at the turn, and then keeps quiet. */
-  const first = s.word != null ? `word ${s.word}` : s.lit ? `lit ${s.ch}` : "alone";
+  const first = s.space ? "long key" : s.word != null ? `word ${s.word}` : s.lit ? `lit ${s.ch}` : "alone";
   /* In a lesson of words the voice says the word, once, as it begins: the keys are on the tiles. */
-  if (!told.has(first)) { told.add(first); say(s.word != null ? stop.words[s.word] : asks(s)); }
+  if (!told.has(first)) { told.add(first); say(s.word != null && !s.space ? stop.words[s.word] : asks(s)); }
+  /* In the middle row a key's finger is told the first time that key comes, after the word. */
+  else if (s.finger && s.first && s.word != null && !told.has(`finger ${s.ch}`)) { told.add(`finger ${s.ch}`); say(asks(s)); }
   if (s.word != null) drawTiles(s);
+  if (s.space) fly.hidden = true;
   /* When a child waits, the hand and the light go to the key first. The voice comes only after that. */
   clearTimeout(wait);
   if (!s.lit) wait = setTimeout(() => { light(true); wait = setTimeout(() => say(shows(s)), HELP_MS); }, HELP_MS);
@@ -219,7 +227,7 @@ function press(ch) {
     if (pet) { pet.classList.add("is-glad"); setTimeout(() => pet.classList.remove("is-glad"), 420); }
     if (newest) flyTo(newest);
     /* The voice says the word again as its thing is whole. */
-    if (s.letter === 2) say(stop.words[s.word]);
+    if (s.end) say(stop.words[s.word]);
   } else if (held) {
     if (s.lit) held.classList.add("is-lit"); else if (opens) opens.classList.add("is-open");
     pic.style.setProperty("--lit", scene.querySelectorAll(".fkp-h.is-lit").length / scene.querySelectorAll(".fkp-h").length);
@@ -251,7 +259,8 @@ function go(state) {
   /* A lesson's place stays through its end, finished. */
   const placed = !!stop && PLACED.has(stop.kind) && (state === "play" || state === "end");
   root.classList.toggle("fk--free", placed && stop.kind === "play");
-  root.classList.toggle("fk--word", placed && stop.kind === "word");
+  root.classList.toggle("fk--word", placed && (stop.kind === "word" || stop.kind === "row"));
+  root.classList.toggle("fk--row", placed && stop.kind === "row" && state === "play");
   scene.hidden = !placed;
   root.classList.toggle("fk--place", placed);
   clearTimeout(wait);
@@ -269,14 +278,14 @@ function go(state) {
 let live = null;
 
 /* The kinds of stop whose lesson has a place: letters to find, words to make, Play, and the two lessons of the hands. */
-const PLACED = new Set(["find", "word", "play", "echo", "rest"]);
+const PLACED = new Set(["find", "word", "row", "play", "echo", "rest"]);
 /* The hill in view: the one of the stop that is next. */
 let hill = 1;
 /* ---- the path ---- */
 /* A phone, and a tablet held upright, have a tall path that is scrolled, a few stops at a time. */
 const isTall = () => innerWidth < 620 || (innerWidth < 1000 && innerHeight > innerWidth);
 /* What a screen reader is told of a stop: its letters, as the keys have them. */
-const says = (st) => (st.kind === "echo" ? "Echo" : st.kind === "rest" ? "Rest" : st.kind === "play" ? "Play" : st.kind === "name" ? "Letters" : st.kind === "bumps" ? `Two bumps, ${st.letters.map(big).join(" and ")}` : st.kind === "word" ? st.words.join(", ") : st.letters.map(big).join(" "));
+const says = (st) => (st.kind === "story" ? st.title : st.kind === "row" ? st.words.join(", ") : st.kind === "echo" ? "Echo" : st.kind === "rest" ? "Rest" : st.kind === "play" ? "Play" : st.kind === "name" ? "Letters" : st.kind === "bumps" ? `Two bumps, ${st.letters.map(big).join(" and ")}` : st.kind === "word" ? st.words.join(", ") : st.letters.map(big).join(" "));
 const nextStop = () => { const done = readDone(); return LIST.find((st) => !done.includes(st.id)) || LIST[LIST.length - 1]; };
 function drawHome() {
   const box = $("fk-path"), tall = isTall(), done = readDone();
@@ -338,6 +347,9 @@ function open(st) {
   if (st.kind === "find") return startFind();
   if (st.kind === "word") return startWord();
   if (st.kind === "play") return startPlay();
+  if (st.kind === "row") return startRow();
+  /* The story written for the middle row is a picture story, on its own page. The stop is done once it is opened. */
+  if (st.kind === "story") { markDone(st.id); location.href = st.href; return; }
   if (st.kind === "echo") return startLive(startEcho);
   if (st.kind === "rest") return startLive(startRest);
   /* A child's place knows the name. Elsewhere a grown person types it first. */
@@ -372,6 +384,13 @@ function startWord() {
   scene.innerHTML = place(stop.place);
   scene.firstElementChild.setAttribute("viewBox", view(innerWidth));
   begin(wordSteps(stop.words), "");
+}
+/* The middle row in words: the same, with the two hands over the row, the right finger in brass, and the long key between words. */
+function startRow() {
+  last = startRow;
+  scene.innerHTML = place(stop.place);
+  scene.firstElementChild.setAttribute("viewBox", view(innerWidth));
+  begin(rowSteps(stop.words, (ch) => fingerForKey(ch, layout)), "");
 }
 /* Play: no asking and no end. Any letter wakes its firefly for a moment, with its note; Leave ends it, and the stop is done from the first key. */
 const AWAKE_MS = 2600;
@@ -438,7 +457,7 @@ function finish() {
   /* After three lessons in one sitting, the way on is a kind stop, which a child may pass. */
   $("fk-out").textContent = sitting >= 3 ? "Done for today" : "Next";
   /* After a lesson of words the last word was just said, so the end waits a moment for it. */
-  if (stop && stop.kind === "word") setTimeout(() => { if (root.dataset.state === "end") say(ends(name)); }, WORD_SAID_MS); else say(ends(name));
+  if (stop && (stop.kind === "word" || stop.kind === "row")) setTimeout(() => { if (root.dataset.state === "end") say(ends(name)); }, WORD_SAID_MS); else say(ends(name));
   $("fk-done").focus({ preventScroll: true });
 }
 const WORD_SAID_MS = 1100;
@@ -486,7 +505,7 @@ addEventListener("keydown", (e) => {
   const ch = (emulator && emulator.translate(e)) || e.key;
   /* Tab, Escape, and Enter keep their own work. Space would scroll. */
   if (ch === " " && e.target.tagName !== "BUTTON") e.preventDefault();
-  if ([...ch].length !== 1 || ch === " ") return;
+  if ([...ch].length !== 1 || (ch === " " && !(steps[at] && steps[at].space))) return;
   e.preventDefault();
   e.stopPropagation();
   press(ch);

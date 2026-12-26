@@ -30,7 +30,24 @@ export const WORD_LESSONS = [
   { id: "wood", words: ["fox", "log", "bug"] },
 ];
 
-/* The keys of a lesson: the first word with each key shown, the others alone. `at` counts the keys from nought, and `word` says which word a key belongs to. */
+/* The middle row in words (release Y4): words made of the keys the fingers rest on and the two between, typed with the right fingers, with the long key between words. They stand where the layout has those letters on its middle row. A place draws one part for each letter, numbered on from 1 as above; the long key draws nothing. */
+export const ROW_LESSONS = [
+  { id: "picnic", words: ["dad", "lad", "flag"] },
+  { id: "table", words: ["glass", "flask", "salad"] },
+];
+
+/* The keys of a lesson: the first word with each key shown, the others alone. `at` counts the letters from nought, `word` says which word a key belongs to, and `end` marks a word's last letter. */
 export function wordSteps(words) {
-  return words.flatMap((w, wi) => [...w].map((ch, li) => ({ ch, at: wi * 3 + li, word: wi, letter: li, lit: wi === 0 })));
+  let n = 0;
+  return words.flatMap((w, wi) => [...w].map((ch, li, all) => ({ ch, at: n++, word: wi, letter: li, end: li === all.length - 1, lit: wi === 0 })));
+}
+/* The same with a finger for each key (finger(ch) names it), and the long key after every word but the last. A key's finger is told the first time that key comes. */
+export function rowSteps(words, finger) {
+  const seen = new Set(), out = [];
+  for (const s of wordSteps(words)) {
+    out.push({ ...s, finger: finger(s.ch), first: !seen.has(s.ch) });
+    seen.add(s.ch);
+    if (s.end && s.word < words.length - 1) { out.push({ ch: " ", space: true, at: s.at, word: s.word, letter: s.letter + 1, finger: "B_thumb", first: !seen.has(" "), lit: s.lit }); seen.add(" "); }
+  }
+  return out;
 }

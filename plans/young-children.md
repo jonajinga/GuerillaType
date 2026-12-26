@@ -237,6 +237,35 @@ Each is whole by itself. The first mends the fault the owner named: what a child
 
 Y1 can ship as soon as the two open choices are made. Nothing in it waits on a later release, and a child who never goes further has still found every letter.
 
+### What nobody has tried yet
+
+Everything in First keys was built and judged from pictures and from a machine pressing keys. No child has played it, no real slow tablet has drawn it, and no ear has heard it. This is the list to go through in one sitting, with a child if there is one. It grows with each release and loses a line only when somebody has done it.
+
+With a child (about four to eight), on a computer with a keyboard:
+
+1. The path: does the child press a stop, or a key, without being told? Is the signpost to the second hill found?
+2. Play: does every key wake its firefly at once, and does the child stay or wander off?
+3. The name, and one stop of letters: is the lit key found on the real keyboard from the drawn one? Is seven seconds the right wait before the hand comes?
+4. A stop of words: is each thing named aloud before its last key? The log is the doubtful one; "web" is ready in its place.
+5. Two bumps: do the fingers find F and J by feel? Do the drawn hands help, or does the child copy them upside down?
+6. Echo: is the tune heard as a tune, and played back in order? Is 650 milliseconds a note too quick?
+7. Rest: can a hand of that size hold four keys? Does the keyboard feel eight keys at once, or does each hand take its turn?
+8. The middle row in words: is the finger in brass followed, or does any finger press? Is the long key found with a thumb? Are a dad, a lad, a flag, a glass, a flask, and a salad named from the pictures alone?
+9. The end of a lesson: is Next pressed, and after three lessons is "Done for today" taken kindly?
+
+With the ears:
+
+10. The voice of the device, on at least two devices: does it say a single letter as its name, and "Hold" and the semicolon sensibly? Is it too quick?
+11. The notes: are they pleasant after ten minutes? Is anything too loud beside the voice?
+12. With Voice off and with Sound off: is anything lost that only they told?
+
+On a slow tablet and a phone:
+
+13. A stop of letters on a real tablet of some years: does the place fall back to the flat drawing when it should, and is a key answered at once?
+14. The tall path on a phone: is it scrolled, and is each stop pressed with a thumb?
+15. A stop of the second hill on a phone: is "This one needs a real keyboard." understood, and Next pressed?
+16. A keyboard joined to a tablet: does the first real key begin the lesson?
+
 ## Decisions, as first put
 
 Each with a reason and my choice. Where a rule of the site stands in the way, it is named. What became of each is under "Decisions made" below.

@@ -1,5 +1,7 @@
 /* The other places of First keys, each in a file of its own (places/). This file only gathers them, so that the page has one thing to load. */
 import { addPlace } from "./places.js";
+import rowPicnic from "./words/picnic.js";
+import rowTable from "./words/table.js";
 import pond from "./places/pond.js";
 import orchard from "./places/orchard.js";
 import hill from "./places/hill.js";
@@ -20,6 +22,8 @@ addPlace("word-meadow", wordMeadow);
 addPlace("word-farm", wordFarm);
 addPlace("word-porch", wordPorch);
 addPlace("word-wood", wordWood);
+addPlace("row-picnic", rowPicnic);
+addPlace("row-table", rowTable);
 addPlace("pond", pond);
 addPlace("orchard", orchard);
 addPlace("hill", hill);

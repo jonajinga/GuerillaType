@@ -2,6 +2,15 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## First keys: the middle row, in words (2026-12-26; its number is the coordinating session's to give)
+
+- Release Y4 of `plans/young-children.md`. Three stops more on the second hill, after Rest: two lessons of words made on the middle row, and the story written for it.
+- The lessons (`ROW_LESSONS` and `rowSteps` in `firstkeys/words.js`): dad, lad, flag at a picnic; glass, flask, salad on a table. Each letter draws one more part of the thing its word names, as in Word and picture, with as many parts as the word has letters. The two hands lie over the middle row alone, the finger for the letter is brass, and a pointing finger reaches to G or H. The voice says the word, and names a key's finger the first time that key comes.
+- The long key comes here for the first time: after each word but the last, "Press the long key with a thumb.", with both thumbs and the long key in brass.
+- The story stop opens *A Sad Salad* (`/picture-stories/play/?s=salad`) and is done once it is opened. The story page does not yet lead back to the path; a child comes back with the browser's Back.
+- These stops are English and stand only where the layout's middle row has their letters, as the lessons page already does for the story.
+- Not tried yet: no child has played it, no real slow tablet has drawn it, and nobody has listened to its voice or its notes.
+
 ## First keys: a second hill, for the hands (2026-12-26; its number is the coordinating session's to give)
 
 - Release Y3 of `plans/young-children.md`. The path is two hills now, as decided past twelve stops: the first holds Play, the name, the letters, and the words; the second, at dusk, holds Two bumps, Echo, and Rest. A signpost leads from one to the other, and the page opens on the hill of the stop that is next.

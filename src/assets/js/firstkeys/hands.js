@@ -15,7 +15,7 @@
    near the top at x 47, 87, 127, and 165 of the right hand (mirrored for
    the left). `finger` is "index", "middle", "ring", "pinky", "thumb", or
    nothing; over() takes it with its side, as "L_index", or one for each
-   hand, as "L_index,R_middle". */
+   hand, as "L_index,R_middle", or "B_thumb" for both thumbs. */
 
 export const FINGERTIPS = { index: 47, middle: 87, ring: 127, pinky: 165 };
 const INK = "var(--fg-0)", PAPER = "var(--bg-0)", BRASS = "var(--key, #E2A52B)";
@@ -82,13 +82,13 @@ function draw(tips, thumb, u, s, lit, foot) {
   return `<g class="fkh-hand"><path d="${d}" fill="${INK}" opacity=".2" transform="translate(${n(u * .07)} ${n(u * .11)})"/><path d="${d}" fill="${PAPER}"/>${brass}${tone}${marks}<path class="fkh-line" d="${d}" fill="none" stroke="${INK}" stroke-width="${n(edge)}" stroke-linejoin="round"/></g>`;
 }
 
-/* Both hands over a drawn keyboard. keys: { u, L: { pinky, ring, middle, index }, R: { ... }, long: [x, y, width, height], width, height, pad }, each finger [x, y] at the middle of its key. `blank` is a list of keys [x, y, width, height] to draw plain where the keyboard stops short of a finger, `only` ("L" or "R") draws one hand where two would cross, and `pad` is how far the picture reaches past the keys on each side. The long key is drawn here, since the lessons' keyboard has none. */
+/* Both hands over a drawn keyboard. keys: { u, L: { pinky, ring, middle, index }, R: { ... }, long: [x, y, width, height], width, height, pad }, each finger [x, y] at the middle of its key. `lit` paints the long key brass, when a thumb should press it; `blank` is a list of keys [x, y, width, height] to draw plain where the keyboard stops short of a finger, `only` ("L" or "R") draws one hand where two would cross, and `pad` is how far the picture reaches past the keys on each side. The long key is drawn here, since the lessons' keyboard has none. */
 export function over(keys, finger = "") {
-  const lit = Object.fromEntries(String(finger).split(",").map((x) => x.split("_"))), u = keys.u, drop = u * .36, pad = keys.pad || 0;
+  const lit = Object.fromEntries(String(finger).split(",").map((x) => x.split("_"))), both = lit.B || "", u = keys.u, drop = u * .36, pad = keys.pad || 0;
   const tips = (h) => Object.fromEntries(Object.entries(keys[h]).map(([k, [x, y]]) => [k, [x, y + drop]]));
   const [lx, ly, lw, lh] = keys.long, mid = ly + lh * .5;
-  const hand = (h, s) => draw(tips(h), [keys[h].index[0] - s * u * .95, mid], u, s, lit[h] || "", keys.height);
-  return `<svg class="fkh fkh--over" viewBox="${n(-pad)} 0 ${n(keys.width + 2 * pad)} ${n(keys.height)}" aria-hidden="true">${(keys.blank || []).map(([x, y, w, h]) => `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" rx="${n(u * .2)}" fill="var(--bg-2)"/>`).join("")}<rect class="fkh-long" x="${n(lx)}" y="${n(ly)}" width="${n(lw)}" height="${n(lh)}" rx="${n(u * .2)}" fill="var(--bg-2)"/>${keys.only === "R" ? "" : hand("L", -1)}${keys.only === "L" ? "" : hand("R", 1)}</svg>`;
+  const hand = (h, s) => draw(tips(h), [keys[h].index[0] - s * u * .95, mid], u, s, lit[h] || both, keys.height);
+  return `<svg class="fkh fkh--over" viewBox="${n(-pad)} 0 ${n(keys.width + 2 * pad)} ${n(keys.height)}" aria-hidden="true">${(keys.blank || []).map(([x, y, w, h]) => `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" rx="${n(u * .2)}" fill="var(--bg-2)"/>`).join("")}<rect class="fkh-long${keys.lit ? " is-lit" : ""}" x="${n(lx)}" y="${n(ly)}" width="${n(lw)}" height="${n(lh)}" rx="${n(u * .2)}" fill="${keys.lit ? BRASS : "var(--bg-2)"}"/>${keys.only === "R" ? "" : hand("L", -1)}${keys.only === "L" ? "" : hand("R", 1)}</svg>`;
 }
 
 export function hand(side = "R", finger = "") {

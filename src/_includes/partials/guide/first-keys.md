@@ -46,6 +46,12 @@ In **Echo** four frogs sing a short tune, and the child plays it back, one finge
 
 In **Rest** the fingers come down on their eight keys and stay there while two owls sleep. A hand too small to hold four keys at once is not ready for this hill yet, and may come back later. Some keyboards cannot feel eight keys at once, and then each hand takes its turn.
 
+### The middle row in words
+
+After Rest come two stops of words made on the middle row: dad, lad, and flag, then glass, flask, and salad. Two hands lie on the keys, and the finger for each letter is brass. Between words a thumb presses the long key. Each letter draws one more part of the thing its word names.
+
+The last stop opens *A Sad Salad*, a [picture story](/guide/picture-stories/) typed with the middle row alone. These stops are in English, and stand where the middle row of the keyboard layout has their letters.
+
 ### The voice in First keys
 
 The voice is the device's own, and no voice that runs on a server is used. It says a key the first time that key is asked for, and then it is quiet. **Again**, the button with the speaker, calls it back and lights the key. When a child waits, the hand goes to the key first, and the voice speaks only after that.

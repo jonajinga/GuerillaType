@@ -5,7 +5,7 @@
    wherever its pointing fingers rest. */
 
 import { fingerForKey, getLayout, keyCellFor, layoutRows } from "../engine/layouts.js";
-import { WORD_LESSONS } from "./words.js";
+import { ROW_LESSONS, WORD_LESSONS } from "./words.js";
 
 /* A name longer than this is a long time for somebody of five. */
 export const MOST = 12;
@@ -47,11 +47,13 @@ export const big = (ch) => ch.toLocaleUpperCase();
 export function asks(step) {
   const K = big(step.ch);
   /* A key of a word is asked for plainly each time: the word itself is what the voice says. */
+  if (step.space) return "Press the long key with a thumb.";
+  if (step.word != null && step.finger) return step.first ? `Press ${K} with your ${fingerSaid(step.finger)}.` : `Press ${K}.`;
   if (step.word != null) return `Find the ${K}.`;
   if (step.finger) return step.first ? `${step.bump ? `${K} has a small bump. ` : ""}Press ${K} with your ${fingerSaid(step.finger)}.` : `Press ${K}.`;
   return step.lit ? `Find the ${K}.` : `Now find the ${K} by yourself.`;
 }
-export const shows = (step) => `Here is the ${big(step.ch)}.`;
+export const shows = (step) => (step.space ? asks(step) : `Here is the ${big(step.ch)}.`);
 export const ends = (name) => (name ? `You found them all, ${name}!` : "You found them all!");
 
 /* The keyboard as it is drawn: the three rows of letters, each to its last
@@ -87,6 +89,8 @@ export function findSteps(letters) {
 export const PLACES = ["meadow", "pond", "orchard", "hill", "brook"];
 /* The eight keys the fingers rest on, by their place on the keyboard, and each one's letter in a layout. */
 export const HOME_CODES = ["KeyA", "KeyS", "KeyD", "KeyF", "KeyJ", "KeyK", "KeyL", "Semicolon"];
+/* The middle row whole: the resting keys and the two between them. */
+const ROW_CODES = ["KeyA", "KeyS", "KeyD", "KeyF", "KeyG", "KeyH", "KeyJ", "KeyK", "KeyL"];
 export function homeKeys(layout = "qwerty") {
   const codes = (getLayout(layout) || getLayout("qwerty")).codes;
   return Object.fromEntries(HOME_CODES.map((c) => [c, (codes[c] || {}).base || ""]));
@@ -104,5 +108,10 @@ export function stops(layout = "qwerty", touch = false) {
   out.push({ id: "bumps", kind: "bumps", hill: 2, letters: bumpSteps(layout).slice(0, 2).map((s) => s.ch) },
     { id: "echo", kind: "echo", hill: 2, letters: ["KeyD", "KeyF", "KeyJ", "KeyK"].map(at) },
     { id: "rest", kind: "rest", hill: 2, letters: HOME_CODES.map(at).filter((c) => [...(c || "")].length === 1) });
+  /* The middle row in words, and the story written for it: English, and only where the layout's middle row has their letters. */
+  const row = new Set(ROW_CODES.map(at));
+  const rows = ROW_LESSONS.filter((l) => [...l.words.join("")].every((c) => row.has(c)));
+  for (const l of rows) out.push({ id: `row-${l.id}`, kind: "row", hill: 2, words: l.words, letters: [...new Set(l.words.join(""))], place: `row-${l.id}` });
+  if (rows.length === ROW_LESSONS.length) out.push({ id: "story-salad", kind: "story", hill: 2, place: "story", title: "A Sad Salad", href: "/picture-stories/play/?s=salad", letters: ROW_CODES.map(at).filter((c) => /^\p{L}$/u.test(c || "")) });
   return out;
 }
