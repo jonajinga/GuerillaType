@@ -13,6 +13,9 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Painted in full light, and flat when the middle frame of a lesson's first second takes longer than 45 ms, and in print.
 - The guide says only what the plan's sources hold: sit beside the child, any finger until about eight, fifteen minutes is plenty, and write the letters on paper too.
 - Gate: `child-start` now holds the path in every layout, the five places, what is kept, the quiet voice, a lesson to its end, motion off, the flat drawing, and one screen at five sizes.
+- The letters a child is shown are in the shapes a school teaches: capital I, small l, and small a are our own drawings (`firstkeys/letters.js`), since the site's font files carry no alternates. Voice and Sound are on the sheet behind the i. The calm ceiling of /first-keys/ at 1440 is 15 controls on the first screen, from 13, by the coordinating session's decision (`plans/quiet.md`).
+- Figures: flashing, nought bright changes in any second in both themes; on a phone slowed four times a key reaches the picture in 49 ms at the median and 69 at the slowest; the interface's words, 65,245 of 65,367, of which this release adds about 30.
+- Not tried yet, and said so on the owner's page: no child has played it, no real slow tablet has drawn it, and nobody has listened to its voice or its notes.
 ## Release 1024: a show in Fireworks swells toward its finale (2026-12-26)
 
 - The theme SHOW is in G major, which the booms are tuned to, and its chords use five notes, so any rocket that joins agrees with any of them. While the music plays, `join` rises by those five and not by semitones.
