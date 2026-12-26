@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Good company boards</title>
+<meta name="claude:search" content="Design boards for GuerillaType's plan called Good company. A person can race three pacers on the page by typing a short text, and look at boards of a race, a finish, a leaderboard with pace marks, the cast of pacers, a game with crew, and the Compete page, each at phone and desktop width in light and dark. Black and white, with drawn gorillas.">
+<style>
+/*FONTS*/
+/* The site's own tokens (src/assets/css/partials/tokens.css), light then dark.
+   Layout: one column of boards; each board is four frames, 390 and 1440, light and dark. */
+:root{--bg-0:#fff;--bg-1:#f4f4f3;--bg-2:#ebebe9;--bg-3:#dededb;--fg-0:#111;--fg-1:#333;--fg-2:#3a3a3f;--rule:#5e5e63;--good:#2e6b3f;--bad:#b3261e;--focus:#1e6ae8;
+  --sans:"Inter GT",-apple-system,"Segoe UI",system-ui,sans-serif;--mono:"JetBrains Mono GT",ui-monospace,Menlo,Consolas,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg-0:#111;--bg-1:#1b1b1b;--bg-2:#242424;--bg-3:#2f2f2f;--fg-0:#ededed;--fg-1:#c8c8c8;--fg-2:#c8c8cc;--rule:#8e8e93;--good:#8fbf90;--bad:#e06a5e;--focus:#4f7fa8;color-scheme:dark}}
+:root[data-theme="dark"],.f[data-t="dark"]{--bg-0:#111;--bg-1:#1b1b1b;--bg-2:#242424;--bg-3:#2f2f2f;--fg-0:#ededed;--fg-1:#c8c8c8;--fg-2:#c8c8cc;--rule:#8e8e93;--good:#8fbf90;--bad:#e06a5e;--focus:#4f7fa8;color-scheme:dark}
+.f[data-t="light"]{--bg-0:#fff;--bg-1:#f4f4f3;--bg-2:#ebebe9;--bg-3:#dededb;--fg-0:#111;--fg-1:#333;--fg-2:#3a3a3f;--rule:#5e5e63;--good:#2e6b3f;--bad:#b3261e;--focus:#1e6ae8;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg-0);color:var(--fg-0);font:400 16px/1.5 var(--sans);-webkit-text-size-adjust:100%}
+main{max-width:1500px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:44px;line-height:1.1;letter-spacing:-1.1px;margin:0 0 12px;text-wrap:balance}
+h2{font-size:22px;line-height:1.25;margin:56px 0 4px;text-wrap:balance}
+p{margin:0 0 12px;max-width:65ch}
+.note{color:var(--fg-2);font-size:15px}
+svg.i{width:20px;height:20px;fill:currentColor;flex:none;vertical-align:-4px}
+svg.i.s{width:16px;height:16px;vertical-align:-3px}
+.btn{font:500 15px/1.2 var(--sans);min-height:44px;padding:10px 20px;border:0;border-radius:8px;background:var(--bg-2);color:var(--fg-0);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.p{background:var(--fg-0);color:var(--bg-0)}
+.btn.q{background:transparent}
+.btn:focus-visible,.pad:focus-within{outline:2px solid var(--focus);outline-offset:2px}
+.tag{font-size:13px;color:var(--fg-2);display:inline-flex;gap:4px;align-items:center;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin:16px 0 0;padding:0;list-style:none}
+.legend li{display:flex;gap:6px;align-items:center;font-size:15px}
+
+/* The race on this page */
+.race{background:var(--bg-1);border-radius:8px;padding:16px;margin-top:20px;max-width:860px}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.step{display:inline-flex;align-items:center;gap:4px;font-size:15px}
+.step button{width:44px;height:44px;border:0;border-radius:8px;background:var(--bg-2);color:var(--fg-0);font:500 20px var(--sans);cursor:pointer}
+.step output{min-width:5.5ch;text-align:center;font-variant-numeric:tabular-nums;font-weight:500}
+.lanes{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.lane{display:grid;grid-template-columns:minmax(92px,auto) 1fr;gap:10px;align-items:center}
+.who{font-size:15px;font-weight:500;line-height:1.2}
+.who .tag{display:flex;font-weight:400}
+.road{position:relative;height:50px;border-bottom:2px solid var(--fg-0);margin-right:8px}
+.road::after{content:"";position:absolute;right:-8px;bottom:0;width:2px;height:36px;background:var(--fg-0)}
+.run{position:absolute;bottom:0;left:0;height:48px;width:36px;transform:translateX(0);will-change:transform}
+.run img{height:48px;width:auto;display:block}
+.hand{position:absolute;right:14px;top:0;font:400 12px/1 var(--mono);color:var(--fg-2);white-space:pre}
+.hand b{font-weight:400;color:var(--bad);text-decoration:underline}
+.pad{position:relative;margin-top:14px;background:var(--bg-0);border-radius:8px;padding:14px;cursor:text}
+.text{font:400 20px/1.7 var(--mono);margin:0;word-break:break-word}
+.text .d{color:var(--fg-2);opacity:.55}
+.text .c{background:var(--fg-0);color:var(--bg-0);border-radius:2px}
+.text .c.x{background:var(--bad);color:#fff}
+.text .pc{box-shadow:inset 0 -2px 0 var(--fg-0)}
+.pad input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;font-size:16px;cursor:text}
+.say{min-height:1.5em;margin:10px 0 0;font-size:15px}
+.fin{display:none;margin-top:14px}
+.fin.on{display:block}
+.big{font-size:40px;font-weight:700;letter-spacing:-1px;line-height:1.1;font-variant-numeric:tabular-nums}
+.rows{margin:10px 0;padding:0;list-style:none}
+.rows li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid color-mix(in srgb,var(--rule) 30%,transparent);font-variant-numeric:tabular-nums}
+.rows li.me{font-weight:700}
+
+/* Boards */
+.pair{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start;margin-top:14px}
+.pair>div{max-width:100%;min-width:0}
+.wide{margin-top:16px;overflow:hidden}
+.cap{font-size:13px;color:var(--fg-2);margin:0 0 4px}
+.f{container-type:inline-size;background:var(--bg-0);color:var(--fg-0);border:1px solid color-mix(in srgb,var(--rule) 45%,transparent);border-radius:12px;overflow:hidden;font-size:16px;line-height:1.5}
+.f[data-w="390"]{width:390px;max-width:100%}
+.f[data-w="1440"]{width:1440px;transform-origin:0 0}
+.top{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid color-mix(in srgb,var(--rule) 30%,transparent);font-weight:500}
+.top nav{display:none;gap:28px;font-size:15px}
+.pg{padding:20px 16px 24px;display:grid;gap:16px}
+.pg h3{font-size:34px;line-height:1.1;letter-spacing:-.8px;margin:0}
+.pg h4{font-size:17px;margin:0}
+.back{font-size:15px;color:var(--fg-1);display:flex;gap:4px;align-items:center}
+.card{background:var(--bg-1);border-radius:8px;padding:14px;display:grid;gap:8px}
+.line{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}
+.line+.line{border-top:1px solid color-mix(in srgb,var(--rule) 30%,transparent)}
+.sub{font-size:15px;color:var(--fg-2)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.keys{display:flex;gap:6px;justify-content:space-between;padding:10px 14px;margin:0 12px 12px;background:var(--bg-1);border-radius:12px}
+.keys span{flex:1;height:44px;border-radius:8px;background:var(--bg-2);display:grid;place-items:center}
+.keys span.on{background:var(--fg-0);color:var(--bg-0)}
+.mark{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--fg-2);min-height:24px}
+.mark::after{content:"";flex:1;border-top:1px dashed var(--rule)}
+.cast{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cast .card{justify-items:start}
+.cast img{height:92px;width:auto}
+.seats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.seat{background:var(--bg-1);border-radius:8px;padding:10px;display:grid;justify-items:center;gap:2px;text-align:center;font-weight:500;font-size:15px}
+.seat img{height:76px;width:auto}
+.seat.open{border:1px dashed var(--rule);background:transparent;align-content:center;min-height:120px;font-weight:400}
+.f .lane{grid-template-columns:104px 1fr}
+.f .text{font-size:17px}
+.two{display:grid;gap:16px}
+@container (min-width:900px){
+  .top nav{display:flex}
+  .keys{display:none}
+  .pg{padding:36px max(48px,calc(50% - 520px)) 48px;gap:22px}
+  .pg h3{font-size:44px}
+  .two{grid-template-columns:1fr 1fr;align-items:start}
+  .cast{grid-template-columns:repeat(6,1fr)}
+  .seats{grid-template-columns:repeat(4,1fr)}
+  .f .text{font-size:22px}
+  .f .lane{grid-template-columns:150px 1fr}
+}
+@media (prefers-reduced-motion:reduce){.run{will-change:auto}}
+</style>
+</head>
+<body>
+<main>
+<h1>Good company</h1>
+<p>Boards for the plan in <code>plans/good-company.md</code>. Nothing here is built. Every name of a person on a board is an example, made up for the drawing.</p>
+<p>The rule the boards keep: whatever the site plays is named for what it is, everywhere it shows. A pacer is a mark to pass, and it never holds a place.</p>
+<ul class="legend" id="legend"></ul>
+
+<h2>Race the pacers</h2>
+<p class="note">Type the text. The clock starts with your first key, and theirs with it. Lichen runs a little ahead of the speed you set, Moss holds it exactly, and Thistle starts fast. Watch a hand: each one types in uneven gaps, makes a mistake now and then, and mends it.</p>
+<section class="race" aria-label="A race against pacers">
+  <div class="bar">
+    <div class="step"><span id="spl">Your speed</span>
+      <button type="button" id="dn" aria-label="Slower">&minus;</button><output id="spd" aria-labelledby="spl">40 wpm</output><button type="button" id="up" aria-label="Faster">+</button></div>
+    <button type="button" class="btn" id="new">New text</button>
+  </div>
+  <ol class="lanes" id="lanes"></ol>
+  <div class="pad" id="pad"><p class="text" id="text" aria-hidden="true"></p>
+    <input id="in" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Type the text here"></div>
+  <p class="say" id="say" role="status">Press a key to start.</p>
+  <div class="fin" id="fin">
+    <div class="big" id="fbig"></div>
+    <ol class="rows" id="frows"></ol>
+    <p id="fline"></p>
+    <p class="note">Counts for your stats, your best, and your goal for the day. A pacer gives no place, no rating, and no win.</p>
+    <button type="button" class="btn p" id="again">Again</button>
+  </div>
+</section>
+
+<div id="boards"></div>
+</main>
+<script>
+/*ASSETS*/
+/*TYPIST*/
+"use strict";
+const $ = (id) => document.getElementById(id);
+const ic = (n, s) => `<svg class="i${s ? " s" : ""}" viewBox="0 0 ${s ? 16 : 20} ${s ? 16 : 20}" aria-hidden="true"><path fill-rule="evenodd" d="${A.icons[n][s ? 16 : 20]}"/></svg>`;
+/* The pacer's sign: a stand-in drawn for these boards, until the family's pen draws it. */
+const PACER = `<svg class="i s" viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M5.2 1.5h5.6l3 13H2.2l3-13Zm1.2 1.5L4.1 13h3.15V8.3L5.1 5.2l1.2-.85 1.7 2.4 2.5-3.75H6.4Zm2.35 6.1V13h3.15L9.75 3.6 8.75 5.1v4Z"/></svg>`;
+const blobs = {};
+const pic = (who, dark) => {
+  const k = who + (dark ? "-d" : "-l");
+  if (!blobs[k]) blobs[k] = URL.createObjectURL(new Blob([A.bodies[k]], { type: "image/svg+xml" }));
+  return blobs[k];
+};
+const isDark = () => { const t = document.documentElement.getAttribute("data-theme"); return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; };
+const tagPacer = `<span class="tag">${PACER}Pacer</span>`;
+const tagCrew = `<span class="tag">${PACER}Crew</span>`;
+const tagRec = (d) => `<span class="tag">${ic("replay", 1)}Recording, ${d}</span>`;
+const tagHere = `<span class="tag">${ic("live", 1)}Here now</span>`;
+$("legend").innerHTML = `<li>${ic("live", 1)}Here now: a person typing at this moment</li><li>${ic("replay", 1)}Recording: a person's true run, with its date</li><li>${PACER}Pacer or Crew: played by the site</li><li>${ic("clock", 1)}You, with a date: your own earlier run</li>`;
+
+/* ---------- The race ---------- */
+const WORDS = "the of and to in is it you that was for on are with as they be at one have this from or had by but what all were we when your can said there use each which do how their if will up other about out many then them so some would make like into time has look two more go see no way could my than first been who its now find long down day did get come made may water river morning garden quiet yellow window letter branch thunder question journey bright simple between because through another picture mountain remember together children".split(" ");
+const CAST = [{ id: "lichen", name: "Lichen", manner: "lead", rate: 1.04 }, { id: "moss", name: "Moss", manner: "steady", rate: 1 }, { id: "thistle", name: "Thistle", manner: "quick", rate: 1.02 }];
+let speed = 40, seedNo = 1, R = null, earlier = null;
+try { const d = self.claude && self.claude.hot && self.claude.hot.data; if (d && d.speed) speed = d.speed; } catch (e) {}
+function makeText(seed) {
+  let h = seedOf("page" + seed); const out = [];
+  for (let i = 0; i < 22; i++) { h = (Math.imul(h ^ (h >>> 13), 0x5bd1e995) + i) >>> 0; out.push(WORDS[h % WORDS.length]); }
+  return out.join(" ");
+}
+function setup() {
+  const text = makeText(seedNo);
+  const racers = CAST.map((c) => {
+    const wpm = Math.max(8, Math.round(speed * c.rate));
+    return { ...c, wpm, tl: type(text, { wpm, manner: c.manner, seed: seedNo }) };
+  });
+  if (earlier && earlier.text === text) racers.push({ id: "you", name: "You", past: true, wpm: earlier.wpm, tl: earlier.tl });
+  R = { text, racers, i: 0, bad: false, wrong: 0, keys: 0, t0: 0, done: false, mine: [] };
+  $("spd").textContent = speed + " wpm";
+  const dark = isDark();
+  $("lanes").innerHTML = `<li class="lane"><div class="who">You</div><div class="road"><div class="run" id="r-me"><img alt="" src="${pic("you", dark)}"></div></div></li>` +
+    racers.map((c, n) => `<li class="lane"><div class="who">${c.name} ${c.past ? `<span class="tag">${ic("clock", 1)}Earlier, ${c.wpm} wpm</span>` : `<span class="tag">${PACER}Pacer, ${c.wpm} wpm</span>`}</div><div class="road"><div class="hand" id="h-${n}"></div><div class="run" id="r-${n}"><img alt="" src="${pic(c.id, dark)}"></div></div></li>`).join("");
+  $("fin").classList.remove("on");
+  $("say").textContent = "Press a key to start.";
+  paint(); place(0);
+}
+function paint() {
+  const t = R.text, i = R.i;
+  const lead = R.t0 && !R.done ? at(R.racers[0].tl.events, performance.now() - R.t0).good : -1;
+  let h = `<span class="d">${t.slice(0, i)}</span>`;
+  for (let k = i; k < t.length; k++) {
+    const cls = k === i ? (R.bad ? "c x" : "c") : k === lead ? "pc" : "";
+    h += cls ? `<span class="${cls}">${t[k] === " " && k === i ? "&nbsp;" : t[k]}</span>` : t[k];
+  }
+  $("text").innerHTML = h;
+}
+function place(now) {
+  const n = R.text.length;
+  const span = (el) => el.parentNode.clientWidth - 36;
+  const me = $("r-me"); me.style.transform = `translateX(${span(me) * R.i / n}px)`;
+  R.racers.forEach((c, k) => {
+    const s = at(c.tl.events, now);
+    const el = $("r-" + k); el.style.transform = `translateX(${span(el) * s.good / n}px)`;
+    const hand = $("h-" + k);
+    if (hand && !c.past) {
+      const from = Math.max(0, s.good - 10);
+      hand.innerHTML = R.text.slice(from, s.good).replace(/ /g, "\u00b7") + (s.pos > s.good ? `<b>${"x".repeat(s.pos - s.good)}</b>` : "");
+    }
+  });
+}
+let lastLead = -2;
+function frame() {
+  if (!R || !R.t0 || R.done) return;
+  const now = performance.now() - R.t0;
+  place(now);
+  const lead = at(R.racers[0].tl.events, now).good;
+  if (lead !== lastLead) { lastLead = lead; paint(); }
+  requestAnimationFrame(frame);
+}
+function key(ch) {
+  if (!R || R.done) return;
+  if (!R.t0) { R.t0 = performance.now(); $("say").textContent = ""; requestAnimationFrame(frame); }
+  const now = performance.now() - R.t0;
+  R.keys++;
+  if (ch === R.text[R.i]) { R.i++; R.bad = false; R.mine.push([Math.round(now), 0, R.i, R.i]); }
+  else { R.bad = true; R.wrong++; }
+  paint();
+  if (R.i >= R.text.length) finish(now);
+}
+function finish(ms) {
+  R.done = true; place(ms);
+  const n = R.text.length, wpm = Math.round((n / 5) / (ms / 60000)), acc = Math.round(100 * (R.keys - R.wrong) / R.keys);
+  const all = [{ name: "You", ms, me: true, wpm }, ...R.racers.map((c) => ({ name: c.name, ms: c.tl.ms, wpm: Math.round((n / 5) / (c.tl.ms / 60000)), past: c.past }))].sort((a, b) => a.ms - b.ms);
+  $("fbig").textContent = wpm + " wpm";
+  $("frows").innerHTML = all.map((r) => `<li class="${r.me ? "me" : ""}"><span>${r.name} ${r.me ? "" : r.past ? `<span class="tag">${ic("clock", 1)}Earlier</span>` : tagPacer}</span><span>${r.wpm} wpm, ${(r.ms / 1000).toFixed(1)} s</span></li>`).join("");
+  const moss = R.racers[1], ahead = ms < moss.tl.ms;
+  let line = `${acc}% right. `;
+  if (ahead && acc >= 95) { speed = Math.min(150, speed + 5); line += `You passed Moss at ${moss.wpm}. Next, ${speed}.`; }
+  else if (ahead) line += `You passed Moss at ${moss.wpm}. Pass at 95% right to move up.`;
+  else if (ms > moss.tl.ms * 1.15) { speed = Math.max(10, speed - 5); line += `Moss finished well ahead. Next, ${speed}.`; }
+  else line += `Moss finished ${((ms - moss.tl.ms) / 1000).toFixed(1)} s ahead. Again at ${speed}.`;
+  $("fline").textContent = line;
+  earlier = { text: R.text, wpm, tl: { ms: Math.round(ms), events: R.mine } };
+  $("fin").classList.add("on");
+  try { self.claude && self.claude.hot && self.claude.hot.snapshot(() => ({ speed })); } catch (e) {}
+}
+$("in").addEventListener("input", (e) => { const v = e.target.value; e.target.value = ""; for (const ch of v) key(ch); });
+$("in").addEventListener("keydown", (e) => { if (e.key === "Enter" && R && R.done) { e.preventDefault(); setup(); } });
+$("pad").addEventListener("click", () => $("in").focus());
+$("again").addEventListener("click", () => { setup(); $("in").focus(); });
+$("new").addEventListener("click", () => { seedNo++; earlier = null; setup(); $("in").focus(); });
+$("up").addEventListener("click", () => { speed = Math.min(150, speed + 5); setup(); });
+$("dn").addEventListener("click", () => { speed = Math.max(10, speed - 5); setup(); });
+addEventListener("resize", () => R && place(R.t0 && !R.done ? performance.now() - R.t0 : 0));
+
+/* ---------- The boards ---------- */
+const head = `<div class="top"><span>GuerillaType</span><nav><span>Practice</span><span>Compete</span><span>Library</span><span>Learn</span><span>You</span></nav>${ic("search")}</div>`;
+const keys = (on) => `<div class="keys">${["practice", "compete", "library", "learn", "you"].map((n) => `<span class="${n === on ? "on" : ""}">${ic(n)}</span>`).join("")}</div>`;
+const back = (to) => `<div class="back">${ic("chevron-left", 1)}${to}</div>`;
+const lane = (d, who, name, tag, share, fig) => `<li class="lane"><div class="who">${name} ${tag}</div><div class="road"><div class="run" style="transform:translateX(calc(${share} * (100cqw - 190px)))"><img alt="" src="${pic(who, d)}"></div>${fig ? `<span class="hand num" >${fig}</span>` : ""}</div></li>`;
+const SAMPLE = "the quiet river runs down from the mountain and the morning light is on the water";
+const sample = (i) => `<p class="text"><span class="d">${SAMPLE.slice(0, i)}</span><span class="c">${SAMPLE[i]}</span>${SAMPLE.slice(i + 1)}</p>`;
+const mark = (w) => `<li class="mark" aria-label="Pace mark, ${w} wpm. It holds no place.">${PACER}${w} wpm</li>`;
+const row = (place, name, extra, wpm, me) => `<li class="line" style="${me ? "font-weight:700" : ""}"><span><span class="num" style="display:inline-block;min-width:2.2ch">${place}</span> ${name} ${extra || ""}</span><span class="num">${wpm} wpm</span></li>`;
+const seat = (d, who, name, tag) => `<div class="seat"><img alt="" src="${pic(who, d)}"><span>${name}</span>${tag}</div>`;
+
+const BOARDS = [
+  { h: "Race now, with nobody there", note: "Today a visitor with no recording to race meets a dead end, and a slow typist finds none near their speed. A recording still comes first. Pacers take only the seats left over.", f: (d) => `${head}<div class="pg">${back("Compete")}<h3>Race</h3>
+    <ol class="lanes">${lane(d, "you", "You", "", .42, "44 wpm")}${lane(d, "pebble", "CalmHeron52", tagRec("December 12"), .38, "41 wpm")}${lane(d, "lichen", "Lichen", tagPacer, .45, "46 wpm")}${lane(d, "moss", "Moss", tagPacer, .4, "44 wpm")}</ol>
+    ${sample(34)}<p class="sub">Nobody else is racing now.</p></div>${keys("compete")}` },
+  { h: "The finish", note: "No place is given, since no person was in the race. The list is in order of time. The one black button is Again.", f: (d) => `${head}<div class="pg">${back("Race")}<div><div class="big">44 wpm</div><div class="sub num">96% right, 21.8 s</div></div>
+    <div class="two"><ol class="rows" style="margin:0">
+      <li><span>Lichen ${tagPacer}</span><span>46 wpm, 20.9 s</span></li><li class="me"><span>You</span><span>44 wpm, 21.8 s</span></li><li><span>Moss ${tagPacer}</span><span>44 wpm, 22.0 s</span></li><li><span>CalmHeron52 ${tagRec("December 12")}</span><span>41 wpm, 23.4 s</span></li></ol>
+    <div class="card"><h4>You passed Moss at 44.</h4><span class="sub">Next, 45. Counts for your stats and your best. A pacer gives no place, no rating, and no win.</span></div></div>
+    <div><button class="btn p" type="button" tabindex="-1">Again</button> <button class="btn q" type="button" tabindex="-1">Watch</button></div></div>${keys("compete")}` },
+  { h: "A leaderboard with pace marks", note: "A mark is a line, not a row. It has no place and no name, and it is said so to a screen reader. Marks show on a board of fewer than 30 people and are gone after that, with nothing to switch off.", f: (d) => `${head}<div class="pg">${back("Boards")}<h3>50 words</h3><div class="sub">Today, 4 typists</div>
+    <ol class="rows" style="margin:0">${row(1, "SwiftOtter214", "", 71)}${mark(60)}${row(2, "CalmHeron52", "", 55)}${row(3, "You", "", 44, 1)}${mark(40)}${row(4, "QuietFinch9", "", 31)}${mark(20)}</ol>
+    <p class="sub">16 wpm to the mark at 60.</p><div><button class="btn p" type="button" tabindex="-1">Try again</button></div></div>${keys("compete")}` },
+  { h: "The cast", note: "Six of the camp, drawn by the body system. Moss, Thistle, and Pebble are the crew of All Hands already; Bramble, Acorn, and Lichen were drawn up for it. Each types in one manner, and that manner is the lesson.", f: (d) => `${head}<div class="pg">${back("Race")}<h3>Pacers</h3>
+    <div class="cast">${[["moss", "Moss", "Even from first key to last."], ["lichen", "Lichen", "Runs a little ahead of you."], ["pebble", "Pebble", "Slow to start. Seldom wrong."], ["thistle", "Thistle", "Fast away, and pays for it."], ["bramble", "Bramble", "Starts late. Finishes strong."], ["acorn", "Acorn", "New to the keys."]].map(([w, n, t]) => `<div class="card"><img alt="" src="${pic(w, d)}"><h4>${n}</h4><span class="sub">${t}</span></div>`).join("")}</div>
+    <div class="card"><div class="line"><span>Your speed</span><span class="num">45 wpm</span></div><div class="line"><span>Your own best, December 20</span><span class="num">47 wpm</span></div></div>
+    <div><button class="btn p" type="button" tabindex="-1">Race</button></div></div>${keys("compete")}` },
+  { h: "A game with crew", note: "Today an empty seat reads Seat 2, Played by the game, with no picture. The same seat gets a face and one word. A friend who comes before the start takes the seat, and the crew gives it up.", f: (d) => `${head}<div class="pg">${back("Games together")}<h3>Keep the Fire</h3>
+    <div class="seats">${seat(d, "you", "You", `<span class="tag">Starts the round</span>`)}${seat(d, "moss", "Moss", tagCrew)}${seat(d, "pebble", "Pebble", tagCrew)}<div class="seat open"><span>${ic("plus")}</span><span>Ask a friend</span></div></div>
+    <p class="sub">Crew take the seats nobody fills. A round with crew is on no board.</p><div><button class="btn p" type="button" tabindex="-1">Start</button> <button class="btn q" type="button" tabindex="-1">${ic("link", 1)}Copy link</button></div></div>${keys("practice")}` },
+  { h: "Compete on a quiet day", note: "Nothing is counted that is not there. The day's mark and the week's climb give the page something to join, each said to be the site's.", f: (d) => `${head}<div class="pg"><h3>Compete</h3>
+    <div class="two"><div class="card"><div class="line"><span><b class="num">1,149</b> rating</span><button class="btn p" type="button" tabindex="-1">Play</button></div></div>
+    <div class="card"><h4>Today</h4><div class="line"><span>The day's mark<br><span class="sub">Lichen ${tagPacer} 46 wpm on today's text</span></span><button class="btn" type="button" tabindex="-1">Type it</button></div>
+      <div class="line"><span>The week's climb<br><span class="sub">5 texts. Marks at 30, 45, and 60. 2 typed.</span></span>${ic("chevron-right")}</div>
+      <div class="line"><span>Race<br><span class="sub">Nobody else is racing now.</span></span>${ic("chevron-right")}</div></div></div>
+    <div class="line"><span>Boards</span>${ic("chevron-right")}</div></div>${keys("compete")}` },
+  { h: "Compete on a full day", note: "The same page with people on it. The marks step aside by the rule, and the pacers are one row, there for whoever wants them.", f: (d) => `${head}<div class="pg"><h3>Compete</h3>
+    <div class="two"><div class="card"><div class="line"><span><b class="num">1,149</b> rating, 212th</span><button class="btn p" type="button" tabindex="-1">Play</button></div></div>
+    <div class="card"><h4>On now</h4><div class="line"><span>The race on the hour<br><span class="sub">14 here, starts in 6 min</span></span><button class="btn" type="button" tabindex="-1">Join</button></div>
+      <div class="line"><span>Today's duel<br><span class="sub">SwiftOtter214 leads, 118 wpm. 212 runs.</span></span>${ic("chevron-right")}</div>
+      <div class="line"><span>This week<br><span class="sub">5 texts, 340 people in</span></span>${ic("chevron-right")}</div></div></div>
+    <div class="line"><span>Race</span>${ic("chevron-right")}</div><div class="line"><span>Pacers</span>${ic("chevron-right")}</div><div class="line"><span>Boards</span>${ic("chevron-right")}</div></div>${keys("compete")}` },
+  { h: "A child's place, and a family", note: "A child's place has no boards and no strangers, so a recording of a stranger cannot fill a seat there. A pacer is nobody: it is the site, and it is the only company such a place can have beyond its own class and family.", f: (d) => `${head}<div class="pg"><h3>Family race</h3>
+    <div class="seats">${seat(d, "you", "You", "")}${seat(d, "bramble", "BraveOtter12", tagHere)}${seat(d, "acorn", "Acorn", tagPacer)}${seat(d, "moss", "Moss", tagPacer)}</div>
+    <div class="card"><div class="line"><span>Acorn's speed</span><span class="num">12 wpm</span></div><div class="line"><span>Moss's speed</span><span class="num">Yours, 18 wpm</span></div></div>
+    <p class="sub">Only your family and the pacers race here.</p><div><button class="btn p" type="button" tabindex="-1">Start</button></div></div>${keys("learn")}` },
+];
+const frameOf = (b, w, t) => `<div><p class="cap">${w}, ${t}</p><div class="f" data-w="${w}" data-t="${t}">${b.f(t === "dark")}</div></div>`;
+$("boards").innerHTML = BOARDS.map((b) => `<section><h2>${b.h}</h2><p class="note">${b.note}</p><div class="pair">${frameOf(b, 390, "light")}${frameOf(b, 390, "dark")}</div><div class="wide">${frameOf(b, 1440, "light")}</div><div class="wide">${frameOf(b, 1440, "dark")}</div></section>`).join("");
+function fit() {
+  document.querySelectorAll('.f[data-w="1440"]').forEach((f) => {
+    const box = f.parentNode.parentNode, s = Math.min(1, box.clientWidth / 1440);
+    f.style.transform = `scale(${s})`; f.parentNode.style.height = (f.offsetHeight * s + 24) + "px";
+  });
+}
+addEventListener("resize", fit);
+setup(); fit(); setTimeout(fit, 300);
+</script>
+</body>
+</html>
