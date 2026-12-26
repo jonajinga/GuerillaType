@@ -37,7 +37,7 @@ export const kindOf = (text) => { const n = [...text].length; return n <= 4 ? "e
 
 export function createGuardStage(box, { hour = "dusk", reduced = false, slots, launcherX, figureOf = null, came = null, look = {} } = {}) {
   const cv = document.createElement("canvas"); cv.className = "gx-sky__canvas"; cv.dataset.sharp = "near"; cv.setAttribute("aria-hidden", "true"); box.append(cv);
-  const sharp = createSharp({ gives: ["near"] }), cap = createCap(box); if (!quick()) sharp.begin(2);
+  const sharp = createSharp({ gives: ["near"], bears: 0.2 }), cap = createCap(box); if (!quick()) sharp.begin(2);
   const g = cv.getContext("2d", { alpha: false }), rand = mulberry32(Math.floor(Math.random() * 2 ** 31)), glow = createLight(), bits = createPieces({ gravity: 250 }), who = createKeeper(figureOf, { came });
   let w = 0, h = 0, S = 1, T = 1, res = 1, first = 1, full = null, small = null, due = true, struck = false, turn = 0, owed = 0, L = light(hour), back = null, near = null, towers = [], drop = null, t = 0, folk = [], bareTmp = null, W = 0;
   const n = slots.length, state = Array.from({ length: n }, () => ({ up: 1, down: 0, rise: 0, wave: 9, lit: 0, seen: true })), falls = new Map();

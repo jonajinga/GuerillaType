@@ -14,7 +14,9 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 ## Release tba: Skyline Guard and Star Shooter as sharp as the screen (2026-12-26)
 
 - Both stages were at 2 pixels to the point and went to 1.5 after a slow spell, for good. They are on `games/scenery/sharp.js` now: the screen's own ratio, up to 3; every second frame one step down; then 2, in one frame of three; then 1.5; and back when the device is quick again. The kept pictures are shrunk from the large ones, which are kept.
-- A key is answered by the plate of its word alone, on a small canvas over the sheet for one frame (`createCap` in `scenery/flight.js`). The whole sheet used to be laid for each letter. It follows a frame later, or at once where there is no plate to show, as when a stone breaks at its last letter.
+- A key is answered by the plate of its word alone, on a small canvas over the sheet for one frame (`createCap` in `scenery/flight.js`). The whole sheet used to be laid for each letter. It follows a frame later, or at once where there is no plate to show. A stone at its last letter shows the word done for that frame, and then bursts.
+- `sharp.js`: `bears` says what part of the frames may be late before something goes, 0.2 for these two; and every frame, as the large sheets, comes back only to a device that does the short sum quickly, since a stage at rest every second frame looks quick on any.
+- `skyline-guard` holds the stage in full while it reads a plate's edge, since a sheet at rest is a frame or two behind the word.
 - These two may have 4.2 million pixels in a sheet, where the rule's own limit is 3.4, since they had as many before.
 
 ## Release tba: Tug of War as sharp as the screen (2026-12-26)
@@ -23,7 +25,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - It stays on two sheets. Layers would cost more here than they save, since rope, fists, and river touch everywhere.
 - `games-sharp` plays only the games with a page of their own, so it does not look at this one.
 
-## Release tba: the bosses as sharp as the screen (2026-12-25)
+## Release tba: the bosses as sharp as the screen (2026-12-26)
 
 - The second game on the rule of `games/scenery/sharp.js`, with Boss raid on the same stage. All that moved was on one sheet as large as the stage at 2 pixels to the point, which fell to 0.85 after a slow spell and never came back, in that lair or the next.
 - `bout/boss-stage.js` is in layers now: the lair at the screen's ratio, up to 3; the beast on a sheet cut to the room it takes (`FIVE` in `battle-stage.js` says how much, in every pose); the players and the word in hand as small pictures that the browser moves; and what flies on one sheet at 1.5.

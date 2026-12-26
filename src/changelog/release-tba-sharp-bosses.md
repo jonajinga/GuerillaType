@@ -1,6 +1,6 @@
 ---
 release: tba-sharp-bosses
-date: 2026-12-25
+date: 2026-12-26
 order: 9958
 title: "Sharper bosses"
 labels: [games]

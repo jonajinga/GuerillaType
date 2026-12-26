@@ -13,7 +13,7 @@
    at the last 1.5.
    A key is answered by the plate of its stone alone, on a small canvas over
    the sheet (createCap in scenery/flight.js), and the sheet follows in the next
-   frame, or comes at once where the stone is gone. */
+   frame. The last letter shows the whole word done, and then the stone bursts. */
 import { mulberry32 } from "../util/rng.js";
 import { css, mix, rgb } from "./scenery/light.js";
 import { poly } from "./scenery/kit.js";
@@ -33,9 +33,9 @@ export const SHIPS = {
 
 export function createStarsStage(box, { ship: shipId = "dart", reduced = false, lives: most = 0, figureOf = null, came = null, look = {} } = {}) {
   const cv = document.createElement("canvas"); cv.className = "gx-stars__sky"; cv.dataset.sharp = "near"; cv.setAttribute("aria-hidden", "true"); box.append(cv);
-  const sharp = createSharp({ gives: ["near"] }), cap = createCap(box); if (!quick()) sharp.begin(2);
+  const sharp = createSharp({ gives: ["near"], bears: 0.2 }), cap = createCap(box); if (!quick()) sharp.begin(2);
   const g = cv.getContext("2d", { alpha: false }), rand = mulberry32(Math.floor(Math.random() * 2 ** 31)), bits = createPieces({ gravity: 0, most: 340 }), who = createKeeper(figureOf, { crop: "bust", came }), rocks = new Map(), PAD = 14;
-  let w = 0, h = 0, res = 1, first = 1, full = null, small = null, due = true, struck = false, beat = 0, owed = 0, back = null, L = null, moons = [], hauler = null, t = 0, S = 1, R = 30, spec = SHIPS[shipId];
+  let w = 0, h = 0, res = 1, first = 1, full = null, small = null, due = true, struck = false, held = null, ends = null, beat = 0, owed = 0, back = null, L = null, moons = [], hauler = null, t = 0, S = 1, R = 30, spec = SHIPS[shipId];
   let turn = 0, spin = 0, want = 0, ox = 0, oy = 0, vx = 0, vy = 0, bolts = [], rings = [], waves = [], shield = most, shards = 0, charge = 0, kick = 0, mood = "calm", moodFor = 0, cough = 0, level = 0, hurt = 0, joy = 0, ended = null, glints = [], muzzle = 0, side = 1, leanX = 0, leanY = 0, fired = -9, shots = 0;
   const cx = () => w / 2 + ox, cy = () => h / 2 + oy, glintsKept = Array.from({ length: 90 }, () => ({ a: rand() * TAU, k: rand(), v: 0.012 + rand() * 0.02, s: 0.5 + rand() * 1.1 }));
 
@@ -61,7 +61,7 @@ export function createStarsStage(box, { ship: shipId = "dart", reduced = false, 
     aim(x, y) { want = Math.atan2(y - h / 2, x - w / 2) + Math.PI / 2; want -= Math.round((want - turn) / TAU) * TAU; if (reduced) turn = want; },
     /* A right key: a bolt, the ship thrown back by it, a chip off the stone. */
     shot(o, x, y, done, of) {
-      struck = true;
+      struck = true; ends = done === of ? o.id : null;
       const f = rockOf(o); mood = "determined"; moodFor = 1.5; charge = done / of; const a = Math.atan2(y - h / 2, x - w / 2); f.pa = a; if (f.kind !== "stone" || f.cracks.length < 5) f.cracks.push(crack(rand, a + Math.PI - f.rot + (rand() - 0.5) * 0.9)); f.hurt = 1; if (reduced) return;
       const last = done === of; side = -side; /* Fast typing is one long push, not a shake: each shot throws the ship less, and shines less, the sooner it follows the last. */ const apart = (t - fired) / 0.22, shine = clamp((apart - 0.25) * 1.2, last ? 0.4 : 0.14, 1), push = clamp(apart, 0.12, 1) * (last ? 110 : 60), guns = level >= 3 ? 3 : level >= 2 ? 2 : 1, turnOf = apart < 2 ? shots++ % guns : -1; /* the guns fire together only when the typing is slow, and take turns otherwise, so that no line is lit again and again */ fired = t; vx -= Math.cos(a) * push; vy -= Math.sin(a) * push; muzzle = Math.max(muzzle, shine); f.push = Math.min(1.6, f.push + (last ? 0 : 0.7 * shine)); f.spin += (rand() - 0.5) * 1.2 * shine;
       for (let i = 0; i < guns; i++) { if (turnOf >= 0 && i !== turnOf) continue; const off = (guns === 1 ? side * 0.22 : (i - (guns - 1) / 2) * 0.55) * R; bolts.push({ a, off, x, y, age: 0, life: 0.11, last, shine }); }
@@ -81,10 +81,10 @@ export function createStarsStage(box, { ship: shipId = "dart", reduced = false, 
     draw(dt, view = {}) {
       t += dt; dt = Math.min(dt, 0.25); step(dt); owed += dt; beat = (beat + 1) % (Math.min(2, sharp.level) + 1);
       if (dt && !window.__ttFullShow) {
-        if (struck) { struck = false; due = true; const o = (view.rocks || []).find((q) => q.on); if (o) { cap.show(o, look, view.fs, shakeOf(o)); return; } }
+        if (struck) { struck = false; due = true; const o = (view.rocks || []).find((q) => q.on) || (held && held.id === ends ? { ...held, typed: [...held.text].length } : null); ends = null; if (o) { held = o; cap.show(o, look, view.fs, shakeOf(o)); return; } }
         if (beat && !due) return;
       }
-      beat = 0; due = struck = false; paint(owed, view); owed = 0; cap.hide();
+      beat = 0; due = struck = false; held = (view.rocks || []).find((q) => q.on) || null; paint(owed, view); owed = 0; cap.hide();
     },
     remove() { cv.remove(); cap.remove(); },
   };

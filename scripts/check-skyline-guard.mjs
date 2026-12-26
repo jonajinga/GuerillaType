@@ -229,6 +229,10 @@ console.log("\n## 4. Classic: a word that lands, and every city down");
   /* The top edge of each plate, read across: a dash and its gap are 7 px, so a
      broken edge turns from dark to light about twice in every 7 px, and a whole
      one hardly ever. Given as turns for each dash there would be. */
+  /* The sheet is read where the game says a word is, so it must be the present
+     one: on a busy machine the stage rests it for a frame or two, in which a
+     word at six times its speed has moved on. This holds the stage in full. */
+  await p.evaluate(() => { window.__ttFullShow = true; });
   const edges = { spent: [], live: [] };
   for (const t0 = Date.now(); Date.now() - t0 < 15000 && (await stateOf(p)) === "play" && !(edges.spent.length >= 3 && edges.live.length >= 3); ) {
     const seen = await p.evaluate(() => {
