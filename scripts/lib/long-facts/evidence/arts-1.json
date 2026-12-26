@@ -36,7 +36,7 @@
    ]
   },
   "lf-arts-0003": {
-   "text": "b8284d679e235f246a08be4a31458dc87f732589575d6ab8527236375baddcdf",
+   "text": "399d68e87f66e29e93b0ba50d6363618660a1c4b1f14791edbb2b2e7a4597f32",
    "revision": "1392063419",
    "article": "aa8cc0330237390a4afa710031c3bfa65fbf22e54eb19c05b8a40deaa592d667",
    "source": "8b2d2d607687850c1e62ef10c4842d2b03cf60dea0f4e9034e4710262fd4ddee",
@@ -66,7 +66,7 @@
    ]
   },
   "lf-arts-0005": {
-   "text": "b454c3f6dbea0b1c5bd52abd34ca8b23a630ade6bf6f484b49be06ec57eec3eb",
+   "text": "b89e39d8070e371e7539fa8f171efff26880e92c44b891b9850745b51640538c",
    "revision": "1384675835",
    "article": "4423707f688b1cad9a70b170fc7c8e498ff7df3cd942528a5149905d32b1a450",
    "source": "0b2eaff7f91a7cfe798c87d5f3ec1ada3a306619cfbf77e6975467acc28bbf79",
@@ -117,7 +117,7 @@
    ]
   },
   "lf-arts-0008": {
-   "text": "32ec7033c740e08a7c9c699c25591efd89b7147f1ab39a5722ceef57d074727a",
+   "text": "11889e8777aa1b2016d262e29738f8340662e93c2d27be489f6140e8eda79f1f",
    "revision": "1385213429",
    "article": "b1dc0e469fca5dcb76c867af5791ce4c4ba7bd854223e39aa7e57130a4cc59f4",
    "source": "a3abd28a18bde1fc1239060f6132193e280c095137b779231f532f324afa7443",
@@ -263,7 +263,7 @@
    ]
   },
   "lf-arts-0014": {
-   "text": "ad857a1ad810981a3f5324c3ff431aebe02ad17f3347dd701b3362e2b89a2096",
+   "text": "873e1710dec7988e6977dfa7bfafeaa49990d3e75e9c169200e1fa404e2d8f52",
    "revision": "1392616354",
    "article": "3d54f42b3d54c83667e58743b48071d16ef1d9af936dec62b0dfe83a91458feb",
    "source": "4fc053c0e98bdb9cd695f1acb7fcafe496e3a1ca1f9eeee62e8944a083c5a205",
@@ -296,7 +296,7 @@
    "numbers": []
   },
   "lf-arts-0017": {
-   "text": "0cf16c34e0a441f2da9b7ebf6b2a10fe38e7093f8c3cac8e5056fa4e89c45785",
+   "text": "37540b5d192194e7789feacb43a8a4596702bea33123b7731cff78a40312614b",
    "revision": "1392433027",
    "article": "99f0581f8392db4979d3d24297df23995181073880ddfeafa63b9f61dc76904b",
    "source": "b4e26b8affcdafe62aa6bc656967332b1f471643ce4f5a96aa0025c268a03ba1",
@@ -313,7 +313,7 @@
    ]
   },
   "lf-arts-0018": {
-   "text": "b47dd34d9b9b2f1fbe186c34288eca7487414137f75e35b7890fd2c5bc5828d3",
+   "text": "d13463bceb122489c70249054c413c63e970e33b6a2b1353e3a6c591b3b1ca26",
    "revision": "1389188935",
    "article": "c6a8fd9282c78e6af44ac818ff10d129d0c1528191255c1a9b7928325dbcb5b6",
    "source": "b4e26b8affcdafe62aa6bc656967332b1f471643ce4f5a96aa0025c268a03ba1",
@@ -409,7 +409,7 @@
    ]
   },
   "lf-arts-0023": {
-   "text": "fcb70b9f13b2e71b9533ed9d4382f8852d496e5255ea6b3fd3a3eed1f22512b1",
+   "text": "6f127c0be23e4d67e3cfb53ea7be8d6ad64f509db6c971ef09b8fa6895c7afe0",
    "revision": "1379402513",
    "article": "46b96b97c8eb521b850b8aae8774aabb8a70063d7904354ab3200a120c5e2ca4",
    "source": "41d39fb9cb81fe33ee4cc47934de63d90f1fdc7e24c7171c9d7775309cc44cc9",
@@ -434,7 +434,7 @@
    ]
   },
   "lf-arts-0025": {
-   "text": "764f29389f69e2558987a2acd5674b04f51995e44d5acce1384509d979e3ebfb",
+   "text": "89d2c718dfa7d69ad5f5f466b89970a527a4394d4abc20d397469fa7cf484ca6",
    "revision": "1392926710",
    "article": "e03ee43b00303fda9d7214d3fea2d75df17b33531d7d30640d500cf4c84d3b9b",
    "source": "647916286bf390c22fd4e87c7ee72e6328b3e0bad52ddb3f5b6109a02d8d2d08",
@@ -807,7 +807,7 @@
    "numbers": []
   },
   "lf-arts-0045": {
-   "text": "24bcfb996ade6405090728e6ed26196df2fa09c1a1c1919f3434a28dda805dd6",
+   "text": "0230bbf981ebc0b0e84b1bbc33cd64e67301ff6448a70fad73ee2fb12f10465e",
    "revision": "1362893382",
    "article": "4213a9b0dbef748b0ee6897a3e89c8a9c8a62d33861752a379f6a9fca5e45426",
    "source": "71a4be2abfcaae1be3172eec7d17834596e33b6d30c193fab59124dbb306e401",
@@ -849,7 +849,7 @@
    ]
   },
   "lf-arts-0047": {
-   "text": "ee8f3cc4e5cb43f863e5bf0c8dcb8d0f74af2075dcf16e9d8aba5003a6bc772c",
+   "text": "33ef4f2dc4d1760c8bd916b9d7c1d872813a133e7c3abef35da2a73e06029f94",
    "revision": "1389879578",
    "article": "e1edf4013f06e63fd8674014ff4b90e10825ab6c2f9675b4604830866b592d87",
    "source": "6d47baad4a09484f6c1222fe66ebb03ddaf0ee84315f633150c8c429b268cbbb",

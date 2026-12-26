@@ -136,12 +136,17 @@
    ]
   },
   "lf-animals-0009": {
-   "text": "7b6bbac2bc3e986f46f4089b05ac8165c1192df3eeec3ba9e1ca9dd7ef34eafe",
+   "text": "a75d9c58b50fbc161ef398001e703ee732d39399e023645b311fc8ac385b2189",
    "revision": "1391243137",
    "article": "e52d5686528ce2277d4f28276e63dcf27bfefc8848bc5d29b05d2881bef46e1b",
    "source": "8de60a482e47e9a8bae4dee0772712ffc8cf80edaffdad590bb208437cf127ba",
    "shared8": 0,
-   "numbers": []
+   "numbers": [
+    {
+     "in": "150 miles",
+     "quote": "the other in Arizona, each with 150 birds and at least 15 breeding"
+    }
+   ]
   },
   "lf-animals-0010": {
    "text": "0dc2880f8056182e46477cc30a55c8830beee0357c7c19ae5f5ffdf5ef044033",
@@ -157,7 +162,7 @@
    ]
   },
   "lf-animals-0011": {
-   "text": "8170839d59780a9038dfaa902dbfbfdd928770608bf6fb6e2993b4b5c66f3a5e",
+   "text": "cf9cff86fccadc6cee40e5fff4d2cd4473d5046bbdb04607dad75f90d01500f9",
    "revision": "1388466970",
    "article": "096d538dd46d000a42bea6ebe917e980a761788dc1316330bc803a1fb9a363c3",
    "source": "093d68a4375531586d46f51229c6ff96ef76107692b50b6b4eec87a9bb8e364f",
@@ -286,7 +291,7 @@
    ]
   },
   "lf-animals-0017": {
-   "text": "d3be0d85c1a97ff96e738f91bc4b991ec0c426dc38ef3d411c3e49d1dcce2805",
+   "text": "2238e52aa156e9c0278ba276d96602265258f91ec9db495032faac30935c3911",
    "revision": "1390936300",
    "article": "b1a35597fb60b5c6d7194e2272750d587b955f87dae8b5549ff88d6e2dbd5f1f",
    "source": "f2df5fec9d4227702d7878a43adbc53376f6c374bc8272372692c648a3085c63",
@@ -349,7 +354,7 @@
    ]
   },
   "lf-animals-0021": {
-   "text": "9703f8a06e2d4e0eb345e87d677a4ed40eb54854aae8c78f9e954d6a67998a58",
+   "text": "bb8813893c13097a7f2dcd7a84c2089462a4ee0119d213bb23209db2165761fa",
    "revision": "1390294832",
    "article": "c24900d5ec5891ddf774fd37a5d10aa1b279fe5f8ad0d8768ef574ef591fc192",
    "source": "c5b1d86af5a527cc91ab878e29bccaaba4c5cf9e10ba570b68278443cfa3f55c",
@@ -374,7 +379,7 @@
    "numbers": []
   },
   "lf-animals-0023": {
-   "text": "56798cf54168f068f690cfccc333ad0844b6876154fabcbc4c21f30d934fe05a",
+   "text": "8fe077d19e1081bfa4ef83b2d8db423c9e8011af85fe693f78cf61ccb973807c",
    "revision": "1387347597",
    "article": "807ec1ca88902c76bf5518f908d34df6c8fe759a02f4011445433701cc7ce3c2",
    "source": "af64dae5de25fabcaa2cf01c91a480124126b6ee7ac9763eca9799087c8dae31",
@@ -608,7 +613,7 @@
    ]
   },
   "lf-animals-0036": {
-   "text": "beffa23c3ebc5442d6218901e82bdc084951ffd19eced485d15197509cea5354",
+   "text": "3f2249cb53f80317f1789cf4f1358f3f197eeac254c4cbcec973b74c67541ff1",
    "revision": "1390660817",
    "article": "8477eea791d3792d88e564a77c6f4e6a36b972cd2484c733716efd679e2f32d8",
    "source": "82aba2162fe37badf86a0bbeffbe6ef5a212907310df9d19c178acdd1a9da61e",
@@ -658,7 +663,7 @@
    ]
   },
   "lf-animals-0038": {
-   "text": "ddf4000fa3912283f956759de6b61d19383a55b06e41f7f04ee923ce3152bcd3",
+   "text": "400322f87a5d20b4cc484bc340478f60e5ef0eb318563953655d5b4e6eb3354a",
    "revision": "1390147146",
    "article": "2071e54b8395404a7f5be5e7e15f2d0802415d61f2e836bd0759273c87308d4d",
    "source": "9ff6dd2e3674c34145e4b85e8af9fb9708689029034a4c0ec3f88df3d4497cc0",
@@ -716,7 +721,7 @@
    ]
   },
   "lf-animals-0042": {
-   "text": "4e8affa2c3f7d2a9c20aea6dd8ada8f8f3f28e97fe7a1a026915ae6270e35622",
+   "text": "0a3b6e8840da76146769fbf1bb6f6db8dd3d217d8f52287687c6848ebfe18b4f",
    "revision": "1390410398",
    "article": "2fff0ae0b10842774a35bc52affbdd1ce9a827a7e32d522f1199a5af21374608",
    "source": "dff222e987790a1dddf0a4a82e545e1460e68eec038f47b26eb608e83a26a8ba",
@@ -745,7 +750,7 @@
    ]
   },
   "lf-animals-0043": {
-   "text": "2391b200a7cf52d4cc1308958c0130939b154dfbfbbf4b1e9eb53fb6ee6c57e7",
+   "text": "f98dd2a1ebffdaa31f8b78e3d2896087c08c408b69aa834ef26732bb4295abc7",
    "revision": "1384755103",
    "article": "bc44ace38c6219f2ec49527af36e88e2544938204d214d1e790b39764f14e4a9",
    "source": "e93d3e2e07adb76a84e10f181171fd728a9fb0f49cec738cdfbb93d78c1c9b6c",
@@ -774,7 +779,7 @@
    ]
   },
   "lf-animals-0046": {
-   "text": "5cecfda4ad466e473319cb0e0bb110c658faa169d471d75d38ac1bb997666a26",
+   "text": "ff2c3511468511c42d593aacebb72053398c9e014dd5b94b2902782440ed63f5",
    "revision": "1389438096",
    "article": "b9231c391694c2fb17d22e4b60f71772233f377fe05ae413adb2150255027884",
    "source": "c9005525e5b2d7fc42b097300ad7b3645decf605b4bb0d28e8e76d6abb50eb8b",

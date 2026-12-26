@@ -34,8 +34,8 @@
   {
     "id": "lf-arts-0003",
     "topic": "arts",
-    "band": "medium",
-    "text": "When Ansel Adams was 14, he was in bed with a cold and read an old book about the mountains of California. He talked his parents into a family trip to Yosemite, and in 1916 they gave him a simple box camera, with which he walked about the park and took his first pictures. He went back all his life. When he died, he was known around the country, and a year later a mountain at the edge of Yosemite was named for him.",
+    "band": "long",
+    "text": "When Ansel Adams was 14, he was in bed with a cold and read a long book about the mountains of California. He talked his parents into a family trip to Yosemite, and in 1916 they gave him a simple box camera, with which he walked about the park and took his first pictures. The park inspired him for most of his life. When he died, he was known around the country, and a year later a mountain at the edge of Yosemite was named for him.",
     "article": {
       "title": "Ansel Adams",
       "revision": "1392063419"
@@ -67,7 +67,7 @@
     "id": "lf-arts-0005",
     "topic": "arts",
     "band": "medium",
-    "text": "The sculptor Augustus Saint-Gaudens was born in Dublin in 1848 and came to America on a ship when he was six months old. His father was from a village in the south of France, beside the town of Saint-Gaudens, where the family name comes from. The family never agreed on how to write it. Augustus mostly left out the hyphen, his son Homer put it in, and his brother Louis shortened the first word to St.",
+    "text": "The sculptor Augustus Saint-Gaudens was born in Dublin in 1848 and came to America on a ship when he was six months old. His father was from a village in the south of France, beside the town of Saint-Gaudens, where the family name comes from. The family did not all write it the same way. Augustus mostly left out the hyphen, his son Homer put it in, and his brother Louis shortened the first word to St.",
     "article": {
       "title": "Augustus Saint-Gaudens",
       "revision": "1384675835"
@@ -115,7 +115,7 @@
     "id": "lf-arts-0008",
     "topic": "arts",
     "band": "long",
-    "text": "After Abraham Lincoln was shot in 1865, the government took the playhouse where it had happened and made it into offices. By 1893 more than 500 clerks worked there, and some of them worried about a bulge in one wall and the plaster that fell from the ceilings. They were told that it was safe. On June 9, 1893, while workers were digging in the basement, a brick pier gave way, and the floors came down one after another and killed 22 people.",
+    "text": "After Abraham Lincoln was shot in 1865, the government took the playhouse where it had happened and made it into offices. By 1893 more than 500 clerks worked there, and some of them worried about a bulge in one wall and the plaster that fell from the ceilings. Their chief was told by those above him that it was safe. On June 9, 1893, while workers were digging in the basement, a brick pier gave way, and the floors came down one after another and killed 22 people.",
     "article": {
       "title": "Ford's Theatre",
       "revision": "1385213429"
@@ -211,7 +211,7 @@
     "id": "lf-arts-0014",
     "topic": "arts",
     "band": "medium",
-    "text": "In 1956 the writer Jack Kerouac worked as a fire lookout on Desolation Peak, high in the mountains of Washington State. The trail to the top is steep, and the weather there can change greatly. From the lookout he could see a mountain with two peaks, called Hozomeen, and he named it the void. He used what he had lived through there in a book, Desolation Angels, and hikers still climb up to see the lookout.",
+    "text": "In 1956 the writer Jack Kerouac worked as a fire lookout on Desolation Peak, high in the mountains of Washington State. The trail to the top is steep, and the weather there can change greatly. From the lookout he could see a mountain with two peaks, called Hozomeen, and he described it as the void. He used what he had lived through there in a book, Desolation Angels, and hikers still climb up to see the lookout.",
     "article": {
       "title": "Jack Kerouac",
       "revision": "1392616354"
@@ -259,7 +259,7 @@
     "id": "lf-arts-0017",
     "topic": "arts",
     "band": "medium",
-    "text": "New Orleans had been playing jazz for years before anyone sold a record of it. In 1917 a group from the city, the Original Dixieland Jazz Band, made a record in New York, and to everyone's surprise it was a hit. Within two years the band was playing in England. Other musicians from New Orleans, such as Sidney Bechet and King Oliver, were by then taking the music to Chicago and to France.",
+    "text": "New Orleans had been playing jazz for years before anyone sold a record of it. In 1917 a group from the city, the Original Dixieland Jazz Band, made a record in New York, and it was an unexpected hit. Within two years the band was playing in England. Other musicians from New Orleans, such as Sidney Bechet and King Oliver, were by then taking the music to Chicago and to France.",
     "article": {
       "title": "Jazz",
       "revision": "1392433027"
@@ -274,8 +274,8 @@
   {
     "id": "lf-arts-0018",
     "topic": "arts",
-    "band": "medium",
-    "text": "On the day of Mardi Gras in New Orleans, groups of Black people have long dressed as American Indians, to do them honor, and gone singing and drumming through their neighborhoods. When two groups met, each tried to outdo the other. The sound stayed with the children who heard it. Louis Armstrong remembered it, and Jelly Roll Morton said that as a boy he had been a spyboy, the scout who went ahead of the rest.",
+    "band": "long",
+    "text": "On the day of Mardi Gras in New Orleans, groups of Black people have long dressed as American Indians, to do them honor, and gone singing and drumming through their neighborhoods. When two groups met, each tried to outdo the other. The sound stayed with some who heard it when they were young. Louis Armstrong was one, and Jelly Roll Morton claimed that as a teenager he had been a spyboy, the scout who went ahead of the rest.",
     "article": {
       "title": "Mardi Gras Indians",
       "revision": "1389188935"
@@ -355,7 +355,7 @@
     "id": "lf-arts-0023",
     "topic": "arts",
     "band": "medium",
-    "text": "When Mahonri Young was a boy in Salt Lake City, his mother bought him a set of tools for carving wood. He took an old fence post and cut a head of Julius Caesar on it, and that was his first sculpture. He grew up to make great monuments, and also small figures of people at work and of boxers. He was a grandson of the Mormon leader Brigham Young, and one of his largest works stands near Salt Lake City.",
+    "text": "When Mahonri Young was a boy in Salt Lake City, his mother bought him a set of tools for carving wood. He took an old fence post and carved a relief of Julius Caesar from it, and that was his first sculpture. He grew up to make great monuments, and also small figures of people at work and of boxers. He was a grandson of the Mormon leader Brigham Young, and one of his largest works stands near Salt Lake City.",
     "article": {
       "title": "Mahonri Young",
       "revision": "1379402513"
@@ -387,7 +387,7 @@
     "id": "lf-arts-0025",
     "topic": "arts",
     "band": "medium",
-    "text": "Mathew Brady and the photographers who worked with him took thousands of pictures of the Civil War. They show camps, bridges, towns, soldiers in rows, and fields after the fighting was over. They do not show a battle. A camera of that time needed its subject to keep still, so the thing that everyone wanted to see is the one thing missing.",
+    "text": "Mathew Brady and the photographers who worked with him took thousands of pictures of the Civil War. They show camps, bridges, towns, soldiers in rows, and fields after the fighting was over. They do not show a battle. A camera of that time needed its subject to keep still, so the fighting itself is the one thing missing.",
     "article": {
       "title": "Mathew Brady",
       "revision": "1392926710"
@@ -707,7 +707,7 @@
     "id": "lf-arts-0045",
     "topic": "arts",
     "band": "long",
-    "text": "The first people to cut pictures into the black rocks of Rinconada Canyon, in New Mexico, may simply have struck the boulder with another stone. Later they used two stones, one to hold against the rock like a chisel and one to strike it with, and so they could draw fine lines. Most of the 1,200 pictures there are thought to be 400 to 700 years old. Pueblo elders say that the pictures choose when they will be seen, and by whom.",
+    "text": "An early way of cutting pictures into the black rocks of Rinconada Canyon, in New Mexico, may simply have been to strike the boulder with another stone. Later people used two stones, one to hold against the rock like a chisel and one to strike it with, and so they could work in finer detail. Most of the 1,200 pictures there are thought to be 400 to 700 years old. Pueblo elders say that the pictures choose when they will be seen, and by whom.",
     "article": {
       "title": "Petroglyph National Monument",
       "revision": "1362893382"
@@ -739,7 +739,7 @@
     "id": "lf-arts-0047",
     "topic": "arts",
     "band": "long",
-    "text": "Across the street from the house where Henry Wadsworth Longfellow lived, in Cambridge, Massachusetts, is a small park that his friends made in his memory. A monument was added in 1914, with a bust of the poet in front of a carved panel. Six figures from his works walk across it, among them Hiawatha, Evangeline, Miles Standish, and the village blacksmith. The sculptor and the architect went on to make the Lincoln Memorial together.",
+    "text": "Across the street from the house where Henry Wadsworth Longfellow lived, in Cambridge, Massachusetts, is a small park that his friends made in his memory. A monument was added in 1914, with a bust of the poet set before a carved panel. Six figures from his works are shown on it, among them Hiawatha, Evangeline, Miles Standish, and the village blacksmith. The sculptor and the architect went on to make the Lincoln Memorial together.",
     "article": {
       "title": "Henry Wadsworth Longfellow",
       "revision": "1389879578"

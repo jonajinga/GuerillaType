@@ -316,12 +316,12 @@ const FACT_PINS = {
   "space-1": ["lf-space-0001", "lf-space-0050", "d78318fdc37cee39de997703059676b7d00b4a10153152845dc075f5b27dd7b3"],
   "earth-1": ["lf-earth-0001", "lf-earth-0050", "77b49c8aa1fb954fb2aa6e8273ab004019f650e10f7c4d294b71db35f4fd3391"],
   "flight-1": ["lf-flight-0001", "lf-flight-0050", "887214ff3a15a45de8a52f742f2746e6d2d22df7b6c5decbf74a7a3cb343856f"],
-  "animals-1": ["lf-animals-0001", "lf-animals-0050", "a96746ffe124a2ae1d4f58fc2d36834c4b5be3bc9da9e0ef5fc1e2714b8e8347"],
-  "history-1": ["lf-history-0001", "lf-history-0050", "01735d06675556ceab38aca700d50f4115d6b9135985bf381adfc85e31fd689a"],
+  "animals-1": ["lf-animals-0001", "lf-animals-0050", "7a73ba8323f2102ebde659112fea70c8c9c0facf9cd37355ce6caec45bb02a43"],
+  "history-1": ["lf-history-0001", "lf-history-0050", "46ea5246746f593991e1805812bcde63e9d8f79cfed3086362f8b8631e77c05e"],
   "oceans-1": ["lf-oceans-0001", "lf-oceans-0050", "9166a5fe58941249fe6379dad7efbc5a756f74c96ebc59539b87d6426eef75fa"],
   "plants-1": ["lf-plants-0001", "lf-plants-0050", "ee2cf6c14733ace3a043a7688fd4da4f315275e211ccccd10fd4a065de446592"],
   "inventions-1": ["lf-inventions-0001", "lf-inventions-0050", "6ed4a2fb556f28b87a4dbf3a3383526678503480a4118e218150ab094e48d997"],
-  "arts-1": ["lf-arts-0001", "lf-arts-0050", "25c9fad8a7ab0d4b6dbd4d8c52306e60fab9d6697503742b1f035041d31646d3"],
+  "arts-1": ["lf-arts-0001", "lf-arts-0050", "58c380c6243373be07c6bd1443461061d0b5acbfc6b680286ea2372409aaa971"],
 };
 chk(FACT_BATCHES.map(([b]) => b).join() === Object.keys(ALL_FACTS).join() && FACT_BATCHES.map(([b]) => b).join() === Object.keys(FACT_PINS).join(), "every rated batch is listed (batches.js), loaded (all.js) and pinned here");
 for (const [batch] of FACT_BATCHES) {
@@ -336,7 +336,7 @@ for (const [batch] of FACT_BATCHES) {
   const built = {};
   for (const shard of Object.values(buildTopics([batch]))) Object.assign(built, shard);
   const want = Object.values(built).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-  chk(Array.isArray(FACTS) && FACTS.length === 50 && FACTS.length === want.length, "50 facts in one list", String(FACTS.length));
+  chk(Array.isArray(FACTS) && FACTS.length >= 40 && FACTS.length <= 50 && FACTS.length === want.length, "40 to 50 facts in one list (a set was fifty, less those cut on December 26, 2026)", String(FACTS.length));
   const strayedF = FACTS.filter((e, i) => {
     const w = want[i];
     return !w || e.id !== w.id || e.text !== w.text || e.topic !== w.topic || e.band !== w.band
@@ -347,10 +347,10 @@ for (const [batch] of FACT_BATCHES) {
   chk(FACTS.every((e) => typedOk(e.text) && !/\n/.test(e.text) && !/^ | $|  /.test(e.text)), "every character is typeable (typedOk), single spaces, no line break",
     FACTS.filter((e) => !typedOk(e.text)).slice(0, 3).map((e) => e.id).join());
   chk(FACTS.every((e) => e.text.length >= 200 && e.text.length <= 550), "every fact is 200 to 550 characters", FACTS.filter((e) => e.text.length < 200 || e.text.length > 550).map((e) => e.id).join());
-  chk(new Set(FACTS.map((e) => e.id)).size === 50 && new Set(FACTS.map((e) => e.text)).size === 50, "no id and no text twice");
+  chk(new Set(FACTS.map((e) => e.id)).size === FACTS.length && new Set(FACTS.map((e) => e.text)).size === FACTS.length, "no id and no text twice");
   chk(/^https:\/\//.test(FACTS[0].source.url) && FACTS.every((e) => /^https:\/\/\S+$/.test(e.source.url) && e.source.title && e.source.publisher), "every fact names its source: a title, a publisher and an https address");
   const shaF = createHash("sha256").update(JSON.stringify(FACTS)).digest("hex");
-  chk(FACTS[0].id === FIRST && FACTS[49].id === LAST && shaF === SHA, "the file is the frozen batch: its first and last ids and its checksum are pinned", `${FACTS[0].id} ${FACTS[49].id} ${shaF}`);
+  chk(FACTS[0].id === FIRST && FACTS.at(-1).id === LAST && shaF === SHA, "the file is the frozen batch: its first and last ids and its checksum are pinned", `${FACTS[0].id} ${FACTS.at(-1).id} ${shaF}`);
 }
 
 /* ================================================================ build */

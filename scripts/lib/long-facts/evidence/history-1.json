@@ -60,7 +60,7 @@
    ]
   },
   "lf-history-0003": {
-   "text": "c188817e901144859732ba35adf2b18691824eb88164ebfe72bc408d57892e65",
+   "text": "0e0b4ea674dc536057a0f27b7d017f87e235f85c1783124d424c593b672b3359",
    "revision": "1391592285",
    "article": "930009d343aecf081afcb4a600c2e4fe2939a5334b4a34622d6540ebee6c4b00",
    "source": "84a987bf004755e52e90da70162a5fe88fb38c02e3fdf5e1eef9c712c3c8a4cf",
@@ -80,54 +80,13 @@
     }
    ]
   },
-  "lf-history-0004": {
-   "text": "2b6b355f0cad9c9e290c70fc859019cef489a860f37395ad368f7c779dd1d070",
-   "revision": "1392654102",
-   "article": "3804ed87b1575b27624cdb370c120054c0ac51b7b1748856cefc1f4f44d641e4",
-   "source": "87cd7b39f49555d804f5b73c196d4758d11fd879e2ebecbbf76d132b1691254c",
-   "shared8": 0,
-   "numbers": [
-    {
-     "in": "1",
-     "quote": "is &ldquo;Old King Cole.&rdquo; It is 1/25&rdquo; x 1/25&rdquo;, or about the size"
-    },
-    {
-     "in": "25",
-     "quote": "is &ldquo;Old King Cole.&rdquo; It is 1/25&rdquo; x 1/25&rdquo;, or about the size"
-    },
-    {
-     "in": "5",
-     "quote": "the Library of Congress is a 5-by-7 foot book featuring color images of"
-    },
-    {
-     "in": "7",
-     "quote": "the Library of Congress is a 5-by-7 foot book featuring color images of"
-    },
-    {
-     "in": "15,000",
-     "quote": "working day the Library receives some 15,000 items and adds more than 10,000"
-    },
-    {
-     "in": "10,000",
-     "quote": "15,000 items and adds more than 10,000 items to its collections. Materials are"
-    }
-   ]
-  },
   "lf-history-0005": {
-   "text": "19e9e371de5e5d717d77fb94877b1804115c5f02145e4262c390e8b50fb04c5f",
+   "text": "6cc7c9d3d494d9bda59e33021d30617a05f25a002612d9ffee7800efb2087b5f",
    "revision": "1392654102",
    "article": "3804ed87b1575b27624cdb370c120054c0ac51b7b1748856cefc1f4f44d641e4",
    "source": "6777c3dbe951b2ebcce1038afe0921193a58746ba684ad7c1f1d7b679017231e",
    "shared8": 0,
    "numbers": [
-    {
-     "in": "1770",
-     "quote": "a story that begins with a 1770 fire that burned Jefferson’s family home"
-    },
-    {
-     "in": "200",
-     "quote": "his first library consisting of some 200 volumes, including his law books and"
-    },
     {
      "in": "1815",
      "quote": "Jefferson had sold to Congress in 1815, only about 2,000 remained following the"
@@ -255,7 +214,7 @@
    ]
   },
   "lf-history-0010": {
-   "text": "545d85b74b3ab4a8ec139ca0295ff3a1b8325ed82c6c949fbf410f5147630f45",
+   "text": "37f46f7e8c371ee414b068fafc7b6c0a6a1d3f64688f77e4d41c32c671c2dc26",
    "revision": "1383527935",
    "article": "99790338b04c6ccf00a52be7eee6ac3aab10c88a953f6f5649fd84cf4752d4fd",
    "source": "383cf03c0549867ef6f760196b1927c949afbe8644d898aa59a14fb560a76efb",
@@ -264,22 +223,6 @@
     {
      "in": "1507",
      "quote": "the area named \"America\" on the 1507 map is now referred to as"
-    },
-    {
-     "in": "12",
-     "quote": "and others\"). That map, printed on 12 separate sheets, each 18-by-24-inches, from wood"
-    },
-    {
-     "in": "4",
-     "quote": "wood block plates, measured more than 4 feet by 8 feet in dimension"
-    },
-    {
-     "in": "8",
-     "quote": "measured more than 4 feet by 8 feet in dimension when assembled. The"
-    },
-    {
-     "in": "2003",
-     "quote": "of $10 million. In late May 2003 the Library completed a successful campaign"
     },
     {
      "in": "10 million",
@@ -652,7 +595,7 @@
    ]
   },
   "lf-history-0027": {
-   "text": "3a9f7dde602be51cf8703a82c8dd363b2c4926c8b2bd789639cffe695b23af2f",
+   "text": "bf0e12443bb8372e84c4035f14061540f1c11f9270bd654065933860374b1da3",
    "revision": "1392730516",
    "article": "36c822aadc41244e8a3c6612ee1597db774336d573c69d25fc974c8d131e6839",
    "source": "449ac78ff76b6134461edd28999e3553c4c58b7b1c2829b060625212dd69d753",
@@ -661,10 +604,6 @@
     {
      "in": "1874",
      "quote": "in Budapest, Hungary, on March 24, 1874. His family soon immigrated to the"
-    },
-    {
-     "in": "12",
-     "quote": "from home at the age of 12. It presents pages from the Bible"
     },
     {
      "in": "1910",
