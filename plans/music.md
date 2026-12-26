@@ -22,7 +22,7 @@ A line that draws itself under the thing that sounds goes through all six (the c
 ## The rules
 
 1. **Sources.** How music is written, and what a thing is called, may stand on Karl Gehrkens's *Music Notation and Terminology* of 1914 (Project Gutenberg 19499). How sound behaves needs NASA, the Park Service, or the Library of Congress beside it.
-2. **The tune hangs on the count of words.** Each line ends where a phrase ends (after 4, 8, 11, 14, 20, 26, 29, or 32 notes), and the last word sounds the last note. A word may wait instead, with a knock, a silence, or a note of its own (`story.tune.words`). Change a line, and the count must still come out.
+2. **The tune hangs on the count of words.** Each line ends where a phrase ends (after 4, 8, 11, 14, 20, 26, 29, or 32 notes), and the last word to take a note takes the last one. A word may wait instead, with a knock, a drum, a silence, or a note of its own (`story.tune.words`). Change a line, and the count must still come out.
 3. **Never late, and never on a wrong key.** The note starts in the frame after the word's last key. A new note ends the one before it softly. The strings are worked out before the first key.
 4. **With the sounds off nothing is prepared:** `story/tune.js` is not loaded.
 5. **One table of pitches** (`PITCH` in `src/assets/js/story/tune.js`) for the sound, the drawing, and the gate. A lone letter from A to G sounds the pitch that the staff shows.
