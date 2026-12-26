@@ -658,7 +658,7 @@ console.log("\nU. A way back after a shuffle, and a set that keeps the whole loo
   /* On a phone a scarf keeps its room through a shuffle: it was measured while the picture sprang in, small, and lost it. */
   {
     const size = p.viewportSize(), room = () => p.evaluate(() => { const n = document.querySelector("[data-picture-preview]"), h = n.closest("[data-gear-room]") || n.querySelector("[data-gear-room]"); return h ? h.getAttribute("style") : "none"; });
-    const was = await p.evaluate(async () => { const o = await import("/assets/js/social/my-outfit.js"), x = (await import("/assets/js/profiles.js")).getActive().preferences.outfit; o.setWorn(["neck-scarf"]); return x; });
+    const was = await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((y) => { y.depot.bought["neck-scarf"] = { at: new Date(Date.now() - 3e8).toISOString(), price: 50 }; return y; }); const o = await import("/assets/js/social/my-outfit.js"), x = m.getActive().preferences.outfit; o.setWorn(["neck-scarf"]); return x; });
     await p.emulateMedia({ reducedMotion: "no-preference" }); await p.setViewportSize({ width: 390, height: 844 });
     const ready = async () => { await p.reload({ waitUntil: "load" }); await p.waitForFunction(() => document.querySelector("[data-picture-preview] svg"), null, { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(700); };
     await ready();

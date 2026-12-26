@@ -153,7 +153,7 @@ if (!ACCOUNTS) {
   /* A page that types without a field keeps its keys: P is asked for there. */
   {
     const p = await open("/first-keys/");
-    await p.fill("#fk-name", "pip"); await p.click("#fk-go");
+    await p.click('[data-stop="find-amoste"]');
     const began = await p.waitForFunction(() => document.querySelector('[data-state="play"]'), null, { timeout: 15000 }).then(() => true, () => false);
     await p.evaluate(() => { const x = document.activeElement; if (x && x.blur) x.blur(); });
     const at = await key(p, "p", 1200);
