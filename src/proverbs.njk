@@ -19,9 +19,11 @@ description: "Old English proverbs from Thomas Preston's dictionary of 1880, eac
 {% infoSheet "proverbs-about", "About the proverbs", "proverbs-mode" %}
   <div class="corpus-about">
     <p>{{ proverbs.items.length | num }} proverbs from Thomas Preston's <cite class="work">A Dictionary of English Proverbs and Proverbial Phrases</cite> (1880), each filed under its subject. Search by words or subject, or pick subjects in Filters. Where Preston explains an old word, the row gives its meaning.</p>
-    <p>Press a proverb to type it. A check marks one you typed to the end at 80% accuracy or better.</p>
+    <p>Press a proverb to type it.</p>
+    <p>A check marks one you typed to the end at 80% accuracy or better.</p>
     {%- if src %}
-    <p>From <cite class="work">{{ src.title }}</cite>, by {{ src.by }}, {{ src.printed }}. {{ src.rights }} Typed from <a href="{{ src.url }}" rel="noopener">{{ src.host }}</a>.</p>
+    <p><cite class="work">{{ src.title }}</cite>, by {{ src.by }}, {{ src.printed }}. <a href="{{ src.url }}" rel="noopener">{{ src.host }}</a></p>
+    <p><a href="/license/#proverbs">Public domain</a></p>
     {%- endif %}
   </div>
 {% endinfoSheet %}

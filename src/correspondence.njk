@@ -24,10 +24,12 @@ ogImageAlt: "Correspondence on GuerillaType: famous letters to type"
 {% infoSheet "correspondence-about", "About the letters", "correspondence-mode" %}
   <div class="corpus-about">
     <p>{{ correspondence.items.length | num }} letters by {{ correspondence.writers.length | num }} writers, each whole, as its edition prints it. Search by writer, by the person it was written to, or by year.</p>
-    <p>Press a letter to type it, or Read to read it first. A check marks one you typed to the end at 80% accuracy or better.</p>
+    <p>Press a letter to type it, or Read to read it first.</p>
+    <p>A check marks one you typed to the end at 80% accuracy or better.</p>
     <p>{{ time.basisText(timeDefaultWpm) }}</p>
     {%- for s in correspondence.sources %}
-    <p>From <cite class="work">{{ s.title }}</cite>{% if s.credit %}, {{ s.credit }}{% endif %}, {{ s.printed }}. {{ s.rights }} Typed from <a href="{{ s.url }}" rel="noopener">{{ s.host }}</a>.</p>
+    <p><cite class="work">{{ s.title }}</cite>{% if s.credit %}, {{ s.credit }}{% endif %}, {{ s.printed }}. <a href="{{ s.url }}" rel="noopener">{{ s.host }}</a></p>
     {%- endfor %}
+    <p><a href="/license/#correspondence">Public domain</a></p>
   </div>
 {% endinfoSheet %}
