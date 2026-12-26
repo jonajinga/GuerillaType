@@ -461,6 +461,7 @@ console.log("\n## 11. A phone");
     const t0 = Date.now();
     while (Date.now() - t0 < 14000 && (await stateOf(g.p)) === "play") {
       const x = await snap(g.p), hit = (a, b) => Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 3 && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 3;
+      if (!x.rocks) break; /* the round ended between the two looks */
       x.rocks.forEach((r, i) => { looks++; if (x.rocks.some((o, j) => j > i && hit(r.label, o.label))) brush++; if (hit(r.label, { x: r.x - r.r * 0.5, y: r.y - r.r * 0.5, w: r.r, h: r.r })) on++; });
       await g.p.waitForTimeout(60);
     }
