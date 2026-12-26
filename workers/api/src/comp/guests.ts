@@ -37,12 +37,13 @@ import type { Env } from "../env.js";
        replay, the same judge of timing, no run longer than its note has
        existed, and no copy of a log a board already holds. It is scored
        by the rating's own points and kept nowhere but on the guest's row.
-       A guest is never rated and never on a board. A run faster than the
-       speed a board holds for review is not counted: there is no account
-       to hold it under.
+       A guest is never rated and never on a board, so no run of a guest's
+       waits for review: its row shows only to whoever has the link, and
+       says Guest.
 
-   Limits, by network and never by address kept: GUESTS a day join with
-   nothing asked, as a race's seats are; MAKE_FREE competitions a day are
+   Limits, by network and never by address kept: GUEST_JOINS guests a day
+   and no more, with no check asked (the run's page has no place to draw
+   one); MAKE_FREE competitions a day are
    made with nothing asked, then the contact form's check for each, and
    none past MAKE_MOST.
 
@@ -58,7 +59,7 @@ export const NOTE_MS = 15 * 60_000;
 export const KEPT_DAYS = 30;
 const MAKE_KIND = "comp_make";
 const joinRule: GuestRule = {
-  kind: "comp_guest", perNetwork: GUEST_JOINS, perDay: 5_000,
+  kind: "comp_guest", perNetwork: GUEST_JOINS, perDay: Number.MAX_SAFE_INTEGER,
   refusal: `This network has had its ${GUEST_JOINS} guests in competitions for today. Sign in to type in this one.`,
 };
 
@@ -135,7 +136,7 @@ export async function guestTicket(request: Request, env: Env, raw: string): Prom
   const lines = judgeOf(env).linesUp(now);
   const note = await signNote(env, "comp", { c: c.code, b: board, g: mark, i: now, ...(lines ? { r: 1 } : {}) }, NOTE_MS, now);
   return json({
-    token: await signGuest(env, g), handle: g.h, note, texts, best: bestOf(row),
+    token: await signGuest(env, g), handle: g.h, note, name: c.name, texts, best: bestOf(row),
     issuedAt: new Date(now).toISOString(), expiresAt: new Date(now + NOTE_MS).toISOString(), ...(lines ? { lines: true } : {}),
   }, request, env, { headers: NO_STORE });
 }
@@ -167,8 +168,6 @@ export async function guestRun(request: Request, env: Env, raw: string): Promise
   const computed = { wpm: Math.round(v.wpm * 100) / 100, raw: Math.round(v.raw * 100) / 100, acc: Math.round(v.acc * 100) / 100, ms: Math.round(v.ms) };
   if (v.flags.length) return refuse(v.flags.some((f: string) => f.startsWith("bot_")) ? "bot" : v.flags[0]!, computed);
   if (now - note.i < v.ms) return refuse("too_quick", computed);
-  /* No account to hold a very fast run under until it is checked. */
-  if (computed.wpm > judge.reviewWpm) return refuse("needs_account", computed);
   if (await seenBefore(env, board, "all", await fingerprint(entries), judge.nearCorr)) return refuse("copied", computed);
 
   const mark = note.g;

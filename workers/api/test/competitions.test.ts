@@ -187,7 +187,11 @@ describe("a competition, for someone with no account", () => {
     const seen = await page(made.code);
     expect(seen.visitor).toBe(true);
     expect(seen.maker).toBeNull();
-    expect(seen.rows).toEqual([expect.objectContaining({ handle: made.handle, guest: true, typed: 0, place: 0, pic: null })]);
+    expect(seen.rows).toEqual([expect.objectContaining({ handle: made.handle, guest: true, made: true, typed: 0, place: 0, pic: null })]);
+    expect(JSON.stringify(seen)).not.toContain(row.guest);
+    /* Another guest in it did not make it. */
+    const other = await (await call("POST", `/comp/${made.code}/guest-ticket`, OUT, { board: made.texts[0] })).json<any>();
+    expect((await page(made.code)).rows.find((r: any) => r.handle === other.handle).made).toBeUndefined();
     /* The eleventh from one network in a day is refused where there is no check to ask. */
     for (let i = 0; i < 9; i++) expect((await call("POST", "/comp/guest-make", OUT, {})).status).toBe(200);
     const more = await call("POST", "/comp/guest-make", OUT, {});

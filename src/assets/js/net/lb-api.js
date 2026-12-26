@@ -246,3 +246,15 @@ export const putStars = (boards) =>
 /* POST /comp/<code>/leave -> { left }: the person's row in a competition
    goes, and their score there with it. */
 export const leaveCompetition = (code) => apiFetch(`/comp/${enc(code)}/leave`, { method: "POST", body: "{}" });
+
+/* A competition for someone with no account (release 6; the service's
+   comp/guests.ts). `token` is the guest's, kept by this browser alone
+   (lb/comp-guest.js).
+   POST /comp/guest-make -> { code, name, texts, endsAt, token, handle }
+   POST /comp/<code>/guest-ticket { token?, board } -> { token, handle, note, name, texts, best, expiresAt, lines? }
+   POST /comp/<code>/guest-run { token, note, log } -> { accepted, reason?, computed?, comp? } */
+export const makeGuestCompetition = () => apiFetch("/comp/guest-make", { method: "POST", body: "{}" });
+export const guestTicket = (code, { board, token }) =>
+  apiFetch(`/comp/${enc(code)}/guest-ticket`, { method: "POST", body: JSON.stringify(token ? { board, token } : { board }) });
+export const guestRun = (code, { token, note, log }) =>
+  apiFetch(`/comp/${enc(code)}/guest-run`, { method: "POST", body: JSON.stringify({ token, note, log }) });

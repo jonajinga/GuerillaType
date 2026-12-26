@@ -43,7 +43,7 @@ const SHOWN = 50;
 
 type Comp = { code: string; maker_id: string | null; name: string; texts: string; created_at: string; ends_at: string };
 type Score = { points: number; typed: number; best: string; reached_at: string | null };
-type Line = { user_id: string; handle: string; points: number; typed: number; best: string; reached_at: string | null; joined_at: string; pub: number; pic: string | null; hidden: number; guest?: true };
+type Line = { user_id: string; handle: string; points: number; typed: number; best: string; reached_at: string | null; joined_at: string; pub: number; pic: string | null; hidden: number; guest?: true; made?: true };
 
 export const textsOf = (c: { texts: string }): string[] => {
   try { const t = JSON.parse(c.texts); return Array.isArray(t) ? t.filter((x) => typeof x === "string") : []; } catch { return []; }
@@ -193,11 +193,12 @@ KINDS.competition = async (env: Env, row: CodeRow, viewerId: string | null) => {
      no rank, among the others by the same order. Quiet before their
      table is there. */
   const guests = await env.DB.prepare(
-    `SELECT handle, points, typed, reached_at, joined_at FROM competition_guests WHERE code = ? ORDER BY points DESC, reached_at IS NULL, reached_at, joined_at LIMIT ${SHOWN}`,
-  ).bind(c.code).all<{ handle: string; points: number; typed: number; reached_at: string | null; joined_at: string }>().catch(() => ({ results: [] }));
+    `SELECT mark, handle, points, typed, reached_at, joined_at FROM competition_guests WHERE code = ? ORDER BY points DESC, reached_at IS NULL, reached_at, joined_at LIMIT ${SHOWN}`,
+  ).bind(c.code).all<{ mark: string; handle: string; points: number; typed: number; reached_at: string | null; joined_at: string }>().catch(() => ({ results: [] }));
   const seen = [
     ...all.filter((r) => !r.hidden),
-    ...(guests.results ?? []).map((r): Line => ({ ...r, user_id: "", best: "{}", pub: 0, pic: null, hidden: 0, guest: true })),
+    /* The guest who made it, by the mark its code keeps; the mark itself is never sent. */
+    ...(guests.results ?? []).map(({ mark, ...r }): Line => ({ ...r, user_id: "", best: "{}", pub: 0, pic: null, hidden: 0, guest: true, ...(!c.maker_id && row.guest && mark === row.guest ? { made: true as const } : {}) })),
   ].sort((x, y) => y.points - x.points || Number(!x.reached_at) - Number(!y.reached_at) || String(x.reached_at || "").localeCompare(String(y.reached_at || "")) || x.joined_at.localeCompare(y.joined_at)).slice(0, SHOWN);
   const ranks = await ranksByHandle(env, seen.filter((r) => !r.guest).map((r) => r.handle), true).catch(() => new Map<string, number>());
   /* The asker's own row, also when it is past the rows shown. */
@@ -210,7 +211,7 @@ KINDS.competition = async (env: Env, row: CodeRow, viewerId: string | null) => {
     return {
       handle: r.handle, pic: r.pub ? servedPicture(r.pic, r.handle) : null, rank: ranks.get(r.handle) ?? 0,
       points: r.points, typed: r.typed, place: r.typed > 0 ? place : 0,
-      ...(r.guest ? { guest: true } : {}), ...(!r.guest && r.user_id === viewerId ? { you: true } : {}),
+      ...(r.guest ? { guest: true } : {}), ...(r.made ? { made: true } : {}), ...(!r.guest && r.user_id === viewerId ? { you: true } : {}),
     };
   });
   const hiddenMaker = !!(c.maker_id && all.some((r) => r.hidden && r.user_id === c.maker_id));
