@@ -2,6 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Two mends from the look at releases 995 to 1008 (2026-12-26)
+
+- On the page behind a race's link, Join the race stands clear of the list of racers. It lay two pixels over it since release 995.
+- In Everything in Compete, and in every menu with quick choices, a line that has wrapped no longer begins with the rule between two choices.
+
 ## Release 1044: Subjects opens at once (2026-12-26)
 
 - `/courses/` held every unit's whole drawing, one for each card, and had grown to 3.1 MB; Lighthouse gave it 63 on a phone. A drawing holds every part it will ever show, so each cover is a small picture of its own now, one in each theme (`src/assets/img/drawings/`, `lib/drawings.js`), which the browser asks for when it is about to be seen. The page is under 150 KB, and `courses` holds it there. `/picture-stories/` had the same fault on a smaller scale and has the same mend.
