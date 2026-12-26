@@ -141,6 +141,7 @@
       </div>
     </div>
     <p class="glist__footnote" id="od-status" role="status"></p>
+    <div data-comp-check{% if turnstile.siteKey %} data-turnstile="{{ turnstile.siteKey }}"{% endif %}></div>
   </div>
 </div>
 {% import "partials/you/macros.njk" as you %}

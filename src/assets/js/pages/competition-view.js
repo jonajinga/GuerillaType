@@ -148,7 +148,9 @@ export async function makeAndGo(say) {
     else {
       /* With no account: the visit's token and codename are kept here,
          so that the maker is the same guest on its page. */
-      made = await lb.makeGuestCompetition();
+      const cg = await import("../lb/comp-guest.js");
+      const box = document.querySelector("[data-comp-check]");
+      made = await cg.withCheck((check) => lb.makeGuestCompetition(check), box, box ? box.dataset.turnstile : "", say);
       (await import("../lb/comp-guest.js")).keepGuest(made.code, { token: made.token, handle: made.handle, best: {} });
     }
   } catch (e) { say((await import("../lb/boards.js")).errorText(e)); return false; }

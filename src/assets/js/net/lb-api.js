@@ -249,12 +249,13 @@ export const leaveCompetition = (code) => apiFetch(`/comp/${enc(code)}/leave`, {
 
 /* A competition for someone with no account (release 6; the service's
    comp/guests.ts). `token` is the guest's, kept by this browser alone
-   (lb/comp-guest.js).
+   (lb/comp-guest.js). `check` is the answer to the contact form's check,
+   sent when the service asked for it (lb/comp-guest.js, withCheck).
    POST /comp/guest-make -> { code, name, texts, endsAt, token, handle }
    POST /comp/<code>/guest-ticket { token?, board } -> { token, handle, note, name, texts, best, expiresAt, lines? }
    POST /comp/<code>/guest-run { token, note, log } -> { accepted, reason?, computed?, comp? } */
-export const makeGuestCompetition = () => apiFetch("/comp/guest-make", { method: "POST", body: "{}" });
-export const guestTicket = (code, { board, token }) =>
-  apiFetch(`/comp/${enc(code)}/guest-ticket`, { method: "POST", body: JSON.stringify(token ? { board, token } : { board }) });
+export const makeGuestCompetition = (check) => apiFetch("/comp/guest-make", { method: "POST", quiet: true, body: JSON.stringify(check ? { check } : {}) });
+export const guestTicket = (code, { board, token, check }) =>
+  apiFetch(`/comp/${enc(code)}/guest-ticket`, { method: "POST", quiet: true, body: JSON.stringify({ board, ...(token ? { token } : {}), ...(check ? { check } : {}) }) });
 export const guestRun = (code, { token, note, log }) =>
   apiFetch(`/comp/${enc(code)}/guest-run`, { method: "POST", body: JSON.stringify({ token, note, log }) });

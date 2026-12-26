@@ -160,7 +160,7 @@ export async function score(env: Env, userId: string, code: string, board: strin
 }
 
 /* A score's place among everyone with a run in the competition, people
-   with accounts and guests alike. Quiet before migration 0132, when
+   with accounts and guests alike. Quiet before migration 0133, when
    there are no guests to count. */
 export async function placeIn(env: Env, code: string, total: number): Promise<{ place: number; of: number }> {
   const a = await env.DB.prepare(

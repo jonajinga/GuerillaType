@@ -285,7 +285,7 @@ export async function runSweep(env: Env): Promise<void> {
   /* What a code is (migration 0129): a race's row, a day past its end. */
   await sweepRaceCodes(env);
   /* A competition's guests, and one a visitor made, 30 days after it
-     ends (migration 0132). */
+     ends (migration 0133). */
   await sweepCompetitions(env);
   /* The open track (migration 0131): a row an hour old. */
   await sweepTracks(env);

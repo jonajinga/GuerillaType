@@ -4,7 +4,8 @@ import { generateGroupName, generateHandle } from "../auth/handle.js";
 import { NO_STORE, limitClient, readJsonObject } from "../social/common.js";
 import { MAX_LOG_CHARS } from "../social/replay.js";
 import { today } from "../help/limits.js";
-import { networkKey, readNote, signNote, spendGuest, type GuestRule } from "../guests/rules.js";
+import { networkKey, readNote, signNote } from "../guests/rules.js";
+import { checkPerson } from "../person-check.js";
 import { guestMark, readGuest, signGuest, type GuestToken } from "../live/guest-token.js";
 import { judgeOf } from "../judge.js";
 import { fingerprint, seenBefore } from "../lb/fairness.js";
@@ -17,15 +18,15 @@ import { normalizeInvite, randomInvite } from "../../../../src/assets/js/social/
 import type { Env } from "../env.js";
 
 /* A competition for someone with no account (plans/competing.md, section
-   4, release 6; migration 0132).
+   4, release 6; migration 0133).
 
-     POST /comp/guest-make -> { code, name, texts, endsAt, token, handle }
+     POST /comp/guest-make { check? } -> { code, name, texts, endsAt, token, handle }
        A competition with no maker's account: five medium quotes and a
        day, as Make a competition gives a person signed in. Its row in
        play_codes keeps a scrambled mark of the visit's token, nothing
        else of the visitor. The visitor is in it, under a codename made
        for the visit.
-     POST /comp/<code>/guest-ticket { token?, board } -> { token, handle, note, texts, best, lines? }
+     POST /comp/<code>/guest-ticket { token?, board, check? } -> { token, handle, note, texts, best, lines? }
        The start of a guest's run of one text. With no token of this
        competition's, a guest is made: a codename for the visit, a row in
        competition_guests, and a token the visitor's browser keeps. `note`
@@ -40,25 +41,44 @@ import type { Env } from "../env.js";
        waits for review: its row shows only to whoever has the link, and
        says Guest.
 
-   Limits, by network and never by address kept: GUEST_MAKE competitions
-   a day are made, and GUEST_JOINS guests a day join, with nothing asked;
-   past either the answer says to sign in. No check is asked, since
-   neither page has a place to draw one.
+   Limits, by network and never by address kept, as a race's are:
+   GUEST_MAKE_FREE competitions a day are made with nothing asked, then
+   the contact form's check for each (`check` is its answer), and none
+   past GUEST_MAKE_MOST; GUEST_JOINS_FREE guests a day join with nothing
+   asked, so that a class behind one address is not turned away, then the
+   check for each, and none past GUEST_JOINS_MOST.
 
    The token lasts as long as the competition and a day more, so a guest
    who comes back tomorrow is the same guest. The hourly sweep takes a
    guest's row, and a visitor's competition whole, 30 days after it ends
    (sweepCompetitions). */
 
-export const GUEST_MAKE = 10;
-export const GUEST_JOINS = 40;
+export const GUEST_MAKE_FREE = 10;
+export const GUEST_MAKE_MOST = 60;
+export const GUEST_JOINS_FREE = 40;
+export const GUEST_JOINS_MOST = 200;
 export const NOTE_MS = 15 * 60_000;
 export const KEPT_DAYS = 30;
 const MAKE_KIND = "comp_make";
-const joinRule: GuestRule = {
-  kind: "comp_guest", perNetwork: GUEST_JOINS, perDay: Number.MAX_SAFE_INTEGER,
-  refusal: `This network has had its ${GUEST_JOINS} guests in competitions for today. Sign in to type in this one.`,
-};
+const JOIN_KIND = "comp_guest";
+
+/* A new guest, counted by network for the day: free to GUEST_JOINS_FREE,
+   so a class behind one address is not turned away; then the contact
+   form's check for each; none past GUEST_JOINS_MOST. */
+async function spendJoin(env: Env, request: Request, check: unknown): Promise<void> {
+  const day = today();
+  const who = await networkKey(JOIN_KIND, request.headers.get("CF-Connecting-IP"));
+  const n = (await env.DB.prepare(`SELECT n FROM help_counts WHERE day = ? AND who = ? AND kind = ?`).bind(day, who, JOIN_KIND).first<{ n: number }>())?.n ?? 0;
+  const over = () => new HttpError(429, "guest_limit", "No more guests can join from this network today. Sign in to type in this competition.");
+  if (n >= GUEST_JOINS_MOST) throw over();
+  if (n >= GUEST_JOINS_FREE) {
+    if (!env.TURNSTILE_SECRET) throw over();
+    if (typeof check !== "string" || !check) throw new HttpError(403, "challenge", "There is one quick check first.");
+    await checkPerson(env, check, "The check that you are a person did not finish. Wait a moment, then try again.",
+      "The check that you are a person could not be reached. Try again shortly.");
+  }
+  await env.DB.prepare(`INSERT INTO help_counts (day, who, kind, n) VALUES (?1, ?2, ?3, 1) ON CONFLICT (day, who, kind) DO UPDATE SET n = n + 1`).bind(day, who, JOIN_KIND).run();
+}
 
 type Note = { c: string; b: string; g: string; i: number; r?: 1 };
 type GuestRow = { points: number; typed: number; best: string; handle: string };
@@ -73,12 +93,18 @@ const freshGuest = async (code: string, endsAt: string): Promise<{ g: GuestToken
 export async function guestMake(request: Request, env: Env): Promise<Response> {
   assertTrustedOrigin(request, env);
   await limitClient(env, request);
-  await readJsonObject(request, 8192, "That is too much to send.");
+  const body = await readJsonObject(request, 8192, "That is too much to send.");
   const day = today();
   const who = await networkKey(MAKE_KIND, request.headers.get("CF-Connecting-IP"));
   const n = (await env.DB.prepare(`SELECT n FROM help_counts WHERE day = ? AND who = ? AND kind = ?`).bind(day, who, MAKE_KIND).first<{ n: number }>())?.n ?? 0;
   const over = () => new HttpError(429, "guest_limit", "No more competitions can be made from this network today without an account. Sign in to make one.");
-  if (n >= GUEST_MAKE) throw over();
+  if (n >= GUEST_MAKE_MOST) throw over();
+  if (n >= GUEST_MAKE_FREE) {
+    if (!env.TURNSTILE_SECRET) throw over();
+    if (typeof body.check !== "string" || !body.check) throw new HttpError(403, "challenge", "There is one quick check first.");
+    await checkPerson(env, body.check, "The check that you are a person did not finish. Wait a moment, then press Make a competition again.",
+      "The check that you are a person could not be reached. Try again shortly.");
+  }
   const texts = drawTexts();
   if (texts.length < TEXTS) throw new HttpError(503, "busy", "A competition could not be made just now. Try again.");
   const now = Date.now(), at = new Date(now).toISOString(), ends = new Date(now + DAY_MS).toISOString();
@@ -119,7 +145,7 @@ export async function guestTicket(request: Request, env: Env, raw: string): Prom
   let mark = g ? await guestMark(g.id) : "";
   let row = g ? await env.DB.prepare(`SELECT points, typed, best, handle FROM competition_guests WHERE code = ? AND mark = ?`).bind(c.code, mark).first<GuestRow>() : null;
   if (!g || !row) {
-    await spendGuest(env, request, joinRule);
+    await spendJoin(env, request, body.check);
     ({ g, mark } = await freshGuest(c.code, c.ends_at));
     await env.DB.prepare(`INSERT INTO competition_guests (code, mark, handle, joined_at) VALUES (?, ?, ?, ?)`).bind(c.code, mark, g.h, new Date(now).toISOString()).run();
     row = { points: 0, typed: 0, best: "{}", handle: g.h };

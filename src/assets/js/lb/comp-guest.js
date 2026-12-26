@@ -31,3 +31,20 @@ export function keepGuest(code, patch) {
     localStorage.setItem(KEY, JSON.stringify(o));
   } catch { /* no storage: the guest is new at each text */ }
 }
+
+/* Past the day's free count from one network the service asks for the
+   contact form's check first (error "challenge"). `ask(check)` is asked
+   once without it; when the service asks, the check is drawn in `box`
+   (util/person-check.js) and `ask` is asked again with its answer. A
+   check nobody answers in two minutes is a refusal, and the service's
+   own words say what happened. */
+export async function withCheck(ask, box, siteKey, say) {
+  try { return await ask(""); } catch (e) {
+    if (!e || e.code !== "challenge" || !box) throw e;
+    if (say) say("There is one quick check first.");
+    const check = (await import("../util/person-check.js")).personCheck(box, siteKey || "");
+    let token = await check.token();
+    for (let i = 0; i < 110 && !token && check.asking; i++) token = await check.token();
+    return ask(token);
+  }
+}

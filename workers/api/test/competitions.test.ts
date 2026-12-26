@@ -219,6 +219,18 @@ describe("a competition, for someone with no account", () => {
     expect((await call("POST", `/comp/${made.code}/guest-ticket`, OUT, { board: made.texts[0], token: t.token })).status).toBe(410);
   });
 
+  it("lets forty guests a day join from one network with nothing asked, and where there is no check to ask, no more", async () => {
+    const a = await signIn();
+    const made = await make(a.h);
+    const first = await (await call("POST", `/comp/${made.code}/guest-ticket`, OUT, { board: made.texts[0] })).json<any>();
+    await env.DB.prepare("UPDATE help_counts SET n = 40 WHERE kind = 'comp_guest'").run();
+    const more = await call("POST", `/comp/${made.code}/guest-ticket`, OUT, { board: made.texts[0] });
+    expect(more.status).toBe(429);
+    expect((await more.json<any>()).error).toBe("guest_limit");
+    /* A guest already in it is not counted again. */
+    expect((await call("POST", `/comp/${made.code}/guest-ticket`, OUT, { board: made.texts[1], token: first.token })).status).toBe(200);
+  });
+
   it("scores a guest's run by the same points, places guests and accounts together, and rates nobody", async () => {
     const a = await signIn();
     const made = await make(a.h);

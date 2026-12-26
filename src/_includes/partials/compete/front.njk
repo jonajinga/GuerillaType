@@ -34,6 +34,7 @@
         <button type="submit" class="btn">Join</button>
       </form>
       <p class="cf-own__status" id="cf-code-status" role="status"></p>
+      <div data-comp-check{% if turnstile.siteKey %} data-turnstile="{{ turnstile.siteKey }}"{% endif %}></div>
     </div>
     <a class="mc-join" href="/you/account/" data-signed-out-only>{% inlineSvg "log-in" %}<span>Sign in to get ranked</span></a>
   </div>

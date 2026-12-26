@@ -268,7 +268,12 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
   async function guestTicketFor(lb) {
     const cg = await import("../lb/comp-guest.js");
     const kept = cg.guestOf(comp);
-    const g = await lb.guestTicket(comp, { board, token: kept ? kept.token : "" });
+    /* The check, when the service asks for one, is drawn on the panel. */
+    const box = document.createElement("div");
+    box.className = "live-check";
+    panel.append(box);
+    const g = await cg.withCheck((check) => lb.guestTicket(comp, { board, token: kept ? kept.token : "", check }), box, (document.getElementById("tt-stage") || stage).dataset.turnstile,
+      (said) => { show(`<p class="ranked-panel__status" role="status">${htmlEscape(said)}</p>`); panel.append(box); }).finally(() => box.remove());
     cg.keepGuest(comp, { token: g.token, handle: g.handle, best: g.best || {} });
     return { guest: true, ticket: g.note, token: g.token, seed: 0, board, expiresAt: g.expiresAt, lines: !!g.lines, comp: { code: comp, name: g.name, texts: g.texts, best: g.best || {} } };
   }
