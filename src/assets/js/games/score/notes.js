@@ -115,5 +115,5 @@ export function compose(theme, rate = 24000) {
   const end = (write) => { const s = sheet(rate, 0.15, 8, 2, 3); write(s, root(theme.chords[0])); return s.done(false); };
   const win = end((s, r) => { [12, 19, 24, 28, 31, 36].forEach((n, i) => s.pluck(i, r + n - (r > 48 ? 12 : 0), 0.11, { half: 0.3, room: 0.6, x: (i % 2 - 0.5) * 0.6 })); s.low(0, r, 0.14, { half: 0.3 }); for (const [n, x] of [[0, 0], [7, -0.4], [12, 0.4], [16, 0]]) s.hold(5, 10, r + n, 0.06, x); });
   const loss = end((s, r) => { [19, 17, 15, 12].forEach((n, i) => s.pluck(i * 1.7, r + n, 0.11, { half: 0.26, room: 0.6 })); for (const [n, x] of [[0, 0], [7, -0.3], [15, 0.3]]) s.hold(5, 9, r + n - (n === 15 ? 12 : 0), 0.055, x); });
-  return { layers, win, loss, rate, beat, beats, bpm: theme.bpm, level: theme.level, chords: theme.chords, secs: beats * beat };
+  return { layers, win, loss, rate, beat, beats, bpm: theme.bpm, level: theme.level, rise: theme.rise, chords: theme.chords, secs: beats * beat };
 }

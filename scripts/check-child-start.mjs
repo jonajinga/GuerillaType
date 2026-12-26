@@ -478,8 +478,8 @@ else {
       }
       chk(!met.length, "no page a book is met on shows another: the first page, Today, authors, a book's own page, stats, and Continue reading", met.slice(0, 8).join(" | "));
       await at("/today/"); await q.waitForTimeout(900);
-      const picks = await q.$$eval("a.today-pick", (as) => as.filter((a) => a.getClientRects().length).map((a) => a.getAttribute("href")));
-      chk(picks.length === 6 && new Set(picks).size === 6, "Today still has six picks, none of them twice", picks.join(" "));
+      const picks = await q.$$eval("a.today-pick:not(#today-light)", (as) => as.filter((a) => a.getClientRects().length).map((a) => a.getAttribute("href")));
+      chk(picks.length === 6 && new Set(picks).size === 6, "Today still has six picks beside the picture, none of them twice", picks.join(" "));
       await at("/challenges/"); await q.waitForTimeout(900);
       chk((await q.$$("a[href]")).length > 20 && await q.$$eval("a[href]", (as, dares) => as.filter((a) => a.getClientRects().length && (dares.includes(new URL(a.href).searchParams.get("challenge")) || /qid=book-/.test(a.href))).length, READING.dares) === 0 && READING.dares.length >= 6, "Challenges offers no speech, no poem for grown people, and no book of the year");
       await at("/menu/library/all/");

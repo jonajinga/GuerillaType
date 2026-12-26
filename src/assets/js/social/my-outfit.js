@@ -53,6 +53,14 @@ export function myDyes(profile) {
   for (const id of myWornLook(profile)) { const d = dyeOf(id); if (d) out[d.part] = d.color; }
   return out;
 }
+/* The colors as they are stored, and all of them set at once (a set that keeps a look, social/my-sets.js). */
+export const storedDyes = (profile) => storedOutfit(profile || getActive()).filter((id) => dyeOf(id));
+export function setDyes(list) {
+  return savePrefs((p) => {
+    const rest = storedOutfit(p).filter((id) => !dyeOf(id));
+    return { outfit: wornWithDyes((Array.isArray(list) ? list : []).filter((id) => dyeOf(id)), cleanWorn(rest, ownedIds(p)), ownedIds(p)) };
+  });
+}
 /* Give a part a color, or its own again with "". */
 export function setDye(part, color) {
   if (!DYE_PARTS.includes(part) || (color && !DYES[color])) return false;

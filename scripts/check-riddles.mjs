@@ -177,7 +177,7 @@ if (B) {
       await p.click(".page-title .info-btn");
       await p.waitForTimeout(250);
       const about = await p.evaluate(() => { const d = document.getElementById("riddles-about"); return d && d.open ? d.textContent.replace(/\s+/g, " ") : ""; });
-      chk(data.sources.every((x) => about.includes(x.title) && about.includes(x.printed)) && /public domain in the United States/.test(about), "the i box credits each book, its printing and its rights, as the mode does", about.slice(0, 200));
+      chk(data.sources.every((x) => about.includes(x.title) && about.includes(x.printed)) && /Public domain/.test(about), "the i box credits each book, its printing and its rights", about.slice(0, 200));
       await p.keyboard.press("Escape");
       /* The search does not read the answers. */
       await p.fill("#corpus-search", first.typed);

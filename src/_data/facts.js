@@ -13,6 +13,7 @@ import path from "node:path";
 const MANIFEST = path.resolve("scripts/lib/facts.json");
 const DIR = path.resolve("src/data/facts");
 const LONG_DIR = path.resolve("src/data/long-facts");
+const SOURCES = path.resolve("src/data/fact-sources.json");
 const TOPICS = ["space", "body", "animals", "plants", "fossils", "earth", "oceans", "physics", "chemistry", "numbers", "language", "inventions", "flight", "geography", "history", "arts"];
 
 /* The long facts (plans/rating-and-competition.md, "Long facts"), built
@@ -36,7 +37,7 @@ function load() {
     .sort((a, b) => TOPICS.indexOf(a.topic) - TOPICS.indexOf(b.topic) || order.get(a.id) - order.get(b.id));
   const topics = {};
   for (const f of list) topics[f.topic] = (topics[f.topic] || 0) + 1;
-  return { list, long, sources: M.sources.length, topics };
+  return { list, long, sources: fs.existsSync(SOURCES) ? JSON.parse(fs.readFileSync(SOURCES, "utf8")).length : M.sources.length, topics };
 }
 
 export default load();

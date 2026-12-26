@@ -1,6 +1,6 @@
 ---
 date: 2026-12-26
-order: 1040
+order: 1066
 title: "First keys, all the way through the letters"
 labels: [lessons, accessibility]
 ---

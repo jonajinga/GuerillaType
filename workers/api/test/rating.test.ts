@@ -109,6 +109,8 @@ describe("the rating from submitted runs", () => {
     expect(me.runs).toBe(1);
     expect(me.full).toBe(BEST_RUNS);
     expect(me.placeText).toBe("1st of 1");
+    /* The season's line (release 3 of plans/competing.md): the rating at the end of each day typed. */
+    expect(me.line).toEqual([[String(row.at).slice(0, 10), me.points]]);
     expect(me.kinds).toEqual([{ id: "quotes", name: "Quotes and passages", runs: 1, points: me.points }]);
     expect(me.public).toBe(true);
   });

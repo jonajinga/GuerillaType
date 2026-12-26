@@ -1,10 +1,11 @@
-import { wornByHandle } from "../social/worn.js";
+import { looksByHandle } from "../social/worn.js";
 import { uncounted } from "../../../../src/assets/js/engine/paid.js";
 import { passService } from "../lb/service.js";
 import { flagsByHandle } from "../social/codename-flag.js";
 import { raceNow, recordings, recordingsOf, waitLonger } from "./now.js";
 import { racePast, recentRaces } from "./past.js";
 import { raceAgain } from "./again.js";
+import { track } from "./open-track.js";
 import { noteRaceCode } from "./codes.js";
 import { getOpenSwitch, getRoomOpen, listIfOpen, openRaces, setOpenSwitch, setRoomBoard, setRoomOpen } from "./open-rooms.js";
 import { dailyRace, getDailySwitch, setDailySwitch } from "./daily-race.js";
@@ -227,11 +228,17 @@ async function socket(request: Request, env: Env, ctx: ExecutionContext, rawCode
   let rank: number | null = null;
   let worn: string[] = [];
   let flag = "";
+  let body = "";
   if (who.user) {
     pic = await pictureFor(env, who.user, who.handle);
     rank = (await ranksByHandle(env, [who.handle], true)).get(who.handle) ?? null;
     /* The seat's picture is dressed as it is everywhere else, with its flag. */
-    if (pic) worn = (await wornByHandle(env, [who.handle]).catch(() => null))?.get(who.handle) ?? [];
+    /* One read for what the picture wears and for the person's body. A
+       body is the person's own character, shown with or without a
+       picture, as it is everywhere else. */
+    const looks = await looksByHandle(env, [who.handle]).catch(() => null);
+    if (pic) worn = looks?.worn.get(who.handle) ?? [];
+    body = looks?.body.get(who.handle) ?? "";
     flag = (await flagsByHandle(env, [who.handle]).catch(() => null))?.get(who.handle) ?? "";
   }
   /* A guest keeps the letter: at home a guest is the picture their own
@@ -241,7 +248,7 @@ async function socket(request: Request, env: Env, ctx: ExecutionContext, rawCode
   const set = (k: string, v: string) => h.set(k, encodeURIComponent(v));
   set("X-Live-Key", who.key); set("X-Live-User", who.user); set("X-Live-Handle", who.handle);
   set("X-Live-Pic", pic ?? ""); set("X-Live-Rank", rank ? String(rank) : ""); h.set("X-Live-Guest", who.guest ? "1" : "0");
-  set("X-Live-Worn", worn.join(",")); set("X-Live-Flag", flag);
+  set("X-Live-Worn", worn.join(",")); set("X-Live-Flag", flag); set("X-Live-Body", body);
   for (const k of ["Sec-WebSocket-Key", "Sec-WebSocket-Version", "Sec-WebSocket-Extensions", "Sec-WebSocket-Protocol"]) {
     const v = request.headers.get(k);
     if (v) h.set(k, v);
@@ -550,6 +557,7 @@ export async function route(request: Request, env: Env, ctx: ExecutionContext, p
   if (parts.length === 2 && parts[1] === "daily-switch" && m === "PUT") return setDailySwitch(request, env, ctx);
   if (m === "GET" && parts.length === 3 && parts[1] === "now") return recordings(request, env, ctx, parts[2]!);
   if (m === "POST" && parts.length === 4 && parts[1] === "now" && parts[3] === "wait") return waitLonger(request, env, ctx, parts[2]!);
+  if (m === "GET" && parts.length === 4 && parts[1] === "now" && parts[3] === "track") return track(request, env, ctx, parts[2]!);
   if (parts.length === 2 && parts[1] === "online-switch" && m === "GET") return getOnlineSwitch(request, env, ctx);
   if (parts.length === 2 && parts[1] === "online-switch" && m === "PUT") return setOnlineSwitch(request, env, ctx);
   if (parts.length === 2 && parts[1] === "challenge-switch" && m === "GET") return getChallengeSwitch(request, env, ctx);

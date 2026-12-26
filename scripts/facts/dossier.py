@@ -85,12 +85,15 @@ def fetch(u):
             if h not in robots:
                 rp=urllib.robotparser.RobotFileParser(); 
                 try:
-                    r=urllib.request.urlopen(urllib.request.Request(f"https://{h}/robots.txt",headers={"User-Agent":UA}),timeout=12); rp.parse(r.read(300000).decode("utf8","ignore").splitlines())
+                    r=urllib.request.urlopen(urllib.request.Request(f"https://{h}/robots.txt",headers={"User-Agent":UA}),timeout=12); raw=r.read(300000).decode("utf8","ignore"); rp.parse(raw.splitlines()); rp.ai_input=bool(re.search(r"(?i)content-signal:.*ai-input=yes",raw))
                 except urllib.error.HTTPError as e:
                     if e.code in(401,403): rp.disallow_all=True
                     else: rp.allow_all=True
                 robots[h]=rp
             if not robots[h].can_fetch(UA,u): return save(None,"robots")
+            # The reader works for an AI, so a site that turns AI readers away by name is not read, whatever this
+            # program calls itself; one whose Content-Signal allows AI input is.
+            if not getattr(robots[h],"ai_input",False) and not all(robots[h].can_fetch(a,u) for a in("ClaudeBot","anthropic-ai","Claude-User")): return save(None,"robots, AI readers")
             time.sleep(max(0,hlast.get(h,0)+2-time.time()))
             q=urllib.parse.quote(u,safe="%/:=&?~#+!$,;'@()*[]")
             r=urllib.request.urlopen(urllib.request.Request(q,headers={"User-Agent":UA,"Accept":"text/html,application/pdf,*/*"}),timeout=20)
@@ -107,7 +110,7 @@ def fetch(u):
         t=re.sub(r"<(script|style|noscript|nav|header|footer)\b.*?</\1>"," ",t,flags=re.S|re.I)
         t=re.sub(r"</(p|div|li|h\d|tr|td)>|<br[^>]*>"," ¶ ",t,flags=re.I); t=html.unescape(re.sub(r"<[^>]+>"," ",t))
     t=re.sub(r"\s+"," ",re.sub(r"(\s*¶\s*)+"," ¶ ",t)).strip()
-    if len(t)<400 or re.search(r"enable javascript|are you a robot|access denied|just a moment",t[:600],re.I): return save(None,"no text")
+    if len(t)<400 or re.search(r"generative AI offerings|not be used in the training of large language",t) or re.search(r"enable javascript|are you a robot|access denied|just a moment",t[:600],re.I): return save(None,"no text")
     return save(t,"ok")
 def one(x):
     f=f"{WD}/{fn(x['art'])}"
