@@ -1,14 +1,27 @@
-/* Camp clothes: the field jacket, the work trousers, and the lace-up boots. */
+/* Camp clothes: the field jacket, the work trousers, the lace-up boots, canvas
+   gaiters, and a utility belt. */
 import { F, S, Z, WEAR3, WEAR_SIDE, capsule, blob, curve, f, pt, mix, LINE, lo } from "./shared.mjs";
 
-export const IDS = Object.freeze(["fieldjacket", "worktrousers", "laceboots"]);
+export const IDS = Object.freeze(["fieldjacket", "worktrousers", "laceboots", "gaiters", "utilitybelt"]);
 export const FAMILY = Object.freeze({ id: "camp", name: "Camp", garments: IDS });
 
 /* The front and the side wear the same colors. */
+const rim = (dark) => ({ light: LINE, dark });
 const COLORS = {
-  fieldjacket: { c0: "#5f6f3a", c1: "#d1a93c", rim: { light: LINE, dark: "#93a368" } },
-  worktrousers: { c0: "#8a6f47", c1: "#5c4729", c2: "#d1a93c" },
-  laceboots: { c0: "#5a3d26", c1: "#2b1d12", c2: "#d9c79a", rim: { light: LINE, dark: "#b0855c" } },
+  fieldjacket: { c0: "#5f6f3a", c1: "#d1a93c", rim: rim("#93a368") },
+  worktrousers: { c0: "#8a6f47", c1: "#5c4729", c2: "#d1a93c", rim: rim("#b89a6c") },
+  laceboots: { c0: "#5a3d26", c1: "#2b1d12", c2: "#d9c79a", rim: rim("#b0855c") },
+  gaiters: { c0: "#9c8a5c", c1: "#5a4326", c2: "#d1a93c", rim: rim("#c7b78c") },
+  utilitybelt: { c0: "#77723f", c1: "#585530", c2: "#d1a93c", rim: rim("#aaa46c") },
+};
+/* Three more colorways each; the first is the garment's own. */
+const way = (name, c0, c1, c2, dark) => ({ name, c0, c1, ...(c2 ? { c2 } : {}), rim: rim(dark) });
+const WAYS = {
+  fieldjacket: [way("Sand", "#b59a63", "#6b4a2a", null, "#d3bd8c"), way("Slate", "#54697c", "#d1a93c", null, "#93a9bd"), way("Rust", "#a5512c", "#e0bc6a", null, "#d98a63")],
+  worktrousers: [way("Moss", "#66703f", "#414926", "#d1a93c", "#9aa56a"), way("Grey", "#75777c", "#4a4c51", "#d1a93c", "#a8abb1"), way("Navy", "#44597e", "#2b3952", "#d1a93c", "#8399c0")],
+  laceboots: [way("Black", "#2f2f34", "#18181b", "#c9ccd2", "#8b8b94"), way("Tan", "#9a6a3a", "#4a2f18", "#ead9ad", "#cf9d68"), way("Oxblood", "#6e2f2a", "#2e1311", "#d9c79a", "#bd736c")],
+  gaiters: [way("Olive", "#66703f", "#2f3319", "#d1a93c", "#9aa56a"), way("Black", "#38383d", "#111113", "#c9ccd2", "#8b8b94"), way("Sand", "#c2a773", "#6b4a2a", "#8a6a2a", "#dcc79c")],
+  utilitybelt: [way("Black", "#38383d", "#222226", "#c9ccd2", "#8b8b94"), way("Tan", "#a87c48", "#80592e", "#e8cf88", "#cfa56f"), way("Slate", "#54697c", "#3c4d5d", "#d1a93c", "#93a9bd")],
 };
 
 /* ---- From the front. ---- */
@@ -30,7 +43,7 @@ const COLORS = {
     return { d, legs, F, crotch };
   }
   Object.assign(WEAR3, {
-    fieldjacket: { colors: COLORS.fieldjacket, covers: ["trunk"],
+    fieldjacket: { name: "Field jacket", slot: "over", ways: WAYS.fieldjacket, colors: COLORS.fieldjacket, covers: ["trunk"],
       ...sleeves(6, 0.82, (ops, a, C) => {
         /* The elbow's patch, seen from its front edge. */
         { const v = unit(a.S, a.E), u = unit(a.E, a.e), o = a.far ? -1 : 1, from = off(a.E, v, -30, o * a.rb * 0.96), to = off(a.E, u, 30, o * (a.rb + a.rc) * 0.48);
@@ -66,12 +79,12 @@ const COLORS = {
         const w = girth(T); for (const s of [-1, 1]) inked(ops, `M${pt([n[0] + s * 66 * w, n[1] - 30])}Q${pt([n[0] + s * 44 * w, n[1] - 2])} ${pt([n[0] + s * 2, n[1] + 2])}L${pt([n[0] + s * 5, n[1] + 24])}Q${pt([n[0] + s * 56 * w, n[1] + 20])} ${pt([n[0] + s * 80 * w, n[1] - 20])}Z`, lo(C.c0), { min: 40 }, 6); for (const s of [-1, 1]) stitch(ops, `M${pt([n[0] + s * 70 * w, n[1] - 19])}Q${pt([n[0] + s * 49 * w, n[1] + 10])} ${pt([n[0] + s * 8, n[1] + 13])}`, C.c0, 2.6, 130);
       },
     },
-    worktrousers: { colors: COLORS.worktrousers,
+    worktrousers: { name: "Work trousers", slot: "legs", ways: WAYS.worktrousers, colors: COLORS.worktrousers,
       leg(ops, J, C) { const waist = J.hc[1] - 26 + Math.min(10, Math.max(0, J.belly) * 0.2), { d, legs, F, crotch } = trousersPath(J, waist, 0.5, 6), { P } = F, dark = lo(C.c0);
         shear(ops, "leg-near", (p) => p.part === "tuft" || p.part === "plane" && !p.clip); shear(ops, "trunk", fuzz);
         /* The bare legs come out, so no knee shows past the cloth: each leaves an ankle, where it lay. */
         for (const L of legs) { const i = ops.findIndex((p) => p.part === (L.dir < 0 ? "leg-near" : "leg-far")); if (i >= 0) ops.splice(i, 1, { d: capsule(mix(L.e, [L.e[0], L.K[1]], 0.3), L.c - 8, raised(L.dir < 0 ? J.Fn : J.Ff, J.B.shin * 0.8), J.B.shin * 0.8), fill: "fur", ...(L.dir > 0 ? { tone: "far" } : {}) }); }
-        inked(ops, d, C.c0, { part: "trouser" });
+        inked(ops, d, C.c0, { part: "trouser" }, 7, C.rim);
         for (const L of legs) {
           const u = downward(L.K, L.e);
           /* The doubled knee, stitched round; a leg that lies nearly flat has no room for it. */
@@ -99,7 +112,7 @@ const COLORS = {
         if (J.belly > 14) stitch(ops, curve([P(-0.62, waist - 8), P(0, waist + 6), P(0.62, waist - 8)]), LINE, 5, 80);
       },
     },
-    laceboots: { colors: COLORS.laceboots,
+    laceboots: { name: "Lace boots", slot: "feet", ways: WAYS.laceboots, colors: COLORS.laceboots,
       leg(ops, J, C) {
         /* The boot stands in for the foot, so the bare foot and its toes come out. */
         const body = ops.find((p) => p.part === "trunk"), feet = ops.slice(0, ops.indexOf(body));
@@ -131,6 +144,39 @@ const COLORS = {
           stitch(ops, lace + `M${pt(e(2, -1))}L${pt(e(2, 1))}`, C.c2, 3.2, 56);
           for (let i = 0; i < 3; i++) for (const s of [-1, 1]) ops.push({ d: ball(e(i, s), 2.6), fill: C.c2, stroke: C.c1, w: 1.4, min: 130 });
         }
+      },
+    },
+    gaiters: { name: "Canvas gaiters", slot: "legs", ways: WAYS.gaiters, colors: COLORS.gaiters,
+      leg(ops, J, C) {
+        const long = J.K.long || 1;
+        for (const [K, Ft, x, dir] of [[J.Kf, J.Ff, J.Ff[0] + 4, 1], [J.Kn, J.Fn, J.Fn[0] - 2, -1]]) {
+          const top = Math.max(-68, Math.min(-54, K[1] - 4)), low = -19, rt = J.B.shin * 0.92 + 7, rx = (J.B.foot + 6) * (0.9 + 0.1 * long);
+          const tx = mix(K, Ft, Math.max(0.45, Math.min(1, (top + 6 - K[1]) / (Ft[1] - K[1]))))[0], bx = x + dir * rx * 0.12, rb = Math.max(rt + 3, rx * 0.86);
+          /* Canvas from below the knee to the ankle, its flap over the instep. */
+          inked(ops, `M${pt([tx - rt, top])}Q${pt([tx, top + 7])} ${pt([tx + rt, top])}C${pt([tx + rt, top + 18])} ${pt([bx + rb, low - 14])} ${pt([bx + rb, low])}Q${pt([bx + dir * rb * 0.45, -3])} ${pt([bx, -8])}Q${pt([bx - dir * rb * 0.6, -16])} ${pt([bx - rb, low + 2])}C${pt([bx - rb, low - 14])} ${pt([tx - rt, top + 18])} ${pt([tx - rt, top])}Z`, C.c0, { part: "gaiter" }, 8, C.rim);
+          stitch(ops, `M${pt([tx - rt + 4, top + 5])}Q${pt([tx, top + 12])} ${pt([tx + rt - 4, top + 5])}`, lo(C.c0), 2.6, 130);
+          /* Three straps, each with its buckle on the outer side. */
+          for (const t of [0.24, 0.55, 0.86]) { const y = top + (low - top) * t, cx = tx + (bx - tx) * t, r = rt + (rb - rt) * t - 1, bk = cx + dir * r * 0.5;
+            const band = `M${pt([cx - r, y - 1])}Q${pt([cx, y + 6])} ${pt([cx + r, y - 1])}`;
+            stitch(ops, band, LINE, 8, 56); stitch(ops, band, C.c1, 4.2, 56);
+            ops.push({ d: `M${f(bk - 4.5)},${f(y - 2)}h9v9h-9Z`, fill: C.c2, stroke: LINE, w: 2.2, min: 90 }); }
+        }
+      },
+    },
+    utilitybelt: { name: "Utility belt", slot: "waist", ways: WAYS.utilitybelt, colors: COLORS.utilitybelt,
+      trunk(ops, T, C) { const F = frame(T, T.topped), { P } = F, y = T.hc[1] - 24, g = T.topped ? 8 : 4, dark = lo(C.c0);
+        const band = `M${pt(P(-1, y - 12, g))}Q${pt(P(0, y + 6))} ${pt(P(1, y - 12, g))}L${pt(P(1, y + 8, g))}Q${pt(P(0, y + 27))} ${pt(P(-1, y + 8, g))}Z`;
+        inked(ops, band, C.c0, { part: "belt" }, 8, C.rim);
+        stitch(ops, `M${pt(P(-1, y - 7, g - 2))}Q${pt(P(0, y + 11))} ${pt(P(1, y - 7, g - 2))}M${pt(P(-1, y + 3, g - 2))}Q${pt(P(0, y + 22))} ${pt(P(1, y + 3, g - 2))}`, dark, 2.4, 130);
+        /* Two snap pouches, one to each side. */
+        for (const u of [-0.56, 0.58]) { const c = P(u, y + (1 - u * u) * 8), w = Math.max(15, Math.min(21, T.sw * 0.19));
+          inked(ops, `M${pt([c[0] - w, c[1] - 7])}H${f(c[0] + w)}V${f(c[1] + 24)}Q${pt([c[0] + w, c[1] + 31])} ${pt([c[0] + w - 7, c[1] + 31])}H${f(c[0] - w + 7)}Q${pt([c[0] - w, c[1] + 31])} ${pt([c[0] - w, c[1] + 24])}Z`, C.c0, { min: 40, part: "pouch-cloth" }, 7, C.rim);
+          inked(ops, `M${pt([c[0] - w - 2, c[1] - 10])}H${f(c[0] + w + 2)}V${f(c[1] + 3)}Q${pt([c[0], c[1] + 15])} ${pt([c[0] - w - 2, c[1] + 3])}Z`, dark, { min: 64 }, 5.5);
+          ops.push({ d: ball([c[0], c[1] + 4], 4), fill: C.c2, stroke: LINE, w: 2, min: 90 }); }
+        /* The brass buckle. */
+        const m = P(0.02, y + 7);
+        inked(ops, `M${pt([m[0] - 14, m[1] - 12])}h28v25h-28Z`, C.c2, { min: 40 }, 6);
+        ops.push({ d: `M${pt([m[0] - 7, m[1] - 5])}h14v11h-14Z`, fill: C.c0, stroke: LINE, w: 2.2, min: 90 });
       },
     },
   });
@@ -199,6 +245,15 @@ const COLORS = {
     inked(ops, tube(go(e, u, -11), rc + 2.6, go(e, u, 2), rc + 2.2), lo(C.c0), { min: 60 }, 5.5);
     stitch(ops, seg(go(e, u, -5, -rc), go(e, u, -5, rc)), C.c1, 2.4, 160);
   }
+  /* A gaiter in profile: from below the knee over the boot, its flap forward. */
+  function gaiter(ops, B, L, C, far) {
+    const u = unit(L.F, L.K), len = Math.hypot(L.K[0] - L.F[0], L.K[1] - L.F[1]), top = Math.min(len * 0.82, 54), w = B.shin * 0.64 + 7, c0 = far ? lo(C.c0) : C.c0;
+    const q = (x, y) => { const v = turn(x * B.foot, y, L.tip); return add(L.F, v[0], v[1]); };
+    inked(ops, `M${pt(go(L.F, u, top, -w))}Q${pt(go(L.F, u, top - 6, 0))} ${pt(go(L.F, u, top, w))}L${pt(go(L.F, u, 3, w + 1))}L${pt(q(0.1, 8))}L${pt(q(1.02, 2))}Q${pt(q(0.95, -9))} ${pt(go(L.F, u, 8, -w - 1))}Z`, c0, { part: "gaiter" }, 8, C.rim);
+    for (const t of [0.22, 0.52, 0.82]) { const a = top * (1 - t) + 4, band = `M${pt(go(L.F, u, a + 1, w))}Q${pt(go(L.F, u, a - 5, 0))} ${pt(go(L.F, u, a + 1, -w))}`;
+      stitch(ops, band, LINE, 8, 56); stitch(ops, band, C.c1, 4.2, 56);
+      if (!far) { const m = go(L.F, u, a - 2, w * 0.35); ops.push({ d: `M${pt([m[0] - 4.5, Math.min(m[1] - 4.5, -11)])}h9v9h-9Z`, fill: C.c2, stroke: LINE, w: 2.2, min: 90 }); } }
+  }
   Object.assign(WEAR_SIDE, {
     laceboots: { z: Z.feet, colors: COLORS.laceboots,
       far(ops, J, C) { const i = find(ops, "foot"); if (i >= 0) ops.splice(i, 2); boot(ops, J.B, J.leg, J.foot, C, true); },
@@ -225,8 +280,8 @@ const COLORS = {
         shear(ops, 0, (p) => p.part === "hair" && !p.tone && ops.indexOf(p) < body_ && R.uv(p.d.slice(1, p.d.indexOf("C")).split(",").map(Number))[0] < T.tor * 0.45);
         /* The seat is the thigh's; a folded shin is its own shape under it. */
         const seat = curve([R.P(low, 0.12, 3), R.P(0, 0, 3), R.P(W * 0.5, 0, 1), R.P(W - 2, 0, 0), R.P(W - 5, 0.5), R.P(W, 1, 4), R.P(W * 0.5, 1, 4), R.P(0, 1, 3), R.P(low, 0.8, 2)]) + "Z";
-        if (t.bend > 35) { inked(ops, t.shin, C.c0, { part: "trouser" }); inked(ops, seat + t.thigh, C.c0, { part: "trouser" }); }
-        else inked(ops, seat + t.thigh + t.shin, C.c0, { part: "trouser" });
+        if (t.bend > 35) { inked(ops, t.shin, C.c0, { part: "trouser" }, 7, C.rim); inked(ops, seat + t.thigh, C.c0, { part: "trouser" }, 7, C.rim); }
+        else inked(ops, seat + t.thigh + t.shin, C.c0, { part: "trouser" }, 7, C.rim);
         trouserDress(ops, L, t, C);
         /* The waistband, a loop on it, and the slant of a front pocket. */
         const top = [R.P(W - 2, 0, 0), R.P(W - 5, 0.5), R.P(W, 1, 6)], bot = [R.P(W - 17, 1, 7), R.P(W - 22, 0.5), R.P(W - 18, 0, 1)];
@@ -266,6 +321,22 @@ const COLORS = {
         inked(ops, col, lo(C.c0), { min: 40, part: "collar" }, 6);
         stitch(ops, curve(arc(T, 72, 136, 95)), C.c0, 2.8, 140);
       }); },
+    },
+    gaiters: { z: Z.legs + 0.5, colors: COLORS.gaiters,
+      far(ops, J, C) { gaiter(ops, J.B, J.leg, C, true); },
+      leg(ops, J, T, C) { gaiter(ops, J.B, J.leg, C, false); },
+    },
+    utilitybelt: { z: Z.coat + 0.5, colors: COLORS.utilitybelt,
+      leg(ops, J, T, C) { const R = frame(T), u = T.tor * 0.13, h = 10, g = 8, dark = lo(C.c0);
+        inked(ops, `${curve([R.P(u + h, 0, g), R.P(u + h - 3, 0.5, g), R.P(u + h, 1, g)])}${run([R.P(u - h, 1, g), R.P(u - h - 4, 0.5, g), R.P(u - h, 0, g)])}Z`, C.c0, { part: "belt" }, 8, C.rim);
+        stitch(ops, curve([R.P(u + 4, 0, g - 2), R.P(u + 1, 0.5, g - 2), R.P(u + 4, 1, g - 2)]), dark, 2.4, 130);
+        for (const k of [0.24, 0.68]) { const P = (du, dk_) => R.P(u + du, k + dk_, g);
+          inked(ops, poly([P(8, -0.13), P(8, 0.13), P(-25, 0.13), P(-30, 0.08), P(-30, -0.08), P(-25, -0.13)]), C.c0, { min: 40 }, 6, C.rim);
+          inked(ops, poly([P(12, -0.15), P(12, 0.15), P(-3, 0.15), P(-10, 0), P(-3, -0.15)]), dark, { min: 64 }, 5);
+          ops.push({ d: ball(P(-4, 0), 3.6), fill: C.c2, stroke: LINE, w: 2, min: 90 }); }
+        const m = R.P(u, 1, g - 3);
+        inked(ops, `M${pt([m[0] - 6, m[1] - 12])}h12v24h-12Z`, C.c2, { min: 40 }, 5.5);
+      },
     },
   });
 }
