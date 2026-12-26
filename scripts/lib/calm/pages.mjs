@@ -130,6 +130,7 @@ export const PAGES = [
   /* Its ways in, and a page of all books. */
   { slug: "library-kinds", url: "/library/kinds/", builds: BOTH },
   { slug: "library-lengths", url: "/library/lengths/", builds: BOTH },
+  { slug: "library-translated", url: "/library/translated/", builds: BOTH },
   { slug: "library-all", url: "/library/page/1/", builds: BOTH },
   { slug: "book", url: "/library/pinocchio/", builds: BOTH },
   { slug: "stories", url: "/stories/", builds: BOTH },

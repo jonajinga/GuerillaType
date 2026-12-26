@@ -193,3 +193,48 @@ Asked for by the coordinating session before anything is built. Measured on a bu
 **What I recommend.** Do not build it yet. The host takes 20,000 files, and 13,000 is our own number. Raising it to 16,000 gives room for 3,701 more files, costs no calls, and leaves 4,000 free under the host's limit. A built page cannot run out of calls at noon. The function is then worth building near 15,000 files sent, and only with the day's use looked up first. The 13,000 was set on purpose ([poems.md](poems.md), the sixth of the decisions), so raising it is a decision to be made and not a repair.
 
 **Decided (December 26, 2026), by the coordinating session in the owner's place:** as recommended. `MAX_FILES` is 16,000, from 13,000, and the function is built when a build sends 15,000, after the day's calls have been looked up.
+
+## The language a book was translated from (December 26, 2026)
+
+`/library/translated/` lists 427 books. The words that name each one's language stand beside it in `src/_data/bookLanguages.json`, with where they were found. These 35 translations are left off, so that nobody seeks them twice. Each stays in the library as before, and joins the list when a source is found: a scan of its title page, or a library's record of this very translation. What is known of the author does not count.
+
+**For 29, nothing says it.** Two readers searched the whole text of each, and its catalog record holds no line that names a language with the word Translations.
+
+- _Camille_, Alexandre Dumas fils (`camille`, Project Gutenberg 1608)
+- _Carmen_, Prosper Mérimée (`carmen`, Project Gutenberg 2465)
+- _Casanova’s Homecoming_, Arthur Schnitzler (`casanovas-homecoming`, Project Gutenberg 9310)
+- _Colomba_, Prosper Mérimée (`colomba`, Project Gutenberg 2708)
+- _Creative Evolution_, Henri Bergson (`creative-evolution`, Project Gutenberg 26163)
+- _Democracy in America, Volume 1_, Alexis de Tocqueville (`democracy-in-america-1`, Project Gutenberg 815)
+- _Democracy in America, Volume 2_, Alexis de Tocqueville (`democracy-in-america-2`, Project Gutenberg 816)
+- _Germania_, Tacitus (`germania`, Project Gutenberg 2995)
+- _Fundamental Principles of the Metaphysic of Morals_, Immanuel Kant (`groundwork-of-the-metaphysics-of-morals`, Project Gutenberg 5682)
+- _Immensee_, Theodor Storm (`immensee`, Project Gutenberg 6650)
+- _In Praise of Folly_, Desiderius Erasmus (`in-praise-of-folly`, Project Gutenberg 30201)
+- _Indiana_, George Sand (`indiana`, Project Gutenberg 63445)
+- _Laughter_, Henri Bergson (`laughter`, Project Gutenberg 4352)
+- _Letters of Anton Chekhov_, Anton Chekhov (`letters-of-anton-chekhov`, Project Gutenberg 6408)
+- _Manon Lescaut_, Abbé Prévost (`manon-lescaut`, Project Gutenberg 468)
+- _Norse Tales and Sketches_, Alexander Kielland (`norse-tales-and-sketches`, Project Gutenberg 14593)
+- _Thaïs_, Anatole France (`thais`, Project Gutenberg 2078)
+- _The Athenian Constitution_, Aristotle (`the-athenian-constitution`, Project Gutenberg 26095)
+- _The Birth of Tragedy_, Friedrich Nietzsche (`the-birth-of-tragedy`, Project Gutenberg 51356)
+- _The Chinese Fairy Book_, Richard Wilhelm (`the-chinese-fairy-book`, Project Gutenberg 29939)
+- _The Cossacks_, Leo Tolstoy (`the-cossacks`, Project Gutenberg 4761)
+- _The Crime of Sylvestre Bonnard_, Anatole France (`the-crime-of-sylvestre-bonnard`, Project Gutenberg 2123)
+- _The Indolence of the Filipino_, José Rizal (`the-indolence-of-the-filipino`, Project Gutenberg 6885)
+- _The Jewish State_, Theodor Herzl (`the-jewish-state`, Project Gutenberg 25282)
+- _The Life of the Bee_, Maurice Maeterlinck (`the-life-of-the-bee`, Project Gutenberg 4511)
+- _The Life of the Spider_, Jean-Henri Fabre (`the-life-of-the-spider`, Project Gutenberg 1887)
+- _The Princess of Clèves_, Madame de La Fayette (`the-princess-of-cleves`, Project Gutenberg 467)
+- _The Yoga Sutras of Patanjali_, Patanjali (`the-yoga-sutras-of-patanjali`, Project Gutenberg 2526)
+- _Undine_, Friedrich de la Motte Fouqué (`undine`, Project Gutenberg 2825)
+
+**For six, the source leaves it open, or there is no translation.**
+
+- _A Brief Account of the Destruction of the Indies_, Bartolomé de las Casas (`a-brief-account-of-the-destruction-of-the-indies`, Project Gutenberg 20321). The title page names Spanish as first, then Latin, Dutch, and French versions, and does not say which one the English was made from.
+- _Heimskringla_, Snorri Sturluson (`heimskringla`, Project Gutenberg 598). Its file says the work was written in Old Norse, and nothing in it says the translator worked from that.
+- _Letters of Abelard and Heloise_, Peter Abelard and Heloise (`letters-of-abelard-and-heloise`, Project Gutenberg 35977). The preface says the letters were written in Latin and are best known through a French paraphrase, and does not say which the English follows.
+- _Revelations of Divine Love_, Julian of Norwich (`revelations-of-divine-love`, Project Gutenberg 52958). Not a translation: old English with its spelling made modern.
+- _The Confessions_, Saint Augustine (`the-confessions`, Project Gutenberg 3296). One line of the text speaks of "we Latins", which is a hint and not a statement.
+- _The Travels of Sir John Mandeville_, John Mandeville (`the-travels-of-sir-john-mandeville`, Project Gutenberg 782). An old English text with its spelling made modern. Its catalog record says "Translated from Anglo-Norman", of the old text and not of this one.
