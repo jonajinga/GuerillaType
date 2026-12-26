@@ -1,0 +1,24 @@
+---
+layout: layouts/base.njk
+title: "Books translated from other languages"
+permalink: "/library/translated/"
+hideBreadcrumbs: true
+---
+{#- A way into the library (src/library.njk): the books put into English
+    from another language, by that language, each opening the list of its
+    books. A book is counted only where its own pages, its edition's
+    colophon or its catalog record names the language
+    (src/_data/bookLanguages.json). -#}
+{% import "partials/apple.njk" as apple %}
+<div class="section-page" id="library-translated">
+  {{ apple.title("Translated from", { back: "Books", backHref: "/library/", lede: "Every book here is in English. These were translated from another language.", more: ["A book is listed when its own pages or its record name the language. The few that do not say are in the library all the same."], info: { label: "About the library", guide: "library", tip: true } }) }}
+  <div class="glist ap-rows">
+    <section class="glist__group" aria-label="Languages">
+      <ul class="glist__rows">
+        {%- for l in libraryWays.languages %}
+        {{ apple.row({ label: l.name, value: l.count | num, href: l.href }) }}
+        {%- endfor %}
+      </ul>
+    </section>
+  </div>
+</div>

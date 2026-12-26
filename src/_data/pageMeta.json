@@ -285,6 +285,10 @@
   "title": "Books by length",
   "description": "Find a public-domain book to type by how long it takes, from a few hours for a short one to a hundred or more for the longest."
  },
+ "/library/translated/": {
+  "title": "Books in translation",
+  "description": "Find a public-domain book to type in English that was translated from another language, from French and Russian to Tamil and Welsh."
+ },
  "/library/dictionary/": {
   "title": "Dictionary of 1913",
   "description": "Read Webster's Revised Unabridged Dictionary of 1913, from A to Z, keep favorite entries, and type any one of them."

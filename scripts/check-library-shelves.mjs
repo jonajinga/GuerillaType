@@ -73,7 +73,7 @@ if (!SITE) {
   chk(/<section[^>]*id="?library-reading"?[^>]*\bhidden/.test(html) || /<section[^>]*\bhidden[^>]*id="?library-reading/.test(html), "A2 Continue reading is in the page, hidden until this browser has a book to continue");
   const front = html.slice(iFront, iList);
   const ways = [...front.slice(front.indexOf("lib-ways")).split("</nav>")[0].matchAll(/<a[^>]*href="?([^" >]+)[\s\S]*?glist__label"?>([^<]+)/g)].map((m) => [m[2], m[1]]);
-  chk(JSON.stringify(ways.map((w) => w[0])) === JSON.stringify(["Kind", "Author", "Length", "All books"]) && ways.every(([, h]) => existsSync(`${SITE}${h}index.html`)), "A3 the ways in, each a page that is there", JSON.stringify(ways));
+  chk(JSON.stringify(ways.map((w) => w[0])) === JSON.stringify(["Kind", "Author", "Translated from", "Length", "All books"]) && ways.every(([, h]) => existsSync(`${SITE}${h}index.html`)), "A3 the ways in, each a page that is there", JSON.stringify(ways));
   chk(!/library-shelf-|lib-item__title/.test(front) && !/lc-row/.test(html.slice(iList).split("</ul>")[0]) && !/library-list\.json/.test(html), "A4 no themed shelf and no book's row on the front, and the page asks for no list by itself");
   /* The first shelf's covers go before every other picture: asked for
      with others, they came last on a slow line (December 23, 2026). */
@@ -86,6 +86,13 @@ if (!SITE) {
   const sum = (rows) => rows.filter(([h]) => h.startsWith("/library/?")).reduce((n, [, c]) => n + c, 0);
   chk(sum(kinds) === list.length && lsh.shelves.length >= 4 && lsh.shelves.every((x) => kinds.some(([h]) => h === x.href) && existsSync(`${SITE}${x.href}index.html`)), `A6 the page of kinds counts every book once, and lists the ${lsh.shelves.length} themed shelves`, `${sum(kinds)} of ${list.length}`);
   chk(sum(lengths) === list.length && lengths.length === 4, "A7 the page of lengths counts every book once", `${sum(lengths)} of ${list.length}`);
+  /* The languages: each book's own source says each, in words kept beside
+     it. A few names stand for others the sources use. */
+  const said = JSON.parse(readFileSync("src/_data/bookLanguages.json", "utf8"));
+  const ALSO = { "Old English": "Anglo-Saxon", Icelandic: "Old Norse", Norwegian: "Norse|Norske", Romanian: "Roumanian", Gujarati: "Gujurati" };
+  const slugs = new Set(list.map((b) => b[0])), unsaid = Object.entries(said).filter(([s, v]) => !slugs.has(s) || !v.where || !v.from.length || !v.from.every((l) => new RegExp(`${l}|${ALSO[l] || l}`, "i").test(v.says))).map(([s]) => s);
+  const langs = rowsOf("/library/translated/");
+  chk(unsaid.length === 0 && langs.length === new Set(Object.values(said).flatMap((v) => v.from)).size && langs.reduce((n, [, c]) => n + c, 0) === Object.values(said).reduce((n, v) => n + v.from.length, 0), `A9 the page of translations: ${Object.keys(said).length} books from ${langs.length} languages, each named in the words kept beside it`, unsaid.slice(0, 12).join(" "));
   const pages = Array.from({ length: Math.ceil(list.length / 100) }, (_, i) => `${SITE}/library/page/${i + 1}/index.html`);
   const held = pages.flatMap((f) => (existsSync(f) ? [...readFileSync(f, "utf8").matchAll(/library-row"? data-id="?([a-z0-9-]+)/g)].map((m) => m[1]) : []));
   chk(held.length === list.length && list.every((b, i) => held[i] === b[0]) && !/library-front/.test(readFileSync(pages[0], "utf8")), "A8 the pages of all books hold every book once, in the list's order, from page 1", `${held.length} of ${list.length} on ${pages.length} pages`);

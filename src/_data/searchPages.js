@@ -27,6 +27,7 @@ export default [
   { title: "Quotes", url: "/quotes/", section: "Library" },
   { title: "Books", url: "/library/", section: "Library" },
   { title: "Books by kind", url: "/library/kinds/", section: "Library", keywords: "genre genres fiction adventure mystery science fiction fantasy poetry philosophy browse books" },
+  { title: "Translated from", url: "/library/translated/", section: "Library", keywords: "translation translations languages french russian german greek latin spanish italian books in translation" },
   { title: "Books by length", url: "/library/lengths/", section: "Library", keywords: "short books long books how long to type browse books" },
   { title: "All books", url: "/library/page/1/", section: "Library", keywords: "every book whole list" },
   { title: "Authors", url: "/authors/", section: "Library", keywords: "authors writers poets speakers who wrote by" },

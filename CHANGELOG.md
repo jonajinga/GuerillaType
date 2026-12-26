@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release TBA (books-translated): the language a book was translated from (2026-12-26)
+
+- A fifth way into the library: Translated from (`/library/translated/`), 31 languages with the count of each, and a filter of the same name. Each opens the list in place (`/library/?translated=french`), so the way in adds one page, not one for each language.
+- The language belongs to the book, and none is from memory. `src/_data/bookLanguages.json` keeps, beside each of the 427 books, the words that say it and where they stand: 296 from the colophon of the Standard Ebooks edition, the rest from the book's title page, preface, or notes, or its catalog record. A program checked that every quotation is in its source, and a second reader (a coding agent, not a person) read them all.
+- 35 translations are not listed. For 30 no source here names the language (_Carmen_ and _The Cossacks_ among them); for the others the source leaves it open which text the English was made from, or the book is old English with its spelling made modern. They stay in the library as before.
+- Danish and Norwegian are given as each source gives them, which is why Ibsen stands under both.
+
 ## Release TBA (books-page): the Books page, 27 screens to under 3 (2026-12-26)
 
 - The Books page showed eight shelves and then every book, 27 screens of a phone. It is now the search, the books you have begun, the ways into the library, and one shelf (`src/library.njk`). The coordinating session approved the drawing in the owner's place (plans/quiet.md, December 26, 2026).
