@@ -78,7 +78,16 @@ async function play(what) {
       if (s.phase !== change || (s.phase === "arrive" && n % 20 === 0)) { await rest(); await rest(); }
       if (only && id !== only) continue;
       x.globalAlpha = 1; x.fillStyle = "#0c0f1a"; x.fillRect(0, 0, cw, ch);
-      for (const el of document.querySelectorAll(tug ? ".gx-boss__lair" : ".gx-boss__lair > div")) { x.globalAlpha = Number(getComputedStyle(el).opacity); for (const c of el.querySelectorAll("canvas")) x.drawImage(c, 0, 0, cw, ch); }
+      for (const el of document.querySelectorAll(tug ? ".gx-boss__lair" : ".gx-boss__lair > div")) {
+        /* Each layer where it stands, in its order: a sheet, or a box of small
+           pictures that the browser moves (games/word/cutouts.js). */
+        const whole = Number(getComputedStyle(el).opacity), num = (v, or) => (/px$/.test(v) ? parseFloat(v) : or);
+        for (const c of [...el.children].sort((a, b) => (Number(a.style.zIndex) || 0) - (Number(b.style.zIndex) || 0))) {
+          if (c.tagName === "CANVAS") { if (c.style.visibility === "hidden" || !c.width) continue; x.globalAlpha = whole * (c.style.opacity === "" ? 1 : Number(c.style.opacity)); x.drawImage(c, num(c.style.left, 0) / z, num(c.style.top, 0) / z, num(c.style.width, w) / z, num(c.style.height, h) / z); continue; }
+          for (const q of [...c.children].filter((q) => !q.style.transform.startsWith("translate(-9999") && q.style.display !== "none").sort((a, b) => a.style.zIndex - b.style.zIndex)) { const m = new DOMMatrix(q.style.transform); x.setTransform(m.a / z, m.b / z, m.c / z, m.d / z, m.e / z, m.f / z); x.globalAlpha = whole * Number(q.style.opacity); x.drawImage(q, 0, 0, parseFloat(q.style.width), parseFloat(q.style.height)); } x.setTransform(1, 0, 0, 1, 0, 0);
+        }
+        x.globalAlpha = 1;
+      }
       const d = x.getImageData(0, 0, cw, ch); if (window.__counter && n % 6 === 0) shots.set(Math.round(t * 10), d);
       k.see(d.data, t);
       if (n % 60 === 0) await rest();
