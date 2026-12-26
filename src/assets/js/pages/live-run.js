@@ -2646,7 +2646,10 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
        nobody, where one person raced, and never a pacer (placeRace). */
     const chars = Array.from(S.text || "").length;
     const pacers = ((S.rn && S.rn.pacers) || []).map((p) => ({ n: p.n, handle: p.handle, pic: p.pic, mark: markOf(p.n), you: false, wpm: p.ms > 0 ? (chars / 5) / (p.ms / 60000) : p.wpm, acc: p.acc, ms: p.ms, at: p.wpm, pacer: true, counted: true }));
-    return placeRace([...placeRows([...real, ...recs, ...more].map((r) => ({ ...r, counted: r.figures !== false }))), ...pacers]);
+    return placeRace([...peopleAndRecs(), ...pacers]);
+    function peopleAndRecs() {
+      return placeRows([...real, ...recs, ...more].map((r) => ({ ...r, counted: r.figures !== false })));
+    }
   }
   /* ", 19 of 25 words": how far a racer who did not finish was last seen,
      from the positions this page drew. Nothing where it saw none, as on a
