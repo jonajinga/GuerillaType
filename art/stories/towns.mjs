@@ -106,12 +106,12 @@ const GOV = k("gov", ROOM(`${rect("woodd", 500, 70, 260, 190, 6)}${rect("sky", 5
 const COURT = (x, top) => `${rect("ink0", x - 116, 536, 250, 14, 4, ' opacity=".16"')}${[0, 1, 2].map((i) => `${rect("stone", x - 116 + i * 28, 402 - i * 136, 232 - i * 56, 136, 1, line("stoned", 4))}${rect("woodd", x - 15, 464 - i * 136, 30, 74, 2)}${[-1, 1].map((m) => i < 2 ? rect("sky", x + m * (72 - i * 20) - 13, 442 - i * 136, 26, 36, 1, line("stoned", 3)) : rect("sky", x + m * 38 - 9, 442 - i * 136, 18, 36, 1, line("stoned", 3))).join("")}`).join("")}${ps(top, "stoned", 4, `M${x - 74} 130L${x} 84L${x + 74} 130Z`)}`;
 const COURTS = k("courts", `${LAND}${k("fed", COURT(474, "gold"))}${COURT(786, "leafd")}${k("floors", [0, 1, 2].map((i) => o("gold", 640, 486 - i * 136, 24, line("ink0", 3.4)) + T(640, 496 - i * 136, 28, String(i + 1))).join(""))}`);
 /* ---------- What is left to the states and the people, and what comes first ---------- */
-const COIN = k("coin", `${LAND}${HO(424, 330, 1.35, 2)}${HO(836, 330, 1.35, 2)}${[[470, 2], [540, 7], [610, 4], [680, 9], [750, 14], [820, 11]].map(([x, i], q) => at(x - 15, 402 + (q % 2) * 22, 1.45, WHOLE(i))).join("")}${o("goldd", 634, 134, 52)}${o("gold", 630, 130, 50, line("goldd", 5))}${o("gold", 630, 130, 35, line("goldd", 3.4))}${T(630, 146, 42, "1", "goldd")}`);
+const COIN = k("coin", `${LAND}${HO(424, 330, 1.35, 2)}${HO(836, 330, 1.35, 2)}${[[470, 2], [540, 7], [610, 4], [680, 9], [750, 12], [820, 11]].map(([x, i], q) => at(x - 15, 402 + (q % 2) * 22, 1.45, WHOLE(i))).join("")}${o("goldd", 634, 134, 52)}${o("gold", 630, 130, 50, line("goldd", 5))}${o("gold", 630, 130, 35, line("goldd", 3.4))}${T(630, 146, 42, "1", "goldd")}`);
 const NEAR = k("near", `${LAND}${rect("woodd", 612, 180, 36, 900, 4)}${at(630, 160, 2.5, PLATE(RINGM))}${at(630, 420, 2.5, PLATE(SQUARE))}`);
 const TREATY = `${SHEETB(0)}${ps("c2", "ink0", 3, "M-56 92H-30V178L-43 164L-56 178Z")}${ps("c1", "ink0", 3, "M30 92H56V178L43 164L30 178Z")}${l("ink", 5, "M-74 72c10-14 20-2 28 2s18-10 34-1M20 72c10-14 20-2 28 2s18-10 24-1")}`;
-const THREE = k("three", `${DESKTOP}${at(434, 312, 1, `${rect("ink0", -92, -120, 200, 262, 6, ' opacity=".18"')}${rect("old", -88, -124, 190, 256, 3, line("oldd", 3))}${rect("cover", -98, -130, 190, 262, 6, line("coverd", 4))}${rect("coverd", -98, -130, 24, 262, 5)}${l("gold", 5, "M-54-70H66M-54-46H40")}`)}${g("translate(634 310)", SHEETB(1))}${g("translate(834 296)", TREATY)}`);
+const THREE = k("three", `${DESKTOP}${at(426, 312, 0.92, `${rect("ink0", -92, -120, 200, 262, 6, ' opacity=".18"')}${rect("old", -88, -124, 190, 256, 3, line("oldd", 3))}${rect("cover", -98, -130, 190, 262, 6, line("coverd", 4))}${rect("coverd", -98, -130, 24, 262, 5)}${l("gold", 5, "M-54-70H66M-54-46H40")}`)}${g("translate(630 309) scale(.9)", SHEETB(1))}${g("translate(836 309) scale(.9)", TREATY)}`);
 /* ---------- The town ---------- */
-const SMALL = k("small", `${LAND}${rect("ink0", 400, 466, 290, 14, 5, ' opacity=".16"')}${rect("wall", 400, 272, 270, 196, 2, line("ink0", 4))}${ps("c1", "ink0", 4, "M380 274L535 160L690 274Z")}${o("paper", 535, 230, 20, line("ink0", 4))}${rect("woodd", 505, 372, 60, 96, 3, line("ink0", 4))}${[430, 600].map((x) => rect("sky", x, 326, 40, 52, 2, line("ink0", 4))).join("")}${ARROW(590, 440, 0, 146, 24)}${g("translate(836 430) scale(.86)", SHEETB(0))}`);
+const SMALL = k("small", `${LAND}${rect("ink0", 400, 466, 290, 14, 5, ' opacity=".16"')}${rect("wall", 400, 272, 270, 196, 2, line("ink0", 4))}${ps("c1", "ink0", 4, "M380 274L535 160L690 274Z")}${o("paper", 535, 230, 20, line("ink0", 4))}${rect("woodd", 505, 372, 60, 96, 3, line("ink0", 4))}${[430, 600].map((x) => rect("sky", x, 326, 40, 52, 2, line("ink0", 4))).join("")}${ARROW(590, 440, 0, 146, 24)}${g("translate(836 430) scale(.86)", SHEETB(1))}`);
 const CODE = k("code", `${DESKTOP}${at(630, 316, 1.12, `${rect("ink0", -246, -164, 508, 344, 8, ' opacity=".18"')}${rect("c1", -254, -172, 508, 344, 8, line("ink0", 3))}${[2, 1, 0].map((i) => rect("paper", -234 - i * 5, -156 + i * 3, 234, 310, 3, line("paperd", 3)) + rect("paper", i * 5, -156 + i * 3, 234, 310, 3, line("paperd", 3))).join("")}${[-1, 1].map((m) => g(`translate(${m * 118} 0)`, `${l("ink", 10, "M-84-116H10M-84-10H-6M-84 86H22", ' opacity=".7"')}${l("ink", 5, [-86, -64, -42, 20, 42, 116].map((y, i) => `M-84 ${y}H${82 - (i % 3) * 16}`).join(""), ' opacity=".5"')}`)).join("")}${l("ink0", 5, "M0-172V172", ' opacity=".5"')}`)}`);
 const PLATES = k("plates", `${FULL("board")}${[[RINGM, 150], [SQUARE, 316], [HOUSEM, 482]].map(([m, y]) => at(476, y, 1.62, PLATE(m))).join("")}`);
 
@@ -119,8 +119,8 @@ const VIEWS = { far: FAR, road: k("road", WORLD), book: BOOKV, hall: HALLV, send
 const TAG = (x, y, t, z = 25) => { const w = t.length * z * 0.58 + z * 0.9; return rect("white", x - w / 2, y - z * 0.98, w, z * 1.38, 6) + T(x, y, z, t); };
 const NAMES = {
   book: TAG(630, 590, "the constitution of Ohio"), hall: TAG(630, 52, "a state legislature"), send: TAG(446, 452, "legislature", 22) + TAG(652, 164, "a state law", 22),
-  two: TAG(516, 574, "House, 99") + TAG(822, 574, "Senate, 33", 23) + TAG(630, 46, "Ohio", 27), one: TAG(630, 574, "49 senators") + TAG(630, 46, "Nebraska", 27), desks: TAG(470, 200, "treasurer", 22) + TAG(790, 200, "agencies", 22) + TAG(630, 616, "the executive branch"),
-  gov: TAG(630, 616, "governor"), courts: TAG(786, 584, "state courts", 23), fed: TAG(474, 584, "federal courts", 23), green: TAG(630, 312, "a state law", 22), line: TAG(630, 616, "the state line", 23), federal: TAG(630, 134, "federal law", 24), coin: TAG(630, 222, "not a state's power", 23) + TAG(630, 610, "the states, and the people"),
+  two: TAG(516, 574, "House, 99") + TAG(822, 574, "Senate, 33", 23) + TAG(630, 46, "Ohio", 27), one: TAG(630, 574, "49 senators") + TAG(630, 46, "Nebraska", 27), desks: TAG(470, 200, "treasurer", 22) + TAG(790, 200, "agencies", 22) + TAG(630, 52, "the executive branch"),
+  gov: TAG(630, 616, "governor"), statec: TAG(786, 584, "state courts", 23), ohioc: TAG(786, 584, "the courts of Ohio", 23), fed: TAG(474, 584, "federal courts", 23), green: TAG(745, 312, "a state law", 22), line: TAG(630, 616, "the state line", 23), federal: TAG(630, 134, "federal law", 24), coin: TAG(630, 222, "not a state's power", 23) + TAG(630, 610, "the states, and the people"),
   near: TAG(842, 172, "federal law", 24) + TAG(836, 432, "state law", 24), three: TAG(630, 560, "the supreme law"), small: TAG(836, 580, "an ordinance", 23), third: TAG(854, 406, "an ordinance", 22), code: TAG(630, 590, "a municipal code"), plates: TAG(740, 160, "federal", 40) + TAG(740, 326, "state", 40) + TAG(740, 492, "local", 40),
 };
 export const svg = `<svg class="tw-pic" viewBox="0 0 1260 630" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${DEF}
@@ -131,7 +131,7 @@ ${k("names", Object.entries(NAMES).map(([n, s]) => k(`n${n}`, s)).join(""))}</sv
 const S = ".tw-pic", sel = (n, ...xs) => (xs.length > 1 ? `:is(${xs.map((x) => `[data-${n}="${x}"]`).join()})` : `[data-${n}="${xs[0]}"]`);
 const on = (n, xs, c, css) => `${S}${sel(n, ...xs)} ${c}{${css}}`, HIDE = "opacity:0", SHOW = "opacity:1", all = Object.keys(VIEWS);
 const two = (a, x, b2, y, c, css = SHOW) => `${S}${sel(a, ...[x].flat())}${sel(b2, ...[y].flat())} ${c}{${css}}`;
-const HID = ["ring", "third", "arc", "papers", "floors"], CAMS = { a: 470, p: 1150, s: 1505, t: 2600 }, CARS = [580, 1080, 1370, 1426, 1590, 2490];
+const HID = ["ring", "third", "arc", "papers", "floors"], CAMS = { a: 470, p: 1030, s: 1505, t: 2600 }, CARS = [580, 1080, 1370, 1426, 1590, 2490];
 const named = Object.keys(NAMES);
 export const css = `${S}{${vars(LIGHT)};--tw-ink0:#1B1A2A;--tw-white:#FBFAF7}[data-theme="dark"] ${S}{${vars(DARK)}}${S}[data-by="day"]{color-scheme:light;${vars(LIGHT)}}
 @supports (color:light-dark(#000,#fff)){${S}{${vars(Object.fromEntries(Object.entries(LIGHT).map(([n, c]) => [n, `light-dark(${c},${DARK[n]})`])))}}}
@@ -143,8 +143,8 @@ ${S} g[class]{transition:opacity .4s}
 ${all.map((n) => on("view", [n], `.tw-${n}`, SHOW)).join("")}
 ${S} g.tw-world,${S} g.tw-car{transition:transform 1.2s ease-in-out}
 ${Object.entries(CAMS).map(([n, x]) => on("cam", [n], ".tw-world", `transform:translateX(${630 - x}px)`)).join("")}${CARS.map((x, i) => on("car", [i], ".tw-car", `transform:translateX(${x}px)`)).join("")}
-${on("ring", [1], ":is(.tw-ring,.tw-arc)", SHOW)}${on("third", [1], ".tw-third", SHOW)}${on("step", [1], ":is(.tw-papers,.tw-floors)", SHOW)}${on("step", [1], ":is(.tw-fed,.tw-nfed)", HIDE)}
-${["book", "hall", "send", "two", "one", "desks", "gov", "courts", "coin", "near", "three", "small", "code", "plates"].map((n) => on("view", [n], `.tw-n${n}`, SHOW)).join("")}${two("view", "courts", "step", 0, ".tw-nfed")}
+${on("ring", [1], ":is(.tw-ring,.tw-arc)", SHOW)}${on("third", [1], ".tw-third", SHOW)}${on("step", [1], ":is(.tw-papers,.tw-floors)", SHOW)}${on("step", [1], ".tw-fed", HIDE)}
+${["book", "hall", "send", "two", "one", "desks", "gov", "coin", "near", "three", "small", "code", "plates"].map((n) => on("view", [n], `.tw-n${n}`, SHOW)).join("")}${two("view", "courts", "step", 0, ":is(.tw-nfed,.tw-nstatec)")}${two("view", "courts", "step", 1, ".tw-nohioc")}
 ${two("view", "road", "cam", "p", ".tw-ngreen")}${S}[data-view="road"][data-cam="s"][data-ring="0"] .tw-nline{opacity:1}${S}[data-view="road"][data-cam="s"][data-ring="1"] .tw-nfederal{opacity:1}${two("view", "road", "third", 1, ".tw-nthird")}
 ${S}${sel("names", "off")} .tw-names{opacity:0}${S}[data-box="narrow"] .tw-names text{font-weight:800}`;
 
@@ -192,7 +192,7 @@ export const story = {
       b(0, 7, { view: "road", third: 1 }, "So it is more than advice. It holds in that place.", "", "bright"),
       b(0, 15, { view: "code" }, "The ordinances of one place are collected in its municipal code.", "", "turn")] },
     { lines: ["So a road through a town is under the laws of three levels of government."], beats: [
-      b(0, 5, { view: "plates" }, "The levels are local, state, and federal. Local means of one place, such as a town or a county.", "", "turn"),
+      b(0, 5, { view: "plates" }, "The levels are federal, state, and local. Local means of one place, such as a town or a county.", "", "turn"),
       b(0, 14, { view: "back" }, "The post in this town has three plates, one for each level.", "The second town in the evening, seen from a hill. The small yellow car stands by a post with three plates. Behind it the road runs back over the hills, across the row of white stones, to the first town.", "turn")] },
   ],
   cover: { ...START, view: "road", cam: "s", car: 4, ring: 1 },
