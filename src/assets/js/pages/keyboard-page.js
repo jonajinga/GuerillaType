@@ -242,7 +242,7 @@ const free = mountFree({
   keep: (before) => { undo = [...undo, before].slice(-UNDO_MAX); patchKeyboardBox(); }, refresh: () => refresh(), redraw: () => drawParts(),
   open: () => boardRow().open && !trial, picker: selectField, seg: segField,
   measure: (on) => {
-    if (!canFeel()) return h("p", { class: "wb-note", text: "On a tablet or a large phone, you can lay your hands on the screen here and have the keys set to your fingers." });
+    if (!canFeel()) return h("p", { class: "wb-note", text: "On a tablet or a large phone, lay your hands here and the keys are set to your fingers." });
     const b = h("button", { type: "button", class: "btn wb-listen", id: "wb-hand-measure", text: "Measure my hands" });
     b.addEventListener("click", () => openMeasure({ h, dialog: $("wb-hands"), onDone: on }));
     return b;
@@ -473,14 +473,14 @@ const PARTS = {
         ul.append(h("li", { class: "wb-voice" }, choice(c, "wb-voice__pick"), hear));
       }
       return [h("div", { class: "wb-field", role: "group", "aria-label": "Voice" }, h("p", { class: "wb-field__name", text: "Voice", "aria-hidden": "true" }), ul),
-        h("p", { class: "wb-note", text: "Hear it plays a few keys in that voice, with Sound on or off." }),
+        h("p", { class: "wb-note", text: "Hear it plays a few keys, even with Sound off." }),
         keysHeard() ? switchRow("wb-inTests", "Hear it in your tests too", prefs().soundTheme === "keyboard", soundInTests) : null];
     },
   },
   extras: {
     value: () => { const on = ["cable", "rest", "mat"].filter((k) => worn().ids[k]).map((k) => `${lowFirst(valueOf(k))} ${k}`); return on.length ? on.join(", ").replace(/^./, (c) => c.toUpperCase()) : "None"; },
     body: (r) => [...["cable", "rest", "mat"].map((k) => grid(PART_NAMES[k], partChoices(k, r, (p) => (p ? portrait(p.id) : nothing())))),
-      h("p", { class: "wb-note", text: "Extras show wherever your keyboard does: here, under your typing text, on your public page, and in a saved picture." })],
+      h("p", { class: "wb-note", text: "Extras show wherever your keyboard does, on your public page and in a saved picture too." })],
   },
   feel: {
     value: (r) => `${FEEL_NAMES[r.feel]}, ${DEPTH_NAMES[r.depth].toLowerCase()}`,
@@ -527,7 +527,7 @@ function startTrial(kind, id) {
 function putBack(text) {
   if (!trial) return;
   trial = null;
-  say(text || "Put back. Your build is as it was.");
+  say(text || "Your build is as it was.");
   refresh();
 }
 function drawTrying() {
@@ -538,7 +538,7 @@ function drawTrying() {
   if (trial.kind === "guest") {
     const rest = notYours(trial, owned), names = rest.map((id) => nameOfThing(id));
     $("wb-buy").hidden = $("wb-earn").hidden = true;
-    $("wb-trying-line").replaceChildren(h("b", { text: `Trying ${guestName()}.` }), rest.length ? ` ${rest.length === 1 ? "One part is" : `${n(rest.length)} parts are`} not yours: ${names.map(lowFirst).join(", ")}. Keep it, and the rest is a build of your own.` : " Keep it, and it is a build of your own.");
+    $("wb-trying-line").replaceChildren(h("b", { text: `Trying ${guestName()}.` }), rest.length ? ` ${rest.length === 1 ? "One part is" : `${n(rest.length)} parts are`} not yours: ${names.map(lowFirst).join(", ")}. Keep it, and the rest is a build of your own.` : " Keep it as a build of your own.");
     return;
   }
   const price = priceFor(trial.id), feat = FEATS[trial.id], line = $("wb-trying-line"), buy = $("wb-buy"), earn = $("wb-earn");
@@ -650,7 +650,7 @@ function drawKeyboard() {
   drawFn();
   const names = PART_KINDS.filter((k) => w.ids[k]).map((k) => `${PART_NAMES[k].toLowerCase()} ${short(partOf(w.ids[k])).toLowerCase()}`);
   if (w.ids.board) names.unshift(`board ${boardShort(w.ids.board).toLowerCase()}`);
-  $("wb-describe").textContent = `${describeBuild(r, { keys: "Press keys on the line below to see it at work.", parts: names })}${trial ? ` Trying ${trial.kind === "guest" ? guestName() : tryName(trial.id)}.` : ""}`;
+  $("wb-describe").textContent = `${describeBuild(r, { keys: "Press keys below to see it work.", parts: names })}${trial ? ` Trying ${trial.kind === "guest" ? guestName() : tryName(trial.id)}.` : ""}`;
   const svg = $("tt-live-keyboard-svg");
   svg.setAttribute("role", "img");
   svg.setAttribute("aria-labelledby", "wb-describe");
@@ -747,16 +747,16 @@ function jobFields() {
       saveJobs(withKeyJobs(prefs(), jobKeyAt, done), done.length ? `${titleOf(jobKeyAt)}: ${jobsText(done)}.` : `${titleOf(jobKeyAt)} has no job.`);
     }));
   }
-  out.push(h("p", { class: "wb-note", id: "wb-job-note", text: !list.length ? "" : actsAlone(jobKeyAt) ? `${titleOf(jobKeyAt)} types nothing, so its job works on every page, whenever you press it.` : `Its job works while ${hold ? `you hold ${titleOf(hold)}, on every page, or while ` : ""}the jobs show here, so your typing is never disturbed.` }));
+  out.push(h("p", { class: "wb-note", id: "wb-job-note", text: !list.length ? "" : actsAlone(jobKeyAt) ? `${titleOf(jobKeyAt)} types nothing, so its job works on every page.` : `Its job works while ${hold ? `you hold ${titleOf(hold)}, on every page, or while ` : ""}the jobs show here, so your typing is never disturbed.` }));
   const holdBtn = h("button", { type: "button", class: "btn wb-listen", id: "wb-hold-press", "aria-pressed": listening === "hold" ? "true" : "false", text: listening === "hold" ? "Now press the key to hold" : hold ? "Choose another key to hold" : "Choose a key to hold" });
   holdBtn.addEventListener("click", () => listenFor("hold"));
   const off = hold ? h("button", { type: "button", class: "btn wb-listen", id: "wb-hold-off", text: `Stop using ${titleOf(hold)}` }) : null;
   if (off) off.addEventListener("click", () => { const k = cleanKeyJobs(prefs().keyJobs); delete k.hold; saveJobs(k, "No key is held for the jobs."); });
   out.push(h("div", { class: "wb-field", role: "group", "aria-label": "A key to hold" }, h("p", { class: "wb-field__name", text: "A key to hold", "aria-hidden": "true" }),
-    h("p", { class: "wb-note", text: hold ? `Hold ${titleOf(hold)} on any page, and the keys do their jobs.` : "Hold one key of your own, such as Menu or a spare F key, and the letters do their jobs on every page. A page cannot see a keyboard's own Fn key." }), h("div", { class: "wb-pair" }, holdBtn, off)));
+    h("p", { class: "wb-note", text: hold ? `Hold ${titleOf(hold)} on any page, and the keys do their jobs.` : "Hold a key of your own, such as Menu, and the letters do their jobs on every page. A page cannot see a keyboard's own Fn key." }), h("div", { class: "wb-pair" }, holdBtn, off)));
   if (seen().form === "75") out.push(selectField("wb-knob-turns", "The knob turns", Object.entries(KNOBS).map(([v, t]) => h("option", { value: v, text: t })), turns, (v) => saveJobs({ ...cleanKeyJobs(prefs().keyJobs), knob: v }, `The knob turns: ${KNOBS[v].toLowerCase()}.`)));
   if (padMod) out.push(padMod.padField({ h, say, select: selectField, options: jobOptions, redraw: () => drawParts() }));
-  else if (navigator.requestMIDIAccess) { const b = h("button", { type: "button", class: "btn wb-listen", id: "wb-pad", text: "Use a pad of knobs" }); b.addEventListener("click", openPad); out.push(h("div", { class: "wb-field" }, h("p", { class: "wb-note", text: "A pad of knobs made for music can turn the volume and the text size, and its buttons can do jobs." }), b)); }
+  else if (navigator.requestMIDIAccess) { const b = h("button", { type: "button", class: "btn wb-listen", id: "wb-pad", text: "Use a pad of knobs" }); b.addEventListener("click", openPad); out.push(h("div", { class: "wb-field" }, h("p", { class: "wb-note", text: "A music pad's knobs can turn the volume and the text size, and its buttons can do jobs." }), b)); }
   out.push(switchRow("wb-fn", "Show the jobs on the keys", fnSwitch, (on) => { fnSwitch = on; fn.setSwitch(on); say(on ? "The keys show their jobs." : "The keys show their letters."); }));
   return out;
 }
@@ -957,7 +957,7 @@ function wire() {
     trial = null;
     if (!next || !keep(withBoard(next, b.id, null))) return;
     refresh();
-    say(`${b.name} is the plain keyboard again. Undo brings it back as it was.`);
+    say(`${b.name} is plain again. Undo brings it back.`);
   });
   $("wb-new").addEventListener("click", () => {
     const made = withNewBuild(buildsNow(), current().id);

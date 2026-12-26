@@ -1,7 +1,7 @@
 ---
 release: 1039
 date: 2026-12-26
-order: 1080
+order: 1081
 title: "The site's keyboard everywhere you type"
 labels: [typing-test, lessons, library, settings]
 ---

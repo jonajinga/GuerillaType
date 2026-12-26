@@ -2,6 +2,22 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Two mends from the look at releases 995 to 1008 (2026-12-26)
+
+- On the page behind a race's link, Join the race stands clear of the list of racers. It lay two pixels over it since release 995.
+- In Everything in Compete, and in every menu with quick choices, a line that has wrapped no longer begins with the rule between two choices.
+
+## Release 1044: Subjects opens at once (2026-12-26)
+
+- `/courses/` held every unit's whole drawing, one for each card, and had grown to 3.1 MB; Lighthouse gave it 63 on a phone. A drawing holds every part it will ever show, so each cover is a small picture of its own now, one in each theme (`src/assets/img/drawings/`, `lib/drawings.js`), which the browser asks for when it is about to be seen. The page is under 150 KB, and `courses` holds it there. `/picture-stories/` had the same fault on a smaller scale and has the same mend.
+- `npm run drawings` makes the pictures from the drawings, and `scripts/lib/drawings.json` says which drawing each came from. The build stops where a unit has none, and `courses` and `picture-story` fail where one is old.
+- A folded subject's pictures are asked for as somebody reaches for it. Where the site is already kept in the browser, the rest are put by once the page is quiet, so that Subjects still opens with its pictures and no connection (`story/drawings.js`).
+- A unit's own page was at 90 on a phone, since its name waited for every level of its scripts and then for its data. The name comes with the page now, and the scripts and the data are asked for together (`preloadModules`), on a picture story's page too.
+
+## Release 1043: shorter notes on the workbench (2026-12-26)
+
+- The notes on the workbench, Your hands, the shelf and the keyboards for sale are cut to what a person needs. Nothing about coins, privacy, errors, or deleting is cut. The notes of the catalog are changed at their source, in `art/keyboards/` and `scripts/keyboards-art.mjs`.
+
 ## Release 1042: sharper pictures in Coming to Light (2026-12-26)
 
 - plans/coming-to-light.md. The large picture the live site sent was the library's wide cut, blurred a little and pressed hard to lie behind a page. The game has a cut of its own now, 1,600 by 1,000, from the photograph's own file: `scripts/light-large.mjs`, fifty files of 6,702,019 bytes in all, for the data host. The crop is shared with `fetch-pictures.mjs` in `scripts/lib/picture-cut.mjs`, and a run of that script keeps the new files.
@@ -100,7 +116,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - The shared page measured the stage before a game's picture had widened it to the edges of the screen, so Boss raid and Tug of War were painted for 1123 px and stretched over 1440, and for 361 over 393. It measures once the game is made.
 - The layers of a boss's picture had taken their order from the page, so the beast stood in front of the shout, the name, and the health bar. This was in release 1015 and never live. The lair keeps its order to itself, and `boss` checks it.
-- `sharp.js`: one long slow spell goes down several steps and doubled the wait to come back at each; it counts once now. Every frame, as the large sheets, comes back only to a device that does the short sum quickly. `window.__ttSlowShow` holds a stage in its slow state.
+- `sharp.js`: one long slow spell goes down several steps and doubled the wait to come back at each; it counts once now. Every frame, as the large sheets, comes back only to a device that does the short sum quickly, by the middle of three tries, since the best of three let a slow device pass now and then. `window.__ttSlowShow` holds a stage in its slow state.
 - `boss-flash` counts the slow state of the bosses, Boss raid, and Tug of War. `games-sharp`, in the build with accounts, plays Boss raid with four and Tug of War with two and four a side.
 
 ## Release 1033: a competition in one press (2026-12-26)
@@ -291,6 +307,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - _Uncle Remus_ is among the short fiction and the myths, not on the children's shelf.
 - `child-start` counts Today's six picks without the daily picture, which stands beside them since release 938.
 - plans/library-growth.md says what a book's page from a function would cost, corrects two points of the older design, and recommends raising the limit of files sent instead.
+
+## Release 1008a: a page that uses a key keeps it (2026-12-26)
+
+- With accounts, a plain P goes to Play (release 991). Two pages hear their keys on the window, after the shortcut has had them, so a P in a lesson of First keys, or in a race of two, took the person to Play. A one-key shortcut now waits until every listener has had the key, and gives way to a page that used it (src/assets/js/shortcuts.js).
+- Gate: `play`, two new lines under D.
 
 ## Release 1008: Subjects, two to a row (2026-12-26)
 

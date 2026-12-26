@@ -1,7 +1,7 @@
 ---
 release: 1041
 date: 2026-12-26
-order: 1082
+order: 1083
 accounts: true
 title: "A competition with no account"
 labels: [compete]

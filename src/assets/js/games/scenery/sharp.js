@@ -40,11 +40,12 @@ import { MOST } from "./light.js";
 export { MOST };
 export const LEAST = 1.5, BUDGET = 3.4e6;
 
-/* That sum: the best of three, in ms: 1.5 on the computer this was set on, and 6 to 7 there slowed
-   four times. */
+/* That sum: the middle of three, in ms: 1.5 to 2.8 on the computer this was
+   set on, and 6 to 11 there slowed four times. The best of three let a slow
+   device pass now and then. */
 const SUM = 4;
 export const quick = () => sum() <= SUM;
-function sum() { let best = 99; for (let q = 0; q < 3; q++) { const from = performance.now(); let v = q; for (let i = 0; i < 1.2e5; i++) v = (v * 16807 + i) % 2147483647; best = Math.min(best, performance.now() - from + (v === -1 ? 1 : 0)); } return best; }
+function sum() { const took = []; for (let q = 0; q < 3; q++) { const from = performance.now(); let v = q; for (let i = 0; i < 1.2e5; i++) v = (v * 16807 + i) % 2147483647; took.push(performance.now() - from + (v === -1 ? 1 : 0)); } return took.sort((a, b) => a - b)[1]; }
 
 export function createSharp({ gives = ["ground", "near"], bears = 0.4 } = {}) {
   const last = gives.length + 2, held = window.__ttSlowShow || 0; let level = Math.min(held, last), spans = [], since = 0, t = 0, wait = 0, good = 0, rose = -99, fell = false;

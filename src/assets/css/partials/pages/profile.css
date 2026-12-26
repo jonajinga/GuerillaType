@@ -182,6 +182,7 @@ html[data-signin="new"][data-age13="no"] .signin-under{display:flex}
 .invite-page .page-title{display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--space-2)}
 .invite-page .disc--large{width:72px;height:72px;font-size:var(--fs-500)}
 .invite-page__actions{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-2)}
+.glist__rows + .invite-page__actions{margin-top:var(--space-3)}
 .invite-page__actions .btn{min-height:44px}
 .invite-page__actions [hidden]{display:none}
 .invite-page #iv-status{text-align:center}
