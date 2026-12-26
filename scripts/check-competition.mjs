@@ -21,8 +21,8 @@
         code is answered in the field's own words.
      F. With no account, whole, in two browsers: one makes it in a press
         and is in it as a guest; the other joins by the code; each plays
-        a text and the card says the place; a run typed as no hand types
-        is refused and the card says so; both are in the standings as
+        a text and the card says the place; a run the service refuses
+        says so on the card; both are in the standings as
         guests; ended, the standings stay and Again makes another.
 
    BASE_URL on localhost (127.0.0.1 is another site to a cookie).
@@ -50,13 +50,13 @@ const open = async (o = {}) => {
 const surface = (p) => p.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join("").trim());
 /* As a person types: gaps spread about their middle and lean long (the
    site's check on a run's timing rightly refuses an even band). */
-async function typeIt(p, mid, even = false) {
+async function typeIt(p, mid) {
   /* The run's own text is in once its panel ("Starting…") is put away. */
   await p.waitForFunction(() => { const w = document.querySelector("#tt-ranked"); return w && w.hidden && document.querySelectorAll("#tt-text .tt-char").length > 20; }, null, { timeout: 30000 });
   const t = await surface(p), s = 0.45;
   await p.click(".tt-stage").catch(() => {});
   const bell = () => { let u = 0; while (!u) u = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * Math.random()); };
-  for (const ch of t) await p.keyboard.type(ch, { delay: even ? mid : Math.max(25, Math.min(4 * mid, Math.round(mid * Math.exp(s * bell() - s * s / 2)))) });
+  for (const ch of t) await p.keyboard.type(ch, { delay: Math.max(25, Math.min(4 * mid, Math.round(mid * Math.exp(s * bell() - s * s / 2)))) });
   await p.waitForSelector("#tt-ranked-verdict[data-accepted]", { timeout: 30000 }).catch(async (e) => {
     const at = await p.evaluate(() => ({ state: (document.querySelector(".tt-stage") || {}).dataset && document.querySelector(".tt-stage").dataset.state, verdict: (document.querySelector("#tt-ranked-verdict") || {}).outerHTML || "", panel: (document.querySelector("#tt-ranked") || {}).textContent || "", wrong: document.querySelectorAll("#tt-text .tt-char--wrong, #tt-text .is-wrong").length, left: document.querySelectorAll("#tt-text .tt-char").length }));
     throw new Error(`${e.message.split("\n")[0]} ${JSON.stringify(at).slice(0, 700)} text: ${t.slice(0, 120)}`);
@@ -212,12 +212,18 @@ try {
   await typeIt(H, 150);
   c = await card(H);
   chk(c.accepted === "1" && /^(1st|2nd) of 2\.$/.test(c.said), "the second guest's run is counted among the two", JSON.stringify(c));
-  /* Refused once: the next text typed as no hand types it. The card says
-     so, and the standings do not move. */
+  /* Refused once, by the service: the next text is typed honestly, and
+     its note reaches the service spoiled, as one that is not this run's
+     would. The card says so, and the standings do not move. */
+  await H.route(`${service.api}/comp/${code2}/guest-run`, async (r) => {
+    const sent = JSON.parse(r.request().postData() || "{}");
+    await r.continue({ postData: JSON.stringify({ ...sent, note: String(sent.note).slice(0, -3) + "AAA" }) });
+  });
   await Promise.all([H.waitForURL((u) => /ranked=q-/.test(u.search), { timeout: 20000 }), H.click(".results__actions .btn--primary")]);
-  await typeIt(H, 9, true);
+  await typeIt(H, 140);
   c = await card(H);
-  chk(c.accepted === "0" && /^Not posted/.test(c.said), "a run the service refuses says so on the card", JSON.stringify(c));
+  chk(c.accepted === "0" && /^Not posted\. .*ticket was not accepted/.test(c.said), "a run the service refuses says so on the card, and what to do", JSON.stringify(c));
+  await H.unroute(`${service.api}/comp/${code2}/guest-run`);
   await H.goto(`${B}/d/${code2}`, { waitUntil: "load" });
   await settled(H);
   v = await page(H);
