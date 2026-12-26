@@ -68,7 +68,19 @@ const seatRow = (v) => exact(v, {
   n: int(0, MAX_SEATS - 1), handle: text(40), pic: (x) => x === null || text(80)(x), rank: (x) => x === null || int(0, 99)(x),
   guest: bool, ready: bool, here: bool, away: bool, pace: int(PACE.min, PACE.max),
 });
+/* How a seat's person looks (workers/api/src/play/seats.ts, looks): a
+   message of its own before the room, so the seat's row keeps its shape. A
+   row names the person and their picture, and may add what the picture
+   wears, a flag, and a body. */
+const LOOK = {
+  worn: (x) => Array.isArray(x) && x.length <= 24 && x.every((id) => typeof id === "string" && /^[a-z0-9-]{1,64}$/.test(id)),
+  flagCc: (x) => typeof x === "string" && /^[a-z]{2}$/.test(x),
+  body: (x) => typeof x === "string" && /^b[1-9]:[a-z0-9:-]{5,61}$/.test(x),
+};
+const lookRow = (v) => !!v && typeof v === "object" && !Array.isArray(v) && text(40)(v.handle) && (v.pic === null || text(80)(v.pic))
+  && Object.keys(v).every((k) => k === "handle" || k === "pic" || (Object.hasOwn(LOOK, k) && LOOK[k](v[k])));
 const SERVER = {
+  look: { list: (v) => Array.isArray(v) && v.length <= MAX_SEATS && v.every(lookRow) },
   room: {
     game: (v) => Object.hasOwn(GAMES, v), size: int(1, 4), state: (v) => ["lobby", "play", "finished"].includes(v), maker: int(-1, MAX_SEATS - 1),
     you: (v) => exact(v, { n: int(0, MAX_SEATS - 1), token: (x) => typeof x === "string" && TOKEN_RE.test(x) }),
