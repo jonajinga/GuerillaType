@@ -7,7 +7,7 @@ No national park, company, or living person is named. How things work is told, a
 | Unit | What it teaches | Pages |
 | --- | --- | --- |
 | 1. Rocks | minerals; hardness; magma and lava; crystals, large and tiny; igneous, sedimentary, and metamorphic rock; sand and pebbles; any kind can become another | National Park Service on rocks, minerals, hardness, weathering, and two of its parks; NOAA on sand |
-| 2. Inside the Earth | to come | |
+| 2. Inside the Earth | the four layers, how thick and how hot; how waves from earthquakes show them; plates, how fast they move, and their three kinds of boundary; the ocean that opened between Africa and South America | NASA on the Earth and its magnet; NASA Space Place on the layers and on earthquakes; National Park Service on plates; NOAA on plates and on the longest mountains |
 | 3. Volcanoes and earthquakes | to come | |
 | 4. Water | to come | |
 | 5. Weather | to come | |
@@ -29,3 +29,12 @@ Those found before any unit was written are in `plans/the-earth.md`.
 - Minerals are said not to come from plants or animals, and later that seashells are made of one.
 - A page on sand gives it an upper size of ".18 inches", which is another scale, for another trade. Two others say 2 millimeters.
 - Sand is said to form as rocks "decompose". Much of it is only broken loose.
+- Four pages call the mantle molten, or partly so. It is nearly all solid, as three others say.
+- One calls the inner core 759 miles "thick". That is its radius, and it is twice as wide.
+- Four rounded layers add up to 6,451 kilometers, and the radius is 6,378 or less.
+- One says that the crust is "called the lithosphere". The lithosphere is the crust and the stiff top of the mantle.
+- One gives both a dozen and "15 to 20" large plates. They count differently.
+- A plate is said to move "over the Pacific Ocean basin". It moves toward it.
+- Plates "crash" and "rip", and are likened to cookies and bumper cars. All of it is far too quick.
+- Pangea is whole 250 million years ago on one page, and comes apart 200 million years ago on another. Both may be so.
+- Rising magma is said to push plates apart. It fills the gap.
