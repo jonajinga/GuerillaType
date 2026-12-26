@@ -10,7 +10,7 @@
 {% if site.accounts.enabled and site.accounts.api %}<meta name="gt-api" content="{{ site.accounts.api }}">{% endif %}
 {#- The reading data's base and version (src/_data/site.js, data;
     engine/data-url.js reads them). -#}
-<meta name="gt-data" content="{{ site.data.origin }}" data-v="{{ site.data.v }}"{% if site.data.heads %} data-heads="1"{% endif %}>
+<meta name="gt-data" content="{{ site.data.origin }}" data-v="{{ site.data.v }}"{% if site.data.heads %} data-heads="1"{% endif %}{% if site.data.coats %} data-coats="1"{% endif %}>
 {#- A page whose next picture is on the data host reaches for it at once
     (`dataConnect` in its front matter): once for a picture, and once as
     the service worker asks. -#}

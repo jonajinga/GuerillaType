@@ -405,8 +405,9 @@ const sections = [
           { label: "Rating", href: "/rating/", keywords: "rating season seasons place points difficulty best runs quotes passages" },
           /* Most improved (release 54, 54.3 A). */
           { label: "Most improved", href: "/most-improved/", keywords: "most improved gain gains improvement progress weekly week beginner own speed average" },
-          /* Weekly leagues (release 55). */
-          { label: "Weekly leagues", href: "/leagues/", panel: "Head to head", at: 3, icon: "flag", big: 4, keywords: "weekly leagues league week board near your rating move up move down promotion lowland foothill ridge highland summit join" },
+          /* Weekly leagues (release 55): Rating's This week since
+             plans/competing.md, release 4, at an address of its own. */
+          { label: "Weekly leagues", href: "/rating/#week", panel: "Head to head", at: 3, icon: "flag", big: 4, keywords: "weekly leagues league week board near your rating move up move down promotion lowland foothill ridge highland summit join" },
           /* The game boards (plans/boards.md, "Game boards"). */
           { label: "Game boards", href: "/leaderboards/games/", keywords: "game boards games leaderboard leaderboards scores ciphers golf race boss storm star shooter skyline guard catch the word high score" },
           /* The endless runs' boards (plans/boards.md, "Endless runs"), with accounts, as Game boards is. Back in the menu since release 185: the owner, 24 November 2026, answer A4 (notes/decisions-2026-11-24.md), after release 183's gate had left it to a breadcrumb; Compete's Leaderboards group holds seven links for it. */
@@ -1153,7 +1154,7 @@ function parentOf(url) {
    site, and a page of You's opens none. */
 const DIRECTORY = [
   { id: "practice", label: "Practice", section: ["practice"], items: [["/"], ["/practice/?mode=quote&quote=daily"], ["/texts/"], ["/dialogue/"], ["/modes/"]] },
-  { id: "play", label: ACCOUNTS ? "Play and Compete" : "Play", section: ["play", "compete"], items: [["/games/", "Games"], ...(ACCOUNTS ? [["/ranked/"], ["/leaderboards/"], ["/leagues/"]] : [])] },
+  { id: "play", label: ACCOUNTS ? "Play and Compete" : "Play", section: ["play", "compete"], items: [["/games/", "Games"], ...(ACCOUNTS ? [["/ranked/"], ["/leaderboards/"], ["/rating/#week"]] : [])] },
   { id: "library", label: "Library", section: ["library"], items: [["/library/"], ["/stories/"], ["/quotes/"], ["/poetry/"], ["/shelves/"]] },
   { id: "learn", label: "Learn", section: ["learn"], items: [["/lessons/", "Lessons"], ["/lessons/?view=training"], ["/drills/", "Drills"], ["/challenges/", "Challenges"]] },
 ];

@@ -244,11 +244,6 @@
   "description": "Find the leaderboard for each game and mode, this week and of all time.",
   "accounts": true
  },
- "/leagues/": {
-  "title": "Weekly leagues",
-  "description": "Join a weekly board of typists near your rating, in leagues from Lowland to Summit, where the top move up and the bottom move down.",
-  "accounts": true
- },
  "/lessons/": {
   "title": "Typing lessons",
   "description": "Work through lessons in stages, from the home row to numbers, symbols, and poetry, or train on your own letters, with nothing locked."

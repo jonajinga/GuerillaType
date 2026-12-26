@@ -226,10 +226,10 @@ export const story = {
       b(0, 13, { lit: "juice" }, "The juices come in through small tubes called ducts. The liver, the gallbladder, and the pancreas are not parts of the tube that the food goes through.", "", "pop")] },
     { lines: ["Through the walls of the small intestine, nutrients pass into the blood."], beats: [
       b(0, 6, { view: "wall" }, "Most of the nutrients in food are taken in here. They have been broken into parts that are small enough: simple sugars, amino acids, fatty acids, and glycerol.", "", "turn"),
-      b(0, 11, { step: 1 }, "The blood carries sugars and amino acids to the liver, which sends nutrients on to the rest of the body. Fatty acids are taken in by other vessels, those of the lymph system.", "", "bright")] },
+      b(0, 11, { step: 1 }, "The blood carries sugars and amino acids to the liver, which sends nutrients on to the rest of the body. Fatty acids are taken in by other vessels, those of the lymph system. Blue and green are only this picture's colors for the two.", "", "bright")] },
     { lines: ["The large intestine takes in water, and the waste leaves the body."], beats: [
       b(0, 5, { view: "belly", lit: "large" }, "Waste is made of parts of the food that were not digested, fluid, and old cells from the lining of the tract. As water goes out of it, it turns from a liquid into stool.", "", "turn"),
-      b(0, 11, { view: "fig", at: "gone" }, "The lower end of the large intestine stores the stool, and then pushes it out of the body. The long tube ends there.", "The sheet of paper on the wall again, with the outline of the person and the whole of the long tube, from the mouth to its end. The bite of the sandwich is gone. Small dots, the nutrients from it, are all through the body.", "bright")] },
+      b(0, 11, { view: "fig", at: "gone" }, "The lower end of the large intestine stores the stool, and then pushes it out of the body. The long tube ends there.", "The sheet of paper on the wall again, with the outline of the person and the whole of the long tube, from the mouth to its end. The bite of the sandwich is gone. A few cells are drawn large, in the head, the arms, and the legs, and in each is one small part of the bite.", "bright")] },
   ],
   cover: { ...START, view: "belly", lit: "all", at: "gone" },
   sounds: {

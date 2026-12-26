@@ -79,7 +79,7 @@ Opening look: "A large sheet of paper on a wall, with the outline of a person dr
 11. **Through the walls of the small intestine, nutrients pass into the blood.** (12) [D]
     - 6: "Most of the nutrients in food are taken in here. They have been broken into parts that are small enough: simple sugars, amino acids, fatty acids, and glycerol."
       page: D, "The small intestine absorbs most of the nutrients in your food" and "breaks nutrients into parts that are small enough for your body to absorb" and "Proteins break into amino acids" and "Fats break into fatty acids and glycerol" and "Carbohydrates break into simple sugars"
-    - 11: "The blood carries sugars and amino acids to the liver, which sends nutrients on to the rest of the body. Fatty acids are taken in by other vessels, those of the lymph system."
+    - 11: "The blood carries sugars and amino acids to the liver, which sends nutrients on to the rest of the body. Fatty acids are taken in by other vessels, those of the lymph system. Blue and green are only this picture's colors for the two."
       page: D, "Your blood carries simple sugars, amino acids, glycerol, and some vitamins and salts to the liver. Your liver stores, processes, and delivers nutrients to the rest of your body" and "The lymph system, a network of vessels" and "absorbs fatty acids and vitamins"
     - Source: D, "The walls of the small intestine absorb water and the digested nutrients into your bloodstream"
 12. **The large intestine takes in water, and the waste leaves the body.** (12) [D]
@@ -87,7 +87,7 @@ Opening look: "A large sheet of paper on a wall, with the outline of a person dr
       page: D, "Waste products from the digestive process include undigested parts of food, fluid, and older cells from the lining of your GI tract. The large intestine absorbs water and changes the waste from liquid into stool"
     - 11: "The lower end of the large intestine stores the stool, and then pushes it out of the body. The long tube ends there."
       page: D, "The lower end of your large intestine, the rectum, stores stool until it pushes stool out of your anus" and "from the mouth to the anus"
-    - look: "The sheet of paper on the wall again, with the outline of the person and the whole of the long tube, from the mouth to its end. The bite of the sandwich is gone. Small dots, the nutrients from it, are all through the body."
+    - look: "The sheet of paper on the wall again, with the outline of the person and the whole of the long tube, from the mouth to its end. The bite of the sandwich is gone. A few cells are drawn large, in the head, the arms, and the legs, and in each is one small part of the bite."
     - Source: D, "The large intestine absorbs water and changes the waste from liquid into stool" and "pushes stool out"
 
 **Outside the twelve, at the end of the unit:** If you are worried about your health, talk to a doctor or an adult you trust.
@@ -110,6 +110,7 @@ Opening look: "A large sheet of paper on a wall, with the outline of a person dr
 | Part | Where | Page for the drawing |
 | --- | --- | --- |
 | the head | turned to its side, on a body that faces the reader | the picture on D |
+| the hollow of the nose | from the nose, over the roof of the mouth, to the throat at the back | cancer.gov, "lies above the bone that forms the roof of the mouth and curves down at the back to join the throat"; no caption tells of it |
 | the salivary glands | in the mouth | L, "Your salivary glands are in your mouth" |
 | the esophagus | from the throat straight down to the stomach | D, E, T |
 | the stomach | between the esophagus and the small intestine, toward the reader's right | K, "between your esophagus and small intestine"; the picture on D for the side |
@@ -151,7 +152,7 @@ Opening look: "A large sheet of paper on a wall, with the outline of a person dr
 | 8, 9 | as before, not more | a few blocks loose | whole |
 | 10 | coming apart | coming apart | coming apart |
 | 11 | single sugars | single amino acids | fatty acids and glycerol |
-| 12 | dots all through the body | the same | the same |
+| 12 | a sugar in a cell, here and there in the body: D, "to other parts of your body to store or use"; C, "for your body's cells, tissues, and organs" | an amino acid in a cell | a fatty acid in a cell |
 
 - D has all three broken down in the small intestine, starch begun in the mouth, and protein begun in the stomach.
 - **Draw some of the bite that never comes apart,** a few plain crumbs, since the page has parts of the food left over. They go on into the large intestine.
@@ -235,7 +236,7 @@ I ran 158 answers through check.js, and all came out as they should. The run is 
 | N | Pancreatic Diseases. MedlinePlus. https://medlineplus.gov/pancreaticdiseases.html | its place | For the drawing. |
 | O | Colonic Diseases. MedlinePlus. https://medlineplus.gov/colonicdiseases.html | nothing used | For comparing only. |
 
-Three pages of www.cancer.gov are for the places of the liver, the gallbladder, and the pancreas, for the drawing only: What Is Liver Cancer, What Is Gallbladder Cancer, and What Is Pancreatic Cancer. **No link to them, and no mention of them on the page.** The page Dietary Fats, F, gives nothing that the words need, and is not used.
+Four pages of www.cancer.gov are for the places of the liver, the gallbladder, the pancreas, and the hollow of the nose, for the drawing only: What Is Liver Cancer, What Is Gallbladder Cancer, What Is Pancreatic Cancer, and Paranasal Sinus and Nasal Cavity Cancer Treatment, for patients. **No link to them, and no mention of them on the page.** The page Dietary Fats, F, gives nothing that the words need, and is not used.
 
 **Is D safe for a child?** I think so, and it is the only one that is. It tells how the parts work, from end to end, in short plain paragraphs. It has these spots: "to prevent choking" once, "stay healthy" once, "hungry or full" once, and at its foot a part on clinical trials. It has no illness, no diet, and no sum. Its side has links to pages about illness, as every page of that site has. I would list it.
 

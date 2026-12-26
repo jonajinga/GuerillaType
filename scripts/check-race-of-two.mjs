@@ -129,7 +129,7 @@ else {
     const { p, c } = await open(); await p.click("#duo-go"); const r = await race(p, [3, 0.001], { miss: 0.3, stop: (s) => s.phase === "race" && s.held === false && s.count === "" });
     chk(!(await p.locator("#duo-p0 .is-wrong").count()) && r.lost > 1, "a lost key is not shown as a mistake", String(r.lost));
     await p.keyboard.press("KeyB"); await p.evaluate(() => dispatchEvent(new Event("blur"))); chk((await at(p)).held, "with the window left, the race waits");
-    await p.keyboard.press("KeyH"); chk(!(await at(p)).held, "and any key goes on");
+    await p.evaluate(() => { const b = document.getElementById("duo-sound"); if (b) b.focus(); }); await p.keyboard.press("KeyH"); chk(!(await at(p)).held, "and any letter goes on, with a button pressed last too");
     const e = await race(p, [3, 3], { miss: 0.35 }); chk(e.s.phase === "end" && await p.isVisible("#duo-lost") && await p.isVisible("#duo-turns"), "where many are lost, the end says so and offers By turns", J([e.lost, e.s.phase]));
     await p.click("#duo-turns"); chk((await at(p)).phase === "hand" && await p.getAttribute("#duo", "data-how") === "turns", "which begins it"); await c.close();
   }

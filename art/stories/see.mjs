@@ -14,7 +14,7 @@
      data-bend    0, 1             the light is seen to turn
      data-pupil   0, 1             the opening in the iris is small, or wide
      data-lens    0, 1             the lens is lit
-     data-sig     0, 1             the signals go on
+     data-sig     0, 1             the light has become signals
      data-way     0, eye, ear, both     the way that is lit on the head
      data-wave    0, 1             the sound is in the ear canal
      data-drum    0, 1, 2, 3       the eardrum moves; and the bones are lit; and they pass it on
@@ -51,13 +51,13 @@ const MARK = (x, y, z = 1) => at(x, y, z, `<path fill="${v("spk")}" stroke="${v(
 const TORSO = "M572 170C592 152 616 150 616 132V120H644V132C644 150 668 152 688 170C700 210 684 290 676 388C650 398 610 398 584 388C576 290 560 210 572 170Z";
 const HEADP = "M630 36C660 36 677 56 677 82C677 108 660 128 632 128C614 129 600 122 596 112C593 107 597 104 593 101C590 98 594 95 592 91L582 88C580 84 587 76 589 68C592 48 608 36 630 36Z";
 const OUTL = (c, w) => `<g fill="${v(c)}" stroke="${v(c)}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"><path d="${HEADP}"/><path d="${TORSO}"/><path fill="none" stroke-width="${34 + w}" d="M584 196C552 236 536 300 522 392M676 196C708 236 724 300 738 392"/></g>`;
-const OPT = "M612 79C618 83 622 79 626 73", AUD = "M646 103C650 96 648 91 646 84";
+const OPT = "M611 79C616 84 621 85 626 81", AUD = "M646 104C648 98 647 92 643 87";
 const FIG = k("fig", `${FULL("wallp")}${[...Array(22)].map((_, i) => rect("wallpd", -60 + i * 66, -900, 3, 2600)).join("")}${rect("wallpd", 420, 18, 452, 640, 6)}${rect("paper", 414, 10, 452, 640, 6)}
 <g clip-path="url(#~sh)"><g transform="translate(-1260 -26) scale(3.05)">${OUTL("skind", 2.4)}${OUTL("skin", 0)}
-${ps("brain", "braind", 1.4, "M626 70C620 54 634 42 646 45C660 44 670 56 668 68C668 80 656 86 646 83C636 86 628 80 626 70Z")}${l("braind", 1.1, "M634 56C640 53 642 61 649 58M640 74C646 69 652 77 660 71M656 54C660 58 658 62 662 64")}
+${ps("brain", "braind", 1.4, "M608 60C607 47 624 39.5 640 40C660 40 674 54 672 69C671 77 667 80 669 86C671 95 661 101 654 97C649 94 650 88 644 86C638 86 632 86 628 81C622 81 619 78 618 73C611 71 608 67 608 60Z")}${l("braind", 1.1, "M616 54C622 50 626 58 632 53M640 46C646 48 642 56 650 58M660 54C664 60 658 64 664 70M626 68C632 62 638 72 646 66M650 78C656 74 662 78 668 80M655 88C659 86 663 88 667 87M655 92C659 90 663 92 666 91")}
 ${el("white", 603, 76, 7.4, 4.8, ` stroke="${v("skind")}" stroke-width="1"`)}${o("iris", 599.8, 76, 3.4)}${o("ink0", 598.8, 76, 1.7)}${l("skind", 1.4, "M595 66C600 62 607 63 611 66")}${l("ink0", 1.1, "M596 105C600 107 603 107 606 106")}
 ${ps("skinl", "skind", 1.4, "M646 92C654 90 658 98 655 105C653 111 649 111 648 117C646 122 640 120 640 114C638 104 638 94 646 92Z")}${l("skind", 1.2, "M645 98C650 97 652 102 649 106C646 108 646 111 644 113")}
-${k("wo", `${l("nerved", 4, OPT)}${l("nerve", 2.6, OPT)}${MARK(614, 80, 0.2)}${MARK(620, 80, 0.2)}${MARK(625.4, 74, 0.2)}`)}${k("wa", `${l("nerved", 4, AUD)}${l("nerve", 2.6, AUD)}${MARK(646.4, 101, 0.2)}${MARK(649, 94, 0.2)}${MARK(646.4, 86, 0.2)}`)}</g></g>
+${k("wo", `${l("nerved", 4, OPT)}${l("nerve", 2.6, OPT)}${MARK(612.5, 80, 0.2)}${MARK(618.5, 83.5, 0.2)}${MARK(624.5, 82, 0.2)}`)}${k("wa", `${l("nerved", 4, AUD)}${l("nerve", 2.6, AUD)}${MARK(646.4, 102, 0.2)}${MARK(647, 95.5, 0.2)}${MARK(644, 88.5, 0.2)}`)}</g></g>
 ${g("rotate(-8 432 22)", rect("tape", 398, 8, 70, 22, 2, ' opacity=".9"'))}${g("rotate(9 848 22)", rect("tape", 812, 8, 70, 22, 2, ' opacity=".9"'))}
 ${rect("tabled", -1500, 566, 4200, 900)}${rect("table", -1500, 556, 4200, 22)}${at(392, 500, 1.02, BELL)}`);
 
@@ -66,24 +66,26 @@ const CY = 315, HALF = (s) => [-1, 1].map(s).join("");
 const IRISB = (open) => HALF((m) => ps("iris", "irisd", 5, `M524 ${CY + m * 118}C508 ${CY + m * 96} 506 ${CY + m * (open + 20)} 516 ${CY + m * open}C526 ${CY + m * (open + 8)} 534 ${CY + m * 90} 536 ${CY + m * 122}Z`));
 const BAND = (a) => `M${a.map(([x, y]) => `${x} ${CY - y}`).join("L")}L${[...a].reverse().map(([x, y]) => `${x} ${CY + y}`).join("L")}Z`;
 const EYE = k("eye", `${FULL("page")}<g class="se-ball">
+${ps("skin", "skind", 7, "M2600 -900H560C540 -260 462 -80 470 30C472 90 424 130 432 186C442 204 470 198 484 178L668 315H2600Z")}${ps("skin", "skind", 7, "M2600 1700H600C580 900 492 640 474 566C464 520 428 496 434 446C446 428 472 436 486 454L668 315H2600Z")}${rect("skin", 700, 290, 1900, 50)}${l("skind", 5, "M474 60C500 96 506 124 498 150M476 548C500 520 504 500 498 482")}
+${k("lash", l("ink0", 5, "M434 180C420 176 404 164 396 146M431 188C414 190 396 184 384 172M436 194C420 202 402 202 388 196M434 450C420 454 408 464 402 478M432 442C416 440 402 444 392 452"))}
 ${l("nerved", 62, "M838 356C900 368 1000 372 1500 372")}${l("nerve", 50, "M838 356C900 368 1000 372 1500 372")}
 ${o("scld", 668, CY, 206)}${o("scl", 668, CY, 200)}
 <path fill="none" stroke="${v("retd")}" stroke-width="21" d="M610 ${CY - 170}A180 180 0 1 1 610 ${CY + 170}"/><path fill="none" stroke="${v("ret")}" stroke-width="15" d="M610 ${CY - 170}A180 180 0 1 1 610 ${CY + 170}"/>
 ${o("gel", 668, CY, 170)}
 ${p("gel", `M532 ${CY - 128}C452 ${CY - 96} 426 ${CY - 44} 426 ${CY}S452 ${CY + 96} 532 ${CY + 128}Z`)}${l("cord", 22, `M524 ${CY - 124}C452 ${CY - 96} 432 ${CY - 44} 432 ${CY}S452 ${CY + 96} 524 ${CY + 124}`)}${l("cor", 14, `M524 ${CY - 124}C452 ${CY - 96} 432 ${CY - 44} 432 ${CY}S452 ${CY + 96} 524 ${CY + 124}`)}
 ${k("lensl", ps("ray", "rayd", 12, `M564 ${CY - 70}C596 ${CY - 40} 596 ${CY + 40} 564 ${CY + 70}C536 ${CY + 40} 536 ${CY - 40} 564 ${CY - 70}Z`, ' opacity=".55"'))}${ps("lens", "lensd", 5, `M564 ${CY - 70}C596 ${CY - 40} 596 ${CY + 40} 564 ${CY + 70}C536 ${CY + 40} 536 ${CY - 40} 564 ${CY - 70}Z`)}
-${k("ra", p("ray", BAND([[372, 4], [430, 40]]), ' opacity=".85"') + l("rayd", 5, `M402 ${CY - 9}L411 ${CY}L402 ${CY + 9}`))}
-${k("rb", p("ray", BAND([[430, 40], [510, 24]]), ' opacity=".85"') + l("rayd", 5, `M464 ${CY - 11}L475 ${CY}L464 ${CY + 11}`) + HALF((m) => l("ray", 5, `M374 ${CY + m * 4}L442 ${CY + m * 64}L508 ${CY + m * 40}`)))}
+${k("ra", p("ray", BAND([[204, 3], [430, 40]]), ' opacity=".85"') + l("rayd", 5, `M316 ${CY - 10}L326 ${CY}L316 ${CY + 10}M386 ${CY - 10}L396 ${CY}L386 ${CY + 10}`))}
+${k("rb", p("ray", BAND([[430, 40], [510, 24]]), ' opacity=".85"') + l("rayd", 5, `M464 ${CY - 11}L475 ${CY}L464 ${CY + 11}`) + HALF((m) => l("ray", 5, `M206 ${CY + m * 3}L442 ${CY + m * 64}L508 ${CY + m * 40}`)))}
 ${k("rc", p("ray", BAND([[508, 24], [552, 20]]), ' opacity=".85"'))}${k("rd", `${p("ray", BAND([[552, 20], [576, 20], [842, 0]]), ' opacity=".85"')}${o("rayd", 844, CY, 13)}${o("ray", 844, CY, 9)}`)}
-${k("bends", `${l("rayd", 4, `M374 ${CY - 5}L430 ${CY - 40}L510 ${CY - 24}M374 ${CY + 5}L430 ${CY + 40}L510 ${CY + 24}`)}${l("ink0", 3, `M430 ${CY - 40}L500 ${CY - 67}M430 ${CY + 40}L500 ${CY + 67}`, ' stroke-dasharray="3 9"')}`)}
+${k("bends", `${l("rayd", 4, `M206 ${CY - 3}L430 ${CY - 40}L510 ${CY - 24}M206 ${CY + 3}L430 ${CY + 40}L510 ${CY + 24}`)}${l("ink0", 3, `M430 ${CY - 40}L500 ${CY - 67}M430 ${CY + 40}L500 ${CY + 67}`, ' stroke-dasharray="3 9"')}`)}
 ${k("small", IRISB(26))}${k("wide", IRISB(54) + HALF((m) => l("ray", 5, `M506 ${CY + m * 40}L548 ${CY + m * 30}`)))}
-</g>${k("ebell", at(354, 326, 0.42, BELL))}`);
+</g>${k("ebell", at(356, 326, 0.46, BELL))}`);
 
 /* ---------- A small piece of the retina, near ---------- */
-const ROD = (y) => `${ps("cell", "celld", 5, `M486 ${y - 30}H718C752 ${y - 30} 752 ${y + 30} 718 ${y + 30}H486C452 ${y + 30} 452 ${y - 30} 486 ${y - 30}Z`)}${el("nuc", 602, y, 17, 15)}${l("celld", 9, `M746 ${y}H800`)}`;
+const ROD = (y) => `${ps("cell", "celld", 5, `M486 ${y - 30}H718C752 ${y - 30} 752 ${y + 30} 718 ${y + 30}H486C452 ${y + 30} 452 ${y - 30} 486 ${y - 30}Z`)}${el("nuc", 602, y, 17, 15)}`;
 const ROWS = [54, 146, 238, 330, 422, 514, 606];
 const CELLS = k("cells", `${FULL("ret")}${rect("gel", -1500, -900, 1930, 2600)}${ROWS.map(ROD).join("")}${ROWS.map((y, i) => rect("ray", -1500, y - 11, 1950 + (i % 2) * 8, 22, 6, ' opacity=".9"')).join("")}
-${k("sigs", ROWS.map((y, i) => MARK(790 + (i % 2) * 18, y, 1.05) + MARK(868 + (i % 3) * 14, y + (i % 2 ? 6 : -6), 1.05)).join(""))}`);
+${k("sigs", ROWS.map((y) => MARK(668, y, 1.05) + MARK(712, y, 1.05)).join(""))}`);
 
 /* ---------- The ear, large, from its outside at the left ---------- */
 const ARCS = (xs, y, h, c = "snd", w = 7) => xs.map((x, i) => l(c, w, `M${x} ${y - h - i * 6}Q${x + 18 + i * 3} ${y} ${x} ${y + h + i * 6}`)).join("");
@@ -121,9 +123,9 @@ const VIEWS = { fig: FIG, eye: EYE, cells: CELLS, ear: EAR, snail: SNAIL, strip:
 const TAG = (x, y, t, z = 25) => { const w = t.length * z * 0.55 + 20; return rect("white0", x - w / 2, y - z * 0.98, w, z * 1.38, 6) + T(x, y, z, t); };
 const LEAD = (d) => l("white0", 7, d) + l("ink0", 3, d);
 const NAMES = {
-  corn: `${LEAD("M452 230L440 170")}${TAG(430, 162, "cornea")}`, corn2: TAG(430, 90, "cornea"),
-  iris: `${LEAD("M526 222L548 96")}${TAG(548, 88, "iris")}`, pup: `${LEAD("M513 315L480 540")}${TAG(474, 562, "pupil")}`, lens: `${LEAD("M566 384L600 556")}${TAG(606, 580, "lens")}`, ret: `${LEAD("M812 186L850 120")}${TAG(868, 112, "retina")}`,
-  light: TAG(376, 569, "light"), sigs: TAG(878, 569, "signals"), brain: `${LEAD("M738 112L776 66")}${TAG(790, 56, "brain")}`, opt: `${LEAD("M622 212L520 90")}${TAG(508, 80, "optic nerve", 23)}`, aud: `${LEAD("M718 258L800 330")}${TAG(832, 352, "auditory nerve", 22)}`,
+  corn: `${LEAD("M563 296L470 470")}${TAG(452, 494, "cornea")}`, corn2: TAG(430, 90, "cornea"),
+  iris: `${LEAD("M637 242L520 92")}${TAG(506, 86, "iris")}`, pup: `${LEAD("M626 316L560 536")}${TAG(552, 560, "pupil")}`, lens: `${LEAD("M668 366L684 548")}${TAG(686, 572, "lens")}`, ret: `${LEAD("M864 210L872 112")}${TAG(872, 104, "retina")}`,
+  light: TAG(376, 569, "light"), sigs: `${LEAD("M728 514L800 514")}${TAG(850, 523, "signals")}`, brain: `${LEAD("M758 116L806 74")}${TAG(816, 62, "brain")}`, opt: `${LEAD("M628 230L500 90")}${TAG(490, 78, "optic nerve", 23)}`, aud: `${LEAD("M714 266L800 336")}${TAG(832, 352, "auditory nerve", 22)}`,
   waves: TAG(414, 90, "sound waves"), canal: TAG(540, 384, "ear canal", 23), drum: `${LEAD("M650 346L626 440")}${TAG(610, 462, "eardrum", 23)}`,
   bones: `${LEAD("M680 246L640 176M712 250L716 150M738 292L806 196")}${TAG(604, 168, "malleus", 23)}${TAG(716, 142, "incus", 23)}${TAG(826, 190, "stapes", 23)}`, coch: TAG(842, 440, "cochlea"),
   part: `${LEAD("M452 100L520 150")}${TAG(410, 92, "partition")}`, part2: TAG(640, 400, "partition"), hairt: TAG(630, 584, "hair cells"),
@@ -146,7 +148,7 @@ ${S}.is-still *{transition:none!important;animation:none!important}
 ${S} g[class]{transition:opacity .4s}
 :is(${[...all, ...HID].map((n) => `.se-${n}`).join()},${Object.keys(NAMES).map((n) => `.se-n${n}`).join()}){opacity:0}
 ${all.map((n) => on("view", [n], `.se-${n}`, SHOW)).join("")}
-${S} .se-ball{transition:transform .9s ease-in-out}${on("near", [1], ".se-ball", "transform:translate(-560px,-409px) scale(2.3)")}${on("near", [1], ".se-ebell", HIDE)}
+${S} .se-ball{transition:transform .9s ease-in-out}${S} .se-ball{transform:translate(216px,63px) scale(.8)}${on("near", [1], ".se-ball", "transform:translate(-560px,-409px) scale(2.3)")}${on("near", [1], ".se-ebell", HIDE)}${on("near", [1], ".se-lash", HIDE)}
 ${on("ray", [1, 2, 3], ".se-rb", SHOW)}${on("ray", [2, 3], ".se-rc", SHOW)}${on("ray", [3], ".se-rd", SHOW)}${on("bend", [1], ".se-bends", SHOW)}${on("pupil", [1], ".se-wide", SHOW)}${on("pupil", [1], ".se-small", HIDE)}${on("lens", [1], ".se-lensl", SHOW)}
 ${on("sig", [1], ".se-sigs", SHOW)}${on("way", ["eye", "both"], ".se-wo", SHOW)}${on("way", ["ear", "both"], ".se-wa", SHOW)}
 ${on("wave", [1], ".se-canal", SHOW)}${on("drum", [1, 2, 3], ".se-shake", SHOW)}${on("drum", [2, 3], ".se-bonelit", SHOW)}${on("drum", [3], ".se-onward", SHOW)}${on("coch", [1], ".se-cochlit", SHOW)}${on("step", [1], ".se-one", SHOW)}${on("step", [1], ".se-row", HIDE)}
@@ -181,7 +183,7 @@ export const story = {
       b(0, 13, { ray: 3 }, "The light comes together on the retina. The retina lines the back of the eye, and is sensitive to light.", "", "bright")] },
     { lines: ["Special cells in the retina turn the light into electrical signals."], beats: [
       b(0, 4, { view: "cells" }, "Here is a small piece of the retina, drawn large. The cells are called photoreceptors.", "", "turn"),
-      b(0, 10, { sig: 1 }, "Light came in, and signals go on. It is the signals that go to the brain.", "", "bright")] },
+      b(0, 10, { sig: 1 }, "Light came in, and it has been turned into signals. It is the signals that go to the brain.", "", "bright")] },
     { lines: ["The optic nerve carries the signals to the brain, which turns them into images."], beats: [
       b(0, 2, { view: "fig", way: "eye" }, "The optic nerve goes from the back of the eye to the brain. It is a bundle of more than a million nerve fibers.", "", "turn"),
       b(0, 13, {}, "So the eye does not do it all. Seeing depends on the brain as much as on the eyes.", "", "pop")] },

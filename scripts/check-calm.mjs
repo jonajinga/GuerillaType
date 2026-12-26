@@ -436,7 +436,7 @@ let measureIsSound = false;
   await page.setContent(FIXTURE);
   const m = await page.evaluate(measureInPage, { content: CONTENT, cardRules: CARD_RULES, bar: BAR });
   await ctx.close();
-  const got = { ...m, controls: m.seen ? m.seen.controls : undefined, badGrids: (m.badGrids || []).length };
+  const got = { ...m, controls: m.seen ? m.seen.controls : undefined, badGrids: (m.badGrids || []).length, badLists: (m.badLists || []).length };
   const off = Object.keys(EXPECT).filter((k) => got[k] !== EXPECT[k]);
   measureIsSound = chk(off.length === 0, `scripts/lib/calm/fixture.mjs reads as written: ${Object.entries(EXPECT).map(([k, v]) => `${k} ${v}`).join(", ")}`,
     off.map((k) => `${k} came out ${got[k]}, not ${EXPECT[k]}`).join("; "));
@@ -551,6 +551,7 @@ const wanted = new Map();    // slug -> [[size, key, value]] to write
 function judge(task) {
   if (task.error) { chk(false, `${task.label}: could not be measured`, task.error); return; }
   if (task.m.badGrids && task.m.badGrids.length) { chk(false, `${task.label}: a grid that does not count once`, `${task.m.badGrids.join(", ")}: it needs role group or grid, a name, two members or more, and exactly one in the Tab order`); return; }
+  if (task.m.badLists && task.m.badLists.length) { chk(false, `${task.label}: a day's list that does not count once`, `${task.m.badLists.join(", ")}: it needs to be a list with a name, and in each item one title that opens it, a heading, in the Tab order`); return; }
   const file = files.get(task.slug);
   const kept = file && file[BUILD] && file[BUILD][task.size];
   const over = [], under = [], missing = [];

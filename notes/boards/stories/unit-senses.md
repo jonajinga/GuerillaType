@@ -43,7 +43,7 @@ Opening look: "A hand bell stands on a table. On a large sheet of paper on the w
 5. **Special cells in the retina turn the light into electrical signals.** (11) [N]
    - 4: "Here is a small piece of the retina, drawn large. The cells are called photoreceptors."
      page: N, "special cells called photoreceptors"
-   - 10: "Light came in, and signals go on. It is the signals that go to the brain."
+   - 10: "Light came in, and it has been turned into signals. It is the signals that go to the brain."
      page: N, "turn the light into electrical signals" and "These electrical signals travel from the retina through the optic nerve to the brain"
    - Source: N, "special cells called photoreceptors turn the light into electrical signals"
 6. **The optic nerve carries the signals to the brain, which turns them into images.** (14) [N, K]
@@ -118,6 +118,7 @@ Opening look: "A hand bell stands on a table. On a large sheet of paper on the w
 | the inside of the eye | a clear gel | K, "the clear gel that fills the inside of the eye" |
 | the retina | lines the back of the eye | K |
 | the white of the eye | the outer coating | K, "the white outer coating of the eye" |
+| the lids and the lashes | at the front of the eye, above and below | the National Eye Institute's glossary for children, "The fringe of hair edging the eyelid" and "Protects the front of the eye"; no caption tells of them |
 | the optic nerve | from the back of the eye to the brain | M, "connecting the back of each eye" |
 | the outer ear | the part on the head, and the ear canal | R |
 | the eardrum | at the inner end of the ear canal | H, "which leads to the eardrum" |
@@ -134,12 +135,12 @@ Opening look: "A hand bell stands on a table. On a large sheet of paper on the w
 | Line, word | Show | Do not show |
 | --- | --- | --- |
 | look | the bell on its table, the sheet with the figure, the head turned toward the bell | a hand that points at the eye or the ear; glasses, or anything worn in the ear |
-| 1, 4 and 1, 11 | the eye cut across as a flat shape, facing left; light from the bell up to the cornea, and then through it | rays that go out from the eye; lashes, tears, or red threads |
+| 1, 4 and 1, 11 | the eye cut across as a flat shape, facing left, in the edge of a face with two lids and a few short lashes; light from the bell up to the cornea, and then through it | rays that go out from the eye; a lid or a lash that touches the light; tears, or red threads |
 | 2, 6 and 2, 11 | the cornea near; the light turning a little as it goes through | light that is already in one point |
 | 3, 9 and 3, 14 | the opening in the iris, and the iris at two sizes of the opening, one after the other | a black disk that lies on the eye; light that goes through the iris itself |
 | 4, 1 and 4, 13 | the lens behind the opening; the light in one spot on the retina | an image of the bell, either way up; light that stops short of the retina or goes past it |
-| 5, 4 and 5, 10 | a row of cells near; light comes to them, and signals leave them | light that goes on beyond the cells; sparks that look like a shock |
-| 6, 2 and 6, 13 | the head from its side, with the way from the eye to the edge of the brain | a small bell inside the brain; a lit part of the brain |
+| 5, 4 and 5, 10 | a row of cells near; light comes to them, and signals stand in them | a way that the signals take inside the retina, for no page tells it; light that goes on beyond the cells; sparks that look like a shock |
+| 6, 2 and 6, 13 | the head from its side, with the way from the eye to the edge of the brain; the brain fills the skull and is low at the back, with a few folds (no page tells its shape in words; it rests on the second reader's own knowledge) | a small bell inside the brain; a lit part of the brain, or a tag on one |
 | 7, 5 and 7, 14 | the ear from its outside at the left; sound waves in the air, and down the canal to the eardrum | wax, or the small hairs of the ear canal, which would be taken for hair cells; an ear that hurts |
 | 8, 2 and 8, 10 | the eardrum moving a little, with the waves stopped at it; the three bones | sound waves drawn beyond the eardrum; a torn eardrum |
 | 9, 4 and 9, 10 | the bones moving, the marks of the vibration a little larger after them; the cochlea lit | bones that knock against one another like hammers |

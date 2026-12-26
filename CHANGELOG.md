@@ -2,27 +2,93 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
-## Release tba: one bell, its light and its sound (2026-12-26)
+## Release tba: a new subject, The body (2026-12-26)
 
-- The third unit of The body, Seeing and hearing, for age 11 and up (art/stories/see.mjs, art/subjects/body-senses.mjs). Twelve lines, six terms, and six questions, from three pages of public bodies, one of them made for children, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-senses.md). One hand bell is rung once. Its light is followed through an eye and its sound through an ear, step for step alike, to the brain. The words tell what an eye and an ear do, and never what anybody sees or hears.
-
-## Release tba: one red blood cell, and one bite of a sandwich (2026-12-26)
-
-- An eighth subject, The body, after The Earth, and the first unit written for it, The heart and the blood, for age 11 and up (art/stories/heart.mjs, art/subjects/body-heart.mjs). Twelve lines, six terms, and six questions, from four pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-heart.md). One red blood cell with a white ring is followed twice through the heart. By the rule of plans/the-body.md every sentence and caption stands on a page of the National Library of Medicine, and the notes name the words that carry it. Each unit of the subject ends with a line on whom to ask, which the page takes from the subject (close), and check-courses holds it.
+- A ninth subject, The body, after The Earth, and the first unit written for it, The heart and the blood, for age 11 and up (art/stories/heart.mjs, art/subjects/body-heart.mjs). Twelve lines, six terms, and six questions, from four pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-heart.md). One red blood cell with a white ring is followed twice through the heart. By the rule of plans/the-body.md every sentence and caption stands on a page of the National Library of Medicine, and the notes name the words that carry it. Each unit of the subject ends with a line on whom to ask, which the page takes from the subject (close), and check-courses holds it.
 - The second unit of The body, Eating, for age 11 and up (art/stories/eat.mjs, art/subjects/body-eating.mjs). Twelve lines, six terms, and six questions, all twelve lines from one page of a public body, read against it by somebody who had not written them, and signed (notes/boards/stories/unit-eating.md). One bite of a sandwich is followed from the mouth to the end. Its starch is a chain of beads, its protein a chain of blocks, and its fat one piece, and each comes apart only where a page says so.
+- The third unit of The body, Seeing and hearing, for age 11 and up (art/stories/see.mjs, art/subjects/body-senses.mjs). Twelve lines, six terms, and six questions, from three pages of public bodies, one of them made for children, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-senses.md). One hand bell is rung once. Its light is followed through an eye and its sound through an ear, step for step alike, to the brain. The words tell what an eye and an ear do, and never what anybody sees or hears.
 - Subjects sets three folded cards to a row, since there are nine, and two where the text is large or the page very narrow. All of them are on the first screen, and the page is shorter than it was with eight. On a phone the arrow stands on the picture's corner, so that a name has the whole width.
 
-## Release tba: the tune is handed on (2026-12-26)
+## A room of a game with friends carries how each seat looks (2026-12-26)
+
+- No public entry: this shows nothing by itself. It joins with Keep the Fire's four friends, whose session draws from it.
+- A room of Boss raid, Tug of War, or Keep the Fire with friends carried a seat's picture and nothing with it, so every seat was a plain head. As a signed-in person comes in, `play/routes.ts` now reads what their picture wears and their body (`looksByHandle`, one read) and their flag (one read), as a race's room does, and passes them in three headers. The room keeps them in a table of its own by the person's key (`look` in `play/seats.ts`), written again each time that person's socket is accepted, so a change between rounds shows in the next, and a person who shows nothing has no row. A room made before this gains the table when it is first written.
+- Before each `room` message the room sends `{ t: "look", list }`, one row for each seat that has anything: `handle`, `pic`, and where they exist `worn`, `flagCc`, and `body`. The seat's row in `room` is unchanged, and a page from before this drops the new message whole. `together/net-room.js` takes it and remembers it where every place reads a person's look (`noteWorn`, `noteFlags`), so whoever draws a seat asks `wornBy(handle)` and `bodyBy(handle)` and reads no message. A guest keeps the letter.
+- The privacy page's paragraph on games played together now names what the room holds: the picture with what it wears, the flag, and the character's body. The words are the coordinating session's, in the owner's place (December 26, 2026). A room's look goes when the room goes.
+- Measured: the Worker's typecheck; the play, play-cost, and live tests, 191 passed, with a new test that the message comes before the room, names only the seat that has something, and leaves the seat's row as it was.
+
+## The dialogue's data: twice as many files, each half the size (2026-12-26)
+
+- Dialogue's locations are in 128 files, from 64: the largest had reached 163 KB, past the 160 KB the gate allows, and a phone fetches one for each passage. `DIALOGUE_SHARDS` in `engine/dialogue.js`, and its hand copy in `partials/practice/early-data.njk`. A file an old visit kept still holds the works the new page looks for in it.
+- The gate measures the files in bytes. The whole may come to 6.3 MB, from 6, since nobody fetches the whole.
+
+## Keep the Fire's own sounds in Play together (2026-12-26)
+
+- Mends release 1038 before it goes out, so it has no entry of its own. The page made its sound player from the raid's and the tug's sounds only, so a night with friends had no scatter, no flare, no log lost, and no dawn. It now takes the sounds of every game in its list. `together` listens for one of the fire's own.
+
+## The games' timings know how fast their machine is (2026-12-26)
+
+- No change a visitor sees. `punctuation-storm`, `ciphers`, `games-frames`, and `boss` read the machine's own pace before and after what they time (`scripts/lib/yardstick.mjs`), and say NOT JUDGED, never a pass, where poor figures come from a slow machine. No limit has moved.
+- `lateness` in `scripts/lib/stage-flash.mjs` types with uneven gaps and slows the processor before the page loads. With even gaps a stage that draws in turns fell in step with the keys, and slowed later it began as on a quick phone.
+- Asked because Storm and Boss Battle failed on a slower machine after the body came into them (releases 1022 and 1036). By turns, with the body and without: Storm's middle key 14.1 to 14.2 ms in both, and Boss Battle's own work a frame within 0.2 ms.
+- `boss` plays at double time. The boss stage of before release 1015 took that for a slow machine and was measured in its poorest state; the stage of today is measured in full. At normal speed the two cost the same.
+
+## Two mends from the look at releases 995 to 1008 (2026-12-26)
+
+## Release 1053: the league is the rating's week (2026-12-26)
+
+- `plans/competing.md`, release 4. The weekly league scores by the rating's own points from Monday to Sunday, and had a page of its own beside Rating.
+- Rating has two parts, **This season** and **This week** (`src/rating.njk`, `pages/rating-boot.js`). This week is the league as it was, every part of it: the league's name, the week's reset, your place, last week's move, the board in its three groups, Join, Leave, and finding a codename. Its script, `pages/leagues-boot.js`, is unchanged but for its opening note, and is loaded when the week is first shown. `/rating/#week` opens on the week, and the switch keeps the address in step.
+- `/leagues/` is closed: `src/leagues.njk` and its data file are gone, and `_redirects` sends the old address to `/rating/#week`. Every link followed it: the menu's Weekly leagues row and the footer's, Everything in Compete, the news line, the privacy page, the guide's article and its map, and the pennant's address in the icon family (`art/icons/places.mjs`; the three lists were edited by hand to match, since the drawing scripts need a package this machine lacks).
+- The page's information button opens the guide for the part in view: the rating's article, or How the leagues work while the week is shown.
+- On a wide screen a name and its figure stay within one glance: signed in, your rating stands at the left and the season's list at the right; a visitor's list and the week keep the list pages' column, and the switch is a short pair at the left.
+- Most improved stays where it is: it has its own tests, languages, and filters, which the league's list cannot hold.
+- Calm: `/leagues/` gives up its ceilings; the week has its own, `rating-week`, from a first measure (42 and 85 words, 11 controls, where the old page had 52, 95 and 9); `/rating/` may show 14 controls in the first screen, for the switch (`plans/quiet.md`), and its words come down to what is measured.
+- Gates changed with what they pin: `leagues` (the page is Rating's week; the old address has a redirect and no page).
+
+## Release 1052: the person on a shared picture is the person on the site (2026-12-26)
+
+- `plans/avatar-engine.md`, section 9, the first of what was still to do. The picture of a run made in the browser (`share/local-card.js`) dressed its person through a call of its own, which knew what was worn and nothing else: a person who had made a character with a coat, or put a color on a hat, was shown as the plain gorilla in the hat's first color. It now goes through the one call that draws a person (`lib/og/look.js`, `drawLook`), given what is worn, the colors on the parts, and the body.
+- No page's styles reach a picture file, so the coat is drawn in its fur for the card's theme: the light fur on a light card, the dark on a dark one, the measured pair of `lib/og/body.js`.
+- The body rides under the switch that what is worn rides under (Show what I wear), and only on a card that names the person. Nothing new leaves the browser: the picture is drawn there.
+- The link preview of a person's page shows the coat, and not what is worn (the coordinating session, December 26). A preview is a PNG at an address and nothing draws one on request, so each head is drawn ahead once more in each coat, in the fur for a light ground: 3,600 cards beside the 630 there are (`lib/og/head-picture.js`, `scripts/head-pictures.mjs`). A character with fur of its own takes no coat and keeps its one card. The head on a card is now drawn by the one call too, and no card's name changed, so a person with no coat keeps the address their card has.
+- The coats' cards are named only where the build says they are on the data host: `HEAD_COATS_ON` in `lib/data-origin.js`, carried to a page as `data-coats="1"` beside `data-heads`. It was added false in one commit and turned on in the next, with the public line, so that the first could ship before the files were up (`npm run head-pictures-draw`, then `npm run r2-sync`) and the second after.
+- A preview made in the person's browser and sent up is refused for good: it would put any picture at an address with the site's name on it. `plans/avatar-engine.md`, section 9, says what each of the two shows and why.
+- Gates: `share-local-png`, section F2, which reads the picture out of the card and looks for the fur and the color; `head-pictures`, section 6. Each holds its drawing to the one call.
+
+## Release 1051: 255 long facts in six sets (2026-12-26)
+
+- The sets pages-2 to pages-7, signed by the coordinating session (notes/long-facts/), are built into src/data/long-facts/, which now holds 1,017. None is rated and none has a board. No migration.
+- The way of making them changed on the way (plans/facts.md): the reader no longer rewrites a fact but cuts or drops it, and a last reader checks every fact that was changed.
+- A year with BC or AD takes no comma. `voice` knows such a year, and tries the rule on eleven sentences.
+
+## Release 1050: letters stay letters (2026-12-26)
+
+- The look at release 1008a pressed every letter on every page typed on. P and R still left the page where nothing holds the focus and the page takes no key: First keys on arrival and at its end, a race of two at its end, the dispatcher beside its fields, and Set the keys to your hands. `keysTaken()` (shortcuts.js) now holds for every page with `typed: true` in its front matter, which that last page has now too, from its start to its end; the test's results card gives P and R back, as before. Held by `npm run play`.
+- A race of two left out every key pressed while a button held the focus, so the sound button silenced both racers. Only Space and Enter belong to the button now. Held by `npm run race-of-two`.
+
+## Release 1049: the tune is handed on (2026-12-26)
 
 - The sixth unit of Music, The instruments, for age 11 and up, and the last (art/stories/band.mjs, art/subjects/music-instruments.mjs). Twelve lines, six terms, and six questions, from an old book and a page of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-instruments.md). The tune is handed from tone to tone with the families of the orchestra (`tones` in story/tune.js): a plucked string, and four that last, each made in the browser. No word says that they are those instruments. The instruments are drawn in art/stories/music-band.mjs, a family at one scale, by the lengths in the book.
 
-## Release tba: one tune, three voices (2026-12-26)
+## Release 1048: one tune, three voices (2026-12-26)
 
 - The fifth unit of Music, Scales, melody, and harmony, for age 11 and up (art/stories/scale.mjs, art/subjects/music-scales.mjs). Twelve lines, six terms, and six questions, from two old books and an old dictionary of music, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-scale.md). Its last two lines are a round: each word is a beat of the tune, and three voices come in eight beats apart, in the sound and in the picture alike (`round` in story/tune.js). "Hear the round", on the last page, plays it again in even time, with the picture following (story/hear-round.js). A word can sound a chord, and PITCH knows F sharp.
 
 ## The first pictures of Subjects are asked for at once (2026-12-26)
 
 - They waited until the page was laid out, and Lighthouse on a phone wavered between 93 and 99 on `/courses/` and `/picture-stories/`. The first four of a page are asked for as it is read now (`now` in `partials/drawing.njk`).
+
+## Calm counts a day's list once (2026-12-26)
+
+- The titles of the day shown on What's new are one control to `npm run calm`, as the days of its calendar are, so the gate no longer rests on how long the day's news is. The list is named by the day above it, and must keep one heading that opens each entry, in reach of Tab (`scripts/lib/calm/measure.mjs`; `plans/quiet.md`). Nothing a visitor sees has changed.
+
+## Release 1047: other people stand whole (2026-12-26)
+
+- The first release of other people's bodies (`plans/gorilla-body.md`), in the places the coordinating session named: the public profile, the open duel, a duel's finish, a gift and the gift exchange, and a live race's lobby. **Nothing new is read or sent.** The body already came with the picture in every one of these answers (`looksByHandle`, release 986), and a live room's second look message carries it.
+- One piece draws it: `social/body-stand.js`. `standBody(host, handle, pic)` marks the place at once, so its room is kept and the page does not move, and draws when the place comes in view, loading the figure's code only then. `bodyBeside(disc, …)` does the same for a picture already in the page. Where the picture is a character the round picture is put away (`[data-body-alone]` in `components/social.css`); where it is a background or a cover, or there is none, nothing changes. The drawing is hidden from a screen reader, since the name beside it is text. Your own seat takes this browser's body; another person's is read when it is drawn, not when the place is made, because a room names a person first without a body and then with one.
+- On the public profile the body is as tall as the picture was, 160 px and 200 px on a computer, so the page keeps its length. At a duel's finish the two stand above the list, you on the left whoever was faster, the other turned to face you: no pose says who won, and the list under them is the text. They stand only where both pictures are characters. A turned body is mirrored in the styles, and the figure mirrors a flag back.
+- Choices of mine: the heights (7 rem in an open duel, 9 rem at a finish, 4.5 rem for a seat in the lobby, the thing's own 110 px on a gift), and that small pictures in lists stay heads.
 
 ## Release 1046: the road in a race (2026-12-26)
 

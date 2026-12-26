@@ -20,6 +20,7 @@ import { DRAW_BEFORE_DAYS, MAX_INVITED, MIN_INVITED, MIN_PEOPLE, OPENS_MAX_DAYS,
 import { sheetCore, whereOfGear } from "../social/item-sheet.js";
 import { nameOf, showGift } from "../social/gift-sheet.js";
 import { discNode } from "../social/person.js";
+import { bodyBeside } from "../social/body-stand.js";
 import { presentHtml, openPresent } from "../social/present.js";
 import { fillThings, thingMark, thingPic, thingWide } from "../social/thing-pics.js";
 import { keptPurse, listedHere } from "../social/purse-kept.js";
@@ -40,7 +41,7 @@ const signedIn = () => { const s = getAccount(); return !!(s && s.user); };
 let copies = 0;
 const coin = () => { const t = document.querySelector("[data-item-marks]"), e = t && t.content.firstElementChild; const id = `x${++copies}`; return e ? e.outerHTML.replace(/\b(coin-[gc])-[a-z0-9]+\b/g, `$1-${id}`) : ""; };
 /* A picture of a person, put where the markup left a place for it. */
-const faces = (host) => { for (const el of host.querySelectorAll("[data-face]")) { const [h, pic] = JSON.parse(el.dataset.face); el.append(discNode(h, el.dataset.cls || "disc--row", pic, null, { patch: false })); el.removeAttribute("data-face"); } };
+const faces = (host) => { for (const el of host.querySelectorAll("[data-face]")) { const [h, pic] = JSON.parse(el.dataset.face); const d = discNode(h, el.dataset.cls || "disc--row", pic, null, { patch: false }); el.append(d); /* The person you give to stands whole (plans/gorilla-body.md). */ if (el.dataset.cls === "disc--person") bodyBeside(d, h, pic); el.removeAttribute("data-face"); } };
 const face = (p, cls = "disc--row") => `<span data-face="${htmlEscape(JSON.stringify([p.handle, p.pic]))}" data-cls="${cls}"></span>`;
 const act = (a, ico, label, main) => `<button type="button" class="btn${main ? " btn--primary" : ""}" data-do="${a}">${icon(ico)}<span>${label}</span></button>`;
 const grid = (...bs) => `<div class="act-grid exchange-acts${bs.length % 2 ? " act-grid--odd" : ""}">${bs.join("")}</div>`;

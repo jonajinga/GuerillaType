@@ -136,6 +136,14 @@ const walk = (d, out = []) => {
 };
 const pages = walk("src").filter((p) => /\.(njk|md)$/.test(p));
 
+/* The rule for years, tried on sentences that must pass and sentences that must not. */
+{
+  const good = ["The dynasty ended (1300 to 1046 BC).", "It began in 1300 BC and ended later.", "A star burst in AD 1054.", "They mined from about 3900 to 1600 BC.", "Ice lay there in 10,000 BC.", "It weighs 1,300 kilograms."];
+  const bad = ["The dynasty ended (1,300 to 1,046 BC).", "It began in 1,300 BC.", "A star burst in AD 1,054.", "It weighs 1300 kilograms.", "It weighs 1300 kilograms, and dates from 1046 BC."];
+  const wrong = [...good.filter((x) => problems(x).length), ...bad.filter((x) => !problems(x).length)];
+  chk(wrong.length === 0, "a year with BC or AD takes no comma, and a count of a thousand or more takes one", wrong.join(" | "));
+}
+
 function area(name, items) {
   const hits = [];
   for (const [where, text] of items) for (const pr of problems(text)) hits.push(`${where}: ${pr}`);

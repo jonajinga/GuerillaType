@@ -20,6 +20,8 @@ No reader here has medical training. So:
 
 ## The units
 
+The subject opens as one release with three units: The heart and the blood, Eating, and Seeing and hearing (the coordinating session, in the owner's place, December 26, 2026).
+
 | Unit | Teaches | The one thing to follow | Stands |
 | --- | --- | --- | --- |
 | 1. Bones and muscles | what bones do; joints; how a muscle moves a bone | one arm that lifts one cup | written last; waits for a host |

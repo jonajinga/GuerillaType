@@ -1,7 +1,7 @@
 ---
-release: tba-music-scales
+release: 1048
 date: 2026-12-26
-order: 9914
+order: 1090
 title: "One tune, three voices"
 labels: [lessons]
 ---
