@@ -4,6 +4,7 @@
      data-sheet          a sheet or a dialog that holds the page still is open
      data-sheet-menu     your picture's menu is open (a sheet on a phone)
      data-sheet-pins     the pinned tests hang under their button, not a sheet
+     data-key-card       the card before a lesson with new keys is up
      data-results-up     the results card shows
      data-text-whole     a text shown whole is on the page
      data-tags-open      the list of tags on the results card is open
@@ -32,6 +33,7 @@ function sheets() {
   mark("data-sheet", open.some((d) => d.matches(LOCKING)));
   mark("data-sheet-menu", open.some((d) => d.matches(".picture-menu")));
   mark("data-sheet-pins", open.some((d) => d.matches(".pins-menu:not(:modal)")));
+  mark("data-key-card", open.some((d) => d.matches(".key-card")));
   gone.disconnect();
   for (const d of open) for (let up = d.parentNode; up && up !== document; up = up.parentNode) gone.observe(up, { childList: true });
 }
