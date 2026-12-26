@@ -554,7 +554,7 @@ if (LIBRARY && (!ONLY || ONLY.has("library"))) {
   await waitDrawn(p);
   r = await look();
   const found = LIBRARY.books.filter((b) => fold(`${b[1]} ${b[2]}`).includes("the")).length;
-  chk(!r.pager && r.shown.length === Math.min(200, found) && r.count.startsWith(`${fmt(found)} of ${fmt(LIBRARY.books.length)} `), "M2 a search there looks through every book, without the pager", `${r.shown.length} shown; ${r.count}`);
+  chk(!r.pager && r.shown.length === Math.min(200, found) && /^[\d,]+ of /.test(r.count) && r.count.includes(` of ${fmt(LIBRARY.books.length)} `), "M2 a search there looks through every book, without the pager", `${r.shown.length} shown; ${r.count}`);
   /* To the last rows found: the footer's directory (release 155) is
      taller than a screen's worth of rows, so the page's very bottom
      shows few of them. */

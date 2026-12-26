@@ -154,7 +154,8 @@ description: "Every page and section on GuerillaType, in one list."
     <h3>Collections</h3>
     <ul>
       <li><a href="/library/">Books</a>: {{ books.length | num }} whole public-domain books from Standard Ebooks and Project Gutenberg, a page at a time.</li>
-      <li><a href="/library/kinds/">Books by kind</a>, <a href="/library/translated/">books in translation</a>, <a href="/library/lengths/">books by length</a>, and <a href="/library/page/1/">all books</a>, a hundred to a page.</li>
+      <li><a href="/library/kinds/">Books by kind</a>, <a href="/library/translated/">books in translation</a>, and <a href="/library/lengths/">books by length</a>.</li>
+      <li>All books, a hundred to a page:{% for n in libraryWays.pages %} <a href="/library/page/{{ n }}/">{{ n }}</a>{% if not loop.last %},{% endif %}{% endfor %}.</li>
       <li><a href="/first-lines/">First lines</a>: how {{ bookLines[0].rows.length | num }} of the books begin, one sentence each.</li>
       {% for bl in bookLinePages %}{% if bl.which == "first" and bl.at %}
       <li><a href="{{ bl.url }}">First lines, page {{ bl.at + 1 }}</a></li>

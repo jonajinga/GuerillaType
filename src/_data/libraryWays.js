@@ -32,6 +32,8 @@ export default {
     { key: "status", label: "How far you are", all: "Started or not", options: [["done", "Typed to the end"], ["started", "Started, not finished"], ["todo", "Not finished"], ["read", "Read in the reader"]] },
   ],
   sorts: [["", "Default order", 1], ["name", "Title, A to Z", 1], ["author", "Author, A to Z", 1], ["year", "Oldest first", 1], ["year-desc", "Newest first", -1], ["length", "Shortest first", 1], ["length-desc", "Longest first", -1], ["recent", "Recently typed", -1]],
+  /* The pages of all books, a hundred to a page (src/library-all.njk). */
+  pages: Array.from({ length: Math.ceil(books.length / 100) }, (_, i) => i + 1),
   kinds: bookGenres.list.map(([id, name]) => ({ id, name, count: count((b) => b.genre === id), href: `/library/?genre=${id}` })).filter((k) => k.count),
   lengths: LENGTHS.map(([id, name, under], i) => ({ id, name, from: i ? LENGTHS[i - 1][2] : 0, to: Number.isFinite(under) ? under : 0, count: count((b) => lengthOf(b.charCount) === id), href: `/library/?length=${id}` })).filter((l) => l.count),
   languages: names.map((name) => ({ name, count: count((b) => fromOf(b).includes(name)), href: `/library/?translated=${languageId(name)}` })),
