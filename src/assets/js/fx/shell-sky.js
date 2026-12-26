@@ -154,8 +154,11 @@ const N = 5;
    lets go of what is over, for a show without an end. `shared` shares the
    soft light among all that is open, so that a full sky keeps its colors
    and never burns to white, and its glows rise and fall slowly enough to
-   run together and not to flash. `pull` is how hard things fall, 1 on the Earth. */
-export function createShellSky(canvas, { ground = [255, 255, 255], palette = null, u = 400, keep = true, seed = 1, shared = false, pull = 1 } = {}) {
+   run together and not to flash. `pull` is how hard things fall, 1 on the Earth.
+   `ratio` gives the dots to a point for a sky w by h, for a stage that keeps its
+   own rule of sharpness (games/scenery/sharp.js); easing then lowers only the
+   finery. */
+export function createShellSky(canvas, { ground = [255, 255, 255], palette = null, u = 400, keep = true, seed = 1, shared = false, pull = 1, ratio = null } = {}) {
   const ctx = canvas.getContext("2d");
   const own = colorsOn(ground), night = own.night, colors = palette || own.colors;
   const hot = night ? [255, 252, 240] : null;
@@ -183,7 +186,7 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
   function resize(nw, nh) {
     w = nw; h = nh;
     /* No more than about three million points, however sharp the screen. */
-    dpr = Math.min([2, 1, 0.75][Math.min(2, spare)], window.devicePixelRatio || 1, Math.sqrt(3.2e6 / (w * h)));
+    dpr = ratio ? ratio(w, h) : Math.min([2, 1, 0.75][Math.min(2, spare)], window.devicePixelRatio || 1, Math.sqrt(3.2e6 / (w * h)));
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
     canvas.style.width = `${w}px`; canvas.style.height = `${h}px`;
   }
@@ -540,5 +543,5 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
   /* Ends a constellation at an age: the stars go from there. */
   function forget(e, age) { for (const b of parts) if (b.kind === "stars" && b.stars === e.stars && b.x === e.x) b.life = Math.min(b.life, age); }
 
-  return { resize, load, add, forget, release, get held() { return parts.filter((b) => b.held && b.kind === "burst").length; }, draw, still, wipe, clear, ease(n) { if (n <= spare || n > 3) return; spare = n; resize(w, h); }, get spare() { return spare; }, get lasts() { return lasts; }, night, colors };
+  return { resize, load, add, forget, release, get held() { return parts.filter((b) => b.held && b.kind === "burst").length; }, draw, still, wipe, clear, ease(n) { if (n <= spare || n > 3) return; spare = n; if (!ratio) resize(w, h); }, get spare() { return spare; }, get lasts() { return lasts; }, night, colors };
 }

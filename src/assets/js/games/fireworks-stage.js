@@ -12,12 +12,19 @@
    A place may change under the show (move): the old picture fades from over
    the new.
 
+   HOW SHARP. As sharp as the screen (scenery/sharp.js). One that falls behind
+   gives it up a step at a time, never under 1.5, and has it back. The finery
+   goes by a quicker rule of its own (step). A device that is not a quick one
+   begins at the last step, where the shells and the ground take turns, a frame
+   each, and only the frame that answers a key is never left out.
+
    LESS MOTION. Nothing flies: a shell is one still picture of itself, held
    and then let fade. */
 
 import { createShellSky } from "../fx/shell-sky.js";
 import { NIGHT_COLORS, DAY_COLORS } from "./fireworks-shells.js";
 import { createScenery } from "./scenery/engine.js";
+import { createSharp, quick, LEAST } from "./scenery/sharp.js";
 
 /* `place` is a place's own drawing (scenery/places/), which the caller
    fetches, so that only the chosen one is ever loaded. */
@@ -30,18 +37,29 @@ const ROOM = 2.5;
 
 export function createStage(box, { place, hour = "night", season = "summer", weather = "clear", reduced = false, people = null } = {}) {
   const make = (inPage = true) => { const c = document.createElement("canvas"); c.setAttribute("aria-hidden", "true"); if (inPage) { c.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block"; box.append(c); } return c; };
-  const back = make(), air = make(), low = make(false); let front = make(), spareFront = null, piece = null, name = "", left = 0; const took = {};
+  const back = make(), air = make(), low = make(false); back.dataset.sharp = "ground"; air.dataset.sharp = "near"; let lastN = 0, lastM = 0, front = make(), spareFront = null, piece = null, name = "", left = 0; const took = {};
   let w = 0, h = 0, u = 400, dpr = 1, fine = 1, t = 0, sky = null, ground = null, land = null, glows = [], boards = [], swell = null, dim = 0, slow = 0, turn = 0, since = 0, wait = 0, share = 1, busyLow = false, sent = false, held = false, look = { place, hour, season, weather };
+  /* A gate counts flashes in the last state too: window.__ttFullShow = "slow". */
+  const sharp = createSharp(), bent = () => window.__ttFullShow === "slow", lean = () => bent() || sharp.level === sharp.last;
+  const of = (part, cw, ch) => (bent() ? Math.min(window.devicePixelRatio || 1, LEAST) : sharp.of(part, cw, ch));
+  let screen = 0, beat = 0, fresh = true;
+  /* The least finery this stage gives up, whichever engine is made next: a line
+     of text that goes away makes them anew. */
+  let least = 0;
+  /* Asked three times, since a slow device has quick moments. */
+  const isQuick = () => quick() && quick() && quick();
+  if (bent() || !isQuick()) { sharp.begin(sharp.last); least = bent() ? 3 : 1; }
+  front.dataset.sharp = "near";
   const seed = Math.floor(Math.random() * 2 ** 31), day = () => look.hour === "day" || look.hour === "dawn";
-  const engine = (canvas) => { const s = createShellSky(canvas, { ground: day() ? [214, 226, 236] : [12, 18, 32], palette: day() ? DAY_COLORS : NIGHT_COLORS, u, keep: false, seed, shared: true, pull: look.place.pull ?? 1 }); s.resize(w, h); if (lightest) s.ease(lightest); return s; };
+  const engine = (canvas) => { const s = createShellSky(canvas, { ground: day() ? [214, 226, 236] : [12, 18, 32], palette: day() ? DAY_COLORS : NIGHT_COLORS, u, keep: false, seed, shared: true, pull: look.place.pull ?? 1, ratio: (cw, ch) => of("near", cw, ch) }); s.resize(w, h); s.ease(Math.max(least, lightest)); return s; };
 
   function resize(nw, nh) {
     if (!nw || !nh) return;
     /* The same size again, as a round begins: nothing to make anew. */
-    const sharp = Math.min(2, window.devicePixelRatio || 1); if (sky && nw === w && nh === h && sharp === dpr) return;
-    const was = u, had = !!sky; w = nw; h = nh; u = Math.max(260, Math.min(760, Math.min(w * 1.05, h))); dpr = sharp;
+    if (sky && nw === w && nh === h && screen === window.devicePixelRatio) return; screen = window.devicePixelRatio;
+    const was = u, had = !!sky; w = nw; h = nh; u = Math.max(260, Math.min(760, Math.min(w * 1.05, h))); dpr = of(lean() ? "near" : "", w, h);
     piece = null; if (spareFront) { spareFront.remove(); spareFront = null; }
-    fine = sky && sky.spare > 1 ? 1 : dpr; back.width = Math.round(w * dpr); back.height = Math.round(h * dpr); front.width = Math.round(w * fine); front.height = Math.round(h * fine);
+    fine = Math.min(dpr, of("ground", w, h)); back.width = Math.round(w * dpr); back.height = Math.round(h * dpr);
     /* A line of text that goes away makes the stage a little taller: what is
        in the air stays there. */
     if (had && Math.abs(u / was - 1) < 0.25) { sky.resize(w, h); ground.resize(w, h); } else { glows = []; sky = engine(air); ground = engine(low); }
@@ -58,7 +76,7 @@ export function createStage(box, { place, hour = "night", season = "summer", wea
      or it would flash with the shells. */
   const pale = () => (((look.place.always || {}).season || look.season) === "winter" ? 0.6 : 1);
   const look3 = () => ({ glows, u, under: sky.spare > 1 || !shone ? [back] : [back, shone], low: busyLow ? low : null, boards, dim, sharp: fine });
-  const paint = (dt) => { piece = null; land.draw(front.getContext("2d"), t, dt, look3()); };
+  const paint = (dt) => { piece = null; const cw = Math.round(w * fine), ch = Math.round(h * fine); if (front.width !== cw || front.height !== ch) { front.width = cw; front.height = ch; } land.draw(front.getContext("2d"), t, dt, look3()); };
   /* What the water shows of the shells: the picture that is on the screen, at
      half its size, taken before the next is drawn over it. To read a canvas in
      the frame that draws it makes the browser stop and finish it first, which
@@ -75,7 +93,7 @@ export function createStage(box, { place, hour = "night", season = "summer", wea
      wait a little, a rocket and a key cannot. */
   function paintSome(dt, ms) {
     if (!piece) {
-      if (!spareFront) { spareFront = make(); front.before(spareFront); spareFront.style.visibility = "hidden"; }
+      if (!spareFront) { spareFront = make(); spareFront.dataset.sharp = "near"; front.before(spareFront); spareFront.style.visibility = "hidden"; }
       /* Less sharp from here on: the next picture is smaller, and the place is
          not made again for it, which would hold up a key. */
       const cw = Math.round(w * fine), ch = Math.round(h * fine); if (spareFront.width !== cw || spareFront.height !== ch) { spareFront.width = cw; spareFront.height = ch; }
@@ -99,6 +117,8 @@ export function createStage(box, { place, hour = "night", season = "summer", wea
     old.style.transition = "opacity 1.4s ease"; requestAnimationFrame(() => requestAnimationFrame(() => { old.style.opacity = "0"; })); setTimeout(() => old.remove(), 1500);
   }
 
+  /* The sheets at what the device can carry now. */
+  function fit() { fine = Math.min(dpr, of("ground", w, h)); sky.resize(w, h); ground.resize(w, h); low.style.width = low.style.height = ""; fresh = true; }
   /* Frames that take over 14 ms, or come late, give up some finery: first
      the glow, then sharpness, then spare shells and half the sparks. A gap
      of a quarter second or more is a pause and says nothing. */
@@ -114,21 +134,26 @@ export function createStage(box, { place, hour = "night", season = "summer", wea
     /* A gate that counts flashes wants the whole show, however slowly it is
        drawn (scripts/check-fireworks-flash.mjs). */
     if (window.__ttFullShow) slow = 0;
-    if (slow > 24 && sky.spare < 3) { slow = 0; lightest = sky.spare + 1; sky.ease(lightest); ground.ease(lightest); if (sky.spare > 1) fine = Math.min(fine, 1); }
-    const t0 = performance.now(), n = sky.draw(t), m = ground.draw(t);
-    busyLow = m > 0;
+    const from = performance.now(), gap = before ? from - before : 0; before = from;
+    if (gap < 250 && sharp.pace(gap / 1000)) fit();
+    if (slow > 24 && sky.spare < 3) { slow = 0; lightest = sky.spare + 1; sky.ease(lightest); ground.ease(lightest); least = Math.max(least, lightest); if (lightest > 1 && !lean()) { sharp.begin(sharp.last); fit(); } }
+    /* On a slow device every second frame is the ground's own, unless a rocket
+       has just been sent up. */
+    const rests = lean() && !fresh && !sent && (beat = 1 - beat), t0 = performance.now(); if (!rests) { lastN = sky.draw(t); lastM = ground.draw(t); fresh = false; }
+    const n = lastN, m = lastM; busyLow = m > 0;
     /* The town turns its lamps down as the sky fills: by the finale's own
        measure, or by how much is in the air. */
     let want = Math.min(0.3, n * 0.018); if (swell) { const q = t - swell.t0; want = 0; for (let i = 1; i < swell.at.length; i++) { const [a, x] = swell.at[i - 1], [b, y] = swell.at[i]; if (q >= a && q <= b) want = x + ((y - x) * (q - a)) / (b - a || 1); } if (q > swell.at[swell.at.length - 1][0]) swell = null; }
     dim += (want - dim) * Math.min(1, dt * 1.6);
     glows = glows.filter((b) => t - b.at < (b.lasts || 1.9)); boards = boards.filter((b) => t - b.t < b.lasts);
-    const alone = sent && !held; sent = false; held = alone;
-    if (!sky.spare) { paint(since); since = 0; }
+    const alone = lean() ? !rests : sent && !held; sent = false; held = alone;
+    if (bent()) { if (turn++ % 12 === 0) { paint(since); since = 0; } }
+    else if (!sky.spare) { paint(since); since = 0; }
     /* The frame that sends a rocket up is the answer to a key, and carries
        nothing else; but never two of them running. */
     else if (alone) { /* the ground waits a frame */ }
-    else if (piece || turn++ % [1, 2, 1, 10][sky.spare] === 0) { if (!piece) { wait = since; since = 0; } paintSome(wait, (sky.spare > 2 ? ROOM - 1 : ROOM) - spent - (performance.now() - t0)); }
-    const end = performance.now(), gap = before ? t0 - before : 0; before = t0;
+    else if (piece || turn++ % (lean() ? [1, 1, 1, 5] : [1, 2, 1, 10])[sky.spare] === 0) { if (!piece) { wait = since; since = 0; } paintSome(wait, (lean() ? ROOM + 1.5 : sky.spare > 2 ? ROOM - 1 : ROOM) - spent - (performance.now() - t0)); }
+    const end = performance.now();
     if (gap < 250) slow = end - t0 > 14 || gap > 26 ? slow + (gap > 40 ? 3 : 1) : Math.max(0, slow - 1);
     return n + m;
   }

@@ -2,6 +2,14 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba-sharp-fireworks: Fireworks as sharp as the screen (2026-12-26)
+
+- The sky, the shells, and the place are drawn at the screen's own ratio, up to 3 on a phone, and as far as the budget of pixels lets them on a wide screen (`scenery/sharp.js`). They were held to 2, and fell to 1 and less on a device that fell behind. Now they are never under 1.5, and the sharpness comes back.
+- A device that is not a quick one begins at the last step. There the shells and the ground take turns, a frame each, and only the frame that answers a key is never left out (`fireworks-stage.js`).
+- What a stage has given up is remembered when a line of text goes away and its engines are made anew. Before, a slow phone was asked for the whole of it again in the middle of a round.
+- The bare painting of a place, which only the light of a burst uses, at half size, is painted at one dot to the point. Making a place takes less time and room, in every game that uses the engine (`scenery/engine.js`).
+- The gate `fireworks-flash` counts a slow device's show too (a last word, `slow`), and `games-sharp` holds the game.
+
 ## Release 997: colors for the bandana, the hat, and the scarf (2026-12-26)
 
 - Release 4 of `plans/avatar-engine.md`. The owner chose on December 13 that further colors are items sold for GuerillaCoin; the coordinating session, in the owner's place on December 25, chose the twelve, their names, the price, the parts, and what follows here.

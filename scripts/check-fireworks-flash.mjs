@@ -18,7 +18,9 @@
      SHOW="square 1440 900 100 3" npm run fireworks-flash
        (place, width, height of the stage, wpm, seed); TOLD=1 lists what
        went up round the worst second, and TOLD=6 from six seconds before
-     A sixth word, calm, plays it as a person who asked for less motion sees
+     A sixth word, slow, plays it as the slowest device sees it: the shells in
+     every second frame, half their sparks, and the ground five times a second.
+     Or calm, plays it as a person who asked for less motion sees
      it: a still picture for each word, that fades. A last word, again,
      counts the show played back on the end card, in 18 seconds. */
 import { fileURLToPath } from "node:url";
@@ -27,7 +29,7 @@ import { chromium } from "./lib/gate-browser.mjs";
 
 const at = (p) => fileURLToPath(new URL(p, import.meta.url)), SRC = process.env.SRC || at("../src/assets/js");
 /* The hardest of the many that were played: quick hands on a middling stage. */
-const FEW = ["square 390 560 60 1", "harbor 1440 640 120 2", "fair 768 760 130 33", "square 768 760 220 22", "endless 768 760 130 12", "moon 768 760 130 7", "village 768 760 300 33", "arches 768 760 300 33", "jupiter 1024 640 130 33", "square 1024 640 220 11 calm", "square 1024 640 300 33 again"];
+const FEW = ["square 390 560 60 1", "harbor 1440 640 120 2", "fair 768 760 130 33", "square 768 760 220 22", "endless 768 760 130 12", "moon 768 760 130 7", "village 768 760 300 33", "arches 768 760 300 33", "jupiter 1024 640 130 33", "square 1024 640 220 11 calm", "square 1024 640 300 33 again", "harbor 768 760 300 33 slow"];
 const ALL = ["square", "rooftops", "castle", "harbor", "lanterns", "bend", "fair", "village", "moon", "mars", "arches", "reef", "polar", "storm", "jupiter", "rings", "volcano", "terraces", "jungle", "neptune", "comet", "nebula", "endless"].flatMap((p) => [[390, 560], [768, 760], [1024, 640], [1440, 640]].flatMap(([w, h]) => [1, 2, 3, 4, 5].map((s) => `${p} ${w} ${h} ${[50, 90, 130, 220, 300][s - 1]} ${s * 11}`)));
 const shows = process.env.SHOW ? [process.env.SHOW] : process.env.SHOWS === "all" ? ALL : FEW;
 const MOST = 2, NEAR = 0.2, TYPED_S = Number(process.env.TYPED) || 26;
@@ -39,14 +41,14 @@ const browser = await chromium.launch(process.env.GT_CHROMIUM_PATH ? { executabl
 
 const light0 = (o) => `${o.light.from} at ${o.light.at} s`;
 async function play(what) {
-  const [mode, w, h, wpm, seed] = what.split(" ").map((v, i) => (i ? Number(v) : v)), calm = / calm/.test(what), again = / again/.test(what);
+  const [mode, w, h, wpm, seed] = what.split(" ").map((v, i) => (i ? Number(v) : v)), calm = / calm/.test(what), again = / again/.test(what), slow = / slow/.test(what);
   const ctx = await browser.newContext({ viewport: { width: w, height: h + 200 }, reducedMotion: calm ? "reduce" : "no-preference" }), p = await ctx.newPage(), errors = [];
   p.on("pageerror", (e) => errors.push(String(e.stack || e).slice(0, 300)));
   await p.route("http://show.test/**", (r) => r.fulfill({ contentType: "text/html", body: `<!doctype html><title>Show</title><style>body{margin:0;background:#fff}#stage{position:relative;width:${w}px;height:${h}px;overflow:hidden}.gx-fw__sky{position:absolute;inset:0}</style><div id="stage"></div><div id="line"><div id="gx-typed"></div></div>` }));
   await p.goto("http://show.test/");
   await p.addScriptTag({ content: outputFiles[0].text });
-  const out = await p.evaluate(async ({ mode, w, h, wpm, seed, secs, calm, again }) => {
-    window.__ttFullShow = true;
+  const out = await p.evaluate(async ({ mode, w, h, wpm, seed, secs, calm, again, slow }) => {
+    window.__ttFullShow = slow ? "slow" : true;
     /* The same show every time: the page's own chance is from the seed too. */
     Math.random = Fw.mulberry32(seed * 101 + 9);
     const $ = (id) => document.getElementById(id), rand = Fw.mulberry32(seed * 7717); let over = false;
@@ -118,11 +120,11 @@ async function play(what) {
     }
     const sums = counts.map((k) => k.sum(t)), worst = (f) => sums.map((v) => v[f]).sort((a, b) => b.most - a.most || b.next - a.next)[0];
     return { told: window.__ttTold, light: worst("light"), red: worst("red"), t, closed, spare: g.snapshot().spare, latest, stands: !calm || (firstAt === 0 && latest < 0.75 && (endless || (late === 0 && last > before))) };
-  }, { mode, w, h, wpm, seed, secs: TYPED_S, calm, again });
+  }, { mode, w, h, wpm, seed, secs: TYPED_S, calm, again, slow });
   await ctx.close();
   if (process.env.TOLD) console.log(`  ${what}: worst from ${light0(out)}\n${out.told.filter(([v]) => v > out.light.at - 2 && v < out.light.at + 1).map((v) => "    " + v.join(" ")).join("\n")}`);
   const { light, red } = out, bad = light.most > MOST || red.most > MOST || Math.max(light.third, red.third) > NEAR;
-  chk(!bad && !errors.length && out.stands && out.spare === 0 && (mode === "endless" || out.closed), `${mode}, ${w} by ${h}, ${wpm} wpm, seed ${seed}${calm ? ", less motion" : ""}${again ? ", played again" : ""}: ${light.most} at most in a second`, `at ${light.at} s, ${light.next} of a part goes through one more, ${light.third} through three; red ${red.most}; ${out.t.toFixed(0)} s${calm ? `; the longest wait for a picture ${out.latest.toFixed(2)} s${out.stands ? ", and the first and the finale's came" : ", or one never came"}` : ""}${errors.length ? "; " + errors[0] : ""}`);
+  chk(!bad && !errors.length && out.stands && out.spare === (slow ? 3 : 0) && (mode === "endless" || out.closed), `${mode}, ${w} by ${h}, ${wpm} wpm, seed ${seed}${calm ? ", less motion" : ""}${again ? ", played again" : ""}${slow ? ", on a slow device" : ""}: ${light.most} at most in a second`, `at ${light.at} s, ${light.next} of a part goes through one more, ${light.third} through three; red ${red.most}; ${out.t.toFixed(0)} s${calm ? `; the longest wait for a picture ${out.latest.toFixed(2)} s${out.stands ? ", and the first and the finale's came" : ", or one never came"}` : ""}${errors.length ? "; " + errors[0] : ""}`);
 }
 
 /* Every shell and ground piece by itself: one flash at most, as it opens

@@ -70,8 +70,9 @@ export function createScenery(def, { w, h, dpr = 1, hour = "night", season = "su
   const res = Math.min(dpr, MOST);
 
   function paint(plane, bare, i) {
-    const pad = 40, cw = (W + pad * 2) * S * res, top = plane.tall || 420, ch = (top + (plane.deep || DEEP)) * S * res, cv = canvas(cw, ch), c = cv.getContext("2d");
-    c.scale(S * res, S * res); c.translate(halfW + pad, top);
+    /* The bare painting is only ever laid down at half size, for the light. */
+    const pad = 40, own = bare ? Math.min(res, 1) : res, cw = (W + pad * 2) * S * own, top = plane.tall || 420, ch = (top + (plane.deep || DEEP)) * S * own, cv = canvas(cw, ch), c = cv.getContext("2d");
+    c.scale(S * own, S * own); c.translate(halfW + pad, top);
     const rand = mulberry32((def.seed || 1) * 97 + (plane.at ?? i) * 13), far = plane.far || 0;
     const p = {
       c, L, rand, W, half: halfW + pad, bare, hour, far, u: S,
