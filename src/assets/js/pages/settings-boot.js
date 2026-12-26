@@ -390,6 +390,7 @@ export async function mountSettings({ signal } = {}) {
     "layoutEmulate",   // M7b: type through the selected layout's key map
     "showVirtualKeyboard", "keyboardFingerColors", "keyboardStill", "keyboardHidden", "plainKeyboard",
     "showTicker", "hideUI", "hideToolbar", "autoScroll",
+    "raceRoad",  // the road in a live race (RC3)
     /* Auto-advance group. Not part of the per-mode autoAdvance map
        below: it is one answer about this device, and the practice page
        reads it beside isMobileLike() rather than per mode. */

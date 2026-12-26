@@ -9,7 +9,32 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A year with BC or AD takes no comma. `voice` knows such a year, and tries the rule on eleven sentences.
 
 ## Two mends from the look at releases 995 to 1008 (2026-12-26)
+## Release 1046: the road in a race (2026-12-26)
 
+- RC3 of plans/racing.md. A live race takes the painted road of Typing Race, above the text: your car, the land going by at your own speed, and every other racer on the same road in their own character, in a car the color of their mark. It is silent; sounds are the next release.
+- The road knew one other car. `games/course/road.js` takes `others` now, in lines read and adjusted by the session that owns it before they went in: the rival is one person from Go to the end, on film as ever; each of the rest is a still picture in its true place with a pip on the line, standing back in a row at the start and along the road past the gate at the end; each is painted once, one a frame, never in a frame that answers a key. With none given, every new line is a loop over nothing, and Typing Race, the race of two and the welcome's room are as they were.
+- `live/road-track.js` is a third form of the race's track, with the calls the lanes and the strip have. It loads when a race starts, is painted in the countdown, and is stepped once a frame from the page's own loop (`moveTrack` in `pages/live-run.js`); a key is never answered there. The car in full beside yours is the first of the others, a person before a recording; where every other is a recording, the one nearest your own average. The land is chosen by the race's code, so everyone in a race has the same one.
+- The cars' paints are the marks' hues in shades chosen so that every pair of the eight stands apart to a person who does not tell red from green: the rust stood beside your own red, and the blue beside the purple. Measured in CIE Lab, plainly and with either kind of red-green blindness, the nearest two of the eight are now about 20 apart in every sight, where they were 1.
+- In words: the list of places says who is where to a screen reader, as it did; on a wide screen the racers are named beneath the road with their marks, where the lanes gave the names; on a phone they are named over the road until Go. "You" carries the red of your car.
+- The text never moves for it. The road's room is kept from the moment the text shows, half a second before the countdown that draws it; before, the track came in at the countdown and pushed the text down (48 px for the strip). Where the road gives way to the strip, the strip stands in the same room.
+- It gives way to the strip on a device that asks to save data, where its code cannot be had, and where frames fall behind (over 42 ms on average across 90). The road in a race, in Settings under While you type, starts on; off, Race track stands as it did.
+- What it costs, measured on a page 390 wide at four times slowdown, 140 keys a run: the first key 20.9 to 24.7 ms with two cars, 21.8 to 23.3 with eight, 22.0 to 22.6 with the strip; a key 2.1 to 2.8 ms, and the slowest in a hundred 4.2 to 6.5, in all three; a frame 16.7 ms in all three. The spread between runs is wider than any difference between them.
+- Not in this release: sounds; the road for a person who watches a race; a sky on a phone, where the low stage shows the road and the land beside it and not what is above (to show more the cars must be smaller or the stage taller, and it takes no height from the text).
+- `race-road` 56, `typing-perf` 61, `race-first-frame` 21, `race-chart` 59 and `race-record` 90 pass with the road's new lines. `live` holds the road on a phone and wide, the names, the text's one place, the strip where it is off, where data is saved, and where the road cannot come.
+
+## Release 1045: First keys: a field to play in, and words that make pictures (2026-12-26)
+
+- Release Y2 of `plans/young-children.md`. The path has twelve stops: Play, the name, the five groups of letters, four stops of words, and the two bumps.
+- Play (`firstkeys/places/play.js`): a field at night with a firefly for every letter of the layout, set out as the keys are. Any key wakes its own for a moment, with its letter and its note. Nothing is asked and it has no end; the stop is done from the first key.
+- Word and picture (`firstkeys/words.js`, `firstkeys/words/`): three words of three letters in one place, and each right key draws one more part of the thing its word names, so the picture after any number of keys is those parts and no more. The words: sun, owl, bee; hen, egg, pig; cat, hat, cup; fox, log, bug. Each passes the word filter. The voice says a word once as it begins. They are English, and stand where the layout has their letters.
+- The log lost its toadstools, which a child might have named in place of the log. If it still reads as wood or tree, the word ready in its place is "web".
+- Decided by the coordinating session in the owner's place: 20 controls on the first screen of /first-keys/ at 1440, since each is a place on the path (`plans/quiet.md`); past twelve stops the path becomes a second hill.
+- `child-start` runs in both builds now, since its checks of a child's page need accounts and most children come to that build. It holds Play, a lesson of words to its end, the words through the word filter, and one screen at four sizes.
+- Not tried yet: no child has played it, no real slow tablet has drawn it, and nobody has listened to its voice or its notes.
+
+## Three mends from the look at releases 995 to 1008 (2026-12-26)
+
+- Surprise me, on a phone, no longer drops the head onto the name when a scarf is worn. The room a picture needs was measured while the picture sprang in, a little small, and so it was given none (src/assets/js/social/person.js).
 - On the page behind a race's link, Join the race stands clear of the list of racers. It lay two pixels over it since release 995.
 - In Everything in Compete, and in every menu with quick choices, a line that has wrapped no longer begins with the rule between two choices.
 
