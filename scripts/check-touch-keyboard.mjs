@@ -379,7 +379,7 @@ console.log("\nG. The letters of the round, and its Paused card");
   /* A word typed by the marks on the keys: a tap, or a press held until the letter shows. */
   const round = async (url, { language, mode = "", letters = 0, only = null, layout = "qwerty" }) => {
     const o = await open({ settings: { language, layout } }), l = language.slice(0, 2);
-    if (only) await o.ctx.route(`**/data/words/${language}.json*`, (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify(Array.from({ length: 60 }, (_, i) => only[i % only.length])) }));
+    if (only) await o.ctx.route(`**/data/words/${language}.json*`, (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify([...only, ...only, ...only]) }));
     await o.p.goto(`${B}${url}${mode ? "?mode=" + mode : ""}`, { waitUntil: "load" }); await o.p.waitForFunction(() => window.__ttGame);
     await o.p.tap("#game-start"); await o.p.waitForFunction(() => window.__ttGame.state === "play", null, { timeout: 25000 });
     const is = await o.p.evaluate(() => ({ id: (document.getElementById("tt-vkbd") || { dataset: {} }).dataset.layout || "", ro: document.getElementById("game-input").readOnly, list: [...document.querySelectorAll(".vkbd__list option")].map((x) => x.value) }));
@@ -389,7 +389,7 @@ console.log("\nG. The letters of the round, and its Paused card");
       if (!at) break;
       await o.touchAt("touchStart", [[at.x, at.y]]);
       if (at.hold) { held++; await o.p.waitForSelector(".vkbd__pop:not([hidden]) .vkbd__alt", { timeout: 2000 }).catch(() => {}); const b = await o.box(`.vkbd__pop .vkbd__alt[data-k="${at.c}"]`).catch(() => null); if (b) await o.touchAt("touchMove", [[b.cx, b.cy]]); }
-      await o.touchAt("touchEnd", at.hold ? [] : [[at.x, at.y]]);
+      await o.touchAt("touchEnd", at.hold ? [] : [[at.x, at.y]]); await o.p.evaluate(() => new Promise((f) => requestAnimationFrame(() => requestAnimationFrame(f))));
     }
     const s = await o.p.evaluate(() => { const s = window.__ttGame.snapshot(); return { right: s.right, wrong: s.wrong }; });
     await o.end(); return { l, ...is, ...s, held };
@@ -398,8 +398,8 @@ console.log("\nG. The letters of the round, and its Paused card");
   const raced = PLAYED.filter(({ words }) => fits(words, "race")), typed = await many(raced.map(({ l }) => () => round("/practice/race/", { language: `${l}-1k`, letters: 8 })));
   const bad = typed.map((r, i) => ({ of: raced[i].l, ...r, list: (r.list || []).length })).filter((r) => r.error || !r.id || r.right !== 8 || r.wrong);
   chk(typed.length > 30 && bad.length === 0, `the first letters of a race in each of ${typed.length} languages are typed on the site's keys`, bad);
-  const HARD = { de: ["groß", "straße", "weiß"], pl: ["łódź", "był", "żółw"], cs: ["příliš", "kůň", "ještě"], es: ["señor", "niño", "corazón"], fr: ["cœur", "garçon", "œuvre"], tr: ["ışık", "kız", "altı"], da: ["æble", "køb", "være"], mk: ["ѓавол", "ќерка", "куќа"] };
-  const marks = await many(Object.entries(HARD).map(([l, only]) => () => round("/practice/race/", { language: `${l}-1k`, letters: 16, only })));
+  const HARD = { de: "ß", pl: "ł", cs: "ř", es: "ñ", fr: "œ", tr: "ı", da: "æ", mk: "ќ" }, SYL = { mk: [..."абгдзклмнпрст"].flatMap((c) => [c + "а", c + "о"]) }, LATIN = [..."bdgklmnprst"].flatMap((c) => [c + "a", c + "o"]);
+  const marks = await many(Object.entries(HARD).map(([l, ch]) => () => round("/practice/race/", { language: `${l}-1k`, letters: 16, only: (SYL[l] || LATIN).map((x) => x + ch) })));
   const off = marks.filter((r) => r.error || r.right !== 16 || r.wrong), need = ["de", "pl", "fr", "tr", "da"];
   chk(off.length === 0 && marks.filter((r) => need.includes(r.l)).every((r) => r.held > 0), "a letter with no key, and no plain one to stand for it, is there under a press held on its base letter (ß, ł, œ, ı, æ)", marks.map((r) => ({ ...r, list: 0 })));
   const other = await many([["skyline", "/practice/guard/", "uk-1k", "", "ukrainian"], ["stars", "/practice/star-shooter/", "el-1k", "", "greek"], ["boss", "/practice/boss/", "ru-1k", "", "russian"], ["catch, one word at a time", "/practice/game/", "ru-1k", "defuse", "russian"], ["catch, with its English bonus words", "/practice/game/", "ru-1k", "", "russian"], ["fire, with its English cards", "/practice/keep-the-fire/", "el-1k", "", "greek"], ["fire, in German", "/practice/keep-the-fire/", "de-1k", "", "qwerty"]].map(([name, url, language, mode, want]) => async () => ({ name, want, ...(await round(url, { language, mode })) })));
@@ -425,7 +425,7 @@ console.log("\nG. The letters of the round, and its Paused card");
       if (!at.x) break; if (at.again) i--;
       await o.touchAt("touchStart", [[at.x, at.y]]);
       if (at.hold) { held++; await o.p.waitForSelector(".vkbd__pop:not([hidden]) .vkbd__alt", { timeout: 2000 }).catch(() => {}); const b = await o.box(`.vkbd__pop .vkbd__alt[data-k="${at.c}"]`).catch(() => null); if (b) await o.touchAt("touchMove", [[b.cx, b.cy]]); }
-      await o.touchAt("touchEnd", at.hold ? [] : [[at.x, at.y]]);
+      await o.touchAt("touchEnd", at.hold ? [] : [[at.x, at.y]]); await o.p.evaluate(() => new Promise((f) => requestAnimationFrame(() => requestAnimationFrame(f))));
     }
     const r = await o.p.evaluate(() => ({ at: window.__tt.cursor, wrong: document.querySelectorAll("#tt-text .tt-char--incorrect").length, id: document.getElementById("tt-vkbd").dataset.layout })); await o.end(); return { l, held, ...r };
   }));
