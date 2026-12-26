@@ -26,6 +26,15 @@ const ID = /^[a-z0-9-]{1,64}$/;
 const NOT_IN_PICTURE = /^(?:background|cursor|nameplate|effect|keyboard)-/;
 export const pictureIds = (list) => (Array.isArray(list) ? list : []).filter((id) => typeof id === "string" && ID.test(id) && !NOT_IN_PICTURE.test(id)).slice(0, 24);
 
+/* The open profile's body as it is kept, or "": what
+   social/my-picture.js's myBodyValue gives, here for a caller that every
+   page loads (share/share.js), which must not bring the picture's own
+   modules into a first load for one short value. */
+export function ownBody(profile = getActive()) {
+  const v = profile && profile.preferences && profile.preferences.body;
+  return typeof v === "string" ? v : "";
+}
+
 /* What the open profile's picture wears. */
 export function ownWorn(profile = getActive()) {
   return pictureIds(profile && profile.preferences && profile.preferences.outfit);
