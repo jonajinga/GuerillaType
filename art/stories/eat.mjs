@@ -28,11 +28,11 @@ const v = (n) => `var(--et-${n})`;
 const LIGHT = { page: "#F1EFE8", ink: "#2A3148", wallp: "#C6D5CB", wallpd: "#B5C7BB", paper: "#FBF8EF", paperd: "#E1DACA", tape: "#E6D9A8", skin: "#EADFD3", skind: "#B7A797",
   gut: "#D98D80", gutd: "#B5685C", lum: "#F7DDD0", lumd: "#EBC4B4", big: "#C9807F", bigd: "#A05D5E", bigl: "#E3A9A3", tongue: "#CF6F6C", tongued: "#AE5452", tooth: "#FFFDF6", toothd: "#D3CBB8", air: "#DCECF2", aird: "#9DBBC8",
   liver: "#A5523F", liverd: "#7F3A2B", gall: "#7FA04E", galld: "#5E7B35", panc: "#E2B45C", pancd: "#B98A34", sal: "#8EC5DE", sald: "#4F93B3", acid: "#E9D25F", acidd: "#B79E2C",
-  bread: "#E3B878", breadd: "#B98848", leaf: "#86AE58", red: "#D2534A", redd: "#A2352F", lymph: "#D9DFA4", lymphd: "#A3AA64", star: "#F0B93B", stard: "#A87610", pro: "#5B86C2", prod: "#34588C", fat: "#E8875A", fatd: "#A9522A", gly: "#9A7BB8", glyd: "#69508A", cell: "#F3D3C6", nuc: "#C08C86", brain: "#E3B3B0", braind: "#BC8583", sig: "#F2C14A" };
+  bread: "#E3B878", breadd: "#B98848", leaf: "#86AE58", red: "#D2534A", redd: "#A2352F", lymph: "#D9DFA4", lymphd: "#A3AA64", star: "#F0B93B", stard: "#A87610", pro: "#4FB3A2", prod: "#1F6E62", vein: "#5B86C2", veind: "#41679D", lip: "#DDA99C", lipd: "#B07A6E", gum: "#E3A19A", gumd: "#B86F69", fat: "#E8875A", fatd: "#A9522A", gly: "#9A7BB8", glyd: "#69508A", cell: "#F3D3C6", nuc: "#C08C86", brain: "#E3B3B0", braind: "#BC8583", sig: "#F2C14A" };
 const DARK = { page: "#1F2A33", ink: "#EDF1F8", wallp: "#43574F", wallpd: "#3A4C45", paper: "#D9D4C5", paperd: "#B5AE9D", tape: "#B9AC7E", skin: "#CBBDAF", skind: "#93836F",
   gut: "#BE776B", gutd: "#96534A", lum: "#DDBFB1", lumd: "#CCA595", big: "#AE6B6A", bigd: "#834A4B", bigl: "#C98F8A", tongue: "#B25C59", tongued: "#8E4341", tooth: "#EFEADD", toothd: "#B5AD9A", air: "#B9CFD8", aird: "#7E9DAB",
   liver: "#8C4435", liverd: "#672D21", gall: "#6E8C43", galld: "#4E682B", panc: "#C69B4B", pancd: "#94702B", sal: "#77AEC7", sald: "#3F7D9B", acid: "#CDB84F", acidd: "#948023",
-  bread: "#C9A066", breadd: "#98703B", leaf: "#73984A", red: "#BC463E", redd: "#8C2C27", lymph: "#BFC68B", lymphd: "#868D50", star: "#DDA82F", stard: "#8C620C", pro: "#4A73AC", prod: "#294A78", fat: "#CF754B", fatd: "#8E4322", gly: "#8469A1", glyd: "#564073", cell: "#D6B6A9", nuc: "#A17570", brain: "#C49794", braind: "#9A6967", sig: "#DDAF3F" };
+  bread: "#C9A066", breadd: "#98703B", leaf: "#73984A", red: "#BC463E", redd: "#8C2C27", lymph: "#BFC68B", lymphd: "#868D50", star: "#DDA82F", stard: "#8C620C", pro: "#419788", prod: "#175A50", vein: "#4A73AC", veind: "#345585", lip: "#B58277", lipd: "#8A574D", gum: "#C38882", gumd: "#985A55", fat: "#CF754B", fatd: "#8E4322", gly: "#8469A1", glyd: "#564073", cell: "#D6B6A9", nuc: "#A17570", brain: "#C49794", braind: "#9A6967", sig: "#DDAF3F" };
 const vars = (q) => Object.entries(q).map(([n, c]) => `--et-${n}:${c}`).join(";");
 const p = (c, d, x = "") => `<path fill="${v(c)}" d="${d}"${x}/>`;
 const l = (c, w, d, x = "") => `<path fill="none" stroke="${v(c)}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" d="${d}"${x}/>`;
@@ -70,25 +70,30 @@ const SHEET = (s) => `${FULL("wallp")}${[...Array(22)].map((_, i) => rect("wallp
 const TWAY = "M596 101C612 100 626 100 630 116V236", TSMALL = `M622 280C608 280 606 294 616 294${[0, 1, 2, 3, 4, 5, 6].map((i) => { const y = 294 + i * 8; return i % 2 ? `H616C607 ${y} 607 ${y + 8} 616 ${y + 8}` : `H649C658 ${y} 658 ${y + 8} 649 ${y + 8}`; }).join("")}H616C608 350 604 354 602 358`, TLARGE = "M600 360V290C600 280 606 278 614 279H652C664 278 668 284 667 294V352C667 366 650 362 640 366C632 369 630 376 630 390";
 const TSTOM = "M626 232H637C644 226 666 228 667 248C668 270 648 286 624 284V272C636 272 640 266 636 256C632 248 627 244 626 232Z";
 const TRACT = (a, d, w = 0) => `${l(d, 13 + w, TLARGE)}${l(a, 9 + w, TLARGE)}${l(d, 6.6 + w, TSMALL)}${l(a, 3.4 + w, TSMALL)}${ps(a, d, 2.4, TSTOM)}${l(d, 11 + w, TWAY)}${l(a, 7 + w, TWAY)}`;
-const DOTSB = [[610, 60], [652, 70], [600, 176], [660, 180], [588, 214], [676, 214], [566, 240], [698, 246], [546, 290], [716, 296], [534, 346], [728, 350], [522, 400], [738, 402], [596, 270], [674, 276], [606, 420], [656, 424], [602, 480], [660, 486], [598, 540], [662, 544], [634, 210], [640, 54], [600, 588], [668, 588]];
+/* The parts of the body that use the nutrients: cells in the head, the arms, and the legs, drawn far too large, each with a small part that has come to it. */
+const USERS = [[648, 60], [560, 236], [700, 236], [546, 288], [716, 288], [532, 344], [728, 344], [604, 424], [656, 424], [602, 484], [660, 484], [600, 544], [660, 544]];
+const USER = (x, y, i) => `${o("cell", x, y, 13, ` stroke="${v("nuc")}" stroke-width="2.4"`)}${o("nuc", x + 5, y + 4, 3.4)}${at(x - 4, y - 3, 1, i % 3 === 0 ? BEAD(0, 0, 4.2) : i % 3 === 1 ? BLOCK(0, 0, 3.6, 20) : at(-6, 0, 0.14, STRIP(0, 0)))}`;
 const FIG = k("fig", SHEET(`${OUTL("skind", 7)}${OUTL("skin", 0)}${o("ink0", 606, 74, 4.2)}${l("ink0", 3, "M596 104C600 107 604 107 608 105")}
 ${k("brainy", `${ps("brain", "braind", 3, "M612 66C608 48 626 40 640 44C658 44 668 58 666 72C664 86 650 90 640 86C630 90 616 84 612 66Z")}${l("braind", 2.4, "M624 56C632 52 636 62 644 58M632 74C640 68 648 76 656 68")}<path d="M642 88C652 120 650 150 638 176" fill="none" stroke="${v("sig")}" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 12"/><path d="M640 160L636 182L654 172" fill="none" stroke="${v("sig")}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`)}
 ${k("pale", TRACT("lum", "gut"))}${k("bright", TRACT("gut", "gutd", 1))}
 ${k("fwait", at(556, 100, 0.52, SANDW))}${k("fmid", `<circle cx="630" cy="190" r="17" fill="none" stroke="${v("ink0")}" stroke-width="7"/><circle cx="630" cy="190" r="17" fill="none" stroke="${v("white")}" stroke-width="4"/>${at(630, 190, 0.5, LUMP)}`)}
-${k("fgone", DOTSB.map(([x, y], i) => (i % 3 === 0 ? BEAD(x, y, 5) : i % 3 === 1 ? BLOCK(x, y, 4.4, 20) : at(x - 7, y, 0.17, STRIP(0, 0)))).join("") + ARROW(630, 404, 90, 34, 9))}`));
+${k("fgone", USERS.map(([x, y], i) => USER(x, y, i)).join("") + ARROW(630, 404, 90, 34, 9))}`));
 
 /* ---------- The head, large, from its side ---------- */
 const GLAND = (x, y, a, z = 1) => at(x, y, z, [[-16, 0], [0, -9], [14, 0], [0, 9], [-4, -1]].map(([q, r]) => o("sal", q, r, 11, ` stroke="${v("sald")}" stroke-width="2.4"`)).join(""), a);
-const TEETH = (y, down) => [0, 1, 2, 3, 4, 5].map((i) => { const x = 458 + i * 24, h = i < 2 ? 27 : 23; return rect("tooth", x, down ? y : y - h, 22, h, 6, ` stroke="${v("toothd")}" stroke-width="2.4"`); }).join("");
+const TEETH = (y, down) => [0, 1, 2, 3, 4, 5].map((i) => { const x = 450 + i * 25, h = i < 2 ? 27 : 23; return rect("tooth", x, down ? y : y - h, 22, h, 6, ` stroke="${v("toothd")}" stroke-width="2.4"`); }).join("");
 const TNG = "M470 330C478 296 540 288 596 290C642 294 662 330 658 392C640 424 590 430 556 408C518 392 476 372 470 330Z", TNGB = "M486 332C500 306 556 298 590 276C628 256 662 284 662 344C664 376 660 390 656 396C638 426 594 430 556 408C522 392 484 370 486 332Z";
 const HEAD = k("head", `${FULL("page")}
 ${ps("skin", "skind", 7, "M620 -300C500 -120 452 30 440 100C436 130 404 168 388 196C384 210 412 214 424 218C426 230 412 240 408 252C410 264 424 266 432 272C420 280 412 292 414 304C420 316 432 316 434 326C424 346 432 380 456 396C500 420 570 424 604 440C616 500 606 580 600 900H900C890 620 900 480 930 380C980 240 980 60 900 -300Z")}
-${o("ink0", 500, 104, 9)}${l("skind", 6, "M474 74C488 62 508 62 522 72")}
+${p("skind", "M900 -300C980 60 980 240 930 380C900 480 890 620 900 900H846C842 620 852 470 884 370C930 240 930 60 846 -300Z", ' opacity=".38"')}${p("skind", "M456 396C500 420 570 424 604 440C616 500 606 580 600 900H634C642 600 642 500 630 452C600 422 520 408 440 376C442 386 448 392 456 396Z", ' opacity=".38"')}
+${o("ink0", 498, 84, 9)}${l("skind", 6, "M470 54C486 42 506 42 522 52")}
+${ps("skin", "skind", 6, "M838 96C872 84 900 110 894 146C890 172 870 180 866 204C862 226 836 230 828 210C820 180 818 112 838 96Z")}${l("skind", 5, "M838 120C858 112 874 126 868 146C862 160 850 166 850 184")}
+${ps("lumd", "gutd", 4, "M418 209C430 190 446 158 482 146C540 130 640 132 700 150V214C660 190 560 172 500 182C470 188 444 208 418 209Z")}
 ${ps("lum", "lumd", 5, "M428 262C450 250 470 236 500 224C560 206 640 210 672 236C676 220 676 170 690 150H748C756 200 762 330 772 392C784 420 786 460 786 900H736C736 520 736 470 730 440C728 424 716 414 706 414V900H660V440C660 420 644 412 630 408C560 390 440 330 428 276Z")}
 ${ps("air", "aird", 5, "M660 438C660 420 672 414 684 414C698 414 710 422 710 438V900H660Z")}${[470, 506, 542, 578, 614].map((y) => l("aird", 6, `M668 ${y}H702`)).join("")}
-${k("tfront", ps("tongue", "tongued", 5, TNG))}${k("tback", ps("tongue", "tongued", 5, TNGB))}
-${GLAND(518, 400, 14, 0.62)}${GLAND(644, 214, -10)}
-${TEETH(262, 0)}${TEETH(302, 1)}
+${ps("gum", "gumd", 3, "M446 250C450 230 474 220 510 216H590C608 218 612 236 606 248H450Z")}${k("tfront", ps("tongue", "tongued", 5, TNG))}${k("tback", ps("tongue", "tongued", 5, TNGB))}
+${GLAND(518, 400, 14, 0.62)}${GLAND(646, 238, -10, 0.8)}
+${ps("gum", "gumd", 3, "M448 314H606C614 326 606 342 592 344C540 350 482 348 456 338C446 332 444 320 448 314Z")}${TEETH(264, 0)}${TEETH(300, 1)}${ps("lip", "lipd", 4, "M423 230C408 236 401 248 408 257C418 265 438 262 448 254C446 244 436 232 423 230Z")}${ps("lip", "lipd", 4, "M420 290C409 294 407 304 414 311C424 317 440 313 448 303C446 295 434 289 420 290Z")}
 ${k("wetd", [[520, 336], [556, 330], [632, 244], [612, 256], [498, 288], [566, 284], [632, 274]].map(([x, y], i) => DROP("sal", "sald", x, y, i > 3 ? 0.7 : 0.9)).join(""))}
 ${k("up", ps("tongued", "ink0", 3, "M658 412C652 384 654 358 666 338C678 354 680 388 674 412Z"))}${k("down", ps("tongued", "ink0", 3, "M654 400C676 390 712 396 726 416C708 424 676 422 654 416Z"))}
 ${k("bteeth", [[482, 282, 0], [510, 281, 60], [540, 283, 120], [572, 281, 200]].map(([x, y, a]) => at(x, y, 0.42, LUMP, a)).join(""))}${k("bback", at(690, 262, 0.9, LUMP))}${k("bthroat", at(728, 334, 0.9, LUMP))}${k("beso", at(761, 512, 0.84, LUMP, 70))}
@@ -115,7 +120,7 @@ ${l("gutd", 124, "M560 -80V170M440 444H-80")}${l("gut", 114, "M560 -80V170M440 4
 ${k("rshut", `${ps("gutd", "ink0", 3, "M520 158H557V190H520C512 180 512 168 520 158Z")}${ps("gutd", "ink0", 3, "M600 158H563V190H600C608 180 608 168 600 158Z")}`)}${k("ropen", `${ps("gutd", "ink0", 3, "M516 158H532V190H516C508 180 508 168 516 158Z")}${ps("gutd", "ink0", 3, "M604 158H588V190H604C612 180 612 168 604 158Z")}`)}
 
 ${k("babove", at(560, 92, 1.12, LUMP))}${k("bthrough", at(584, 236, 1.12, LUMP))}${k("bin", `${at(700, 300, 1.2, LUMP)}${at(752, 360, 0.7, LUMP, 60)}${at(650, 372, 0.8, LUMP, 140)}`)}
-${k("lens", `${l("ink0", 4, "M650 372L486 250")}<circle cx="440" cy="190" r="112" fill="${v("ink0")}"/><circle cx="440" cy="190" r="107" fill="${v("lum")}"/>${chain(wave(5, 362, 176, 26, 14), (x, y) => BLOCK(x, y, 11, 8), "prod", 7)}${BLOCK(500, 210, 11, 30)}${BLOCK(520, 168, 11, -20)}${BLOCK(476, 240, 11, 50)}${DROP("acid", "acidd", 478, 130, 1.2)}${DROP("acid", "acidd", 400, 244, 1.2)}`)}`);
+${k("lens", `${l("ink0", 4, "M650 372L506 326")}<g transform="translate(-22 104) scale(1)"><circle cx="440" cy="190" r="98" fill="${v("ink0")}"/><circle cx="440" cy="190" r="93" fill="${v("lum")}"/>${chain(wave(5, 362, 176, 26, 14), (x, y) => BLOCK(x, y, 11, 8), "prod", 7)}${BLOCK(500, 210, 11, 30)}${BLOCK(512, 172, 11, -20)}${BLOCK(476, 240, 11, 50)}${DROP("acid", "acidd", 478, 130, 1.2)}${DROP("acid", "acidd", 410, 244, 1.1)}</g>`)}`);
 
 /* ---------- The belly, large ---------- */
 const TORSOB = "M420 -300C430 -40 392 60 394 200C396 340 398 440 402 560C404 620 406 700 406 900H854C854 700 856 620 858 560C862 440 864 340 866 200C868 60 830 -40 840 -300Z";
@@ -137,7 +142,7 @@ ${k("gwater", `${[[440, 430], [446, 500], [836, 420], [834, 500], [560, 398], [6
 const CELLS = [...Array(17)].map((_, i) => { const x = 20 + i * 76; return `${rect("cell", x, 262, 70, 86, 16, ` stroke="${v("nuc")}" stroke-width="4"`)}${el("nuc", x + 35, 316, 12, 15)}`; }).join("");
 const FREE = (list) => list.map(([c, x, y, a = 0]) => (c === "s" ? BEAD(x, y, 13) : c === "a" ? BLOCK(x, y, 11, a) : c === "g" ? BAR(x, y, 0.62, a) : c === "f" ? STRIP(x, y, 0.6, a) : CRUMB(x, y, 1.15))).join("");
 const WALLI = k("wall", `${FULL("lum")}${rect("skin", -1500, 340, 4200, 1400)}${CELLS}
-${LUMEN("M-1500 452H560C640 452 668 490 668 570V1500", 74, "red", "redd")}${LUMEN("M2700 452H860C790 452 764 490 764 570V1500", 62, "lymph", "lymphd")}
+${LUMEN("M-1500 452H560C640 452 668 490 668 570V1500", 74, "vein", "veind")}${LUMEN("M2700 452H860C790 452 764 490 764 570V1500", 62, "lymph", "lymphd")}
 ${FREE([["c", 350, 60], ["c", 900, 210], ["c", 610, 40], ["s", 430, 210], ["a", 800, 70, 20], ["g", 600, 200, 40], ["f", 790, 206, -8]])}
 ${k("pre", FREE([["s", 380, 140], ["s", 470, 90], ["s", 560, 150], ["a", 420, 40, 10], ["a", 660, 110, 40], ["a", 850, 150, -10], ["f", 700, 50, 12], ["f", 500, 226, -10], ["g", 720, 196, 20], ["s", 900, 60], ["s", 740, 130]]))}
 ${k("post", `${FREE([["s", 352, 452], ["a", 410, 452, 20], ["s", 470, 452], ["g", 530, 452, 80], ["s", 590, 456], ["a", 646, 496, -10], ["s", 668, 560], ["s", 260, 452], ["a", 200, 452, 30], ["f", 850, 452, 0], ["f", 930, 452, 4], ["f", 1040, 452, -4], ["f", 764, 540, 90], ["s", 450, 304], ["a", 602, 300, 12], ["f", 890, 286, 90]])}${ARROW(398, 226, 90, 176, 15)}${ARROW(550, 226, 90, 176, 15)}${ARROW(830, 226, 90, 186, 15)}`)}`);
@@ -146,7 +151,7 @@ const VIEWS = { fig: FIG, head: HEAD, parts: PARTS, pipe: PIPE, gut: GUT, belly:
 const TAG = (x, y, t, z = 25) => { const w = t.length * z * 0.55 + 20; return rect("white", x - w / 2, y - z * 0.98, w, z * 1.38, 6) + T(x, y, z, t); };
 const NAMES = {
   sal: TAG(530, 446, "saliva"), starch: TAG(470, 226, "starch"), throat: TAG(828, 292, "throat"), two: `${TAG(574, 560, "windpipe")}${TAG(866, 560, "esophagus")}`, flap: `${l("ink0", 3, "M722 412L792 412")}${TAG(866, 420, "epiglottis", 23)}`,
-  muscle: `${l("ink0", 3, "M742 72L810 72")}${TAG(856, 80, "muscle")}`, stom: TAG(742, 214, "stomach"), protein: TAG(440, 340, "protein"),
+  muscle: `${l("ink0", 3, "M742 72L810 72")}${TAG(856, 80, "muscle")}`, stom: TAG(742, 214, "stomach"), protein: TAG(400, 176, "protein"),
   small: `${TAG(742, 150, "stomach", 23)}${TAG(640, 600, "small intestine")}`, three: `${TAG(488, 130, "liver")}${TAG(404, 300, "gallbladder", 23)}${TAG(842, 250, "pancreas", 23)}`,
   large: TAG(630, 470, "large intestine"), blood: `${TAG(470, 540, "blood", 25)}${TAG(856, 540, "lymph vessel", 22)}`,
 };
