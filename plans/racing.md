@@ -140,7 +140,9 @@ RC4 was built otherwise than section 5 and the table say. The later person does 
 
 Not yet built of section 5: a visitor's Race now on the open track, and Asking, which comes after RC3 and needs a board first, since it puts a line before a person who did not ask for one.
 
-Next, in order: the rest of RC1, then RC3, then Asking, and RC5 to RC9.
+RC1's remainder is built: R is Race now, under the rule P keeps, and Live is said only of a race with a person in it. **The results card has no Race button: the key works on the card, and that is all** (the coordinating session in the owner's place, December 26, 2026). The card after ten words holds 32 words at 390 px and 33 at 1440, which are its ceilings exactly; it is full by design, a phone has Race one tab away on its bar, and a button that came on some cards and not others would be worse than none.
+
+Next, in order: RC3, then Asking, and RC5 to RC9.
 
 ## 7. What a cheat or an attacker would try
 
