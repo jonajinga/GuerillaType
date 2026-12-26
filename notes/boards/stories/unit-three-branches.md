@@ -56,7 +56,7 @@ Opening look: "A green hill in the morning, with a tall mast at its top, and an 
    - 9: "Then Congress considers the bill once more."
      page: C, "proceed to reconsider it"
    - Sources: J, "The President was given the veto power to restrain Congress"; C, "Every Bill which shall have passed the House of Representatives and the Senate, shall, before it become a Law, be presented to the President"
-8. **Congress can pass it again, if two thirds of each house vote for it.** (14) [C]
+8. **Congress can pass it again with two thirds of the votes in each house.** (14) [C]
    - 4: "Now the rope of Congress is drawn tight."
      page: none. It says only what the picture shows.
    - 13: "Then the bill is a law, though the President has not signed it. So the veto has a limit as well."
@@ -211,4 +211,4 @@ None of the six is a term of another unit.
 | changes to the Constitution | They are unit 5's. |
 | that the three branches are equal | No page says it outright. J has one judge who believed that the Supreme Court "should have a role equal to those of the other two". The drawing makes the houses alike, and no word says more. |
 
-**The pictures were read as well,** all 25 states and the movements in a browser, and signed on December 26, 2026, after two mends: each of the three houses stands in front in its turn, so that none reads as the chief; and in each vote the colors of clothes and the tones of skin are mixed among those who agree and those who do not.
+**The pictures were read as well,** all 25 states and the movements in a browser, and signed on December 26, 2026, after two mends: each of the three houses stands in front in its turn, so that none reads as the chief; and in each vote the colors of clothes and the tones of skin are mixed among those who agree and those who do not. Two thirds is counted among those who vote, so the line speaks of the votes: the Constitution has "the Votes of both Houses shall be determined by yeas and Nays". Four of the six hold up a hand, so that a still shows the count.

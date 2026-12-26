@@ -90,7 +90,9 @@ const SHEETW = `${DESKTOP}${rect("ink0", 344, 74, 584, 494, 6, ' opacity=".14"')
 const YEARS = k("years", `${SHEETW}${k("sqh", `${[0, 1].map((i) => SQ(440 + i * 66, 180)).join("")}${[...Array(6)].map((_, i) => SQ(440 + i * 66, 390)).join("")}`)}${k("sqp", [...Array(4)].map((_, i) => SQ(466 + i * 86, 280, 68)).join(""))}`);
 const ENDLESS = k("endless", `${DESKTOP}${rect("ink0", -1500, 196, 4200, 230, 0, ' opacity=".14"')}${rect("paper", -1500, 186, 4200, 230, 0, line("paperd", 3))}${[...Array(24)].map((_, i) => SQ(-318 + i * 86, 266, 68)).join("")}`);
 /* ---------- Votes, a name, and a treaty ---------- */
-const SIX = (y, up, seed) => `${rect("walld", 318, y, 624, 262, 6, ' opacity=".55"')}${[...Array(6)].map((_, i) => at(384 + i * 98.4, y + (up[i] ? 95 : 131), 2.3, BUST(i * 5 + seed))).join("")}${rect("wood", 318, y + 212, 624, 50, 4)}${rect("woodl", 312, y + 204, 636, 14, 5)}`;
+/* An arm held up, so that the votes can be counted in a still. */
+const RAISED = (i) => `${l(CL[i % 6], 8, "M14 24L22-4")}${o(SK[(i * 3 + 1) % 4], 23, -9, 4.6)}`;
+const SIX = (y, up, seed) => `${rect("walld", 318, y, 624, 262, 6, ' opacity=".55"')}${[...Array(6)].map((_, i) => at(384 + i * 98.4, y + (up[i] ? 95 : 131), 2.3, (up[i] ? RAISED(i * 5 + seed) : "") + BUST(i * 5 + seed))).join("")}${rect("wood", 318, y + 212, 624, 50, 4)}${rect("woodl", 312, y + 204, 636, 14, 5)}`;
 const VOTE = k("vote", `${FULL("wall")}${SIX(334, [1, 1, 0, 1, 0, 1], 2)}${at(630, 164, 1.06, SHEETB(1))}`);
 const CARD = `${rect("ink0", -62, -34, 132, 80, 4, ' opacity=".16"')}${rect("paper", -66, -40, 132, 80, 4, line("ink0", 3))}${l("ink", 5, "M-44-14H44M-44 6H20", ' opacity=".6"')}`;
 const NAMEV = k("name", `${BACK}${FLOOR(520)}${DESKR(444, 5, 2)}${[[702, 14], [790, 9], [878, 4]].map(([x, i]) => HOLD(x, 256, 1.8, i)).join("")}${rect("woodl", 640, 332, 300, 14, 4)}${rect("wood", 648, 344, 284, 64, 3)}${[[746, 7], [834, 12]].map(([x, i]) => HOLD(x, 368, 1.8, i)).join("")}${rect("woodl", 640, 444, 300, 16, 4)}${rect("wood", 648, 458, 284, 76, 3)}${at(620, 150, 1, CARD)}${ARROW(538, 214, 0, 168, 20)}`);
@@ -172,7 +174,7 @@ export const story = {
     { lines: ["The President can veto a bill that Congress has passed."], beats: [
       b(0, 3, { rope: "p", doc: 1 }, "The rope of the President is drawn tight. To veto a bill is to send it back unsigned, with objections.", "", "low"),
       b(0, 9, { view: "table" }, "Then Congress considers the bill once more.", "", "turn")] },
-    { lines: ["Congress can pass it again, if two thirds of each house vote for it."], beats: [
+    { lines: ["Congress can pass it again with two thirds of the votes in each house."], beats: [
       b(0, 4, { view: "hill", front: "c", rope: "c", doc: 0 }, "Now the rope of Congress is drawn tight.", "", "low"),
       b(0, 13, { view: "vote" }, "Then the bill is a law, though the President has not signed it. So the veto has a limit as well.", "", "bright")] },
     { lines: ["The President nominates the judges of the Supreme Court, and the Senate has to agree."], beats: [
