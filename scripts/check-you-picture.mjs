@@ -655,6 +655,19 @@ console.log("\nU. A way back after a shuffle, and a set that keeps the whole loo
   let n = 0;
   while (await undo.isVisible() && n < 20) { await undo.click(); await p.waitForTimeout(120); n++; }
   chk(n === 10, "ten pictures are kept behind, and no more", String(n));
+  /* On a phone a scarf keeps its room through a shuffle: it was measured while the picture sprang in, small, and lost it. */
+  {
+    const size = p.viewportSize(), room = () => p.evaluate(() => { const n = document.querySelector("[data-picture-preview]"), h = n.closest("[data-gear-room]") || n.querySelector("[data-gear-room]"); return h ? h.getAttribute("style") : "none"; });
+    const was = await p.evaluate(async () => { const o = await import("/assets/js/social/my-outfit.js"), x = (await import("/assets/js/profiles.js")).getActive().preferences.outfit; o.setWorn(["neck-scarf"]); return x; });
+    await p.emulateMedia({ reducedMotion: "no-preference" }); await p.setViewportSize({ width: 390, height: 844 });
+    const ready = async () => { await p.reload({ waitUntil: "load" }); await p.waitForFunction(() => document.querySelector("[data-picture-preview] svg"), null, { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(700); };
+    await ready();
+    const still = await room(); await shuffle.click(); await p.waitForTimeout(900);
+    const after = await room();
+    chk(still !== "none" && after === still, "on a phone, with a scarf on, the picture keeps the scarf's room through a shuffle", `${still} | ${after}`);
+    await p.evaluate(async (x) => { const o = await import("/assets/js/social/my-outfit.js"); o.setWorn(x || []); }, was);
+    await p.setViewportSize(size); await ready();
+  }
   /* A color held on the bandana leaves it for a shuffle's own bandana, and Undo brings it back. */
   await p.evaluate(async () => { const o = await import("/assets/js/social/my-outfit.js"); o.setDye("band", "plum"); });
   await p.reload({ waitUntil: "load" });
