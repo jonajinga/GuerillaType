@@ -102,7 +102,7 @@ const mouse = () => `<g class="fkp-pet" transform="translate(864 468)"><g class=
   ${oval(-8, -1, 8, 4, "#F2A7B0")}</g></g>`;
 
 /* ---- the cat ---- */
-const FUR = "#EE9A3A", FURD = "#C9701F", FURL = "#FBBE66", CREAM = "#FDEBC8", STRIPE = "#A9561A";
+const FUR = "#EE9A3A", FURD = "#C9701F", FURL = "#FBBE66", CREAM = "#FDEBC8", TABBY = "#A9561A";
 
 const catBody = () => {
   const tail = "M462 436C506 442 522 408 508 382C500 366 478 366 478 384C478 394 488 397 494 392";
@@ -129,9 +129,9 @@ const catFace = () => `${oval(406, 328, 19, 15, CREAM)}${oval(434, 328, 19, 15, 
   <path fill="#D9536F" d="M411 317H429Q427 326 420 328Q413 326 411 317Z"/>
   ${line("M420 327v5M420 332q-7 9-15 2M420 332q7 9 15 2", "#7A3A18", 2.8)}
   ${line("M392 323L346 315M392 330L344 334M394 337L352 350M448 323L494 315M448 330L496 334M446 337L488 350", "#FFF7E2", 3)}
-  ${line("M420 254v22M401 258l5 17M439 258l-5 17", STRIPE, 7)}
-  ${line("M369 374q14 2 24 11M364 398q14 1 24 9M471 374q-14 2-24 11M476 398q-14 1-24 9", STRIPE, 8)}
-  ${line("M505 418l13 3M509 395l14-4M495 373l5-12", STRIPE, 6)}`;
+  ${line("M420 254v22M401 258l5 17M439 258l-5 17", TABBY, 7)}
+  ${line("M369 374q14 2 24 11M364 398q14 1 24 9M471 374q-14 2-24 11M476 398q-14 1-24 9", TABBY, 8)}
+  ${line("M505 418l13 3M509 395l14-4M495 373l5-12", TABBY, 6)}`;
 
 /* ---- the straw hat, hung a little askew ---- */
 const STRAW = "#EFC55C", STRAWD = "#BF8C2F", STRAWL = "#FBE091";

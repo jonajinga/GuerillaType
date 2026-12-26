@@ -354,7 +354,7 @@ function startName() {
     return;
   }
   last = startName;
-  stop = LIST[0];
+  stop = LIST.find((st) => st.kind === "name");
   begin(list, who);
 }
 function startBumps() { last = startBumps; stop = LIST.find((st) => st.kind === "bumps") || null; begin(bumpSteps(layout), $("fk-name").value.trim()); }
