@@ -13,39 +13,52 @@ figure { margin: 0; } figure img { display: block; max-width: 100%; height: auto
 figcaption { color: var(--muted); font-size: .92rem; margin-top: .4rem; max-width: 68ch; }
 .phone img { max-width: min(100%, 24rem); }
 </style></head><body><main>
-<h1>Cards between waves, with friends: a drawing</h1>
-<p>Keep the Fire with friends has no cards between waves yet. This is how I would add them, drawn on the game's own stage with four seats. Nothing here is built, and no gate has run. The words on the cards are the ones the game alone uses now.</p>
+<h1>Cards between waves, with friends: as built</h1>
+<p>These are the real page, taken while two browsers played one night of Keep the Fire in one room, on the branch <code>task/fire-cards</code>. No gate has been run on the whole yet. The earlier drawing is kept at the foot of the page.</p>
+<p>One thing differs from the pictures: the ember card now reads "Every 24th word throws a second spark.", so that it keeps to two lines on a phone.</p>
 
-<h2>A rest, a few seconds in</h2>
-<figure><img src="cards-taken-1440.jpg" alt="Four characters sit round the fire. Below the ring are three cards: kindle, taken by one friend for everyone; steady, which another friend is typing; and ember, which the player has begun."><figcaption>A wide screen. The cards sit below the ring, so the friends stay in view. One friend has taken kindle for everyone, another is typing steady, and you have begun ember.</figcaption></figure>
-<figure class="phone"><img src="cards-taken-390.jpg" alt="The same rest on a phone: the three cards in a column over the stage."><figcaption>A phone, with its keyboard up. The stage is short, so the cards stand over the fire, as they do in the game alone.</figcaption></figure>
+<h2>A wide screen</h2>
+<figure><img src="real-1440.png" alt="Two characters sit by the fire. Below the ring are three cards: flare, taken by the player; steady, which the friend is typing; and ember, untouched."><figcaption>The cards sit below the ring, so the friends stay in view. You have taken flare. Your friend has begun steady, and their mark and name stand where "For all" stood. Each card is three lines from the first, so nothing moves when one is taken.</figcaption></figure>
 
-<h2>The rest as it opens</h2>
-<figure><img src="cards-open-1440.jpg" alt="The same scene with three cards untouched and nine seconds to the next wave."><figcaption>Three cards, the same three for every seat, and the time to the next wave in plain figures. Nothing counts down with a moving bar.</figcaption></figure>
-<figure class="phone"><img src="cards-open-390.jpg" alt="The untouched cards on a phone."></figure>
+<h2>A phone</h2>
+<figure class="phone"><img src="real-390.png" alt="The same rest on a phone: the three cards in a column low on the stage, under the fire."><figcaption>The cards sit low, under the fire and the friends. Your friend took flare, and the card is plainly spent. You have typed two letters of steady.</figcaption></figure>
 
-<h2>The rules I propose</h2>
+<h2>A phone with its keyboard up</h2>
+<figure class="phone"><img src="real-390-short.png" alt="A short stage: each card is one line, and the fire and the two friends show above them."><figcaption>What a keyboard leaves is about 300 px of stage. Each card is then one line where its words allow, and whose it is shows as the seat's mark alone, as in the strip above. The fire and both friends still show. The time to the next wave stands over the fire's foot; the standing words "Type a word to take it" are left to the typing field.</figcaption></figure>
+
+<h2>What changed from the drawing</h2>
 <ul>
-<li><strong>The same three cards for everyone.</strong> They come from the night's seed, so every page shows the same three without being told.</li>
-<li><strong>One card each in a rest.</strong> A person types a card's word to take it, as alone.</li>
-<li><strong>A card for the fire helps everyone, and one person takes it.</strong> The first to finish its word has it; the card then says who took it. A word someone has begun shows their mark, so two people need not race for one card.</li>
-<li><strong>A card for the hands is its taker's alone,</strong> and each person may take it.</li>
-<li><strong>The rest grows from 5 seconds to 10,</strong> and ends early when every person present has taken a card. A seat the game plays takes none, and neither does a person who is away.</li>
-<li><strong>Five cards in this step:</strong> kindle (two more logs), flare (one more flare), wider (a larger ring), and steady (slower in the light) for the fire; ember (a second spark every sixth word) for the hands.</li>
-<li><strong>Left for later, with reasons:</strong> sweep and split wait for the gnats and moths they act on; focus needs the room to stop a creature the moment a word is begun, which it cannot do without a clock of its own; bank and dare I would leave out, since a night with friends mends a log after a clean wave already and has no score to double.</li>
+<li><strong>Fewer words.</strong> "For all" with a small flame, "For you" with a small hand. A taken card shows the seat's mark and the name alone. The names a screen reader is given stay whole.</li>
+<li><strong>Nothing moves.</strong> A card keeps its lines whoever takes it; the gate measures every card before and after.</li>
+<li><strong>The fire shows what was taken.</strong> A log falls in, the ring is drawn plainer as it steps out, the light holds still, and an ember goes to its taker's hands, with a low sound of its own. With motion off nothing flies.</li>
+<li><strong>Two at once.</strong> The room's order decides. The second sees the card spent with the taker's mark, their letters cleared, and "took flare. Take another." over the cards, and it is said aloud to a screen reader.</li>
+<li><strong>The letters of a begun word are not sent,</strong> only that it is begun, as with a creature's word. So a card somebody is typing shows their mark and name, and not their letters.</li>
 </ul>
 
-<h2>What it asks of the room</h2>
+<h2>The cards had to be made gentle</h2>
+<p>With the strengths the game alone uses, a party that took the cards saw dawn every night, even a tenth under its pace. A night turns sharply on speed, so each card is now a small help: together they are worth about a twentieth of a person's speed.</p>
 <ul>
-<li>One new message from a page, <code>card</code>, and the room's answer to all. The room still keeps no clock: wider and steady change only the waves that begin after they are taken, so each wave is laid out once from the seed and the cards held when it starts.</li>
-<li>The night must be balanced again with a scripted party that takes cards, so that two people at their own paces still see dawn in about the same share of nights as now.</li>
-<li>A round costs a few more requests, one for each card taken. The cost test will say how many.</li>
+<li><strong>kindle:</strong> one log back on the fire, offered only while the stack is under what the night began with.</li>
+<li><strong>flare:</strong> one more flare, twice a night at most.</li>
+<li><strong>wider:</strong> a larger ring of light, three times at most.</li>
+<li><strong>steady:</strong> creatures in the light are slower still, three times at most.</li>
+<li><strong>ember:</strong> every 24th word throws a second spark; each person may take it once.</li>
+</ul>
+<p>The loads were solved again, about 2 in 100 harder than before. Nights of 100 that see dawn, by the scripted party of the balance gate:</p>
+<ul>
+<li>Two people at their own paces: 87 to 100 with cards, 60 to 83 with none.</li>
+<li>Four people: 97 to 100 with cards, 63 to 80 with none.</li>
+<li>One person beside a seat the game plays: 100 both ways.</li>
+<li>Two people a seventh under their pace: 0 to 10 with cards, 0 with none. The pace still matters more than the cards.</li>
 </ul>
 
-<h2>Questions for the owner</h2>
+<h2>Not yet done</h2>
 <ul>
-<li><strong>One card each, or as many as a person can type?</strong> I recommend one each: it gives a slow typist the same say as a quick one.</li>
-<li><strong>Ten seconds, or longer?</strong> I recommend ten. Reading three cards and typing six letters takes a person at 25 wpm about eight.</li>
-<li><strong>Cards below the ring on a wide screen?</strong> I recommend it, so the friends stay in view. On a phone there is no room, and the cards cover the fire for the length of the rest.</li>
+<li>The whole gate run in both builds.</li>
+<li>Nothing has been tried on a real phone, and no person has played.</li>
+<li>A picture of four people at a rest in a real room: the gate plays two.</li>
 </ul>
+
+<h2>The earlier drawing</h2>
+<figure><img src="cards-taken-1440.jpg" alt="The earlier drawing: four characters and three cards with longer words on them."><figcaption>The drawing sent before the build, with four seats and the longer words.</figcaption></figure>
 </main></body></html>
