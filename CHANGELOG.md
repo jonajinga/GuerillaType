@@ -7,6 +7,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - `/courses/` held every unit's whole drawing, one for each card, and had grown to 3.1 MB; Lighthouse gave it 63 on a phone. A drawing holds every part it will ever show, so each cover is a small picture of its own now, one in each theme (`src/assets/img/drawings/`, `lib/drawings.js`), which the browser asks for when it is about to be seen. The page is under 150 KB, and `courses` holds it there. `/picture-stories/` had the same fault on a smaller scale and has the same mend.
 - `npm run drawings` makes the pictures from the drawings, and `scripts/lib/drawings.json` says which drawing each came from. The build stops where a unit has none, and `courses` and `picture-story` fail where one is old.
 - A folded subject's pictures are asked for as somebody reaches for it. Where the site is already kept in the browser, the rest are put by once the page is quiet, so that Subjects still opens with its pictures and no connection (`story/drawings.js`).
+- A unit's own page was at 90 on a phone, since its name waited for every level of its scripts and then for its data. The name comes with the page now, and the scripts and the data are asked for together (`preloadModules`), on a picture story's page too.
 
 ## Release 1035: Skyline Guard as sharp as the screen (2026-12-26)
 

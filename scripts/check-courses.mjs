@@ -402,6 +402,20 @@ else {
         out.push([drawn === one.units.length && asked.every((f) => f.endsWith(`-${theme}.webp`)) && await p.evaluate(() => window.__moved) < 0.01, `I. ${theme}: a subject opened shows every unit's picture, and nothing moves`, `${drawn} of ${one.units.length}`]);
         await c.close();
       }
+      {
+        /* A unit's name stands on its page before a script of it has come, and the script writes the same. */
+        const c = await browser.newContext({ serviceWorkers: "block" }), p = await c.newPage(), at = `${B}/courses/unit/?c=${SUBJECTS[1].id}&u=2`;
+        const read2 = () => p.evaluate(() => [document.getElementById("story-title").textContent, document.getElementById("story-by").textContent.trim()]);
+        await p.route(/pages\/story-boot\.js/, (r) => r.abort());
+        await p.goto(at, { waitUntil: "load" });
+        const early = await read2();
+        await p.unroute(/pages\/story-boot\.js/);
+        await p.goto(at, { waitUntil: "load" });
+        await p.waitForSelector("#story[data-ready]");
+        const late = await read2();
+        out.push([early[0] === SUBJECTS[1].units[1].story.title && J(early) === J(late), "I. a unit's name comes with its page, as the script writes it", J([early, late])]);
+        await c.close();
+      }
       return out;
     }),
     (async () => {

@@ -25,6 +25,8 @@ export default SUBJECTS.map((s) => ({
       title: u.story.title,
       cover: pictureOf(u.id, "unit"),
       about: u.story.about,
+      /* What stands under its title on its own page, word for word as pages/story-boot.js writes it. */
+      by: `${u.story.ages}. ${countWords(u.story)} words.`,
       words: countWords(u.story) + u.terms.reduce((n, t) => n + t.term.split(" ").length, 0),
       chars: linesOf(u.story).join(" ").length + u.terms.reduce((n, t) => n + t.term.length + 1, 0),
       href: `/courses/unit/?c=${s.id}&u=${i + 1}`,
