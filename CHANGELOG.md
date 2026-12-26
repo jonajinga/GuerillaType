@@ -2,6 +2,12 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 1061: ten more constellations, the fourth ten (2026-12-26)
+
+- The Fishes, the Crab, the Sea Goat, the Scales, the Serpent Bearer, the Serpent, the Little Dog, Berenice's Hair, the Triangle, and the Raven, so that 40 of the 88 have a story. Seventy-one lines, each from a source that was opened and read again by a reader who had not written it; 16 of the 81 texts were corrected (art/constellations/sources.json)
+- Ten drawings of our own over the true places of the stars. The zodiac is whole
+- They join the nights at once, and the day's deck on March 4, 2027, when the next deck is dealt, so no day before it changes. If this release comes later than that, move FOURTH in games/constellations-day.js to the first day of a later deck before it goes out. The gate pins the first seventy days
+
 ## Release 1060: World by World as sharp as the screen (2026-12-26)
 
 - `worlds-scene.js` drew one sheet as large as the stage, in every frame, at two pixels to the point at most, and at one on a slow device. The ball, its rings, and its plates now stand on a pane of their own size, which is painted only while one of them comes, dot for dot as it was made. The browser gives it the slow sway. What lives (moons, storms, craft) has a sheet of its own, there only while something is on it. The ball and the stars are at the screen's own ratio, up to 3.
