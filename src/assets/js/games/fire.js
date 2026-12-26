@@ -145,7 +145,21 @@ export default {
     const keeperOf = (o) => { try { return figureSvgWith(outfitSvgLoaded, { who: mark.who, band: mark.band, worn, ink: "#0b0f0e", paper: "#f1ead8", seed: "fire", ...o }); } catch { return null; } };
     const fire = fireNow(), own = (name) => (fire === "wood" ? name : `${name}-${fire}`);
     const place = mode === "tonight" || seat ? "clearing" : placeNow();
-    const wood = createWood(stage.querySelector("canvas"), { reduced: api.reduced, keeperOf, fire, place });
+    /* At a fire kept by several, every seat's own character sits by it: the person's as above, a friend's from
+       their picture and what it wears, and a plain gorilla in the seat's color for a seat the game plays. */
+    const people = seat && seat.people ? seat.people() : null;
+    /* A person's own body, in their build, coat and stance. The figure can draw it from the front only, today,
+       and a person who changed coat, build and posture as they turned would look like two people; so it is held
+       back (the coordinating session, in the owner's place, December 26, 2026). When the figure draws the body
+       from the side and the back, BODIES turns it on for every seat and for the player at once
+       (plans/gorilla-body.md). Until then each is their head, their bandana and what they wear, the same from
+       every side. */
+    const BODIES = false;
+    const bodyOf = (p) => (BODIES && p.body ? { frame: p.body, dark: true } : {});
+    const sitterOf = (p) => { const pic = parsePicture(p.pic) || {}, m = pic.kind === "mark" ? pic : { band: p.band }, wears = pic.kind === "mark" ? p.worn || [] : []; return (o) => { try { return figureSvgWith(outfitSvgLoaded, { who: m.who, band: m.band, worn: wears, ink: "#0b0f0e", paper: "#f1ead8", seed: "fire", ...bodyOf(p), ...o }); } catch { return null; } }; };
+    const theirs = people ? Promise.resolve().then(() => loadDepotItems(people.flatMap((p) => p.worn || []))).catch(() => { /* drawn without what will not load */ }) : null;
+    const keepers = people ? people.map((p, k) => ({ of: p.me ? (o) => keeperOf({ ...bodyOf(p), ...o }) : sitterOf(p), at: p.at, own: !!p.me })) : null;
+    const wood = createWood(stage.querySelector("canvas"), { reduced: api.reduced, keeperOf, keepers, fire, place });
     /* The clearing's kept picture is painted now, a piece at a time, while the
        words and the creatures load; it is ready when the round is shown. */
     /* The stage is as wide as the page once it is the fire's, which is wider
@@ -165,7 +179,7 @@ export default {
     if (mode === "watch" && !listed) watchLang = lang || "en";
     const bySize = listed && !fits(listed, "fire-watch") ? thirds(listed) : null;
     const pick = drawn ? seededPick(words, drawn) : makePicker(words, { lang, useMissed: !listed });
-    await dressing; await painting;
+    await dressing; await theirs; await painting;
     const typedEl = document.getElementById("gx-typed");
     const sound = (name, how) => api.sound(name, how);
     /* While the music plays, a key is a note of its chord, with the spark under
@@ -235,6 +249,8 @@ export default {
       const keep = (q) => { q.x = Math.max(q.w / 2 + 4, Math.min(W - q.w / 2 - 4, q.x)); q.y = Math.max(q.h / 2 + 4, Math.min(H - q.h / 2 - 4, q.y)); };
       list.forEach(keep);
       const blocks = [{ x: f.x, y: f.y, w: f.w, h: f.h, fixed: true }];
+      /* A word never stands on a face: the plates give way to those who sit round the fire, as to one another. */
+      if (keepers) for (const q of wood.sitters) blocks.push({ x: q.x, y: q.y - q.h / 2, w: q.w, h: q.h, fixed: true, sitter: true });
       if (s.flares > 0 || s.flareAt) { const r = ui.flare; blocks.push(flareBox || (flareBox = { x: r.offsetLeft + r.offsetWidth / 2, y: r.offsetTop + r.offsetHeight / 2, w: r.offsetWidth, h: r.offsetHeight, fixed: true })); }
       for (let n = 0; n < 10; n++) {
         let moved = false;
@@ -251,10 +267,16 @@ export default {
         }
         if (!moved) break;
       }
+      /* Where the plates had no room left to part, one may still lie on a sitter: it is moved clear, above or
+         below, whichever is nearer, though it then lies on another plate. A word may cover a word for a moment;
+         it never covers a face. */
+      if (keepers) for (const q of list) for (const b of blocks) if (b.sitter && cover(b, q)) { q.y = q.y < b.y ? b.y - (b.h + q.h) / 2 - 4 : b.y + (b.h + q.h) / 2 + 4; if (q.y < q.h / 2 + 4) q.y = b.y + (b.h + q.h) / 2 + 4; if (q.y > H - q.h / 2 - 4) q.y = b.y - (b.h + q.h) / 2 - 4; }
       for (const q of list) {
         /* Plates glide to their places, so one never jumps under the eye. */
         q.p.x = q.p.x == null ? q.x : q.p.x + (q.x - q.p.x) * near;
         q.p.y = q.p.y == null ? q.y : q.p.y + (q.y - q.p.y) * near;
+        /* On its way to its place a plate does not pass over a sitter: it is set down where it is going. */
+        if (keepers && blocks.some((b, i) => i > 0 && b.sitter && cover({ x: q.p.x, y: q.p.y, w: q.w, h: q.h }, b))) { q.p.x = q.x; q.p.y = q.y; }
         q.p.el.style.transform = `translate(${(q.p.x - q.w / 2).toFixed(1)}px,${(q.p.y - q.h / 2).toFixed(1)}px)`;
         q.p.el.classList.toggle("is-far", q.c.p > game.light() + (seat ? 0.05 : 0.02) && q.c !== s.target && !q.c.held);
       }
@@ -285,7 +307,9 @@ export default {
       },
       hit(c) { const how = { pan: c ? panOf(c) : 0 }, sung = tuned("note", (t) => t[RUN[ran++ % 8]], how); if (c) sound(own("spark"), { soft: sung ? 0.3 : 0.6, ...how }); else if (!sung) sound("hit"); },
       slip() {},
-      gone({ c, late }) { wood.scatter(c, late); if (!c.gnats) { ran = 0; tuned("root", (t) => t[1] - 12, { pan: panOf(c) }); sound(c.kind === "elder" ? "destroyBig" : "scatter", { pan: panOf(c) }); } },
+      /* A keeper turns to the word its person has begun (a fire kept by several). */
+      look({ who, c }) { wood.look(who, c); },
+      gone({ c, late }) { wood.scatter(c, late, c.by || 0); if (!c.gnats) { ran = 0; tuned("root", (t) => t[1] - 12, { pan: panOf(c) }); sound(c.kind === "elder" ? "destroyBig" : "scatter", { pan: panOf(c) }); } },
       gnats({ c, letter, n }) {
         const at = wood.gnatPlaces({ ...c, gnats: [...c.gnats, ...Array(n).fill(letter)] });
         for (let i = 0; i < n; i++) { const [x, y] = at[at.length - 1 - i]; wood.pop(x, y); }
@@ -370,6 +394,8 @@ export default {
       resize() { wood.resize(...sizeNow()); flareBox = null; for (const p of plates.values()) p.x = null; },
       /* Where a place in the wood is on the stage, for a seat's mark on its side. */
       place: (c) => wood.place(c),
+      /* Where each seat's character sits. */
+      sitters: () => wood.sitters,
       summary(out) {
         const dawn = s.phase === "dawn";
         const kept = dawn ? s.waves : Math.max(0, s.wave - (s.phase === "rest" || s.phase === "go" ? 0 : 1));

@@ -294,7 +294,13 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
   const barTitle = el("span", "live-bar__title");
   barMark.append(barTitle);
   const leaveBtn = btn(`${P}-leave-race`, "Leave", "btn btn--small");
-  barHead.append(barMark, leaveBtn);
+  /* The road's sounds, the games' own switch (games/sounds.js): shown while the road is the track. */
+  const soundBtn = btn(`${P}-sound`, "", "btn btn--small btn--icon live-sound");
+  soundBtn.hidden = true;
+  soundBtn.setAttribute("aria-label", "Game sounds");
+  const soundShow = (v) => { soundBtn.setAttribute("aria-pressed", String(v)); soundBtn.innerHTML = icon(v ? "volume-2" : "volume-x"); };
+  soundShow(true);
+  barHead.append(barMark, soundBtn, leaveBtn);
   const confirmBox = el("div", "live-confirm");
   confirmBox.id = `${P}-confirm`;
   confirmBox.hidden = true;
@@ -1060,6 +1066,13 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
   const overlay = el("div", "live-count");
   overlay.id = `${P}-count`;
   overlay.setAttribute("aria-hidden", "true");
+  /* On the road the numeral is the road's: inside its frame, in the open
+     half (practice.css); with no road it lies over the text, as it did. */
+  const seatCount = () => { const to = trackHost.querySelector(".race-track--road") || stage; if (overlay.parentNode !== to) to.append(overlay); };
+  /* Who is racing, under the text until Go, on a phone, where the road
+     has no room for names beside it. */
+  let namesEl = null;
+  const dropNames = () => { if (namesEl) namesEl.remove(); namesEl = null; };
   function tickCountdown() {
     clearTimeout(S.ticker);
     if (S.phase !== "countdown" || !S.start) return;
@@ -1067,6 +1080,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     if (rem <= 0) { go(); return; }
     const n = rem <= 3000 ? Math.ceil(rem / 1000) : 0;
     const text = n ? String(n) : "";
+    seatCount();
     if (overlay.textContent !== text) {
       overlay.textContent = text;
       /* The pop plays once for each digit, on the digit, as the games'
@@ -1082,6 +1096,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     S.phase = "racing";
     stage.classList.remove("is-live-hold");
     overlay.remove();
+    dropNames();
     stage.dataset.liveGo = String(Date.now());
     delete stage.dataset.liveCount;
     say("Go.");
@@ -1279,16 +1294,18 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     let road = trackPrefs.raceRoad !== false && !lean && choice !== "off" && racers.length >= 2;
     /* The road's place, made at once and of its full height, so that the
        text does not move when the drawing arrives a moment later: the
-       stage, the names beneath it on a wide screen, and the names over it
-       until Go, which is where a phone learns who is racing. */
+       stage, and the names beneath it on a wide screen. A phone learns
+       who is racing under the text, until Go. */
     const roadShell = () => {
       const root = el("div", "race-track race-track--road");
       root.id = `${P}-track`;
       root.setAttribute("aria-hidden", "true");
       const stageBox = el("div", "race-track__road");
       const who = (cls) => { const ul = el("ul", cls); for (const r of racers) { const li = el("li"); const mk = markNode(r.mark); if (r.you) mk.style.color = "#c63a2c"; li.append(mk, el("span", "", r.you ? "You" : r.name)); ul.append(li); } return ul; };
-      const over = who("race-track__names");
-      root.append(stageBox, over, who("race-track__key"));
+      root.append(stageBox, who("race-track__key"));
+      dropNames();
+      const cap = document.getElementById("tt-caption");
+      if (cap && S.phase === "countdown") { namesEl = who("race-track__names"); namesEl.setAttribute("aria-hidden", "true"); cap.after(namesEl); }
       return root;
     };
     let first = road ? roadShell() : null;
@@ -1321,9 +1338,9 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
         if (!shell.isConnected) trackHost.replaceChildren(shell);
         /* If the road cannot come, or falls behind, the strip takes its
            place in the same room, so the text stays where it is. */
-        const giveWay = () => { if (!road) return; road = false; trackHost.style.minHeight = `${trackHost.offsetHeight}px`; if (trackBuild === build) build(); };
-        import("../live/road-track.js").then((k) => k.createRoadTrack({ shell, racers: onRoad, chars: Math.max(1, (S.text || "").length), seed: [...String(S.code || "")].reduce((a, c) => a + c.charCodeAt(0), 0), reduced: reducedMotion(), onSlow: giveWay }))
-          .then((t) => { if (at !== S.startSeq || trackBuild !== build || !road) { t.destroy(); return; } trk = t; t.measure(); moveTrack(); })
+        const giveWay = () => { if (!road) return; road = false; dropNames(); trackHost.style.minHeight = `${trackHost.offsetHeight}px`; if (trackBuild === build) build(); };
+        import("../live/road-track.js").then((k) => k.createRoadTrack({ shell, racers: onRoad, chars: Math.max(1, (S.text || "").length), seed: [...String(S.code || "")].reduce((a, c) => a + c.charCodeAt(0), 0), reduced: reducedMotion(), onSlow: giveWay, prefs: trackPrefs }))
+          .then((t) => { if (at !== S.startSeq || trackBuild !== build || !road) { t.destroy(); return; } trk = t; soundShow(t.loud); soundBtn.hidden = false; t.measure(); moveTrack(); })
           .catch(giveWay);
         return;
       }
@@ -1339,7 +1356,14 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     for (const r of racers) if (!r.rec) (r.you ? m.myKeys() : m.keysOf(r.name)).then((k) => { if (k && trk === t) t.keys(r.n, k); });
   }
   let trackBuild = null;
-  function dropTrack(keep = false) { if (trk) trk.destroy(); trk = null; trackBuild = null; trackHost.replaceChildren(); trackHost.style.minHeight = ""; if (!keep) delete trackHost.dataset.road; }
+  /* The games' own switch, written as Settings writes it; that code is asked for at the press. */
+  soundBtn.addEventListener("click", () => {
+    const v = soundBtn.getAttribute("aria-pressed") !== "true";
+    soundShow(v);
+    if (trk && trk.sound) trk.sound(v);
+    import("../util/pref-write.js").then((m) => { m.writePreference("gameSounds", v); }).catch(() => {});
+  });
+  function dropTrack(keep = false) { soundBtn.hidden = true; dropNames(); if (trk) trk.destroy(); trk = null; trackBuild = null; trackHost.replaceChildren(); trackHost.style.minHeight = ""; if (!keep) delete trackHost.dataset.road; }
   if (wide.addEventListener) wide.addEventListener("change", () => { if (trackBuild) trackBuild(); });
   /* Everyone on your own run's clock, as their cursors are. A rival takes
      the flag when the room has said they finished, and not before. */

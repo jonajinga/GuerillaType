@@ -1,6 +1,6 @@
 ---
 date: 2026-12-26
-order: 1098
+order: 1111
 title: "First keys: the middle row, in words"
 labels: [lessons, accessibility]
 ---

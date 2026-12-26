@@ -66,7 +66,7 @@ ${S} g[class]{transition:opacity .4s}
 :is(.nt-start,.nt-whole,.nt-lines,.nt-spaces,.nt-clef,.nt-red,.nt-down,.nt-hook,.nt-ring,.nt-letters,.nt-thalf,.nt-teighth,${MORE.map((n) => `.nt-${n}`).join()}){opacity:0}
 ${on("view", ["whole"], ".nt-whole", SHOW)}${on("view", ["whole"], ".nt-one", HIDE)}${on("view", ["start"], ".nt-start", SHOW)}
 ${on("staff", [1, 2], ".nt-lines", SHOW)}${on("staff", [2], ".nt-spaces", SHOW)}${on("clef", [1], ".nt-clef", SHOW)}
-${S} .nt-red{transition:transform .7s ease-in-out,opacity .4s;transform:translate(${COL(G)}px,${y(G)}px)}${NAMES.map((n) => on("at", [n], ".nt-red", `opacity:1;transform:translate(${COL(n)}px,${y(n)}px)`)).join("")}${on("at", ["S"], ".nt-red", `opacity:1;transform:translate(540px,${y(G)}px)`)}
+${S} g.nt-red{transition:transform .7s ease-in-out,opacity .4s;transform:translate(${COL(G)}px,${y(G)}px)}${NAMES.map((n) => on("at", [n], ".nt-red", `opacity:1;transform:translate(${COL(n)}px,${y(n)}px)`)).join("")}${on("at", ["S"], ".nt-red", `opacity:1;transform:translate(540px,${y(G)}px)`)}
 ${on("at", NAMES.filter((n) => !UPS.includes(n)), ".nt-up", HIDE)}${on("at", NAMES.filter((n) => !UPS.includes(n)), ".nt-down", SHOW)}
 ${on("kind", ["half"], ":is(.nt-ring,.nt-thalf)", SHOW)}${on("kind", ["half"], ".nt-full", HIDE)}${on("kind", ["eighth"], ":is(.nt-hook,.nt-teighth)", SHOW)}
 ${MORE.map((n) => on("more", [n], `.nt-${n}`, SHOW)).join("")}${on("more", ["low"], ".nt-all", SHOW)}${on("more", ["pair"], ".nt-bar", SHOW)}${on("more", ["letters"], ".nt-letters", SHOW)}

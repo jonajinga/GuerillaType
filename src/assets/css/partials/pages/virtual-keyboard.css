@@ -55,7 +55,7 @@ html body.has-vkbd :is(.tt-focus-prompt,.welcome-hint){display:none!important}
    screen and rise when it is put away. */
 .vkbd{transition:transform var(--t-fast) var(--ease)}
 :root[data-motion="off"] .vkbd{transition:none}
-body:has(#tt-key-card[open]) .vkbd{transform:translateY(100%)}
+html[data-key-card] .vkbd{transform:translateY(100%)}
 
 /* The bar above the keys: the layout's name, and Close. */
 .vkbd{--bar-h:36px}

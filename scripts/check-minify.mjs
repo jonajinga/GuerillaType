@@ -131,8 +131,17 @@ console.log("E. the drawings' ids");
   chk(drawingIds(page(1), "_site/b/index.html") !== one, "another page's ids are others");
   const pagesDir = join(ROOT, "_site");
   if (existsSync(pagesDir)) {
-    const left = [".html", ".json", ".md"].flatMap((x) => files(pagesDir, x)).filter((f) => /-(?:pg|lb|h)-n\d+n-/.test(readFileSync(f, "utf8")));
+    /* One reading of every page answers two questions. A value a template
+       printed that is not text shows as "[object Object]"; the welcome's
+       story door did (December 26, 2026). */
+    const left = [], scraps = [];
+    for (const f of [".html", ".json", ".md"].flatMap((x) => files(pagesDir, x))) {
+      const s = readFileSync(f, "utf8");
+      if (/-(?:pg|lb|h)-n\d+n-/.test(s)) left.push(f);
+      if (f.endsWith(".html") && s.includes("[object Object]")) scraps.push(rel(pagesDir, f));
+    }
     chk(left.length === 0, "no mark is left in the build", left.slice(0, 5).map((f) => rel(pagesDir, f)).join(", "));
+    chk(scraps.length === 0, "no page prints a value that is not text", scraps.slice(0, 5).join(", "));
   }
 }
 

@@ -1,6 +1,7 @@
 ---
+release: 1067
 date: 2026-12-26
-order: 1097
+order: 1109
 title: "First keys: a second hill, for the hands"
 labels: [lessons, accessibility]
 ---

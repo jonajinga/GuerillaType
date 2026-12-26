@@ -35,6 +35,7 @@ The picture after any number of words is `stateAt(story, words)` (`src/assets/js
 - Every rule and every color is under the drawing's own root, in both themes, so that several can stand on one page. `data-by="day"` on the root keeps it by day, for print.
 - An id begins with `~`, which `draw()` makes unique for each drawing.
 - Only `transform` and `opacity` change. Nothing runs by itself.
+- `g[class]` fades every group, so a rule that moves one group names the element as well, `g.sail` and not `.sail`. Without the `g` it jumps, and no still shows that.
 - The player puts `is-live` on the root for a change to be played, such as a pebble's fall, and `is-still` when it must show at once: a word taken back, or motion reduced. The picture must be whole without the movement.
 - The land goes on well past every box, since a frame of another shape shows more of it.
 

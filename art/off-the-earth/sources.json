@@ -1,0 +1,289 @@
+{
+ "about": "Where each line of Off the Earth was read, and where the agency names each person. `from` names the works. All were read on December 26, 2026.",
+ "second": "December 26, 2026, the first chapter: every line, date, caption, closing text, and name was read again against its page by a reader who had not written it. Of nineteen items none was false; three texts and the list of names were loose, and are corrected.",
+ "works": {
+  "n1": {
+   "title": "NASA, 65 Years Ago: Sputnik",
+   "url": "https://www.nasa.gov/history/65-years-ago-sputnik-ushers-in-the-space-age/"
+  },
+  "n2": {
+   "title": "NASA, 60 Years Ago: The First Animal in Orbit",
+   "url": "https://www.nasa.gov/history/60-years-ago-the-first-animal-in-orbit/"
+  },
+  "n3": {
+   "title": "NASA, 60 Years Ago: The First Cosmonauts",
+   "url": "https://www.nasa.gov/history/60-years-ago-soviets-select-their-first-cosmonauts/"
+  },
+  "n4": {
+   "title": "NASA, Challenge to Apollo, part 1",
+   "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4408pt1.pdf"
+  },
+  "n5": {
+   "title": "NASA, 60 Years Ago: Freedom 7",
+   "url": "https://www.nasa.gov/history/60-years-ago-alan-shepard-becomes-the-first-american-in-space/"
+  },
+  "n6": {
+   "title": "NASA, Katherine Johnson Biography",
+   "url": "https://www.nasa.gov/centers-and-facilities/langley/katherine-johnson-biography/"
+  },
+  "n7": {
+   "title": "NASA, This New Ocean",
+   "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4201.pdf"
+  },
+  "n8": {
+   "title": "NASA, Walking to Olympus",
+   "url": "https://www.nasa.gov/wp-content/uploads/2023/04/sp-4507.pdf"
+  },
+  "n9": {
+   "title": "NASA, Dual Gemini Flights",
+   "url": "https://www.nasa.gov/history/dual-gemini-flights-achieved-crucial-spaceflight-milestones/"
+  },
+  "n10": {
+   "title": "NASA, Gemini VIII",
+   "url": "https://www.nasa.gov/mission/gemini-viii/"
+  },
+  "n11": {
+   "title": "NASA, Apollo 1",
+   "url": "https://www.nasa.gov/mission/apollo-1/"
+  },
+  "n12": {
+   "title": "NASA, Beyond Earth",
+   "url": "https://www.nasa.gov/wp-content/uploads/2018/09/beyond-earth-tagged.pdf"
+  },
+  "n13": {
+   "title": "NASA, The Story Behind Apollo 8's Famous Earthrise Photo",
+   "url": "https://science.nasa.gov/resource/the-story-behind-apollo-8s-famous-earthrise-photo/"
+  },
+  "n14": {
+   "title": "NASA, Apollo by the Numbers: Apollo 10",
+   "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_10a_Summary.htm"
+  },
+  "n15": {
+   "title": "NASA, Freedom 7",
+   "url": "https://www.nasa.gov/mission/mercury-redstone-3-freedom-7/"
+  },
+  "n16": {
+   "title": "NASA, 60 Years Ago: Friendship 7",
+   "url": "https://www.nasa.gov/history/60-years-ago-john-glenn-the-first-american-to-orbit-the-earth-aboard-friendship-7/"
+  },
+  "n17": {
+   "title": "NASA, Women Space Pioneers",
+   "url": "https://www.nasa.gov/wp-content/uploads/static/history/PDFs/valentina_tereshkova_and_sally_ride_women_space_pioneers_nasa.pdf"
+  },
+  "n18": {
+   "title": "NASA, 55 Years Ago: Two Months Until the Moon Landing",
+   "url": "https://www.nasa.gov/history/55-years-ago-two-months-until-the-moon-landing/"
+  },
+  "n19": {
+   "title": "NASA, Challenge to Apollo, part 2",
+   "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4408pt2.pdf"
+  },
+  "n20": {
+   "title": "NASA, 60 Years Ago: The Third Group of Astronauts",
+   "url": "https://www.nasa.gov/history/60-years-ago-nasa-selects-its-third-group-of-astronauts/"
+  },
+  "n21": {
+   "title": "NASA, 55 Years Ago: Two Astronauts Remembered",
+   "url": "https://www.nasa.gov/history/55-years-ago-remembering-elliot-see-and-charles-bassett/"
+  },
+  "n22": {
+   "title": "NASA, 50 Years Ago: On the Way to the Moon",
+   "url": "https://www.nasa.gov/history/50-years-ago-on-the-way-to-the-moon-astronaut-clifton-c-c-c-williams/"
+  },
+  "n23": {
+   "title": "NASA, X-15 Biographies",
+   "url": "https://www.nasa.gov/history/x15/adams.html"
+  },
+  "n24": {
+   "title": "NASA, The First African American Astronaut",
+   "url": "https://www.nasa.gov/centers-and-facilities/johnson/robert-lawrence-first-african-american-astronaut/"
+  }
+ },
+ "chapters": {
+  "first": {
+   "lines": [
+    {
+     "text": "The first satellite was a bright ball that beeped as it went round.",
+     "from": "n1"
+    },
+    {
+     "text": "The dog Laika went up a month later, and did not come home.",
+     "from": "n2"
+    },
+    {
+     "text": "Belka and Strelka went round 17 times, and came home alive.",
+     "from": "n3"
+    },
+    {
+     "text": "Yuri Gagarin, the first person in space, came down in a field.",
+     "from": "n4"
+    },
+    {
+     "text": "Half a million people on the beaches watched Alan Shepard go up.",
+     "from": "n5"
+    },
+    {
+     "text": "Katherine Johnson checked the numbers by hand before John Glenn flew.",
+     "from": "n6"
+    },
+    {
+     "text": "At sunrise he saw bright specks all around him, like fireflies.",
+     "from": "n7"
+    },
+    {
+     "text": "Valentina Tereshkova, the first woman in space, saw cities at night.",
+     "from": "n4"
+    },
+    {
+     "text": "Alexei Leonov was the first to step out, held to his ship by a line.",
+     "from": "n8"
+    },
+    {
+     "text": "Ed White said that going back in was the saddest moment of his life.",
+     "from": "n8"
+    },
+    {
+     "text": "Two crews flew side by side, and once were only a foot apart.",
+     "from": "n9"
+    },
+    {
+     "text": "Neil Armstrong and David Scott were the first to join two ships.",
+     "from": "n10"
+    },
+    {
+     "text": "Not everyone came home.",
+     "from": "n11"
+    },
+    {
+     "text": "Two tortoises went around the Moon and came back to the Earth.",
+     "from": "n12"
+    },
+    {
+     "text": "William Anders saw the Earth come up, and he took its picture.",
+     "from": "n13"
+    },
+    {
+     "text": "Two people walked from one ship to another, and brought the mail.",
+     "from": "n8"
+    },
+    {
+     "text": "Apollo 10 went down to nine miles above the Moon, then rose again.",
+     "from": "n14"
+    }
+   ],
+   "after": {
+    "text": "Nearly twelve years, from one bright ball to the edge of a landing.",
+    "from": "n14"
+   },
+   "people": [
+    {
+     "name": "Yuri Gagarin",
+     "for": "the first person in space, 1961",
+     "from": "n7"
+    },
+    {
+     "name": "Alan Shepard",
+     "for": "Freedom 7, 1961",
+     "from": "n15"
+    },
+    {
+     "name": "Katherine Johnson",
+     "for": "mathematician, 1962",
+     "from": "n6"
+    },
+    {
+     "name": "John Glenn",
+     "for": "Friendship 7, 1962",
+     "from": "n16"
+    },
+    {
+     "name": "Valentina Tereshkova",
+     "for": "Vostok 6, 1963",
+     "from": "n17"
+    },
+    {
+     "name": "Alexei Leonov",
+     "for": "Voskhod 2, 1965",
+     "from": "n8"
+    },
+    {
+     "name": "Ed White",
+     "for": "Gemini 4, 1965",
+     "from": "n8"
+    },
+    {
+     "name": "Neil Armstrong and David Scott",
+     "for": "Gemini 8, 1966",
+     "from": "n8"
+    },
+    {
+     "name": "Frank Borman, James Lovell, and William Anders",
+     "for": "Apollo 8, 1968",
+     "from": "n18"
+    },
+    {
+     "name": "Yevgeny Khrunov and Aleksei Yeliseyev",
+     "for": "Soyuz 4 and 5, 1969",
+     "from": "n19"
+    },
+    {
+     "name": "Thomas Stafford and Eugene Cernan",
+     "for": "Apollo 10, 1969",
+     "from": "n18"
+    }
+   ],
+   "remembered": [
+    {
+     "name": "Valentin Bondarenko",
+     "day": "March 23, 1961",
+     "from": "n4"
+    },
+    {
+     "name": "Theodore Freeman",
+     "day": "October 31, 1964",
+     "from": "n20"
+    },
+    {
+     "name": "Elliot See and Charles Bassett",
+     "day": "February 28, 1966",
+     "from": "n21"
+    },
+    {
+     "name": "Virgil Grissom, Edward White, and Roger Chaffee",
+     "day": "January 27, 1967",
+     "from": "n11"
+    },
+    {
+     "name": "Vladimir Komarov",
+     "day": "April 24, 1967",
+     "from": "n19"
+    },
+    {
+     "name": "Clifton Williams",
+     "day": "October 5, 1967",
+     "from": "n22"
+    },
+    {
+     "name": "Michael Adams",
+     "day": "November 15, 1967",
+     "from": "n23"
+    },
+    {
+     "name": "Robert Lawrence",
+     "day": "December 8, 1967",
+     "from": "n24"
+    },
+    {
+     "name": "Yuri Gagarin and Vladimir Seregin",
+     "day": "March 27, 1968",
+     "from": "n19"
+    }
+   ]
+  }
+ },
+ "drawn": [
+  "The shapes of the craft were read in these works and in the agency's own articles. No page gives the colors of the Soviet hulls or of the dogs' coats: those were chosen.",
+  "The Moon's ground under Apollo 8 and Apollo 10 is drawn from its measured heights (art/moon/moon.mjs) near the places those crews flew over. The ground under Zond 5 is drawn the same way from about two thousand kilometers.",
+  "The Earth's seas, lands, and clouds are made up. The people are figures and not likenesses. Nothing is to scale."
+ ]
+}
