@@ -41,10 +41,11 @@ export function myWornLook(profile) {
   if (!p) return [];
   return wornWithDyes(storedOutfit(p), myWorn(p), ownedIds(p));
 }
-/* The things in `worn` (a try-on, say) with your colors on them. */
+/* The things in `worn` (a try-on, say) with your colors on them. A list
+   that names a color itself (a color being tried) stands as it is. */
 export function withMyDyes(worn, profile) {
-  const p = profile || getActive(), list = Array.isArray(worn) ? worn.filter((id) => !dyeOf(id)) : [];
-  return p ? wornWithDyes(storedOutfit(p), list, ownedIds(p)) : list;
+  const p = profile || getActive(), list = Array.isArray(worn) ? worn : [];
+  return !p || list.some((id) => dyeOf(id)) ? list : wornWithDyes(storedOutfit(p), list, ownedIds(p));
 }
 /* The color each part has now: { band, head, neck }, each a color's id or "". */
 export function myDyes(profile) {

@@ -25,7 +25,7 @@ import { getActive } from "../profiles.js";
 import { myCoat } from "../social/my-picture.js";
 import { coatSvg } from "../og/picture.js";
 import { ITEMS, itemById, ownedIds, MAX_GEAR, gearCount, SLOTS, purchasesOf, depotOf, cleanTrade, setText } from "../engine/depot.js";
-import { myDyes, myWorn, myKits, saveKit, deleteKit, wearKit, setWorn, onMyOutfit, codenameFlagOn, setCodenameFlag, setShowWorn } from "../social/my-outfit.js";
+import { myDyes, myWornLook, withMyDyes, myWorn, myKits, saveKit, deleteKit, wearKit, setWorn, onMyOutfit, codenameFlagOn, setCodenameFlag, setShowWorn } from "../social/my-outfit.js";
 import { showWornOn } from "../social/worn.js";
 import { coinsNow } from "../social/my-coins.js";
 import { listedHere } from "../social/purse-kept.js";
@@ -135,8 +135,8 @@ function paint() {
   const sig = JSON.stringify([handle, pic, worn]);
   if (root.dataset.pic !== sig) {
     root.dataset.pic = sig;
-    fillDisc(q("[data-cache-preview]"), handle, pic, 0, worn);
-    fillDisc(q("[data-cache-bar-pic]"), handle, pic, 0, worn);
+    fillDisc(q("[data-cache-preview]"), handle, pic, 0, myWornLook(p));
+    fillDisc(q("[data-cache-bar-pic]"), handle, pic, 0, myWornLook(p));
   }
   const wearing = on.length ? `Wearing ${on.length}` : "Nothing worn", gear = `Gear ${gearCount(worn)} of ${MAX_GEAR}`;
   q("[data-cache-count]").textContent = `${wearing}. ${gear}.`;
@@ -348,7 +348,7 @@ function start(el, opts, scope) {
   const onClose = () => setTimeout(() => { if (scope.alive && (document.activeElement === document.body || !document.activeElement)) focusOn(q("[data-cache-count]")); }, 0);
   const sheet = mountItemSheet({
     art: async (id, o) => (hasPortrait(id) ? portraitSvg(id, (o && o.size) || 112) : itemArtSvg(id, { ...sheetWho(), tight: true, ...o })),
-    picture: async (worn, o) => coatSvg(outfitSvg({ ...sheetWho(), worn, ...o }), myCoat(sheetWho().who)),
+    picture: async (worn, o) => coatSvg(outfitSvg({ ...sheetWho(), worn: withMyDyes(worn), ...o }), myCoat(sheetWho().who)),
     balanceNow,
     buyVia: async () => ({ ok: false, reason: "not-sold" }),
     sellVia,
