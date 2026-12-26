@@ -14,7 +14,9 @@
         lands on the same page, and reads Join; the maker has a place and
         points by now. Their run puts them in.
      D. In it, the page marks their row, reads Next text, and has Leave;
-        Leave takes the row out and the button reads Join again.
+        ended, the two stand on steps in their own bodies, the first
+        taller, with Again directly under the standings; Leave takes the
+        row out and the button reads Join again.
      E. A visitor with the link sees the name and the standings, one
         black button, Join, and Sign in beside it, quiet, which comes back
         to the same competition with the account made. A code that is no
@@ -146,6 +148,30 @@ try {
   v = await page(F);
   chk(v.rows.length === 2 && v.rows.map((r) => r.handle).join() === [a.handle, f.handle].join() && v.rows[1].you && v.rows[1].place === "2", "the page lists both by points and marks their own row", JSON.stringify(v.rows));
   chk(v.button === "Next text" && v.leave && v.black === 1, "reads Next text, and has Leave", JSON.stringify([v.button, v.leave, v.black]));
+  /* The stand, when it has ended (the service's own answer with its day
+     over): the two stand on their steps in their own bodies, second at
+     the left and first at the right of it and taller, the figures on the
+     steps say who won, a screen reader is told nothing twice, and Again
+     stands directly under the standings. */
+  await F.route(`${service.api}/codes/${code}`, async (r) => {
+    const res = await r.fetch(), body = await res.json();
+    await r.fulfill({ response: res, json: { ...body, open: false, endsAt: new Date(Date.now() - 60000).toISOString() } });
+  });
+  await F.goto(`${B}/d/${code}`, { waitUntil: "load" });
+  await settled(F);
+  await F.waitForFunction(() => document.querySelectorAll(".od-stand .person-body svg").length === 2, null, { timeout: 15000 }).catch(() => {});
+  const st = await F.evaluate(() => {
+    const box = document.querySelector(".od-stand"), list = document.querySelector("#od-comp"), again = document.querySelector("#od-join");
+    if (!box) return null;
+    const cols = [...box.querySelectorAll(".od-stand__col")].map((c) => { const b = c.querySelector(".person-body"), q = c.getBoundingClientRect(); return { step: c.dataset.step, name: c.querySelector(".od-stand__name").textContent, n: c.querySelector(".od-stand__n").textContent, body: !!b.querySelector("svg"), h: Math.round(b.getBoundingClientRect().height), left: Math.round(q.left), stepH: Math.round(c.querySelector(".od-stand__step").getBoundingClientRect().height) }; });
+    return { cols, hidden: box.getAttribute("aria-hidden"), over: box.getBoundingClientRect().bottom <= list.getBoundingClientRect().top + 1, againUnder: again.getBoundingClientRect().top >= list.getBoundingClientRect().bottom && again.getBoundingClientRect().top - list.getBoundingClientRect().bottom < 40, text: again.textContent.trim(), sideways: document.documentElement.scrollWidth > document.documentElement.clientWidth };
+  });
+  chk(!!st && st.cols.length === 2 && st.cols.map((x) => x.step).join() === "2,1" && st.cols[1].name === a.handle && st.cols[0].name === f.handle && st.cols[0].left < st.cols[1].left, "ended, the two stand on steps: second at the left, first beside it", JSON.stringify(st && st.cols));
+  chk(!!st && st.cols.every((x) => x.body && x.h >= 110) && st.cols[1].h > st.cols[0].h && st.cols[1].stepH > st.cols[0].stepH && st.cols.map((x) => x.n).join() === "2,1", "each in their own body, no smaller than 110 px, the first taller and on the taller step, and the figure on the step says the place", JSON.stringify(st && st.cols));
+  chk(!!st && st.hidden === "true" && st.over && st.againUnder && st.text === "Again" && !st.sideways, "the stand is a picture over the standings, said to nobody twice, and Again stands directly under the standings", JSON.stringify(st && { hidden: st.hidden, over: st.over, againUnder: st.againUnder, text: st.text }));
+  await F.unroute(`${service.api}/codes/${code}`);
+  await F.goto(`${B}/d/${code}`, { waitUntil: "load" });
+  await settled(F);
   await Promise.all([F.waitForNavigation({ waitUntil: "load", timeout: 20000 }), F.click("#od-comp-leave")]);
   await settled(F);
   v = await page(F);
@@ -237,6 +263,8 @@ try {
   await settled(H);
   v = await page(H);
   chk(v.lede === "It has closed." && v.rows.length === 2 && v.button === "Again" && v.black === 1 && !v.share, "ended, the standings stay, and the one button reads Again", JSON.stringify([v.lede, v.rows.length, v.button, v.black, v.share]));
+  const gs = await H.evaluate(() => [...document.querySelectorAll(".od-stand__col")].map((c) => ({ step: c.dataset.step, body: !!c.querySelector(".person-body svg"), round: !!c.querySelector(".od-stand__who > .disc") && c.querySelector(".od-stand__who > .disc").getClientRects().length > 0 })));
+  chk(gs.length === 2 && gs.every((x) => !x.body && x.round), "and on the stand a guest stands as their round, with no body", JSON.stringify(gs));
   await H.unroute(`${service.api}/codes/${code2}`);
   await Promise.all([H.waitForURL((u) => /\/d\/[A-Z0-9]{4}-[A-Z0-9]{4}/.test(u.pathname) && !u.pathname.includes(code2), { timeout: 20000 }), H.click("#od-join")]);
   await H.goto(H.url(), { waitUntil: "load" });

@@ -2,6 +2,15 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: the stand at a competition's end (2026-12-26)
+
+- `plans/competing.md`, release 6, its second part. When a competition had ended its page kept the standings and nothing more.
+- The first three now stand on three steps over the standings (`pages/competition-view.js`, `stand`): second at the left, first in the middle and tallest, third at the right; with fewer than three, the steps there are. Each stands as their own character, in their own stance, by the site's one drawing of a body (`social/body-stand.js`, `standBody`); nobody poses, and the figure on the step, in the medal's colors the boards give a place, says who won. A person whose picture is no character, a guest among them, stands as their round.
+- For that, `GET /codes/<code>` sends, beside the handle and the picture of each row that shows a picture, what the picture wears and the body (`looksByHandle`, `social/worn.ts`): nothing for a person who has Show what I wear off, and nothing where no picture is sent. The privacy page's sentence on what a picture wears already covers every place a picture shows.
+- The bodies are 116 px on a phone, the first 132, and 160 and 184 from 768 px. A codename stands under each from 768 px; on a phone the list just under the stand names everyone. The stand is a picture of that list and is hidden from a screen reader. Again stays directly under the standings.
+- Fixed with it: a long codename in the standings ran into the points on a phone, since a codename is set never to wrap; there it may take a second line.
+- Gates: `competition` holds the stand for two signed-in people (their bodies, the order, the heights, Again's place) and for two guests (their rounds).
+
 ## Release 1064: parts of seven drawings glide (2026-12-26)
 
 - Some movements in seven drawings of The Earth and Music were written and never seen: a part came to the right place in one jump. In each drawing the rule that fades every group (`g[class]`) counts for more than a rule for one group by its class. The rules now name the element too, `g.sail` and not `.sail`.
