@@ -2,6 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## The welcome's story door shows its picture again (2026-12-26)
+
+- No change a visitor sees: nothing links to `/welcome/`. In the build without accounts, the "Type a story" door printed two words of an object where its picture belongs, since a story's cover became a small picture for each theme (`lib/drawings.js`) and the page still wrote it as markup. Those two words put the page over its calm ceiling at both widths. The door now draws the cover with `drawing.small`, as the shelf of picture stories does, and the story's own styles no longer load for it.
+- `welcome` part B fails a door whose picture is text or has no drawing in it.
+
 ## Release 1055: the friends themselves at the fire (2026-12-26)
 
 - A person who played Keep the Fire with three others saw only their own gorilla. Each seat's own character now sits on its own side of the fire (`keepers` in `games/fire-stage.js`): the person's as the one keeper always was, a friend's from their picture and what it wears, and a plain gorilla in a bandana near the seat's mark's color for a seat the game plays. The two that sit behind and before the fire sit a little aside, so the flames hide nobody.

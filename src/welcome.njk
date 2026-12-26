@@ -10,7 +10,7 @@ eleventyExcludeFromCollections: true
 noGift: true
 hideBreadcrumbs: true
 ---
-{# The welcome: the page meant to greet a newcomer (plans/home-page.md,
+{% import "partials/drawing.njk" as drawing %}{# The welcome: the page meant to greet a newcomer (plans/home-page.md,
    sections 11 and 12). It is built here in small releases, at an address
    nothing links to, that is out of the site map and not indexed, until the
    owner replaces the front page with it. The front page is not touched.
@@ -555,8 +555,8 @@ hideBreadcrumbs: true
   <a class="welcome-door" href="/race/" data-door="race"><span class="welcome-door__pic welcome-door__pic--race"><img src="/assets/img/games/race-coast.webp?v={{ cssVersion }}" alt="" width="640" height="400" decoding="async" fetchpriority="low"></span><span>Race a friend</span></a>
   {%- else -%}
   {#- A cover from the picture stories' own shelf (/picture-stories/), with its colors. -#}
-  {%- for s in pictureStories %}{% if s.id == "ship" %}<style>{{ s.css | safe }}</style>
-  <a class="welcome-door" href="/picture-stories/" data-door="story"><span class="welcome-door__pic">{{ s.cover | safe }}</span><span>Type a story</span></a>{% endif %}{% endfor %}
+  {%- for s in pictureStories %}{% if s.id == "ship" %}
+  <a class="welcome-door" href="/picture-stories/" data-door="story"><span class="welcome-door__pic">{{ drawing.small(s.cover) }}</span><span>Type a story</span></a>{% endif %}{% endfor %}
   {%- endif %}
   <a class="welcome-door" href="/first-keys/" data-door="child"><span class="welcome-door__pic welcome-door__pic--child">{% mascot "original", 96 %}</span><span>For a child</span></a>
 </nav>
