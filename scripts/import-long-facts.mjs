@@ -31,7 +31,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { EVIDENCE_DIR, evidenceFile, batchEvidence, numbers, numberSpans, numberFound, words } from "./lib/long-facts-rules.mjs";
 import { typesetProse } from "./lib/typeset.mjs";
-import { longTopic, TOPICS } from "../src/assets/js/shorts/data.js";
+import { longTopic, longPart, longFile, SHELVES, TOPICS } from "../src/assets/js/shorts/data.js";
 
 export const BATCH_DIR = "scripts/lib/long-facts";
 export const NOTES_DIR = "notes/long-facts";
@@ -72,12 +72,24 @@ export function buildTopics(names = signedBatches()) {
   const all = names.flatMap(readBatch).sort((a, b) => (a.id < b.id ? -1 : 1));
   for (const [topic] of TOPICS) {
     for (const f of all.filter((x) => x.topic === topic)) {
+      if (f.shelf && !SHELVES.some(([id, , of]) => id === f.shelf && of === topic)) throw new Error(`${f.id} names a shelf ${topic} has not: ${f.shelf}`);
       if (longTopic(f.id) !== topic) throw new Error(`${f.id} is about ${topic}, and its id names another topic`);
       (out[topic] ||= {})[f.id] = {
-        id: f.id, text: typesetProse(f.text), words: wordCount(f.text), topic: f.topic, band: f.band, long: true,
+        id: f.id, text: typesetProse(f.text), words: wordCount(f.text), topic: f.topic, ...(f.shelf ? { shelf: f.shelf } : {}), band: f.band, long: true,
         source: { title: f.source.title, publisher: f.source.publisher, url: f.source.url, checked: f.checked },
       };
     }
+  }
+  return out;
+}
+
+/* The files the pages read, by name: { "animals": { parts, facts } }
+   (src/assets/js/shorts/data.js says how they are cut). */
+export function buildFiles(names = signedBatches()) {
+  const out = {};
+  for (const [topic, all] of Object.entries(buildTopics(names))) {
+    const parts = longPart(Object.keys(all).at(-1));
+    for (let k = 1; k <= parts; k++) out[longFile(topic, k)] = { parts, facts: Object.fromEntries(Object.entries(all).filter(([id]) => longPart(id) === k)) };
   }
   return out;
 }
@@ -253,11 +265,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   }
   const names = signedBatches();
   for (const n of batchNames()) if (!names.includes(n)) console.log(`not built: ${n} (${signOff(n).why})`);
-  const topics = buildTopics(names);
+  const files = buildFiles(names);
   fs.mkdirSync(OUT, { recursive: true });
   for (const f of fs.readdirSync(OUT)) fs.unlinkSync(path.join(OUT, f));
   let total = 0;
-  for (const [topic, o] of Object.entries(topics)) { total += Object.keys(o).length; fs.writeFileSync(path.join(OUT, `${topic}.json`), JSON.stringify(o) + "\n"); }
+  for (const [name, o] of Object.entries(files)) { total += Object.keys(o.facts).length; fs.writeFileSync(path.join(OUT, `${name}.json`), JSON.stringify(o) + "\n"); }
   if (!total) fs.rmSync(OUT, { recursive: true, force: true });
   console.log(`${total} long facts from ${names.length} signed batches. Now run scripts/import-facts.mjs, which lists their sources.`);
 }

@@ -33,7 +33,7 @@ import { readManifest, buildShards, buildSources, readLong, OUT, SOURCES_OUT, SH
 import { typedOk } from "../src/assets/js/util/typeset.js";
 import { plainKey, baseLetter } from "../src/assets/js/engine/plain-keys.js";
 import { blockedIn } from "../src/assets/js/engine/wordfilter.js";
-import { shortShard as pageShard, SHORTS } from "../src/assets/js/shorts/data.js";
+import { shortShard as pageShard, SHORTS, SHELVES, shelfOf, longFile } from "../src/assets/js/shorts/data.js";
 import { shortShard as cardShard, SHORT_FILES } from "../lib/og/resolve.js";
 import { STALE } from "./lib/stale-words.mjs";
 import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
@@ -117,7 +117,7 @@ if (!fs.existsSync(path.join(SITE, "facts", "index.html"))) {
   const search = JSON.parse(fs.readFileSync(path.join(SITE, "data", "facts.json"), "utf8"));
   chk(search.length === M.facts.length && search.every((x) => ids.includes(x.id) && x.topic && x.text), "the search's list has every fact", `${search.length}`);
   chk(fs.existsSync(path.join(SITE, "data", "fact-sources.json")), "the list of sources ships at /data/fact-sources.json");
-  const pages = fs.readdirSync(path.join(SITE, "facts")).filter((f) => f !== "index.html" && !TOPIC_IDS.includes(f));
+  const pages = fs.readdirSync(path.join(SITE, "facts")).filter((f) => f !== "index.html" && !TOPIC_IDS.includes(f) && !SHELVES.some(([id]) => id === f));
   chk(pages.length === 0, "no fact has a page of its own, only a topic's long facts together", some(pages));
   const shipped = fs.readdirSync(path.join(SITE, "data", "facts"));
   chk(shipped.length === SHARDS && shipped.every((f) => /^\d+\.json$/.test(f)), `the facts ship in ${SHARDS} files`, `${shipped.length}`);
@@ -204,7 +204,7 @@ if (B) {
   chk(statsMode, "the stats page names the run's mode, Fact");
 
   /* The long facts: a topic's come when its fold opens, and only then. */
-  const L = readLong(), of = (t) => L.filter((f) => f.topic === t).map((f) => f.id);
+  const L = readLong(), of = (t) => L.filter((f) => shelfOf(f) === t).map((f) => f.id);
   const asked = [];
   page.on("request", (r) => { const m = /\/data\/long-facts\/([a-z]+)\.json/.exec(r.url()); if (m) asked.push(m[1]); });
   const rowsIn = (t) => page.evaluate((x) => [...document.querySelectorAll(`[data-long-topic="${x}"] .lib-item__type`)].map((a) => a.getAttribute("href").split("=")[1]), t);
@@ -215,6 +215,21 @@ if (B) {
   const first = await page.getAttribute("[data-long-topic][open]", "data-long-topic");
   await page.waitForSelector(`[data-long-topic="${first}"] .short-row`, { timeout: 10000 });
   chk(asked.join() === first && (await rowsIn(first)).join() === of(first).join(), "Long opens the first topic and asks for that topic alone", asked.join());
+  await page.click('[data-long-topic="small-animals"] summary');
+  await page.waitForSelector('[data-long-topic="small-animals"] .short-row', { timeout: 10000 }).catch(() => {});
+  chk((await rowsIn("small-animals")).join() === of("small-animals").join() && asked.at(-1) === "animals", "a shelf of a topic shows its own facts, from the topic's file", asked.join());
+  /* A topic in two files: the second is a stand-in, since none is so long yet. */
+  await page.route("**/data/long-facts/plants*.json*", async (r) => {
+    const all = L.filter((f) => f.topic === "plants"), two = r.request().url().includes(longFile("plants", 2));
+    await r.fulfill({ json: { parts: 2, facts: Object.fromEntries((two ? all.slice(40) : all.slice(0, 40)).map((f) => [f.id, f])) } });
+  });
+  await page.click('[data-long-topic="plants"] summary');
+  await page.waitForSelector('[data-long-topic="plants"] .short-row', { timeout: 10000 }).catch(() => {});
+  const firstForty = (await rowsIn("plants")).length;
+  await page.click('[data-long-topic="plants"] .lc-more button');
+  await page.waitForFunction(() => document.querySelectorAll('[data-long-topic="plants"] .short-row').length > 40, null, { timeout: 10000 }).catch(() => {});
+  chk(firstForty === 40 && (await rowsIn("plants")).join() === of("plants").join() && await page.locator('[data-long-topic="plants"] .lc-more button').count() === 0, "a topic in two files shows the first, and Show more brings the second", `${firstForty}`);
+  await page.unroute("**/data/long-facts/plants*.json*");
   await page.route("**/data/long-facts/earth.json*", (r) => r.abort());
   await page.click('[data-long-topic="earth"] summary');
   const again = page.locator('[data-long-topic="earth"] button', { hasText: "Try again" });

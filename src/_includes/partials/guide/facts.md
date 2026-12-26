@@ -21,7 +21,7 @@ Search the facts by their words. **Filters** keep one topic, one length, or the 
 {% if facts.long.length -%}
 ### Short and long facts
 
-Above the list, **Short** and **Long** switch between the two kinds. The {{ facts.list.length | num }} short facts are one or two sentences. The {{ facts.long.length | num }} long facts are two to four, listed by topic, each with the source it was checked against named under it. Open a topic to load its facts. Each topic also has a page of its own, which works without scripts, such as [Animals](/facts/animals/). A long fact types on the practice page and reads in the reader as a short one does, and its results card names the source.
+Above the list, **Short** and **Long** switch between the two kinds. The {{ facts.list.length | num }} short facts are one or two sentences. The {{ facts.long.length | num }} long facts are two to four, listed by topic, each with the source it was checked against named under it. Open a topic to load its facts. Each topic also has a page of its own, which works without scripts, such as [Animals](/facts/animals/). Insects and other small animals have their own place, beside Animals. A long fact types on the practice page and reads in the reader as a short one does, and its results card names the source.
 
 {% if site.accounts.enabled -%}
 A long fact can also be typed as a ranked run. Choose Long facts under Another run on [Ranked runs](/ranked/). The server picks the fact from a fixed set, so everyone on a board types from the same texts. Each run counts toward your [rating](/guide/rating/), as the kind Long facts.

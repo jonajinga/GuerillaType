@@ -13,7 +13,7 @@ The whole of what a fresh helper needs for one batch of long facts: 65 are writt
 5. For each fact name the encyclopedia **article on the fact's own subject**, not the page's: a fact on Greenland's ice goes with "Greenland ice sheet", not "Glacier".
 6. Run `node <repository>/scripts/facts/pages/lint.mjs <folder>/facts.json` and mend what it reports without loosening the truth. Then `TOOL articles`.
 
-Topics are `space animals plants fossils earth oceans physics chemistry numbers language inventions flight geography history arts`. Choose each fact's topic by what that fact tells, not by its page: a royal tomb is history, though the page is on early writing. Nothing on the health of the human body.
+Topics are `space animals plants fossils earth oceans physics chemistry numbers language inventions flight geography history arts`. Choose each fact's topic by what that fact tells, not by its page: a royal tomb is history, though the page is on early writing. A fact of the topic `animals` about an insect, a spider, a snail, a mite, a worm, or another small animal with no backbone that does not live in the sea also has `"shelf": "small-animals"`. Nothing on the health of the human body.
 
 ## The rules for each fact
 

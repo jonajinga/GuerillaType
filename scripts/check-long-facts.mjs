@@ -52,8 +52,10 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import FACTS_DATA from "../src/_data/facts.js";
+import { shelfOf } from "../src/assets/js/shorts/data.js";
 import { gzipSync } from "node:zlib";
-import { batchNames, readBatch, signOff, signedBatches, buildTopics, cacheFile, OUT, BANDS, wordCount, NOTES_DIR } from "./import-long-facts.mjs";
+import { batchNames, readBatch, signOff, signedBatches, buildFiles, cacheFile, OUT, BANDS, wordCount, NOTES_DIR } from "./import-long-facts.mjs";
 import { typesetProse, typedOk } from "./lib/typeset.mjs";
 import { plainKey, baseLetter } from "../src/assets/js/engine/plain-keys.js";
 import { blockedIn } from "../src/assets/js/engine/wordfilter.js";
@@ -227,8 +229,8 @@ if (!names.length) {
 console.log("\n## C. The built files");
 {
   const built = signedBatches();
-  const want = buildTopics(built);
-  const total = Object.values(want).reduce((n, o) => n + Object.keys(o).length, 0);
+  const want = buildFiles(built);
+  const total = Object.values(want).reduce((n, o) => n + Object.keys(o.facts).length, 0);
   const have = fs.existsSync(OUT) ? fs.readdirSync(OUT) : [];
   const wrong = [];
   for (const [topic, o] of Object.entries(want)) {
@@ -261,24 +263,28 @@ console.log("\n## D. The topics");
     /* The build drops quotes and moves attributes about, so each is read on its own. */
     const html = fs.readFileSync(page, "utf8"), all = signedBatches().flatMap(readBatch);
     const folds = [...html.matchAll(/<details\b([^>]*)>([\s\S]*?)<\/details>/g)]
-      .map((m) => ({ topic: (/data-long-topic="?([a-z]+)/.exec(m[1]) || [])[1], open: /\sopen(?=[\s=]|$)/.test(m[1]), body: m[2] })).filter((d) => d.topic);
-    chk(folds.length === topics.length && folds.every((d, i) => d.open === (i === 0)), "each topic is a fold, and only the first is open", `${folds.length} folds`);
+      .map((m) => ({ topic: (/data-long-topic="?([a-z-]+)/.exec(m[1]) || [])[1], open: /\sopen(?=[\s=]|$)/.test(m[1]), body: m[2] })).filter((d) => d.topic);
+    const shelves = FACTS_DATA.longTopics.map((x) => x.id), PAGES = FACTS_DATA.longPages;
+    chk(folds.length === shelves.length && folds.every((d, i) => d.open === (i === 0)), "each shelf is a fold, and only the first is open", `${folds.length} folds`);
     chk(folds.every((d) => new RegExp(`href="?/facts/${d.topic}/`).test(d.body)) && /<noscript><style>#facts-long\[hidden\]/.test(html), "without scripts the folds show, each with the way to its topic's page");
     chk(!/fact=lf-/.test(html), "/facts/ holds no long fact itself");
     /* The most the page may be, compressed (plans/facts.md): 60 KB. */
     const kb = gzipSync(html, { level: 6 }).length / 1000;
     chk(kb < 60, "/facts/ is under 60 KB compressed", `${kb.toFixed(1)} KB`);
     const bad = [], fat = [];
-    for (const t of topics) {
-      const p = `_site/facts/${t}/index.html`, h = fs.existsSync(p) ? fs.readFileSync(p, "utf8") : "";
+    for (const t of shelves) {
+      /* A long shelf runs over several pages, each with the way to the rest. */
+      const own = PAGES.filter((x) => x.id === t), parts = own.map((x) => { const p = `_site${x.url}index.html`; return fs.existsSync(p) ? fs.readFileSync(p, "utf8") : ""; });
+      const h = parts.join("\n");
+      if (own.length > 1 && !parts.every((x) => own.every((o) => x.includes(o.url)))) bad.push(`${t}: a page without the way to the others`);
       const ids = [...h.matchAll(/\/read\/\?fact=(lf-[a-z]+-\d+)/g)].map((m) => m[1]).sort().join();
-      if (ids !== all.filter((f) => f.topic === t).map((f) => f.id).sort().join()) bad.push(t);
-      const n = gzipSync(h, { level: 6 }).length / 1000; if (n >= 60) fat.push(`${t} ${n.toFixed(1)} KB`);
+      if (ids !== all.filter((f) => shelfOf(f) === t).map((f) => f.id).sort().join()) bad.push(t);
+      parts.forEach((x, i) => { const n = gzipSync(x, { level: 6 }).length / 1000; if (n >= 60) fat.push(`${own[i].url} ${n.toFixed(1)} KB`); });
     }
-    chk(bad.length === 0, "each topic's page lists every long fact of that topic once", some(bad));
-    chk(fat.length === 0, "each topic's page is under 60 KB compressed", some(fat));
+    chk(bad.length === 0, "each shelf's pages list every long fact of it once", some(bad));
+    chk(fat.length === 0, "each of these pages is under 60 KB compressed", some(fat));
     const map = fs.readFileSync("_site/sitemap.xml", "utf8");
-    chk(topics.every((t) => map.includes(`/facts/${t}/`)), "the site map for search engines names every topic's page");
+    chk(PAGES.every((x) => map.includes(x.url)), "the site map for search engines names every one of these pages", `${PAGES.length}`);
   }
 }
 

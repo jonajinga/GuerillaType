@@ -44,9 +44,18 @@ export function shortShard(kind, id) {
 
 /* A long fact (plans/rating-and-competition.md, "Long facts") is a fact
    whose id starts "lf-" and names its topic: "lf-space-0012". The long
-   facts are kept a file to a topic, /data/long-facts/<topic>.json, on the
-   data host (engine/data-url.js), each an object of records by id in the
-   list's order (scripts/import-long-facts.mjs). */
+   facts are kept by topic, on the data host (engine/data-url.js), in files
+   of up to LONG_PART numbers each: /data/long-facts/<topic>.json, then
+   <topic>-2.json and on. A file is { parts, facts }: how many the topic
+   has, and its records by id in the list's order
+   (scripts/import-long-facts.mjs). */
+export const LONG_PART = 150;
+export const longPart = (id) => Math.ceil(Number(String(id).split("-").pop()) / LONG_PART);
+export const longFile = (topic, part) => (part > 1 ? `${topic}-${part}` : topic);
+/* A topic too large for one page has a second shelf: [id, name, topic]. A
+   fact on it names it (`shelf`); its id, its topic and its file stay. */
+export const SHELVES = [["small-animals", "Insects and other small animals", "animals"]];
+export const shelfOf = (r) => r.shelf || r.topic;
 export const isLongId = (id) => typeof id === "string" && id.startsWith("lf-");
 export const longTopic = (id) => { const m = /^lf-([a-z]+)-\d+$/.exec(String(id)); return m && TOPIC_NAME.has(m[1]) ? m[1] : null; };
 
@@ -73,19 +82,35 @@ export async function loadShort(kind, id) {
   if (!SHORTS[kind] || !isShortId(id)) return null;
   const long = kind === "fact" && isLongId(id);
   if (long && !longTopic(id)) return null;
-  const all = await shard(kind, long ? longTopic(id) : shortShard(kind, id), long);
+  const file = await shard(kind, long ? longFile(longTopic(id), longPart(id)) : shortShard(kind, id), long);
+  const all = long ? file.facts : file;
   const r = all && Object.prototype.hasOwnProperty.call(all, id) ? all[id] : null;
   if (!r || typeof r.text !== "string") return null;
   return { ...r, kind, title: shortTitle(kind, r), chapters: [{ title: "", paragraphs: [{ id: "p0", text: r.text }] }] };
 }
 
-/* A topic's long facts, in the list's order. Throws as loadShort does. */
-export const longFacts = async (topic) => Object.values(await shard("fact", topic, true));
+/* One file of a topic's long facts: { parts, facts }, the facts of one
+   shelf in the list's order. Throws as loadShort does. */
+export async function longFacts(topic, part, shelf) {
+  const file = await shard("fact", longFile(topic, part), true);
+  return { parts: file.parts, facts: Object.values(file.facts).filter((r) => shelfOf(r) === shelf) };
+}
+/* The long facts about one, on its shelf: its own file's, with the file
+   before or after when it stands at an end. */
+async function longNear(id) {
+  const topic = longTopic(id), part = longPart(id);
+  const file = await shard("fact", longFile(topic, part), true);
+  const shelf = file.facts[id] ? shelfOf(file.facts[id]) : topic;
+  let { facts } = await longFacts(topic, part, shelf);
+  for (let k = part + 1; k <= file.parts && facts.at(-1)?.id === id; k++) facts = [...facts, ...(await longFacts(topic, k, shelf)).facts];
+  for (let k = part - 1; k >= 1 && facts[0]?.id === id; k--) facts = [...(await longFacts(topic, k, shelf)).facts, ...facts];
+  return facts;
+}
 
 /* What Next and Previous go through, each row { id, text }: a line's whole
-   list, and for a fact its own topic's, long or short. */
+   list, and for a fact its own topic's, long or short (a long one's shelf). */
 export async function siblingRows(kind, id) {
-  if (kind === "fact" && isLongId(id)) return longFacts(longTopic(id));
+  if (kind === "fact" && isLongId(id)) return longNear(id);
   const r = await fetch(`/data/${SHORTS[kind].dir}.json`, { cache: "default" });
   const rows = r.ok ? await r.json() : [];
   if (!Array.isArray(rows)) return [];

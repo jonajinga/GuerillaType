@@ -13,21 +13,39 @@ const row = (f) => `<li class="lib-item lc-row short-row"><div class="lib-item__
   + `<p class="lib-item__line">${Number(f.words)} words · Source: <a href="${esc(f.source.url)}" rel="noopener">${esc(f.source.title)}</a>, ${esc(f.source.publisher)}</p></div>`
   + `<a class="btn btn--small lib-item__type" href="/read/?fact=${esc(f.id)}" aria-describedby="${esc(f.id)}">Read</a></li>`;
 
+/* The next file of the fold's topic, drawn under what is there. A fold of a
+   topic in several files shows the first and offers the rest a file at a
+   time; a file with nothing for this shelf is passed over. */
 async function fill(fold) {
   if (fold.dataset.longState) return;
   fold.dataset.longState = "wait";
-  const topic = fold.dataset.longTopic, body = fold.querySelector("[data-long-body]");
+  const shelf = fold.dataset.longTopic, topic = fold.dataset.longOf, body = fold.querySelector("[data-long-body]");
+  let ul = body.querySelector("ul");
   const again = body.contains(document.activeElement);
-  body.innerHTML = '<p class="lib-item__line" role="status">Loading the facts.</p>';
+  let foot = body.querySelector("[data-long-foot]");
+  if (!ul) { body.innerHTML = "<div data-long-foot></div>"; foot = body.firstChild; }
+  foot.innerHTML = '<p class="lib-item__line" role="status">Loading the facts.</p>';
   try {
-    const facts = await longFacts(topic);
-    body.innerHTML = `<ul class="lib-list lc-list" aria-labelledby="facts-long-${esc(topic)}">${facts.map(row).join("")}</ul>`;
-    fold.dataset.longState = "done";
-    if (again) body.querySelector("a").focus();
+    let part = Number(fold.dataset.longPart || 0), got;
+    do { part += 1; got = await longFacts(topic, part, shelf); } while (!got.facts.length && part < got.parts);
+    if (!ul) {
+      ul = document.createElement("ul");
+      ul.className = "lib-list lc-list";
+      ul.setAttribute("aria-labelledby", `facts-long-${shelf}`);
+      foot.before(ul);
+    }
+    const at = ul.children.length;
+    ul.insertAdjacentHTML("beforeend", got.facts.map(row).join(""));
+    fold.dataset.longPart = part;
+    const more = part < got.parts;
+    foot.innerHTML = more ? '<p class="lc-more"><button type="button" class="btn">Show more</button></p>' : "";
+    if (more) { delete fold.dataset.longState; foot.querySelector("button").addEventListener("click", () => fill(fold)); }
+    else fold.dataset.longState = "done";
+    if (again) ul.children[at]?.querySelector("a").focus();
   } catch {
-    body.innerHTML = '<p class="lib-item__line" role="status">These facts did not load. Check your connection and try again.</p><p><button type="button" class="btn btn--small">Try again</button></p>';
+    foot.innerHTML = '<p class="lib-item__line" role="status">These facts did not load. Check your connection and try again.</p><p><button type="button" class="btn btn--small">Try again</button></p>';
     delete fold.dataset.longState;
-    const b = body.querySelector("button");
+    const b = foot.querySelector("button");
     b.addEventListener("click", () => fill(fold));
     if (again) b.focus();
   }
@@ -37,7 +55,7 @@ export function mountLongFolds() {
   const seg = document.getElementById("facts-kind"), long = document.getElementById("facts-long");
   const short = document.querySelector("[data-lc-results]"), bar = document.querySelector('[data-lc="facts"]');
   const folds = [...long.querySelectorAll("[data-long-topic]")];
-  const fillOpen = () => { if (!long.hidden) for (const d of folds) if (d.open) fill(d); };
+  const fillOpen = () => { if (!long.hidden) for (const d of folds) if (d.open && !d.dataset.longPart) fill(d); };
   for (const d of folds) d.addEventListener("toggle", fillOpen);
   seg.addEventListener("click", (e) => {
     const b = e.target.closest("[data-facts-kind]");

@@ -1,21 +1,23 @@
 ---
 layout: layouts/base.njk
 pagination:
-  data: facts.longTopics
+  data: facts.longPages
   size: 1
   alias: topic
   addAllPagesToCollections: true
-permalink: "/facts/{{ topic.id }}/"
+permalink: "{{ topic.url }}"
 eleventyComputed:
-  title: "Long facts: {{ topic.name }}"
-  description: "{{ topic.facts.length }} long facts, {{ topic.name | lower }}: two to four sentences each, checked against a named source. Read one or type it."
+  title: "Long facts: {{ topic.name }}{% if topic.n > 1 %}, page {{ topic.n }}{% endif %}"
+  description: "{{ topic.total }} long facts, {{ topic.name | lower }}{% if topic.of > 1 %}, page {{ topic.n }} of {{ topic.of }}{% endif %}: two to four sentences each, checked against a named source. Read one or type it."
 ---
-{#- One topic's long facts, whole in the page: what a person without
+{#- A shelf of long facts, or one page of a long shelf (src/_data/facts.js, longPages), whole in the HTML: what a person without
     scripts and a search engine read, since /facts/ asks for a topic's facts
     only when its fold is opened (plans/facts.md, "The Facts page and the
     data host"). A row is the one shorts/long-folds.js draws. No script of
     its own. -#}
+{#- The first page has its way back from the breadcrumb; a second, one address deeper, has none (navigation.parentOf). -#}
 <header class="page-title ap-title">
+  {% if topic.n > 1 %}<a class="page-title__back" href="/facts/">{% inlineSvg "chevron-left" %}<span>Facts</span></a>{% endif %}
   <h1 class="page-title__heading">{{ topic.name }}</h1>
 </header>
 <ul class="lib-list lc-list">
@@ -29,3 +31,5 @@ eleventyComputed:
   </li>
   {%- endfor %}
 </ul>
+{% if topic.of > 1 %}{% import "partials/list-pager.njk" as lp %}{% set hrefs = [] %}{% for p in topic.pages %}{% set hrefs = (hrefs.push(p.url), hrefs) %}{% endfor %}
+{{ lp.pager("facts-pager", hrefs, topic.n - 1, "Pages of " + topic.name) }}{% endif %}

@@ -32,9 +32,9 @@ ogImageAlt: "Facts on GuerillaType: short checked facts to type"
 {#- By topic, each a fold with its count and the first one open. A fold holds the way to its topic's own page (facts-topic.njk) until it is opened; then its facts come from the data host (shorts/long-folds.js). Without scripts the folds stand open to view, and every fact is a link away. -#}
 <div id="facts-long" class="lc-groups" hidden>
 {%- for t in facts.longTopics %}
-<details class="lc-group lc-fold" data-long-topic="{{ t.id }}"{% if loop.first %} open{% endif %}>
+<details class="lc-group lc-fold" data-long-topic="{{ t.id }}" data-long-of="{{ t.topic }}"{% if loop.first %} open{% endif %}>
   <summary class="lc-fold__sum"><span class="lc-fold__words"><h2 class="lc-group__title" id="facts-long-{{ t.id }}">{{ t.name }}</h2><span class="lc-fold__count">{{ t.facts.length | num }} {{ "fact" if t.facts.length == 1 else "facts" }}</span></span><span class="lc-fold__chev" aria-hidden="true">{% inlineSvg "chevron-down" %}</span></summary>
-  <div data-long-body><p class="lib-item__line"><a href="/facts/{{ t.id }}/">{{ t.name }}: the long facts on one page</a></p></div>
+  <div data-long-body><p class="lib-item__line"><a href="/facts/{{ t.id }}/">{{ t.name }}: the long facts on a page of their own</a></p></div>
 </details>
 {%- endfor %}
 </div>

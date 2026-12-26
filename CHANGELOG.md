@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release TBA (facts-shelves): insects on a shelf of their own, and room for more facts (2026-12-26)
+
+- plans/facts.md, "Shelves, pages, and parts". The owner asked for the split of Animals and for new facts without a limit on their number.
+- "Insects and other small animals" is a fold on /facts/ and a page, /facts/small-animals/, with 36 of the 138. No fact's id, topic, or board changes.
+- A shelf of more than 130 facts runs over several plain pages (History has two), and a topic's data over several files of 150 ids each, which a fold brings with Show more. The files are { parts, facts } now. **Run `npm run r2-sync` before the deploy.**
+- Gates: `long-facts` counts shelves and pages; `facts` opens the new fold, and a topic made to stand in two files.
+
 ## Release 1074: the oldest long facts read again at their sources (2026-12-26)
 
 - Fifty of the 762 long facts live before release 1051, drawn by a seed written down first, and then the other 422 of the nine rated sets, were read whole at their pages by fresh readers (notes/fifty-live-facts.md). None was false in its main point. Twenty were false in a detail and 90 loosely said, and those are mended; two were cut.
