@@ -71,6 +71,7 @@
 */
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
+import { readFileSync } from "node:fs";
 import { extname, join, normalize, resolve, dirname } from "node:path";
 import { chromium } from "./lib/gate-browser.mjs";
 /* The quiet redesign (plans/quiet.md, S5 and S8): the press that reaches a control now one level down. */
@@ -753,6 +754,47 @@ chk(firstDiff === -1,
    reader can see what was compared. */
 chk(nodeSvg.includes("<svg width=\"1200\" height=\"630\""), "F. the compared SVG is a 1200x630 card",
   nodeSvg.slice(0, 48));
+
+/* F2 -- the person on the card is the person on the site. The picture is
+   drawn by the one call that draws a person (lib/og/look.js, drawLook),
+   so it wears the coat of the person's own character, in the fur for the
+   card's theme, and the color put on a part. A card that drew the head
+   its own way showed a plain gorilla in a cap of the wrong color. */
+{
+  const { COATS } = await import("../lib/og/body.js");
+  const { bodyId, DEFAULT_BODY } = await import("../lib/og/body-record.js");
+  const { DYES } = await import("../lib/og/dye.js");
+  const coat = "russet", color = "cobalt";
+  const who = { ...FIXTURE, handle: "QuietHeron", pic: "m:head:original:own" };
+  const cases = {
+    plain: { ...who, theme: "light" },
+    light: { ...who, theme: "light", body: bodyId({ ...DEFAULT_BODY, coat }) },
+    dark: { ...who, theme: "dark", body: bodyId({ ...DEFAULT_BODY, coat }) },
+    cap: { ...who, theme: "light", worn: ["head-cap"] },
+    dyed: { ...who, theme: "light", worn: ["head-cap", `dye-head-${color}`] },
+  };
+  const drawn = await inPage(() => pageF.evaluate(async (all) => {
+    const m = await import("/assets/js/share/local-card.js");
+    const out = {};
+    for (const [k, fx] of Object.entries(all)) {
+      const svg = await m.renderCardSvg(fx);
+      /* The picture rides in the card as a file of its own. */
+      out[k] = [...svg.matchAll(/href="(data:image\/svg\+xml[^"]*)"/g)].map((h) => {
+        const u = h[1].replace(/&amp;/g, "&"), at = u.indexOf(",");
+        return /;base64/.test(u.slice(0, at)) ? atob(u.slice(at + 1)) : decodeURIComponent(u.slice(at + 1));
+      }).join("\n");
+    }
+    return out;
+  }, cases), "F2. the shipped module draws a card with a person on it", {});
+  const has = (k, hex) => (drawn[k] || "").toLowerCase().includes(String(hex).toLowerCase());
+  chk(!!drawn.plain && /<svg/.test(drawn.plain), "F2. the card holds the person's picture as a drawing", (drawn.plain || "").slice(0, 60));
+  chk(has("light", COATS[coat].light) && !has("plain", COATS[coat].light), "F2. on a light card the picture wears the coat's fur for a light ground", COATS[coat].light);
+  chk(has("dark", COATS[coat].dark) && !has("dark", COATS[coat].light), "F2. on a dark card it wears the fur for a dark ground, and not the light one", COATS[coat].dark);
+  chk(!!drawn.cap && drawn.cap !== drawn.plain && drawn.dyed !== drawn.cap, "F2. a color put on the hat changes the hat on the card");
+  chk(has("dyed", DYES[color].color) && !has("cap", DYES[color].color), "F2. and the hat is in that color", DYES[color].color);
+  const lc = readFileSync(new URL("../src/assets/js/share/local-card.js", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  chk(/drawLook\(/.test(lc) && !/\b(markSvg|outfitSvgLoaded|outfitSvgLazy|outfitSvg|coatSvg)\(/.test(lc), "F2. the card's person is drawn by the one call and no other way");
+}
 await ctxF.close();
 
 // ================================================================ G

@@ -2,6 +2,14 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: the person on a shared picture is the person on the site (2026-12-26)
+
+- `plans/avatar-engine.md`, section 9, the first of what was still to do. The picture of a run made in the browser (`share/local-card.js`) dressed its person through a call of its own, which knew what was worn and nothing else: a person who had made a character with a coat, or put a color on a hat, was shown as the plain gorilla in the hat's first color. It now goes through the one call that draws a person (`lib/og/look.js`, `drawLook`), given what is worn, the colors on the parts, and the body.
+- No page's styles reach a picture file, so the coat is drawn in its fur for the card's theme: the light fur on a light card, the dark on a dark one, the measured pair of `lib/og/body.js`.
+- The body rides under the switch that what is worn rides under (Show what I wear), and only on a card that names the person. Nothing new leaves the browser: the picture is drawn there.
+- The link preview of a person's page is not in this release; it is drawn ahead of time by the build, and how a coat reaches it is a question still with the coordinating session.
+- Gate: `share-local-png`, section F2, which reads the picture out of the card and looks for the fur and the color; it also holds the card to the one call.
+
 ## Release 1042: sharper pictures in Coming to Light (2026-12-26)
 
 - plans/coming-to-light.md. The large picture the live site sent was the library's wide cut, blurred a little and pressed hard to lie behind a page. The game has a cut of its own now, 1,600 by 1,000, from the photograph's own file: `scripts/light-large.mjs`, fifty files of 6,702,019 bytes in all, for the data host. The crop is shared with `fetch-pictures.mjs` in `scripts/lib/picture-cut.mjs`, and a run of that script keeps the new files.
