@@ -408,4 +408,6 @@ html:not([data-signed-in]) .ev .mc-rows > [data-signed-in-only]:first-child + li
   [data-section-page="compete"][data-stand] .mc-lead .mc-lead__icon .icon{width:32px;height:32px}
   [data-section-page="compete"][data-stand] .mc-lead .mc-lead__label{font-size:var(--fs-600)}
   [data-section-page="compete"][data-stand] .mc-lead .mc-lead__go{display:none}
+  /* The triangle and the word stand in the middle of the card. */
+  [data-section-page="compete"][data-stand] .mc-lead .mc-lead__text{flex:none}
 }
