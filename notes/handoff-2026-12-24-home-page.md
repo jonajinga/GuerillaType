@@ -54,7 +54,8 @@ The owner said to build. The welcome stands at `/welcome/`, linked from nowhere 
 - **W3:** Learn the keys, Get faster, Read a book. Joined to the release branch.
 - **W4:** Play a game, Race a friend (Type a story without accounts), For a child. On `task/welcome`, with the key check mended; told to the coordinating session.
 - **W5:** the lower page: a shelf of twelve books, every place by name, For parents and For teachers. On `task/welcome`.
-- **Next:** W6, then W7 and W8 in the plan's order. Each other season's place is shown to the owner before it is built. The banner's place is W8.
+- **W6:** a line of the first screen is kept as a run, judged by the engine's own code, and counted toward time, the day, and Service, and toward no average, rank, mission, or best. On `task/welcome`, with the release branch merged.
+- **Next:** W7, then W8 in the plan's order. Each other season's place is shown to the owner before it is built. The banner's place is W8.
 - **With the race's branch** (`task/game-line`, which conflicts with the train in two files of its own; wait until it is joined): when it is joined, drop the welcome's four lines in `games/course/road.js` and call `rivalHome()` and `arrive()` from `pages/welcome-race-worker.js`.
 - **With the on-screen keyboard's branch:** agree how the welcome's line uses it without loading it before the first tap is answered.
 - **Pictures for the owner:** `notes/boards/home-page/index.html`, published privately; W1 to W4 are at its head.

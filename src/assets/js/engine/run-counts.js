@@ -24,8 +24,16 @@ export const MIN_MS = MIN_SECONDS * 1000;
 export const MIN_CHARS = MIN_WORDS * 5;
 export const WHOLE_TEXT_MODES = new Set(["quote", "dialogue", "dictionary", "lesson", "book", "idiom", "poem", "parable", "wikipedia", "speech", "song", "encyclopedia", "fact", "rhyme", "twister", "proverb", "riddle", "numbers", "morse", "blank", "math", "correspondence", "myth", "recipe"]);
 
+/* A line of the welcome (pages/welcome-keep.js), marked by the recorder: a
+   dozen words a newcomer types before anything else, and no test. It is a run
+   too short to count, whatever its length, so it counts toward no mission,
+   achievement, or coin that counts runs. No average, usual speed, or fastest
+   run is worked out from it either (`counted`, in each of those files); its
+   time, its characters, and its day count as any run's do. */
+export const isLine = (run) => !!run && run.pk === "line";
+
 export function countsAsRun(run) {
-  if (!run || typeof run !== "object") return false;
+  if (!run || typeof run !== "object" || isLine(run)) return false;
   return (Number(run.ms) || 0) >= MIN_MS || (Number(run.chars) || 0) >= MIN_CHARS || (run.end === 1 && WHOLE_TEXT_MODES.has(String(run.mode || "")));
 }
 

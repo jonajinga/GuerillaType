@@ -2004,6 +2004,14 @@ export default async function (eleventyConfig) {
     return out;
   });
 
+  /* The part of the test's engine that the welcome types its line by, as one
+     inline script's `var Engine` (lib/welcome-engine.js; src/welcome.njk). */
+  let welcomeEngine = null;
+  eleventyConfig.on("eleventy.before", () => { welcomeEngine = null; });
+  eleventyConfig.addShortcode("welcomeEngine", () => (welcomeEngine ??= esbuild.buildSync({
+    entryPoints: ["lib/welcome-engine.js"], bundle: true, minify: true, write: false, format: "iife", globalName: "Engine", legalComments: "none",
+  }).outputFiles[0].text.trim()));
+
   return {
     dir: {
       input: "src",

@@ -2,6 +2,24 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 1025: a story is kept under the layout it was typed on (2026-12-26)
+
+- `story/save-run.js` read the layout from the preferences, where it is never kept, so every picture story and unit of a subject was recorded as QWERTY. It reads the profile's settings, as the tests do. Runs kept before this stay as they were written, since what they were typed on is not known.
+
+## The welcome's lines are kept as runs, where nothing links to it (2026-12-25)
+
+- `/welcome/`, release W6 of `plans/home-page.md`. A line typed on the first screen is kept as a run: it is in History, its time and its day count, toward the streak, the daily goal, and Service, and it is synced as any run is. It is a word test of its words ("Words", "13 words"), typed as practice, so it sets no best, and it is marked `line` in the record (`pk`). A room's line is a demonstration and is not kept. With Save results off nothing is kept or written down.
+- A dozen words are no test, so a run so marked is one too short to count (`engine/run-counts.js`, `isLine`): it counts toward no mission, achievement, or coin that counts runs, and ticks no step of the Coach's plan. No average, usual speed, fastest run, starting pace, or class summary is worked out from it, and it feeds no level and no rank, as a picture story feeds none. A newcomer's first test is still the whole of their first average.
+- The mark travels inside the profile's own copy, which the account service stores and returns as it came, without reading it, so an older service keeps the run whole. What the service is told of the run itself is its time, accuracy, and keystrokes (Service), with no kind.
+- The figures are the engine's. The page's inline script judges and counts by the engine's own code, bundled into it at build time (`lib/welcome-engine.js`, 9.7 KB, 3.7 compressed), so typing lines up again at each space, speed counts whole right words, and Backspace with Ctrl takes back a word. Before, a letter left out put the rest of the line wrong, and the line never ended. A person's own typing rules (the assists, Stop on error, and the rest) are not applied here, and the run is recorded as standard.
+- The finished line is written to localStorage at its last key (`gt:welcome-lines`), and `pages/welcome-keep.js` types it again through `TypingEngine` and keeps what the engine says (`story/save-run.js`, which picture stories go on using as they did). The line is taken out of storage before it is recorded, and its id is its run's, so two tabs count it once. One left by a page that was closed is kept at the next visit to the welcome, on its own day. The engine is asked for when the page is idle after the first key, and runs only once the line is done.
+- `recordSession` takes a run's own time and id, for a run kept late, and says on `gt:run-recorded` whether the offer to install may follow. From the welcome it may not.
+- After a first line under 92% accuracy, Learn the keys is the filled button and opens its room. Next test is filled after every other.
+- A screen reader is told the start, each word as it is reached, and the end, in the test's own words, as much as Read the test aloud asks for (`a11y/test-reader.js`). The rooms say what they said.
+- A key typed with the words scrolled out of sight brings them back at once. With the focus on a link or a button down the page, or in the camp's line, the keys are left alone.
+- The race room's car goes by the page's own count of right letters, and Get faster ends on the result's own speed.
+- `welcome` has parts BA to BF: twelve lines typed with the same keys at the same times here and in the typing test, the run kept once, the key time with the engine arriving, the beginner's button, the words said, and the scroll. No word was added to the interface.
+
 ## Release 1024: a show in Fireworks swells toward its finale (2026-12-26)
 
 - The theme SHOW is in G major, which the booms are tuned to, and its chords use five notes, so any rocket that joins agrees with any of them. While the music plays, `join` rises by those five and not by semitones.
