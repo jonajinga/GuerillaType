@@ -1864,7 +1864,7 @@ describe("L4: the live group race", () => {
   });
 });
 
-/* Release tba: nobody presses Ready, and a group starts by itself. */
+/* release 1021: nobody presses Ready, and a group starts by itself. */
 describe("a group race starts by itself", () => {
   it("ten seconds after the latest person sat, with everyone here, ready or not, and tells each page when", async () => {
     const a = await signIn(), b = await signIn(), c = await signIn();
@@ -1968,7 +1968,7 @@ describe("a group race starts by itself", () => {
   });
 });
 
-/* Release tba (migration 0129): what a code is, for the page behind its link. */
+/* release 1021 (migration 0129): what a code is, for the page behind its link. */
 describe("what a code is", () => {
   it("says a race, its maker and who is in it as a seat shows them, with no id; and the same nothing for a code that ended and one that never was", async () => {
     const a = await signIn(), b = await signIn(), d = await signIn();
