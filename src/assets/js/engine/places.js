@@ -58,6 +58,31 @@ export function markTies(rows) {
   });
 }
 
+/* A race as its finish shows it (plans/good-company.md, sections 7 and
+   9): the rows of placeRows, and with them any pacer, a row with
+   `pacer: true`, which the site played. A place is between people. So:
+
+   - With fewer than two people in the race, counting neither a recording
+     nor a pacer, nobody has a place and nobody won: every `place` is 0,
+     which a list shows as no number. The order is still best first.
+   - With two people or more, people and recordings are placed as
+     placeRows places them, and a pacer has no place: it stands where its
+     time falls, with `place` 0, and takes no number from anyone.
+
+   A pacer types the race's own text to the end, so it is set among the
+   others by its time, as a person is. */
+export function placeRace(rows) {
+  const tagged = rows.map((r, k) => ({ ...r, _k: k }));
+  const order = placeRows(tagged);
+  const people = tagged.filter((r) => r.counted && !r.rec && !r.pacer).length;
+  const bare = ({ _k, ...r }) => r;
+  if (people < 2) return order.map((r) => bare({ ...r, place: 0, tied: false, won: false }));
+  const real = new Map(placeRows(tagged.filter((r) => !r.pacer)).map((r) => [r._k, r]));
+  return order.map((r) => bare(r.pacer ? { ...r, place: 0, tied: false, won: false } : { ...r, ...real.get(r._k) }));
+}
+/* How many people a race's rows hold. */
+export const peopleIn = (rows) => rows.filter((r) => r && r.counted && !r.rec && !r.pacer).length;
+
 /* True until someone leads: two racers or more, all on the same letter,
    and none past the first. `i` is the letters each has typed. A replay's
    clock starts at everyone's first key, so all stand at one, not none. */

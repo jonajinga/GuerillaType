@@ -121,9 +121,13 @@ export async function guestRace(request: Request, env: Env): Promise<Response> {
   /* Every text raced already: the oldest may come round again. */
   const pick = choose(not) ?? choose([]);
   const recs = pick ? await playable(env, "", pick.board, pick.recs, true) : [];
-  if (!pick || !recs.length) throw new HttpError(503, "nobody", "There is no recording to race just now. Try again in a few minutes.");
-  const note = await signNote(env, "race", { b: pick.board, s: pick.seed, r: recs.map((r) => ({ w: r.wpm, m: r.ms })) }, NOTE_MS, now);
-  return withRanks(json({ note, key: textKey(rankedText(pick.board, pick.seed)), board: pick.board, seed: pick.seed, recs }, request, env, { headers: NO_STORE }), env);
+  /* No recording to race (plans/good-company.md, GC1): a fresh text of
+     50 words, as Race now gives a signed-in person, and no recordings.
+     The page seats pacers there, which it makes itself; the service
+     knows nothing of them. */
+  const text = pick && recs.length ? { board: pick.board, seed: pick.seed } : { board: "words-50", seed: crypto.getRandomValues(new Uint32Array(1))[0]! };
+  const note = await signNote(env, "race", { b: text.board, s: text.seed, r: recs.map((r) => ({ w: r.wpm, m: r.ms })) }, NOTE_MS, now);
+  return withRanks(json({ note, key: textKey(rankedText(text.board, text.seed)), board: text.board, seed: text.seed, recs }, request, env, { headers: NO_STORE }), env);
 }
 
 /* POST /live/guest-race/run */

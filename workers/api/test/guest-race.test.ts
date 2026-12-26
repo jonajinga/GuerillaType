@@ -142,8 +142,33 @@ describe("Race now without an account", () => {
     const r = await race();
     expect(r.body.recs.map((x: any) => [x.handle, x.pic, x.wpm])).toEqual([[null, null, 55]]);
     expect((await call("PUT", "/live/visitors-switch", { h: b.h, body: { on: false } })).status).toBe(200);
-    expect((await race()).status).toBe(503);
+    /* Nobody's run may be raced now: a fresh text and no recording, never a refusal. */
+    const alone = await race();
+    expect(alone.status).toBe(200);
+    expect(alone.body.recs).toEqual([]);
     expect((await call("GET", "/live/visitors-switch")).status).toBe(401);
+  });
+
+  it("gives a race where no run is kept: a fresh text of 50 words, no recording, and a run that is worked out", async () => {
+    const r = await race();
+    expect(r.status).toBe(200);
+    expect(r.body.board).toBe("words-50");
+    expect(Number.isInteger(r.body.seed)).toBe(true);
+    expect(r.body.recs).toEqual([]);
+    expect(typeof r.body.note).toBe("string");
+    expect(r.body.key).toMatch(/^t[0-9a-f]{8}$/);
+    /* Another press, another text. */
+    const again = await race();
+    expect(again.body.seed).not.toBe(r.body.seed);
+    const log = pack(typeRun(rankedText("words-50", r.body.seed), "words-50", { seed: 8 }));
+    const done = await call("POST", "/live/guest-race/run", { body: { note: r.body.note, log } });
+    expect(done.status).toBe(200);
+    expect(done.body.ok).toBe(true);
+    expect(done.body.of).toBe(1);
+    expect(done.body.wpm).toBeGreaterThan(0);
+    /* Nothing is kept of it, as of any race without an account. */
+    const kept = await env.DB.prepare("SELECT COUNT(*) AS n FROM live_race_runs").first<{ n: number }>();
+    expect(kept?.n ?? 0).toBe(0);
   });
 
   it("is an unknown route while live races are off, and refuses another site", async () => {

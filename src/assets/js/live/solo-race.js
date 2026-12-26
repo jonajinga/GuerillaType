@@ -84,11 +84,11 @@ export async function createSolo(api, wpm) {
       }
     },
     /* The replay and the chart, from what this tab holds, placed as the
-       service places them. */
+       finish places them: with one person in it, nobody has a place. */
     async getLiveReplay() {
       if (!mine) throw Object.assign(new Error("There is no replay of this race."), { status: 404 });
-      const { placeRows } = await import("../engine/places.js");
-      const rows = placeRows([
+      const { placeRace } = await import("../engine/places.js");
+      const rows = placeRace([
         { handle: "You", pic: null, rank: null, guest: true, you: true, shown: true, wpm: mine.wpm, acc: mine.acc, ms: mine.ms, log: mine.log, counted: true },
         ...race.recs.map((r) => ({ handle: r.handle || "A racer", pic: r.handle ? r.pic : null, rank: null, guest: false, you: false, shown: true, rec: true, wpm: r.wpm, acc: r.acc, ms: r.ms, log: r.log, counted: true })),
       ]);

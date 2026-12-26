@@ -70,6 +70,8 @@ export function createTrack({ id, racers, form, reduced = false }) {
       who.append(markNode(r.mark), el("span", "race-track__name", r.you ? "You" : r.name));
       whos.set(r.n, who);
       if (r.rec) { const h = el("span", "race-track__rec"); h.innerHTML = icon("history"); who.append(h); }
+      /* A pacer, played by the site (plans/good-company.md): its own sign, never a recording's. */
+      else if (r.pacer) { const h = el("span", "race-track__rec"); h.dataset.pacer = ""; h.innerHTML = icon("pacer"); who.append(h); }
       line.append(flag());
       root.append(who, line, figure);
     }

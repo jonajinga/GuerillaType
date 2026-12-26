@@ -21,6 +21,11 @@
         numbered apart, finishes at the speed beside its name, and
         reaches no service.
 
+     D. The finish, in node (engine/places.js, placeRace): with one
+        person in a race nobody has a place and nobody won; a pacer
+        never has a place and takes no number from anyone; two people
+        are placed exactly as before.
+
    The parts that open a browser (every seat signed wherever it shows,
    and counts that count people) join this gate with the pages.
 
@@ -134,6 +139,29 @@ console.log("\nC. the pacers of one race");
   ok(JSON.stringify(P.pacersOf(text, { seats: 4, speed: 44, seed: 9 })) === JSON.stringify(three) && JSON.stringify(P.pacersOf(text, { seats: 4, speed: 44, seed: 10 })) !== JSON.stringify(three), "the same race, the same pacers; another race, others");
   const src = readFileSync(resolve(ROOT, "src/assets/js/live/pacers.js"), "utf8") + readFileSync(resolve(ROOT, "src/assets/js/live/fill-seats.js"), "utf8");
   ok(!/\bfetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon|share\/|codec|api\b/.test(src.replace(/\/\*[\s\S]*?\*\//g, "")), "a pacer can post nothing: these files reach no service and no code that sends");
+}
+
+console.log("\nD. the finish: a place is between people");
+{
+  const { placeRows, placeRace, peopleIn } = await mod("src/assets/js/engine/places.js");
+  const me = { n: 0, you: true, counted: true, wpm: 44, ms: 21800 }, rec = { n: 100, rec: true, counted: true, wpm: 41, ms: 23400 };
+  const moss = { n: 401, pacer: true, counted: true, wpm: 44, ms: 22000 }, lichen = { n: 400, pacer: true, counted: true, wpm: 46, ms: 20900 };
+  const alone = placeRace([me, moss, lichen]);
+  ok(alone.map((r) => r.n).join() === "400,0,401", "one person and two pacers: the list is in order of time", alone.map((r) => r.n).join());
+  ok(alone.every((r) => r.place === 0 && r.won === false && r.tied === false), "nobody has a place, and nobody won");
+  const mixed = placeRace([me, rec, moss, lichen]);
+  ok(mixed.every((r) => r.place === 0 && !r.won) && mixed.length === 4, "one person, a recording, and pacers: still no place, since one person raced");
+  ok(placeRace([me, rec]).every((r) => r.place === 0 && !r.won) && placeRace([me]).every((r) => r.place === 0 && !r.won), "one person and a recording, or one person alone: no place and no win");
+  const other = { n: 1, counted: true, wpm: 50, ms: 19000 };
+  const two = placeRace([me, other]);
+  ok(JSON.stringify(two) === JSON.stringify(placeRows([me, other])), "two people: placed exactly as before");
+  const three = placeRace([me, other, rec, moss]);
+  ok(three.find((r) => r.n === 1).place === 1 && three.find((r) => r.n === 1).won && three.find((r) => r.n === 0).place === 2 && three.find((r) => r.n === 100).place === 3, "two people and a recording beside a pacer keep the places they would have without it");
+  ok(three.find((r) => r.n === 401).place === 0 && !three.find((r) => r.n === 401).won && three.map((r) => r.n).join() === "1,0,401,100", "the pacer stands where its time falls, with no place, and takes no number from anyone", three.map((r) => `${r.n}:${r.place}`).join(" "));
+  const dnf = placeRace([me, { n: 2, counted: false, wpm: 0, ms: 0 }, moss]);
+  ok(dnf[dnf.length - 1].n === 2 && dnf.every((r) => r.place === 0), "a run that did not count comes last, and is no second person");
+  ok(peopleIn([me, other, rec, moss]) === 2 && peopleIn([me, rec, moss]) === 1 && peopleIn([]) === 0, "people are counted without recordings and pacers");
+  ok(placeRace([me, moss]).every((r) => !("_k" in r)), "the rows come back as they went in");
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);
