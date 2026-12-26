@@ -34,7 +34,7 @@
         it; the picture page has no line for the owner.
      T. Node only. The tabs (release 259, the quiet pass, step 6;
         plans/quiet.md): src/you-picture.njk has one tablist of four
-        tabs, Character, Face, Bandana and More, in the editor's order,
+        tabs, Character, Face, Colors and More, in the editor's order,
         each a role=tab button with aria-selected and aria-controls
         naming its role=tabpanel, labelled by the tab; the first is the
         one Tab stop and every other panel starts hidden; the cut sits
@@ -356,7 +356,7 @@ console.log("\nT. The tabs (release 259)");
   chk(!!list && (njk.match(/picture-tabs[^"]*" role="tablist"/g) || []).length === 1 && (njk.match(/role="tablist"/g) || []).length === 2, "one tablist on the page, named, and one in the build's sheet", list && list[1]);
   const block = njk.slice(njk.indexOf('role="tablist"'), njk.indexOf("</div>", njk.indexOf('role="tablist"')));
   const tabs = [...block.matchAll(/\{ id: "([a-z]+)", name: "([^"]+)", also: "([^"]*)" \}/g)].map((m) => ({ id: m[1], name: m[2], also: m[3] }));
-  chk(JSON.stringify(tabs.map((t) => t.name)) === JSON.stringify(["Character", "Face", "Bandana", "More"]), "four tabs in the editor's order: Character, Face, Bandana and More", tabs.map((t) => t.name).join(", "));
+  chk(JSON.stringify(tabs.map((t) => t.name)) === JSON.stringify(["Character", "Face", "Colors", "More"]), "four tabs in the editor's order: Character, Face, Colors and More", tabs.map((t) => t.name).join(", "));
   chk(/role="tab" id="picture-tab-\{\{ t\.id \}\}" aria-controls="picture-panel-\{\{ t\.id \}\}" aria-selected="\{\{ 'true' if loop\.first else 'false' \}\}" tabindex="\{\{ '0' if loop\.first else '-1' \}\}"/.test(block), "each a role=tab button with aria-controls, aria-selected and one Tab stop, the first");
   const panels = [...njk.matchAll(/<div class="[^"]*" role="tabpanel" id="picture-panel-([a-z]+)" aria-labelledby="picture-tab-([a-z]+)"([^>]*)>/g)].map((m) => ({ id: m[1], by: m[2], hidden: /\bhidden\b/.test(m[3]) }));
   chk(JSON.stringify(panels.map((x) => x.id)) === JSON.stringify(tabs.map((t) => t.id)) && panels.every((x) => x.by === x.id), "a role=tabpanel for each tab, in order, labelled by its tab", JSON.stringify(panels));
