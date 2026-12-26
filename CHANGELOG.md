@@ -2,6 +2,14 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release TBA (whats-new-days): What's new as a month of days (2026-12-26)
+
+- The page held every entry, over a thousand of them, and was 78 phone screens tall. It holds the newest day now, under the calendar Stats has: `monthHtml` in `stats/viz-month.js` draws both, and the build draws this one, so with scripts off each day is a link.
+- The older entries are on a page for each week, from Monday (`src/changelog-week.njk`), titles that open. `pages/changelog-page.js` reads that page for a day pressed, for a search or a filter, and for an address that names an entry, whose day `/changelog/days.json` gives, so no second copy of the entries is built. Every address given out so far (`/changelog/#release-47`) opens its entry; `npm run changelog` tries the first, one in the middle, and one with no number. A day pressed is in the address (`#day-2026-12-23`).
+- From 1024 px the calendar stands beside the entries, and everything ends at one right edge; Roadmap is in the title's row.
+- For calm the page no longer counts as one that grows: its height is held at 3 screens on a phone and 2.4 at 1440. The days of a calendar are one control, since one of them is in the Tab order, and their numbers are content. The titles that open are controls, so the first screen holds 15 on a phone and 22 at 1440, over the ceiling of 11.
+- The list controls can show another set of rows (`restart`), add more at a press than they first show (`moreSize`), and leave no button standing for one to three rows (`spare`).
+
 ## Release 1027: six walks on the Moon (2026-12-26)
 
 - World by World: the Moon's own mode, six walks of ten lines (the owner, December 24, 2026): the seas, the craters, the mountains, the landing places, the poles, and the far side. Each line has a picture of its ground, and the light goes over it as the line is typed (`games/moon-walk.js`).
