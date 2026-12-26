@@ -32,6 +32,7 @@ import { unit as water } from "./earth-water.mjs";
 import { unit as weather } from "./earth-weather.mjs";
 import { unit as ocean } from "./earth-sea.mjs";
 import { unit as heart } from "./body-heart.mjs";
+import { unit as breathing } from "./body-breathing.mjs";
 import { unit as eating } from "./body-eating.mjs";
 import { unit as senses } from "./body-senses.mjs";
 import { unit as tones } from "./music-tones.mjs";
@@ -86,7 +87,7 @@ export const SUBJECTS = [
     { title: "Water and air", units: [water, weather, ocean] },
   ] }),
   subject({ id: "body", title: "The body", about: "How the parts of the body work.", close: "If you are worried about your health, talk to a doctor or an adult you trust.", groups: [
-    { title: "Inside the body", units: [heart, eating] },
+    { title: "Inside the body", units: [heart, breathing, eating] },
     { title: "Light and sound", units: [senses] },
   ] }),
   subject({ id: "music", title: "Music", about: "What a tone is, and how tones make a tune.", groups: [

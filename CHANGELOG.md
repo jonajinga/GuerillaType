@@ -2,13 +2,18 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: one breath, in The body (2026-12-26)
+
+- The fourth unit of The body, Breathing, for age 11 and up (art/stories/air.mjs, art/subjects/body-breathing.mjs). Twelve lines, six terms, and six questions, from four pages of public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-breathing.md). One small cloud of air is followed in by the nose, down to one air sac, and out again. No line or caption says "you", nobody is told how to breathe, and no movement in the drawing goes round.
+- The institute that three of the pages come from asks to be named in words of its own, so they stand as the publisher in the unit's list.
+
 ## Release tba: a new subject, The body (2026-12-26)
 
 - A ninth subject, The body, after The Earth, and the first unit written for it, The heart and the blood, for age 11 and up (art/stories/heart.mjs, art/subjects/body-heart.mjs). Twelve lines, six terms, and six questions, from four pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-heart.md). One red blood cell with a white ring is followed twice through the heart. By the rule of plans/the-body.md every sentence and caption stands on a page of the National Library of Medicine, and the notes name the words that carry it. Each unit of the subject ends with a line on whom to ask, which the page takes from the subject (close), and check-courses holds it.
 - The second unit of The body, Eating, for age 11 and up (art/stories/eat.mjs, art/subjects/body-eating.mjs). Twelve lines, six terms, and six questions, all twelve lines from one page of a public body, read against it by somebody who had not written them, and signed (notes/boards/stories/unit-eating.md). One bite of a sandwich is followed from the mouth to the end. Its starch is a chain of beads, its protein a chain of blocks, and its fat one piece, and each comes apart only where a page says so.
 - The third unit of The body, Seeing and hearing, for age 11 and up (art/stories/see.mjs, art/subjects/body-senses.mjs). Twelve lines, six terms, and six questions, from three pages of public bodies, one of them made for children, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-senses.md). One hand bell is rung once. Its light is followed through an eye and its sound through an ear, step for step alike, to the brain. The words tell what an eye and an ear do, and never what anybody sees or hears.
 - Subjects sets three folded cards to a row, since there are nine, and two where the text is large or the page very narrow. All of them are on the first screen, and the page is shorter than it was with eight. On a phone the arrow stands on the picture's corner, so that a name has the whole width.
-- Seventeen movements in ten drawings, seven of them already on the site, were written and never seen: the picture came to the right place in one jump. The rule that fades every group counts for more than a rule for one group by its class. Each of those rules now names the element too, and check-courses and check-picture-story hold it (stuckMoves in lib/drawings.js).
+- Some movements in ten drawings, seven of them already on the site, were written and never seen: the picture came to the right place in one jump. The rule that fades every group counts for more than a rule for one group by its class. Each of those rules now names the element too, and check-courses and check-picture-story hold it (stuckMoves in lib/drawings.js).
 
 ## A room of a game with friends carries how each seat looks (2026-12-26)
 

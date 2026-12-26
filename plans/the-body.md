@@ -20,18 +20,18 @@ No reader here has medical training. So:
 
 ## The units
 
-The subject opens as one release with three units: The heart and the blood, Eating, and Seeing and hearing (the coordinating session, in the owner's place, December 26, 2026).
+The subject opens as one release with three units: The heart and the blood, Eating, and Seeing and hearing (the coordinating session, in the owner's place, December 26, 2026). Breathing follows them.
 
 | Unit | Teaches | The one thing to follow | Stands |
 | --- | --- | --- | --- |
 | 1. Bones and muscles | what bones do; joints; how a muscle moves a bone | one arm that lifts one cup | written last; waits for a host |
 | 2. The heart and the blood | four chambers, valves, two pumps | one red blood cell, twice through the heart | written first; sets the look of the figure |
-| 3. Breathing | the way of the air; oxygen in, carbon dioxide out | one breath | can be written |
+| 3. Breathing | the way of the air; oxygen in, carbon dioxide out | one breath | written fourth |
 | 4. Eating | the way through | one bite of a sandwich | written second |
 | 5. Seeing and hearing | light to the retina; sound to the cochlea | one bell that rings: its light and its sound | written third |
 | 6. The brain and the nerves | signals, there and back | the message of a touch on a prickly leaf, with no hurt drawn | waits for a host |
 
-**The figure** is a plain person in outline on a sheet of paper, facing the reader, with its head turned to the side in Eating and in Seeing and hearing, neither a boy nor a girl, with its parts as flat shapes laid on. Its right side is at the reader's left.
+**The figure** is a plain person in outline on a sheet of paper, facing the reader, with its head turned to the side in Breathing, in Eating, and in Seeing and hearing, neither a boy nor a girl, with its parts as flat shapes laid on. Its right side is at the reader's left.
 
 ## The hosts
 
