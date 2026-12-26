@@ -22,7 +22,7 @@ import { readFile, writeFile, mkdir, rm } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { low } from "../src/assets/js/search-core.js";
+import { low, titleRows } from "../src/assets/js/search-core.js";
 import { shardOf, wordsOf, STOP } from "../lib/agent-search-keys.js";
 
 const ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "..");
@@ -43,7 +43,7 @@ async function main() {
   for (const p of pages.pages || []) {
     if (p && p.title && p.url && !p.alias) all.push({ page: p, words: keyWords(p.title, p.section, p.keywords) });
   }
-  for (const r of titles.rows || []) {
+  for (const r of titleRows(titles)) {
     if (Array.isArray(r) && r[1] && r[3]) all.push({ row: r, words: keyWords(r[1], String(r[2] || "").replace(/\d+/g, " ")) });
   }
 

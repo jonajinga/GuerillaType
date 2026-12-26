@@ -115,7 +115,7 @@ console.log("\nF. the time a query takes");
     const titles = existsSync(tf) ? JSON.parse(readFileSync(tf, "utf8")) : { rows: [] };
     const want = new Set();
     for (const r of titles.rows || []) {
-      if (!Array.isArray(r) || !r[1] || !r[3]) continue;
+      if (!Array.isArray(r) || !r[1]) continue;
       for (const w of wordsOf(low(`${r[1]} ${String(r[2] || "").replace(/\d+/g, " ")}`))) if (w.length > 1 && !STOP.has(w)) want.add(shardOf(w));
     }
     const lost = [...want].filter((k) => { const f = join(dir, `${k}.json`); return !existsSync(f) || !(JSON.parse(readFileSync(f, "utf8")).rows || []).length; });

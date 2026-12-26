@@ -60,6 +60,8 @@
     document.querySelectorAll("h2, h3").forEach(function (h) { var t = said[h.textContent.trim()]; if (t) h.textContent = t; });
   });
   var link = function (row, i) { return open(row[i]); };
+  /* Search's titles with their addresses whole (search-core.js). */
+  {{ titleRows | safe }}
   var some = function (d, keep) { var o = {}; Object.keys(d).forEach(function (k) { if (keep[k]) o[k] = d[k]; }); return o; };
   /* A day's pick that is no part of a child's place (a poem among them,
      since the day's poems are for everyone) gives way to one that
@@ -84,7 +86,7 @@
     "/data/library-list.json": function (d) { d.books = d.books.filter(function (b) { return mine[b[0]]; }); return d; },
     "/data/library-covers.json": function (d) { d.books = some(d.books, mine); return d; },
     "/data/library-similar.json": function (d) { return AT.map(function (i) { return (d[i] || []).filter(function (n) { return n in to; }).map(function (n) { return to[n]; }); }); },
-    "/data/search-titles.json": function (d) { d.rows = d.rows.filter(function (r) { return link(r, 3); }).map(function (r) { return d.kinds[r[0]] === "Author" ? [r[0], r[1], "", r[3]] : r; }); return d; },
+    "/data/search-titles.json": function (d) { d.rows = titleRows(d).filter(function (r) { return link(r, 3); }).map(function (r) { return d.kinds[r[0]] === "Author" ? [r[0], r[1], "", r[3]] : r; }); delete d.at; return d; },
     "/data/authors.json": function (d) { return d.filter(function (a) { return authors[a[0]]; }).map(function (a) { return [a[0], a[1], ""]; }); },
     "/data/stories.json": function (d) { return d.filter(function (s) { return stories[s.slug]; }); },
     "/data/speeches.json": function () { return []; },
