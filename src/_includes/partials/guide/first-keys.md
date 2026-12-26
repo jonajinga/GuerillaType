@@ -1,25 +1,41 @@
 ## First keys
 
-First keys is for a child who is new to a keyboard, and most of all for one who cannot read yet. It asks for one key at a time. A voice says which, the key stands large on the screen, and a hand points to it on a drawn keyboard.
+First keys is for a child who is new to a keyboard, and most of all for one who cannot read yet. It asks for one key at a time. The key stands large on the screen, a hand points to it on a drawn keyboard, and a small light sits on the thing to look at.
 
 Open [First keys](/first-keys/) from the [lessons page](/lessons/). Sit beside the child the first time.
 
+### The path
+
+First keys opens on a path of stops up a hill. Each stop's sign is a small keyboard with its keys in brass, and each stop is a place of its own. Press a stop, or press Enter or any letter, and the stop that is next begins. A stop that is done has its lantern lit.
+
 ### Start with a name
 
-Type the child's name, and its letters stand above it as keys. Press **Letters**. The letters of the name come one after another, twice. With no name typed, A, B, and C come. The first time each key is lit. The second time the child looks for it, and **Again**, the button with the speaker, lights it. Without a voice the button has a hand, and is **Show me**.
+The first stop asks for the child's name, and its letters stand above it as keys. Press **Letters**. The letters of the name come one after another, twice. The first time each key is lit. The second time the child looks for it.
 
-Any finger will do. A wrong key shows the right one again, and nothing is said of the mistake. There is no clock and no speed.
+### Every letter, a few at a time
+
+The stops after it hold the whole keyboard, six letters at a time. Each letter hangs in the place, and its key lights it. Any finger will do: where the keys are comes first, and which finger presses them comes later, at about eight.
+
+A lesson takes a few minutes. Short and often is best, and fifteen minutes is plenty for one day. After three lessons the button says **Done for today**, and a child may go on.
+
+A keyboard shows a child where a letter is. It does not teach the letter as well as a pencil does, so write the letters on paper too.
+
+### A wrong key
+
+A wrong key shows the right one again: the hand and the light go to it, and nothing is said of the mistake. There is no clock and no speed.
 
 ### The two bumps
 
-The button with two keys on it, **Two bumps**, is for a child of about seven who is ready to use the right fingers. F and J are the keys on it, and have small bumps that the pointing fingers can feel. After them come the keys beside them, D and K. On another keyboard layout the bumps are under other letters, and First keys asks for those.
+The last stop is for a child of about eight who is ready to use the right fingers. F and J are the keys on it, and have small bumps that the pointing fingers can feel. After them come the keys beside them, D and K. On another keyboard layout the bumps are under other letters, and First keys asks for those.
 
 On a tablet or a phone with no keyboard of its own, the child presses the drawn keys. That teaches where letters are, and not which finger to use, so the two bumps are left out there.
 
 ### The voice in First keys
 
-The voice is the device's own, and no voice that runs on a server is used. Turn off **Voice** to go without. Where a device has no voice, the hand and the words on the screen do the work. [Spoken words](/settings/accessibility/#pref-speech) in Settings holds which voice it is and how loud.
+The voice is the device's own, and no voice that runs on a server is used. It says a key the first time that key is asked for, and then it is quiet. **Again**, the button with the speaker, calls it back and lights the key. When a child waits, the hand goes to the key first, and the voice speaks only after that.
+
+**Voice** and **Sound** are on the sheet behind the i on the page. Turn off **Voice** to go without. Where a device has no voice, the button has a hand, and is **Show me**. Turn off **Sound** to go without the notes; no sound is the only sign of anything. [Spoken words](/settings/accessibility/#pref-speech) in Settings holds which voice it is and how loud.
 
 ### What First keys keeps
 
-Nothing but whether the voice is on. The name is not saved or sent, and no key pressed here is counted in your stats.
+Which stops are done, and whether the voice and the sounds are on. It stays in this browser. The name is not saved or sent, and no key pressed here is counted in your stats.

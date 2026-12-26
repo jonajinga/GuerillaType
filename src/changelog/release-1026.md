@@ -1,7 +1,7 @@
 ---
 release: 1026
 date: 2026-12-26
-order: 1067
+order: 1068
 title: "From the Sun to Pluto"
 labels: [games]
 ---

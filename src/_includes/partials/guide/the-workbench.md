@@ -78,7 +78,7 @@ A trial is seen only on this page. It is not saved, no one else sees it, and it 
 - **Save a 3D model** gives a file that 3D programs open. On an iPhone or an iPad it says **See it on your desk**, and stands the keyboard in front of you at its true size.
 - **Save a sticker** gives a picture 10 inches wide with a white edge and nothing behind it, ready for a printer.
 - **Save where the keys stand** gives a file in the format that keyboard layout editors share. **Open a file of key positions** reads one, and puts that board on the workbench as a board of your own.
-- **Save the plate for a cutter**, **Save the case for a 3D printer**, and **Save a keycap for a 3D printer** are in millimeters, for switches with a cross-shaped stem. The case is an open tray without screw holes. Print one keycap and try it before you make the rest.
+- **Save the plate for a cutter**, **Save the case for a 3D printer**, and **Save a keycap for a 3D printer** are in millimeters, for switches with a cross-shaped stem. The case is an open tray without screw holes. Print one keycap and try it first.
 
 {% if site.accounts.enabled -%}
 ### Trying another person's keyboard

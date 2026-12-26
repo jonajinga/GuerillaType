@@ -502,7 +502,9 @@ const PAGE_CSS_RULES = [
   /* The 1911 encyclopedia, A to Z (release 264), on the dictionary's
      pattern and its stylesheet. */
   [/^\/library\/encyclopedia\/$/, "dictionary"],
-  // The library's further pages of books (src/library.njk), a hundred to a page,
+  // The ways into the library: its kinds and its lengths.
+  [/^\/library\/(kinds|lengths)\/$/, "section"],
+  // The library's pages of all books (src/library-all.njk), a hundred to a page,
   // and the quotes' (src/quotes.njk), two hundred to a page.
   [/^\/(library|quotes)\/page\/\d+\/$/, "corpus"],
   [/^\/poetry\/(poets|shelves)\/$/, "corpus"],

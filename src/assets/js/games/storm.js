@@ -37,6 +37,24 @@ import { GALE } from "./score/themes.js";
 gameFolds();
 
 const nFragments = (n) => `${n} ${n === 1 ? "fragment" : "fragments"}`;
+/* Where the plate of a fragment's key and hand stands, in the stage's own
+   points: [left, top]. x, y, w, and tall are the fragment's box, W the
+   stage's width, pw and ph the plate's size, and keeper the figure's box as
+   [left, top, right, bottom]. To the right of the fragment, else to its
+   left, else under it, else over it: the first that lies inside the stage
+   and does not meet the keeper, with a little room. Kept apart from the
+   game so that the gate can ask it for every place a fragment can be. */
+export const PLATE_H = 52;
+export function plateSpot(x, y, w, tall, W, pw, ph, keeper) {
+  const [kx0, ky0, kx1, ky1] = [keeper[0] - 6, keeper[1] - 6, keeper[2] + 6, keeper[3] + 6];
+  const inside = ([hx, hy]) => hx >= 0 && hx + pw <= W && hy >= 0, clear = ([hx, hy]) => !(hx < kx1 && hx + pw > kx0 && hy < ky1 && hy + ph > ky0);
+  const mid = Math.max(4, Math.min(W - pw - 4, x)), up = Math.max(0, y - 8);
+  /* Beside the fragment first. Where the keeper stands in the way of all
+     four, the plate goes just past the keeper: to its right, to its left,
+     over it, or under it, on the fragment's own line where it can. */
+  const spots = [[x + w + 10, up], [x - 10 - pw, up], [mid, y + tall + 8], [mid, y - ph - 8], [kx1 + 1, up], [kx0 - pw - 1, up], [mid, ky0 - ph - 1], [mid, ky1 + 1], [kx1 + 1, Math.max(0, ky0 - ph - 1)], [Math.max(0, kx0 - pw - 1), Math.max(0, ky0 - ph - 1)]];
+  return spots.find((q) => inside(q) && clear(q)) || spots.find(inside) || spots[2];
+}
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 /* The key of a fragment that is hardest to find: a mark that takes Shift
@@ -132,8 +150,13 @@ export default {
       f.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
       f.ux = st.x(x + w / 2); f.uy = st.y(y + tall() / 2);
       if (hint && hint.f === f) {
-        const right = x + w + 10 + hint.w <= W, left = x - 10 - hint.w >= 0;
-        hint.el.style.transform = `translate3d(${(right ? x + w + 10 : left ? x - 10 - hint.w : Math.max(4, Math.min(W - hint.w - 4, x))).toFixed(1)}px, ${(right || left ? Math.max(0, y - 8) : y + tall() + 8).toFixed(1)}px, 0)`;
+        /* The plate that names the key and the hand stands beside its
+           fragment: to the right, else to the left, else under it, else over
+           it. It never lies on the keeper: a place that would meet the
+           figure is passed over for the next. */
+        const k = scene.keeper, at = plateSpot(x, y, w, tall(), W, hint.w, PLATE_H, [st.px(k[0]), st.py(k[1]), st.px(k[2]), st.py(k[3])]);
+        hint.el.style.transform = `translate3d(${at[0].toFixed(1)}px, ${at[1].toFixed(1)}px, 0)`;
+        hint.at = at;
       }
     }
     /* The fragment the beam rests on. */
@@ -314,7 +337,7 @@ export default {
         const a = aimed();
         return {
           beam: { ...scene.beam, on: a && a.text }, lamps: scene.lamps, spare: st.spare,
-          score, cleared, combo, shields: storm.shields, leaks, load: loadAt(api.gameMs, api.pace), hint: hint ? hint.el.textContent : "",
+          score, cleared, combo, shields: storm.shields, leaks, load: loadAt(api.gameMs, api.pace), hint: hint ? hint.el.textContent : "", keeper: scene.keeper.map((v, i) => (i % 2 ? st.py(v) : st.px(v))), stage: [W, H],
           fragments: storm.live.map((f) => ({ text: f.text, p: f.p, lane: f.lane, fallMs: f.fallMs })),
         };
       },

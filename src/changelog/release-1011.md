@@ -1,7 +1,7 @@
 ---
 release: 1011
 date: 2026-12-26
-order: 1052
+order: 1053
 title: "A gecko, a small cone, and a block on a spring"
 labels: [lessons]
 ---

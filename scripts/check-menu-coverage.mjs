@@ -1812,6 +1812,8 @@ for (const w of WIDTHS.filter((x) => x.how === "panels")) {
     "/keyboard/shelf/": { href: "/keyboard/", label: index.get("/keyboard/") },
     "/keyboard/your-hands/": { href: "/keyboard/", label: index.get("/keyboard/") },
   };
+  /* So do the ways into the library, from its front page. */
+  for (const u of pages) if (/^\/library\/(kinds|lengths|translated)\/$/.test(u)) OWN_BACK[u] = { href: "/library/", label: "Books" };
   /* So do the drills of a language, whose title has Drills over it. */
   for (const u of pages) if (/^\/drills\/[^/]+\/$/.test(u)) OWN_BACK[u] = { href: "/drills/", label: "Drills" };
   const twoBacks = [];

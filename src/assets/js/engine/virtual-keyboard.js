@@ -38,14 +38,15 @@
    Its keys keep the size a thumb needs, so its form stays its own. */
 
 import { typingLayers, layoutFits } from "./keyboard-layers.js";
-import { getLayout, layoutTitle, LAYOUT_LIST, LAYOUT_FAMILIES } from "./layouts.js";
+import { getLayout, layoutTitle, fingerForKey, LAYOUT_LIST, LAYOUT_FAMILIES } from "./layouts.js";
 import { createTouchKeys, nearestKey, charOf } from "./touch-keys.js";
 import { icon } from "../util/icons.js";
 import { offerKeys } from "../keyboards/touch-choice.js";
 
 let host = null, area = null, bar = null, mounted = false, opts = {};
 let L = null;               // the layers for the layout and text
-let nextCh = null, free = false;
+let sides = [], side = 0, byHand = false;   // a text in two alphabets: the layers of each, the one shown, and whether a finger chose it
+let nextCh = null, nextNear = null, free = false;
 let keys = [], boxes = null, old = [];
 let lastPointerAt = -1e9, ro = null, off = null;
 let dress = null;           // the build on it (keyboards/tapped.js), once loaded
@@ -82,6 +83,7 @@ const T = createTouchKeys({
   changed(s) { if (host.dataset.layer !== String(s.layer)) draw(); else label(); },
   lit(k, on) { if (!k.el) return; k.el.classList.toggle("is-down", on); if (on && dress) dress.press(k.el); },
   peek,
+  turn() { byHand = side === 0; turnTo(1 - side); },
   open: openRow,
   close() { const p = pop(); if (p) { p.hidden = true; p.textContent = ""; } },
   next: () => nextCh,
@@ -92,7 +94,12 @@ const pop = () => host && host.querySelector(".vkbd__pop");
 /* mountVirtualKeyboard({ layout, needed, lights, onClose, ... })
    layout    a layout id (the numpad has no letters, so QWERTY stands in);
    needed    the characters the text may ask for, so each has a key;
+   second    { layout, needed } for a text in two alphabets, which no layout
+             types: a key beside the space bar goes from one to the other, and
+             the keys turn by themselves when the next letter is in the other;
    lights    "next" marks the next key, as the on-screen keyboard does;
+   fingers   true where the next key is lit in the color of the finger for it,
+             in a lesson that teaches keys;
    input     the box to type into, when it is not the practice page's;
    free      true where there is no text to keep to (Zen);
    look      { size, form }, and onLook(look) to keep a new one;
@@ -110,6 +117,8 @@ export function mountVirtualKeyboard(o = {}) {
   free = opts.free === true;
   const id = getLayout(opts.layout) ? opts.layout : "qwerty";
   L = typingLayers(id, opts.needed || "");
+  sides = opts.second ? [L, typingLayers(opts.second.layout, opts.second.needed)] : [];
+  side = 0; byHand = false;
   if (!mounted || !host || !document.body.contains(host)) {
     const stale = document.getElementById("tt-vkbd");
     if (stale) stale.remove();
@@ -128,7 +137,8 @@ export function mountVirtualKeyboard(o = {}) {
   }
   host.setAttribute("aria-label", `Typing keyboard, ${layoutName(id)}`);
   host.dataset.layout = id;
-  T.reset();
+  /* A text of figures alone starts on the figures. */
+  T.reset(/\p{N}/u.test(opts.needed || "") && !/\p{L}/u.test(opts.needed) ? 0 : "letters");
   wearLook();
   drawBar();
   draw();
@@ -145,9 +155,12 @@ export function unmountVirtualKeyboard() {
   if (ro) { ro.disconnect(); ro = null; }
   if (off) { off.abort(); off = null; }
   if (host && host.parentNode) host.parentNode.removeChild(host);
+  /* And the first paint's, where these keys turn out not to fit the text. */
+  const early = document.getElementById("tt-vkbd");
+  if (early) early.remove();
   host = area = bar = boxes = null; keys = []; old = []; peeks.clear();
   mounted = aside = leaving = false;
-  document.body.classList.remove("has-vkbd");
+  document.body.classList.remove("has-vkbd", "vkbd-away");
   document.documentElement.style.removeProperty("--vkbd-h");
   window.__ttBottomInset = 0;
   quietInput(false);
@@ -157,6 +170,7 @@ export function unmountVirtualKeyboard() {
 function stand() {
   host.hidden = aside;
   document.body.classList.toggle("has-vkbd", !aside);
+  document.body.classList.toggle("vkbd-away", aside);      // the text stays where it was
   inset();
   if (!aside) requestAnimationFrame(keepCaretInView);
 }
@@ -269,6 +283,21 @@ const sign = (c) => typed({ base: c, shift: c, alts: [] });
 const SPACE = () => ({ ...sign(" "), cls: "vkbd__key--space" });
 const act = (action, cls, u, more = {}) => ({ action, cls: `vkbd__key--mod vkbd__key--${cls}`, u, ...more });
 
+/* The other alphabet: the same places, other letters. The key that goes there
+   shows its first letters, as the one for figures shows 123. */
+const ALPHABET = [[/\p{Script=Latin}/u, "ABC"], [/\p{Script=Cyrillic}/u, "АБВ"], [/\p{Script=Greek}/u, "ΑΒΓ"]];
+const alphabetOf = (l) => (ALPHABET.find(([is]) => l.rows.flat().some((k) => is.test(k.base))) || [])[1] || "";
+function turnTo(n) {
+  if (!sides[n] || n === side) return;
+  side = n; L = sides[n];
+  host.dataset.layout = L.layout;
+  if (T.state.layer !== "letters") T.state.layer = "letters";
+  if (dress) dress.turned(L.layout);
+  draw();
+}
+/* Which of the two a letter is in; with none to type, the text's own. */
+const sideOf = (ch) => { const at = (sides[side].reach(ch) || {}).layer === "letters" ? side : 1 - side; return (sides[at].reach(ch) || {}).layer === "letters" ? at : side; };
+
 /* The keys of the layer now shown, row by row. */
 function rowsNow() {
   const W = L.width, layer = T.state.layer, dot = { ...typed(L.period), alts: L.period.alts };
@@ -280,18 +309,19 @@ function rowsNow() {
   let rows;
   if (layer === "letters") {
     rows = L.rows.map((r) => r.map(typed));
+    const turn = sides.length ? [act("alphabet", "alphabet", 1.2, { label: alphabetOf(sides[1 - side]), aria: `Letters: ${alphabetOf(sides[1 - side])}` })] : [], less = turn.length * 1.2;
     const last = rows.length - 1;
-    if (L.modsBelow) rows.push([page(1.2), shift(1.3), sign(","), { ...SPACE(), u: W - 7 }, dot, back(1.3), ret(1.2)]);
+    if (L.modsBelow) rows.push([page(1.2), shift(1.3), ...turn, sign(","), { ...SPACE(), u: W - 7 - less }, dot, back(1.3), ret(1.2)]);
     else {
-      const side = Math.max(1, (W - rows[last].length) / 2);
-      rows[last] = [apart(shift(side)), ...rows[last], apart(back(side))];
-      rows.push([page(1.5), sign(","), { ...SPACE(), u: W - 5 }, dot, ret(1.5)]);
+      const wide = Math.max(1, (W - rows[last].length) / 2);
+      rows[last] = [apart(shift(wide)), ...rows[last], apart(back(wide))];
+      rows.push([page(1.5), ...turn, sign(","), { ...SPACE(), u: W - 5 - less }, dot, ret(1.5)]);
     }
   } else {
     rows = L.pages[layer].map((r, ri) => r.map((c, ci) => ({ ...sign(c), pg: `${ri}-${ci}` })));
     const side = Math.max(1.5, (W - rows[2].length) / 2);
     rows[2] = [page(side), ...rows[2], apart(back(side))];
-    rows.push([act("layer", "layer", 1.5, { to: "letters", label: "ABC", aria: "Letters" }), sign(","), { ...SPACE(), u: W - 5 }, dot, ret(1.5)]);
+    rows.push([act("layer", "layer", 1.5, { to: "letters", label: alphabetOf(L) || "ABC", aria: "Letters" }), sign(","), { ...SPACE(), u: W - 5 }, dot, ret(1.5)]);
   }
   return opts.look && opts.look.form === "split" ? rows.map(cut) : rows;
 }
@@ -341,7 +371,7 @@ function draw() {
     old.push(was); area.prepend(set);
   } else area.replaceChildren(set);
   boxes = null;
-  highlightNextKey(nextCh);
+  highlightNextKey(nextCh, nextNear);
   if (dress) dress.drawn();
 }
 const nameOf = (ch) => ({ " ": "Space", ",": "Comma", ".": "Period" })[ch] || ch;
@@ -358,7 +388,7 @@ function label() {
     if (k.el.dataset.k === ch) continue;
     k.el.dataset.k = ch; k.el.setAttribute("aria-label", nameOf(ch)); letterOf(k.el).data = ch;
   }
-  highlightNextKey(nextCh);
+  highlightNextKey(nextCh, nextNear);
 }
 function measure() {
   const of = host.getBoundingClientRect();
@@ -388,14 +418,19 @@ function peek(k, id) {
 }
 
 /* The next key to press, marked as the on-screen keyboard marks it:
-   the key, and Shift or the page key when it takes one. */
-export function highlightNextKey(ch) {
-  nextCh = ch == null ? null : ch;
+   the key, and Shift or the page key when it takes one. In a text of two
+   alphabets the keys turn to the one it is in; `near`, where no letter is
+   asked for yet, is one of those the person may choose from. */
+export function highlightNextKey(ch, near = null) {
+  nextCh = ch == null ? null : ch; nextNear = near;
   if (!mounted || !host) return;
+  if (sides.length && nextCh !== " ") {
+    if (nextCh != null) { byHand = false; turnTo(sideOf(nextCh)); } else if (!byHand) turnTo(near ? sideOf(near) : 0);
+  }
   area.querySelectorAll(".is-next, .is-hold").forEach((k) => k.classList.remove("is-next", "is-hold"));
   if (opts.lights !== "next" || nextCh == null || !L) return;
   const mark = (el, cls = "is-next") => { if (el) el.classList.add(cls); }, find = (f) => (keys.find(f) || {}).el, layer = T.state.layer, shift = T.state.shift;
-  if (nextCh === " ") { for (const k of keys) if (k.base === " ") mark(k.el); return; }
+  if (nextCh === " ") { for (const k of keys) if (k.base === " ") { mark(k.el); if (opts.fingers) k.el.dataset.finger = "R_thumb"; } return; }
   if (nextCh === "," || nextCh === ".") { const el = find((k) => !k.action && k.base === nextCh); if (el) { mark(el); return; } }
   const where = L.reach(nextCh);
   if (!where) return;
@@ -403,6 +438,7 @@ export function highlightNextKey(ch) {
     if (layer !== "letters") { mark(find((k) => k.to === "letters")); return; }
     const key = find((k) => k.code === where.code);
     mark(key);
+    if (key && opts.fingers) key.dataset.finger = fingerForKey(nextCh, host.dataset.layout) || "";
     if (where.alt) mark(key, "is-hold");
     if (where.shift ? shift === "off" : shift === "caps") mark(find((k) => k.action === "shift"));
     return;
@@ -503,6 +539,8 @@ function bind() {
     if (e.target === inputEl()) stepAside(true);
   }, { capture: true });
   on(window, "resize", () => { boxes = null; inset(); });
+  /* They rise when the card before a lesson is put away (virtual-keyboard.css). */
+  on(host, "transitionend", (e) => { if (e.target === host) boxes = null; });
   on(window, "blur", () => T.clear());
   const run = new MutationObserver(syncVirtualKeyboard);
   run.observe(document.body, { attributes: true, attributeFilter: ["data-running"] });
@@ -517,4 +555,4 @@ function close() {
   if (typeof done === "function") done();
 }
 
-offerKeys({ mount: mountVirtualKeyboard, unmount: unmountVirtualKeyboard, light: highlightNextKey });
+offerKeys({ mount: mountVirtualKeyboard, unmount: unmountVirtualKeyboard, light: highlightNextKey, on: virtualKeyboardOn });

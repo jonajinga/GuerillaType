@@ -1,15 +1,17 @@
 #!/usr/bin/env node
-/* check-library-shelves: the front of /library/, the Apple way
-   (plans/apple-sitewide.md, phase 5; src/library.njk,
-   src/_includes/partials/shelf.njk, src/_data/libraryShelves.js,
-   src/assets/js/pages/library-shelves.js, library-extras.css).
+/* check-library-shelves: the front of /library/ (src/library.njk,
+   src/_includes/partials/shelf.njk, src/_data/libraryWays.js,
+   src/assets/js/pages/library-front.js, library-shelves.js,
+   library-list.js, library-extras.css; plans/quiet.md, December 26,
+   2026).
 
-     A. The build: the first page has the title, the search, the shelves
-        and All books before the list, with no grid of the menu's links
-        under the shelves (release 287); Continue reading is there,
-        hidden; every themed shelf with a cover on it is a shelf, its See
-        all its own page, each card a link to a real page and its cover a
-        lazy picture with its size; a page past the first has no front.
+     A. The build: the title, the search, the front, then an empty list;
+        the ways in, each to a page that is there; Continue reading,
+        hidden; one shelf, its covers asked for before every other
+        picture, each with its size. The page of kinds counts every book
+        once and lists the themed shelves; the page of lengths counts
+        every book once; the pages of all books hold every book once,
+        and page 1 is where the front's last way leads.
      B. A new visitor: no Continue reading; Short books to start with
         has no See all; nothing moves while the page loads; no sideways
         scroll on the page, while a shelf scrolls sideways inside itself
@@ -20,9 +22,8 @@
         left out; filling it moves nothing. The next visit draws the
         same cards, their covers asked for, while neither list has come.
      D. The keyboard: Tab reaches each card of a shelf in turn, the
-        focused card is in view with a ring, and See all is a stop. On a
-        computer with a mouse the arrows move a row, at least 44 px, and
-        are off at its end.
+        focused card in view with a ring. On a computer with a mouse the
+        arrows move a row, at least 44 px, and are off at its end.
      G. Whole covers (release 287): at 390, 768, 1280 and 1440 px every
         card in view of a row, its title and line included, sits wholly
         inside the row's visible box, and the arrows stop on a whole
@@ -31,6 +32,15 @@
         cleared, the front is back. An address with a filter opens on the
         list.
      F. Every target on the front is at least 44 px, on a phone too.
+     H. What is fetched, and when. A first visit asks for no data file. A
+        touch of the search or of Filters asks for the list of books, and
+        the letters typed and the choices made while it is on its way
+        count, from the first letter, over every book. Someone who has
+        books begun and has typed nothing since the last visit asks for
+        none either. A list that does not come says so, and the next
+        touch asks again.
+     I. On a slow line the covers keep their room: with every picture held
+        back, the page stands as it does with them.
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-library-shelves.mjs
           (npm run library-shelves; needs _site served, an OG_SKIP=1 build is fine) */
@@ -62,32 +72,23 @@ if (!SITE) {
   chk(iTitle >= 0 && iTitle < iSearch && iSearch < iFront && iFront < iList, "A1 the title, the search, the front, then the list", [iTitle, iSearch, iFront, iList].join(" "));
   chk(/<section[^>]*id="?library-reading"?[^>]*\bhidden/.test(html) || /<section[^>]*\bhidden[^>]*id="?library-reading/.test(html), "A2 Continue reading is in the page, hidden until this browser has a book to continue");
   const front = html.slice(iFront, iList);
-  const sections = [...front.matchAll(/<section[^>]*id="?(library-shelf-[a-z0-9-]+)"?[^>]*>([\s\S]*?)<\/section>/g)];
-  const lsh = (await import("../src/_data/libraryShelves.js")).default;
-  chk(sections.length === lsh.shelves.length && lsh.shelves.length >= 4, `A3 ${lsh.shelves.length} themed shelves on the front`, sections.map((m) => m[1]).join(" "));
-  const bad = [];
-  for (const [, id, body] of sections) {
-    const sh = lsh.shelves.find((s) => `library-shelf-${s.id}` === id);
-    const all = (/class="?shelf__all"?[^>]*href="?([^" >]+)/.exec(body) || /href="?([^" >]+)"?[^>]*class="?shelf__all/.exec(body) || [])[1];
-    if (!sh || all !== sh.href || !existsSync(`${SITE}${sh.href}index.html`)) bad.push(`${id}: See all ${all}`);
-    const cards = [...body.matchAll(/<a[^>]*class="?author-book shelf__card"?[^>]*href="?([^" >]+)|<a[^>]*href="?([^" >]+)"?[^>]*class="?author-book shelf__card/g)].map((m) => m[1] || m[2]);
-    const imgs = [...body.matchAll(/<img[^>]*>/g)].map((m) => m[0]);
-    if (!cards.length || cards.length !== sh.cards.length) bad.push(`${id}: ${cards.length} cards`);
-    for (const h of cards) { const path = h.split("?")[0]; if (path.startsWith("/") && !path.startsWith("/practice/") && !existsSync(`${SITE}${path}index.html`)) bad.push(`${id}: ${h} is not a page`); }
-    if (imgs.some((t) => !/loading="?lazy/.test(t) || !/width="?140/.test(t) || !/height="?210/.test(t))) bad.push(`${id}: a cover without its size or lazy loading`);
-    if (new Set(imgs.map((t) => (/src="?([^" >]+)/.exec(t) || [])[1])).size !== imgs.length) bad.push(`${id}: a cover twice`);
-  }
-  /* The first shelf's covers go before every other picture, and the shelves'
-     below go after: all asked for alike, the first came last on a slow
-     line (December 23, 2026). */
+  const ways = [...front.slice(front.indexOf("lib-ways")).split("</nav>")[0].matchAll(/<a[^>]*href="?([^" >]+)[\s\S]*?glist__label"?>([^<]+)/g)].map((m) => [m[2], m[1]]);
+  chk(JSON.stringify(ways.map((w) => w[0])) === JSON.stringify(["Kind", "Author", "Length", "All books"]) && ways.every(([, h]) => existsSync(`${SITE}${h}index.html`)), "A3 the ways in, each a page that is there", JSON.stringify(ways));
+  chk(!/library-shelf-|lib-item__title/.test(front) && !/lc-row/.test(html.slice(iList).split("</ul>")[0]) && !/library-list\.json/.test(html), "A4 no themed shelf and no book's row on the front, and the page asks for no list by itself");
+  /* The first shelf's covers go before every other picture: asked for
+     with others, they came last on a slow line (December 23, 2026). */
   const recAt = html.indexOf("library-rec-title"), recImgs = [...html.slice(recAt, html.indexOf("</section>", recAt)).matchAll(/<img[^>]*>/g)].map((m) => m[0]);
-  const late = sections.flatMap(([, , body]) => [...body.matchAll(/<img[^>]*>/g)].map((m) => m[0])).filter((t) => !/fetchpriority="?low/.test(t));
-  chk(recAt > 0 && recImgs.length >= 4 && recImgs.every((t) => /loading="?eager/.test(t) && /fetchpriority="?high/.test(t)) && !late.length, "A5 the first shelf's covers are asked for at once and before every other, the shelves' below after them", `${recImgs.length} first, ${late.length} below not after them`);
-  chk(bad.length === 0, "A4 each shelf's See all is its own page, each card a link to a real page, each cover lazy with its size, no cover twice", bad.slice(0, 4).join("; "));
-  chk(!/library-parts|lib-parts|ap-links|More in the Library/.test(front), "A5 the menu's links are not repeated on the page (no grid of the Library's parts under the shelves)");
-  chk(/id="?library-all"?/.test(front) && front.lastIndexOf("library-shelf-") < front.indexOf("library-all"), "A5b All books follows the last shelf");
-  const p2 = readFileSync(`${SITE}/library/page/2/index.html`, "utf8");
-  chk(!/library-front/.test(p2) && /id="?library-list/.test(p2), "A6 a page past the first is the list alone");
+  chk(recAt > 0 && recImgs.length >= 4 && recImgs.every((t) => /loading="?eager/.test(t) && /fetchpriority="?high/.test(t) && /width="?140/.test(t) && /height="?210/.test(t)), "A5 the shelf's covers are asked for at once and before every other, each with its size", `${recImgs.length}`);
+  const rowsOf = (u) => [...readFileSync(`${SITE}${u}index.html`, "utf8").split("<main")[1].split("</main>")[0].matchAll(/<a href="?([^" >]+)"? class="?glist__row[\s\S]*?glist__value"?>([\d,]+)</g)].map((m) => [m[1], Number(m[2].replace(/,/g, ""))]);
+  const list = JSON.parse(readFileSync(`${SITE}/data/library-list.json`, "utf8")).books;
+  const kinds = rowsOf("/library/kinds/"), lengths = rowsOf("/library/lengths/");
+  const lsh = (await import("../src/_data/libraryShelves.js")).default;
+  const sum = (rows) => rows.filter(([h]) => h.startsWith("/library/?")).reduce((n, [, c]) => n + c, 0);
+  chk(sum(kinds) === list.length && lsh.shelves.length >= 4 && lsh.shelves.every((x) => kinds.some(([h]) => h === x.href) && existsSync(`${SITE}${x.href}index.html`)), `A6 the page of kinds counts every book once, and lists the ${lsh.shelves.length} themed shelves`, `${sum(kinds)} of ${list.length}`);
+  chk(sum(lengths) === list.length && lengths.length === 4, "A7 the page of lengths counts every book once", `${sum(lengths)} of ${list.length}`);
+  const pages = Array.from({ length: Math.ceil(list.length / 100) }, (_, i) => `${SITE}/library/page/${i + 1}/index.html`);
+  const held = pages.flatMap((f) => (existsSync(f) ? [...readFileSync(f, "utf8").matchAll(/library-row"? data-id="?([a-z0-9-]+)/g)].map((m) => m[1]) : []));
+  chk(held.length === list.length && list.every((b, i) => held[i] === b[0]) && !/library-front/.test(readFileSync(pages[0], "utf8")), "A8 the pages of all books hold every book once, in the list's order, from page 1", `${held.length} of ${list.length} on ${pages.length} pages`);
 }
 
 if (!B) {
@@ -126,7 +127,7 @@ try {
       await p.goto(`${B}/library/`, { waitUntil: "networkidle" });
       await p.waitForTimeout(500);
       const r = await p.evaluate(() => {
-        const row = document.querySelector("#library-shelf-mysteries [data-shelf-row]");
+        const row = document.querySelector("#library-rec [data-shelf-row]");
         return {
           cls: window.__cls, side: document.documentElement.scrollWidth - document.documentElement.clientWidth,
           reading: !document.getElementById("library-reading").hidden,
@@ -136,7 +137,7 @@ try {
         };
       });
       chk(!r.reading && r.firstShelf === "library-rec" && r.rec === "Short books to start with" && !r.recAll, `B1 ${name}, ${scheme}: no Continue reading; Short books to start with first, without See all`, JSON.stringify(r));
-      chk(r.cls < 0.01 && r.side <= 0 && r.rowScrolls && /x/.test(r.snap), `B2 ${name}, ${scheme}: nothing moves (${r.cls.toFixed(4)}), the page does not scroll sideways, a shelf does, snapping to a cover`, JSON.stringify(r));
+      chk(r.cls < 0.01 && r.side <= 0 && (r.rowScrolls || name === "computer") && /x/.test(r.snap), `B2 ${name}, ${scheme}: nothing moves (${r.cls.toFixed(4)}), the page does not scroll sideways, a shelf wider than its row does, snapping to a cover`, JSON.stringify(r));
       chk(errors.length === 0, `B3 ${name}, ${scheme}: no page errors`, errors.join(" "));
       await ctx.close();
     }
@@ -179,7 +180,6 @@ try {
     await p.evaluate(() => { window.__first = document.querySelector("#library-reading .shelf__item"); });
     await p.unroute(/\/data\/library-(list|covers)\.json/);
     for (const route of hold) await route.continue().catch(() => {});
-    await p.waitForFunction(() => document.querySelector(".lc-results:not([data-lc-wait])"), null, { timeout: 10000 }).catch(() => {});
     await p.waitForTimeout(800);
     const late = await p.evaluate(() => ({ kept: window.__first === document.querySelector("#library-reading .shelf__item"), cls: window.__cls }));
     chk(late.kept && late.cls < 0.01, `C7 ${name}: when the lists come, the cards that are right stay as they are and nothing moves`, JSON.stringify(late));
@@ -196,12 +196,13 @@ try {
   /* ── D. the keyboard and the arrows ────────────────────────────── */
   console.log("\nD. the keyboard and the arrows");
   {
-    const ctx = await browser.newContext(DESK);
+    /* 800 px, where the six covers are wider than their row. */
+    const ctx = await browser.newContext({ ...DESK, viewport: { width: 800, height: 900 } });
     const p = await ctx.newPage();
     await p.goto(`${B}/library/`, { waitUntil: "networkidle" });
-    await p.focus("#library-shelf-horror .shelf__all");
+    await p.focus("#library-all");
     const stops = [];
-    for (let i = 0; i < 14; i++) {
+    for (let i = 0; i < 7; i++) {
       await p.keyboard.press("Tab");
       /* The row scrolls smoothly where motion is allowed. */
       await p.waitForTimeout(700);
@@ -213,20 +214,20 @@ try {
         return { card: a.classList.contains("shelf__card"), shelf: a.closest(".shelf").id, inView: r.left >= b.left - 2 && r.right <= b.right + 2, x: Math.round(r.left - b.left), xr: Math.round(b.right - r.right), ring: cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) >= 2 };
       }));
     }
-    const cards = stops.filter((s) => s.card && s.shelf === "library-shelf-horror");
-    chk(cards.length === 12 && cards.every((s) => s.inView && s.ring), "D1 Tab reaches each card of a shelf in turn, each in view with a ring", JSON.stringify(stops.filter((x) => !x.inView)));
-    chk(stops.some((s) => s.out && /shelf__all/.test(s.out)), "D2 and then the next shelf's See all", JSON.stringify(stops.slice(12)));
+    const cards = stops.filter((s) => s.card && s.shelf === "library-rec");
+    chk(cards.length === 6 && cards.every((s) => s.inView && s.ring), "D1 Tab goes from the ways in to each card of the shelf in turn, each in view with a ring", JSON.stringify(stops.filter((x) => !x.inView)));
+    await p.reload({ waitUntil: "networkidle" });
     const a = await p.evaluate(() => {
-      const box = document.querySelector("#library-shelf-mysteries [data-shelf-arrows]");
+      const box = document.querySelector("#library-rec [data-shelf-arrows]");
       const [back, more] = box.querySelectorAll("button");
       const r = more.getBoundingClientRect();
       return { shown: !box.hidden && getComputedStyle(box).display !== "none", w: r.width, h: r.height, back: back.disabled, more: more.disabled, svg: !!more.querySelector("svg"), tab: more.tabIndex };
     });
     chk(a.shown && a.w >= 44 && a.h >= 44 && a.back && !a.more && a.svg && a.tab === -1, "D3 on a computer the arrows show, 44 px, with their icons; Back is off at the start", JSON.stringify(a));
-    await p.click("#library-shelf-mysteries [data-shelf-step='1']");
+    await p.click("#library-rec [data-shelf-step='1']");
     await p.waitForTimeout(900);
-    const moved = await p.evaluate(() => { const row = document.querySelector("#library-shelf-mysteries [data-shelf-row]"); return { x: row.scrollLeft, back: document.querySelector("#library-shelf-mysteries [data-shelf-step='-1']").disabled }; });
-    chk(moved.x > 200 && !moved.back, "D4 More moves the row on, and Back is on", JSON.stringify(moved));
+    const moved = await p.evaluate(() => { const row = document.querySelector("#library-rec [data-shelf-row]"); return { x: row.scrollLeft, back: document.querySelector("#library-rec [data-shelf-step='-1']").disabled, more: document.querySelector("#library-rec [data-shelf-step='1']").disabled }; });
+    chk(moved.x > 50 && !moved.back && moved.more, "D4 More moves the row on to its end: Back is on and More is off", JSON.stringify(moved));
     await ctx.close();
     const ph = await browser.newContext(PHONE);
     const q = await ph.newPage();
@@ -273,7 +274,7 @@ try {
     }
     chk(bad.length === 0, `G1 ${w} px: every card in view of every row is whole, its title inside the row and never clipped (start and end of each row)`, bad.slice(0, 4).join("; "));
     const n = await p.evaluate(() => {
-      const row = document.querySelector("#library-shelf-mysteries [data-shelf-row]");
+      const row = document.querySelector("#library-rec [data-shelf-row]");
       const cols = getComputedStyle(row).gridTemplateColumns.split(" ").length;
       return { cols, w: Math.round(row.querySelector(".shelf__item").getBoundingClientRect().width), snap: getComputedStyle(row).scrollSnapType };
     });
@@ -318,6 +319,122 @@ try {
     await p.goto(`${B}/library/`, { waitUntil: "networkidle" });
     const small = await p.evaluate(() => [...document.querySelectorAll("#library-front a, #library-front button")].filter((e) => e.offsetParent).map((e) => { const r = e.getBoundingClientRect(); return [e.className, Math.round(r.width), Math.round(r.height)]; }).filter(([, w, h]) => w < 44 || h < 44));
     chk(small.length === 0, `F1 ${name}: every target on the front is at least 44 px`, JSON.stringify(small.slice(0, 4)));
+    await ctx.close();
+  }
+
+  /* ── H. what is fetched, and when ──────────────────────────────── */
+  console.log("\nH. what is fetched, and when");
+  const watch = (p) => { const got = []; p.on("request", (r) => { const u = new URL(r.url()).pathname; if (/\/data\/library-/.test(u) || /pages\/library-(list|rec)/.test(u)) got.push(u.replace(/.*\//, "").replace(/\.[0-9a-f]{6,}\./, ".")); }); return got; };
+  const lists = (got) => got.filter((u) => u === "library-list.json").length;
+  const state = (p) => p.evaluate(() => ({ front: !document.getElementById("library-front").hidden, rows: [...document.querySelectorAll("#library-list .lc-row")].filter((e) => e.getClientRects().length).map((e) => e.dataset.id), count: document.querySelector("[data-lc-count]").textContent, says: !!document.querySelector("[data-lc-count]").getClientRects().length, bar: !!document.querySelector(".lc-bar").getClientRects().length }));
+  const foundSome = (p) => p.waitForFunction(() => /^[\d,]+ of /.test(document.querySelector("[data-lc-count]").textContent), null, { timeout: 15000 }).catch(() => {});
+  for (const [name, opts] of [["computer", DESK], ["phone", PHONE]]) {
+    const ctx = await browser.newContext(opts);
+    const p = await ctx.newPage();
+    const got = watch(p);
+    await p.goto(`${B}/library/`, { waitUntil: "networkidle" });
+    await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await p.waitForTimeout(600);
+    chk(!got.length, `H1 ${name}: a first visit, scrolled to its end, asks for no list and no script of it`, got.join(" "));
+    /* The list held back while a letter is typed and more follow. */
+    let let_go; const gate = new Promise((ok) => { let_go = ok; });
+    await p.route(/\/data\/library-list\.json/, async (route) => { await gate; await route.continue(); });
+    await p.locator("#library-search").click();
+    await p.waitForTimeout(300);
+    chk(lists(got) === 1, `H2 ${name}: a touch of the search asks for the list, once`, got.join(" "));
+    await p.keyboard.type("d");
+    await p.waitForTimeout(200);
+    const one = await state(p);
+    await p.keyboard.type("racul");
+    let_go();
+    await foundSome(p);
+    await p.keyboard.type("a");
+    await p.waitForTimeout(500);
+    const all = await state(p);
+    const value = await p.inputValue("#library-search");
+    chk(!one.front && value === "dracula" && all.rows.includes("dracula") && !all.front && lists(got) === 1, `H3 ${name}: the front steps aside at the first letter, and the letters typed before the list came are searched, over every book`, JSON.stringify({ one: one.front, value, rows: all.rows.slice(0, 4), count: all.count }));
+    await p.fill("#library-search", "z");
+    await p.waitForTimeout(500);
+    const want = listData.books.filter((b) => /z/i.test(`${b[1]} ${b[2]}`)).length, z = await state(p);
+    chk(Number((z.count.match(/^[\d,]+/) || ["0"])[0].replace(/,/g, "")) >= want && want > 20, `H4 ${name}: one letter searches every book`, `${z.count}; ${want} with z in the title or the author`);
+    await ctx.close();
+    /* Filters, pressed first, on a slow line. */
+    const c2 = await browser.newContext(opts);
+    const q = await c2.newPage();
+    const got2 = watch(q);
+    let go2; const gate2 = new Promise((ok) => { go2 = ok; });
+    await q.route(/\/data\/library-list\.json/, async (route) => { await gate2; await route.continue(); });
+    await q.goto(`${B}/library/`, { waitUntil: "load" });
+    await q.waitForSelector("[data-lc-asks]", { state: "attached" });
+    await q.click("[data-lc-open]");
+    await q.waitForSelector("[data-lc-sheet][open]", { timeout: 2000 }).catch(() => {});
+    const opened = await q.evaluate(() => document.querySelector("[data-lc-sheet]").open);
+    await q.selectOption('[data-lc-filter="genre"]', "poetry");
+    go2();
+    await foundSome(q);
+    const authors = await q.evaluate(() => document.querySelector('[data-lc-filter="by"]').options.length);
+    await q.click("[data-lc-show]");
+    await q.waitForTimeout(300);
+    const f = await state(q), poems = listData.books.filter((b) => b[4] === "poetry").length;
+    chk(opened && lists(got2) === 1 && f.count.startsWith(`${poems.toLocaleString("en-US")} of `) && !f.front && f.rows.length === Math.min(200, poems) && authors > 100 && /genre=poetry/.test(q.url()) && !(await q.evaluate(() => document.querySelector("[data-lc-sheet]").open)), `H5 ${name}: Filters opens at once, a choice made before the list came is kept, and the authors are there when it has`, JSON.stringify({ opened, count: f.count, rows: f.rows.length, poems, authors, url: q.url() }));
+    await c2.close();
+  }
+  {
+    /* Books begun: the list once, to set the shelves right, and none on a
+       visit with nothing new. */
+    const ctx = await browser.newContext(DESK);
+    const p = await ctx.newPage();
+    const got = watch(p);
+    await p.goto(`${B}/library/`, { waitUntil: "load" });
+    await SEED(p, [["dracula", 40, 3600e3]]);
+    await p.goto(`${B}/library/`, { waitUntil: "networkidle" });
+    await p.waitForFunction(() => document.getElementById("library-rec").dataset.personal === "true", null, { timeout: 10000 }).catch(() => {});
+    await p.waitForTimeout(300);
+    const first = [...got], ids = () => p.evaluate(() => [...document.querySelectorAll("#library-front .shelf__item")].map((e) => e.dataset.id).join(" "));
+    const was = await ids();
+    got.length = 0;
+    await p.goto(`${B}/library/`, { waitUntil: "networkidle" });
+    await p.waitForFunction(() => document.getElementById("library-rec").dataset.personal === "true", null, { timeout: 10000 }).catch(() => {});
+    await p.waitForTimeout(300);
+    chk(lists(first) === 1 && !got.some((u) => /json/.test(u)) && (await ids()) === was && was.startsWith("dracula "), "H6 with a book begun the shelves are set right once; the next visit shows the same and asks for no data file", `${first.join(" ")} | ${got.join(" ")}`);
+    await ctx.close();
+    /* A list that does not come. */
+    const c2 = await browser.newContext(PHONE);
+    const q = await c2.newPage();
+    await q.route(/\/data\/library-list\.json/, (route) => route.abort());
+    await q.goto(`${B}/library/`, { waitUntil: "load" });
+    await q.fill("#library-search", "dracula");
+    await q.waitForSelector("[data-list-failed]", { timeout: 10000 }).catch(() => {});
+    const lost = await state(q);
+    await q.unroute(/\/data\/library-list\.json/);
+    await q.evaluate(() => document.activeElement.blur());
+    await q.locator("#library-search").tap();
+    await foundSome(q);
+    const back = await state(q);
+    chk(lost.front && lost.says && lost.bar && /did not load/.test(lost.count) && back.rows.includes("dracula") && !back.front, "H7 a list that does not come says so and leaves the front; the next touch asks again, and the search is answered", JSON.stringify({ lost, back: back.rows.slice(0, 3) }));
+    await c2.close();
+  }
+
+  /* ── I. covers on a slow line ──────────────────────────────────── */
+  console.log("\nI. covers on a slow line");
+  for (const [name, opts] of [["computer", DESK], ["phone", PHONE]]) for (const begun of [false, true]) {
+    const ctx = await browser.newContext(opts);
+    await ctx.addInitScript(OBSERVE);
+    const p = await ctx.newPage();
+    if (begun) { await p.goto(`${B}/library/`, { waitUntil: "load" }); await SEED(p, [["dracula", 40, 3600e3], ["pride-and-prejudice", 12, 0]]); await p.goto(`${B}/library/`, { waitUntil: "networkidle" }); await p.waitForTimeout(500); }
+    const hold = [];
+    await p.route(/\/assets\/img\/(covers|shelf)\//, (route) => { hold.push(route); });
+    await p.goto(`${B}/library/`, { waitUntil: "domcontentloaded" });
+    await p.waitForTimeout(1200);
+    const at = () => p.evaluate(() => [document.documentElement.scrollHeight, ...[...document.querySelectorAll("#library-front .shelf__item, #library-front .shelf, .lib-ways")].filter((e) => e.getClientRects().length).map((e) => { const r = e.getBoundingClientRect(); return `${Math.round(r.top)} ${Math.round(r.height)}`; })].join("|"));
+    const before = await at();
+    await p.unroute(/\/assets\/img\/(covers|shelf)\//);
+    const n = hold.length;
+    for (const route of hold) await route.continue().catch(() => {});
+    await p.waitForFunction(() => [...document.querySelectorAll("#library-front img")].filter((i) => i.loading === "eager").every((i) => i.complete && i.naturalWidth), null, { timeout: 10000 }).catch(() => {});
+    await p.waitForTimeout(400);
+    const after = await at(), cls = await p.evaluate(() => window.__cls);
+    chk(n >= 4 && before === after && cls < 0.01, `I1 ${name}${begun ? ", with books begun" : ""}: ${n} covers held back keep their room, and nothing moves when they come`, `${cls.toFixed(4)} ${before === after ? "" : `${before} then ${after}`}`);
     await ctx.close();
   }
 

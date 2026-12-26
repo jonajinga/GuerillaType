@@ -27,7 +27,6 @@
 import { reducedMotion, motionToken } from "../util/motion.js";
 import { loadAnime, COUNT_MS } from "./count-up.js";
 import { coinMark, compassMark, logbookMark, honorMark } from "./coin-line.js";
-import { badgeSvg } from "../honors/badge-art.js";
 import { ribbonSvg } from "../honors/ribbon-art.js";
 import { miniSvg } from "../honors/medal-art.js";
 
@@ -123,12 +122,25 @@ export function talliesHtml({ coins, xp, service, honor }) {
       const said = g.kind === "ribbon" ? `A new ${g.family} ribbon` : g.kind === "medal" ? `A ${g.family} medal` : `A ${nth[g.devices - 1] || "new"} ${g.family} device`;
       return `<span class="results__ribbon" data-tip="${esc(said)}">${g.kind === "medal" ? miniSvg(g.id) : ribbonSvg(g.id, g.devices)}<span aria-hidden="true">${esc(g.name)}</span><span class="visually-hidden">${esc(said)}</span></span>`;
     }).join("");
-    const lines = (ribbons ? `<span class="results__ribbons">${ribbons}</span>` : "") + (honor.lines || []).map((a) => `<span class="results__achievement-name" data-tip="${esc(a.desc || a.text)}">${a.badge ? badgeSvg(a.badge.family, a.badge.grade, { size: 32, cls: "results__badge" }) : ""}${esc(a.text)}${a.count > 1 ? ` <span class="results__achievement-count">(${fmt(a.count)} new)</span>` : ""}</span>`).join("");
+    const lines = (ribbons ? `<span class="results__ribbons">${ribbons}</span>` : "") + (honor.lines || []).map((a) => `<span class="results__achievement-name" data-tip="${esc(a.desc || a.text)}">${a.badge ? `<span class="results__badge" data-badge="${esc(a.badge.family)}:${Number(a.badge.grade)}"></span>` : ""}${esc(a.text)}${a.count > 1 ? ` <span class="results__achievement-count">(${fmt(a.count)} new)</span>` : ""}</span>`).join("");
     const more = honor.more > 0 ? `<a class="btn btn--small results__more-btn results__achievement-more" href="/stats/#achievements">and ${fmt(honor.more)} more<span class="visually-hidden"> achievements, in Stats</span></a>` : "";
     rows.push(rowHtml({ id: "results-achievements-row", kind: "honor", mark: honorMark(), label: "Achievements", gain: honor.after - honor.before, tip, said: tip,
       under: lines || more ? `<p class="results__tally-names" id="tt-achievements"><span class="visually-hidden">New: </span>${lines}${more}</p>` : "" }));
   }
+  if (honor && (honor.lines || []).some((a) => a.badge)) drawBadges();
   return rows.join("");
+}
+
+/* The badges' drawing comes with the first run that earns one, not with
+   the typing page. Its room is kept (.results__badge), and nothing else
+   waits on it. */
+async function drawBadges() {
+  const { badgeSvg } = await import("../honors/badge-art.js").catch(() => ({}));
+  if (!badgeSvg) return;
+  for (const el of document.querySelectorAll(".results__badge[data-badge]:empty")) {
+    const [family, grade] = el.dataset.badge.split(":");
+    el.innerHTML = badgeSvg(family, Number(grade), { size: 32 });
+  }
 }
 
 /* Play the rows of a section once. */

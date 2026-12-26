@@ -124,6 +124,12 @@ export const PAGES = [
   { slug: "shelves", url: "/shelves/", builds: BOTH },
   { slug: "shelf", url: "/shelves/mysteries/", builds: BOTH },
   { slug: "library", url: "/library/", builds: BOTH },
+  /* The same with two books begun: Continue reading above the ways in. */
+  { slug: "library-begun", url: "/library/", builds: BOTH, seed: "books", wait: '#library-rec[data-personal="true"]' },
+  /* Its ways in, and a page of all books. */
+  { slug: "library-kinds", url: "/library/kinds/", builds: BOTH },
+  { slug: "library-lengths", url: "/library/lengths/", builds: BOTH },
+  { slug: "library-all", url: "/library/page/1/", builds: BOTH },
   { slug: "book", url: "/library/pinocchio/", builds: BOTH },
   { slug: "stories", url: "/stories/", builds: BOTH },
   { slug: "story", url: "/stories/a-case-of-identity/", builds: BOTH },

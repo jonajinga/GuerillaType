@@ -511,6 +511,24 @@ const t0 = Date.now();
   };
   await Promise.all(Array.from({ length: Math.min(JOBS, queue.length) }, lane));
 }
+/* The site's keyboard has a ceiling of its own, which only goes down. */
+const KEYBOARD = JSON.parse(readFileSync(join(HOME, "scripts", "lib", "calm", "keyboard-ceiling.json"), "utf8"));
+const boards = [];
+if (!ONLY) for (const size of Object.keys(KEYBOARD.share)) for (const [where, url, start] of [["on a test", "/practice/?mode=words&words=25"], ["on a lesson", "/practice/?lesson=1"], ["in a game", "/practice/race/", "#game-start"]]) {
+  const [width, height] = size.split("x").map(Number), ctx = await browser.newContext({ ...SIZES[390], viewport: { width, height }, serviceWorkers: "block", reducedMotion: "reduce" });
+  try {
+    const page = await ctx.newPage(); await page.goto(B + url, { waitUntil: "load" });
+    if (start) { await page.waitForFunction(() => window.__ttGame); await page.tap(start); await page.waitForFunction(() => window.__ttGame.state === "play"); await page.evaluate(() => document.getElementById("game-pause").click()); }
+    await page.waitForSelector("aside.vkbd [data-code]"); await page.waitForTimeout(500);
+    const read = async () => (await page.evaluate(measureInPage, { content: CONTENT, cardRules: CARD_RULES, bar: BAR })).keyboard;
+    const k = await read();
+    await page.evaluate(() => { const b = document.createElement("button"); b.className = "vkbd__tool"; b.id = "fourth"; b.textContent = "More"; document.querySelector("aside.vkbd .vkbd__tools").append(b); });
+    const more = await read();
+    await page.evaluate(() => { document.getElementById("fourth").remove(); const b = document.createElement("a"); b.href = "/guide/"; b.textContent = "Guide"; document.querySelector("aside.vkbd").prepend(b); });
+    boards.push({ where, size, ...k, fourth: more.controls === k.controls + 1 && more.words === k.words + 1, stowed: (await read()).foreign.length === 1 });
+  } catch (e) { boards.push({ where, size, error: String(e.message || e).split("\n")[0], foreign: [] }); }
+  await ctx.close();
+}
 await browser.close();
 const took = Date.now() - t0;
 
@@ -570,6 +588,11 @@ section("D. everything that opens over a page", tasks.filter((t) => t.state));
 console.log("\nE. the whole site");
 {
   const measured = tasks.filter((t) => t.m);
+  /* The site's keyboard, wherever it stands, and by hand at two sizes of phone. */
+  const over = (k) => k.controls > KEYBOARD.controls || k.words > KEYBOARD.words || k.foreign.length;
+  const with_ = measured.filter((t) => t.m.keyboard && t.m.keyboard.share > 0);
+  if (!ONLY || with_.length) chk((ONLY || with_.length >= 5) && !with_.some((t) => over(t.m.keyboard)), `the bar of the site's keyboard has at most ${KEYBOARD.controls} controls and ${KEYBOARD.words} words, and holds nothing of a page (${with_.length} pages)`, with_.filter((t) => over(t.m.keyboard)).map((t) => `${t.label}: ${JSON.stringify(t.m.keyboard)}`).join("; "));
+  if (!ONLY) for (const k of boards) chk(!k.error && !over(k) && k.share > 0 && k.share <= KEYBOARD.share[k.size] + 0.002 && k.fourth && k.stowed, `the keyboard ${k.where} at ${k.size}: ${k.controls} controls, ${k.words} words, and ${k.share} of the screen (${KEYBOARD.share[k.size]} at most); one control more, or one of the page's put into it, is found`, JSON.stringify(k));
   const side = measured.filter((t) => t.m.sideways > 0);
   chk(side.length === 0, "no page scrolls sideways", side.map((t) => `${t.label}: ${t.m.sideways}px`).join("; "));
   const phones = measured.filter((t) => !t.state && t.size === "390");

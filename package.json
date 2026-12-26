@@ -210,6 +210,7 @@
     "classes": "node scripts/check-classes.mjs",
     "class-rush": "node scripts/check-class-rush.mjs",
     "class-lesson": "node scripts/check-class-lesson.mjs",
+    "drawings": "node scripts/draw-drawings.mjs",
     "picture-story": "node scripts/check-picture-story.mjs",
     "story-keys": "node scripts/check-story-keys.mjs",
     "courses": "node scripts/check-courses.mjs",
