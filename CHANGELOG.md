@@ -2,6 +2,10 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba-earth-weather: a donkey, a washing line, and one red sock (2026-12-26)
+
+- The fifth unit of The Earth, Weather, for age 11 and up (art/stories/weather.mjs, art/subjects/earth-weather.mjs). Twelve lines, six terms, and six questions, from eight pages of three public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-weather.md). One red sock shows the wind through a day in which a cold front goes by. Left is northwest in every picture of the hill, so the wind blows it one way before the front and the other way after.
+
 ## Release tba-earth-water: one gold molecule goes around with the water (2026-12-26)
 
 - The fourth unit of The Earth, Water, for age 11 and up (art/stories/water.mjs, art/subjects/earth-water.mjs). Twelve lines, six terms, and six questions, from seven pages of three public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-water.md). One gold bead stands for one molecule, and is followed from the sea to the sea again by a cloud, a glacier, a stream, the ground, and a tree. The thousand cups, the liter of sea water with its salt, and the two drops are each at one scale. The second group of the subject, Water and air, begins with it.
