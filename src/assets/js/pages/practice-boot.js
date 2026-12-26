@@ -3095,14 +3095,12 @@ async function buildText() {
         }
         state._short = rec;
         /* The next in the list's order (reader/siblings.js), for Next on
-           the results card: a long fact's among the long facts
-           (/data/long-facts.json), in the order /facts/ shows them, and
-           the list itself after the last. */
+           the results card: a fact's in its own topic, short or long
+           (shorts/data.js), and the list itself after the last. */
         state._shortNext = null;
-        const longOne = kind === "fact" && m.isLongId(rec.id);
-        fetch(`/data/${longOne ? m.SHORTS.fact.longDir : m.SHORTS[kind].dir}.json`, { cache: "default" }).then((r) => (r.ok ? r.json() : [])).then(async (rows) => {
+        m.siblingRows(kind, rec.id).then(async (rows) => {
           const { siblingsOf } = await import("../reader/siblings.js");
-          const ids = (Array.isArray(rows) ? rows : []).map((x) => x && x.id).filter(Boolean);
+          const ids = rows.map((x) => x && x.id).filter(Boolean);
           const sib = siblingsOf(kind, rec.id, ids, (x) => `/practice/?book=${encodeURIComponent(`${kind}:${x}`)}`, null);
           state._shortNext = sib.next ? sib.next.href : null;
         }).catch(() => {});

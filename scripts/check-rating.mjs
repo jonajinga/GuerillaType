@@ -57,7 +57,7 @@ import SONGS from "../src/assets/js/engine/ranked-songs.js";
 import { readLeftOut as readSongsLeftOut } from "./lib/rated-songs-left-out.mjs";
 import ALL_FACTS from "../src/assets/js/engine/ranked-facts/all.js";
 import { FACT_BATCHES, FACT_BOARDS } from "../src/assets/js/engine/ranked-facts/batches.js";
-import { batchNames, buildShards, signOff } from "./import-long-facts.mjs";
+import { batchNames, buildTopics, signOff } from "./import-long-facts.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -333,7 +333,7 @@ for (const [batch] of FACT_BATCHES) {
   chk(batchNames().includes(batch) && signOff(batch).ok, `the batch is the owner's signed one (notes/long-facts/${batch}.md)`);
   /* The facts as the site builds them from the signed batch, in id order. */
   const built = {};
-  for (const shard of buildShards([batch])) Object.assign(built, shard);
+  for (const shard of Object.values(buildTopics([batch]))) Object.assign(built, shard);
   const want = Object.values(built).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   chk(Array.isArray(FACTS) && FACTS.length === 50 && FACTS.length === want.length, "50 facts in one list", String(FACTS.length));
   const strayedF = FACTS.filter((e, i) => {

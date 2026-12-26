@@ -119,7 +119,7 @@ No fact comes from memory at any step. What the proof showed:
 - **Practice's Facts mode.** A choice of topic, and Next stays inside it.
 - **The ranked boards.** A board is a frozen batch of 50 on one topic, as now. Of the proof's eight batches only animals has 50 or more, so a topic's board opens when its batch has grown to that. Until a board is frozen, a fault can be mended freely.
 - **A new topic, fossils,** is named in the five files that `check-long-facts` lists.
-- **Files.** A fact with its source is about 700 bytes, so 1,000 facts are 0.7 MB and 10,000 are 7 MB. Today `/data/long-facts.json` holds the words of every long fact and loads whole, which suits 650 facts and not 5,000. From about 1,000 on, the facts go to the data host in one file for each topic and hundred, with a small list of ids; no page count grows.
+- **Files.** A fact with its source is about 700 bytes, so 1,000 facts are 0.7 MB and 10,000 are 7 MB. Today `/data/long-facts.json` holds the words of every long fact and loads whole, which suits 650 facts and not 5,000. Since December 26, 2026 the facts are on the data host, one file for each topic, and each topic has one plain page.
 
 Any new look for these pages comes first as a drawing.
 
@@ -204,6 +204,18 @@ What was read again came to less a fact than in the first hundred, by about a th
 
 **What to watch.** A page's "now" is its writer's, not the reader's. A drawn-out ending that adds color and no fact is a fault.
 
+## The Facts page and the data host
+
+Phase F6, decided by the coordinating session on December 26, 2026, and built the same day. With 1,017 long facts the page had grown to 1.19 MB, about 257 KB compressed, and Next on a long fact fetched a list of every long fact's words.
+
+1. **One file to a topic.** `src/data/long-facts/<topic>.json` holds a topic's long facts in the list's order. A fact's id names its topic, so a page finds the file from the id. The eight files split by a hash, and the list `/data/long-facts.json`, are gone. The largest, animals, is 29 KB compressed.
+2. **On the data host.** The folder is one of `DATA_DIRS` in `lib/data-origin.js`, so the live site reads it from there and every other build from itself. **Run `npm run r2-sync` before the deploy.**
+3. **The Facts page** holds the short facts and, under Long, a fold for each topic with its count. A fold asks for its facts when it is first open to view. When they do not come, it says so and offers Try again.
+4. **A plain page for each topic,** `/facts/<topic>/`, holds that topic's long facts whole, for a person without scripts and for a search engine. Without scripts the folds show, each with the way to its page.
+5. **Topics in Facts mode.** Next and Previous stay in the fact's topic, long or short, in the reader and on the practice page, and after the last fact comes the list. A choice of topic on the practice page itself would be a new look, and waits for a drawing.
+
+`check-long-facts` holds the Facts page and each topic's page under 60 KB compressed. When a topic nears 300 long facts, its page and its file are to be split.
+
 ## Phases
 
 - **F1. The proof:** 200 facts across eight topics, with sources and the readings' records. Done on December 23, 2026.
@@ -211,4 +223,4 @@ What was read again came to less a fact than in the first hundred, by about a th
 - **F3. The tools:** the sorting, opening, and checking programs, tidied, with a gate of their own. They are in `scripts/facts/` as they were used, and the briefs are in `notes/facts-briefs.md`.
 - **F4. The rest of nature and science,** a few hundred facts at a time.
 - **F5. History, the arts, and places,** from the sites that open, and from old books in the public domain.
-- **F6. The data host, and topics in Facts mode,** before the thousandth long fact.
+- **F6. The data host, and topics in Facts mode.** Built on December 26, 2026, after the thousandth long fact ("The Facts page and the data host").
