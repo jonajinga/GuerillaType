@@ -2116,8 +2116,10 @@ async function browserHalf() {
             await duo[0].p.goto(`${BASE}/practice/?live=${mdL.code}`, { waitUntil: "load" });
             await duo[0].p.waitForSelector("#tt-lr-leave", { timeout: 25000 });
             await duo[1].p.goto(`${BASE}/practice/?live=${mdL.code}`, { waitUntil: "load" });
-            await duo[1].p.waitForSelector("#tt-lr-leave", { timeout: 25000 });
-            const held = await duo[1].p.waitForFunction(async ([h, b]) => (await import("/assets/js/social/worn.js")).bodyBy(h) === b, [duo[0].handle, coat], { timeout: 15000 }).then(() => true, () => false);
+            /* The duel starts as the second person sits, so there is no
+               lobby to wait for. The page's own copy of the module is
+               asked, by the address the page loaded it from. */
+            const held = await duo[1].p.waitForFunction(async ([h, b]) => { const at = performance.getEntriesByType("resource").map((e) => e.name).find((n) => /\/social\/worn\.js/.test(n)); return !!at && (await import(at)).bodyBy(h) === b; }, [duo[0].handle, coat], { timeout: 25000 }).then(() => true, () => false);
             chk(held, "the other person's page holds the maker's body from the room itself", duo[0].handle);
             chk(/"body\?"/.test(read("src/assets/js/live/messages.js")) && /X-Live-Body/.test(read("workers/api/src/live/routes.ts")) && /looksByHandle/.test(read("workers/api/src/live/routes.ts")) && /const second = seats\.filter\(\(s\) => s\.body\)/.test(read("workers/api/src/live/room.ts")), "the service reads the body with what is worn, the room sends it in a second message, and the page's check on a look takes it");
             for (const x of duo) await x.c.close();

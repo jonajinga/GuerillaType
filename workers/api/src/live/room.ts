@@ -81,7 +81,7 @@ type Seat = {
   token_hash: string; ready: number; away: number; racer: number; state: string; again: number;
   first_at: number | null; last_at: number | null; gone_at: number | null; wpm: number | null; acc: number | null; ms: number | null;
 };
-const SEAT = `SELECT s.*, l.worn AS worn, l.flag AS flag, l.body AS body FROM seat s LEFT JOIN look l ON l.n = s.n`;
+const SEAT = `SELECT s.*, l.worn AS worn, l.flag AS flag, c.body AS body FROM seat s LEFT JOIN look l ON l.n = s.n LEFT JOIN coat c ON c.n = s.n`;
 export type SeatView = { n: number; handle: string; pic: string | null; rank: number | null; guest: boolean; ready: boolean; here: boolean; away: boolean };
 export type Joined = { code: string; kind: "duel" | "group"; cap: number; board: string; maker: string; watch?: boolean; now?: { seed: number; startsAt: number; onHour?: boolean } };
 
@@ -126,8 +126,8 @@ export class RaceRoom extends RoomBase<Att> {
        seats, so a room made before it needs no change to its own. */
     sql.exec(`CREATE TABLE IF NOT EXISTS look (n INTEGER PRIMARY KEY, worn TEXT, flag TEXT)`);
     /* And its body, the coat and the rest of a person's own character
-       (social/body.ts): a room made before this column gains it here. */
-    try { sql.exec(`ALTER TABLE look ADD COLUMN body TEXT`); } catch { /* it is there */ }
+       (social/body.ts), in a table of its own for the same reason. */
+    sql.exec(`CREATE TABLE IF NOT EXISTS coat (n INTEGER PRIMARY KEY, body TEXT)`);
     sql.exec(`CREATE TABLE IF NOT EXISTS mute (listener TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (listener, n))`);
     sql.exec(`CREATE TABLE IF NOT EXISTS hide (a INTEGER NOT NULL, b INTEGER NOT NULL, PRIMARY KEY (a, b))`);
   }
@@ -481,7 +481,8 @@ export class RaceRoom extends RoomBase<Att> {
       `INSERT INTO seat (n, key, user, handle, pic, rank, guest, token_hash) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
       n, att.key, att.user, att.handle, att.pic, att.rank, att.guest ? 1 : 0, await sha256Hex(tok),
     );
-    this.run(`INSERT OR REPLACE INTO look (n, worn, flag, body) VALUES (?, ?, ?, ?)`, n, att.worn || null, att.flag || null, att.body || null);
+    this.run(`INSERT OR REPLACE INTO look (n, worn, flag) VALUES (?, ?, ?)`, n, att.worn || null, att.flag || null);
+    this.run(`INSERT OR REPLACE INTO coat (n, body) VALUES (?, ?)`, n, att.body || null);
     const was = att.role;
     att.role = "seat"; att.n = n;
     ws.serializeAttachment(att);
