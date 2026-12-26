@@ -1,6 +1,6 @@
 <h2 id="where-to-start">Where to start</h2>
 
-If you are new to touch typing, start with the lessons, in order, and take a one-minute test when they feel easy. If you can already touch type, take a test and let stats show you what to practice.
+If you are new to touch typing, take the lessons in order. If you can already touch type, take a test, and stats show you what to practice.
 
 {% guideFlow "Where to start" %}
 start: Where are you? [strong]

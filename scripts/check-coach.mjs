@@ -1378,9 +1378,9 @@ else {
         return { accounts: !!document.querySelector('meta[name="gt-coach-ask"]'), parts: d ? [...d.querySelectorAll(".info-sheet__text > p, .info-sheet__text dt, .info-sheet__text dd")].map((x) => x.textContent.replace(/\s+/g, " ").trim()) : null };
       });
       const SHEET = [
-        "The coach reads your runs and tells you what stands out, with one way to practice each. It starts once you have 10 runs.",
+        "The coach tells you what stands out in your runs, with a way to practice each. It starts once you have 10 runs.",
         "What it uses", "Only the stats in this browser: your speed, your accuracy, and the keys that slow you down or go wrong. Press a finding to see its numbers.",
-        "Your week", "On your first visit each week, the coach makes a short plan, and its steps tick themselves as you type.",
+        "Your week", "Each week the coach makes a short plan, and its steps tick themselves as you type.",
         ...(sheet.accounts
           ? ["When you ask a question", "Your question goes out with a summary of your stats, never the words of a run. To turn questions off, go to Settings, then Profile and data, then Privacy, and turn off Ask the coach."]
           : ["What is sent", "Nothing. The coach works in this browser."]),

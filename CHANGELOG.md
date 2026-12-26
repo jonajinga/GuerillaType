@@ -2,6 +2,10 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 1073: shorter notices and notes (2026-12-26)
+
+- The inbox's notices and its help, and the notes of about twenty other pages, are cut to what a person needs. A notice no longer says to press the button that stands under it. Nothing about coins, privacy, errors, or deleting is cut.
+
 ## Release 1072: one breath, in The body (2026-12-26)
 
 - The fourth unit of The body, Breathing, for age 11 and up (art/stories/air.mjs, art/subjects/body-breathing.mjs). Twelve lines, six terms, and six questions, from four pages of public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-breathing.md). One small cloud of air is followed in by the nose, down to one air sac, and out again. No line or caption says "you", nobody is told how to breathe, and no movement in the drawing goes round.

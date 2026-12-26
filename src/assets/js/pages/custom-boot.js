@@ -180,7 +180,7 @@ function savedItemHtml(it, here, { showFolder = false, hit = null } = {}) {
         </span>
         <span class="saved-item__side">${factHtml(inf)}</span>
       </a>${
-        it.sample ? '\n      <p class="saved-item__note">A sample so you can try this out. Open it to type it by page or by part. Remove it and it is not added again.</p>' : ""
+        it.sample ? '\n      <p class="saved-item__note">A sample to try, by page or by part. Remove it and it is not added again.</p>' : ""
       }${
         /* This browser had no database to keep the chapter structure in
            and the text was too long to carry it in the index record, so
@@ -291,7 +291,7 @@ function offerHtml(data) {
           <button class="btn btn--small" type="button" data-action="sample-keep">Keep</button>
         </div>
       </div>
-      <p class="saved-item__note">A sample so you can try this out. It is not saved until you keep it or start typing it.</p>
+      <p class="saved-item__note">A sample to try. It is not saved until you keep it or start typing it.</p>
     </article>`;
 }
 

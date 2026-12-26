@@ -90,7 +90,7 @@ export default {
   ownsLine: true,
   needed: "abcdefghijklmnopqrstuvwxyz ",
   hud: () => [{ id: "leg", label: LINES.hud.leg }, { id: "score", label: LINES.hud.score }],
-  startSay: () => "Each order is read out. Type it to call it. Type the name of a control on your panel, a space, and a setting to work it.",
+  startSay: () => "Type an order to call it. Type a control's name, a space, and a setting to work it.",
 
   async create(api) {
     const { stage, line } = api;

@@ -51,7 +51,7 @@ export const ALL_MODIFIERS = [
   { id: "moreNumbers", kind: "words", name: "Numbers mixed in", label: "numbers mixed in",
     hint: "Years, times, prices, percentages and other numbers among the words." },
   { id: "madeUp", kind: "words", name: "Made-up words", label: "made-up words",
-    hint: "Words that are not real, built from the letter pairs of the word list, so you read every letter." },
+    hint: "Made-up words, built from the letter pairs of the word list." },
   { id: "growing", kind: "words", name: "Growing words", label: "growing words",
     hint: "Each run of 25 words goes from short words to long ones." },
   { id: "shrinking", kind: "words", name: "Shrinking words", label: "shrinking words",
@@ -69,7 +69,7 @@ export const ALL_MODIFIERS = [
   { id: "upsideDown", kind: "view", name: "Upside down", label: "upside down",
     hint: "The text is drawn upside down." },
   { id: "readAhead", kind: "view", name: "Read ahead", label: "read ahead",
-    hint: "Once you start, the word you are on is hidden, so you type it from memory while you read on." },
+    hint: "The word you are on is hidden, so you type it from memory while you read on." },
   { id: "memory", kind: "view", name: "Memory", label: "memory",
     hint: "The words show for a few seconds, then hide. For word, quote, dialogue and dictionary tests." },
   /* Added 9 November 2026 (notes/modifiers.md): the rest of what other
@@ -83,7 +83,7 @@ export const ALL_MODIFIERS = [
   { id: "doubled", kind: "words", name: "Every letter twice", label: "every letter twice",
     hint: "Each letter is typed twice, so a word like cat is ccaatt." },
   { id: "rot13", kind: "words", name: "Letters shifted by 13", label: "letters shifted by 13",
-    hint: "Each letter from a to z is swapped for the one 13 places along the alphabet, so the words read as code." },
+    hint: "Each letter is swapped for the one 13 places along the alphabet." },
   { id: "morse", kind: "words", name: "Morse code", label: "Morse code",
     hint: "Each word in Morse code: dots and hyphens, with a slash between its letters." },
   { id: "commonFirst", kind: "words", name: "Common words more often", label: "common words more often",
@@ -135,7 +135,7 @@ export const ALL_MODIFIERS = [
   { id: "underscores", kind: "layout", name: "Underscores for spaces", label: "underscores for spaces",
     hint: "An underscore stands between the words, and you type it in place of a space." },
   { id: "noRestart", kind: "run", name: "No restart", label: "no restart",
-    hint: "Restart does nothing until the run ends. Esc and End test still end it, so you can always stop." },
+    hint: "Restart does nothing until the run ends. Esc and End test still end it." },
   /* Added for release 111 (notes/modifiers.md, "Added for release 111"):
      five that change only how the words are drawn and two that move
      them. Each is CSS on data-mods, like the view above: the words to
@@ -144,7 +144,7 @@ export const ALL_MODIFIERS = [
   { id: "reversed", kind: "view", name: "Letters in reverse", label: "letters in reverse",
     hint: "Each word is drawn with its letters in reverse order, and you type it the right way round." },
   { id: "shuffled", kind: "view", name: "Shuffled letters", label: "shuffled letters",
-    hint: "The letters after the first in each word are drawn out of order, and you type the word as it is spelled." },
+    hint: "Each word's letters after the first are out of order. Type it as it is spelled." },
   { id: "missing", kind: "view", name: "Missing letters", label: "missing letters",
     hint: "One letter in most words is a blank until you type it, so you work out the word." },
   { id: "everyOther", kind: "view", name: "Every other word hidden", label: "every other word hidden",
@@ -175,7 +175,7 @@ export const modifierById = (id) => BY_ID.get(id) || null;
    its warning (notes/modifiers.md). */
 const EVERY_TEST = "For every test in the test bar.";
 export const MODIFIER_GROUPS = [
-  { kind: "words", title: "The words", tests: "For timed and word tests, zen and adaptive practice. A quote, a passage of dialogue or a dictionary entry keeps its own words.", footnote: null },
+  { kind: "words", title: "The words", tests: "For timed and word tests, zen and adaptive practice. Quotes, dialogue, and dictionary entries keep their own words.", footnote: null },
   { kind: "view", title: "The view", tests: EVERY_TEST, footnote: null },
   { kind: "motion", title: "Motion", tests: EVERY_TEST,
     footnote: "Warning: these move the text or the page all through a run, which can make people with vestibular disorders or motion sickness dizzy or ill. None moves while your device is set to reduce motion." },
