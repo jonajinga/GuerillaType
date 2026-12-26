@@ -4,7 +4,9 @@
    manners, a detective, a governess, a horse, a cyclone, and a boy who will
    not grow up. Each opens straight into its story, since its first
    paragraph is what the welcome gives to type. A slug that has left the
-   library stops the build (the `bookOf` filter). */
+   library stops the build (the `bookOf` filter); the small build shows those
+   of the twelve that it holds. */
+import { bookInSample } from "../../lib/small.js";
 import starters from "./libraryStarters.js";
 
-export default [...starters, "pride-and-prejudice", "sherlock-holmes", "jane-eyre", "black-beauty", "wizard-of-oz", "peter-pan"];
+export default [...starters, "pride-and-prejudice", "sherlock-holmes", "jane-eyre", "black-beauty", "wizard-of-oz", "peter-pan"].filter(bookInSample);
