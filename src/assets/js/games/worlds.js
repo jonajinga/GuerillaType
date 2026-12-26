@@ -7,6 +7,9 @@
                                Star: a line for a star there, for a thing here
      worlds/<name>.js          each world: its story, and what is drawn
      worlds-scene.js           the sky, and how a thing comes
+     worlds-trip.js            the sky of the long way out, which is a story
+                               of all of them (worlds/outward.js)
+     moon-walk.js              the sky of a walk on the Moon
      worlds-art.js, worlds-pencil.js   the balls, the rings, the craft
      story-line.js             the line under the sky
      worlds-chart.js           the worlds under the start screen
@@ -24,9 +27,13 @@ import { speedText } from "../util/speed-unit.js";
 
 export const ORDER = Object.keys(COUNTS);
 export const nameOf = (id) => NAMES[id];
+/* What is said when a story is told: the long way out and a walk make no
+   world whole. */
+const wholeOf = (id) => (id === "outward" ? "You came to Pluto" : WALKS.has(id) ? `You walked ${inLine(id)}` : `${NAMES[id]} is whole`);
 /* The list on the page, in groups: its name, and whose it is. */
 const MOONS = new Set(["moon", "io", "europa", "ganymede", "enceladus", "titan", "triton"]);
-export const GROUPS = [["Out from the Sun", ORDER.filter((id) => !MOONS.has(id))], ["Moons", ORDER.filter((id) => MOONS.has(id))]];
+const WALKS = new Set(["seas", "craters", "heights", "landings", "poles", "farside"]);
+export const GROUPS = [["Out from the Sun", ORDER.filter((id) => !MOONS.has(id) && !WALKS.has(id))], ["Moons", ORDER.filter((id) => MOONS.has(id))], ["Walks on the Moon", ORDER.filter((id) => WALKS.has(id))]];
 export const inLine = (id) => NAMES[id].replace(/^The /, "the ");
 export const foundNow = () => cleanFound(((getActive() || {}).gameStats || {}).worldbyworld, COUNTS);
 
@@ -66,9 +73,9 @@ export default {
       if (!other) { api.instead(mode, "The story did not load. Check your connection, and press Start again."); return null; }
       choose(other); api.instead(mode, `${nameOf(id)} did not load. ${nameOf(other)} is ready.`); return null;
     }
-    const { story, scene } = worldOf(id), { stage } = api, game = telling(story, howNow()), s = game.state, of = story.lines.length, texts = story.lines.map((l) => l[1]); chosen = id;
+    const { story, scene, sky: own } = worldOf(id), { stage } = api, game = telling(story, howNow()), s = game.state, of = story.lines.length, texts = story.lines.map((l) => l[1]); chosen = id;
     stage.classList.add("gx-sbs");
-    const sky = createWorld(stage, scene, { reduced: api.reduced });
+    const sky = own ? own(stage, { reduced: api.reduced }) : createWorld(stage, scene, { reduced: api.reduced });
     let typedMs = 0, looked = 0, over = false, up = false, ended = false, begun = false, warm = 0;
     const words = storyLine(api.line, () => leave()), paint = () => words.paint(game), lines = () => api.hud("lines", `${s.line} of ${of}`);
     /* Out of the key press that asked for it, since the end card's first
@@ -94,7 +101,7 @@ export default {
         if (res === "star" || res === "whole") {
           const clear = s.clears[s.clears.length - 1] === 1; sky.done(clear); api.sound(`thing${Math.min(9, s.clears.length - 1)}`); if (clear) api.bump("clear");
           api.streak(s.clears.length - 1 - s.clears.map((c) => c === 1).lastIndexOf(false)); lines();
-          if (res === "whole") { words.end(nameOf(id), story.after); api.sound("whole"); api.nextKey(null); api.say(`${nameOf(id)} is whole. ${story.after} Press Enter to go on.`); } else { paint(); api.say(game.text); api.nextKey(game.want()); }
+          if (res === "whole") { words.end(nameOf(id), story.after); api.sound("whole"); api.nextKey(null); api.say(`${wholeOf(id)}. ${story.after} Press Enter to go on.`); } else { paint(); api.say(game.text); api.nextKey(game.want()); }
           return s.bad ? "bad" : "done";
         }
         sky.come(s.at / s.lines[s.line].length);
@@ -113,7 +120,7 @@ export default {
         last = { id, done, clear, of, found };
         return {
           score: wpm, count: s.clears.length, counts: done, speedKeys: typed, typedMs, untilMs: typedMs,
-          title: done ? `${nameOf(id)} is whole` : "Round ended",
+          title: done ? wholeOf(id) : "Round ended",
           rows: [["Lines clear", `${clear} of ${of}`], ["Found", `${Object.keys(found).length} of ${ORDER.length}`]],
           tip: !done ? "Finish the story to keep it." : clear < of ? "Type the story again to clear the haze." : "",
           ...(then ? { next: { label: `Next: ${inLine(then)}`, go: () => choose(then) } } : {}),

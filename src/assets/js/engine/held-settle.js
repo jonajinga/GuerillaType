@@ -21,7 +21,7 @@ function settle(h) {
   /* The key counts are the page's as the run ended. A run recorded since has
      newer ones, which stay. */
   const model = (owner.sessions || []).some((s) => Date.parse(s.at) > at(h)) ? null : h.model, link = h.link ? { ...h.link, own: isOwnText(h.text), textHash: h.once ? null : textHash(h.result.target) } : null;
-  const rec = recordSession(h.result, model, link, { ...h.opts, profileId: owner.id, id: h.id, at: h.at });
+  const rec = recordSession(h.result, model, link, { ...h.opts, profileId: owner.id, id: h.id, at: h.at, offer: false });
   /* With no room for it, it stays kept. */
   if (rec.saved === false || !rec.profile) return false;
   dropHeld(h.id);

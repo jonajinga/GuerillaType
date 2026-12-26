@@ -154,8 +154,8 @@ window.addEventListener("beforeinstallprompt", (e) => {
      (Lighthouse counted it as the page's main content and scored the
      page on when it arrived). */
 });
-window.addEventListener("gt:run-recorded", () => {
-  if (!deferredPrompt) return;
+window.addEventListener("gt:run-recorded", (e) => {
+  if (!deferredPrompt || (e.detail && e.detail.offer === false)) return;
   try {
     if (localStorage.getItem(PROMPT_KEY) === "true") return;
     if (localStorage.getItem(INSTALLED_KEY) === "true") return;

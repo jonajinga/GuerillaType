@@ -158,7 +158,7 @@ if (B) {
       await p.click(".page-title .info-btn");
       await p.waitForTimeout(250);
       const about = await p.evaluate(() => { const d = document.getElementById("proverbs-about"); return d && d.open ? d.textContent.replace(/\s+/g, " ") : ""; });
-      chk(/Thomas Preston/.test(about) && /1880/.test(about) && /public domain in the United States/.test(about) && /Project Gutenberg/.test(about), "the i box tells of the list and credits Preston's book as the mode does", about.slice(0, 200));
+      chk(/Thomas Preston/.test(about) && /1880/.test(about) && /Public domain/.test(about) && /Project Gutenberg/.test(about), "the i box tells of the list and credits Preston's book as the mode does", about.slice(0, 200));
       await p.keyboard.press("Escape");
       /* Filtered and searched by subject. */
       const g = list.find((x) => x.subject === "Money") || list[0];

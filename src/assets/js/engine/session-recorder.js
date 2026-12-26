@@ -23,14 +23,17 @@ import { addTextRun, ensureTextStats, missesOf, addTextMisses } from "./text-sta
 import { feedRun, skipReason, newTrack, reading, curOf, runReport, reasonLine, regions, levelBand, trackId, cleanSkill, capSkill, emptySkill, parseTrackId, textScript, trackLang, SCRIPTS, PARAMS } from "./skill.js";
 import { referenceFor } from "./skill-ref.js";
 import { keptStep } from "./rank.js";
-import { countsAsRun as countsForMissions, WHOLE_TEXT_MODES, tallyRun } from "./run-counts.js";
+import { countsAsRun as countsForMissions, isLine, WHOLE_TEXT_MODES, tallyRun } from "./run-counts.js";
 import { keyCellFor } from "./layouts.js";
 import { bucket as quoteBucket } from "./quotes.js";
 import { runWpm } from "../util/speed-unit.js";
 import { cleanTags } from "./social.js";
 import { PREF_MASK_MAX, linesUp } from "../share/codec.js";
-/* The kinds of word practice a run may be marked as (entry.pk). */
-export const PRACTICE_KINDS = ["missed", "slow", "mixups", "review"];
+/* The kinds of word practice a run may be marked as (entry.pk). "line" is a
+   line of the welcome (pages/welcome-keep.js): marked, it ticks no step of
+   the Coach's plan, which counts an unmarked one, and it is a run too short
+   to count (engine/run-counts.js, isLine). */
+export const PRACTICE_KINDS = ["missed", "slow", "mixups", "review", "line"];
 import { noBestReason, TEST_MODES, RULE_WORDS, testKey, parseTestKey, setupOfRun, quoteBestKey, countsForQuoteBest, quoteOpening } from "./test-rules.js";
 
 /* How many of each list a profile keeps is in limits.js, because the
@@ -231,7 +234,11 @@ function skillStep(p, entry, result, now) {
    `opts.profileId`: the profile the run was begun in, which it is saved
    to whichever profile is active by the end; `opts.modelOwner`: the
    profile the key model in memory was built from, which alone receives
-   it (release 245). */
+   it (release 245).
+   `opts.at` and `opts.id`: when the run ended and its id, for a run kept
+   after its moment (a line of the welcome whose page was closed first,
+   pages/welcome-keep.js): it counts on its own day. `opts.offer`: false
+   where a finished run must not raise the offer to install (pwa.js). */
 /* A best keeps the characters and time of the run that set it, as the
    run's own record does (release 241), so Stats, the card and Personal
    bests all show its exact speed, rounded once (release 257). A run
@@ -251,7 +258,7 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
   /* `opts.id` and `opts.at`: a run that was kept until it could be recorded
      (engine/held-runs.js) has its number already, and counts on the day and at
      the time it was typed. */
-  const id = opts.id || newRunId(), now = opts.at && Number.isFinite(Date.parse(opts.at)) ? new Date(opts.at) : new Date();
+  const id = opts.id || newRunId(), asked = opts.at ? new Date(opts.at) : null, late = !!asked && asked < new Date(), now = late ? asked : new Date();
   const entry = {
     id,
     at: now.toISOString(),
@@ -466,7 +473,7 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
     ensureZenBests(p);
     p.sessions = p.sessions || [];
     /* Newest first; a run that was kept for a while goes to its own place. */
-    const place = p.sessions.findIndex((x) => !(Date.parse(x.at) > now.getTime()));
+    const place = late ? p.sessions.findIndex((x) => !(x && x.at > entry.at)) : 0;
     p.sessions.splice(place < 0 ? p.sessions.length : place, 0, entry);
     if (p.sessions.length > SESSIONS_CAP) p.sessions.length = SESSIONS_CAP;
 
@@ -603,7 +610,7 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
          speed and an accuracy). Stats' summary and Progress read a day's
          average from these once its runs are no longer kept
          (stats/kept-range.js). Only on a day with such a run. */
-      if (entry.chars > 0 && Number.isFinite(Number(entry.wpm)) && Number.isFinite(Number(entry.acc))) {
+      if (!isLine(entry) && entry.chars > 0 && Number.isFinite(Number(entry.wpm)) && Number.isFinite(Number(entry.acc))) {
         day.ws = (Number(day.ws) || 0) + Math.round(Number(entry.wpm) * 10);
         day.as = (Number(day.as) || 0) + Math.round(Number(entry.acc) * 10);
         day.wn = (Number(day.wn) || 0) + 1;
@@ -689,7 +696,7 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
       }
       // When this device last recorded keystrokes. Sync uses it to
       // decide which device's model is the fresher one.
-      p.modelAt = entry.at;
+      p.modelAt = late && p.modelAt > entry.at ? p.modelAt : entry.at;
     }
 
     // Per-word miss tracking. Prefer the engine's erroredCursors set
@@ -922,7 +929,7 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
       /* `best` and `earned` are for the friends feed (social/feed-share.js,
          release 39): the speed of a new personal best, and the ids of
          the achievements this run earned. */
-      window.dispatchEvent(new CustomEvent("gt:run-recorded", { detail: { id, mode: entry.mode, best: meta.newBest ? entry.wpm : null, earned: meta.achievementsEarned || [] } }));
+      window.dispatchEvent(new CustomEvent("gt:run-recorded", { detail: { id, mode: entry.mode, best: meta.newBest ? entry.wpm : null, earned: meta.achievementsEarned || [], offer: opts.offer !== false } }));
     }
   } catch { /* an announcement must never cost the run */ }
   return { profile, meta, id, saved: true };

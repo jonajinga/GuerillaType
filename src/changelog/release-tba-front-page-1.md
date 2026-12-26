@@ -1,7 +1,7 @@
 ---
 release: tba
 date: 2026-12-26
-order: 1061
+order: 1069
 title: "A run is kept when the connection drops"
 labels: [typing-test, stats]
 ---

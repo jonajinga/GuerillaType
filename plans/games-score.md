@@ -60,6 +60,7 @@ The shell does the rest.
 | Catch the Word | The lowest word, or how little of the bar is left | None | The last life, or the last 15 seconds of a round with a clock |
 | Punctuation Storm | The fragment nearest the sea | None | The last lamp, or the last 15 seconds before the storm blows out |
 | All Hands | How low the ship is, or the most used clock | The orders of the leg worked: a drum at each third | The end of the fifth leg, or a ship one missed order from the treetops |
+| Fireworks | None. The pulse joins as the finale is named | How far the third act has come: a drum at each third | The finale and the last fireworks |
 | Typing Race | The other car within a few letters | None | The last quarter, for whichever car is ahead |
 
 Each lair keeps the chords it has now, with a gait of its own.
@@ -67,6 +68,8 @@ Each lair keeps the chords it has now, with a gait of its own.
 **The ground steps back.** A place with a steady sound of its own, a sea or an engine, keeps less of it while the music plays, and all of it where the music does not. `game-music` holds the ground to 5 dB over the music at its calmest.
 
 **In five notes.** The keys of the word games wander over a scale of five notes. Their music's chords use only those five, so that any key agrees with any chord, and neither needs to be told of the other.
+
+**Fireworks swells.** The bursts are the music of a show, so its first act has nothing else, and its first word costs a slow phone nothing. Soft chords rise in the second act, over five seconds; the drums join one by one in the third; the finale and the last fireworks have all of it, and the end comes with the last light. A rocket that joins rings one of the five notes while the music plays. Endless has no finale, and no music.
 
 **A new best ends brightly**, though the round was lost. Skyline Guard's Classic can end no other way than with every tower down.
 
@@ -85,7 +88,6 @@ Each lair keeps the chords it has now, with a gait of its own.
 
 | Game | What the music would do |
 | --- | --- |
-| Fireworks | None during a show, whose bursts are its music. A ground alone could be tried under the pauses. |
 | Typing Golf, Ciphers, Star by Star, One at a time in any game, and the picture stories | None. They have no clock, and quiet is part of them. |
 
 ## What is next
