@@ -47,9 +47,9 @@ const PUBLIC = /^https:\/\/([\w-]+\.)*(gov|nih\.gov|nasa\.gov|nps\.gov|who\.int|
    for the rule that true is 1 and false is 0: no public body's page was found that says so. And it has the
    standards of the Internet, pages of the body that keeps the web's, and a short history of the web, each
    by its own address. Music has a book of 1914 on how music is written down, and a French songbook of the
-   nineteenth century, for its tune. No point about how sound behaves stands on the first alone (plans/music.md). */
+   nineteenth century, for its tune, and a dictionary of music of the 1880s on the round. No point about how sound behaves stands on the first alone (plans/music.md). */
 const RFC = "https://www.rfc-editor.org/rfc/rfc";
-const BOOKS = { music: ["https://www.gutenberg.org/ebooks/19499", "https://www.gutenberg.org/ebooks/42711"], computers: ["https://www.gutenberg.org/ebooks/15114", `${RFC}1983`, `${RFC}791`, `${RFC}9293`, `${RFC}1034`, `${RFC}9110`, `${RFC}3986`, `${RFC}8446`, "https://www.w3.org/help/", "https://www.w3.org/MarkUp/Guide/", "https://www.w3.org/TR/webarch/", "https://home.cern/science/computing/the-birth-of-the-web/short-history-web/"], writing: ["https://en.wikisource.org/wiki/The_Elements_of_Style", "https://archive.org/details/123457_1928", "https://archive.org/details/123457_1973"] };
+const BOOKS = { music: ["https://www.gutenberg.org/ebooks/19499", "https://www.gutenberg.org/ebooks/42711", "https://en.wikisource.org/wiki/A_Dictionary_of_Music_and_Musicians/Round"], computers: ["https://www.gutenberg.org/ebooks/15114", `${RFC}1983`, `${RFC}791`, `${RFC}9293`, `${RFC}1034`, `${RFC}9110`, `${RFC}3986`, `${RFC}8446`, "https://www.w3.org/help/", "https://www.w3.org/MarkUp/Guide/", "https://www.w3.org/TR/webarch/", "https://home.cern/science/computing/the-birth-of-the-web/short-history-web/"], writing: ["https://en.wikisource.org/wiki/The_Elements_of_Style", "https://archive.org/details/123457_1928", "https://archive.org/details/123457_1973"] };
 const MOST_WORDS = 16, MOST_KB = 25;
 /* A word spoken of as a word stands in quotation marks, so that "They" comes right after a sentence is no
    mistake to the eye. In the subject about writing, a few shapes show one that is bare: a small word that opens
@@ -114,7 +114,7 @@ for (const { s, u } of UNITS) {
     chk(all.length === countWords(story) && !lost.length && notes.every(([n, d]) => isPitch(n) && d > 0) && Object.values(words).every((x) => x.split("+").every(isPitch) || ["loud", "soft", "long", "short", "knock", "drum", "rest"].includes(x)), "H. every word has its note, or its reason for having none", lost.join());
     /* A letter that stands alone is the name of a tone, but for an A that begins a sentence. */
     let at = 0;
-    const mute = lines.flatMap((l) => l.split(" ").map((w, i) => [w.replace(/\W/g, ""), i, all[at++]])).filter(([w, i, x]) => /^[A-G]$/.test(w) && (i ? !(x && x.how === "bare" && x.note[0] === w) : x && x.how === "bare"));
+    const mute = lines.flatMap((l) => l.split(" ").map((w, i) => [w.replace(/\W/g, ""), i, all[at++]])).filter(([w, i, x]) => /^[A-G]$/.test(w) && (i || w !== "A" ? !(x && x.how === "bare" && x.note[0] === w) : x && x.how === "bare"));
     chk(!mute.length, "H. a letter that names a tone sounds it", mute.map(([w]) => w).join());
     /* A round goes by beats, and its first voice ends the tune with the last word. */
     const beats = all.filter((x) => x && x.how === "round"), long = notes.reduce((n, x) => n + x[1], 0);
@@ -133,11 +133,11 @@ for (const { s, u } of UNITS) {
      words sound is on the staff they are typed under. */
   const drawn = [...scene.svg.matchAll(/data-tone="(\S+) (\S+) (\S+) (\S+)"/g)].map((m) => [m[1], ...m.slice(2).map(Number)]);
   if (drawn.length) {
-    const step = (n) => "CDEFGAB".indexOf(n[0]) + 7 * n[1] - 30, red = [...scene.css.matchAll(/\[data-at="([A-G]\d)"\] \.\w+-red\{opacity:1;transform:translate\([\d.]+px,([\d.]+)px\)/g)].map((m) => [m[1], Number(m[2]), drawn[0][2], drawn[0][3]]);
+    const step = (n) => "CDEFGAB".indexOf(n[0]) + 7 * n.at(-1) - 30, red = [...scene.css.matchAll(/\[data-at="([A-G]\d)"\] \.\w+-red\{opacity:1;transform:translate\([\d.]+px,([\d.]+)px\)/g)].map((m) => [m[1], Number(m[2]), drawn[0][2], drawn[0][3]]);
     const alone = [...new Set(tuneOf(story).filter((x) => x && x.how === "bare").map((x) => x.note))], up = [...new Set(red.map((x) => x[0]))].sort((a, b) => step(a) - step(b));
     const off = [...drawn, ...red].filter(([n, y, base, h]) => Math.abs(y - (base - step(n) * h)) > 0.11);
-    chk((!alone.length || red.length > 0) && !off.length, "H. every note stands where its letter does", off.join(" | "));
-    chk(alone.every((n) => up.includes(n)) && up.every((n, i) => !i || PITCH(n) > PITCH(up[i - 1])), "H. a letter that sounds is shown on the staff, and a higher note is a higher pitch", J([alone, up]));
+    chk(!off.length, "H. every note stands where its letter does", off.join(" | "));
+    chk(alone.every((n) => (up.length ? up : drawn.map((x) => x[0])).includes(n)) && up.every((n, i) => !i || PITCH(n) > PITCH(up[i - 1])), "H. a letter that sounds is shown on the staff, and a higher note is a higher pitch", J([alone, up]));
   }
   chk(u.check.every((q) => !lines.some((l) => tidy(l) === tidy(q.ask)) && q.why && q.term), "no question repeats a sentence, and each says why");
 }

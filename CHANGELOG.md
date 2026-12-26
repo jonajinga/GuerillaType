@@ -2,6 +2,10 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: one tune, three voices (2026-12-26)
+
+- The fifth unit of Music, Scales, melody, and harmony, for age 11 and up (art/stories/scale.mjs, art/subjects/music-scales.mjs). Twelve lines, six terms, and six questions, from two old books and an old dictionary of music, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-scale.md). Its last two lines are a round: each word is a beat of the tune, and three voices come in eight beats apart, in the sound and in the picture alike (`round` in story/tune.js). A word can sound a chord, and PITCH knows F sharp.
+
 ## Release tba: one strong drumbeat (2026-12-26)
 
 - The fourth unit of Music, Beat and measure, for age 11 and up (art/stories/beat.mjs, art/subjects/music-beat.mjs). Twelve lines, six terms, and six questions, from two old books, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-beat.md). A drum sounds at each word beat (`drum` in story/tune.js). The beats are round marks at even distances, and each note stands over the mark on which it begins. The bars of the tune, and where its three staffs break, are worked out from the lengths of its notes. How a staff is drawn is in art/stories/music-staff.mjs, which two units share.
