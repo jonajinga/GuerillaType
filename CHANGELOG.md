@@ -2,6 +2,16 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: the league is the rating's week (2026-12-26)
+
+- `plans/competing.md`, release 4. The weekly league scores by the rating's own points from Monday to Sunday, and had a page of its own beside Rating.
+- Rating has two parts, **This season** and **This week** (`src/rating.njk`, `pages/rating-boot.js`). This week is the league as it was, every part of it: the league's name, the week's reset, your place, last week's move, the board in its three groups, Join, Leave, and finding a codename. Its script, `pages/leagues-boot.js`, is unchanged but for its opening note, and is loaded when the week is first shown. `/rating/#week` opens on the week, and the switch keeps the address in step.
+- `/leagues/` is closed: `src/leagues.njk` and its data file are gone, and `_redirects` sends the old address to `/rating/#week`. Every link followed it: the menu's Weekly leagues row and the footer's, Everything in Compete, the news line, the privacy page, the guide's article and its map, and the pennant's address in the icon family (`art/icons/places.mjs`; the three lists were edited by hand to match, since the drawing scripts need a package this machine lacks).
+- How the leagues work, the old page's information button, is a row at the foot of the week.
+- Most improved stays where it is: it has its own tests, languages, and filters, which the league's list cannot hold.
+- Calm: `/leagues/` gives up its ceilings; the week has its own, `rating-week`, from a first measure.
+- Gates changed with what they pin: `leagues` (the page is Rating's week; the old address has a redirect and no page).
+
 ## Release tba: a competition with no account (2026-12-26)
 
 - `plans/competing.md`, release 6, its first part: guests, a visitor's making, and the end. Until now a visitor with the link was asked to sign in.
