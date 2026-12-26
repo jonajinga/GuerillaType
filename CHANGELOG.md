@@ -2,6 +2,17 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: your own body in four games (2026-12-26)
+
+- The fourth release of `plans/gorilla-body.md`: the body in the games where the whole figure faces us all the time, Skyline Guard, Catch the Word, Punctuation Storm, and Ciphers. The player's own figure only. Keep the Fire and Tug of War wait for the side body, and Boss Battle for its own session's branch.
+- `lib/og/figure.js` takes one new option, `frame`, a person's body. With none it draws what it drew: 480 figures are pinned from the train's own code (`scripts/lib/figure-pins.json`). With one, from the front and whole, the body stands in the person's stance or throws one arm up (`POSES3` in `lib/og/body.js`, a pose a game asks for and a person does not choose). The owner of that file read the change and ran its gate.
+- **A build gives no advantage.** Every body is drawn in one frame, the same for every build, kind, shape, and thing worn, with its feet on one spot. The figure gate draws 3,024 bodies with the tallest things worn and holds that none touches the frame's edge. A figure returns `grow`, how much taller to draw it than the old one, and `fit`, its own room in the frame, to which a game cuts the picture it keeps; no game copies the frame's numbers.
+- The stage's light is one rim along the figure's outline, on the side `litFrom` names, and stays on the stage's side when the figure turns. A flag keeps its hand in a frame. The lighthouse gallery runs 12 units wider, for the broadest build with its board.
+- **Sharpness.** `games-sharp` failed on Catch the Word on a phone and passed on the train. Two things combined. In `games/word/stage.js`, a group repainted after a change of sharpness read how large it is laid when the waiting repaint ran, a frame later, when the pen no longer stood as the group is drawn; Catch scales its cart by a tenth on a phone, so the cart was painted a tenth too small. That was there before and never showed. A body's drawing has filters, and its five poses were turned into pictures in one burst as the round began, which made the stage begin a step down. The size is now read when the repaint is asked for, and a kept figure becomes a picture once, in an idle moment, with every later size made from that picture.
+- Timing by turns with the train, a phone slowed four times, two turns each: Punctuation Storm 16.1 and 16.7 ms on the train, 17.1 and 17.2 on this branch; Ciphers 20.3 and 21.0, and 19.5 and 19.8. No difference beyond the spread.
+- A person who never chose a body stands in these games in Oak, in the theme's ink, where the figure sat before.
+- The gear-room gate's measure of the body on You reads a copy of its place that the page never redraws, so it is the same on a busy machine.
+
 ## Release 986: your picture wears your coat (2026-12-25)
 
 ## Release 985: your picture as a file, and its address to copy (2026-12-25)
