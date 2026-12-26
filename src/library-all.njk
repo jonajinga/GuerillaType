@@ -1,0 +1,75 @@
+---
+layout: layouts/base.njk
+pagination:
+  data: books
+  size: 100
+  alias: shelf
+  addAllPagesToCollections: true
+permalink: "/library/page/{{ pagination.pageNumber + 1 }}/"
+eleventyComputed:
+  title: "All books, page {{ pagination.pageNumber + 1 }}"
+  metaDescription: "Page {{ pagination.pageNumber + 1 }} of the library: public-domain books, most in the proofread editions of Standard Ebooks, ready to type a page at a time."
+---
+{% import "partials/list-controls.njk" as lc %}
+{% import "partials/time.njk" as time %}
+{% import "partials/apple.njk" as apple %}
+{% import "partials/cover.njk" as covers %}
+{# Every book, a hundred to a page (the front is src/library.njk). A calm
+   list (the owner's request of 1 November 2026): one row per book, the
+   title linked to the book, a quiet line with the author, year, genre
+   and length, and how far you are. Above it, the list controls every
+   list page shares (partials/list-controls.njk; the owner's request of
+   8 November 2026). Each row ends with how long the book takes to type
+   (partials/time.njk), at 40 wpm until the person has runs of their
+   own.
+
+   The HTML holds this page's hundred books, so without JavaScript the
+   library is a hundred to a page with a pager (phase 2 of
+   notes/standard-ebooks.md: every book in one page's HTML would be
+   about 800 KB). With it, pages/library-boot.js draws every other book
+   from /data/library-list.json, and the list controls run over all of
+   them, 200 at a time. A page shows its own hundred and the pager until
+   something is chosen, and keeps no search for the next visit
+   (`forgets`): All books means all of them. #}
+{% set GENRE_ONE = bookGenres.one %}
+{% set FROM = pagination.pageNumber * 100 %}
+{% set countText = (books.length | num) + " books, " + (FROM + 1) + " to " + (FROM + shelf.length) + " on this page" %}
+{% set cfg = { key: "library", one: "book", many: "books", search: "Search titles and authors", placeholder: "Search books", searchId: "library-search", countId: "library-count", total: books.length, countText: countText, forgets: true,
+  filters: libraryWays.filters, sorts: libraryWays.sorts } %}
+<div class="lib-page">
+{{ apple.title("All books", { cls: "lc-head", back: "Books", backHref: "/library/", lede: "Every book in the library, to read or type.", more: [time.basisText(timeDefaultWpm)], info: { label: "About the library", guide: "library", tip: true } }) }}
+{% call lc.bar(cfg) %}<a class="lib-summary__link" href="/authors/">Browse by author</a>{% endcall %}
+<div class="lc-results" data-lc-results>
+{{ lc.wait(cfg) }}
+<ul class="lib-list lib-list--covers" id="library-list" data-from="{{ FROM }}" data-pages="{{ pagination.pages.length }}">
+  {% for book in shelf %}
+  <li class="lib-item lc-row library-row" data-id="{{ book.slug }}">
+    {{ covers.thumb(coverSheets.at("library", book.slug), false, "book:" + book.slug) }}
+    <div class="lib-item__main">
+      <a class="lib-item__title" href="{{ book.permalink }}">{{ book.title }}</a>
+      <p class="lib-item__line">{{ book.author }}{% if book.pubYear %} · {% if book.pubYear > 0 %}{{ book.pubYear }}{% else %}{{ -book.pubYear }} BC{% endif %}{% endif %} · {{ GENRE_ONE[book.genre] or book.genre }} · {{ time.type(book.charCount) }}</p>
+    </div>
+    <span class="library-row__progress" data-slug="{{ book.slug }}" data-total="{{ book.paragraphCount }}"></span>
+  </li>
+  {% endfor %}
+</ul>
+{{ lc.tail(cfg) }}
+</div>
+</div>
+
+{% if pagination.pages.length > 1 %}
+<nav class="lib-pager" id="library-pager" aria-label="Pages of the library">
+  {% if pagination.href.previous %}<a class="btn" href="{{ pagination.href.previous }}" rel="prev">{% inlineSvg "chevron-left" %}<span>Previous</span></a>{% endif %}
+  <ol class="lib-pager__list">
+    {% for href in pagination.hrefs %}
+    <li>{% if loop.index0 == pagination.pageNumber %}<span class="lib-pager__here" aria-current="page">{{ loop.index }}</span>{% else %}<a href="{{ href }}">{{ loop.index }}</a>{% endif %}</li>
+    {% endfor %}
+  </ol>
+  {% if pagination.href.next %}<a class="btn" href="{{ pagination.href.next }}" rel="next"><span>Next</span>{% inlineSvg "chevron-right" %}</a>{% endif %}
+</nav>
+{% endif %}
+
+{# The list of every book is asked for at once, before the page's
+   scripts arrive; pages/library-boot.js waits for it. #}
+<script>try{window.__libraryList=fetch("/data/library-list.json").then(function(r){if(!r.ok)throw new Error(String(r.status));return r.json()});window.__libraryList.catch(function(){})}catch(e){}</script>
+<script type="module" src="/assets/js/pages/library-boot.js?v={{ cssVersion }}"></script>

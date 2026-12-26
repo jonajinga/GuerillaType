@@ -29,8 +29,8 @@ import { gamePlayer } from "../games/sounds.js";
 import { applyCursorLook, cursorLook, rendererCursor, watchCursorInks } from "../util/cursor-look.js";
 import { showDepotCursor } from "../util/depot-cursor.js";
 import { createEmulator } from "../engine/layout-emulation.js";
-import { mountVirtualKeyboard, unmountVirtualKeyboard, virtualKeyboardOn, highlightNextKey } from "../engine/virtual-keyboard.js";
-import { siteKeyboard, layoutToTap, usePhones, touchLook, keepLook } from "../keyboards/touch-choice.js";
+import { unmountVirtualKeyboard, virtualKeyboardOn, highlightNextKey } from "../engine/virtual-keyboard.js";
+import { tapKeys, siteKeyboard } from "../keyboards/touch-choice.js";
 import { writePreference } from "../util/pref-write.js";
 import { icon } from "../util/icons.js";
 import { lastPage } from "../story/last-page.js";
@@ -175,7 +175,7 @@ function engineOptions() {
     cursor: rendererCursor(cursorLook(pr, p.settings)),
     enterBreaks: TALK(),
     autoScroll: false,                          // the page is one screen, and never scrolls by itself
-    physicalKeyboard: () => physicalKeyboardOn(),
+    physicalKeyboard: () => physicalKeyboardOn() || siteKeyboard("text"),
     adaptive: { onChar: (prev, ch, ok, ms, prev2) => { if (presses.length < 20000) presses.push([prev, ch, ok, ms, prev2]); } },
   };
 }
@@ -202,11 +202,7 @@ function play(from) {
   place();
   mendSaid = -1;
   mendNow();
-  const needed = linesOf(story).join(""), tapped = siteKeyboard("text") && layoutToTap((getActive() || {}).settings?.layout || "qwerty", needed);
-  if (tapped) {
-    mountVirtualKeyboard({ layout: tapped, needed, input, look: touchLook(), onLook: keepLook, onClose: usePhones });
-    highlightNextKey(player.engine.targetArr[0]);
-  }
+  if (tapKeys(input, linesOf(story).join(""), { onHeight: fit })) highlightNextKey(player.engine.targetArr[0]);
   scrollTo(0, 0);
   fit();
   player.focus();

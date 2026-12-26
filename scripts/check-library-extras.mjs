@@ -275,6 +275,8 @@ console.log("\nE. the library");
   await speedNamed(page);
   const basis = await basisInWindow(page);
   chk(BASIS.test(basis.window) && !basis.line, "E. the speed is said once, in the information window, and not above the list", JSON.stringify(basis));
+  /* The rows are on the pages of all books. */
+  await page.goto(`${B}/library/page/1/`, { waitUntil: "networkidle" });
   /* A row other than the started book's: its time is the whole text's, at the speed. */
   const OTHER = `#library-list .library-row:not([data-id="${BOOK}"]) [data-time-type]`;
   const timeOf = (sel) => page.$eval(sel, (e) => ({ text: e.textContent, chars: Number(e.dataset.timeChars) }));
@@ -283,7 +285,7 @@ console.log("\nE. the library");
   const rows = await page.$$eval("#library-list .library-row", (rs) => { const bad = rs.filter((r) => !/ · (under 1 min|[\d,.]+ (hr|min))(about [\d,.]+ (hours?|minutes?)|under a minute) to type$/.test(r.querySelector(".lib-item__line").textContent)); return [rs.length, rs.length - bad.length, bad.slice(0, 3).map((r) => r.querySelector(".lib-item__line").textContent).join(" | ")]; });
   chk(rows[0] > 1000 && rows[0] === rows[1], "E. every book's row, drawn or in the HTML, ends with its typing time", `${rows[1]} of ${rows[0]} ${rows[2]}`);
   await seed(page, RUNS + ` p.bookProgress = { '${BOOK}': { typed: { '0:p0': { at: new Date().toISOString() } } } };`, 50);
-  await page.reload({ waitUntil: "networkidle" });
+  await page.goto(`${B}/library/`, { waitUntil: "networkidle" });
   if (SIMILAR) {
   await page.waitForFunction(() => document.getElementById("library-rec").dataset.personal === "true", null, { timeout: 8000 }).catch(() => {});
   const rec = await page.evaluate(() => ({ head: document.getElementById("library-rec-title").textContent, ids: [...document.querySelectorAll("#library-rec .rec__item")].map((li) => li.dataset.id), why: [...document.querySelectorAll("#library-rec .rec__why")].map((w) => w.textContent) }));
@@ -291,6 +293,7 @@ console.log("\nE. the library");
   chk(!rec.ids.includes(BOOK), "E. what has been started is left out");
   chk(rec.why.length && rec.why.every((w) => /^Like Dracula, which you started$/.test(w)), "E. each says which book it is like", rec.why[0]);
   }
+  await page.goto(`${B}/library/page/1/`, { waitUntil: "networkidle" });
   await page.waitForFunction(([q, want]) => { const e = document.querySelector(q); return !!e && e.textContent === want; }, [OTHER, T.typeTime(r40.chars, 50)], { timeout: 10000 }).catch(() => {});
   const r50 = await timeOf(OTHER);
   chk(r50.chars === r40.chars && r50.text === T.typeTime(r50.chars, 50), "E. and the times follow the recent speed", `${r40.text} then ${r50.text}`);
@@ -449,7 +452,7 @@ console.log("\nH. a cover, larger");
   await page.waitForFunction(() => !document.getElementById("book-details").open && document.activeElement.id === "book-details-open", null, { timeout: 5000 }).catch(() => {});
   chk(await page.evaluate(() => !document.getElementById("book-details").open && document.activeElement.id === "book-details-open"), "H. Esc closes it, and focus is back on the cover");
   chk(got.length === 0, "H. a page's own cover fetches nothing more");
-  await page.goto(`${B}/library/`, { waitUntil: "networkidle" });
+  await page.goto(`${B}/library/page/1/`, { waitUntil: "networkidle" });
   chk(got.length === 0, "H. a list loads no larger picture up front");
   const thumb = page.locator('#library-list .lib-item:not([hidden]) .lib-item__cover[data-cover]').first();
   await thumb.click();

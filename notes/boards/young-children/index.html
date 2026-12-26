@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Young children's lessons boards</title>
+<meta name="claude:search" content="Design boards for a course of typing lessons for young children. Three homes for the course, four lessons that can be typed, a mistake, the end of a stage, a bridge, and the grown person's view, each at a phone's size, a tablet's, and a computer's, in a light and a dark theme, flat or painted. Also shows the path a child takes today, what the sources say, and the choices that wait.">
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--fg:#141414;--dim:#5b5b57;--line:#dcdad2;--key:#E2A52B;--key-edge:#B47D18;--font:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121213;--card:#1b1b1d;--fg:#f1f1ef;--dim:#a9a9a4;--line:#313135;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121213;--card:#1b1b1d;--fg:#f1f1ef;--dim:#a9a9a4;--line:#313135;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);line-height:1.5}
+main{max-width:1500px;margin:0 auto;padding:28px 20px 80px;display:flex;flex-direction:column;gap:34px}
+h1{font-size:clamp(1.7rem,4vw,2.5rem);margin:0;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:1.35rem;margin:0 0 10px;text-wrap:balance}
+h3{font-size:1rem;margin:0 0 6px}
+p,li{max-width:68ch;margin:0 0 8px}
+ul,ol{margin:0;padding-left:1.2em}
+.dim{color:var(--dim)}
+.state{border-left:6px solid var(--key);padding:10px 16px;background:var(--card);border-radius:0 12px 12px 0}
+.tools{display:flex;gap:18px;flex-wrap:wrap;align-items:center;position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:3;border-bottom:1px solid var(--line)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{font:inherit;font-weight:700;border:0;background:var(--card);color:var(--fg);padding:10px 16px;min-height:44px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+label.sw{display:inline-flex;gap:8px;align-items:center;font-weight:700;min-height:44px}
+label.sw input{width:22px;height:22px}
+:focus-visible{outline:3px solid var(--key);outline-offset:2px}
+.frames{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:22px}
+.frame .top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
+.frame h3{margin:0}
+.frame p{font-size:.95rem;margin:8px 0 0}
+.seg.small button{padding:6px 12px;min-height:40px;font-size:.9rem}
+.wide1{grid-column:1/-1}
+.frame{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;min-width:0}
+.frame .hold{position:relative;margin:0 auto;overflow:hidden;border-radius:10px;border:1px solid var(--line)}
+.frame iframe{border:0;display:block;transform-origin:0 0}
+.today{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.today figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.today img{max-width:100%;max-height:300px;object-fit:contain;border-radius:8px;border:1px solid var(--line);align-self:center}
+.today figcaption{font-size:.92rem}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+.scroll{overflow-x:auto}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{font-size:.85rem;color:var(--dim)}
+.pick{font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Lessons for young children: the boards</h1>
+  <p class="dim">December 26, 2026. Second pass. The plan is <code>plans/young-children.md</code> on the branch <code>task/young-children-plan</code>. Nothing here is built into the site.</p>
+</header>
+
+<p class="state"><strong>Two choices wait.</strong> Which home the course has: a path to walk, a sky to fill, or a book to color. And whether its places are flat, as the picture stories are, or painted in full light, as the camp at the foot of the page is. Everything below can be pressed and typed. Use the switches to see any board in the other theme, painted, or still.</p>
+
+<div class="tools">
+  <div class="seg" role="group" aria-label="Theme"><button type="button" data-set="theme" data-v="light" aria-pressed="true">Light</button><button type="button" data-set="theme" data-v="dark" aria-pressed="false">Dark</button></div>
+  <div class="seg" role="group" aria-label="Paint"><button type="button" data-set="paint" data-v="flat" aria-pressed="true">Flat</button><button type="button" data-set="paint" data-v="full" aria-pressed="false">Painted</button></div>
+  <label class="sw"><input type="checkbox" id="still"> Motion off</label>
+</div>
+
+<section>
+  <h2>The path a child takes today</h2>
+  <div class="today">
+    <figure><img src="today-1-first-keys.png" alt="First keys on a tablet: a large brass key, M, and a hand pointing to M on a drawn keyboard."><figcaption><strong>First keys.</strong> One brass key, a hand, a voice. It is the standard the course keeps.</figcaption></figure>
+    <figure><img src="today-2-end.png" alt="The end of First keys: the gorilla, You found them all, Mia, and the buttons Again and Done."><figcaption><strong>Its end.</strong> After a minute there is only Again, or Done.</figcaption></figure>
+    <figure><img src="today-3-list.png" alt="The lessons page on a phone: Lesson 1 of 501, a search field, and filters."><figcaption><strong>Done leads here.</strong> A page of words, and "Lesson 1/501". This is the drop.</figcaption></figure>
+    <figure><img src="today-4-lesson.png" alt="The first ordinary lesson: rows of f and j in a small face, a percent, a red letter with an x under it, a keyboard in ten colors, and two hands."><figcaption><strong>The first lesson there.</strong> Rows of f and j, a percent, a red mark for a mistake, and a speed to pass.</figcaption></figure>
+    <figure><img src="today-5-story.png" alt="The last page of The Crow and the Pitcher, over a speed, an accuracy, and a time."><figcaption><strong>The crow.</strong> Every word typed changes the picture. The course is built on that.</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2>Choice 1: the home of the course</h2>
+  <p>Three homes that differ in kind. In each, a stop's sign is the keyboard with its keys in brass, so no home needs words. Press a stop, or press Enter or any letter, and the lesson that is next begins.</p>
+  <div class="frames">
+    <div class="frame" data-board="home.html" data-words=""><p><strong>A. A path to walk.</strong> Lanterns up a hill to the camp that stands at the foot of every page. It says plainly what is next and where it all leads. On a phone the path is tall and is scrolled, two stops at a time.</p></div>
+    <div class="frame" data-board="home.html" data-words="sky"><p><strong>B. A sky to fill.</strong> Each group of keys is a group of stars, and a lesson joins them into a picture. Nothing is ahead or behind, and a phone shows all of it at once. It is night there in both themes.</p></div>
+    <div class="frame" data-board="home.html" data-words="story"><p><strong>C. A book to color.</strong> One long story of a small light going home. Each lesson is a page, in pencil until it is typed. It is the warmest for a family reading beside the child, and it costs the most: seven pictures and seven sentences in every language.</p></div>
+  </div>
+  <p><strong>My choice: A, the path.</strong> A child of five sees at a glance what comes next, it ends at the camp where the ordinary lessons begin, and it needs the fewest words. B is the calmest and the cheapest to draw, and I would keep its idea inside the path: the stars over the camp could come out as stages are done. C is the one to choose if the owner wants a story above all.</p>
+</section>
+
+<section>
+  <h2>Choice 2: flat, or painted in full light</h2>
+  <p>The same place twice. The rule for a picture story is about a dozen flat colors; the camp at the foot and the games' stages are painted in full. Painted, a lantern throws light on the ground, the far hills stand in haze, and by night the place grows warmer with each key. Type a few keys in both, in the dark theme above all.</p>
+  <div class="frames">
+    <div class="frame" data-board="find.html" data-words="" data-paint="flat" data-size="tablet"><p><strong>Flat.</strong> As the picture stories are. Lightest on a slow tablet, and it prints.</p></div>
+    <div class="frame" data-board="find.html" data-words="" data-paint="full" data-size="tablet"><p><strong>Painted.</strong> Gradients and glows only, with no blur, so it stays light to draw. It bends the stories' rule of a dozen flat colors, unless a lesson's place counts as a stage, which the rules already paint in full.</p></div>
+  </div>
+  <p><strong>My choice: painted.</strong> It is the more beautiful by night, and the night is where a child lights the lanterns. The flat one stays as what a slow device and a printed page get.</p>
+</section>
+
+<section>
+  <h2>Four kinds of lesson</h2>
+  <p>Each can be typed with a real keyboard, and the drawn keys can be pressed.</p>
+  <div class="frames">
+    <div class="frame" data-board="find.html" data-words=""><p><strong>Find.</strong> A letter hangs on a lantern, and its key lights it. Six keys shown, then the same six alone. For a child who cannot read.</p></div>
+    <div class="frame" data-board="echo.html" data-words=""><p><strong>Echo.</strong> The place plays a few keys as a tune, and the child plays them back. It teaches one finger after another without a word, and it waits.</p></div>
+    <div class="frame" data-board="rest.html" data-words=""><p><strong>Rest.</strong> Both hands lie on their keys while the owls sleep. It teaches where hands come home to, and it is the test of whether a hand is big enough. It needs a real keyboard, and says so on a phone. <a href="rest.html#demo" data-demo>Let it play itself</a>.</p></div>
+    <div class="frame" data-board="word.html" data-words=""><p><strong>Word and picture.</strong> Three keys make a thing appear. For a child who is learning to read.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>A mistake, the end of a stage, the bridge, and the grown person</h2>
+  <div class="frames">
+    <div class="frame" data-board="find.html" data-words="mistake"><p><strong>A mistake.</strong> This board opens on a wrong key. No word, no sound, no red, and nothing counted: the key pressed dips, the light flies from it to the right key, and the hand points.</p></div>
+    <div class="frame" data-board="ends.html" data-words="stage"><p><strong>The end of a stage.</strong> Every lantern lit, the gorilla, and the keyboard with every letter in brass. Next, or Done for today.</p></div>
+    <div class="frame" data-board="ends.html" data-words="bridge"><p><strong>The bridge.</strong> Three short sentences with no clock. Each word lays a plank, and the gorilla crosses to the camp, where the ordinary lessons begin at the first key not yet taught.</p></div>
+    <div class="frame" data-board="ends.html" data-words="ending"><p><strong>A child's ending.</strong> How an ordinary lesson ends after the bridge: the picture and Done. The figures are behind a press, for a grown person.</p></div>
+    <div class="frame" data-board="ends.html" data-words="grown"><p><strong>The grown person's view.</strong> One sheet, in few words, with no figures, since none are taken.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>When the voice speaks</h2>
+  <div class="scroll"><table>
+    <tr><th>It speaks</th><th>It is silent, and this does its work</th></tr>
+    <tr><td>One sentence when a lesson begins</td><td>A right key: the place answers and a note sounds</td></tr>
+    <tr><td>The name of a key the first time it is asked for</td><td>A wrong key: the key pressed dips, the light flies to the right one, the hand points</td></tr>
+    <tr><td>"Now by yourself," once</td><td>The whole second half: the light waits on the thing that asks</td></tr>
+    <tr><td>When the child presses Again</td><td>A child who waits: the light goes to the key first</td></tr>
+    <tr><td>One sentence at the end</td><td>The end: the place is finished</td></tr>
+  </table></div>
+</section>
+
+<section>
+  <h2>What the sources changed</h2>
+  <p>Every source in the plan was opened and read on December 26. Two things changed.</p>
+  <ul>
+    <li><strong>The right fingers come later.</strong> A study of grip found that children of 5 to 7 do not yet move their fingers independently, and a university's guide puts where the keys are in kindergarten to grade 2 and finger placement in grade 3 or 4. The first pass taught fingers at about 6 to 7. Now Two bumps waits for about 7 to 8 and for the hand itself, and finding letters carries more of the course.</li>
+    <li><strong>The course does not teach the letters.</strong> Two studies of young children found a pencil better than a keyboard for learning letters. So the course teaches where a letter lives on the keyboard, and the grown person's sheet says to write it on paper too.</li>
+  </ul>
+  <p class="dim">Supported as they stood: lessons that are short and often, about fifteen minutes a sitting; the right answer shown at once; praise for what was done; no prize. Not settled by anything that could be read: hand span and key size, clocks and streaks at these ages, and when a voice should speak. Three search pages and one state's page were left alone, since they refused automated visitors or could not be verified.</p>
+</section>
+
+<section>
+  <h2>Decided, and still open</h2>
+  <p class="dim">The owner asked the coordinating session to decide in their place. These are that session's decisions.</p>
+  <div class="scroll"><table>
+    <tr><th>Question</th><th>Decision</th></tr>
+    <tr><td>The name</td><td>First keys, for the whole course</td></tr>
+    <tr><td>The gorilla</td><td>He stands at the end of a stage and at the camp; the firefly leads</td></tr>
+    <tr><td>The ceiling on words</td><td>The course has a small count of its own</td></tr>
+    <tr><td>What is kept</td><td>Which stops are done, in that browser; the privacy page says so</td></tr>
+    <tr><td>Coins and XP</td><td>None</td></tr>
+    <tr><td>Done for today</td><td>After three lessons, and the child may go on</td></tr>
+    <tr><td class="pick">The home</td><td class="pick">Open. My choice: A, the path</td></tr>
+    <tr><td class="pick">Flat or painted</td><td class="pick">Open. My choice: painted</td></tr>
+  </table></div>
+</section>
+
+<section>
+  <h2>What was checked</h2>
+  <ul>
+    <li>Every board was opened by a script at 390, 820, and 1440, in both themes, flat and painted, with no errors and no page wider than its screen. Each lesson was played to its end by pressed keys, a wrong one among them.</li>
+    <li>Not checked: the voice in this frame, real children, a real slow tablet, and the site's fonts, which this container cannot load.</li>
+  </ul>
+</section>
+</main>
+<script>
+const SIZES = { phone: [390, 720, "Phone"], tablet: [820, 1000, "Tablet"], desk: [1440, 810, "Computer"] };
+const state = { theme: "light", paint: "flat", still: false };
+const frames = [...document.querySelectorAll(".frame")];
+function src(f) { return `${f.dataset.board}#${[state.theme, (f.dataset.paint || state.paint) === "full" ? "full" : "", f.dataset.words].filter(Boolean).join("-")}`; }
+function build(f) {
+  const size = f.dataset.size || (innerWidth < 700 ? "phone" : "desk"), note = f.firstElementChild;
+  const top = document.createElement("div"), hold = document.createElement("div"), name = note.querySelector("strong").textContent.replace(/\.$/, "");
+  top.className = "top";
+  top.innerHTML = `<div class="seg small" role="group" aria-label="Size of ${name}">${Object.entries(SIZES).map(([k, s]) => `<button type="button" data-size="${k}" aria-pressed="${k === size}">${s[2]}</button>`).join("")}</div><button type="button" class="seg small" data-again style="padding:0"><span style="display:inline-block;padding:8px 12px;font-weight:700">Start again</span></button>`;
+  hold.className = "hold";
+  f.prepend(top, hold);
+  const set = (k) => {
+    f.dataset.size = k;
+    for (const b of top.querySelectorAll("[data-size]")) b.setAttribute("aria-pressed", b.dataset.size === k);
+    const [w, h] = SIZES[k];
+    hold.innerHTML = `<iframe title="${name}, ${SIZES[k][2].toLowerCase()}" width="${w}" height="${h}" loading="lazy"></iframe>`;
+    hold.dataset.w = w; hold.dataset.h = h; hold.firstChild.src = src(f); fit();
+  };
+  top.addEventListener("click", (e) => { const b = e.target.closest("[data-size]"); if (b) set(b.dataset.size); else if (e.target.closest("[data-again]")) set(f.dataset.size); });
+  const demo = f.querySelector("[data-demo]");
+  if (demo) demo.addEventListener("click", (e) => { e.preventDefault(); const was = f.dataset.words; f.dataset.words = "demo"; set(f.dataset.size === "phone" ? "desk" : f.dataset.size); f.dataset.words = was; });
+  f.reload = () => set(f.dataset.size);
+  set(size);
+}
+function fit() {
+  for (const h of document.querySelectorAll(".hold")) {
+    const w = +h.dataset.w, ht = +h.dataset.h, room = h.parentElement.clientWidth - 30, k = Math.min(1, room / w);
+    h.style.width = w * k + "px"; h.style.height = ht * k + "px"; if (h.firstElementChild) h.firstElementChild.style.transform = `scale(${k})`;
+  }
+}
+function send(reload) {
+  for (const f of frames) {
+    if (reload) { f.reload(); continue; }
+    try { f.querySelector("iframe").contentWindow.postMessage({ still: state.still }, "*"); } catch {}
+  }
+}
+for (const b of document.querySelectorAll("[data-set]")) b.addEventListener("click", () => {
+  state[b.dataset.set] = b.dataset.v;
+  for (const o of document.querySelectorAll(`[data-set="${b.dataset.set}"]`)) o.setAttribute("aria-pressed", o === b);
+  send(true);
+});
+document.getElementById("still").addEventListener("change", (e) => { state.still = e.target.checked; send(false); });
+addEventListener("message", () => {});
+frames.forEach(build);
+for (const f of frames) f.addEventListener("load", () => send(false), true);
+addEventListener("resize", fit);
+</script>
+</body>
+</html>

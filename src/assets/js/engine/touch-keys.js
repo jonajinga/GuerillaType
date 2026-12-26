@@ -26,6 +26,7 @@
           peek(k, id)    show its letter over the finger; null takes it away
           open(k, list), close()    the row of accents
           next()         the text's next letter, or null
+          turn()         the other alphabet, where the text has two
           free()         true where there is no text to keep to
    A key is { action, base, shift, alts, to }: action "" types. */
 
@@ -81,6 +82,8 @@ export function createTouchKeys(h, { after = (ms, f) => setTimeout(f, ms), stop 
     } else if (k.action === "layer") {
       f.was = s.layer;
       set({ layer: k.to, shift: s.shift === "once" ? "off" : s.shift });
+    } else if (k.action === "alphabet") {
+      h.turn();
     } else if (k.action) {
       h.press(k.action); f.down = k.action; others(f);
       if (k.action === "Backspace") again(f);
@@ -129,7 +132,7 @@ export function createTouchKeys(h, { after = (ms, f) => setTimeout(f, ms), stop 
     state: s, down, move, up: (id, x, y) => end(id, x, y, false), cancel,
     /* Every finger is gone: another keyboard, or the page is left. */
     clear() { shut(); for (const id of [...fingers.keys()]) { const f = fingers.get(id); f.wait = false; cancel(id); } },
-    reset() { this.clear(); s.shift = s.shift === "caps" ? "caps" : "off"; s.layer = "letters"; },
+    reset(home = "letters") { this.clear(); s.shift = s.shift === "caps" ? "caps" : "off"; s.layer = home; },
     get touching() { return fingers.size; },
     /* A press with no finger: a switch, a screen reader, or a key of the real
        keyboard on a drawn one. A key with accents opens its row. */

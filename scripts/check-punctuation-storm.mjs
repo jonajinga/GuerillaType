@@ -244,6 +244,28 @@ console.log("\n## 7. The storm");
   const L = [0, 10, 30, 60, 90].map((t) => R.loadAt(t * 1000, 40));
   chk(L.every((x, i) => !i || x > L[i - 1]) && L[0] < 0.4 && L[4] > 1.2 && R.loadAt(300000, 40) === L[4], "it asks for more with time, from under half of what the typist can do to more than all", L.map((x) => x.toFixed(2)).join(" "));
   chk([20, 40, 80].every((p, i, a) => !i || R.gapMs("(a, b, c)", 50000, p) < R.gapMs("(a, b, c)", 50000, a[i - 1])) && R.fallMs("(sic!)", 80000, 40) < R.fallMs("(sic!)", 0, 40), "a higher pace brings them closer together, and they fall faster toward the end");
+  /* No plate ever lies on the keeper. The game's own rule for where a plate
+     stands (plateSpot in games/storm.js) is asked for every place a fragment
+     can be, on a phone and on a wide screen, with the keeper where the stage
+     itself says it stands: the plate is always inside the stage and never
+     meets the figure, with room for the tallest build and what it wears. */
+  for (const [name, view, mobile] of [["a phone", { width: 390, height: 844 }, true], ["a wide screen", { width: 1440, height: 900 }, false]]) {
+    const g = await game("mixed", { view, mobile });
+    const seen = await g.p.evaluate(async () => {
+      const s = window.__ttGame.snapshot(), url = performance.getEntriesByType("resource").map((e) => e.name).find((u) => /\/assets\/js\/games\/storm\.js/.test(u)) || "/assets/js/games/storm.js";
+      const { plateSpot, PLATE_H } = await import(url), [W, H] = s.stage, k = s.keeper; let asked = 0, on = 0, out = 0, worst = "";
+      for (const w of [48, 96, 150]) for (const pw of [54, 146]) for (let x = 4; x <= W - w - 4; x += 5) for (let y = 0; y <= H - 40; y += 5) {
+        asked++; const [hx, hy] = plateSpot(x, y, w, 40, W, pw, PLATE_H, k);
+        if (hx < 0 || hx + pw > W || hy < 0) { out++; worst ||= `outside at ${x},${y}`; }
+        if (hx < k[2] && hx + pw > k[0] && hy < k[3] && hy + PLATE_H > k[1]) { on++; worst ||= `on the keeper at ${x},${y}`; }
+      }
+      const hat = document.querySelector(".gx-storm__hint");
+      return { asked, on, out, worst, keeper: k.map(Math.round), stage: [W, H], keeperInStage: k[0] >= 0 && k[2] <= W && k[1] >= 0 && k[3] <= H + 4, tall: Math.round(k[3] - k[1]), hint: !!hat };
+    });
+    chk(seen.asked > 2000 && seen.on === 0 && seen.out === 0 && seen.keeperInStage && seen.tall > 40, `on ${name}, the plate of a key and its hand never lies on the keeper, wherever its fragment is (${seen.asked} places)`, JSON.stringify(seen));
+    await g.ctx.close();
+  }
+  /* The round below is kept going across several steps, so nothing else is opened while it runs. */
   const { ctx, p } = await game("mixed", { rate: 6, prefs: { gamePace: { "storm-mixed-90": 40 } } });
   let most = 0, long = 0, hints = 0, wrongKey = [];
   for (;;) {
