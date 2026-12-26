@@ -10,8 +10,9 @@ import { pace } from "./pacer-hand.js";
 import { fillSeats } from "./fill-seats.js";
 
 /* Pacers' seat numbers, apart from people's (from 0), recordings' (from
-   100), and those of people who began earlier. */
-export const PACER_N = 300;
+   100), people who began earlier (from 200), and the others on the
+   open track (from 300). */
+export const PACER_N = 400;
 
 /* `race` is what fill-seats.js reads: seats, others, recordings, own,
    made, on, speed, and seed. */
