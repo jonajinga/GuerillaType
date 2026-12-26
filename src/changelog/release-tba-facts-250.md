@@ -5,4 +5,4 @@ order: 1087
 title: "About 250 more long facts"
 labels: [library]
 ---
-- New: The Facts page has 255 more long facts, from the roads of the Inca and the rock pillars of the Lena River to hard water, quasars, and old bones in Nebraska.
+- New: The Facts page has 255 more long facts, from the roads of the Inca and the rock pillars of the Lena River to hard water, quasars, and the peaks of Mount Kenya.
