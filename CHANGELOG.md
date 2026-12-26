@@ -2,6 +2,10 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: a finger on the string (2026-12-26)
+
+- The second unit of Music, High and low, for age 11 and up (art/stories/high.mjs, art/subjects/music-high.mjs). Twelve lines, six terms, and six questions, from one old book and three pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-high.md). A finger makes one string shorter, and eight marks under it stand at their true places, worked out from the table of pitches that the sound uses. A lone letter sounds its own pitch. What the units of Music share, their tune, their colors, and their room, is in art/stories/music-room.mjs.
+
 ## Release tba: one string, and a tune that you type (2026-12-26)
 
 - A new subject, Music, after The Earth, and its first unit, Tones, for age 11 and up (art/stories/tones.mjs, art/subjects/music-tones.mjs). Twelve lines, six terms, and six questions, from two old books and three pages of public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-tones.md). One string on a wooden box is plucked, stopped, and left still. Most words sound the next note of Frère Jacques when they are finished, by story/tune.js, which works its strings out in the browser before the first key, and is not loaded where sounds are off. The lines keep the tune's own phrases, so that the last word sounds the last note. check-courses reads the pitches from the one table the player uses, and plays the unit to hear that each word sounds the note it should.

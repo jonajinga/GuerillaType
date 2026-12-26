@@ -13,30 +13,10 @@
      data-part    0, 1, 2, 3              eight tones, on a thread, the whole tune, and the one who sleeps
      data-names   off                     the check takes the names away */
 
-const r1 = (n) => Math.round(n * 10) / 10;
-const v = (n) => `var(--mu-${n})`;
-const LIGHT = { wall: "#F3DFC0", walld: "#E6CBA2", table: "#A8683F", tabled: "#834C2B", tablel: "#C48255", box: "#D9994F", boxd: "#A96D2C", boxl: "#EDB970", hole: "#5B3417", ink: "#2B2433", paper: "#FFFBF0", paperd: "#DCCFB4", rule: "#CDBE9F", str: "#FFF6DC", strd: "#6E5230", red: "#D93A35", redd: "#9E2320", barn: "#B4453A", barnd: "#8A2F28", barnl: "#C96254", grass: "#8DB56B", grassd: "#6C9450", sky: "#BFE0EA", stone: "#9AA1AE", stoned: "#6F7685", stonel: "#C0C6D0", cop: "#D07C45", copd: "#9C5427", copl: "#E9A470", skin: "#F7ECD4", metal: "#C9CFD8", metald: "#7F8896", metall: "#EEF1F5", blue: "#4470B4", soft: "#4470B4", blued: "#2C4F88", night: "#33406E", moon: "#FFE9A6", face: "#EBC19C", faced: "#C99670", hair: "#6A4327", stick: "#6E5230", linen: "#FFFDF6", linend: "#DDD2BA" };
-const DARK = { wall: "#2B2A44", walld: "#232238", table: "#5E3A28", tabled: "#42271A", tablel: "#7A4E37", box: "#B67C3C", boxd: "#855321", boxl: "#D09A55", hole: "#3A2110", ink: "#F3EEE2", paper: "#3A3750", paperd: "#1E1D30", rule: "#57536F", str: "#FFF6DC", strd: "#20182C", red: "#F0574F", redd: "#A92E2A", barn: "#8E3A33", barnd: "#6A2824", barnl: "#A5524A", grass: "#3F6550", grassd: "#325242", sky: "#26345A", stone: "#7F8798", stoned: "#5B6272", stonel: "#A4ACBB", cop: "#B96C3B", copd: "#844623", copl: "#D79261", skin: "#E3D8BF", metal: "#A9B0BC", metald: "#666F7E", metall: "#D5DAE2", blue: "#4F79BC", soft: "#8FB2E8", blued: "#33558C", night: "#182040", moon: "#F4DE9C", face: "#D9AE8A", faced: "#AD7D5B", hair: "#4E3120", stick: "#A98A5E", linen: "#E4DDCF", linend: "#B4AB9B" };
-const vars = (q) => Object.entries(q).map(([n, c]) => `--mu-${n}:${c}`).join(";");
-const p = (c, d, x = "") => `<path fill="${v(c)}" d="${d}"${x}/>`;
-const l = (c, w, d, x = "") => `<path fill="none" stroke="${v(c)}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" d="${d}"${x}/>`;
-const o = (c, x, y, r, e = "") => `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r}" fill="${v(c)}"${e}/>`;
-const el = (c, x, y, a, b, e = "") => `<ellipse cx="${r1(x)}" cy="${r1(y)}" rx="${a}" ry="${b}" fill="${v(c)}"${e}/>`;
-const rect = (c, x, y, w, h, r = 0, e = "") => `<rect x="${r1(x)}" y="${r1(y)}" width="${r1(w)}" height="${r1(h)}" rx="${r}" fill="${v(c)}"${e}/>`;
-const g = (t, s) => `<g transform="${t}">${s}</g>`;
-const k = (c, s) => `<g class="mu-${c}">${s}</g>`;
-const T = (x, y, s, t, c = "ink", a = "middle") => `<text x="${r1(x)}" y="${r1(y)}" font-size="${s}" text-anchor="${a}" fill="${v(c)}">${t}</text>`;
-
-/* ---------- The tune ---------- */
-const half = [["G4", 1], ["A4", 1], ["B4", 1], ["G4", 1]], up = [["B4", 1], ["C5", 1], ["D5", 2]];
-const bells = [["D5", 0.5], ["E5", 0.5], ["D5", 0.5], ["C5", 0.5], ["B4", 1], ["G4", 1]], din = [["G4", 1], ["D4", 1], ["G4", 2]];
-export const TUNE = [...half, ...half, ...up, ...up, ...bells, ...bells, ...din, ...din];
+import { room, TUNE } from "./music-room.mjs";
+const { r1, v, p, l, o, el, rect, g, k, T, FLOORS, FINGER, S, head } = room("mu");
 
 /* ---------- The room, the string, and the paper ---------- */
-/* What hangs at the two ends of a wide picture: a window with the bell tower in it, and a guitar. */
-const TOWER = `${rect("tabled", 34, 60, 150, 236, 10)}${rect("night", 44, 70, 130, 216, 5)}${o("moon", 148, 100, 15)}${p("copd", "M66 172L96 116L126 172Z")}${rect("stone", 70, 170, 52, 116)}${rect("night", 82, 184, 28, 34, 14)}${p("copl", "M86 212C90 208 88 194 96 194S102 208 106 212Z")}${l("tabled", 6, "M109 70V286M44 178H174")}`;
-const GUITAR = g("translate(1150 190) rotate(7)", `${l("stick", 4, "M0-150V-132")}${rect("tabled", -9, -132, 18, 150, 3)}${rect("tabled", -15, -146, 30, 34, 5)}${p("boxd", "M0-10C34-14 42 14 34 36C28 54 58 66 56 100C54 140 24 150 0 150S-54 140-56 100C-58 66-28 54-34 36C-42 14-34-14 0-10Z")}${p("box", "M0-4C28-8 36 14 28 36C22 58 50 68 49 100C47 134 22 142 0 142S-47 134-49 100C-50 68-22 58-28 36C-36 14-28-8 0-4Z")}${o("hole", 0, 58, 17)}${rect("tabled", -22, 106, 44, 8, 3)}${l("str", 1.6, "M-7.5-128V108M-4.5-128V108M-1.5-128V108M1.5-128V108M4.5-128V108M7.5-128V108")}`);
-const FLOORS = `${rect("wall", -1500, -900, 4260, 1300)}${[...Array(30)].map((_, i) => rect("walld", -1480 + i * 140, -900, 6, 1290)).join("")}${rect("tabled", -1500, 384, 4260, 1200)}${rect("table", -1500, 384, 4260, 16)}${rect("tablel", -1500, 384, 4260, 4)}${TOWER}${GUITAR}`;
 const X0 = 392, X1 = 868, SY = 216, MID = (X0 + X1) / 2;
 const bow = (a) => `M${X0} ${SY}Q${MID} ${r1(SY - 2 * a)} ${X1} ${SY}`;
 const SWING = (n, a) => k(`s${n}`, `${p("str", `${bow(a)}Q${MID} ${r1(SY + 2 * a)} ${X0} ${SY}Z`, ' opacity=".34"')}${l("strd", 2.5, bow(-a), ' opacity=".5"')}${o("red", MID, SY + a, 13, ' opacity=".35"')}${k("go", `${l("strd", 8, bow(a))}${l("str", 4, bow(a))}`)}${k("dot", `${o("redd", MID, SY - a, 14)}${o("red", MID, SY - a, 11)}`)}`);
@@ -64,8 +44,6 @@ const LINES = {
 const RAG = [0, 22, -9, 44, -52, 12, -20, 31, 6, -38, 58, -14, 9, -46, 26, -5, 17, -29, 40, -11, 3, -22, 13, -34, 20, -7, 11, -13, 6, -9, 4, -3, 2, 0];
 const RAGGED = RAG.map((y, i) => `${i ? "L" : "M"}${r1(PX0 + (i * (PX1 - PX0)) / 33 + (i % 3) * 3)} ${PY - y}`).join("");
 const REST = (x, y, s) => g(`translate(${x} ${y}) scale(${s})`, p("ink", "M-6-38L12-14C2-4 2 2 12 16C0 10-8 14 4 34C-20 22-16 4 0 8L-14-10C-2-20-2-26-6-38Z"));
-/* A finger, from above, which stops the string. */
-const FINGER = `${p("blued", "M700-20H812V44H700Z")}${rect("linen", 694, 34, 124, 24, 8)}${p("faced", "M704 58H808C814 96 806 124 792 138L784 144C786 170 786 192 782 212C780 226 756 226 754 212L748 150C718 148 702 110 704 58Z")}${p("face", "M708 58H796C800 94 794 122 780 134L776 138C778 168 778 190 775 210C772 219 760 219 758 210L752 142C724 142 708 104 708 58Z")}${l("faced", 3, "M744 100C742 116 744 130 752 142M772 104C772 118 774 128 776 138")}${rect("linen", 760, 188, 14, 20, 6)}`;
 const STRING = k("string", `${FLOORS}${BOX}${STILL}${SWING("mid", 26)}${SWING("wide", 36)}${SWING("small", 10)}${k("lfinger", FINGER)}${PAPER()}${Object.entries(LINES).map(([n, d]) => k(`l${n}`, l("red", 5, d))).join("")}${k("more", l("ink", 4, [...Array(15)].map((_, i) => `M${r1(PX0 + STEP / 4 + i * STEP)} ${r1(PY - PEAK * 0.72 - 12)}v-14`).join("")))}${k("lsign", `${o("paper", MID, PY - 4, 47)}${REST(MID, PY - 2, 1.05)}`)}`);
 
 /* ---------- A stone and a barn ---------- */
@@ -111,14 +89,10 @@ export const svg = `<svg class="mu-pic" viewBox="0 0 1260 630" preserveAspectRat
 ${Object.values(VIEWS).join("\n")}</svg>`;
 
 /* ---------- The style sheet ---------- */
-const S = ".mu-pic", sel = (n, ...xs) => (xs.length > 1 ? `:is(${xs.map((x) => `[data-${n}="${x}"]`).join()})` : `[data-${n}="${xs[0]}"]`);
+const sel = (n, ...xs) => (xs.length > 1 ? `:is(${xs.map((x) => `[data-${n}="${x}"]`).join()})` : `[data-${n}="${xs[0]}"]`);
 const on = (n, xs, c, css) => `${S}${sel(n, ...xs)} ${c}{${css}}`, HIDE = "opacity:0", SHOW = "opacity:1";
 const SW = ["mid", "wide", "small"];
-export const css = `${S}{${vars(LIGHT)}}[data-theme="dark"] ${S}{${vars(DARK)}}${S}[data-by="day"]{color-scheme:light;${vars(LIGHT)}}
-@supports (color:light-dark(#000,#fff)){${S}{${vars(Object.fromEntries(Object.entries(LIGHT).map(([n, c]) => [n, `light-dark(${c},${DARK[n]})`])))}}}
-${S}{display:block;width:100%;height:100%;background:${v("wall")}}
-${S} text{font-family:ui-sans-serif,system-ui,sans-serif;font-weight:700}
-${S} .mu-sign{font-family:Georgia,"Times New Roman",serif;font-style:italic}
+export const css = `${head}
 ${S}.is-still *{transition:none!important;animation:none!important}
 ${S} g[class]{transition:opacity .4s}
 :is(${Object.keys(VIEWS).map((n) => `.mu-${n}`).join()},.mu-more,${SW.map((n) => `.mu-s${n}`).join()},${Object.keys(LINES).map((n) => `.mu-l${n}`).join()},.mu-lsign,.mu-lfinger,.mu-thread,.mu-whole,.mu-asleep){opacity:0}

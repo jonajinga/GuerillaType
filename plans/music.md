@@ -11,7 +11,7 @@ Written December 26, 2026, and approved the same day by the coordinating session
 | Unit | Teaches | The one thing to follow |
 | --- | --- | --- |
 | 1. Tones | tone and noise; pitch; loud and soft; a rest; a melody | one string, plucked |
-| 2. High and low | a shorter string is higher; the letters A to G | the same string, made shorter |
+| 2. High and low | a shorter part is higher; the letters A to G; half steps, whole steps, and the octave | one longer string, made shorter by a finger |
 | 3. Notes on the staff | the clef, put there first; where a note stands, and what its shape says | one note that climbs |
 | 4. Beat and measure | beats, measures, and how long a note lasts | one drumbeat |
 | 5. Scales, melody, and harmony | a scale; tones together; the round | the tune, then in three voices |
