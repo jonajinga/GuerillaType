@@ -168,6 +168,15 @@ if (!ACCOUNTS) {
     chk(phase !== "start" && at === "/games/race-of-two/", "D. P in a race of two is the racers'", { phase, at });
     await p.context().close();
   }
+  /* Every page typed on keeps its letters, from its start to its end: with
+     nothing holding the focus, P and R go nowhere. */
+  for (const path of ["/first-keys/", "/games/race-of-two/", "/dispatcher/", "/keyboard/your-hands/", "/welcome/"]) {
+    const p = await open(path); await settle(p, 1200);
+    const at = [];
+    for (const k of ["p", "r"]) { await p.evaluate(() => { const x = document.activeElement; if (x && x.blur) x.blur(); }); at.push(await key(p, k, 900)); }
+    chk(at.every((a) => a.startsWith(path)), `D. on ${path} P and R are letters`, at);
+    await p.context().close();
+  }
   {
     const p = await open("/menu/compete/", { store: { "tt:session.v1": session() } });
     await p.evaluate(() => document.documentElement.setAttribute("data-child", ""));

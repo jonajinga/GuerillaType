@@ -2,6 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 1050: letters stay letters (2026-12-26)
+
+- The look at release 1008a pressed every letter on every page typed on. P and R still left the page where nothing holds the focus and the page takes no key: First keys on arrival and at its end, a race of two at its end, the dispatcher beside its fields, and Set the keys to your hands. `keysTaken()` (shortcuts.js) now holds for every page with `typed: true` in its front matter, which that last page has now too, from its start to its end; the test's results card gives P and R back, as before. Held by `npm run play`.
+- A race of two left out every key pressed while a button held the focus, so the sound button silenced both racers. Only Space and Enter belong to the button now. Held by `npm run race-of-two`.
+
 ## Release 1049: the tune is handed on (2026-12-26)
 
 - The sixth unit of Music, The instruments, for age 11 and up, and the last (art/stories/band.mjs, art/subjects/music-instruments.mjs). Twelve lines, six terms, and six questions, from an old book and a page of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-instruments.md). The tune is handed from tone to tone with the families of the orchestra (`tones` in story/tune.js): a plucked string, and four that last, each made in the browser. No word says that they are those instruments. The instruments are drawn in art/stories/music-band.mjs, a family at one scale, by the lengths in the book.
