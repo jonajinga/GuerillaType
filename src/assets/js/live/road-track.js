@@ -62,7 +62,7 @@ export async function createRoadTrack({ shell, racers, chars, seed = 0, reduced 
   /* The page made the place for it before this file was asked for
      (roadShell below is its shape), so that nothing moves when the road
      arrives. */
-  const root = shell, host = shell.querySelector(".race-track__road"), named = shell.querySelector(".race-track__who");
+  const root = shell, host = shell.querySelector(".race-track__road"), named = shell.querySelector(".race-track__names");
   const [me, ...rest] = racers;
   let who = "gorilla";
   try { who = (parsePicture((await import("../social/my-picture.js")).shownPicture()) || {}).who || who; } catch { /* the plain gorilla */ }
