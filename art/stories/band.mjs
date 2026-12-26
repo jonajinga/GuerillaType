@@ -62,7 +62,7 @@ const ONE = (x) => `${rect("paperd", x - 108, 42, 220, 150, 6)}${rect("paper", x
 const TWO = k("two", `${ONE(470)}${ONE(776)}${at(470, 324, 0.72, B.FIDDLE)}${at(772, 326, 0.88, B.HORN)}`);
 const SMALL = (y, z) => `${at(366, y + 24 * z, z * 0.44, B.FIDDLE)}${at(424, y - 24 * z, z * 0.8, B.CELLO)}${at(504, y + 10 * z, z * 0.52, B.CLARINET)}${at(552, y - 14 * z, z * 0.66, B.BASSOON)}${at(618, y + 34 * z, z * 0.46, B.HORN)}${at(702, y + 4 * z, z * 0.56, B.TUBA)}${at(824, y + 20 * z, z * 0.48, B.KETTLE)}${at(890, y + 62 * z, z * 0.36, B.SIDEDRUM)}`;
 const ALL = k("all", `${SMALL(262, 1.05)}${k("names", TAG(398, 436, "strings", 23) + TAG(530, 436, "woodwinds", 23) + TAG(676, 436, "brass", 23) + TAG(844, 436, "percussion", 23))}`);
-const END = k("end", `${rect("paperd", 352, 18, 570, 236, 6)}${rect("paper", 344, 12, 570, 236, 6)}${TUNEROWS(5.2, [[0, 10, 72, 41, 456, 0], [10, 24, 146, 33, 440, 14], [24, 32, 222, 42, 440, 0]], () => "red").join("")}${SMALL(364, 0.78)}`);
+const END = k("end", `${rect("paperd", 350, 8, 570, 236, 6)}${rect("paper", 344, 4, 570, 236, 6)}${TUNEROWS(5.2, [[0, 10, 76, 41, 456, 0], [10, 24, 148, 33, 440, 14], [24, 32, 219, 42, 440, 0]], () => "red").join("")}${SMALL(364, 0.78)}`);
 
 export const svg = `<svg class="ob-pic" viewBox="0 0 1260 630" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
 ${FLOORS}${ALL}${STRINGS}${PLAY}${WOODS}${REED}${BRASSV}${MOUTH}${SLIDE}${DRUMS}${TWO}${STRIP}${END}</svg>`;
