@@ -3,6 +3,7 @@ import { requireUser } from "../auth/session.js";
 import { generateGroupName } from "../auth/handle.js";
 import { NO_STORE, limitUser, servedPicture } from "../social/common.js";
 import { ranksByHandle } from "../social/ranks.js";
+import { looksByHandle } from "../social/worn.js";
 import { KINDS, type CodeRow } from "../live/codes.js";
 import { isQuoteBoard } from "../../../../src/assets/js/engine/ranked.js";
 import { normalizeInvite, randomInvite } from "../../../../src/assets/js/social/invites.js";
@@ -204,6 +205,10 @@ KINDS.competition = async (env: Env, row: CodeRow, viewerId: string | null) => {
   /* The asker's own row, also when it is past the rows shown. */
   const mine = !viewerId ? null : all.find((r) => r.user_id === viewerId)
     ?? (all.length < SHOWN ? null : await env.DB.prepare(`SELECT points, typed, best FROM competition_scores WHERE code = ? AND user_id = ?`).bind(c.code, viewerId).first<{ points: number; typed: number; best: string }>());
+  /* What each shown person wears, and their body (social/worn.ts), so
+     that the stand at the end draws them as they are: sent only with a
+     picture, and nothing for a person who shows nothing. */
+  const looks = await looksByHandle(env, seen.filter((r) => !r.guest && r.pub).map((r) => r.handle)).catch(() => null);
   let place = 0;
   const rows = seen.map((r, i) => {
     /* A place is given only to a score; people level on points share it. */
@@ -211,6 +216,8 @@ KINDS.competition = async (env: Env, row: CodeRow, viewerId: string | null) => {
     return {
       handle: r.handle, pic: r.pub ? servedPicture(r.pic, r.handle) : null, rank: ranks.get(r.handle) ?? 0,
       points: r.points, typed: r.typed, place: r.typed > 0 ? place : 0,
+      ...(looks && r.pub && looks.worn.get(r.handle) ? { worn: looks.worn.get(r.handle) } : {}),
+      ...(looks && r.pub && looks.body.get(r.handle) ? { body: looks.body.get(r.handle) } : {}),
       ...(r.guest ? { guest: true } : {}), ...(r.made ? { made: true } : {}), ...(!r.guest && r.user_id === viewerId ? { you: true } : {}),
     };
   });

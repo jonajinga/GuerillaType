@@ -797,6 +797,29 @@ button.trading-card:focus-visible{outline:2px solid var(--ring,var(--focus));out
   .rating .rating-week:has(.wl-board > :not([hidden])) > *{grid-column:1;min-width:0}
   .rating .rating-week:has(.wl-board > :not([hidden])) > .wl-board{grid-column:2;grid-row:1 / -1;margin-top:0}
 }
+/* The stand at a competition's end (pages/competition-view.js): three
+   steps, second at the left, first in the middle and tallest, third at
+   the right. Each person stands on theirs in their own body, 7.25rem
+   tall on a phone and 10rem from 768 px, the first a little larger; a
+   person with no character stands as their round. The figure on the
+   step takes the medal's color the boards give a place. */
+.od-stand{display:flex;justify-content:center;align-items:flex-end;gap:var(--space-2);width:100%;max-width:34rem;margin:var(--space-2) auto var(--space-4);--body-h:7.25rem}
+.od-stand__col{display:flex;flex-direction:column;align-items:center;flex:1 1 0;min-width:0;max-width:11rem}
+.od-stand__col[data-step="1"]{--body-h:8.25rem}
+.od-stand__who{display:flex;align-items:flex-end;justify-content:center;min-height:var(--body-h)}
+.od-stand__who > .disc{margin-bottom:var(--space-2)}
+.od-stand__name{max-width:100%;padding:var(--space-1) var(--space-1) var(--space-2);font-size:var(--fs-200);font-weight:var(--fw-semibold);line-height:1.25;text-align:center;overflow-wrap:anywhere}
+.od-stand__step{display:grid;place-items:start center;width:100%;padding-top:var(--space-2);border-radius:12px 12px 0 0;background:var(--bg-1);box-shadow:inset 0 2px 0 color-mix(in srgb, var(--fg-0) 12%, transparent);height:2.75rem}
+.od-stand__col[data-step="1"] .od-stand__step{height:5.5rem}
+.od-stand__col[data-step="2"] .od-stand__step{height:4rem}
+.od-stand__n{display:inline-grid;place-items:center;width:1.75rem;height:1.75rem;border-radius:50%;color:var(--bg-0);font-size:var(--fs-200);font-weight:var(--fw-bold);font-variant-numeric:tabular-nums;background:color-mix(in oklab, var(--warn) 45%, var(--bad))}
+.od-stand__col[data-step="1"] .od-stand__n{background:var(--warn)}
+.od-stand__col[data-step="2"] .od-stand__n{background:var(--fg-2)}
+@media (min-width:768px){
+  .od-stand{--body-h:10rem;gap:var(--space-3)}
+  .od-stand__col[data-step="1"]{--body-h:11.5rem}
+}
+
 /* A competition's standings (pages/competition-view.js): the place, the
    person, and the points at the right. A row with no run has no place.
    The person's own row is marked by a bar at its edge. */

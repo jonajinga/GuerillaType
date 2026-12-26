@@ -55,6 +55,58 @@ function row(r, n) {
   return li;
 }
 
+/* The stand, when a competition has ended: the first three, by the
+   standings, each on a step as tall as the place deserves. The figure
+   on the step says who won, and no pose does: each stands in the stance
+   they chose. A person whose picture is a character stands in their
+   body, in what they wear where they show it; anyone else, a guest
+   among them, stands as the round the standings give them. It is a
+   picture of the list under it, so a screen reader is told nothing
+   twice. Second stands at the left, first in the middle, third at the
+   right; with fewer than three, the steps there are. */
+function stand(list, rows, answer) {
+  const top = rows.filter((r) => r.typed > 0 && r.place >= 1).slice(0, 3);
+  if (!top.length) return;
+  const box = document.createElement("div");
+  box.className = "od-stand";
+  box.dataset.steps = String(top.length);
+  box.setAttribute("aria-hidden", "true");
+  const order = top.length === 3 ? [top[1], top[0], top[2]] : top.length === 2 ? [top[1], top[0]] : top;
+  const made = [];
+  for (const r of order) {
+    const n = top.indexOf(r) + 1;
+    const col = document.createElement("div");
+    col.className = "od-stand__col";
+    col.dataset.step = String(n);
+    const who = document.createElement("div");
+    who.className = "od-stand__who";
+    const body = document.createElement("span");
+    body.className = "person-body";
+    who.append(body);
+    const name = document.createElement("span");
+    name.className = "od-stand__name";
+    name.textContent = r.handle;
+    const step = document.createElement("div");
+    step.className = "od-stand__step";
+    const fig = document.createElement("span");
+    fig.className = "od-stand__n";
+    fig.textContent = String(n);
+    step.append(fig);
+    col.append(who, name, step);
+    box.append(col);
+    made.push({ r, who, body });
+  }
+  list.before(box);
+  (async () => {
+    const [{ standBody }, { noteWorn }, { discNode }] = await Promise.all([import("../social/body-stand.js"), import("../social/worn.js"), import("../social/person.js")]);
+    noteWorn(answer);
+    for (const { r, who, body } of made) {
+      who.append(discNode(r.handle, "disc--large", r.pic, r.rank || undefined));
+      standBody(body, r.handle, r.pic, { size: 208 });
+    }
+  })().catch(() => { /* the steps stand with the names alone */ });
+}
+
 export async function competitionView(code, c, { show, status }) {
   /* Back from the account page with the account made (?auth=ok): the
      sign-in is finished here before the button is chosen, so the person
@@ -79,9 +131,11 @@ export async function competitionView(code, c, { show, status }) {
   list.hidden = !list.children.length;
   const a = $("od-join");
 
-  /* Ended: the standings are final, and Again makes another with the
-     same settings, for whoever presses it. */
+  /* Ended: the first three stand on the steps, each in their own
+     character (social/body-stand.js); the standings are final; and Again
+     makes another with the same settings, for whoever presses it. */
   if (!open) {
+    stand(list, rows, c);
     a.href = "/menu/compete/";
     a.textContent = "Again";
     a.removeAttribute("aria-label");
