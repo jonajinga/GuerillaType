@@ -83,6 +83,7 @@ import * as chat from "./chat/routes.js";
 import * as live from "./live/routes.js";
 import * as codes from "./live/codes.js";
 import * as competitions from "./comp/competitions.js";
+import * as compGuests from "./comp/guests.js";
 import * as play from "./play/routes.js";
 import { withRanks, putMyRank, provenPlace } from "./social/ranks.js";
 import type { Env } from "./env.js";
@@ -748,6 +749,10 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   }
   // A competition, made in one press. See src/comp/competitions.ts.
   if (m === "POST" && pathname === "/comp") return competitions.make(request, env, ctx);
+  // Guests in a competition, and one made with no account. See src/comp/guests.ts.
+  if (m === "POST" && pathname === "/comp/guest-make") return compGuests.guestMake(request, env);
+  if (m === "POST" && /^\/comp\/[^/]+\/guest-ticket$/.test(pathname)) return compGuests.guestTicket(request, env, decodeURIComponent(pathname.split("/")[2]!));
+  if (m === "POST" && /^\/comp\/[^/]+\/guest-run$/.test(pathname)) return compGuests.guestRun(request, env, decodeURIComponent(pathname.split("/")[2]!));
   if (m === "POST" && /^\/comp\/[^/]+\/leave$/.test(pathname)) return competitions.leave(request, env, ctx, decodeURIComponent(pathname.split("/")[2]!));
   // What a code is, for the page behind /d/<code>. See src/live/codes.ts.
   if (pathname.startsWith("/codes/")) {
