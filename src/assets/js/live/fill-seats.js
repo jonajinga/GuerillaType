@@ -7,14 +7,16 @@
  * empty after those. A pacer sits only where one person races, and never
  * in a room a person made. This file knows no page and no service. */
 
-/* The cast, each with the one manner it types in (live/pacer-hand.js). */
+/* The cast, each with the one manner it types in (live/pacer-hand.js)
+   and how it is drawn: a kind, a bandana of the free eight, and a body
+   (og/body-record.js). */
 export const CAST = Object.freeze({
-  moss: Object.freeze({ id: "moss", name: "Moss", manner: "steady" }),
-  lichen: Object.freeze({ id: "lichen", name: "Lichen", manner: "lead" }),
-  pebble: Object.freeze({ id: "pebble", name: "Pebble", manner: "careful" }),
-  thistle: Object.freeze({ id: "thistle", name: "Thistle", manner: "quick" }),
-  bramble: Object.freeze({ id: "bramble", name: "Bramble", manner: "late" }),
-  acorn: Object.freeze({ id: "acorn", name: "Acorn", manner: "new" }),
+  moss: Object.freeze({ id: "moss", name: "Moss", manner: "steady", look: Object.freeze({ who: "gorilla", band: "green", body: "b1:oak:kmlkk:moss:-:-:ready" }) }),
+  lichen: Object.freeze({ id: "lichen", name: "Lichen", manner: "lead", look: Object.freeze({ who: "female", band: "teal", body: "b1:cedar:mkikk:slate:-:-:typing" }) }),
+  pebble: Object.freeze({ id: "pebble", name: "Pebble", manner: "careful", look: Object.freeze({ who: "chimpanzee", band: "blue", body: "b1:sapling:ikkkk:ash:-:-:typing" }) }),
+  thistle: Object.freeze({ id: "thistle", name: "Thistle", manner: "quick", look: Object.freeze({ who: "female-tuft", band: "purple", body: "b1:reed:kjilm:plum:-:-:proud" }) }),
+  bramble: Object.freeze({ id: "bramble", name: "Bramble", manner: "late", look: Object.freeze({ who: "gorilla", band: "orange", body: "b1:boulder:kooki:umber:-:-:relaxed" }) }),
+  acorn: Object.freeze({ id: "acorn", name: "Acorn", manner: "new", look: Object.freeze({ who: "orangutan", band: "gold", body: "b1:sapling:gkmkh:ink:-:-:ready" }) }),
 });
 
 export const MOST = 3; // pacers in one race, at most

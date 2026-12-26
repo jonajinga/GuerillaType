@@ -89,6 +89,13 @@ console.log("\nB. the rule of stepping aside");
   const F = await mod("src/assets/js/live/fill-seats.js"), H = await mod("src/assets/js/live/pacer-hand.js");
   ok(Object.values(F.CAST).every((c) => H.MANNER_IDS.includes(c.manner)) && Object.keys(F.CAST).length === 6, "the cast is six, each with a manner the hand knows");
   ok(Object.values(F.CAST).every((c) => /^[A-Z][a-z]+$/.test(c.name)), "a name of the cast is one word, as no codename is");
+  {
+    const { parseBody } = await mod("lib/og/body-record.js"), { bodyFigureSvgWith } = await mod("lib/og/body-figure.js"), { outfitSvg } = await mod("lib/og/outfit.js");
+    let drawn = true, why = "";
+    for (const c of Object.values(F.CAST)) for (const dark of [false, true]) { try { const r = bodyFigureSvgWith(outfitSvg, { who: c.look.who, band: c.look.band, worn: [], body: c.look.body, size: 120, dark, ink: dark ? "#ededed" : "#111111", paper: dark ? "#111111" : "#ffffff" }); if (!parseBody(c.look.body) || !/^<svg/.test(r.svg)) { drawn = false; why = c.id; } } catch (e) { drawn = false; why = `${c.id}: ${e.message}`; } }
+    ok(drawn, "each of the six is drawn by the body system, on a light ground and a dark", why);
+    ok(new Set(Object.values(F.CAST).map((c) => c.look.band)).size === 6, "no two of the cast wear one bandana");
+  }
   ok([0, 1, 2, 3].map((r) => F.emptySeats({ seats: 4, recordings: r })).join() === "3,2,1,0", "in a race of four, pacers take what recordings leave: 3, 2, 1, none");
   ok(F.emptySeats({ seats: 8, recordings: 0 }) === 3 && F.emptySeats({ seats: 8, recordings: 6 }) === 1 && F.emptySeats({ seats: 8, recordings: 7 }) === 0, "never more than three, in a race of eight too");
   ok(F.emptySeats({ seats: 4, recordings: 1, own: true }) === 1, "the person's own earlier run comes before a pacer");

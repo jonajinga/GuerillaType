@@ -22,7 +22,7 @@ export function pacersOf(text, race = {}) {
   return fillSeats(race).map((p, k) => {
     const made = pace(text, { wpm: p.wpm, manner: p.manner, seed: seed + k * 7919 });
     return {
-      n: PACER_N + k, id: p.id, name: p.name, wpm: p.wpm, ms: made.ms, pacer: true, here: true,
+      n: PACER_N + k, id: p.id, name: p.name, look: p.look, wpm: p.wpm, ms: made.ms, pacer: true, here: true,
       tr: { samples: made.samples.map(([ms, good]) => ({ i: good, ms })), fin: made.ms, pacer: true },
     };
   });
