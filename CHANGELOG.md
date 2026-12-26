@@ -6,8 +6,6 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - The second unit of The Earth, Inside the Earth, for age 11 and up (art/stories/inside.mjs, art/subjects/earth-inside.mjs). Twelve lines, six terms, and six questions, from eleven pages of three public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-inside.md). The layers of the ball are to scale. The coasts and the edges of the plates are points in degrees, put on the ball as it is seen from above 10 south and 20 west, and South America closes on Africa by one turn.
 
-## Release 1003-earth-rocks: an armadillo, three stones, and one grain of quartz (2026-12-26)
-
 ## Release 1002: an armadillo, three stones, and one grain of quartz (2026-12-26)
 
 - A seventh subject, The Earth, after Astronomy, and its first unit, Rocks, for age 11 and up (art/stories/rocks.mjs, art/subjects/earth-rocks.mjs). Twelve lines, six terms, and six questions, from twelve pages of two public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-rocks.md). The crystals are worked out by a small program, so that each stone has the second reader's share of each mineral and no gaps.
