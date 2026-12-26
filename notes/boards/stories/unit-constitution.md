@@ -71,7 +71,7 @@ Opening look: "A wooden table by a window in the morning. On it lies a large old
 10. **The 13th Amendment abolished slavery in the United States, in 1865.** (11) [E]
     - 2: "Until then the Constitution had not forbidden it. When seats in the House were shared out, Article I counted only three fifths of the number of enslaved people."
       page: C, "adding to the whole Number of free Persons" and "three fifths of all other Persons"; E, "in order to guarantee the abolishment of slavery"
-    - 10: "To abolish is to put an end to something. This was 78 years after the Constitution was signed. The text keeps one exception: "as a punishment for crime.""
+    - 10: "To abolish is to put an end to something. This was 78 years after the Constitution was signed. The amendment keeps one exception: "as a punishment for crime.""
       page: E, "ratified on December 6, 1865" and "except as a punishment for crime whereof the party shall have been duly convicted"
     - Source: E, "Passed by Congress on January 31, 1865, and ratified on December 6, 1865, the 13th Amendment abolished slavery in the United States"
 11. **Others protect the right to vote, for citizens of every race, and for women.** (14) [N, A]

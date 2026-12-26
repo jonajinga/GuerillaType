@@ -177,7 +177,7 @@ export const story = {
       b(0, 9, { view: "ten" }, "They speak of religion, speech, arms, soldiers in houses, searches, trials, and punishments. The tenth leaves other powers to the states, or to the people.", "", "turn")] },
     { lines: ["The 13th Amendment abolished slavery in the United States, in 1865."], beats: [
       b(0, 2, { view: "old" }, "Until then the Constitution had not forbidden it. When seats in the House were shared out, Article I counted only three fifths of the number of enslaved people.", "", "turn"),
-      b(0, 10, { view: "leaf", leaf: "a13" }, "To abolish is to put an end to something. This was 78 years after the Constitution was signed. The text keeps one exception: \"as a punishment for crime.\"", "", "bright")] },
+      b(0, 10, { view: "leaf", leaf: "a13" }, "To abolish is to put an end to something. This was 78 years after the Constitution was signed. The amendment keeps one exception: \"as a punishment for crime.\"", "", "bright")] },
     { lines: ["Others protect the right to vote, for citizens of every race, and for women."], beats: [
       b(0, 1, { leaf: "a15" }, "The 15th, of 1870, says that no citizen shall be refused the vote because of race. The 19th, of 1920, says the same of being a woman or a man.", "", "pop"),
       b(0, 13, { view: "box" }, "The 26th, of 1971, says the same of age, for citizens who are 18 or older.", "", "turn")] },
