@@ -2,6 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release TBA (plain-asks): achievements, the coach, and the course's stages, in fewer words (2026-12-26)
+
+- About 530 words out of the interface, which stood at 66,125 on the train. What an achievement asks was said in many ways ("Spend ten hours actively typing", "Type for 10 hours total"); one condition has one sentence now, so a translator meets it once. No condition changed. The asides after a speed ("Almost no one gets here") are gone, since the names say as much.
+- The words gate no longer counts what a script hands to the page's styles or a canvas, a transform, a gradient, a font, or a row of lengths. That takes 76 words off the count, which are not among the 530.
+
 ## Release 1001: the open track (2026-12-26)
 
 - RC4 of plans/racing.md, section 5. Two people on a young site seldom press Race now in the same second, and they need not: each racer's clock starts with their own first key, and a rival is drawn where they were that far into their own run. A Race now's text now stays open for its first 20 seconds. The next signed-in person who presses Race now in that time, near that speed where both speeds are known, with no block either way and no rated run on that text, gets the same text in a race of their own. On their track the earlier person moves as they typed, a few seconds old, and their row says "Here now, began earlier", never Recording. The earlier person does not see the later one in the race, who has not typed that far.
