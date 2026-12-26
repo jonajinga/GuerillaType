@@ -10,7 +10,7 @@ pageSlug: picture-stories
     check beside a title says it has been finished in this browser. -#}
 {% import "partials/apple.njk" as apple %}{% import "partials/drawing.njk" as drawing %}
 <div class="stories-page">
-{{ apple.title("Picture stories", { back: "Learn", backHref: "/menu/learn/", lede: "Type a story, and its picture answers each word.", more: ["Take as long as you like. Nothing counts down, and a wrong key only waits for the right one."], info: { label: "About picture stories", guide: "picture-stories", tip: true } }) }}
+{{ apple.title("Picture stories", { back: "Learn", backHref: "/menu/learn/", lede: "Type a story, and its picture answers each word.", more: ["Take as long as you like. A wrong key only waits for the right one."], info: { label: "About picture stories", guide: "picture-stories", tip: true } }) }}
 <ul class="story-shelf">
   {%- for s in pictureStories %}
   <li><a class="story-cover" href="{{ s.href }}">

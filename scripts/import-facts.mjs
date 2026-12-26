@@ -41,7 +41,7 @@ export function buildShards(M = readManifest()) {
 /* The long facts as they are built (scripts/import-long-facts.mjs, which
    runs first), in the order of their ids. */
 export const LONG = "src/data/long-facts";
-export const readLong = () => (fs.existsSync(LONG) ? fs.readdirSync(LONG).filter((f) => /^\d+\.json$/.test(f)) : [])
+export const readLong = () => (fs.existsSync(LONG) ? fs.readdirSync(LONG).filter((f) => /^[a-z]+\.json$/.test(f)) : [])
   .flatMap((f) => Object.values(JSON.parse(fs.readFileSync(path.join(LONG, f), "utf8")))).sort((a, b) => (a.id < b.id ? -1 : 1));
 
 /* Every source behind a fact, short or long: the short facts' in the

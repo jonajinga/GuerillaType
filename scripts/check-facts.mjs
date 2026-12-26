@@ -117,8 +117,8 @@ if (!fs.existsSync(path.join(SITE, "facts", "index.html"))) {
   const search = JSON.parse(fs.readFileSync(path.join(SITE, "data", "facts.json"), "utf8"));
   chk(search.length === M.facts.length && search.every((x) => ids.includes(x.id) && x.topic && x.text), "the search's list has every fact", `${search.length}`);
   chk(fs.existsSync(path.join(SITE, "data", "fact-sources.json")), "the list of sources ships at /data/fact-sources.json");
-  const pages = fs.readdirSync(path.join(SITE, "facts")).filter((f) => f !== "index.html");
-  chk(pages.length === 0, "no fact has a page of its own", some(pages));
+  const pages = fs.readdirSync(path.join(SITE, "facts")).filter((f) => f !== "index.html" && !TOPIC_IDS.includes(f));
+  chk(pages.length === 0, "no fact has a page of its own, only a topic's long facts together", some(pages));
   const shipped = fs.readdirSync(path.join(SITE, "data", "facts"));
   chk(shipped.length === SHARDS && shipped.every((f) => /^\d+\.json$/.test(f)), `the facts ship in ${SHARDS} files`, `${shipped.length}`);
   const cards = fs.existsSync(path.join(SITE, "og")) ? fs.readdirSync(path.join(SITE, "og"), { recursive: true }).filter((f) => /^facts?(?:[/\\.]|$)/.test(f)) : [];
@@ -138,7 +138,7 @@ if (B) {
   console.log("\n## D. In a browser");
   const { chromium } = await import("./lib/gate-browser.mjs");
   const browser = await chromium.launch();
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block" });
   const page = await ctx.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -202,6 +202,46 @@ if (B) {
      redesign (plans/quiet.md, phase 6); its address opens that report. */
   const statsMode = await page.goto(`${B}/stats/#recent-runs`, { waitUntil: "load" }).then(() => page.waitForTimeout(1500)).then(() => page.evaluate(() => /\bFact\b/.test(document.body.innerText)));
   chk(statsMode, "the stats page names the run's mode, Fact");
+
+  /* The long facts: a topic's come when its fold opens, and only then. */
+  const L = readLong(), of = (t) => L.filter((f) => f.topic === t).map((f) => f.id);
+  const asked = [];
+  page.on("request", (r) => { const m = /\/data\/long-facts\/([a-z]+)\.json/.exec(r.url()); if (m) asked.push(m[1]); });
+  const rowsIn = (t) => page.evaluate((x) => [...document.querySelectorAll(`[data-long-topic="${x}"] .lib-item__type`)].map((a) => a.getAttribute("href").split("=")[1]), t);
+  await page.goto(`${B}/facts/`, { waitUntil: "load" });
+  await page.waitForTimeout(600);
+  chk(asked.length === 0, "/facts/ asks for no long fact until Long is chosen", asked.join());
+  await page.click('[data-facts-kind="long"]');
+  const first = await page.getAttribute("[data-long-topic][open]", "data-long-topic");
+  await page.waitForSelector(`[data-long-topic="${first}"] .short-row`, { timeout: 10000 });
+  chk(asked.join() === first && (await rowsIn(first)).join() === of(first).join(), "Long opens the first topic and asks for that topic alone", asked.join());
+  await page.route("**/data/long-facts/earth.json*", (r) => r.abort());
+  await page.click('[data-long-topic="earth"] summary');
+  const again = page.locator('[data-long-topic="earth"] button', { hasText: "Try again" });
+  await again.waitFor({ timeout: 10000 }).catch(() => {});
+  chk(/did not load/.test(await page.textContent('[data-long-topic="earth"] [data-long-body]')) && await again.count() === 1, "when the host does not answer, the fold says so and offers Try again");
+  await page.unroute("**/data/long-facts/earth.json*");
+  await again.click();
+  await page.waitForSelector('[data-long-topic="earth"] .short-row', { timeout: 10000 }).catch(() => {});
+  chk((await rowsIn("earth")).join() === of("earth").join(), "Try again brings the topic's facts");
+  /* Next stays in the topic, long or short. */
+  const one = of("plants")[1];
+  await page.goto(`${B}/read/?fact=${one}`, { waitUntil: "load" });
+  await page.waitForSelector(".reader__para", { timeout: 15000 });
+  await page.waitForTimeout(800);
+  const near = await page.evaluate(() => [...document.querySelectorAll('a[href^="/read/?fact="]')].map((a) => a.getAttribute("href").split("=")[1]));
+  chk(near.length > 0 && near.every((id) => of("plants").includes(id)) && near.includes(of("plants")[2]), "a long fact opens by its address, and Next stays in its topic", near.join());
+  const lastShort = M.facts.filter((f) => f.topic === "animals").map((f) => f.id).pop();
+  await page.goto(`${B}/read/?fact=${lastShort}`, { waitUntil: "load" });
+  await page.waitForSelector(".reader__para", { timeout: 15000 });
+  await page.waitForTimeout(800);
+  const shortNear = await page.evaluate(() => [...document.querySelectorAll('a[href^="/read/?fact="]')].map((a) => a.getAttribute("href").split("=")[1]));
+  chk(shortNear.length > 0 && shortNear.every((id) => M.facts.find((f) => f.id === id).topic === "animals"), "a short fact's Next and Previous stay in its topic", shortNear.join());
+  await page.goto(`${B}/practice/?book=fact:${one}`, { waitUntil: "load" });
+  /* Waits for the fact itself, and not a moment: a busy machine takes longer. */
+  await page.waitForFunction((w) => (document.querySelector(".tt-text") || {}).textContent?.replace(/\s+/g, " ").includes(w), L.find((f) => f.id === one).text.split(" ").slice(0, 2).join(" "), { timeout: 15000 }).catch(() => {});
+  chk(plain((await page.textContent(".tt-text")).replace(/\s+/g, " ")).includes(plain(L.find((f) => f.id === one).text).slice(0, 30)), "a long fact types on the practice page by its address");
+
   chk(errors.length === 0, "no page errors", errors.slice(0, 2).join(" | "));
   await browser.close();
 }

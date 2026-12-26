@@ -52,7 +52,8 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { batchNames, readBatch, signOff, signedBatches, buildShards, cacheFile, OUT, SHARDS, BANDS, wordCount, NOTES_DIR } from "./import-long-facts.mjs";
+import { gzipSync } from "node:zlib";
+import { batchNames, readBatch, signOff, signedBatches, buildTopics, cacheFile, OUT, BANDS, wordCount, NOTES_DIR } from "./import-long-facts.mjs";
 import { typesetProse, typedOk } from "./lib/typeset.mjs";
 import { plainKey, baseLetter } from "../src/assets/js/engine/plain-keys.js";
 import { blockedIn } from "../src/assets/js/engine/wordfilter.js";
@@ -226,16 +227,15 @@ if (!names.length) {
 console.log("\n## C. The built files");
 {
   const built = signedBatches();
-  const want = buildShards(built);
-  const total = want.reduce((n, o) => n + Object.keys(o).length, 0);
+  const want = buildTopics(built);
+  const total = Object.values(want).reduce((n, o) => n + Object.keys(o).length, 0);
   const have = fs.existsSync(OUT) ? fs.readdirSync(OUT) : [];
   const wrong = [];
-  for (let n = 0; n < SHARDS; n++) {
-    const file = path.join(OUT, `${n}.json`);
-    const body = Object.keys(want[n]).length ? JSON.stringify(want[n]) + "\n" : null;
-    if ((fs.existsSync(file) ? fs.readFileSync(file, "utf8") : null) !== body) wrong.push(String(n));
+  for (const [topic, o] of Object.entries(want)) {
+    const file = path.join(OUT, `${topic}.json`);
+    if ((fs.existsSync(file) ? fs.readFileSync(file, "utf8") : null) !== JSON.stringify(o) + "\n") wrong.push(topic);
   }
-  chk(wrong.length === 0 && have.every((f) => /^\d+\.json$/.test(f) && Number(f.slice(0, -5)) < SHARDS), "src/data/long-facts/ is exactly what the import script gives", some(wrong));
+  chk(wrong.length === 0 && have.every((f) => f.endsWith(".json") && want[f.slice(0, -5)]), "src/data/long-facts/ is exactly what the import script gives", some(wrong));
   chk(total === 0 ? !fs.existsSync(OUT) || have.length === 0 : true, total === 0 ? "with no signed batch, nothing is built" : `${total} long facts built from ${built.length} signed batches`);
   const unsigned = names.filter((b) => !built.includes(b));
   const leaked = unsigned.flatMap((b) => readBatch(b).map((f) => f.id)).filter((id) => have.some((f) => fs.readFileSync(path.join(OUT, f), "utf8").includes(`"${id}"`)));
@@ -259,13 +259,26 @@ console.log("\n## D. The topics");
   if (!fs.existsSync(page)) console.log("  (skipped: no _site/facts/; run npm run build first)");
   else {
     /* The build drops quotes and moves attributes about, so each is read on its own. */
-    const folds = [...fs.readFileSync(page, "utf8").matchAll(/<details\b([^>]*)>([\s\S]*?)<\/details>/g)]
-      .map((m) => ({ topic: (/data-long-topic="?([a-z]+)/.exec(m[1]) || [])[1], open: /\sopen(?=[\s=]|$)/.test(m[1]), ids: new Set([...m[2].matchAll(/\sid="?(lf-[a-z-]+-\d+)/g)].map((x) => x[1])) }))
-      .filter((d) => d.topic);
-    const all = signedBatches().flatMap(readBatch);
-    const bad = all.filter((f) => folds.filter((d) => d.ids.has(`lf-${f.id}`)).map((d) => d.topic).join() !== f.topic).map((f) => f.id);
-    chk(bad.length === 0, "/facts/ lists every long fact once, under its own topic", some(bad));
+    const html = fs.readFileSync(page, "utf8"), all = signedBatches().flatMap(readBatch);
+    const folds = [...html.matchAll(/<details\b([^>]*)>([\s\S]*?)<\/details>/g)]
+      .map((m) => ({ topic: (/data-long-topic="?([a-z]+)/.exec(m[1]) || [])[1], open: /\sopen(?=[\s=]|$)/.test(m[1]), body: m[2] })).filter((d) => d.topic);
     chk(folds.length === topics.length && folds.every((d, i) => d.open === (i === 0)), "each topic is a fold, and only the first is open", `${folds.length} folds`);
+    chk(folds.every((d) => new RegExp(`href="?/facts/${d.topic}/`).test(d.body)) && /<noscript><style>#facts-long\[hidden\]/.test(html), "without scripts the folds show, each with the way to its topic's page");
+    chk(!/fact=lf-/.test(html), "/facts/ holds no long fact itself");
+    /* The most the page may be, compressed (plans/facts.md): 60 KB. */
+    const kb = gzipSync(html, { level: 6 }).length / 1000;
+    chk(kb < 60, "/facts/ is under 60 KB compressed", `${kb.toFixed(1)} KB`);
+    const bad = [], fat = [];
+    for (const t of topics) {
+      const p = `_site/facts/${t}/index.html`, h = fs.existsSync(p) ? fs.readFileSync(p, "utf8") : "";
+      const ids = [...h.matchAll(/\/read\/\?fact=(lf-[a-z]+-\d+)/g)].map((m) => m[1]).sort().join();
+      if (ids !== all.filter((f) => f.topic === t).map((f) => f.id).sort().join()) bad.push(t);
+      const n = gzipSync(h, { level: 6 }).length / 1000; if (n >= 60) fat.push(`${t} ${n.toFixed(1)} KB`);
+    }
+    chk(bad.length === 0, "each topic's page lists every long fact of that topic once", some(bad));
+    chk(fat.length === 0, "each topic's page is under 60 KB compressed", some(fat));
+    const map = fs.readFileSync("_site/sitemap.xml", "utf8");
+    chk(topics.every((t) => map.includes(`/facts/${t}/`)), "the site map for search engines names every topic's page");
   }
 }
 

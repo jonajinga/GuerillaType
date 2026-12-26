@@ -51,6 +51,7 @@ import path from "node:path";
 import os from "node:os";
 import { openingCaps } from "./lib/typeset.mjs";
 import { parseXml, importChecked, keepInitials, bookWords, wordsOf } from "./import-standard-ebooks.mjs";
+import { freeSlug } from "./lib/text-slugs.mjs";
 
 const CACHE = ".cache/gutenberg", LIST = "scripts/lib/gutenberg-books.json";
 const LAT = "Agrave Aacute Acirc Atilde Auml Aring AElig Ccedil Egrave Eacute Ecirc Euml Igrave Iacute Icirc Iuml ETH Ntilde Ograve Oacute Ocirc Otilde Ouml times Oslash Ugrave Uacute Ucirc Uuml Yacute THORN szlig agrave aacute acirc atilde auml aring aelig ccedil egrave eacute ecirc euml igrave iacute icirc iuml eth ntilde ograve oacute ocirc otilde ouml divide oslash ugrave uacute ucirc uuml yacute thorn yuml".split(" ");
@@ -418,6 +419,7 @@ if (import.meta.url === `file://${path.resolve(process.argv[1] || "")}`) {
   const add = args.includes("--add"), DESC = "src/_data/bookDescriptions.json", desc = add ? JSON.parse(fs.readFileSync(DESC, "utf8")) : null;
   for (const row of JSON.parse(fs.readFileSync(LIST, "utf8")).filter((r) => !want.length || want.includes(r.slug))) {
     try {
+      freeSlug(row.slug, "books");
       const g = importGutenberg(row);
       fs.writeFileSync(path.join(CACHE, `${row.slug}.report.json`), JSON.stringify({ chapters: g.book.chapters.map((c) => [c.title, c.paragraphs.length, c.paragraphs[0].text.slice(0, 80)]), left: g.left, missing: g.missing, extra: g.extra }, null, 1));
       fs.mkdirSync(outDir, { recursive: true });

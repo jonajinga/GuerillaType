@@ -23,7 +23,7 @@ export function renderCharacterTable(host, keys, { typed = () => "" } = {}) {
   }).filter((r) => r.n > 0);
 
   if (!rows.length) {
-    host.innerHTML = `<p class="muted" style="padding:var(--space-3) 0">Type a few tests to see every character you press, with its samples, error rate and average press time.</p>`;
+    host.innerHTML = `<p class="muted" style="padding:var(--space-3) 0">Type a few tests to see every character you press.</p>`;
     return;
   }
 

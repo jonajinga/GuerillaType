@@ -104,7 +104,7 @@ export default {
       {
         slug: "keyboard-shortcuts", title: "Keyboard shortcuts",
         summary: "Every key the site answers: while you type, on any page, and Alt with a letter to go to a page.",
-        asks: ["hotkeys", "restart with the keyboard", "alt keys", "go back a word", "skip a sentence", "question mark key", "list of shortcuts", "skip to the end of a sentence in a book"],
+        asks: ["hotkeys", "restart with the keyboard", "alt keys", "go back a word", "skip a sentence", "question mark key", "list of shortcuts", "which keys open the lessons", "keys that open my stats from anywhere", "skip to the end of a sentence in a book"],
         also: ["restart-keys", "reader-keys", "search", "accessibility"],
       },
       {

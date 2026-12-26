@@ -273,7 +273,7 @@ export default {
       {
         slug: "race-replays", title: "Watching a race again", accounts: true,
         summary: "How to play back a live race, who can, the controls, and the switch that keeps your cursor out.",
-        asks: ["watch a race replay", "replay a live race", "replay speed", "who can replay my race", "keep my cursor out of replays", "race replay keys"],
+        asks: ["how long a race can be seen", "see a race after it is over", "watch a race replay", "replay a live race", "replay speed", "who can replay my race", "keep my cursor out of replays", "race replay keys"],
         covers: ["setting:privacy-live-replay", "setting:privacy-live-names"],
         also: ["watching-a-race", "a-race-as-a-video", "live-duels", "a-run-to-beat"],
         open: [{ label: "Open Duels", href: "/d/" }],

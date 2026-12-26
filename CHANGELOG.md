@@ -10,6 +10,56 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A guest is racing's guest. Nothing is written of their round until they press Send my card.
 - Gate: `golf-match`, with accounts, and `workers/api/test/golf.test.ts`.
 
+## Release 1076: the letters come back after an apostrophe (2026-12-26)
+
+- On the site's keyboard an apostrophe is on the 123 page, and the page stayed up, so "don't" took 123, the apostrophe, ABC, and t. The letters now come back by themselves after an apostrophe, and after a space, on any page but the letters (`engine/touch-keys.js`). It is always so and reads nothing of the text ahead, as decided by the coordinating session.
+- A text of figures alone (Number pad, the digits of pi) starts on the figures and stays there, spaces and all. While 123 is held, the page lasts as long as the finger, as before.
+- Found by the check of the Ukrainian words, a few of which have an apostrophe.
+- Gate: `touch-keyboard`, section A.
+
+## Release 1075: a friend's own body in a Boss raid (2026-12-26)
+
+- In a raid every seat but the player's own turned to face us in the plain body of its kind (release 1036), because a room carried no body. The room now tells each page how every seat looks (release 1055's look message), and the page's `seatArt` gives a seat's `worn` and `body`. `figureFor` in `games/bout/battle.js` takes both: a friend's seat stands in the body they chose, wearing what their picture wears. A seat the game plays, a guest, and a person who chose no body stand in the plain body of their kind, as before.
+- What the other seats wear is loaded before the figures are made (`loadDepotItems`), since the loaded drawer leaves out, without a word, anything whose drawing has not arrived. Everything is read once as the round's figures are made, so nothing changes in the middle of a round.
+- The figure gate failed on the train's head since release 1055, by a rule of this session's own: every game file that names a frame must itself read how much taller to draw the figure. Keep the Fire names the option in `games/fire.js` and makes the figure in `games/fire-stage.js`, which reads it. The rule now accepts a file whose own stage file reads the size.
+- The word-games session, whose file it is, asked that this session make the change. Tug of War makes its seats in `bout/pull.js` from the side and waits for the side body.
+
+## Release 1074: the oldest long facts read again at their sources (2026-12-26)
+
+- Fifty of the 762 long facts live before release 1051, drawn by a seed written down first, and then the other 422 of the nine rated sets, were read whole at their pages by fresh readers (notes/fifty-live-facts.md). None was false in its main point. Twenty were false in a detail and 90 loosely said, and those are mended; two were cut.
+- No run stood on any board of facts on December 26, 2026, so the nine frozen files are written again, and `rating` holds the new sums and allows a set of 40 to 50. **Count the runs again just before this goes live.**
+- The rules for whoever writes the next facts are in plans/facts.md and notes/facts-helper.md.
+
+## Release 1073: shorter notices and notes (2026-12-26)
+
+- The inbox's notices and its help, and the notes of about twenty other pages, are cut to what a person needs. A notice no longer says to press the button that stands under it. Nothing about coins, privacy, errors, or deleting is cut.
+
+## Release 1072: one breath, in The body (2026-12-26)
+
+- The fourth unit of The body, Breathing, for age 11 and up (art/stories/air.mjs, art/subjects/body-breathing.mjs). Twelve lines, six terms, and six questions, from four pages of public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-breathing.md). One small cloud of air is followed in by the nose, down to one air sac, and out again. No line or caption says "you", nobody is told how to breathe, and no movement in the drawing goes round.
+- The institute that three of the pages come from asks to be named in words of its own, so they stand as the publisher in the unit's list.
+
+## Two articles of the guide are found by the words people ask with (2026-12-26)
+
+- The guide's index leaves out the list of people in Off the Earth's article: the names stand on that page alone, and `public-clean` found them in the index's files. The index's last line also no longer stops on a list that is now in parts.
+- `auto-advance` reads the words that the physical keyboard's setting has now.
+- `guide-questions` missed 2 of 625: which keys go to the lessons or the stats, and how long a race can be seen. Newer articles on starting out and on watching a race had taken their places. The two articles' `asks` hold those words now; no page of the guide changes.
+- `search` waits a second on the results card before it presses "/", since a key within a second of typing is no shortcut there (release 1057). `site-hygiene` knows how the welcome's own script adds the version to the modules it asks for.
+
+## Release 1071: puzzles, dictation, and endurance come when asked for (2026-12-26)
+
+- `pages/puzzle-run.js`, `dictation-run.js`, and `endurance-run.js` are asked for by the address that names them, before its first text, and by no other run: 228 scripts in place of 234 (`plans/front-page-speed.md`, step 2). Speech stays: the test reader is there for every screen reader, and the rest shares its files.
+- `boot()` asks again for the puzzles' part if a change without a new page ends on a puzzle. If it cannot come, the page says so in the words it has.
+- A run that earns nothing, ended before the card's late parts had come, moved the buttons up by 58 px on a phone when they came, and one typed with Save results off moved the whole card down for its note. Both stay where they are now (`first-load`, section E).
+- Gate: `first-load`, section F. Its ceilings go down to 228 files and 502 KB.
+
+## Release 1070: the long facts by topic, from the data host (2026-12-26)
+
+- plans/facts.md, "The Facts page and the data host". The long facts are kept a file to a topic and served from the data host. **Run `npm run r2-sync` before the deploy.**
+- /facts/ asks for a topic when its fold is opened, with a line and Try again when the host does not answer. Each topic has a plain page, /facts/<topic>/, sixteen in all.
+- Next and Previous on a fact stay in its topic, in the reader and on the practice page. /data/long-facts.json and the eight numbered files are gone; a page left open from before the deploy says that a long fact did not load, until it is reloaded.
+- Gates: `long-facts` holds each of these pages under 60 KB compressed, and `facts` opens the folds, cuts the host off, and tries again. `r2-data` knows the folder.
+
 ## Release 1069: the text before the keys (2026-12-26)
 
 - Release 1039 drew the site's keys in the first paint with the text, and the text waited for them. On a phone slowed four times, on a line of 3.2 Mbit/s with 100 ms of delay, pages compressed as the site sends them, the middle of 15 rounds by turns: the text of a test came at 781 ms, from 728 before that release. It now comes at 748, a lesson's at 774 (from 810, and 754 before), and a book page's at 862 (from 912, and 840 before).

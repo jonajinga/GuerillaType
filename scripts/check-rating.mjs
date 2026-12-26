@@ -57,7 +57,7 @@ import SONGS from "../src/assets/js/engine/ranked-songs.js";
 import { readLeftOut as readSongsLeftOut } from "./lib/rated-songs-left-out.mjs";
 import ALL_FACTS from "../src/assets/js/engine/ranked-facts/all.js";
 import { FACT_BATCHES, FACT_BOARDS } from "../src/assets/js/engine/ranked-facts/batches.js";
-import { batchNames, buildShards, signOff } from "./import-long-facts.mjs";
+import { batchNames, buildTopics, signOff } from "./import-long-facts.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -307,20 +307,21 @@ console.log("\n## E. The rated songs pool");
 
 /* First id, last id and checksum of each batch, as build-ranked-facts.mjs
    printed them. A batch is frozen, so a line here is never changed, but
-   for once: space-1, live since Release 604, was written again on December
-   22, 2026 (its first sum was 69d3af2c...), to correct five facts. No run,
-   ticket, duel or race stood on its board that day, so no proof replays
-   against the old words (notes/long-facts/space-1.md). */
+   while no run stands on any board of facts. Twice that was so: space-1
+   was written again on December 22, 2026, to correct five facts
+   (notes/long-facts/space-1.md), and all nine on December 26, 2026, when
+   every fact in them was read at its source (notes/fifty-live-facts.md).
+   The coordinating session counted the live service's runs each time. */
 const FACT_PINS = {
-  "space-1": ["lf-space-0001", "lf-space-0050", "bfd4c0d117fbd15bf1ceef892152a2061f7c099bc18538f9145fbcf8e3c55948"],
-  "earth-1": ["lf-earth-0001", "lf-earth-0050", "77b49c8aa1fb954fb2aa6e8273ab004019f650e10f7c4d294b71db35f4fd3391"],
-  "flight-1": ["lf-flight-0001", "lf-flight-0050", "934f40f39e6b3bd882a9bd457f3d74642a2d6ddfbdb01fc80e088a6bb22123ad"],
-  "animals-1": ["lf-animals-0001", "lf-animals-0050", "2d991e5f208671780103e279660c11feec63d51510fc44ea665807b4a458b878"],
-  "history-1": ["lf-history-0001", "lf-history-0050", "84c94c8bc9107c9292d877a952aae2c77161575dc5588f042b7e8a9fffcafbde"],
-  "oceans-1": ["lf-oceans-0001", "lf-oceans-0050", "9166a5fe58941249fe6379dad7efbc5a756f74c96ebc59539b87d6426eef75fa"],
-  "plants-1": ["lf-plants-0001", "lf-plants-0050", "36f7bc7629d8daee66e58da9a799ba9953066eaab7be885e4493b6ca1dadb9d4"],
-  "inventions-1": ["lf-inventions-0001", "lf-inventions-0050", "acfda1501058dac7e17be1eb78257f6c0d6414861bc62c524d7458c169f0de58"],
-  "arts-1": ["lf-arts-0001", "lf-arts-0050", "a4ac745edc989f8f2f5728b80020ee09af04f8384dd5abddef829a4d9f78a940"],
+  "space-1": ["lf-space-0001", "lf-space-0050", "d78318fdc37cee39de997703059676b7d00b4a10153152845dc075f5b27dd7b3"],
+  "earth-1": ["lf-earth-0001", "lf-earth-0050", "539e5de5b6bfa5d9b108dd7f6709b096c39e2e2bbef51b465d6576b1d7718c25"],
+  "flight-1": ["lf-flight-0001", "lf-flight-0050", "8f94b692633795c74ebaf97944eb2155d61411ff518c122477106c086abc10e4"],
+  "animals-1": ["lf-animals-0001", "lf-animals-0050", "5d1c910a26e4034bc6a7478310a02946699cd2a52f8f4a10f6a3f122cd71b031"],
+  "history-1": ["lf-history-0001", "lf-history-0050", "8f7926c4966c74c1e0e73e344d3a5b0aa9e52af80aabb8a22a4709896c9e2609"],
+  "oceans-1": ["lf-oceans-0001", "lf-oceans-0050", "9a59feb915f4343a4affdd7679af32f2ba4d5906e649285bb0f7912bcdb50011"],
+  "plants-1": ["lf-plants-0001", "lf-plants-0050", "7bd37510e637f23e2b1dc259f7fe50b16043132234f438a0a5698993a0084e3d"],
+  "inventions-1": ["lf-inventions-0001", "lf-inventions-0050", "8f3a7517e4e1491e37d36fc2b1b4503d7c98a55d4fbe25f61ceac0f996116894"],
+  "arts-1": ["lf-arts-0001", "lf-arts-0050", "7e72286a0029c1ac475f6351a0ecad36d5dcd1567a7111925538a19e6788a130"],
 };
 chk(FACT_BATCHES.map(([b]) => b).join() === Object.keys(ALL_FACTS).join() && FACT_BATCHES.map(([b]) => b).join() === Object.keys(FACT_PINS).join(), "every rated batch is listed (batches.js), loaded (all.js) and pinned here");
 for (const [batch] of FACT_BATCHES) {
@@ -333,9 +334,9 @@ for (const [batch] of FACT_BATCHES) {
   chk(batchNames().includes(batch) && signOff(batch).ok, `the batch is the owner's signed one (notes/long-facts/${batch}.md)`);
   /* The facts as the site builds them from the signed batch, in id order. */
   const built = {};
-  for (const shard of buildShards([batch])) Object.assign(built, shard);
+  for (const shard of Object.values(buildTopics([batch]))) Object.assign(built, shard);
   const want = Object.values(built).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-  chk(Array.isArray(FACTS) && FACTS.length === 50 && FACTS.length === want.length, "50 facts in one list", String(FACTS.length));
+  chk(Array.isArray(FACTS) && FACTS.length >= 40 && FACTS.length <= 50 && FACTS.length === want.length, "40 to 50 facts in one list (a set was fifty, less those cut on December 26, 2026)", String(FACTS.length));
   const strayedF = FACTS.filter((e, i) => {
     const w = want[i];
     return !w || e.id !== w.id || e.text !== w.text || e.topic !== w.topic || e.band !== w.band
@@ -346,10 +347,10 @@ for (const [batch] of FACT_BATCHES) {
   chk(FACTS.every((e) => typedOk(e.text) && !/\n/.test(e.text) && !/^ | $|  /.test(e.text)), "every character is typeable (typedOk), single spaces, no line break",
     FACTS.filter((e) => !typedOk(e.text)).slice(0, 3).map((e) => e.id).join());
   chk(FACTS.every((e) => e.text.length >= 200 && e.text.length <= 550), "every fact is 200 to 550 characters", FACTS.filter((e) => e.text.length < 200 || e.text.length > 550).map((e) => e.id).join());
-  chk(new Set(FACTS.map((e) => e.id)).size === 50 && new Set(FACTS.map((e) => e.text)).size === 50, "no id and no text twice");
+  chk(new Set(FACTS.map((e) => e.id)).size === FACTS.length && new Set(FACTS.map((e) => e.text)).size === FACTS.length, "no id and no text twice");
   chk(/^https:\/\//.test(FACTS[0].source.url) && FACTS.every((e) => /^https:\/\/\S+$/.test(e.source.url) && e.source.title && e.source.publisher), "every fact names its source: a title, a publisher and an https address");
   const shaF = createHash("sha256").update(JSON.stringify(FACTS)).digest("hex");
-  chk(FACTS[0].id === FIRST && FACTS[49].id === LAST && shaF === SHA, "the file is the frozen batch: its first and last ids and its checksum are pinned", `${FACTS[0].id} ${FACTS[49].id} ${shaF}`);
+  chk(FACTS[0].id === FIRST && FACTS.at(-1).id === LAST && shaF === SHA, "the file is the frozen batch: its first and last ids and its checksum are pinned", `${FACTS[0].id} ${FACTS.at(-1).id} ${shaF}`);
 }
 
 /* ================================================================ build */

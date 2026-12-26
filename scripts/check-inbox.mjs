@@ -385,7 +385,7 @@ try {
     chk(rm.status === 200 && gone.body.states[OWNER_HANDLE] !== "friends", "the owner can be removed like any friend", JSON.stringify([rm.status, gone.body]));
     await pA.click('#inbox-list [data-action="welcome-duel"]');
     await pA.waitForFunction(() => /only between friends/.test(document.getElementById("inbox-status").textContent), null, { timeout: 10000 }).catch(() => {});
-    chk((await pA.textContent("#inbox-status")) === `A duel is only between friends. Add ${OWNER_HANDLE} as a friend under You → Friends → People, then send a duel.`, "Send a duel once the owner is removed says a duel needs a friend, and how", await pA.textContent("#inbox-status"));
+    chk((await pA.textContent("#inbox-status")) === `A duel is only between friends. Add ${OWNER_HANDLE} under You → Friends → People first.`, "Send a duel once the owner is removed says a duel needs a friend, and how", await pA.textContent("#inbox-status"));
     /* A request to the owner is accepted at once (the owner, 22 November
        2026), so Send a duel works right after it. */
     const back = await apiCall(pA, "POST", `/friends/${OWNER_HANDLE}/ask`);

@@ -789,12 +789,12 @@ export default async function (eleventyConfig) {
            The stories are written below, the same way. */
         /* src/data/held waits for its own release (src/_data/held.js)
            and is never published. */
-        filter: (from) => from !== storiesSrc && from !== speechesSrc && from !== playsSrc && from !== heldSrc && from !== path.join(src, "poems") && !["poems-held.json", "poems-left-out.json", "poems-grown.json", "poems-read.json", "poets.json"].some((x) => from === path.join(src, x)) && !(SMALL && from === ebSrc) && !(from.startsWith(bookFile) && from.endsWith(".json")) && !(OFF && ["books", "eb1911", "dictionary"].some((d) => from === path.join(src, d))),
+        filter: (from) => from !== storiesSrc && from !== speechesSrc && from !== playsSrc && from !== heldSrc && from !== path.join(src, "poems") && !["poems-held.json", "poems-left-out.json", "poems-grown.json", "poems-read.json", "poets.json"].some((x) => from === path.join(src, x)) && !(SMALL && from === ebSrc) && !(from.startsWith(bookFile) && from.endsWith(".json")) && !(OFF && ["books", "eb1911", "dictionary", "long-facts"].some((d) => from === path.join(src, d))),
       });
-      /* The encyclopedia and the dictionary, copied as they are, to the
+      /* The encyclopedia, the dictionary, and the long facts, copied as they are, to the
          data host's folder instead. */
       if (OFF) {
-        for (const d of ["eb1911", "dictionary"]) if (!(SMALL && d === "eb1911")) fs.cpSync(path.join(src, d), outDir(`data/${d}`), { recursive: true, force: true });
+        for (const d of ["eb1911", "dictionary", "long-facts"]) if (!(SMALL && d === "eb1911")) fs.cpSync(path.join(src, d), outDir(`data/${d}`), { recursive: true, force: true });
       }
       /* The small build's sample of the encyclopedia (lib/small.js), in
          place of the whole of it, wherever this build writes it. */
