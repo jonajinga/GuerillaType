@@ -444,6 +444,7 @@
     "library-extras": "node scripts/check-library-extras.mjs",
     "play": "node scripts/check-play.mjs",
     "public-clean": "node scripts/check-public-clean.mjs",
+    "company": "node scripts/check-company.mjs",
     "licenses": "node scripts/check-licenses.mjs",
     "lockfile": "node scripts/check-lockfile.mjs",
     "icons": "node scripts/check-icons.mjs",
