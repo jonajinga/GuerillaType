@@ -2,7 +2,7 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
-## Release 1023 (books-ten): 49 more books, 2,107 in all (2026-12-26)
+## Release 1023: 49 more books, 2,107 in all (2026-12-26)
 
 - The tenth batch, chosen as the coordinating session asked: books of other countries, in translations in the public domain. From Spain, Bécquer, Baroja, Blasco Ibáñez, Fernán Caballero, Cervantes's shorter novels, Palacio Valdés, and Pardo Bazán; from Italy, D'Annunzio, Deledda, Leopardi, Petrarch, Serao, and Verga; from France, Benoit, Daudet, Erckmann-Chatrian, Flammarion, France, both Gautiers, Gide, Lesage, Nerval, and Ségur; from Germany, Ebers, Hauff, Jean Paul, and Wassermann; from Hungary, Jókai and Mikszáth; from the North, Bjørnson, Hamsun, Kielland, Lagerlöf, Moe, Rølvaag, and Topelius; and from Holland, Russia, Poland, Brazil, Bengal, Japan, and Ireland. Thirty-two new names on the authors' page.
 - Every book holds every word it was given (0 missing, 0 extra). Two second readers (coding agents, not people) read samples of all, one checked the notes on the authors, and one the descriptions and years against the texts. What they found was mended. The books were not read whole.
