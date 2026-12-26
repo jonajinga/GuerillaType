@@ -644,6 +644,42 @@ describe("what a seat's picture wears", () => {
     expect((await B.next("look")).list).toEqual([row]);
     await B.next("room");
   });
+
+  it("sends a person's body too, in a second message that a page from before it drops whole, and for a person who wears nothing", async () => {
+    const a = await signIn(), b = await signIn(), c = await signIn();
+    const coat = "b2:oak:kkkkk:moss:sand:shaggy:-:proud";
+    await env.DB.prepare("UPDATE users SET pic = 'm:head:grin:teal', worn = '[\"head-cap\"]', flag = 'jp', body = ? WHERE id = ?").bind(coat, a.u.id).run();
+    await env.DB.prepare("INSERT INTO trade_holdings (user_id, item, serial, got_at, how) VALUES (?, 'head-cap', NULL, ?, 'buy')").bind(a.u.id, new Date().toISOString()).run();
+    /* c has a body and nothing else: no picture, nothing worn, no flag. */
+    await env.DB.prepare("UPDATE users SET body = ? WHERE id = ?").bind(coat, c.u.id).run();
+    const { code } = await makeRoom(a, "group", 4);
+    const A = await join(code, a);
+    send(A, { t: "hello", v: 1 });
+    await A.next("room");
+    const B = await join(code, b);
+    send(B, { t: "hello", v: 1 });
+    await B.next("room");
+    const looks = B.seen.filter((m) => m.t === "look");
+    const old = { handle: a.u.handle, pic: "m:head:grin:teal", worn: ["head-cap"], flagCc: "jp" };
+    /* The first is the message as it always was, with no field an older page does not know. */
+    expect(looks).toEqual([{ t: "look", list: [old] }, { t: "look", list: [{ ...old, body: coat }] }]);
+    expect(looks.every((m) => isServerMessage(m))).toBe(true);
+    /* The arrival of a person with a body alone: one message, and it has the body. */
+    const C = await join(code, c);
+    send(C, { t: "hello", v: 1 });
+    await C.next("room");
+    await until(() => B.seen.filter((m) => m.t === "look").length >= 3);
+    const third = B.seen.filter((m) => m.t === "look")[2];
+    expect(third).toEqual({ t: "look", list: [{ handle: c.u.handle, pic: third.list[0].pic, body: coat }] });
+    /* A watcher of the room is sent the same: the open track's cars are drawn from it. */
+    const W = await socket(`/live/race/${code}?w=1`);
+    send(W, { t: "hello", v: 1 });
+    await W.next("room");
+    expect(W.seen.filter((m) => m.t === "look").flatMap((m) => m.list).filter((r: any) => r.body === coat).map((r: any) => r.handle).sort()).toEqual([a.u.handle, c.u.handle].sort());
+    /* A value that is not a body's shape is not passed on. */
+    const { isServerMessage: ok } = await import("../../../src/assets/js/live/messages.js");
+    expect(ok({ t: "look", list: [{ handle: "X", pic: null, body: "<svg>" }] })).toBe(false);
+  });
 });
 
 /* Both seated, both ready, the countdown called and passed. */

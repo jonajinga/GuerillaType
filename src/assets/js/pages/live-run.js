@@ -936,7 +936,9 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
       if (alone && !S.guest) {
         const rn = btn(`${P}-race-now`, "Race now", "btn btn--quiet");
         rn.addEventListener("click", () => location.assign("/race/#now"));
-        line.append(el("span", "", "Rather not wait? "), rn, el("span", "", ", or "), now, el("span", "", " as a recorded duel."));
+        /* "or", with no comma: a comma after a button stood apart from it
+           by the button's own padding (seen December 26, 2026). */
+        line.append(el("span", "", "Rather not wait? "), rn, el("span", "", " or "), now, el("span", "", " as a recorded duel."));
       } else line.append(el("span", "", "Rather not wait? "), now, el("span", "", " as a recorded duel."));
       panel.append(line);
     }
@@ -1362,6 +1364,8 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
         a.tr.samples.push({ i: (S.text || "").length || (a.tr.samples.length ? a.tr.samples[a.tr.samples.length - 1].i : 0), ms: m.ms });
       });
       c.on("seat", (m) => { if (a && m.n === a.seatN && m.here === false && a.tr.fin === null) a.here = false; else if (a && m.n === a.seatN && m.here === true) a.here = true; });
+      /* What the person ahead wears and their body, as their room says. */
+      c.on("look", onLook);
       c.on("closed", gone);
       c.connect();
     })));
@@ -2121,10 +2125,14 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
   function onAgain(m) {
     if (m.n === S.me) return;
     S.againFrom = m.n;
-    if (group()) return;
     const t = seatOf(m.n);
-    const line = document.getElementById(`${P}-again-line`) || document.getElementById(`${P}-again-note`);
-    if (t) {
+    /* In a group too (the fault of December 26, 2026: after a group race,
+       when somebody pressed Race again, the others' results said nothing,
+       and they might leave). The line stands by Race again, which is the
+       one press that joins them. A person back in the lobby has its own
+       line, and is not told twice. */
+    const line = group() ? document.getElementById(`${P}-again-note`) : document.getElementById(`${P}-again-line`) || document.getElementById(`${P}-again-note`);
+    if (t && (!group() || line)) {
       say(`${t.handle} wants to race again.`);
       if (line && !S.asked) line.textContent = `${t.handle} wants to race again.`;
     }
@@ -2794,7 +2802,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     const note = el("p", "ranked-result__friend-note");
     note.id = `${P}-again-note`;
     note.setAttribute("role", "status");
-    if (!group() && S.againFrom >= 0 && t) note.textContent = `${t.handle} wants to race again.`;
+    if (S.againFrom >= 0 && seatOf(S.againFrom) && !(S.rn && group())) note.textContent = `${seatOf(S.againFrom).handle} wants to race again.`;
     row.after(note);
     /* One line on what an account adds, and the race goes no further. */
     if (solo) {

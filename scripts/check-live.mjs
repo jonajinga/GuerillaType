@@ -805,6 +805,11 @@ async function browserHalf() {
     }));
     chk(lobbyA.title === "10 words" && lobbyA.seats.length === 2 && lobbyA.seats[0].includes(a.handle) && lobbyA.seats[1] === "Waiting", "the lobby stands where the text will be: the test, a row for A, and Waiting", JSON.stringify(lobbyA));
     chk(lobbyA.link.endsWith(`/d/${code}`) && (lobbyA.buttons.includes("Share") !== lobbyA.buttons.includes("Copy link")) && ["Say", "Leave", "Race now", "Type it now"].every((x) => lobbyA.buttons.includes(x)) && !lobbyA.buttons.includes("Ready") && !lobbyA.ready, "with the link, one invite button (Share where the device can share, else Copy link), Say, Leave and (for its maker) Race now and Type it now, and no Ready (the lobby of December 16, 2026)", JSON.stringify(lobbyA.buttons));
+    /* The line under the lobby reads as one sentence, with nothing standing
+       apart from a button (the fault of December 26, 2026: "Race now , or",
+       the comma pushed off by the button's padding). */
+    const later = await pA.evaluate(() => { const l = document.querySelector("#tt-lr .live-later"); return l ? { text: l.innerText.replace(/\s+/g, " ").trim(), parts: [...l.childNodes].map((n) => n.textContent) } : null; });
+    chk(!!later && later.text === "Rather not wait? Race now or Type it now as a recorded duel." && !later.parts.some((t) => /^\s*[,.;]/.test(t) && t.trim().length > 1), "the lobby's line reads Rather not wait? Race now or Type it now as a recorded duel., with no comma after a button", JSON.stringify(later));
     chk(lobbyA.line === "The race starts when a second racer sits." && lobbyA.stageHidden, "alone in the lobby, one line says the race starts when a second racer sits", JSON.stringify(lobbyA));
     chk(lobbyA.primaries.length === 1 && /^tt-lr-(copy|share-btn)$/.test(lobbyA.primaries[0]) && lobbyA.quiet.every(Boolean), "the invite button is the only filled one, and Race now and Type it now are quiet", JSON.stringify(lobbyA));
     /* LIVE_SHOTS=<dir>: pictures of the lobby at a phone's and a computer's
@@ -1873,6 +1878,15 @@ async function browserHalf() {
       chk(held4.every((h) => h.top <= 400), "no speed a race's list ever showed was past 400 wpm, in the first instant or at the end", JSON.stringify(held4.map((h) => h.top)));
       chk(held4.every((h) => h.shown === null || h.shown >= h.span - 5), "a finished run's time is never less than its keystrokes' own span", JSON.stringify(held4.map((h) => [h.shown, h.span])));
       chk(done4.every(Boolean), "and all three come to the finish", JSON.stringify(held4.map((h) => h.verdict)) + " " + JSON.stringify(await Promise.all(trio.map((p) => p.evaluate(() => ({ lr: document.getElementById("tt-lr").textContent.slice(0, 120), stage: document.getElementById("tt-stage").hidden, state: document.getElementById("tt-stage").dataset.state, cursor: window.__tt && window.__tt.cursor, bar: (document.getElementById("tt-lr-places") || {}).textContent }))))));
+      /* After a group race, Race again by one is said to the others, by
+         the button that joins them (the fault of December 26, 2026: their
+         results said nothing, and they might leave). */
+      if (done4.every(Boolean)) {
+        await pM.waitForSelector("#tt-lr-again:not([disabled])", { timeout: 20000 });
+        await pM.click("#tt-lr-again");
+        const told = await Promise.all([pB, pH].map((p) => p.waitForFunction((h) => (document.getElementById("tt-lr-again-note") || {}).textContent === `${h} wants to race again.`, mk.handle, { timeout: 15000 }).then(() => p.evaluate(() => { const b = document.getElementById("tt-lr-again"); return !!b && b.checkVisibility() && !b.disabled && b.textContent.trim().startsWith("Race again"); }), () => false)));
+        chk(told.every(Boolean), "when one presses Race again after a group race, the others' results say who, beside the Race again that joins them", JSON.stringify(told));
+      }
     }
 
     console.log("  A group with one page out of view");
@@ -2080,6 +2094,34 @@ async function browserHalf() {
              the earlier one's own typing on their track, named as a
              person who is here and began earlier; nobody's finish waits
              for anybody's, and each list fills in with the other. */
+          /* A person's body in a room (the fault of December 26, 2026: a
+             room showed plain heads, and a coat learned elsewhere was
+             forgotten on the room's word): the other person's page
+             holds the maker's body, as every other page that shows them
+             does, and draws their seat with it. */
+          console.log("  A person's look in a room");
+          {
+            const coat = "b2:oak:kkkkk:moss:sand:shaggy:-:proud";
+            const duo = [];
+            for (const who of ["look-a", "look-b"]) {
+              const c = await newCtx();
+              const p = await c.newPage();
+              watchErrors(who, p);
+              const u = await signIn(p, `${who}-${Date.now()}@example.com`);
+              duo.push({ c, p, handle: u.handle });
+            }
+            wr(["d1", "execute", "guerillatype", "--local", "--persist-to", stateDir, "--command", `UPDATE users SET body = '${coat}' WHERE handle = '${duo[0].handle}'`]);
+            const mdL = (await apiCall(duo[0].p, "POST", "/duels/open", { board: "words-10" })).body;
+            await apiCall(duo[0].p, "POST", "/live/race", { code: mdL.code, kind: "duel", seats: 2 });
+            await duo[0].p.goto(`${BASE}/practice/?live=${mdL.code}`, { waitUntil: "load" });
+            await duo[0].p.waitForSelector("#tt-lr-leave", { timeout: 25000 });
+            await duo[1].p.goto(`${BASE}/practice/?live=${mdL.code}`, { waitUntil: "load" });
+            await duo[1].p.waitForSelector("#tt-lr-leave", { timeout: 25000 });
+            const held = await duo[1].p.waitForFunction(async ([h, b]) => (await import("/assets/js/social/worn.js")).bodyBy(h) === b, [duo[0].handle, coat], { timeout: 15000 }).then(() => true, () => false);
+            chk(held, "the other person's page holds the maker's body from the room itself", duo[0].handle);
+            chk(/"body\?"/.test(read("src/assets/js/live/messages.js")) && /X-Live-Body/.test(read("workers/api/src/live/routes.ts")) && /looksByHandle/.test(read("workers/api/src/live/routes.ts")) && /const second = seats\.filter\(\(s\) => s\.body\)/.test(read("workers/api/src/live/room.ts")), "the service reads the body with what is worn, the room sends it in a second message, and the page's check on a look takes it");
+            for (const x of duo) await x.c.close();
+          }
           console.log("  The open track");
           {
             const ot = read("workers/api/src/live/open-track.ts"), mg = read("workers/api/migrations/0131_race_open_texts.sql");
