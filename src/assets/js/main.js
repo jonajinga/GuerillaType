@@ -57,7 +57,7 @@ try {
 /* Runs kept when the line went before they could be recorded
    (engine/held-runs.js): looked for once the page is at rest. */
 try {
-  if (localStorage.getItem("tt:held-runs")) addEventListener("load", () => setTimeout(() => import("./engine/held-settle.js").then((m) => m.settleHeld()).catch(() => {}), 1000));
+  if (localStorage.getItem("tt:held-runs")) addEventListener("load", () => setTimeout(() => import("./engine/held-settle.js").then((m) => m.settleHeld()).catch((err) => { if (err instanceof SyntaxError) throw err; }), 1000));
 } catch {}
 
 /* A migration that cannot finish (a full disk, mostly) throws rather

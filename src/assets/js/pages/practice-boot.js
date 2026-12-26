@@ -7880,7 +7880,7 @@ function renderResults(r) {
   /* The room for the rank is kept only where its line will fit; a longer
      one goes under Against your record, and leaves no empty line behind. */
   const roomFor = resultsEl._card.late && !(r._meta && r._meta.newBest) ? likelyRank(r) : "";
-  if (roomFor && !lateFits(rankLineHtml(roomFor))) { resultsEl._card.late = false; layoutCard(); }
+  if (roomFor && resultsEl._quick !== r && !lateFits(rankLineHtml(roomFor))) { resultsEl._card.late = false; layoutCard(); }
   resultsShownAt = performance.now();
   if (restartKept()) setTimeout(() => window.ttRestart(), 0);
   /* The coin line plays, and a supply drop falls and opens, once, as
@@ -11181,7 +11181,7 @@ async function boot() {
     noteText(target);
     notePage();
     /* What only the end of a run needs, once the text has been painted. */
-    if (!lateLoading) requestAnimationFrame(() => setTimeout(() => { loadLateQuietly().catch(() => {}); }, 0));
+    if (!lateLoading) requestAnimationFrame(() => setTimeout(() => { loadLateQuietly().catch((err) => { /* A file of another build is boot-recovery's to put right; for a line that is down, the end of a run asks again. */ if (err instanceof SyntaxError) throw err; }); }, 0));
     if (ranked) ranked.started(engine);
     Analytics.sessionStart({
       mode: state.mode,
