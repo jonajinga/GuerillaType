@@ -2,6 +2,10 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: one red blood cell, all the way around (2026-12-26)
+
+- An eighth subject, The body, after The Earth, and the first unit written for it, The heart and the blood, for age 11 and up (art/stories/heart.mjs, art/subjects/body-heart.mjs). Twelve lines, six terms, and six questions, from four pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-heart.md). One red blood cell with a white ring is followed twice through the heart. By the rule of plans/the-body.md every sentence and caption stands on a page of the National Library of Medicine, and the notes name the words that carry it. Each unit of the subject ends with a line on whom to ask, which the page takes from the subject (close), and check-courses holds it.
+
 ## Release 1017: a pelican, a float, and a very long line (2026-12-26)
 
 - The sixth and last unit of The Earth, The sea, for age 11 and up (art/stories/ocean.mjs, art/subjects/earth-sea.mjs). Twelve lines, six terms, and six questions, from sixteen pages of two public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-ocean.md). An orange line is followed down to the deepest known place, and its float is followed on the waves and the tide. The two cuts through the sea are at one scale of depth. The shore, the tide, and the full Moon agree with the Sun, the Earth, and the Moon of the line before. The Earth has all its six units.

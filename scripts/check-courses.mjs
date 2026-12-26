@@ -58,6 +58,8 @@ const chk = (ok, label, detail = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}
 
 const UNITS = SUBJECTS.flatMap((s) => s.units.map((u, i) => ({ s, u, n: i + 1 })));
 chk(new Set(UNITS.map((x) => x.u.id)).size === UNITS.length && UNITS.length > 0, "each unit has an id of its own");
+const HEALTH = "If you are worried about your health, talk to a doctor or an adult you trust.";
+chk(SUBJECTS.filter((s) => s.id === "body").every((s) => s.close === HEALTH), "a subject about the body ends each unit with whom to ask");
 for (const { s, u } of UNITS) {
   const { story, scene } = u, lines = linesOf(story);
   console.log(`\n## ${s.title}: ${story.title}\nA. the words`);
@@ -187,6 +189,8 @@ else {
       out.push([there === stateAt(u.story, momentOf(u.story, u.check[0].term)).look, "D. a term pressed takes the picture back to the sentence that drew it", there]);
       out.push([J(Object.keys(k.t)) === J([`${u.id}:${u.check[0].term}`]) && k.u[u.id].right === u.check.length - 1 && k.runs === 1, "D. the count, the day, and the word missed are kept, and the sentences are one run", J(k)]);
       out.push([!J(k).includes("the moon") && !sent.some((x) => /moon|courseTerms/.test(x)), "D. what was typed is kept nowhere and sent nowhere"]);
+      const says = await p.evaluate(() => { const e = document.getElementById("unit-close"); return e.hidden ? "" : e.textContent; });
+      out.push([says === (s.close || ""), "D. the line that its subject ends with is there, and none where there is none", says]);
       const src = await p.evaluate(() => ({ line: document.getElementById("unit-read").textContent, n: document.querySelectorAll("#unit-sources a").length }));
       out.push([src.n === Object.keys(u.sources).length && src.line === `Checked against ${src.n} sources on ${new Date(`${u.read.day}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}`, "D. the sources stand at the end, with the day", J(src)]);
 
@@ -312,6 +316,16 @@ else {
       await c.close();
       return [[/no unit at this address/.test(said), "D. an address with no unit says so", said], [link > 0, "D. Learn leads to Subjects"]];
     }),
+    ...SUBJECTS.filter((x) => x.close).map((x) => (async () => {
+      const c = await browser.newContext({ serviceWorkers: "block" }), p = await c.newPage(), said = [];
+      for (const n of x.units.map((_, i) => i + 1)) {
+        await p.goto(`${B}/courses/unit/?c=${x.id}&u=${n}`, { waitUntil: "load" });
+        await p.waitForSelector("#story[data-ready]");
+        said.push(await p.evaluate(() => { const e = document.getElementById("unit-close"); return e.hidden ? "" : e.textContent; }));
+      }
+      await c.close();
+      return [[said.every((y) => y === x.close), `D. every unit of ${x.title} ends with its subject's line`, J(said)]];
+    })()),
   ]);
   console.log("\n## The page");
   for (const row of parts.flat()) chk(...row);
