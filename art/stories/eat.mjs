@@ -59,7 +59,7 @@ const FATP = (x, y, z = 1, a = 0) => at(x, y, z, STRIP(12, -20) + STRIP(12, 0) +
 const CRUMB = (x, y, z = 1) => at(x, y, z, ps("bread", "breadd", 3, "M-14-4L-4-13L10-10L15 3L4 12L-10 9Z"));
 /* The bite itself, moist and small, and the sandwich that it is of. */
 const LUMP = `${ps("bread", "breadd", 3.4, "M-24-6C-22-20-6-22 4-20C20-19 27-8 25 4C22 18 8 21-6 19C-20 18-27 8-24-6Z")}${o("star", -10, -6, 4)}${o("star", -2, -9, 4)}${rect("pro", 6, -8, 8, 8, 2)}${rect("fat", -12, 5, 14, 6, 3)}${o("leaf", 10, 8, 4)}`;
-const SANDW = `${ps("bread", "breadd", 3, "M-34-20C-34-32 34-34 36-20L34-10H-34Z")}${l("leaf", 8, "M-34-6C-24 0-16-10-6-4S14-8 34-4")}${rect("star", -32, 0, 66, 7, 2)}${ps("bread", "breadd", 3, "M-34 10H35L32 22H-30Z")}`;
+const SANDW = `${l("leaf", 7, "M-34 1C-26 7-18-2-8 3S14-1 34 3")}${rect("star", -33, -6, 67, 6, 1)}${ps("bread", "breadd", 3, "M-36-20C-38-23-34-25-30-23H30C35-25 38-22 36-18V-7H-36Z")}${ps("bread", "breadd", 3, "M-36 6H36V17C38 21 34 23 30 21H-30C-35 23-38 20-36 17Z")}`;
 
 /* ---------- The sheet on the wall, and the figure, with its head turned ---------- */
 const LIMBS = "M584 196C552 236 536 300 522 392M676 196C708 236 724 300 738 392M606 372C604 440 600 500 598 574M654 372C656 440 660 500 662 574";
