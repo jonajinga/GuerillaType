@@ -13,6 +13,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Laws in a state and a town, in How laws are made, for age 11 and up (art/stories/towns.mjs, art/subjects/laws-towns.mjs). One road goes from a town, over a line of stones, into another state and another town, and posts beside it show whose law holds. The two states have no names and are alike; Ohio and Nebraska are named only as examples, and their pictures have no road. The seats in the halls can be counted: 99, 33, and 49.
 - That the law can change at a state line is an inference from "States have the authority to create and enforce their own laws", and the notes say so. How a town makes an ordinance is told by no page, and left out.
 - Gate: `changelog` holds the word "branch" back from a public entry as talk of the work behind it. "The three branches" is the name of this unit, so those two words together may stand; the word alone is still held back.
+
 ## Release 1077: your own body at the camp (2026-12-26)
 
 - The owner took the recommendation of two that were drawn: a person who has made a body stands at the camp in their own build, coat, and stance (`figure` in `foot/mine.js`, from og/body-figure.js). Anybody else is the mark's walking gorilla, as before, and loads none of it.
