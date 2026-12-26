@@ -2,7 +2,7 @@
 
 The owner asked on December 24, 2026: "I wonder if we could the make a planet offshoot of that game where a story about the planet is told and perhaps its moons/satellites etc. , thoughts?" They saw Saturn as a playable sketch and said: "yes build it whole". Built whole means the Sun, the eight planets, our Moon, Pluto, and the great moons, such as Titan, Europa, and Triton, each with a story, and one long trip from the Sun to Pluto.
 
-**State, December 24, 2026.** Built: the page, the engine, and eleven worlds, ten lines each: the Sun, the eight planets, our Moon, and Pluto.
+**State, December 24, 2026.** Built: the page, the engine, and seventeen worlds, ten lines each: the Sun, the eight planets, our Moon, six more of the great moons, and Pluto.
 
 ## The game in short
 
@@ -36,7 +36,6 @@ It is Star by Star's other half, and shares its rules (`games/constellations-rul
 
 ## What comes next
 
-1. The great moons with stories of their own: Io, Europa, Ganymede, Titan, Enceladus, and Triton. Charon is told with Pluto.
-2. Outward: one trip from the Sun to Pluto with the light, five hours and a half, last, when every world on the way has its picture.
+Outward: one trip from the Sun to Pluto with the light, five hours and a half, last, when every world on the way has its picture.
 
 A mode for the Moon's own map, and one for people in space, wait for the owner's answer.

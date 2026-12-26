@@ -2,6 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 1014: six great moons (2026-12-26)
+
+- World by World: Io, Europa, Ganymede, Enceladus, Titan, and Triton, ten lines each, so seventeen worlds in all, each moon after its planet (plans/worlds.md). A moon's planet stands in the sky behind it, painted once on the ground of the sky (`behind` in games/worlds-scene.js). Every line was read again against its page by a reader who had not written it (art/worlds/sources.json).
+- Star by Star: at 1440 the Herdsman's left foot went behind a mountain, found by the coordinating session. A picture that leans was measured by an oval, and is now measured by its own points. The sky also kept less room for the hill than its highest mountain takes, so upright pictures dipped behind a peak too: the room is now the highest mountain's. The gate tries every figure at thirty leans, at 390 and 1440.
+
 ## Release 1013: a donkey, a washing line, and one red sock (2026-12-26)
 
 - The fifth unit of The Earth, Weather, for age 11 and up (art/stories/weather.mjs, art/subjects/earth-weather.mjs). Twelve lines, six terms, and six questions, from eight pages of three public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-weather.md). One red sock shows the wind through a day in which a cold front goes by. Left is northwest in every picture of the hill, so the wind blows it one way before the front and the other way after.
