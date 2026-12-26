@@ -130,15 +130,15 @@ export function createStage(box, { place, hour = "night", season = "summer", wea
     t += dt; since += dt; if (!sky || !draw) return 0;
     /* The frame after a key is the letter's: on a device that has given
        something up, the sky waits for it, a rocket just sent up too. */
-    if (keyed) { keyed = false; if (sky.spare > 1 && (!window.__ttFullShow || bent())) { before = performance.now(); return lastN + lastM; } }
-    reflect();
+    const letter = keyed && sky.spare > 1 && (!window.__ttFullShow || bent()); keyed = false;
+    if (!letter) reflect();
     /* Before anything is painted, never after: easing empties the canvas, and
        an empty frame in the middle of a show is a flash of the whole sky. */
     /* A gate that counts flashes wants the whole show, however slowly it is
        drawn (scripts/check-fireworks-flash.mjs). */
     if (window.__ttFullShow) slow = 0;
     const from = performance.now(), gap = before ? from - before : 0; before = from;
-    if (gap < 250 && sharp.pace(gap / 1000)) fit();
+    if (gap < 250 && sharp.pace(gap / 1000)) fit(); else if (letter) return lastN + lastM;
     if (slow > 24 && sky.spare < 3) { slow = 0; lightest = sky.spare + 1; sky.ease(lightest); ground.ease(lightest); least = Math.max(least, lightest); if (lightest > 1 && !lean()) { sharp.begin(sharp.last); fit(); } }
     /* On a slow device every second frame is the ground's own, unless a rocket
        has just been sent up. */
