@@ -135,16 +135,28 @@ So history, the arts, and places will come slowly, a few in each hundred leads. 
 
 ## Bringing the cost down
 
-At about 1.3 million tokens for 100 facts, no further batch starts until the coordinating session says so. Most of that is spent before a word is written, on leads that come to nothing and on pages read twice. The ways to spend less, the most promising first; none has been tried yet:
+The proof cost about 13,300 tokens a fact, not counting the planning session's own. Two trials on December 26, 2026 brought the same count down to about 4,600.
 
-1. **Start from good pages and not from old leads.** Only one lead in 70 served. A page of the Park Service, NASA, or the Geological Survey, or a review paper, is known to open before anyone pays to read it. The old facts then serve as a check on what is still missing.
-2. **Take many facts from one page.** The first nine batches took several facts from each source. Here nearly every fact had a page of its own, so each reading paid for one fact. A page that gives five shares its cost among them, and the reader checks five against one text.
-3. **Give the writer less to read.** Each lead came with up to 3,000 characters of source and article, and more than half the leads were skipped. A program or the smallest model can first answer one question, whether the passage states the point, and pass on only those that do.
-4. **A smaller model for the first reading.** It would mark each claim as found on the page or not, and the middle model would read only what is marked and every "first", "only", and "because". Try it on these 200, whose 60 faults of truth are known: it is good enough only if it finds nearly all of them.
-5. **Smaller tasks.** An agent carries all that it has read through every later step. Ten facts to an agent may cost less than 40, and this can be measured in one trial.
-6. **Never search by hand for a source** for a single old fact. It cost 88,000 tokens a fact.
+| Way | Facts kept | Tokens a fact, writer and reader |
+|---|---|---|
+| The proof: one old lead, one page, one fact | 195 | 13,300 |
+| Five facts from a page, 20 facts to an agent | 19 | 10,300 |
+| The same 20 facts, the smallest model marking claims for the middle one | 19 | 17,900 |
+| Five facts from a page, 100 facts to an agent (`notes/facts-pages-1.md`) | 99 | 4,600 |
+
+What the trials settled:
+
+1. **Start from good pages, and take five facts from each.** Nothing is spent on leads that come to nothing.
+2. **Give an agent a hundred facts, not ten.** Each agent holds about 75,000 tokens of instructions and lists of tools before its task begins, so the more facts share them, the less each costs.
+3. **The smallest model is not to do the first reading.** It cost more and missed every fault that the full reader had found.
+4. **The article check stays, for every fact.** A page can be out of date, and only another source shows it. Choose the article for the fact and not for the page.
+5. **Every mend is read by somebody who did not write it,** and goes through the check for copied words.
+6. **Plan a batch in a new session.** The planning session's own work adds little that is new, but each of its steps reads its whole conversation again, and a long one reads millions of tokens so. They are charged at a lower rate, and are not in the table.
+7. **Never search by hand for a source** for a single old fact. It cost 88,000 tokens a fact.
 
 The second reading of every fact is not a place to save.
+
+A site's refusal of AI readers is looked for by name, in its robots.txt and in the terms on its pages, before a page is given to a writer.
 
 ## Phases
 
