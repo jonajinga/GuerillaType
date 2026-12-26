@@ -4,7 +4,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 ## Release tba: the tune is handed on (2026-12-26)
 
-- The sixth unit of Music, The instruments, for age 11 and up, and the last (art/stories/band.mjs, art/subjects/music-instruments.mjs). Twelve lines, six terms, and six questions, from an old book and a page of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-band.md). The tune is handed from tone to tone with the families of the orchestra (`tones` in story/tune.js): a plucked string, and four that last, each made in the browser. No word says that they are those instruments. The instruments are drawn in art/stories/music-band.mjs, a family at one scale, by the lengths in the book.
+- The sixth unit of Music, The instruments, for age 11 and up, and the last (art/stories/band.mjs, art/subjects/music-instruments.mjs). Twelve lines, six terms, and six questions, from an old book and a page of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-instruments.md). The tune is handed from tone to tone with the families of the orchestra (`tones` in story/tune.js): a plucked string, and four that last, each made in the browser. No word says that they are those instruments. The instruments are drawn in art/stories/music-band.mjs, a family at one scale, by the lengths in the book.
 
 ## Release tba: one tune, three voices (2026-12-26)
 
