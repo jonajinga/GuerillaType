@@ -23,7 +23,7 @@
 
    side() returns what body() in rig.mjs returns, and paint() draws it. It
    takes o.shape and o.own as body() does. */
-import { BUILDS, KINDS, ofKind, shaped, rad, f, pt, mix, capsule, blob, curve, tufts, drape, grounds } from "./rig.mjs";
+import { BUILDS, KINDS, ofKind, shaped, rad, f, pt, mix, capsule, blob, curve, tufts, drape, grounds, LINE } from "./rig.mjs";
 
 const TAU = Math.PI * 2;
 export const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -210,15 +210,41 @@ function stretch(line, from, to) {
 const lengthOf = (line) => line.reduce((n, p, i) => n + (i ? Math.hypot(p[0] - line[i - 1][0], p[1] - line[i - 1][1]) : 0), 0);
 /* The G board slung on the back: a thin slab lying along the back's own line,
    its keys small bumps on the outer face. */
-function backBoard(ops, line, len, deep = 0) {
+function backBoard(ops, line, len) {
   const all = lengthOf(line), mid = all * 0.56, s = normals(stretch(line, mid - len / 2, mid + len / 2));
   if (s.length < 3) return null;
-  const inner = s.map((q) => off(q, 3)), outer = s.map((q) => off(q, 15 + deep)), n = s.length;
+  const inner = s.map((q) => off(q, 3)), outer = s.map((q) => off(q, 15)), n = s.length;
   let bumps = "";
-  for (let i = 0; i < 5; i++) { const a = Math.round(((i + 0.2) / 5) * (n - 1)), b = Math.round(((i + 0.75) / 5) * (n - 1)); bumps += `M${pt(off(s[a], 15 + deep))}L${pt(off(s[a], 20 + deep * 1.9))}L${pt(off(s[b], 20 + deep * 1.9))}L${pt(off(s[b], 15 + deep))}Z`; }
+  for (let i = 0; i < 5; i++) { const a = Math.round(((i + 0.2) / 5) * (n - 1)), b = Math.round(((i + 0.75) / 5) * (n - 1)); bumps += `M${pt(off(s[a], 15))}L${pt(off(s[a], 20))}L${pt(off(s[b], 20))}L${pt(off(s[b], 15))}Z`; }
   ops.push({ d: bumps, fill: "key", stroke: "paper", w: 1.4, part: "keys", min: 40 });
-  ops.push({ d: `M${inner.map(pt).join("L")}Q${pt(off(s[n - 1], 16 + deep))} ${pt(outer[n - 1])}L${outer.slice().reverse().map(pt).join("L")}Q${pt(off(s[0], 2))} ${pt(inner[0])}Z`, fill: "board", stroke: "edge", w: 3, part: "board" });
+  ops.push({ d: `M${inner.map(pt).join("L")}Q${pt(off(s[n - 1], 16))} ${pt(outer[n - 1])}L${outer.slice().reverse().map(pt).join("L")}Q${pt(off(s[0], 2))} ${pt(inner[0])}Z`, fill: "board", stroke: "edge", w: 3, part: "board" });
   return off(s[n - 1], 8);
+}
+/* The strap's leather: its own colour, apart from the board's paper and
+   every cloth. */
+const STRAP = "#8a5f38";
+/* Over a top, the board slung on the back is one slim slab lying on the cloth
+   along the back's own line, its keys small marks on it (they show from 120 px),
+   hung from a strap that crosses the chest over the cloth. Nothing stands off
+   its edge: teeth there read as spikes of fur. g is how far the cloth stands
+   off the body. */
+function slung(ops, T, g) {
+  const { at, trunk, tor, cd } = T, o = at(0, 0), up = [at(1, 0)[0] - o[0], at(1, 0)[1] - o[1]], fw = [at(0, 1)[0] - o[0], at(0, 1)[1] - o[1]];
+  const uv = (p) => [(p[0] - o[0]) * up[0] + (p[1] - o[1]) * up[1], (p[0] - o[0]) * fw[0] + (p[1] - o[1]) * fw[1]];
+  const back = trunk.slice(1, 7).map(uv), fore = trunk.slice(9, 15).map(uv).reverse();
+  /* The cloth's back fills half of each hollow, as a coat's outline does. */
+  const hung = back.map((q, i) => { if (!i || i === back.length - 1) return q; const a = back[i - 1], b = back[i + 1], m = a[1] + ((b[1] - a[1]) * (q[0] - a[0])) / (b[0] - a[0] || 1); return q[1] > m ? [q[0], q[1] + (m - q[1]) * 0.75] : q; });
+  const s = normals(sample(hung.map(([u, v]) => at(u, v - g))).filter((p) => { const u = uv(p)[0]; return u >= tor * 0.12 && u <= tor * 0.74; })), n = s.length;
+  if (n < 4) return;
+  const lay = (i, v) => off(s[i], v), way = (i, j) => { const d = Math.hypot(s[j].p[0] - s[i].p[0], s[j].p[1] - s[i].p[1]) || 1; return [((s[j].p[0] - s[i].p[0]) / d) * 11, ((s[j].p[1] - s[i].p[1]) / d) * 11]; };
+  const beyond = (p, w) => pt([p[0] + w[0], p[1] + w[1]]), top = way(n - 2, n - 1), low = way(1, 0), OUT = 4, IN = -12;
+  const slabD = `M${s.map((q, i) => pt(lay(i, OUT))).join("L")}C${beyond(lay(n - 1, OUT), top)} ${beyond(lay(n - 1, IN), top)} ${pt(lay(n - 1, IN))}L${s.map((q, i) => pt(lay(n - 1 - i, IN))).join("L")}C${beyond(lay(0, IN), low)} ${beyond(lay(0, OUT), low)} ${pt(lay(0, OUT))}Z`;
+  const fv = (u) => { if (u <= fore[0][0]) return fore[0][1]; for (let i = 1; i < fore.length; i++) if (u <= fore[i][0]) return fore[i - 1][1] + ((fore[i][1] - fore[i - 1][1]) * (u - fore[i - 1][0])) / (fore[i][0] - fore[i - 1][0] || 1); return fore[fore.length - 1][1]; };
+  const strap = curve([lay(n - 2, -5), at(tor * 0.95, -cd * 0.2), at(tor * 0.74, cd * 0.34), at(tor * 0.46, fv(tor * 0.46) + g - 7), at(tor * 0.24, cd * 0.16), lay(1, -5)]);
+  ops.push({ d: strap, stroke: LINE, w: 14, part: "strap" }, { d: strap, stroke: STRAP, w: 7, part: "strap" });
+  ops.push({ d: ground(slabD, 5), fill: "board", stroke: LINE, w: 5, part: "board" });
+  const mark = (k) => Math.round(k * (n - 1));
+  ops.push({ d: [0, 1, 2, 3, 4].map((i) => `M${pt(lay(mark((i + 0.3) / 5), -4))}L${pt(lay(mark((i + 0.66) / 5), -4))}`).join(""), stroke: LINE, w: 4.5, cap: "butt", part: "keys", min: 120 });
 }
 /* A silver back: the back's upper surface, its lower edge broken like fur. */
 function saddle(ops, line, deep) {
@@ -392,9 +418,10 @@ export function side(build = "oak", pose = "stand", o = {}) {
 
   /* A board slung along the back, its strap over the shoulder. */
   if (P.board === "back") {
-    /* Over a top, the board lies on the cloth, not in it. */
+    /* Over a top, the board lies on the cloth: see slung(). */
     const proud = Math.max(0, ...worn.map((w) => WEAR_SIDE[w.id].g || 0));
-    const top = backBoard(ops, proud ? normals(spineLine).map((q) => off(q, proud + 4)) : spineLine, slabLen, proud ? 7 : 0);
+    if (proud) slung(ops, T, proud);
+    const top = proud ? null : backBoard(ops, spineLine, slabLen);
     if (top) ops.push({ d: curve([top, at(tor * 0.96, -cd * 0.14), at(tor * 0.74, cd * 0.4), at(tor * 0.42, front * 0.82)]), stroke: "paper", w: 6, clip: "trunk", part: "strap" });
   }
   ops.push({ slot: "trunk" });

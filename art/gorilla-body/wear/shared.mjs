@@ -163,19 +163,16 @@ export const S = (() => {
   /* A point round the head, deg clockwise from ahead: 90 is under the chin. */
   const round = (T, deg, r) => [T.headC[0] + Math.cos(rad(deg)) * r * T.hs, T.headC[1] + Math.sin(rad(deg)) * r * T.hs];
   const arc = (T, from, to, r) => [0, 1, 2, 3, 4, 5].map((i) => round(T, from + ((to - from) * i) / 5, r));
-  /* The board slung on the back stays on top of what is worn. Over a top it has
-     a line round it, as each thing worn has, so that it reads as a thing and not
-     as the fur's edge drawn across the cloth. */
-  function lift(ops, dressed) {
+  /* The board slung on the back stays on top of what is worn; only a hood,
+     which lies on the shoulders, falls over it. */
+  function lift(ops) {
     const end = ops.findIndex((p) => p.slot), mine = (p) => p.part === "board" || p.part === "keys" || p.part === "strap";
     if (end < 0) return;
     const held = ops.filter(mine);
     if (!held.length) return;
     shear(ops, 0, mine);
-    /* The strap, mostly under the arm, would show on a coat as a stray mark. */
-    const shown = dressed ? held.filter((p) => p.part !== "strap") : held;
-    if (dressed) ops.push(...shown.map((p) => ({ d: p.d, stroke: LINE, w: p.part === "keys" ? 6 : 10 })));
-    ops.push(...shown);
+    const hood = find(ops, "hood");
+    ops.splice(hood > 0 ? hood - 1 : ops.length, 0, ...held);
   }
   /* The coat over the trunk: nothing hairy under it, the board over it. */
   function trunkCloth(ops, draw) {
@@ -183,7 +180,7 @@ export const S = (() => {
     shear(ops, 0, (p) => p.part === "tuft" && ops.indexOf(p) > body_);
     shear(ops, 0, (p) => p.part === "hair" && ops.indexOf(p) > far && ops.indexOf(p) < body_ && !p.tone);
     draw();
-    lift(ops, true);
+    lift(ops);
   }
   /* The two sleeves of a coat, g thick, ending `end` down the forearm. The
      near one is set in: its head has no outline on the body, only the seam of
