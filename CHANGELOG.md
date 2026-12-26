@@ -2,6 +2,10 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: a third unit of How laws are made (2026-12-26)
+
+- The three branches, for age 11 and up (art/stories/branches.mjs, art/subjects/laws-branches.mjs). A mast on a hill is held upright by three ropes, one for each branch, and a check is a rope drawn tight. Each of the three houses stands in front in its turn, so that none reads as the chief. It says only what the Constitution says outright, and one decision of 1803 (notes/boards/stories/unit-three-branches.md).
+
 ## Release tba: a new subject, How laws are made (2026-12-26)
 
 - A tenth subject, How laws are made, after The body, with its first two units, for age 11 and up (plans/how-laws-are-made.md). It tells how a law is made in the United States, and never what to do or who is right. No living person, no party, and no matter in dispute is named. Every line stands on a page of the National Archives or the Library of Congress, read by somebody who had not written it.

@@ -1,6 +1,6 @@
 # How laws are made: a subject in six units
 
-Written December 26, 2026, and approved the same day by the coordinating session in the owner's place, with this order and this title. It is built one unit at a time, after The body. Unit 2 is written and drawn; the others are not begun. The second reader has read the plan as well, and what they found is taken in.
+Written December 26, 2026, and approved the same day by the coordinating session in the owner's place, with this order and this title. It is built one unit at a time, after The body. Units 1 to 3 are written and drawn. The second reader has read the plan as well, and what they found is taken in.
 
 ## The rule, hard, like The body's
 
@@ -25,7 +25,7 @@ Written December 26, 2026, and approved the same day by the coordinating session
 | --- | --- | --- | --- | --- |
 | 1. What a law is | a statute, a decision of a court, a regulation: each branch makes a kind of its own | three shelves in one library, filled in turn | Law Library guides to Federal Statutes, Case Law, Administrative Law | yes |
 | 2. How a bill becomes a law | House, committee, Senate, President, and the way back | one sheet of paper: a bill, made up, on painting lighthouses | the Constitution, Article I, Section 7; the guides to Federal Statutes and to Legislative History; the Archives' "What Does it Say?" | yes; drawn first |
-| 3. The three branches | who makes, who carries out, who judges; how each holds back the others | one key cut in three parts | the Constitution, Articles I to III | yes, if it says only what an Article says outright |
+| 3. The three branches | who makes, who carries out, who judges; how each holds back the others | one mast on a hill, held upright by three ropes | the Constitution, Articles I to III | yes, if it says only what an Article says outright |
 | 4. An appeal, and an earlier decision (its title to be settled) | the facts and the law; what a higher court looks at; an earlier decision that binds | one made-up dispute over a boat, up two flights of stairs | the guide to Case Law; the Constitution, Article III; "What Does it Say?" | only if it gives about eight honest lines or more. If not, it is left out, and the subject has five units |
 | 5. The Constitution and its amendments | what it holds; how it is changed; the first ten | one more page sewn into a book | the transcript; "What Does it Say?"; the Archives on the amendment process | yes, the best of all |
 | 6. Laws in a state and a town | each state has its own; federal law stands above; what is left to the states; who makes a town's rules, and what they are called | one road that crosses a state line | the Constitution, Articles IV and VI, Amendment 10; the guides to Municipal Codes and to the law of a state | yes. No page tells the steps by which a town makes a rule, so that is left out |
