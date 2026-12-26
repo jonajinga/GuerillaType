@@ -16,12 +16,23 @@
 import { parseServedPicture } from "../og/picture.js";
 import { bodyBy, wornBy, myCodename } from "./worn.js";
 import { myBodyValue } from "./my-picture.js";
+import { flagFor } from "./rank-tag.js";
+import { flagCode, flagItemId } from "../og/flags.js";
 
 const stood = new Map();
 let seen = null, kit = null, watching = false;
 
 /* Your own body is this browser's; another person's is what the service gave. */
 const bodyOf = (handle) => (handle && handle === myCodename() ? myBodyValue() : bodyBy(handle));
+
+/* The flag a person flies is a pole beside their round picture
+   (social/person.js). With the picture put away the body carries it, as
+   your own does on You: one flag, the one they fly. */
+function flown(handle, worn) {
+  let cc = "";
+  try { cc = handle ? flagFor(handle) : ""; } catch { cc = ""; }
+  return cc ? [...worn.filter((id) => !flagCode(id)), flagItemId(cc)] : worn;
+}
 
 const load = () => kit || (kit = Promise.all([import("../og/body-figure.js"), import("../og/outfit-lazy.js"), import("./my-body.js")]));
 
@@ -34,7 +45,7 @@ async function draw(host) {
   /* A coat is a fur for a light ground and one for a dark. */
   if (!watching) { watching = true; onMode(() => { for (const h of stood.keys()) if (h.dataset.stood) draw(h); }); }
   /* What they wear and their body are read now, not when the place was made: a room names a person first without a body and then with one. */
-  const worn = what.worn || wornBy(what.handle);
+  const worn = flown(what.handle, what.worn || wornBy(what.handle));
   try { await loadDepotItems(worn); } catch { /* the body without what it wears */ }
   if (stood.get(host) !== what) return;
   try {

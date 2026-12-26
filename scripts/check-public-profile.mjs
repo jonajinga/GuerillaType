@@ -1343,6 +1343,8 @@ try {
       await toKeyboard(pg);
       await pg.waitForSelector("#tt-live-keyboard-svg .live-kb__key", { timeout: 15000 });
       await pg.waitForSelector("#u-disc .disc__pole svg", { timeout: 5000 }).catch(() => {});
+      /* Where the picture is a character the whole body stands in its place and carries the flag (social/body-stand.js). */
+      await pg.waitForSelector('[data-u-body] [data-gear^="flag-"]', { timeout: 5000 }).catch(() => {});
       await pg.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
       await pg.waitForTimeout(400);
       const r = await pg.evaluate(() => {
@@ -1356,7 +1358,7 @@ try {
         const dlg = document.getElementById("u-all-standing"); dlg.showModal();
         const over = [dlg, ...dlg.querySelectorAll(".dialog__body")].map((e) => e.scrollWidth - e.clientWidth);
         const cut = [...dlg.querySelectorAll("th, td")].filter((c) => c.getClientRects().length && c.getBoundingClientRect().right > dlg.getBoundingClientRect().right + 0.5).length;
-        return { keys: keys.length, worst: Math.round(worst * 10) / 10, cap: getComputedStyle(keys[0][0]).fill, clip: getComputedStyle(document.getElementById("u-disc")).overflowX, pole: !!pole && pole.getBoundingClientRect().width > 10, lines: range.getClientRects().length, best: best.textContent, inTile: num.right <= tile.right - 8, tints: document.documentElement.hasAttribute("data-finger-colors"), over: Math.max(...over), cut };
+        return { keys: keys.length, worst: Math.round(worst * 10) / 10, cap: getComputedStyle(keys[0][0]).fill, clip: getComputedStyle(document.getElementById("u-disc")).overflowX, pole: (!!pole && pole.getBoundingClientRect().width > 10) || [...document.querySelectorAll('[data-u-body] [data-gear^="flag-"]')].some((f) => f.getBoundingClientRect().width > 4), lines: range.getClientRects().length, best: best.textContent, inTile: num.right <= tile.right - 8, tints: document.documentElement.hasAttribute("data-finger-colors"), over: Math.max(...over), cut };
       });
       await cx.close();
       return r;
@@ -1365,7 +1367,7 @@ try {
     for (const [[theme, width, olive], r] of looks) {
       const where = `${theme}, ${width} px`;
       chk(r.keys > 40 && r.worst >= 3 && (!olive || r.cap !== "rgb(0, 0, 0)"), `${where}: every key's legend stands out from its cap (3 to 1 or more), ${olive ? "in the olive caps" : "in the plain caps"}`, JSON.stringify(r));
-      chk(r.pole && r.clip === "visible", `${where}: the flag flies on its pole beside the picture, not clipped to the circle`, JSON.stringify(r));
+      chk(r.pole && r.clip === "visible", `${where}: the flag flies on its pole beside the picture, not clipped to the circle, or in the hand of the body that stands in the picture's place`, JSON.stringify(r));
       chk(r.lines === 1 && r.inTile, `${where}: Best speed is on one line, inside its tile`, JSON.stringify(r));
       chk(!r.tints, `${where}: the reader's own finger colors stay off somebody else's keyboard`);
       chk(r.over <= 0 && r.cut === 0, `${where}: All standing fits its sheet, with no column cut off`, JSON.stringify(r));

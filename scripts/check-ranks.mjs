@@ -485,7 +485,8 @@ if (B && built) {
           const { ctx, p } = await open("/u/BrassKestrel482/", { width, theme });
           await p.waitForSelector("#u-handle .rank-tag", { timeout: 10000 }).catch(() => {});
           const h = await p.evaluate(() => document.getElementById("u-handle").textContent.replace(/\s+/g, " ").trim());
-          const ps = await patches(p, "#u-disc");
+          /* The large picture, or the whole body that stands in its place (social/body-stand.js). */
+          const ps = await patches(p, "#u-disc, [data-u-body]");
           chk(h === "Courier BrassKestrel482" && ps.length === 1 && !ps[0].patch && ps[0].size >= 64, `a profile (${at}): the rank in the heading, and no patch on the large picture (release 252: one insignia)`, JSON.stringify({ h, ps }));
           await ctx.close();
         }
