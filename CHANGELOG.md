@@ -2,6 +2,14 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba-off-the-earth: the first ones (2026-12-26)
+
+- Off the Earth, a game of its own (plans/off-the-earth.md; games/off-the-earth.js, off-the-earth-sky.js, and off-the-earth/first.js): people in space from 1957 to 1969, seventeen lines, each read in a page of the agency's and read again by somebody who had not written it (art/off-the-earth/sources.json). It uses Star by Star's rules of a line and the line under its stage
+- The line for the dead: thirteen lights and names. No key sounds, a wrong key does nothing, its letters and its time are out of the score, and the next line waits seven seconds from the first name, so that the scene after it is not missed
+- The pictures are ours, painted by art/off-the-earth: a thing is told as distances and lit by one Sun, coats are laid hair by hair, and the Moon's ground is its measured heights. They are served from the data host, in img/off-the-earth/. The guide says what was chosen and what was read
+- The rule that no person is named has its exception, for this game's files alone (CLAUDE.md, docs/rules.md, and "people of the public record" in scripts/lib/public-clean-terms.json)
+- Gate: `npm run off-the-earth`, with FLASH=all for every size and speed
+
 ## Release 1046: the road in a race (2026-12-26)
 
 - RC3 of plans/racing.md. A live race takes the painted road of Typing Race, above the text: your car, the land going by at your own speed, and every other racer on the same road in their own character, in a car the color of their mark. It is silent; sounds are the next release.

@@ -10,7 +10,7 @@
 export const GAMES = [
   ["catch", "/practice/game/"], ["storm", "/practice/storm/"], ["ciphers", "/practice/ciphers/"], ["race", "/practice/race/"], ["boss", "/practice/boss/"],
   ["stars", "/practice/star-shooter/"], ["golf", "/practice/typing-golf/"], ["skyline", "/practice/guard/"], ["fireworks", "/practice/fireworks/"], ["fire", "/practice/keep-the-fire/"],
-  ["starbystar", "/practice/star-by-star/"], ["worldbyworld", "/practice/world-by-world/"], ["crew", "/practice/all-hands/"], ["comingtolight", "/practice/coming-to-light/"],
+  ["starbystar", "/practice/star-by-star/"], ["worldbyworld", "/practice/world-by-world/"], ["offtheearth", "/practice/off-the-earth/"], ["crew", "/practice/all-hands/"], ["comingtolight", "/practice/coming-to-light/"],
 ];
 /* The two played together, on the page that only the build with accounts has:
    its game, and how many seats. */

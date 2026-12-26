@@ -528,6 +528,10 @@
   "title": "World by World typing game",
   "description": "Type a world's story. Each line brings a part of it out of the dark: its clouds, its rings, a moon, or a craft on its way past."
  },
+ "/practice/off-the-earth/": {
+  "title": "Off the Earth typing game",
+  "description": "Type the story of people in space. Each line brings a scene, from the first satellite to the last flight before the Moon landing."
+ },
  "/practice/coming-to-light/": {
   "title": "Coming to Light typing game",
   "description": "Type the true story of a picture. Each line brings up a part of it, until the whole picture stands clear on the page."

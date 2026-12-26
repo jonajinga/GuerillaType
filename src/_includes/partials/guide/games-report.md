@@ -13,7 +13,7 @@ Each game has its own table, with the game's name as a link to the game. A row i
 | Column | What it holds |
 | --- | --- |
 | **Mode** | The mode's name. A race is named by the speed of the other car. |
-| **Best score** | Your highest score in that mode. In Typing Race, in World by World, in Coming to Light, and in Star by Star's One constellation and Daily it is a speed, in your speed unit. A mode with no score says "None yet". |
+| **Best score** | Your highest score in that mode. In Typing Race, in World by World, in Off the Earth, in Coming to Light, and in Star by Star's One constellation and Daily it is a speed, in your speed unit. A mode with no score says "None yet". |
 | **Rounds** | The rounds of that mode that were kept. |
 | **Wins** | Wins, for the games that can be won. |
 | **Last played** | The day of the last round, or "Not recorded" for a round kept before the day was. |
