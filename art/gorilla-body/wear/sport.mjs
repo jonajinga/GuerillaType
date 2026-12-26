@@ -1,6 +1,7 @@
 /* Sport clothes: the track jacket, the jersey, the shorts, the running
    shoes, and the wristbands. */
 import { F, S, Z, WEAR3, WEAR_SIDE, capsule, blob, curve, f, pt, mix, blend, LINE, lo } from "./shared.mjs";
+import { neckline, collarBand } from "./evening.mjs";
 
 export const IDS = Object.freeze(["trackjacket", "jersey", "shorts", "runners", "wristbands"]);
 export const FAMILY = Object.freeze({ id: "sport", name: "Sport", garments: IDS });
@@ -67,11 +68,11 @@ const over = (set) => Object.fromEntries(Object.entries(set).map(([hook, draw]) 
   }
   /* A band of towelling round the wrist. */
   function band(ops, B, E, W, C, color) {
-    const u = unit(E, W), a = off(W, u, -B.hand * 1.5, 0), b = off(W, u, -B.hand * 0.2, 0), r = B.wr * 1.04 + 6.5;
+    const u = unit(E, W), a = off(W, u, -B.hand * 0.95, 0), b = off(W, u, -B.hand * 0.3, 0), r = B.wr * 1.04 + 3.5;
     inked(ops, tube(a, r + 1, b, r), color, { part: "band" }, 7, C.rim || LINE);
     const m = mix(a, b, 0.5);
-    stitch(ops, `M${pt(off(m, u, 0, -r + 1))}L${pt(off(m, u, 0, r - 1))}`, C.c1, 11, 40);
-    stitch(ops, `M${pt(off(a, u, 4, -r + 2))}L${pt(off(a, u, 4, r - 2))}M${pt(off(b, u, -4, -r + 2))}L${pt(off(b, u, -4, r - 2))}`, lo(color), 2.4, 150);
+    stitch(ops, `M${pt(off(m, u, 0, -r + 1))}L${pt(off(m, u, 0, r - 1))}`, C.c1, 6, 40);
+    stitch(ops, `M${pt(off(a, u, 3, -r + 2))}L${pt(off(a, u, 3, r - 2))}M${pt(off(b, u, -3, -r + 2))}L${pt(off(b, u, -3, r - 2))}`, lo(color), 2, 170);
   }
   /* The stripes down the outer side of a sleeve, and its ribbed cuff. */
   const track = sleeves(3, 0.88, (ops, a, C) => {
@@ -218,11 +219,11 @@ const over = (set) => Object.fromEntries(Object.entries(set).map(([hook, draw]) 
   });
   const cut = (A) => ({ ...A, E: mix(A.S, A.E, 0.4), W: A.E });
   function band(ops, B, E, W, C, color) {
-    const u = unit(E, W), a = go(W, u, -B.hand * 1.5), b = go(W, u, -B.hand * 0.2), r = B.wr * 0.98 + 6.5;
+    const u = unit(E, W), a = go(W, u, -B.hand * 0.95), b = go(W, u, -B.hand * 0.3), r = B.wr * 0.98 + 3.5;
     inked(ops, tube(a, r + 1, b, r), color, { part: "band" }, 7, C.rim || LINE);
     const m = mix(a, b, 0.5);
-    stitch(ops, seg(go(m, u, 0, -r + 1), go(m, u, 0, r - 1)), C.c1, 11, 40);
-    stitch(ops, seg(go(a, u, 4, -r + 2), go(a, u, 4, r - 2)) + seg(go(b, u, -4, -r + 2), go(b, u, -4, r - 2)), lo(color), 2.4, 150);
+    stitch(ops, seg(go(m, u, 0, -r + 1), go(m, u, 0, r - 1)), C.c1, 6, 40);
+    stitch(ops, seg(go(a, u, 3, -r + 2), go(a, u, 3, r - 2)) + seg(go(b, u, -3, -r + 2), go(b, u, -3, r - 2)), lo(color), 2, 170);
   }
   /* A shoe in profile: a knit upper, a plain side panel, and a thick sole that
      turns up at the toe. */
@@ -319,9 +320,11 @@ const over = (set) => Object.fromEntries(Object.entries(set).map(([hook, draw]) 
         const us = [tor * 0.64, tor * 0.5, tor * 0.34, tor * 0.18, hf + 6], edge = (dx) => us.map((u) => at(u, (u < hf + 7 ? fv - 4 : R.fore(u)) + dx));
         stitch(ops, curve(edge(-8)), LINE, 8, 60); stitch(ops, curve(edge(-8)), C.c2, 3.4, 60);
         inked(ops, poly([at(tor * 0.65, R.fore(tor * 0.65) - 11), at(tor * 0.65, R.fore(tor * 0.65) - 3), at(tor * 0.56, R.fore(tor * 0.56) - 1), at(tor * 0.56, R.fore(tor * 0.56) - 12)]), C.c2, { min: 90 }, 4.5);
-        /* The stand collar. */
-        inked(ops, `${curve(arc(T, 56, 148, 80))}${run(arc(T, 54, 148, 103).reverse())}Z`, dark, { min: 40, part: "collar" }, 6, C.rim);
-        stitch(ops, curve(arc(T, 64, 142, 95)), C.c1, 4, 80);
+        /* The stand collar: a short band from behind the neck down to the
+           throat, on the body, turning with it. */
+        const N = neckline(T);
+        inked(ops, collarBand(N, 12), dark, { min: 40, part: "collar" }, 6, C.rim);
+        stitch(ops, `M${pt([N.back[0] + N.up[0] * 3, N.back[1] + N.up[1] * 3])}Q${pt(mix(N.back, N.throat, 0.55))} ${pt([N.throat[0] + N.up[0] * 3, N.throat[1] + N.up[1] * 3])}`, C.c1, 4, 80);
       }); },
     },
     wristbands: { z: 5, colors: COLORS.wristbands, ways: WAYS.wristbands,

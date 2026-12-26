@@ -58,6 +58,22 @@ function along(d) {
   const n = m.slice(1).map(Number), a = [(n[0] + n[3]) / 2, (n[1] + n[4]) / 2], b = [(n[5] + n[8]) / 2, (n[6] + n[9]) / 2], r = Math.hypot(n[0] - n[3], n[1] - n[4]) / 2;
   return capsule(a, r * 0.86, mix(a, b, 0.42), r * 0.72);
 }
+/* A closed glove seen from the back of the hand: a wrist, four fingers ending
+   in knuckles, the thumb down one side, and the cuff. In place of the rig's
+   round fist. down is the way the fingers point. */
+function hanging(ops, i, j, c, r, down, C) {
+  const u = down, v = [u[1], -u[0]], P = (x, y) => [c[0] + v[0] * x * r + u[0] * y * r, c[1] + v[1] * x * r + u[1] * y * r];
+  const low = (y) => Math.min(y, -5), q = (x, y) => { const p = P(x, y); return `${f(p[0])},${f(low(p[1]))}`; };
+  const edge = `M${q(-0.66, -0.66)}C${q(-1.02, -0.3)} ${q(-1.02, 0.3)} ${q(-0.9, 0.66)}Q${q(-0.68, 1.12)} ${q(-0.44, 0.76)}Q${q(-0.22, 1.2)} ${q(0.02, 0.8)}Q${q(0.25, 1.18)} ${q(0.48, 0.74)}Q${q(0.74, 0.98)} ${q(0.86, 0.56)}C${q(1.2, 0.34)} ${q(1.14, -0.3)} ${q(0.64, -0.66)}Z`;
+  const cuff = `M${q(-0.76, -1.12)}L${q(0.74, -1.12)}L${q(0.68, -0.56)}L${q(-0.7, -0.56)}Z`;
+  ops.splice(i, j - i,
+    { d: edge, stroke: C.rim || LINE, w: 7 }, { d: edge, fill: C.c0, part: "hand" },
+    { d: `M${q(-0.44, 0.74)}Q${q(-0.5, 0.35)} ${q(-0.44, 0.06)}M${q(0.02, 0.78)}Q${q(-0.04, 0.38)} ${q(0, 0.08)}M${q(0.48, 0.72)}Q${q(0.44, 0.36)} ${q(0.46, 0.12)}`, stroke: LINE, w: 3.4, min: 56 },
+    { d: `M${q(0.66, -0.36)}Q${q(1.0, 0.06)} ${q(0.66, 0.44)}Q${q(0.5, 0.2)} ${q(0.56, -0.12)}`, stroke: LINE, w: 3.4, min: 80 },
+    { d: `M${q(-0.8, -0.02)}Q${q(-0.2, -0.2)} ${q(0.44, -0.04)}`, stroke: C.c1, w: 6, min: 80 },
+    { d: cuff, stroke: C.rim || LINE, w: 7 }, { d: cuff, fill: C.c1 },
+    { d: `M${q(-0.68, -0.72)}L${q(0.66, -0.72)}`, stroke: C.c2, w: 2.6, min: 80 });
+}
 function glove(ops, [i, j], C, far, flat) {
   const c0 = far ? lo(C.c0) : C.c0, shapes = ops.slice(i, j).filter((p) => p.fill), lines = ops.slice(i, j).filter((p) => !p.fill);
   const lay = (p) => { const d = p.part === "thumb" ? along(p.d) : p.d; return flat ? flat(d) : d; }, out = [];
@@ -105,25 +121,27 @@ function glove(ops, [i, j], C, far, flat) {
   }
   const brass = (ops, c, C, r = 6.5, min = 72) => { ops.push({ d: ball(c, r), fill: C.c2, stroke: LINE, w: 2.6, min }); ops.push({ d: ball(c, r * 0.3), fill: LINE, min: 170 }); };
 
-  /* A shirt sleeve rolled to the elbow: cloth on the upper arm only, no wider
-     than the arm and a thin margin, ending in its roll just above the elbow.
-     The forearm keeps its own fur. */
-  const END = 0.8, M = 3;
-  /* What is drawn here is marked, so that a jacket worn over it can take it away. */
-  const marked = (ops, draw) => { const had = new Set(ops); draw(); for (const p of ops) if (!had.has(p)) p.topsleeve = true; };
+  /* A work shirt's sleeve rolled to just above the elbow. It lies on the upper
+     arm, no wider than the arm and a hair, narrowing as the arm does, and the
+     roll is snug: no band stands out past the cloth above it. */
+  const END = 0.9, M = 2;
   const reach = (S, E, ra, rb) => ({ m: mix(S, E, END), rm: ra + (rb - ra) * END });
-  function roll(ops, S, m, rm, color, C) {
-    const u = unit(S, m);
-    inked(ops, tube(off(m, u, -16, 0), rm + 2, off(m, u, 2, 0), rm + 1), color, { min: 40 }, 5.5);
-    stitch(ops, `M${pt(off(m, u, -6, -rm))}Q${pt(off(m, u, -10, 0))} ${pt(off(m, u, -7, rm))}`, C.c1, 3.4, 80);
+  /* The cloth: round at the shoulder, straight sides, cut square at the end. */
+  const half = (S, m, ra, rm) => tube(S, ra, m, rm) + ball(S, ra);
+  function roll(ops, S, m, ra, rm, color, C) {
+    const u = unit(S, m), at = (a, k) => off(m, u, a, rm * k);
+    inked(ops, `M${pt(at(-19, 1.02))}L${pt(at(-19, -1.02))}Q${pt(at(-8, -1.06))} ${pt(at(1, -0.98))}Q${pt(at(5, 0))} ${pt(at(1, 0.98))}Q${pt(at(-8, 1.06))} ${pt(at(-19, 1.02))}Z`, color, { min: 40 }, 5, C.rim);
+    stitch(ops, `M${pt(at(-10, 0.98))}Q${pt(at(-5, 0))} ${pt(at(-11, -0.98))}`, C.c1, 3, 80);
+    /* The cloth gathered above the roll. */
+    stitch(ops, `M${pt(at(-21, -0.9))}Q${pt(at(-30, -0.45))} ${pt(at(-26, -0.05))}M${pt(at(-22, 0.92))}Q${pt(at(-28, 0.62))} ${pt(at(-36, 0.46))}`, C.c1, 3, 110);
   }
   const sleeve = {
     far(ops, J, C) {
       keepFore(ops, "arm-far", () => {
         shear(ops, "arm-far", fuzz);
         const ra = J.B.ur * 0.92 + M, { m, rm } = reach(J.Sf, J.Ef, ra, J.B.er * 0.92 + M);
-        inked(ops, ball(J.Sf, ra) + tube(J.Sf, ra, m, rm), lo(C.c0), { part: "sleeve" }, 7, C.rim || LINE);
-        roll(ops, J.Sf, m, rm, lo(C.c0), C);
+        inked(ops, half(J.Sf, m, ra, rm), lo(C.c0), { part: "sleeve" }, 6, C.rim || LINE);
+        roll(ops, J.Sf, m, ra, rm, lo(C.c0), C);
       });
     },
     arm(ops, J, C) {
@@ -131,14 +149,21 @@ function glove(ops, [i, j], C, far, flat) {
         shear(ops, "arm-near", fuzz);
         const S = J.Sn, ra = J.B.ur * 1.08 + M, { m, rm } = reach(S, J.En, ra, J.B.er * 1.04 + M), u = unit(S, m);
         const top = off(S, u, -ra * 0.9, -ra * 0.44), pit = off(S, u, ra * 0.2, -ra * 0.98);
-        inked(ops, ball(S, ra) + tube(S, ra, m, rm), C.c0, { part: "sleeve" }, 0);
+        inked(ops, half(S, m, ra, rm), C.c0, { part: "sleeve" }, 0);
+        /* The underside of the arm, in shade, so that the cloth reads as round it. */
+        ops.push({ d: `M${pt(pit)}L${pt(off(m, u, 0, -rm + 1))}L${pt(off(m, u, 0, -rm * 0.74))}Q${pt(off(mix(S, m, 0.5), u, 0, -ra * 0.68))} ${pt(pit)}Z`, fill: lo(C.c0), min: 64 });
         ops.push({ d: `M${pt(top)}A${f(ra)},${f(ra)} 0 0,0 ${pt(off(S, u, 0, ra))}L${pt(off(m, u, 0, rm))}L${pt(off(m, u, 0, -rm))}L${pt(pit)}`, stroke: C.rim || LINE, w: 4.5 });
-        ops.push({ d: `M${pt(top)}Q${pt(mix(mix(top, pit, 0.5), S, 0.3))} ${pt(pit)}`, stroke: LINE, w: 4, min: 80 });
-        roll(ops, S, m, rm, C.c0, C);
+        /* Set in: the armhole's seam and its stitching, and the sleeve's own. */
+        const hollow = mix(mix(top, pit, 0.5), S, 0.3);
+        ops.push({ d: `M${pt(top)}Q${pt(hollow)} ${pt(pit)}`, stroke: LINE, w: 4, min: 80 });
+        stitch(ops, `M${pt(off(top, u, 0, 9))}Q${pt(off(hollow, u, 0, 9))} ${pt(off(pit, u, 3, 9))}`, C.c1, 2.2, 150);
+        stitch(ops, `M${pt(off(S, u, -ra * 0.45, ra * 0.3))}Q${pt(off(mix(S, m, 0.4), u, 0, ra * 0.46))} ${pt(off(m, u, -20, rm * 0.3))}`, C.c1, 3, 110);
+        roll(ops, S, m, ra, rm, C.c0, C);
       });
     },
   };
-
+  /* What is drawn here is marked, so that a jacket worn over it can take it away. */
+  const marked = (ops, draw) => { const had = new Set(ops); draw(); for (const p of ops) if (!had.has(p)) p.topsleeve = true; };
   const rolled = { far(ops, J, C) { marked(ops, () => sleeve.far(ops, J, C)); }, arm(ops, J, C) { marked(ops, () => sleeve.arm(ops, J, C)); } };
 
   Object.assign(WEAR3, {
@@ -172,11 +197,11 @@ function glove(ops, [i, j], C, far, flat) {
       trunk(ops, T, C) {
         const waist = waistOf(T.hc, T.belly), F = frame(T), { P } = F, dark = lo(C.c0), top = T.yc - 14, sh = T.sc[1];
         ops.push(...(ops.overalls || []));
-        /* The straps, from the bib over the shoulders, with their buckles. */
+        /* The straps: one band from each corner of the bib straight over the
+           shoulder, lying on whatever is under it. */
         for (const s of [-1, 1]) {
-          const a = P(s * 0.48, top + 6), m = P(s * 0.66, (top + sh) / 2 + 2), b = P(s * 0.62, sh - T.B.trap * 0.32);
-          const d = curve([a, m, b]);
-          stitch(ops, d, C.rim || LINE, 25, 0); stitch(ops, d, s > 0 ? dark : C.c0, 18, 0); stitch(ops, d, C.c1, 2.2, 150);
+          const a = P(s * 0.45, top + 6), b = [a[0] + s * 9, sh - T.B.trap - 12], d = `M${pt(a)}Q${pt([a[0] + s * 8, (a[1] + b[1]) / 2])} ${pt(b)}`, on = { clip: "trunk" };
+          stitch(ops, d, C.rim || LINE, 24, 0, on); stitch(ops, d, s > 0 ? dark : C.c0, 17, 0, on); stitch(ops, d, C.c1, 2.2, 150, on);
         }
         /* The bib and the waistband, one piece. */
         const bib = [P(-0.52, top), P(0, top + 4), P(0.52, top), P(0.6, (top + waist) / 2), P(0.74, waist - 8), P(-0.74, waist - 8), P(-0.6, (top + waist) / 2)];
@@ -223,9 +248,8 @@ function glove(ops, [i, j], C, far, flat) {
           stitch(ops, `M${pt([p[0][0] + 4, py + 8])}L${pt([p[1][0] - 4, py + 10])}`, dark, 4, 96);
           for (const q of [p[0], p[1]]) { const c = [q[0] + (q === p[0] ? 6 : -6), q[1] + 6]; ops.push({ d: ball(c, 4.6), fill: C.c2, stroke: LINE, w: 2.2, min: 100 }); }
         }
-        /* Worn pale and creased where it bends at the lap. */
-        stitch(ops, curve([P(-0.66, pb + 9), P(-0.3, pb + 15), P(0.05, pb + 11)]), blend(C.c0, "#ffffff", 0.24), 5, 110);
-        stitch(ops, curve([P(0.2, pb + 20), P(0.45, pb + 22), P(0.7, pb + 14)]), blend(C.c0, "#ffffff", 0.24), 4, 130);
+        /* The hem, turned and stitched, and creases where it bends at the lap. */
+        stitch(ops, `M${pt([L[4][0] + 14, hem - 7])}Q${pt(P(0, hem + 5))} ${pt([R[4][0] - 14, hem - 7])}`, dark, 3.4, 96);
         stitch(ops, curve([P(-0.8, waist + 10), P(-0.5, waist + 14)]) + curve([P(0.4, waist + 14), P(0.8, waist + 6)]), lo(dark), 3, 130);
         stitch(ops, curve([P(-0.55, top + 36), P(-0.3, top + 42), P(-0.05, top + 38)]), dark, 3, 140);
         const k = P(-0.9, waist + 1, 1);
@@ -237,7 +261,15 @@ function glove(ops, [i, j], C, far, flat) {
       /* The short cuffs go on with each forearm; the hands are drawn after the arms. */
       farfore(ops, J, C) { gauntlet(ops, J.B, J.Ef, J.Wf, lo(C.c0), C); },
       arm(ops, J, C) { gauntlet(ops, J.B, J.En, J.Wn, C.c0, C); },
-      over(ops, J, C) { const h = hands(ops); for (let k = h.length - 1; k >= 0; k--) glove(ops, h[k], C, false); },
+      over(ops, J, C) {
+        const h = hands(ops);
+        for (let k = h.length - 1; k >= 0; k--) {
+          const [i, j] = h[k], d = ops[i].d, m = d.match(/^M(-?[\d.]+),(-?[\d.]+)a(-?[\d.]+),/), seg = ops[j - 1]?.d.match(/M(-?[\d.]+),(-?[\d.]+)L(-?[\d.]+),(-?[\d.]+)M(-?[\d.]+),(-?[\d.]+)L(-?[\d.]+),(-?[\d.]+)/);
+          /* A round fist is one hanging or on the hip; a gripping hand keeps its own shape. */
+          if (m && seg) { const r = +m[3], c = [+m[1] + r, +m[2]], x = +seg[7] - +seg[5], y = +seg[8] - +seg[6], n = Math.hypot(x, y) || 1; hanging(ops, i, j, c, r * 0.98, [x / n, y / n], C); }
+          else glove(ops, h[k], C, false);
+        }
+      },
     },
     workshirt: { name: "Work shirt", slot: "top", colors: COLORS.workshirt, ways: WAYS.workshirt, covers: ["trunk"],
       ...rolled,
@@ -278,7 +310,7 @@ function glove(ops, [i, j], C, far, flat) {
 
 /* ---- From the side. ---- */
 {
-  const { inked, stitch, ball, unit, go, tube, poly, line, run, seg, shear, fuzz, find, frame, lift, trunkCloth, nape, round, arc, sleeves, cap, ground, turn, add, clamp } = S;
+  const { inked, stitch, ball, unit, go, tube, poly, line, run, seg, shear, fuzz, find, frame, lift, trunkCloth, nape, round, arc, cap, ground, turn, add, clamp } = S;
   /* A trouser leg's cut: a thigh and a shin, so that a folded knee reads. */
   function trouser(J, B, L, g) {
     const t = J.thick, len = Math.hypot(L.F[0] - L.K[0], L.F[1] - L.K[1]), u = unit(L.K, L.F), v = unit(L.H, L.K), e = go(L.K, u, Math.max(len * 0.46, len - 22));
@@ -312,15 +344,39 @@ function glove(ops, [i, j], C, far, flat) {
     const fl = [at(crest[0] + g * 0.4, crest[1]), at(tp[0] + g * 0.7, tp[1] + g * 0.7), ...fill(R.F).filter((q) => q[0] > hf + 12).reverse().map(([u, v]) => at(u, v + g)), at(hf, fv)];
     return { d: `${curve([...bl, ...fl])}${run([at(hf, fv), at(h - 3, (fv + bv) / 2), at(h, bv)])}Z`, R, bv, fv, hf };
   }
-  /* The sleeve rolled to the elbow: a coat's sleeve told of an arm whose
-     forearm is the lower part of the upper arm, so that it ends above the
-     elbow. */
-  const shirtArm = sleeves(5, 0.68, (ops, a, C) => {
-    const u = unit(a.S, a.e), r = a.rc + 0.5;
-    inked(ops, tube(go(a.e, u, -16), r + 2, go(a.e, u, 2), r + 1), C.c0, { min: 40 }, 5.5);
-    stitch(ops, `M${pt(go(a.e, u, -6, -r))}Q${pt(go(a.e, u, -10, 0))} ${pt(go(a.e, u, -7, r))}`, C.c1, 3.4, 80);
-  });
-  const above = (A) => ({ ...A, E: mix(A.S, A.E, 0.4), W: A.E });
+  /* The sleeve from the side, cut as the front's: on the upper arm alone. */
+  function sideSleeve(ops, S_, E, ra, rb, color, C, near) {
+    const m = mix(S_, E, 0.9), rm = ra + (rb - ra) * 0.9, u = unit(S_, m), at = (a, k) => go(m, u, a, rm * k);
+    const whole = cap(S_, ra, m, rm * 0.2) + tube(S_, ra, m, rm);
+    if (!near) inked(ops, whole, color, { part: "sleeve" }, 6, C.rim || LINE);
+    else {
+      /* Behind the body's cloth, an outline for where the arm stands clear of it. */
+      const coat = find(ops, "coat");
+      if (coat > 0) ops.splice(coat - 1, 0, { d: ground(whole, 7), stroke: C.rim || LINE, w: 7 });
+      const mid = mix(S_, m, 0.5), rh = (ra + rm) / 2;
+      stitch(ops, tube(mid, rh, m, rm), C.rim || LINE, 7);
+      ops.push({ d: ground(whole, 8), fill: color, part: "sleeve" });
+      stitch(ops, seg(go(S_, u, 0, ra), go(m, u, 0, rm)) + seg(go(S_, u, 0, -ra), go(m, u, 0, -rm)), C.rim || LINE, 4);
+      ops.push({ d: ground(`M${pt(go(S_, u, 0, -ra))}L${pt(at(0, -0.98))}L${pt(at(0, -0.72))}Q${pt(go(mid, u, 0, -rh * 0.66))} ${pt(go(S_, u, 0, -ra))}Z`, 0), fill: lo(C.c0), min: 64 });
+      stitch(ops, `M${pt(go(S_, u, 0, -ra))}Q${pt(go(S_, u, -ra * 1.3))} ${pt(go(S_, u, 0, ra))}`, LINE, 3.6, 40);
+      stitch(ops, `M${pt(go(S_, u, -ra * 0.4, ra * 0.16))}Q${pt(go(mid, u, 0, rh * 0.22))} ${pt(at(-22, 0.1))}`, C.c1, 3, 110);
+    }
+    inked(ops, `M${pt(at(-19, 1.02))}L${pt(at(-19, -1.02))}Q${pt(at(-8, -1.06))} ${pt(at(1, -0.98))}Q${pt(at(5, 0))} ${pt(at(1, 0.98))}Q${pt(at(-8, 1.06))} ${pt(at(-19, 1.02))}Z`, color, { min: 40 }, 5, C.rim);
+    stitch(ops, `M${pt(at(-10, 0.98))}Q${pt(at(-5, 0))} ${pt(at(-11, -0.98))}`, C.c1, 3, 80);
+    stitch(ops, `M${pt(at(-21, -0.9))}Q${pt(at(-30, -0.45))} ${pt(at(-26, -0.05))}`, C.c1, 3, 110);
+  }
+  const shirtArm = {
+    far(ops, J, C) {
+      const i = find(ops, "arm-far"), j = ops.findIndex((p, k) => k > i && p.part === "hand"), hand = ops.splice(j);
+      shear(ops, i, fuzz);
+      sideSleeve(ops, J.arm.S, J.arm.E, J.B.ur * 0.9 + 2, J.B.er * 0.83 + 2, lo(C.c0), C, false);
+      ops.push(...hand);
+    },
+    arm(ops, J, T, C) {
+      shear(ops, find(ops, "arm-near"), (p) => fuzz(p) || p.part === "armline");
+      sideSleeve(ops, J.S, J.E, T.B.ur + 2, T.B.er * 0.92 + 2, C.c0, C, true);
+    },
+  };
   const marked = (ops, draw) => { const had = new Set(ops); draw(); for (const p of ops) if (!had.has(p)) p.topsleeve = true; };
   const cuffSide = (ops, B, E, W, color, C) => {
     const u = unit(E, W), from = go(W, u, -B.hand * 0.5), to = go(W, u, 2), r = B.wr * 0.98 + 0.5;
@@ -330,8 +386,8 @@ function glove(ops, [i, j], C, far, flat) {
 
   Object.assign(WEAR_SIDE, {
     workshirt: { z: Z.knit, g: 4, colors: COLORS.workshirt, ways: WAYS.workshirt,
-      far(ops, J, C) { marked(ops, () => keepFore(ops, "arm-far", () => shirtArm.far(ops, { ...J, arm: above(J.arm) }, C))); },
-      arm(ops, J, T, C) { marked(ops, () => keepFore(ops, "arm-near", () => shirtArm.arm(ops, above(J), T, C))); },
+      far(ops, J, C) { marked(ops, () => keepFore(ops, "arm-far", () => shirtArm.far(ops, J, C))); },
+      arm(ops, J, T, C) { marked(ops, () => keepFore(ops, "arm-near", () => shirtArm.arm(ops, J, T, C))); },
       leg(ops, J, T, C) { trunkCloth(ops, () => {
         const h = -T.B.thigh * 0.1, { d, R, fv, bv, hf } = hug(T, 3, h), { at, tor } = T, dark = lo(C.c0);
         inked(ops, d + nape(T, 3), C.c0, { part: "coat" }, 7, C.rim);
@@ -371,13 +427,13 @@ function glove(ops, [i, j], C, far, flat) {
         const body_ = find(ops, "trunk");
         shear(ops, 0, (p) => p.part === "hair" && !p.tone && ops.indexOf(p) < body_ && R.uv(p.d.slice(1, p.d.indexOf("C")).split(",").map(Number))[0] < T.tor * 0.45);
         const seat = curve([R.P(low, 0.12, 3), R.P(0, 0, 3), R.P(W * 0.5, 0, 2), R.P(W, 0, 2), R.P(W - 3, 0.5), R.P(W, 1, 5), R.P(W * 0.5, 1, 5), R.P(0, 1, 4), R.P(low, 0.8, 2)]) + "Z";
-        /* Two bands make an X between the shoulder blades, each from over a
-           shoulder down to the waistband: the far one first, the near one over
-           it, running on from the bib. */
-        const far = curve([R.P(tor * 0.84, 0.07, -2), R.P(tor * 0.54, 0.23), R.P(W - 8, 0.42)]);
-        strapLine(ops, far, lo(C.c0), C, 11); stitch(ops, far, C.c1, 1.8, 150);
-        const strap = curve([R.P(tor * 0.61, 0.8), R.P(tor * 0.82, 0.62), R.P(tor * 0.8, 0.45), R.P(tor * 0.52, 0.25), R.P(W - 8, 0.07)]);
-        strapLine(ops, strap, C.c0, C, 12); stitch(ops, strap, C.c1, 1.8, 150);
+        /* One band from the bib over the near shoulder and down the back to the
+           waistband; of the far one, only the end that crosses behind it. */
+        const behind = curve([R.P(tor * 0.4, 0.03, -3), R.P(W + 8, 0.15), R.P(W - 8, 0.34)]);
+        strapLine(ops, behind, lo(C.c0), C, 10);
+        /* It crosses the shoulder high up, where the head is in front of it. */
+        const strap = curve([R.P(tor * 0.61, 0.8), R.P(tor * 0.84, 0.74), R.P(tor * 1.02, 0.56), R.P(tor * 0.78, 0.32), R.P(tor * 0.48, 0.2), R.P(W - 8, 0.12)]);
+        strapLine(ops, strap, C.c0, C, 13); stitch(ops, strap, C.c1, 2, 150);
         const bib = [R.P(W - 6, 0.46), R.P(tor * 0.42, 0.6), R.P(tor * 0.62, 0.64), R.P(tor * 0.63, 1, 5), R.P(tor * 0.44, 1, 6), R.P(W - 6, 1, 6)];
         inked(ops, `M${pt(bib[0])}Q${pt(bib[1])} ${pt(bib[2])}L${pt(bib[3])}${run([bib[3], bib[4], bib[5]])}Z`, C.c0, { part: "bib" }, 7, C.rim);
         stitch(ops, curve([R.P(W, 0.55), R.P(tor * 0.42, 0.67), R.P(tor * 0.57, 0.7), R.P(tor * 0.58, 1, 1)]), C.c1, 2.4, 100);
@@ -410,30 +466,31 @@ function glove(ops, [i, j], C, far, flat) {
     apron: { z: Z.coat, g: 5, colors: COLORS.apron, ways: WAYS.apron,
       leg(ops, J, T, C) {
         const R = frame(T), L = J.leg, { at, tor, cd } = T, dark = lo(C.c0), th = J.thick, K = L.K, wu = tor * 0.2;
-        /* The skirt hangs from the waist in front of the thighs: over the knee
-           when he sits, and its lower edge below the knee and ahead of it. */
-        const wf = R.P(wu, 1, 9), wb = R.P(wu, 0.34), low = Math.min(-9, Math.max(K[1], wf[1] + 30) + th[1] * 1.15);
-        const ahead = Math.max(K[0] + th[1] + 12, wf[0] + 4), hf = [ahead, low], hb = [Math.min(K[0] - th[1] * 0.9, wb[0] + th[0]), low + 2];
-        const over = [Math.max(K[0] + th[1] * 0.7, (wf[0] + ahead) / 2), Math.min(K[1] - th[1] - 5, (wf[1] + low) / 2)];
-        const bib = [R.P(wu, 0.56), R.P(tor * 0.64, 0.64, 3), R.P(tor * 0.64, 1, 7), R.P(tor * 0.42, 1, 10), wf];
-        const d = `M${pt(wb)}L${pt(bib[0])}L${pt(bib[1])}L${pt(bib[2])}${run([bib[2], bib[3], bib[4]])}${run([wf, over, hf])}Q${pt([(hf[0] + hb[0]) / 2, Math.min(-4, low + 14)])} ${pt(hb)}Q${pt(mix(wb, hb, 0.4))} ${pt(wb)}Z`;
+        /* The bib lies on the chest, ahead of the arm's root. The skirt hangs
+           from the waist down the front of the thighs to the knee, a little off
+           the body; over the lap and the knee when he sits. */
+        const wf = R.P(wu, 1, 17), wb = R.P(wu, 0.3), low = Math.min(-8, Math.max(K[1], wf[1] + 34) + th[1] * 1.1);
+        const ahead = Math.max(K[0] + th[1] + 24, wf[0] + 12), hf = [ahead, low], hb = [Math.min(K[0] - th[1] * 0.8, wb[0] + th[0] * 0.8), low + 2];
+        const over = [Math.max(K[0] + th[1] * 0.8, wf[0] + (ahead - wf[0]) * 0.6), Math.min(K[1] - th[1] - 7, wf[1] + (low - wf[1]) * 0.5)];
+        const chest = [R.P(tor * 0.66, 1, 14), R.P(tor * 0.46, 1, 19), wf];
+        const d = `M${pt(wb)}L${pt(R.P(wu, 0.56))}L${pt(R.P(tor * 0.66, 0.6, 3))}L${pt(chest[0])}${run(chest)}${run([wf, over, hf])}Q${pt([(hf[0] + hb[0]) / 2, Math.min(-3, low + 13)])} ${pt(hb)}Q${pt(mix(wb, hb, 0.4))} ${pt(wb)}Z`;
         /* The neck strap, under the chin and round the nape. */
-        strapLine(ops, curve([R.P(tor * 0.62, 0.76, 2), R.P(tor * 0.84, 0.8, 3), at(tor * 1.04, cd * 0.24)]), C.c1, C, 11);
+        strapLine(ops, curve([R.P(tor * 0.64, 0.82, 4), R.P(tor * 0.86, 0.86, 5), at(tor * 1.04, cd * 0.26)]), C.c1, C, 11);
         inked(ops, d, C.c0, { part: "apron" }, 8, C.rim);
-        stitch(ops, curve([R.P(tor * 0.59, 0.7), R.P(tor * 0.59, 0.95, 5)]), C.c2, 2.2, 130);
-        stitch(ops, curve([mix(wf, over, 0.2), [over[0] - 9, over[1] + 4], [hf[0] - 9, hf[1] - 5]]), dark, 3, 130);
-        stitch(ops, `M${pt([hb[0] + 5, hb[1] - 7])}Q${pt([(hf[0] + hb[0]) / 2, Math.min(-11, low + 6)])} ${pt([hf[0] - 5, hf[1] - 7])}`, dark, 3, 120);
-        brass(ops, R.P(tor * 0.59, 0.77), C, 5, 72);
-        /* A riveted pocket on the skirt. */
+        stitch(ops, curve([R.P(tor * 0.6, 0.66), R.P(tor * 0.6, 1, 11)]), C.c2, 2.4, 120);
+        stitch(ops, curve([R.P(tor * 0.56, 1, 9), R.P(tor * 0.44, 1, 11), R.P(wu + 8, 1, 9)]), dark, 3, 110);
+        brass(ops, R.P(tor * 0.6, 0.86, 8), C, 5.5, 72);
+        stitch(ops, curve([mix(wf, over, 0.2), [over[0] - 8, over[1] + 5], [hf[0] - 8, hf[1] - 6]]), dark, 3, 130);
+        stitch(ops, `M${pt([hb[0] + 6, hb[1] - 8])}Q${pt([(hf[0] + hb[0]) / 2, Math.min(-11, low + 4)])} ${pt([hf[0] - 6, hf[1] - 8])}`, dark, 3.4, 100);
+        /* A riveted pocket on the front of the skirt. */
         const on = (s, t) => mix(mix(wb, wf, s), mix(hb, hf, s), t);
-        const q = [on(0.3, 0.34), on(0.86, 0.34), on(0.86, 0.76), on(0.58, 0.84), on(0.3, 0.76)];
-        inked(ops, poly(q), C.c0, { min: 56 }, 5);
-        stitch(ops, seg(on(0.33, 0.45), on(0.83, 0.45)), dark, 3.4, 96);
-        for (const c of [on(0.37, 0.41), on(0.79, 0.41)]) ops.push({ d: ball(c, 4.2), fill: C.c2, stroke: LINE, w: 2, min: 100 });
-        stitch(ops, curve([on(0.2, 0.13), on(0.5, 0.18), on(0.85, 0.11)]), blend(C.c0, "#ffffff", 0.24), 5, 110);
+        const q = [on(0.44, 0.3), on(0.94, 0.3), on(0.94, 0.72), on(0.7, 0.82), on(0.44, 0.72)];
+        inked(ops, poly(q), C.c0, { min: 56 }, 5.5);
+        stitch(ops, seg(on(0.47, 0.42), on(0.91, 0.42)), dark, 3.6, 90);
+        for (const c of [on(0.51, 0.37), on(0.87, 0.37)]) ops.push({ d: ball(c, 4.4), fill: C.c2, stroke: LINE, w: 2, min: 90 });
         /* The waist tie lies on the body, round to a small knot at the small of
            the back, its two short ends lying below it. */
-        strapLine(ops, curve([R.P(wu, 1, 5), R.P(wu + 2, 0.55), R.P(wu + 4, 0.1)]), C.c1, C, 10, 40);
+        strapLine(ops, curve([R.P(wu, 1, 13), R.P(wu + 2, 0.55), R.P(wu + 4, 0.1)]), C.c1, C, 10, 40);
         const k = R.P(wu + 4, 0.1);
         for (const [u, v] of [[wu - 20, 0.1], [wu - 14, 0.24]]) strapLine(ops, `M${pt(k)}L${pt(R.P(u, v))}`, C.c1, C, 5.5, 64);
         inked(ops, ball(k, 7.5), C.c1, { min: 56 }, 4.5);
