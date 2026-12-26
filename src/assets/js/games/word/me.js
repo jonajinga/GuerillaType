@@ -34,6 +34,7 @@ export const gorilla = (tall, o = {}) => {
   /* The picture is cut to the body's own room in the frame, which is even
      about the feet and ends at the frame's foot, so it stands on the same
      spot and is no larger than it needs to be. */
-  const [x, y, w, h] = made.fit, big = (tall * made.grow * h) / made.box[3], px = 430;
+  /* The picture is taller than the old figure's by the room over the head, so it is made of as many more pixels: a stage keeps it at the screen's own sharpness and never finer than it was made. */
+  const [x, y, w, h] = made.fit, big = (tall * made.grow * h) / made.box[3], px = Math.ceil((430 * big) / tall);
   return keep(made.svg.replace(/viewBox="[^"]*" width="[^"]*" height="[^"]*"/, `viewBox="${x} ${y} ${w} ${h}" width="${Math.round((px * w) / h)}" height="${px}"`), big);
 };
