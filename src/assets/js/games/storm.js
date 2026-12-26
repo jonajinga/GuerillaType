@@ -48,7 +48,11 @@ export const PLATE_H = 52;
 export function plateSpot(x, y, w, tall, W, pw, ph, keeper) {
   const [kx0, ky0, kx1, ky1] = [keeper[0] - 6, keeper[1] - 6, keeper[2] + 6, keeper[3] + 6];
   const inside = ([hx, hy]) => hx >= 0 && hx + pw <= W && hy >= 0, clear = ([hx, hy]) => !(hx < kx1 && hx + pw > kx0 && hy < ky1 && hy + ph > ky0);
-  const mid = Math.max(4, Math.min(W - pw - 4, x)), spots = [[x + w + 10, Math.max(0, y - 8)], [x - 10 - pw, Math.max(0, y - 8)], [mid, y + tall + 8], [mid, y - ph - 8]];
+  const mid = Math.max(4, Math.min(W - pw - 4, x)), up = Math.max(0, y - 8);
+  /* Beside the fragment first. Where the keeper stands in the way of all
+     four, the plate goes just past the keeper: to its right, to its left,
+     over it, or under it, on the fragment's own line where it can. */
+  const spots = [[x + w + 10, up], [x - 10 - pw, up], [mid, y + tall + 8], [mid, y - ph - 8], [kx1 + 1, up], [kx0 - pw - 1, up], [mid, ky0 - ph - 1], [mid, ky1 + 1], [kx1 + 1, Math.max(0, ky0 - ph - 1)], [Math.max(0, kx0 - pw - 1), Math.max(0, ky0 - ph - 1)]];
   return spots.find((q) => inside(q) && clear(q)) || spots.find(inside) || spots[2];
 }
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
