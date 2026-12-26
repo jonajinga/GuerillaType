@@ -436,7 +436,7 @@ export class TypingEngine {
         this.host.dataset.restartArmed = "true";
         const p = this.host.querySelector(".tt-restart-prompt");
         if (p) p.textContent = kind === "paragraph"
-          ? "Back to the start of the paragraph. Press Enter to restart the whole text, Tab to leave, or any other key to carry on."
+          ? "Back to the start of the paragraph. Enter restarts the whole text, Tab leaves, and any other key carries on."
           : "Press Enter to restart, Tab to leave, or any other key to carry on.";
       },
       onRestartDisarmed: () => {

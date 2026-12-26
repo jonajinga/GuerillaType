@@ -125,7 +125,7 @@ const DUEL = {
   /* A handicap duel the one asked has not accepted yet (release 58): it
      is accepted in the inbox, and only then typed. */
   blocked: (d) => (d.handicap && d.handicap.asked && !d.handicap.accepted
-    ? ["Accept the handicap first", "This is a handicap duel. Accept it in your inbox, then type it."] : null),
+    ? ["Accept the handicap first", "Accept this handicap duel in your inbox, then type it."] : null),
   details: (d) => handicapDetails(d) + seriesDetails(d),
   /* Open duels, part two: Rematch once the duel is over, and the next
      round of a best of three while it goes on. */
@@ -359,7 +359,7 @@ const RELAY = {
     ? ["This relay has ended", d.finished ? `Every part is typed: ${timeText(d.totalMs)} in all.` : "It ended before every part was typed."]
     : (d.list || []).some((p) => p.typed && p.holder && p.holder.me)
     ? ["You have typed your part", `The total so far is ${timeText(d.totalMs)}.`]
-    : ["It is not your turn yet", "Your part opens when the one before it is typed, and your inbox says so."]),
+    : ["It is not your turn yet", "Your inbox says when your part opens."]),
   name: (d) => (d && d.group ? (d.part != null ? `Part ${d.part + 1} of ${d.parts} of the relay in ${d.group.name}` : `Relay in ${d.group.name}`) : "Relay"),
   sent: (d, before) => {
     const p = before && before.part != null && (d.list || [])[before.part];

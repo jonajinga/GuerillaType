@@ -504,7 +504,7 @@ function start(root, opts, scope) {
     const give = termsFrom(offerForm, "offer-kind", $("#trading-offer-item"), $("#trading-offer-coins"));
     formError(offerForm, give ? overCap(l.item, give) : "Choose an item of yours, or type an amount of GuerillaCoin.");
     if (!give || overCap(l.item, give)) return;
-    act((m) => m.makeOffer(l.id, give), (v) => (v.traded ? `Traded. The ${nameOf(l.item)} is in your items.` : `Offer sent: ${termsText(give)} for the ${nameOf(l.item)}. You hear in your inbox when it is answered.`), closeCore, (t) => formError(offerForm, t));
+    act((m) => m.makeOffer(l.id, give), (v) => (v.traded ? `Traded. The ${nameOf(l.item)} is in your items.` : `Offer sent: ${termsText(give)} for the ${nameOf(l.item)}. The answer comes to your inbox.`), closeCore, (t) => formError(offerForm, t));
   });
 
   /* A new price for a listing of yours. */

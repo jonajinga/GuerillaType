@@ -2,6 +2,10 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release TBA (fewer words, inbox and help): shorter notices and notes (2026-12-26)
+
+- The inbox's notices and its help, and the notes of about twenty other pages, are cut to what a person needs. A notice no longer says to press the button that stands under it. Nothing about coins, privacy, errors, or deleting is cut.
+
 ## Release 1070: the long facts by topic, from the data host (2026-12-26)
 
 - plans/facts.md, "The Facts page and the data host". The long facts are kept a file to a topic and served from the data host. **Run `npm run r2-sync` before the deploy.**

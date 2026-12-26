@@ -172,7 +172,7 @@ async function browserHalf() {
       chk(f.side <= 0 && !f.cut.length && !f.small.length && f.targets.every((t) => t >= 44) && f.readTop, `D. ${w} px, ${theme}: nothing sideways, nothing cut, no small text or target, and the readout clear of the chart: under it with a pointer, above it by touch`, JSON.stringify(f));
       chk(f.lines === 4 && f.ends === 4 && f.slips === 4 && f.names === (w > 600 ? 4 : 0) && f.gaps, `D. ${w} px, ${theme}: four lines, each ending in its mark, a cross at each slip, ${w > 600 ? "and each name at its line's end, none over another" : "and no names, since the list is the legend"}`, JSON.stringify(f));
       if (theme === "light") {
-        chk(f.rule === 0 && f.read === "" && /^Each line is one racer's speed so far at every word, and ends in their mark\. A cross is a mistake\. Gap shows .+ Point at a word, press it, or use the arrow keys to read it\.$/.test(f.tip), `E. ${w} px: at rest the readout says nothing, and the i beside the name says how to read the chart`, JSON.stringify([f.read, f.tip]));
+        chk(f.rule === 0 && f.read === "" && /^Each line is one racer's speed so far, and ends in their mark\. A cross is a mistake\. Gap shows .+ Point at a word, press it, or use the arrow keys to read it\.$/.test(f.tip), `E. ${w} px: at rest the readout says nothing, and the i beside the name says how to read the chart`, JSON.stringify([f.read, f.tip]));
         const m = await at(p, 13);
         await p.mouse.move(m.x, m.y);
         const g = await facts(p);
