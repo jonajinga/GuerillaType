@@ -416,6 +416,17 @@
     "charCount": 207700
   },
   {
+    "slug": "asmodeus",
+    "title": "Asmodeus",
+    "author": "Alain-René Lesage",
+    "year": "1707",
+    "pubYear": 1707,
+    "genre": "fantasy",
+    "chapterCount": 21,
+    "paragraphCount": 1541,
+    "charCount": 540029
+  },
+  {
     "slug": "gil-blas",
     "title": "Gil Blas",
     "author": "Alain-René Lesage",
@@ -557,6 +568,28 @@
     "chapterCount": 85,
     "paragraphCount": 3360,
     "charCount": 1120374
+  },
+  {
+    "slug": "norse-tales-and-sketches",
+    "title": "Norse Tales and Sketches",
+    "author": "Alexander Kielland",
+    "year": "1880",
+    "pubYear": 1880,
+    "genre": "stories",
+    "chapterCount": 10,
+    "paragraphCount": 672,
+    "charCount": 142405
+  },
+  {
+    "slug": "tales-of-two-countries-kielland",
+    "title": "Tales of Two Countries",
+    "author": "Alexander Kielland",
+    "year": "1879",
+    "pubYear": 1879,
+    "genre": "stories",
+    "chapterCount": 10,
+    "paragraphCount": 1068,
+    "charCount": 224149
   },
   {
     "slug": "journals",
@@ -776,6 +809,17 @@
     }
   },
   {
+    "slug": "artists-wives",
+    "title": "Artists’ Wives",
+    "author": "Alphonse Daudet",
+    "year": "1874",
+    "pubYear": 1874,
+    "genre": "stories",
+    "chapterCount": 13,
+    "paragraphCount": 525,
+    "charCount": 145750
+  },
+  {
     "slug": "can-such-things-be",
     "title": "Can Such Things Be?",
     "author": "Ambrose Bierce",
@@ -886,6 +930,17 @@
     "charCount": 382827
   },
   {
+    "slug": "the-gods-are-athirst",
+    "title": "The Gods Are Athirst",
+    "author": "Anatole France",
+    "year": "1912",
+    "pubYear": 1912,
+    "genre": "fiction",
+    "chapterCount": 29,
+    "paragraphCount": 1750,
+    "charCount": 430808
+  },
+  {
     "slug": "the-revolt-of-the-angels",
     "title": "The Revolt of the Angels",
     "author": "Anatole France",
@@ -906,6 +961,17 @@
     "chapterCount": 46,
     "paragraphCount": 3232,
     "charCount": 644954
+  },
+  {
+    "slug": "the-vatican-swindle",
+    "title": "The Vatican Swindle",
+    "author": "André Gide",
+    "year": "1914",
+    "pubYear": 1914,
+    "genre": "fiction",
+    "chapterCount": 5,
+    "paragraphCount": 2084,
+    "charCount": 406617
   },
   {
     "slug": "key-out-of-time",
@@ -1968,6 +2034,17 @@
     "charCount": 84600
   },
   {
+    "slug": "the-joy-of-captain-ribot",
+    "title": "The Joy of Captain Ribot",
+    "author": "Armando Palacio Valdés",
+    "year": "1899",
+    "pubYear": 1899,
+    "genre": "fiction",
+    "chapterCount": 18,
+    "paragraphCount": 1575,
+    "charCount": 341432
+  },
+  {
     "slug": "anna-of-the-five-towns",
     "title": "Anna of the Five Towns",
     "author": "Arnold Bennett",
@@ -2419,6 +2496,17 @@
     "charCount": 203684
   },
   {
+    "slug": "tales-of-the-samurai",
+    "title": "Tales of the Samurai",
+    "author": "Asatarō Miyamori",
+    "year": "1920",
+    "pubYear": 1920,
+    "genre": "stories",
+    "chapterCount": 8,
+    "paragraphCount": 1132,
+    "charCount": 229218
+  },
+  {
     "slug": "the-inferno",
     "title": "The Inferno",
     "author": "August Strindberg",
@@ -2867,6 +2955,17 @@
     "charCount": 241616
   },
   {
+    "slug": "arne",
+    "title": "Arne",
+    "author": "Bjornstjerne Bjornson",
+    "year": "1859",
+    "pubYear": 1859,
+    "genre": "stories",
+    "chapterCount": 25,
+    "paragraphCount": 1630,
+    "charCount": 309438
+  },
+  {
     "slug": "the-autobiography-of-ma-ka-tai-me-she-kia-kiak-or-black-hawk",
     "title": "The Autobiography of Ma-Ka-Tai-Me-She-Kia-Kiak, or Black Hawk",
     "author": "Black Hawk",
@@ -3129,6 +3228,17 @@
     "chapterCount": 19,
     "paragraphCount": 984,
     "charCount": 321683
+  },
+  {
+    "slug": "urania",
+    "title": "Urania",
+    "author": "Camille Flammarion",
+    "year": "1889",
+    "pubYear": 1889,
+    "genre": "scifi",
+    "chapterCount": 17,
+    "paragraphCount": 945,
+    "charCount": 279987
   },
   {
     "slug": "a-general-history-of-the-pirates",
@@ -4063,6 +4173,17 @@
     "chapterCount": 60,
     "paragraphCount": 9568,
     "charCount": 1942588
+  },
+  {
+    "slug": "old-french-fairy-tales",
+    "title": "Old French Fairy Tales",
+    "author": "Comtesse de Ségur",
+    "year": "1857",
+    "pubYear": 1857,
+    "genre": "children",
+    "chapterCount": 40,
+    "paragraphCount": 1390,
+    "charCount": 286495
   },
   {
     "slug": "analects",
@@ -6488,6 +6609,17 @@
     "charCount": 399536
   },
   {
+    "slug": "morrina",
+    "title": "Morriña",
+    "author": "Emilia Pardo Bazán",
+    "year": "1889",
+    "pubYear": 1889,
+    "genre": "fiction",
+    "chapterCount": 24,
+    "paragraphCount": 992,
+    "charCount": 257215
+  },
+  {
     "slug": "wuthering-heights",
     "title": "Wuthering Heights",
     "author": "Emily Brontë",
@@ -6563,6 +6695,17 @@
     "chapterCount": 236,
     "paragraphCount": 335,
     "charCount": 86541
+  },
+  {
+    "slug": "brigadier-frederick",
+    "title": "Brigadier Frederick",
+    "author": "Erckmann-Chatrian",
+    "year": "1874",
+    "pubYear": 1874,
+    "genre": "stories",
+    "chapterCount": 41,
+    "paragraphCount": 1404,
+    "charCount": 296420
   },
   {
     "slug": "all-quiet-on-the-western-front",
@@ -6904,6 +7047,17 @@
     "charCount": 475230
   },
   {
+    "slug": "la-gaviota",
+    "title": "La Gaviota",
+    "author": "Fernán Caballero",
+    "year": "1849",
+    "pubYear": 1849,
+    "genre": "fiction",
+    "chapterCount": 30,
+    "paragraphCount": 2333,
+    "charCount": 403195
+  },
+  {
     "slug": "poetry-pessoa",
     "title": "Poetry",
     "author": "Fernando Pessoa",
@@ -7155,6 +7309,17 @@
     "chapterCount": 8,
     "paragraphCount": 4069,
     "charCount": 596156
+  },
+  {
+    "slug": "petrarchs-secret",
+    "title": "Petrarch’s Secret",
+    "author": "Francesco Petrarca",
+    "year": "1353",
+    "pubYear": 1353,
+    "genre": "autobiography",
+    "chapterCount": 4,
+    "paragraphCount": 1040,
+    "charCount": 245606
   },
   {
     "slug": "the-essays-of-francis-bacon",
@@ -8176,6 +8341,17 @@
     "charCount": 537667
   },
   {
+    "slug": "the-triumph-of-death",
+    "title": "The Triumph of Death",
+    "author": "Gabriele D’Annunzio",
+    "year": "1894",
+    "pubYear": 1894,
+    "genre": "fiction",
+    "chapterCount": 44,
+    "paragraphCount": 3289,
+    "charCount": 639985
+  },
+  {
     "slug": "the-mystery-of-the-yellow-room",
     "title": "The Mystery of the Yellow Room",
     "author": "Gaston Leroux",
@@ -8196,6 +8372,17 @@
     "chapterCount": 28,
     "paragraphCount": 2629,
     "charCount": 449164
+  },
+  {
+    "slug": "major-frank",
+    "title": "Major Frank",
+    "author": "Geertruida Bosboom-Toussaint",
+    "year": "1874",
+    "pubYear": 1874,
+    "genre": "fiction",
+    "chapterCount": 35,
+    "paragraphCount": 1620,
+    "charCount": 328576
   },
   {
     "slug": "a-girl-of-the-limberlost",
@@ -8240,6 +8427,17 @@
     "chapterCount": 17,
     "paragraphCount": 864,
     "charCount": 227893
+  },
+  {
+    "slug": "uarda",
+    "title": "Uarda",
+    "author": "Georg Ebers",
+    "year": "1877",
+    "pubYear": 1877,
+    "genre": "adventure",
+    "chapterCount": 49,
+    "paragraphCount": 4390,
+    "charCount": 970969
   },
   {
     "slug": "brewsters-millions",
@@ -8999,6 +9197,17 @@
     "charCount": 64853
   },
   {
+    "slug": "sylvie",
+    "title": "Sylvie",
+    "author": "Gérard de Nerval",
+    "year": "1853",
+    "pubYear": 1853,
+    "genre": "stories",
+    "chapterCount": 14,
+    "paragraphCount": 252,
+    "charCount": 65535
+  },
+  {
     "slug": "geronimos-story-of-his-life",
     "title": "Geronimo’s Story of His Life",
     "author": "Geronimo",
@@ -9043,6 +9252,17 @@
     "charCount": 444598
   },
   {
+    "slug": "essays-and-dialogues",
+    "title": "Essays and Dialogues",
+    "author": "Giacomo Leopardi",
+    "year": "1827",
+    "pubYear": 1827,
+    "genre": "philosophy",
+    "chapterCount": 41,
+    "paragraphCount": 1382,
+    "charCount": 368383
+  },
+  {
     "slug": "the-natural-history-of-selborne",
     "title": "The Natural History of Selborne",
     "author": "Gilbert White",
@@ -9063,6 +9283,17 @@
     "chapterCount": 110,
     "paragraphCount": 3788,
     "charCount": 1570121
+  },
+  {
+    "slug": "under-the-shadow-of-etna",
+    "title": "Under the Shadow of Etna",
+    "author": "Giovanni Verga",
+    "year": "1880",
+    "pubYear": 1880,
+    "genre": "stories",
+    "chapterCount": 5,
+    "paragraphCount": 714,
+    "charCount": 143128
   },
   {
     "slug": "tracks-in-the-snow",
@@ -9118,6 +9349,17 @@
     "chapterCount": 18,
     "paragraphCount": 1943,
     "charCount": 435521
+  },
+  {
+    "slug": "the-woman-and-the-priest",
+    "title": "The Woman and the Priest",
+    "author": "Grazia Deledda",
+    "year": "1920",
+    "pubYear": 1920,
+    "genre": "fiction",
+    "chapterCount": 14,
+    "paragraphCount": 961,
+    "charCount": 234210
   },
   {
     "slug": "on-the-making-of-man",
@@ -9184,6 +9426,17 @@
     "chapterCount": 35,
     "paragraphCount": 822,
     "charCount": 279736
+  },
+  {
+    "slug": "romantic-legends-of-spain",
+    "title": "Romantic Legends of Spain",
+    "author": "Gustavo Adolfo Bécquer",
+    "year": "1871",
+    "pubYear": 1871,
+    "genre": "fantasy",
+    "chapterCount": 21,
+    "paragraphCount": 1738,
+    "charCount": 452599
   },
   {
     "slug": "a-bid-for-fortune",
@@ -11130,6 +11383,17 @@
     "charCount": 681866
   },
   {
+    "slug": "stories-and-pictures",
+    "title": "Stories and Pictures",
+    "author": "I. L. Peretz",
+    "year": "1906",
+    "pubYear": 1906,
+    "genre": "stories",
+    "chapterCount": 26,
+    "paragraphCount": 3308,
+    "charCount": 500161
+  },
+  {
     "slug": "southern-horrors",
     "title": "Southern Horrors",
     "author": "Ida B. Wells",
@@ -11953,6 +12217,17 @@
     "charCount": 432012
   },
   {
+    "slug": "the-goose-man",
+    "title": "The Goose Man",
+    "author": "Jakob Wassermann",
+    "year": "1915",
+    "pubYear": 1915,
+    "genre": "fiction",
+    "chapterCount": 16,
+    "paragraphCount": 4225,
+    "charCount": 1070149
+  },
+  {
     "slug": "south-african-folk-tales",
     "title": "South-African Folk-Tales",
     "author": "James A. Honeÿ",
@@ -12413,6 +12688,17 @@
     "chapterCount": 16,
     "paragraphCount": 1115,
     "charCount": 211895
+  },
+  {
+    "slug": "siebenkas",
+    "title": "Flower, Fruit, and Thorn Pieces",
+    "author": "Jean Paul",
+    "year": "1796",
+    "pubYear": 1796,
+    "genre": "fiction",
+    "chapterCount": 33,
+    "paragraphCount": 3429,
+    "charCount": 1206992
   },
   {
     "slug": "cane",
@@ -13405,6 +13691,17 @@
     "charCount": 372577
   },
   {
+    "slug": "the-birch-and-the-star",
+    "title": "The Birch and the Star",
+    "author": "Jorgen Moe and Zacharias Topelius",
+    "year": "1915",
+    "pubYear": 1915,
+    "genre": "children",
+    "chapterCount": 8,
+    "paragraphCount": 347,
+    "charCount": 76788
+  },
+  {
     "slug": "el-filibusterismo",
     "title": "El Filibusterismo",
     "author": "José Rizal",
@@ -13790,6 +14087,17 @@
     "charCount": 364271
   },
   {
+    "slug": "the-usurper",
+    "title": "The Usurper",
+    "author": "Judith Gautier",
+    "year": "1875",
+    "pubYear": 1875,
+    "genre": "adventure",
+    "chapterCount": 31,
+    "paragraphCount": 3267,
+    "charCount": 557144
+  },
+  {
     "slug": "an-antarctic-mystery",
     "title": "An Antarctic Mystery",
     "author": "Jules Verne",
@@ -14098,6 +14406,17 @@
     "charCount": 62847
   },
   {
+    "slug": "st-peters-umbrella",
+    "title": "St. Peter’s Umbrella",
+    "author": "Kálmán Mikszáth",
+    "year": "1895",
+    "pubYear": 1895,
+    "genre": "fiction",
+    "chapterCount": 17,
+    "paragraphCount": 2001,
+    "charCount": 319473
+  },
+  {
     "slug": "krakatit",
     "title": "Krakatit",
     "author": "Karel Čapek",
@@ -14294,6 +14613,17 @@
     "chapterCount": 34,
     "paragraphCount": 2203,
     "charCount": 390064
+  },
+  {
+    "slug": "wanderers",
+    "title": "Wanderers",
+    "author": "Knut Hamsun",
+    "year": "1906",
+    "pubYear": 1906,
+    "genre": "fiction",
+    "chapterCount": 50,
+    "paragraphCount": 3066,
+    "charCount": 488325
   },
   {
     "slug": "dorothy-and-the-wizard-in-oz",
@@ -15097,6 +15427,17 @@
     "charCount": 539085
   },
   {
+    "slug": "old-people-and-the-things-that-pass",
+    "title": "Old People and the Things That Pass",
+    "author": "Louis Couperus",
+    "year": "1906",
+    "pubYear": 1906,
+    "genre": "fiction",
+    "chapterCount": 30,
+    "paragraphCount": 2977,
+    "charCount": 473443
+  },
+  {
     "slug": "the-tour",
     "title": "The Tour",
     "author": "Louis Couperus",
@@ -15425,6 +15766,17 @@
     "chapterCount": 35,
     "paragraphCount": 2894,
     "charCount": 846910
+  },
+  {
+    "slug": "brazilian-tales",
+    "title": "Brazilian Tales",
+    "author": "Machado de Assis and Others",
+    "year": "1921",
+    "pubYear": 1921,
+    "genre": "stories",
+    "chapterCount": 6,
+    "paragraphCount": 452,
+    "charCount": 99376
   },
   {
     "slug": "short-fiction-reynolds",
@@ -16376,6 +16728,17 @@
     "charCount": 272151
   },
   {
+    "slug": "farewell-love",
+    "title": "Farewell Love!",
+    "author": "Matilde Serao",
+    "year": "1890",
+    "pubYear": 1890,
+    "genre": "fiction",
+    "chapterCount": 12,
+    "paragraphCount": 2600,
+    "charCount": 350136
+  },
+  {
     "slug": "culture-and-anarchy",
     "title": "Culture and Anarchy",
     "author": "Matthew Arnold",
@@ -16615,6 +16978,17 @@
     "charCount": 735436
   },
   {
+    "slug": "tales-of-two-countries-gorky",
+    "title": "Tales of Two Countries",
+    "author": "Maxim Gorky",
+    "year": "1914",
+    "pubYear": 1914,
+    "genre": "stories",
+    "chapterCount": 22,
+    "paragraphCount": 1515,
+    "charCount": 216642
+  },
+  {
     "slug": "life-and-death-of-harriett-frean",
     "title": "Life and Death of Harriett Frean",
     "author": "May Sinclair",
@@ -16690,6 +17064,17 @@
     "chapterCount": 128,
     "paragraphCount": 6522,
     "charCount": 2154552
+  },
+  {
+    "slug": "the-exemplary-novels",
+    "title": "The Exemplary Novels",
+    "author": "Miguel de Cervantes Saavedra",
+    "year": "1613",
+    "pubYear": 1613,
+    "genre": "stories",
+    "chapterCount": 14,
+    "paragraphCount": 3110,
+    "charCount": 993312
   },
   {
     "slug": "tragic-sense-of-life",
@@ -16780,6 +17165,28 @@
     "charCount": 543131
   },
   {
+    "slug": "a-hungarian-nabob",
+    "title": "A Hungarian Nabob",
+    "author": "Mór Jókai",
+    "year": "1853",
+    "pubYear": 1853,
+    "genre": "fiction",
+    "chapterCount": 22,
+    "paragraphCount": 2681,
+    "charCount": 572915
+  },
+  {
+    "slug": "the-nameless-castle",
+    "title": "The Nameless Castle",
+    "author": "Mór Jókai",
+    "year": "1877",
+    "pubYear": 1877,
+    "genre": "adventure",
+    "chapterCount": 37,
+    "paragraphCount": 2740,
+    "charCount": 474624
+  },
+  {
     "slug": "the-slaves-of-the-padishah",
     "title": "The Slaves of the Padishah",
     "author": "Mór Jókai",
@@ -16822,6 +17229,17 @@
     "chapterCount": 9,
     "paragraphCount": 1390,
     "charCount": 505114
+  },
+  {
+    "slug": "diaries-of-court-ladies-of-old-japan",
+    "title": "Diaries of Court Ladies of Old Japan",
+    "author": "Murasaki Shikibu and Izumi Shikibu",
+    "year": "1010",
+    "pubYear": 1010,
+    "genre": "autobiography",
+    "chapterCount": 3,
+    "paragraphCount": 1115,
+    "charCount": 241366
   },
   {
     "slug": "a-wonder-book",
@@ -17094,6 +17512,17 @@
     "chapterCount": 18,
     "paragraphCount": 1596,
     "charCount": 524901
+  },
+  {
+    "slug": "giants-in-the-earth",
+    "title": "Giants in the Earth",
+    "author": "O. E. Rolvaag",
+    "year": "1924",
+    "pubYear": 1924,
+    "genre": "fiction",
+    "chapterCount": 10,
+    "paragraphCount": 3574,
+    "charCount": 886616
   },
   {
     "slug": "short-fiction-henry",
@@ -18002,6 +18431,17 @@
     "charCount": 75592
   },
   {
+    "slug": "atlantida",
+    "title": "Atlantida",
+    "author": "Pierre Benoit",
+    "year": "1919",
+    "pubYear": 1919,
+    "genre": "fantasy",
+    "chapterCount": 21,
+    "paragraphCount": 2400,
+    "charCount": 347538
+  },
+  {
     "slug": "dangerous-liaisons",
     "title": "Dangerous Liaisons",
     "author": "Pierre Choderlos de Laclos",
@@ -18044,6 +18484,17 @@
     "chapterCount": 45,
     "paragraphCount": 1202,
     "charCount": 236063
+  },
+  {
+    "slug": "the-city-of-the-discreet",
+    "title": "The City of the Discreet",
+    "author": "Pío Baroja",
+    "year": "1905",
+    "pubYear": 1905,
+    "genre": "adventure",
+    "chapterCount": 35,
+    "paragraphCount": 4158,
+    "charCount": 472174
   },
   {
     "slug": "apology",
@@ -18313,6 +18764,17 @@
     "chapterCount": 103,
     "paragraphCount": 410,
     "charCount": 61128
+  },
+  {
+    "slug": "mashi",
+    "title": "Mashi and Other Stories",
+    "author": "Rabindranath Tagore",
+    "year": "1918",
+    "pubYear": 1918,
+    "genre": "stories",
+    "chapterCount": 14,
+    "paragraphCount": 908,
+    "charCount": 192585
   },
   {
     "slug": "my-reminiscences",
@@ -19594,6 +20056,17 @@
     "charCount": 325618
   },
   {
+    "slug": "the-girl-from-the-marsh-croft",
+    "title": "The Girl from the Marsh Croft",
+    "author": "Selma Lagerlöf",
+    "year": "1908",
+    "pubYear": 1908,
+    "genre": "stories",
+    "chapterCount": 9,
+    "paragraphCount": 1232,
+    "charCount": 297788
+  },
+  {
     "slug": "the-story-of-gosta-berling",
     "title": "The Story of Gösta Berling",
     "author": "Selma Lagerlöf",
@@ -20149,6 +20622,17 @@
     "charCount": 79290
   },
   {
+    "slug": "the-high-deeds-of-finn",
+    "title": "The High Deeds of Finn",
+    "author": "T. W. Rolleston",
+    "year": "1910",
+    "pubYear": 1910,
+    "genre": "adventure",
+    "chapterCount": 25,
+    "paragraphCount": 1096,
+    "charCount": 288775
+  },
+  {
     "slug": "germania",
     "title": "Germania",
     "author": "Tacitus",
@@ -20312,6 +20796,17 @@
     "chapterCount": 10,
     "paragraphCount": 1537,
     "charCount": 566638
+  },
+  {
+    "slug": "one-of-cleopatras-nights",
+    "title": "One of Cleopatra’s Nights",
+    "author": "Théophile Gautier",
+    "year": "1838",
+    "pubYear": 1838,
+    "genre": "fantasy",
+    "chapterCount": 7,
+    "paragraphCount": 1237,
+    "charCount": 384034
   },
   {
     "slug": "the-kural",
@@ -21026,6 +21521,17 @@
     "charCount": 801465
   },
   {
+    "slug": "the-republic-of-the-southern-cross",
+    "title": "The Republic of the Southern Cross",
+    "author": "Valery Bryusov",
+    "year": "1907",
+    "pubYear": 1907,
+    "genre": "scifi",
+    "chapterCount": 9,
+    "paragraphCount": 648,
+    "charCount": 209663
+  },
+  {
     "slug": "blood-and-sand",
     "title": "Blood and Sand",
     "author": "Vicente Blasco Ibáñez",
@@ -21035,6 +21541,28 @@
     "chapterCount": 10,
     "paragraphCount": 2411,
     "charCount": 591153
+  },
+  {
+    "slug": "the-cabin",
+    "title": "The Cabin",
+    "author": "Vicente Blasco Ibáñez",
+    "year": "1898",
+    "pubYear": 1898,
+    "genre": "fiction",
+    "chapterCount": 10,
+    "paragraphCount": 1308,
+    "charCount": 321682
+  },
+  {
+    "slug": "the-dead-command",
+    "title": "The Dead Command",
+    "author": "Vicente Blasco Ibáñez",
+    "year": "1909",
+    "pubYear": 1909,
+    "genre": "fiction",
+    "chapterCount": 12,
+    "paragraphCount": 2005,
+    "charCount": 580200
   },
   {
     "slug": "les-miserables",
@@ -21868,6 +22396,17 @@
     "chapterCount": 31,
     "paragraphCount": 126,
     "charCount": 32288
+  },
+  {
+    "slug": "tales-of-the-caravan-inn-and-palace",
+    "title": "Tales of the Caravan, Inn, and Palace",
+    "author": "Wilhelm Hauff",
+    "year": "1826",
+    "pubYear": 1826,
+    "genre": "children",
+    "chapterCount": 17,
+    "paragraphCount": 2301,
+    "charCount": 678167
   },
   {
     "slug": "basil",

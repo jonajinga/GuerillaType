@@ -22,10 +22,12 @@ ogImageAlt: "Recipes on GuerillaType: an old cookbook's recipes to type"
 {% infoSheet "recipes-about", "About the recipes", "recipes-mode" %}
   <div class="corpus-about">
     <p>{{ recipes.items.length | num }} recipes from Fannie Merritt Farmer's <cite class="work">The Boston Cooking-School Cook Book</cite>, in the book's own words. Choose a chapter, or search by name or ingredient.</p>
-    <p>Press a recipe to type it, or Read to read it first. You type a fraction with a slash, such as 1/2 or 1 1/2. A check marks one you typed to the end at 80% accuracy or better.</p>
+    <p>Press a recipe to type it, or Read to read it first. You type a fraction with a slash, such as 1/2 or 1 1/2.</p>
+    <p>A check marks one you typed to the end at 80% accuracy or better.</p>
     <p>{{ time.basisText(timeDefaultWpm) }}</p>
     {%- if src %}
-    <p>From <cite class="work">{{ src.title }}</cite>, by {{ src.by }}, first printed in {{ src.first }}; this is the {{ src.printed }}. {{ src.rights }} Typed from <a href="{{ src.url }}" rel="noopener">{{ src.host }}</a>.</p>
+    <p><cite class="work">{{ src.title }}</cite>, by {{ src.by }}, first printed in {{ src.first }}; this is the {{ src.printed }}. <a href="{{ src.url }}" rel="noopener">{{ src.host }}</a></p>
+    <p><a href="/license/#recipes">Public domain</a></p>
     {%- endif %}
   </div>
 {% endinfoSheet %}

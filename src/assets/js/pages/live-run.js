@@ -499,6 +499,13 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     w.innerHTML = `${icon("eye")}<span class="live-watching__n">${n} watching</span>`;
     return w;
   }
+  /* Live is said only of a race with a person in it (plans/racing.md,
+     RC1): another seat that races, or somebody on this text on the open
+     track. A Race now against recordings alone is a race, and is not
+     called live, in its bar, at its finish, or to a screen reader. */
+  const liveRace = () => !S.rn
+    || [...S.seats.values()].some((x) => x.n !== S.me && (!S.racers || S.racers.has(x.n)))
+    || ((S.rn.ahead || []).length + (S.rn.others || []).length) > 0;
   function liveMark(n, always = false) {
     const mark = el("p", "live-mark");
     mark.innerHTML = `${icon("radio")}<span>Live</span>`;
@@ -664,7 +671,8 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     panel.replaceChildren();
     const h = el("h2", "ranked-panel__title", S.rn.past ? pastTitle(S.rn.past.day) : "Race now");
     h.id = `${P}-title`;
-    panel.append(liveMark(0), h);
+    if (liveRace()) panel.append(liveMark(0));
+    panel.append(h);
     /* The quick start (release 978): a Race now's room calls the countdown
        half a second after this page reaches it, so the text is about to
        take this panel's place. Its seats are not drawn for that moment:
@@ -928,7 +936,9 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
       if (alone && !S.guest) {
         const rn = btn(`${P}-race-now`, "Race now", "btn btn--quiet");
         rn.addEventListener("click", () => location.assign("/race/#now"));
-        line.append(el("span", "", "Rather not wait? "), rn, el("span", "", ", or "), now, el("span", "", " as a recorded duel."));
+        /* "or", with no comma: a comma after a button stood apart from it
+           by the button's own padding (seen December 26, 2026). */
+        line.append(el("span", "", "Rather not wait? "), rn, el("span", "", " or "), now, el("span", "", " as a recorded duel."));
       } else line.append(el("span", "", "Rather not wait? "), now, el("span", "", " as a recorded duel."));
       panel.append(line);
     }
@@ -1354,6 +1364,8 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
         a.tr.samples.push({ i: (S.text || "").length || (a.tr.samples.length ? a.tr.samples[a.tr.samples.length - 1].i : 0), ms: m.ms });
       });
       c.on("seat", (m) => { if (a && m.n === a.seatN && m.here === false && a.tr.fin === null) a.here = false; else if (a && m.n === a.seatN && m.here === true) a.here = true; });
+      /* What the person ahead wears and their body, as their room says. */
+      c.on("look", onLook);
       c.on("closed", gone);
       c.connect();
     })));
@@ -2113,10 +2125,14 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
   function onAgain(m) {
     if (m.n === S.me) return;
     S.againFrom = m.n;
-    if (group()) return;
     const t = seatOf(m.n);
-    const line = document.getElementById(`${P}-again-line`) || document.getElementById(`${P}-again-note`);
-    if (t) {
+    /* In a group too (the fault of December 26, 2026: after a group race,
+       when somebody pressed Race again, the others' results said nothing,
+       and they might leave). The line stands by Race again, which is the
+       one press that joins them. A person back in the lobby has its own
+       line, and is not told twice. */
+    const line = group() ? document.getElementById(`${P}-again-note`) : document.getElementById(`${P}-again-line`) || document.getElementById(`${P}-again-note`);
+    if (t && (!group() || line)) {
       say(`${t.handle} wants to race again.`);
       if (line && !S.asked) line.textContent = `${t.handle} wants to race again.`;
     }
@@ -2380,6 +2396,10 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     document.body.classList.add("is-ranked");
     document.body.classList.add("is-live");
     barTitle.textContent = `${S.words} words`;
+    /* By style, not the hidden property: the mark's icon is an SVG
+       element, which has no such property, and it stayed when the word
+       went (seen in a picture, December 26, 2026). */
+    for (const c of [...barMark.children]) if (c !== barTitle) c.style.display = liveRace() ? "" : "none";
     bar.hidden = false;
     places.hidden = false;
     /* While the race runs, the racers' rows are not drawn, so nothing but
@@ -2785,7 +2805,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     const note = el("p", "ranked-result__friend-note");
     note.id = `${P}-again-note`;
     note.setAttribute("role", "status");
-    if (!group() && S.againFrom >= 0 && t) note.textContent = `${t.handle} wants to race again.`;
+    if (S.againFrom >= 0 && seatOf(S.againFrom) && !(S.rn && group())) note.textContent = `${seatOf(S.againFrom).handle} wants to race again.`;
     row.after(note);
     /* One line on what an account adds, and the race goes no further. */
     if (solo) {
@@ -2857,10 +2877,10 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     const head = resultsEl.querySelector(".results__head");
     box = el("section", "ranked-result live-result");
     box.id = `${P}-result`;
-    box.setAttribute("aria-label", group() ? "Live race" : "Live duel");
+    box.setAttribute("aria-label", !liveRace() ? "Race" : group() ? "Live race" : "Live duel");
     const eyebrow = el("p", "ranked-result__eyebrow");
     /* "Live duel, 10 words": who raced is the list under it (release 564). */
-    eyebrow.innerHTML = `${icon("radio")}<span>${group() ? "Live race" : "Live duel"}${S.words ? `, ${S.words} words` : ""}</span>`;
+    eyebrow.innerHTML = `${liveRace() ? icon("radio") : icon("flag")}<span>${!liveRace() ? "Race" : group() ? "Live race" : "Live duel"}${S.words ? `, ${S.words} words` : ""}</span>`;
     if (S.watching > 0) eyebrow.append(watchingSpan(S.watching));
     verdict = el("p", "ranked-result__verdict live-result__verdict");
     verdict.id = `${P}-verdict`;
@@ -2915,10 +2935,11 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
 
   return {
     board: null,
-    get label() { return group() ? "Live race" : "Live duel"; },
+    get label() { return !liveRace() ? "Race" : group() ? "Live race" : "Live duel"; },
     get caption() {
       if (group()) {
         const n = others().length;
+        if (!liveRace()) return `Race: ${S.words} words, with ${n === 1 ? "1 other" : `${n} others`}.`;
         return `Live race: ${S.words} words, with ${n === 1 ? "1 other" : `${n} others`}.`;
       }
       return them() ? `Live duel: ${S.words} words, with ${them().handle}.` : `Live duel: ${S.words} words.`;

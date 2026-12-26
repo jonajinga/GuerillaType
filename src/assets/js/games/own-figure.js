@@ -5,12 +5,17 @@
 import { figureSvgWith } from "../og/figure.js";
 import { parsePicture } from "../og/picture.js";
 import { loadDepotItems, outfitSvgLoaded } from "../og/outfit-lazy.js";
-import { shownPicture } from "../social/my-picture.js";
+import { shownPicture, myBodyValue } from "../social/my-picture.js";
 import { ownWorn } from "../social/worn.js";
 
 export async function ownFigure({ ink = "#0c0f13", paper = "#f4ead6" } = {}) {
   let mark = {}, worn = [];
   try { const mine = parsePicture(shownPicture()) || {}; if (mine.kind === "mark") { mark = mine; worn = ownWorn(); } } catch { /* the plain gorilla will do */ }
   try { await loadDepotItems(worn); } catch { /* and without what it wears */ }
-  return (o) => { try { return figureSvgWith(outfitSvgLoaded, { who: mark.who, band: mark.band, worn, ink, paper, seed: "sky", ...o }); } catch { return null; } };
+  /* frame: true asks for the player's own body, from the front and whole
+     (plans/gorilla-body.md). A stage asks for it; the body is read here.
+     These stages are painted and the figure's ink is dark, so a coat is its
+     deep fur whatever the theme. */
+  let body = ""; try { body = myBodyValue(); } catch { body = ""; }
+  return (o) => { try { const how = { ...o }; if (how.frame === true) { how.frame = body; how.dark = false; } return figureSvgWith(outfitSvgLoaded, { who: mark.who, band: mark.band, worn, ink, paper, seed: "sky", ...how }); } catch { return null; } };
 }
