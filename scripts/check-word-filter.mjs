@@ -55,8 +55,10 @@ const { BLOCKED_BY_LANG, langOf } = await mod("src/assets/js/engine/wordfilter-l
    the blocked words with the new English lists. "The Owl and the
    Pussy-Cat" is Edward Lear's poem (1871), a picture story typed as he
    wrote it: only its whole title passes, since every sentence of ours
-   calls her the Cat (the owner, December 23, 2026). */
-const NAMES = [/\bThe Owl and the Pussy-Cat\b/g, /\bMoby[- ]Dick\b/gi, /\bPhilip K\. Dick\b/g, /\bof[- ]human[- ]bondage\b/gi];
+   calls her the Cat (the owner, December 23, 2026). "A Negro Explorer at
+   the North Pole" is Matthew Henson's own title for his own account (1912):
+   the whole title passes, and the word by itself does not. */
+const NAMES = [/\bThe Owl and the Pussy-Cat\b/g, /\bMoby[- ]Dick\b/gi, /\bPhilip K\. Dick\b/g, /\bof[- ]human[- ]bondage\b/gi, /\ba[- ]negro[- ]explorer[- ]at[- ]the[- ]north[- ]pole\b/gi];
 const unname = (t) => NAMES.reduce((s, re) => s.replace(re, " "), String(t));
 
 console.log("\nA. whole words only, by language");

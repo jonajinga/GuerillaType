@@ -152,6 +152,7 @@ export function openUnit({ root, unit, story, scene, go, last, full, whole }) {
     $("story-end-title").focus({ preventScroll: true });
   }
 
+  if (unit.close) { $("unit-close").textContent = unit.close; $("unit-close").hidden = false; }
   $("unit-read").textContent = `Checked against ${unit.sources.length} ${unit.sources.length === 1 ? "source" : "sources"} on ${new Date(`${unit.day}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}`;
   $("unit-sources").replaceChildren(...unit.sources.map((s) => {
     const li = document.createElement("li"), a = document.createElement("a");
