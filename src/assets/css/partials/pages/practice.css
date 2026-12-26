@@ -1013,7 +1013,9 @@ html.is-live-boot #tt-mode-summary,body.is-live-room #tt-mode-summary,html.is-li
 /* Beneath the road on a wide screen, where the lanes gave the names. */
 .race-track__key{display:none;margin-top:var(--space-2);min-height:1.5rem;align-items:center}
 @media (min-width:640px){.race-track__key{display:flex}}
-/* Over the road until Go, on a phone, which has no room beneath. */
-.race-track__names{position:absolute;inset:var(--space-2) var(--space-2) auto;padding:var(--space-1) var(--space-2);border-radius:var(--radius-1,8px);background:color-mix(in oklab,var(--bg-0) 88%,transparent);color:var(--fg-0);z-index:1}
-.race-track__names[hidden]{display:none}
+/* Under the text until Go, on a phone, in the place of the sentence that says how many are racing: the road is left to the cars. */
+.race-track__names{margin-top:var(--space-2)}
 @media (min-width:640px){.race-track__names{display:none}}
+@media (max-width:639.98px){#tt-caption:has(+ .race-track__names){display:none}}
+/* The numeral on the road: in its frame, in the open half, clear of the cars at the line and of the line of progress, in the road's cream with a dark edge, which reads on every land in both themes. Its size and its motion are the one numeral's. */
+.race-track--road .live-count{inset:var(--road-top,0px) 0 auto 50%;height:calc(clamp(150px,24vw,260px) - var(--road-top,0px) - var(--road-foot,0px));color:#f4ead6;-webkit-text-stroke:.06em #0c0f13;paint-order:stroke fill;text-shadow:0 .03em .1em rgb(12 15 19 / .5)}

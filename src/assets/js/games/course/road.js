@@ -125,9 +125,9 @@ export function createRoad(host, { rival: who = { id: "toad" }, others = [], pla
     let want = n * STEP; if (st.over) want = st.over === 2 ? Math.min(len - 90, n * STEP + 40) : len + 118;
     const was = st.you; /* smoothed twice, so that a key's push is no shiver */ const soon = 1 - Math.exp(-dt * 13); st.want += (want - st.want) * (st.over ? 1 : soon); st.you += (st.want - st.you) * (st.over ? 1 - Math.exp(-dt * 2.6) : soon); const v = dt > 0 ? (st.you - was) / dt : 0; st.v += (v - st.v) * Math.min(1, dt * 9);
     if (st.home && st.out < 2600) st.out += dt * Math.max(0, Math.min(420, (st.t - st.home - 0.6) * 220));
-    const gone = m * STEP + (st.over === 2 || m >= chars ? 104 : 0) + st.out, wasR = st.rival; st.rival += (gone - st.rival) * (m >= chars ? 1 - Math.exp(-dt * 3) : 1 - Math.exp(-dt * 12)); st.rv += ((dt > 0 ? (st.rival - wasR) / dt : 0) - st.rv) * Math.min(1, dt * 9);
+    const gone = m * STEP + (st.over === 2 || m >= chars ? 104 : 0) + st.out - (more.length ? 80 * Math.max(0, 1 - m / 20) : 0), wasR = st.rival; st.rival += (gone - st.rival) * (m >= chars ? 1 - Math.exp(-dt * 3) : 1 - Math.exp(-dt * 12)); st.rv += ((dt > 0 ? (st.rival - wasR) / dt : 0) - st.rv) * Math.min(1, dt * 9);
     /* The others: each stands back in a row at the start and comes to its true place within the first words, so that seven are not drawn on one spot; and those who are home stand along the road past the gate. */
-    if (list) for (const o of more) { const c = Math.min(chars, list[o.i] || 0), to = c * STEP + (c >= chars ? 104 + (o.i % 4) * 46 : 0) - (o.i + 1) * 26 * Math.max(0, 1 - c / 20); o.at += (to - o.at) * (1 - Math.exp(-dt * 12)); }
+    if (list) for (const o of more) { const c = Math.min(chars, list[o.i] || 0), to = c * STEP + (c >= chars ? 104 + (o.i % 4) * 46 : 0) - (160 + o.i * 26) * Math.max(0, 1 - c / 20); o.at += (to - o.at) * (1 - Math.exp(-dt * 12)); }
     st.roll += st.you - was + (st.slip > 0.4 ? dt * 260 : 0); st.rroll += st.rival - wasR; st.key -= dt; st.slip = Math.max(0, st.slip - dt * 3.2);
     st.hop += st.hopV * dt; st.hopV -= 520 * dt; if (st.hop < 0) { st.hop = 0; st.hopV = 0; }
     st.tilt += ((Math.max(-1, Math.min(1, (v - st.v) / 420)) * -0.035 + (reduced ? 0 : Math.sin(st.t * 34) * 0.03 * st.slip)) - st.tilt) * Math.min(1, dt * 16);
