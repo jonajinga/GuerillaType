@@ -781,6 +781,21 @@ button.trading-card:focus-visible{outline:2px solid var(--ring,var(--focus));out
 .rating-view{max-width:24rem;margin-bottom:var(--space-4)}
 .rating .rating-week{max-width:34rem;margin:0}
 .rating-week > .glist + .glist{margin-top:var(--space-4)}
+/* Find a codename stands off the card above it as every group does, and
+   Leave weekly leagues has the gap between parts and no more. */
+.rating-week > .wl-before{margin-top:var(--space-4)}
+.rating-week .wl-leave{margin-top:0}
+/* The switch says This week, so the card over the league says only when
+   the week resets. */
+.rating-week .wl-hero .lb__reset::before{content:none}
+/* Find and Your place are one kind of button and one height; on a phone
+   the field has the line to itself and the two share the line under it. */
+.rating .lb-find__form .btn,.rating .lb-find__form .btn.btn--quiet{min-height:44px;background:var(--bg-2);color:var(--fg-0);border-color:transparent;box-shadow:none}
+.rating .lb-find__form .btn:hover,.rating .lb-find__form .btn:focus-visible{background:var(--bg-3)}
+@media (max-width:767.98px){
+  .rating .lb-find__field{flex-basis:100%}
+  .rating .lb-find__form .btn{flex:1 1 0}
+}
 .rating-week > .glist:not(:has(> :not([hidden]))){display:none}
 /* On a wide screen a name and its figure stay within one glance: your
    rating stands at the left and the season's list at the right, each a
@@ -806,6 +821,10 @@ button.trading-card:focus-visible{outline:2px solid var(--ring,var(--focus));out
 .od-comp__place{flex:none;width:1.5rem;text-align:right;font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;color:var(--fg-1)}
 .od-comp__points{flex:none;margin-left:auto;padding-left:var(--space-3);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;white-space:nowrap}
 .od-comp__row .plist__sub{white-space:nowrap}
+/* A long codename takes a second line and never runs under the points:
+   a codename is set never to wrap, and here it may. */
+.od-comp__row .plist__who{min-width:0}
+.od-comp__row .plist__name,.od-comp__row .plist__name .codename{min-width:0;white-space:normal;overflow-wrap:anywhere}
 .od-comp__row[aria-current]{box-shadow:inset 3px 0 0 var(--fg-0)}
 
 /* Groups, the Apple way (family F, 23 November 2026; the board's F4;

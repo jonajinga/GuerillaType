@@ -111,6 +111,14 @@ console.log("\nG. every script and stylesheet address carries the build's ?v=");
     const isJs = f.endsWith(".js") && f.startsWith(join(SITE, "assets", "js"));
     if (f.endsWith(".html")) {
       text = text.replace(/<script data-late-modules>([\s\S]*?)<\/script>/g, (all, body) => { late++; if (!/v="\?v=[\w.-]+"/.test(body) || !/l\.href=m\[i\]\+v/.test(body)) lateBad.push(f.slice(SITE.length)); return ""; });
+      /* The welcome's own script holds the version in a name, and adds it to
+         a list of modules it preloads and to an address it imports. Each is
+         let by only where that very name is added. */
+      for (const [, name] of text.matchAll(/\b([\w$]+)\s*=\s*"\?v=[\w.-]+"/g)) {
+        const n = name.replace(/\$/g, "\\$");
+        text = text.replace(new RegExp(String.raw`\[(?:"/assets/js/[^"\]]+\.js",?)+\]\.forEach\(function\s*\((\w+)\)\s*\{[^}]*\.href\s*=\s*\1\s*\+\s*${n}\b`, "g"), "");
+        text = text.replace(new RegExp(String.raw`"/assets/js/[^"]+\.js"\s*\+\s*${n}\b`, "g"), "");
+      }
       if (/<script type="module" src="\/assets\/js\/main\.js/.test(text) && !/window\.__cssVersion="[\w.-]+"/.test(text)) noVersion.push(f.slice(SITE.length));
     }
     const runtime = isJs && /window\.__cssVersion|\bVQ\b|new URL\(import\.meta\.url\)\.search/.test(text);

@@ -522,7 +522,7 @@ if (B) {
   const tip = await p.evaluate(() => document.getElementById("today-daily").getAttribute("data-tip"));
   chk(tip === "The daily text changes at midnight UTC.", "the daily text's row says when it changes", tip);
   const foot = await p.evaluate(() => ({ note: !!document.querySelector("#today .glist__footnote"), window: [...document.querySelectorAll("#page-about p")].map((x) => x.textContent.replace(/\s+/g, " ").trim()) }));
-  chk(!foot.note && foot.window.includes(`The day’s picks, shortest first: ${SET_SENTENCE}.`) && foot.window.includes("The same for everyone, and new each day at your own midnight. The daily text changes at midnight UTC.") && foot.window.includes("Typing times use your recent speed, or 40 wpm until you have runs."), "the information window names the set, says when the day changes, and says the times use the recent speed, or 40 wpm with no runs", JSON.stringify(foot));
+  chk(!foot.note && foot.window.includes(`The day’s picks, shortest first: ${SET_SENTENCE}.`) && foot.window.includes("The same for everyone, and new at your own midnight. The daily text changes at midnight UTC.") && foot.window.includes("Typing times use your recent speed, or 40 wpm until you have runs."), "the information window names the set, says when the day changes, and says the times use the recent speed, or 40 wpm with no runs", JSON.stringify(foot));
 
   /* One pick of every kind opens ready to type; a text typed whole
      begins as its source does. */

@@ -16,17 +16,86 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - What a law is (art/stories/what.mjs): three shelves fill in turn, one for each kind of law, and the Constitution lies under all three. How a bill becomes a law (art/stories/bill.mjs): one made-up bill goes through a house that is open at the front, and the story ends in two ways.
 - A source can be named in a unit's list and not linked, where its page is not one to send a child to (`credit` in the unit's file). check-courses counts both kinds.
 
-## Release tba: one breath, in The body (2026-12-26)
+## Release 1075: a friend's own body in a Boss raid (2026-12-26)
+
+- In a raid every seat but the player's own turned to face us in the plain body of its kind (release 1036), because a room carried no body. The room now tells each page how every seat looks (release 1055's look message), and the page's `seatArt` gives a seat's `worn` and `body`. `figureFor` in `games/bout/battle.js` takes both: a friend's seat stands in the body they chose, wearing what their picture wears. A seat the game plays, a guest, and a person who chose no body stand in the plain body of their kind, as before.
+- What the other seats wear is loaded before the figures are made (`loadDepotItems`), since the loaded drawer leaves out, without a word, anything whose drawing has not arrived. Everything is read once as the round's figures are made, so nothing changes in the middle of a round.
+- The figure gate failed on the train's head since release 1055, by a rule of this session's own: every game file that names a frame must itself read how much taller to draw the figure. Keep the Fire names the option in `games/fire.js` and makes the figure in `games/fire-stage.js`, which reads it. The rule now accepts a file whose own stage file reads the size.
+- The word-games session, whose file it is, asked that this session make the change. Tug of War makes its seats in `bout/pull.js` from the side and waits for the side body.
+
+## Release 1074: the oldest long facts read again at their sources (2026-12-26)
+
+- Fifty of the 762 long facts live before release 1051, drawn by a seed written down first, and then the other 422 of the nine rated sets, were read whole at their pages by fresh readers (notes/fifty-live-facts.md). None was false in its main point. Twenty were false in a detail and 90 loosely said, and those are mended; two were cut.
+- No run stood on any board of facts on December 26, 2026, so the nine frozen files are written again, and `rating` holds the new sums and allows a set of 40 to 50. **Count the runs again just before this goes live.**
+- The rules for whoever writes the next facts are in plans/facts.md and notes/facts-helper.md.
+
+## Release 1073: shorter notices and notes (2026-12-26)
+
+- The inbox's notices and its help, and the notes of about twenty other pages, are cut to what a person needs. A notice no longer says to press the button that stands under it. Nothing about coins, privacy, errors, or deleting is cut.
+
+## Release 1072: one breath, in The body (2026-12-26)
 
 - The fourth unit of The body, Breathing, for age 11 and up (art/stories/air.mjs, art/subjects/body-breathing.mjs). Twelve lines, six terms, and six questions, from four pages of public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-breathing.md). One small cloud of air is followed in by the nose, down to one air sac, and out again. No line or caption says "you", nobody is told how to breathe, and no movement in the drawing goes round.
 - The institute that three of the pages come from asks to be named in words of its own, so they stand as the publisher in the unit's list.
 
-## Release tba: a new subject, The body (2026-12-26)
+## Two articles of the guide are found by the words people ask with (2026-12-26)
+
+- The guide's index leaves out the list of people in Off the Earth's article: the names stand on that page alone, and `public-clean` found them in the index's files. The index's last line also no longer stops on a list that is now in parts.
+- `auto-advance` reads the words that the physical keyboard's setting has now.
+- `guide-questions` missed 2 of 625: which keys go to the lessons or the stats, and how long a race can be seen. Newer articles on starting out and on watching a race had taken their places. The two articles' `asks` hold those words now; no page of the guide changes.
+- `search` waits a second on the results card before it presses "/", since a key within a second of typing is no shortcut there (release 1057). `site-hygiene` knows how the welcome's own script adds the version to the modules it asks for.
+
+## Release 1071: puzzles, dictation, and endurance come when asked for (2026-12-26)
+
+- `pages/puzzle-run.js`, `dictation-run.js`, and `endurance-run.js` are asked for by the address that names them, before its first text, and by no other run: 228 scripts in place of 234 (`plans/front-page-speed.md`, step 2). Speech stays: the test reader is there for every screen reader, and the rest shares its files.
+- `boot()` asks again for the puzzles' part if a change without a new page ends on a puzzle. If it cannot come, the page says so in the words it has.
+- A run that earns nothing, ended before the card's late parts had come, moved the buttons up by 58 px on a phone when they came, and one typed with Save results off moved the whole card down for its note. Both stay where they are now (`first-load`, section E).
+- Gate: `first-load`, section F. Its ceilings go down to 228 files and 502 KB.
+
+## Release 1070: the long facts by topic, from the data host (2026-12-26)
+
+- plans/facts.md, "The Facts page and the data host". The long facts are kept a file to a topic and served from the data host. **Run `npm run r2-sync` before the deploy.**
+- /facts/ asks for a topic when its fold is opened, with a line and Try again when the host does not answer. Each topic has a plain page, /facts/<topic>/, sixteen in all.
+- Next and Previous on a fact stay in its topic, in the reader and on the practice page. /data/long-facts.json and the eight numbered files are gone; a page left open from before the deploy says that a long fact did not load, until it is reloaded.
+- Gates: `long-facts` holds each of these pages under 60 KB compressed, and `facts` opens the folds, cuts the host off, and tries again. `r2-data` knows the folder.
+
+## Release 1069: the text before the keys (2026-12-26)
+
+- Release 1039 drew the site's keys in the first paint with the text, and the text waited for them. On a phone slowed four times, on a line of 3.2 Mbit/s with 100 ms of delay, pages compressed as the site sends them, the middle of 15 rounds by turns: the text of a test came at 781 ms, from 728 before that release. It now comes at 748, a lesson's at 774 (from 810, and 754 before), and a book page's at 862 (from 912, and 840 before).
+- The first letter, typed as soon as it can be, shows at 838 ms in a test (857 in release 1039), 884 in a lesson (927), and 999 on a book page (1,046). None was lost in 135 rounds.
+- The keys are drawn in the moment after the first frame (`partials/practice/early-keys.njk`), 34 to 66 ms later on that slowed phone. Their room is reckoned by the styles until then (`--vkbd-room` in `virtual-keyboard.css`), so nothing moves when they come. A size or a count of rows that is not the usual one is set on the body while the page is still almost empty; set later, on the root, it cost some 20 ms, since the browser works out every style again.
+- What is left, about 20 ms at that speed, is the rules for the page with the keys up, and the page's few more bytes. About 5 of it is other work in the train.
+- Gate: `touch-keyboard`, section F: the text first, and the same room before and after the keys come, on five screens.
+
+## Release 1068: a new subject, The body (2026-12-26)
 
 - A ninth subject, The body, after The Earth, and the first unit written for it, The heart and the blood, for age 11 and up (art/stories/heart.mjs, art/subjects/body-heart.mjs). Twelve lines, six terms, and six questions, from four pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-heart.md). One red blood cell with a white ring is followed twice through the heart. By the rule of plans/the-body.md every sentence and caption stands on a page of the National Library of Medicine, and the notes name the words that carry it. Each unit of the subject ends with a line on whom to ask, which the page takes from the subject (close), and check-courses holds it.
 - The second unit of The body, Eating, for age 11 and up (art/stories/eat.mjs, art/subjects/body-eating.mjs). Twelve lines, six terms, and six questions, all twelve lines from one page of a public body, read against it by somebody who had not written them, and signed (notes/boards/stories/unit-eating.md). One bite of a sandwich is followed from the mouth to the end. Its starch is a chain of beads, its protein a chain of blocks, and its fat one piece, and each comes apart only where a page says so.
 - The third unit of The body, Seeing and hearing, for age 11 and up (art/stories/see.mjs, art/subjects/body-senses.mjs). Twelve lines, six terms, and six questions, from three pages of public bodies, one of them made for children, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-senses.md). One hand bell is rung once. Its light is followed through an eye and its sound through an ear, step for step alike, to the brain. The words tell what an eye and an ear do, and never what anybody sees or hears.
 - Subjects sets three folded cards to a row, since there are nine, and two where the text is large or the page very narrow. All of them are on the first screen, and the page is shorter than it was with eight. On a phone the arrow stands on the picture's corner, so that a name has the whole width.
+
+## Release 1067: First keys, a second hill, for the hands (2026-12-26)
+
+- Release Y3 of `plans/young-children.md`. The path is two hills now, as decided past twelve stops: the first holds Play, the name, the letters, and the words; the second, at dusk, holds Two bumps, Echo, and Rest. A signpost leads from one to the other, and the page opens on the hill of the stop that is next.
+- The hands (`firstkeys/hands.js`) are redrawn: one outline to a hand, creases where a finger bends, a soft second tone, and a wrist that runs off the picture. They lie over the keys with each fingertip on its own key, measured from the drawn keys so that they fit every layout, and the thumbs rest on a long key drawn beneath. The finger that should press is brass. Nothing says a finger was wrong, since the page cannot know.
+- Echo (`firstkeys/echo.js`, `places/echo.js`): four frogs, each with a key and a note. Five tunes of two to four keys; the child plays each back. No clock: a tune waits and comes again by itself, and a wrong key brings it back a little slower.
+- Rest (`firstkeys/rest.js`, `places/rest.js`): the fingers come down on the eight resting keys, bump first, and are held while two owls sleep and five stars come out. It is also the test of whether a hand can hold four keys at once. Where a keyboard cannot feel eight keys together, each hand takes its turn.
+- On a screen with no keyboard of its own, a stop of the second hill shows its place and says "This one needs a real keyboard."; the first real key begins it. Until now the two bumps were left out there.
+- `child-start` holds the two hills, the way between them, the hands under the keys, and the stop with no keyboard.
+- Not tried yet: no child has played it, no real slow tablet has drawn it, and nobody has listened to its voice or its notes.
+
+## Release 1066: the road in a race has sounds (2026-12-26)
+
+- The road in a live race takes Typing Race's own sounds (`games/course/tunes.js`, unchanged): a note for each right key, the engine by the racer's own speed, and a few bars at their line. The maker is laid in the countdown and kept shut until the first key, and every sound is made from the page's frame, never from a key (`live/road-track.js`).
+- The games' switch (`gameSounds`) governs it, with the games' volume and Mute all sounds. A quiet switch, Game sounds, stands beside Leave while the road is the track; the code that saves the choice is asked for at the press, so the typing page carries none of it.
+- `scripts/check-live.mjs`: three checks of the sounds, and the watchers' check of the race's bar now allows the switch.
+
+## The privacy and license pages under their calm ceilings (2026-12-26)
+
+- `calm` failed on three measures of the two pages, and no ceiling moves.
+- **License.** Nine entries each said why an old text may be here. That is said once, at the head of the list, as is where the transcriptions come from. The page is 43.5 screens on a phone, where it was 46.9 and may be 46.5, and 31.3 at 1440 px. No work, maker, printing, or license is left out.
+- **Privacy.** What is counted stands second, before Wikipedia articles. In the build without accounts it begins with a plain sentence, so the first screen of a phone holds nine controls again. No sentence is cut; one says "the analytics" where it said "the analytics below".
+- `share-copy` took "Aggregate analytics" for the end of the sharing section. It ends now at Messages, which follows it in both builds.
 
 ## Release 1065: the two of a duel by name, and first load under its ceiling (2026-12-26)
 
@@ -173,6 +242,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Calm: `/leagues/` gives up its ceilings; the week has its own, `rating-week`, from a first measure (42 and 85 words, 11 controls, where the old page had 52, 95 and 9); `/rating/` may show 14 controls in the first screen, for the switch (`plans/quiet.md`), and its words come down to what is measured.
 - Gates changed with what they pin: `leagues` (the page is Rating's week; the old address has a redirect and no page).
 
+- Small mends after a look (the coordinating session, December 26, 2026): Find a codename stands off the card above it, and no empty gap is left over Leave weekly leagues; Find and Your place are one kind of button and one height, and on a phone share the line under the field; the card over the league says only when the week resets, since the switch already says This week. In a competition's standings a long codename takes a second line and no longer runs under the points on a phone.
 ## Release 1052: the person on a shared picture is the person on the site (2026-12-26)
 
 - `plans/avatar-engine.md`, section 9, the first of what was still to do. The picture of a run made in the browser (`share/local-card.js`) dressed its person through a call of its own, which knew what was worn and nothing else: a person who had made a character with a coat, or put a color on a hat, was shown as the plain gorilla in the hat's first color. It now goes through the one call that draws a person (`lib/og/look.js`, `drawLook`), given what is worn, the colors on the parts, and the body.

@@ -217,13 +217,13 @@ console.log("\nE. the end of a run, before its parts have come");
     await o.p.route(/\/practice-end\.js/, async (r) => { if (line.how === "cut") return r.abort(); if (line.how) await line.how; return r.continue().catch(() => {}); });
     return { ...o, line };
   };
-  const type = async (p) => {
+  const type = async (p, even = false) => {
     await p.waitForFunction(() => window.__ttBooted && window.__tt && window.__tt.target && !window.__tt.finished, null, { timeout: 30000 });
     await p.waitForTimeout(200);
     /* As uneven as a hand: a run whose keys come too evenly is taken for a
        program's and earns nothing (engine/active-time.js), and then its card
        has no line for what was earned. */
-    let i = 0; for (const c of await p.evaluate(() => window.__tt.target)) await p.keyboard.type(c, { delay: 0 }).then(() => p.waitForTimeout([95, 60, 130, 75, 110, 50, 150][i++ % 7]));
+    let i = 0; for (const c of await p.evaluate(() => window.__tt.target)) await p.keyboard.type(c, { delay: 0 }).then(() => p.waitForTimeout(even ? 85 : [95, 60, 130, 75, 110, 50, 150][i++ % 7]));
   };
   const kept = (p) => p.evaluate(async () => {
     const q = JSON.parse(localStorage.getItem("tt:profiles"))[0], held = JSON.parse(localStorage.getItem("tt:held-runs") || "[]"), s = q.sessions || [];
@@ -240,6 +240,13 @@ console.log("\nE. the end of a run, before its parts have come");
       let come; line.how = new Promise((f) => { come = f; }); await p.goto(B + RUN, { waitUntil: "load" }); await type(p); await p.waitForTimeout(600);
       const early = await places(p), held = (await kept(p)).held; come(); await whole(p); await p.waitForTimeout(900); const late = await places(p), k = await kept(p);
       chk(!early.whole && held === 1 && near(early, late) && k.held === 0 && k.n === n && k.runs === n, `end, slow, ${where}, run ${n}: its figures at once, and nothing moves when the rest comes`, JSON.stringify([early, late, held, k.n, k.runs]));
+    }
+    /* Two that earn nothing keep their places as well: keys too even for a hand's, and Save results off. */
+    for (const [n, name] of [[6, "keys as even as a program's"], [6, "Save results off"]]) {
+      if (/^Save/.test(name)) await p.evaluate(() => { const l = JSON.parse(localStorage.getItem("tt:profiles")); l[0].preferences = { ...(l[0].preferences || {}), saveResults: false }; localStorage.setItem("tt:profiles", JSON.stringify(l)); });
+      let come; line.how = new Promise((f) => { come = f; }); await p.goto(B + RUN, { waitUntil: "load" }); await type(p, /^keys/.test(name)); await p.waitForTimeout(600);
+      const early = await places(p); come(); await whole(p); await p.waitForTimeout(900); const late = await places(p), k = await kept(p);
+      chk(!early.whole && near(early, late) && k.n === n, `end, slow, ${where}, ${name}: nothing moves`, JSON.stringify([early, late, k.n]));
     }
     chk(!errors.length, `end, slow, ${where}: no page error`, errors.join(" | ")); await ctx.close();
   }
@@ -262,6 +269,30 @@ console.log("\nE. the end of a run, before its parts have come");
     chk(two.held === 2 && three.held === 0 && three.n === 3 && three.ids === 3 && three.runs === 3 && Object.values(three.days).sort().join() === "1,2" && await p.evaluate(() => { const s = JSON.parse(localStorage.getItem("tt:profiles"))[0].sessions.map((x) => Date.parse(x.at)); return s.every((t, i) => !i || s[i - 1] >= t); }), "end, cut: two runs in a row are two, and yesterday's counts for yesterday, in its place", JSON.stringify([two.held, three.n, three.days]));
     chk(!errors.length, "end, cut: no page error", errors.join(" | ")); await ctx.close();
   }
+}
+
+console.log("\nF. a run of its own kind asks for its own part, and no other run does");
+if (want("kinds")) {
+  const PARTS = ["puzzle-run", "dictation-run", "endurance-run"], { ctx, p, errors } = await open();
+  let asked = [], cut = false;
+  await p.route(new RegExp(`/pages/(${PARTS.join("|")})\\.js`), (r) => { asked.push(/([a-z]+-run)\.js/.exec(r.request().url())[1]); return cut ? r.abort() : r.continue(); });
+  for (const [name, url, part, see] of [
+    ["the timed test", "/", null, "#tt-text .tt-char"],
+    ["a quote", "/practice/?mode=quote", null, "#tt-text .tt-char"],
+    ["mental math", "/practice/?mode=math", "puzzle-run", ".tt-puzzle__item"],
+    ["a proverb", "/practice/?mode=proverb", "puzzle-run", "#tt-text .tt-char"],
+    ["a dictation", "/practice/?mode=quote&dictation=1", "dictation-run", "html[data-dictation]"],
+    ["an endurance run", "/practice/?mode=time&duration=1800&endurance=1", "endurance-run", "html[data-endurance]"],
+  ]) {
+    asked = []; await p.goto(B + url, { waitUntil: "load" });
+    const seen = await p.waitForFunction((q) => window.__ttBooted && window.__tt && window.__tt.target && document.querySelector(q), see, { timeout: 30000 }).then(() => true, () => false);
+    await p.waitForTimeout(1500);
+    chk(seen && [...new Set(asked)].join() === (part || ""), `kinds, ${name}: ${part ? "its own part and no other" : "none of the three"}`, JSON.stringify([seen, asked]));
+  }
+  chk(!errors.length, "kinds: no page error", errors.join(" | "));
+  cut = true; await p.goto(`${B}/practice/?mode=proverb`, { waitUntil: "load" });
+  chk(await p.waitForFunction(() => /did not load/.test(document.body.innerText), null, { timeout: 15000 }).then(() => true, () => false), "kinds: a puzzle whose part cannot come says so");
+  await ctx.close();
 }
 
 await browser.close();

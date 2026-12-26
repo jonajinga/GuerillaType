@@ -19,7 +19,7 @@ import { createBattleStage } from "./battle-stage.js";
 import { boutSound, warmRoom } from "./sound.js";
 import { LAIR as PLACE } from "./places.js";
 import { figureSvgWith } from "../../og/figure.js";
-import { outfitSvgLoaded } from "../../og/outfit-lazy.js";
+import { outfitSvgLoaded, loadDepotItems } from "../../og/outfit-lazy.js";
 import { parsePicture } from "../../og/picture.js";
 import { ownFigure } from "../own-figure.js";
 
@@ -31,13 +31,16 @@ const CAST = [["gorilla", "own"], ["female", "blue"], ["orangutan", "orange"], [
 const HUES = ["#f2d99a", "#6fb1e8", "#f08a5a", "#5cc79e"];
 
 export async function createBattle(host, api, { calm = false, first, party = null }) {
-  /* A figure asked for with its frame set true is a body from the front, drawn and sized by bout/figures.js (plans/gorilla-body.md). The player's own is read by ownFigure. Another seat stands in the plain body of its own kind: what another person chose for their body is not yet sent to a room. */
-  const figureFor = (who, band) => (o) => { try { const how = { ...o }; if (how.frame === true) { how.frame = ""; how.dark = false; } return figureSvgWith(outfitSvgLoaded, { who, band, worn: [], ink: "#0b0f0e", paper: "#f1ead8", seed: "bout", ...how }); } catch { return null; } };
+  /* A figure asked for with its frame set true is a body from the front, drawn and sized by bout/figures.js (plans/gorilla-body.md). The player's own is read by ownFigure. A friend's seat stands in the body they chose and in what their picture wears, as the room told this page before the round (together/net-room.js; the page's seatArt gives both); a seat the game plays, a guest, and a person who chose no body stand in the plain body of their kind. Read once here, so nothing changes in the middle of a round. */
+  const figureFor = (who, band, worn = [], body = "") => (o) => { try { const how = { ...o }; if (how.frame === true) { how.frame = body; how.dark = false; } return figureSvgWith(outfitSvgLoaded, { who, band, worn, ink: "#0b0f0e", paper: "#f1ead8", seed: "bout", ...how }); } catch { return null; } };
   const mineIs = { figureOf: await ownFigure(), color: HUES[0] }, me = party ? party.me : 0;
-  const players = party ? party.seats.map(({ pic, mark: k = 0 }, n) => {
+  /* What the other seats wear is drawn only once its drawings are loaded (og/outfit-lazy.js). */
+  const theirs = party ? party.seats.map((s, n) => (n !== me && s && Array.isArray(s.worn) ? s.worn : [])) : [];
+  if (theirs.some((w) => w.length)) { try { await loadDepotItems([...new Set(theirs.flat())]); } catch { /* the seats stand without what they wear */ } }
+  const players = party ? party.seats.map(({ pic, mark: k = 0, body }, n) => {
     if (n === me) return mineIs;
-    const p = (pic && parsePicture(pic)) || {}, [who, band] = p.kind === "mark" ? [p.who, p.band] : CAST[k % CAST.length];
-    return { figureOf: figureFor(who, band), color: HUES[k % HUES.length] };
+    const p = (pic && parsePicture(pic)) || {}, own = p.kind === "mark", [who, band] = own ? [p.who, p.band] : CAST[k % CAST.length];
+    return { figureOf: figureFor(who, band, own ? theirs[n] : [], own && typeof body === "string" ? body : ""), color: HUES[k % HUES.length] };
   }) : [mineIs];
   const S = createBattleStage(host, { players, me, reduced: api.reduced, top: () => Math.max(84, host.parentNode.querySelector(".gx-boss__top").offsetHeight) - 12 });
 

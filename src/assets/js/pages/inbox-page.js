@@ -248,9 +248,9 @@ export function suggestion(n, names = {}) {
 
 /* Where each ask is answered (15 November 2026): the notice points there. */
 export const ASK_PAGES = {
-  group_invite: { href: "/camps/", aria: "Open Camps, to join or decline" },
+  group_invite: { href: "/camps/", aria: "Join or decline in Camps" },
   partner_ask: { href: "/menu/you/", aria: "Open You, to answer" },
-  book_ask: { href: "/you/books/", aria: "Open Books together, to join or decline" },
+  book_ask: { href: "/you/books/", aria: "Join or decline in Books together" },
 };
 
 /* What a notice says: [line, sub]. The sub ends with the day. `titles`
@@ -333,7 +333,7 @@ export function noticeText(n, titles, names) {
     case "run":
       return [`${who} sent you a run to beat: ${speed(d.wpm)}.`, day];
     case "duel": {
-      const state = n.open ? `Open until ${timeText(n.endsAt)}` : n.endsAt && Date.parse(n.endsAt) > Date.now() ? "You typed it. The result comes when they have." : "This duel has ended.";
+      const state = n.open ? `Open until ${timeText(n.endsAt)}` : n.endsAt && Date.parse(n.endsAt) > Date.now() ? "The result comes when they have typed it." : "This duel has ended.";
       /* A handicap duel (release 58): accept it first, with your own
          average beside the ask; the other sees it only if you do (58.2). */
       if (n.handicap && !n.handicap.accepted) {
@@ -479,9 +479,9 @@ export function noticeText(n, titles, names) {
     case "exchange": {
       const what = d.name === "Secret Santa" ? "Secret Santa" : "gift exchange";
       if (d.what === "invite") return [`${who} invites you to a ${what}.`, day];
-      if (d.what === "drawn") return [`The names are drawn for the ${what}. See who you have.`, day];
-      if (d.what === "moved") return [`The names changed in the ${what}. See who you have now.`, day];
-      if (d.what === "open") return [`The ${what} is open. See what you were given.`, day];
+      if (d.what === "drawn") return [`The names are drawn for the ${what}.`, day];
+      if (d.what === "moved") return [`The names changed in the ${what}.`, day];
+      if (d.what === "open") return [`The ${what} is open.`, day];
       return [`The ${what} is off. What you set aside is back with you.`, day];
     }
     case "gift_news":
@@ -712,7 +712,7 @@ export function mountInbox() {
     } else if (n.kind === "chat" && typeof n.chat === "string" && /^[A-Za-z0-9_-]{8,40}$/.test(n.chat)) {
       box.append(action("Open", "open", { href: `/?chat=${encodeURIComponent(n.chat)}`, aria: "Open the chat" }));
     } else if (n.kind === "message" && n.message) {
-      box.append(action("Open", "open", { href: `/you/messages/#${encodeURIComponent(n.message)}`, aria: "Open the message and the reply" }));
+      box.append(action("Open", "open", { href: `/you/messages/#${encodeURIComponent(n.message)}`, aria: "Open the message" }));
     } else if (n.kind === "board" && Number.isInteger(n.post) && n.post > 0) {
       box.append(action("Open", "open", { href: `/board/${n.post}/`, aria: "Open the post" }));
     } else if (n.kind === "daily_race") {
@@ -795,7 +795,7 @@ export function mountInbox() {
           try {
             const m = await import("../util/theme-choose.js");
             const r = await m.chooseTheme(n.data.id);
-            say(r === "failed" ? "This did not load. Check your connection and try again." : `Your theme is now ${name}. Settings, under Look, changes it.`);
+            say(r === "failed" ? "This did not load. Check your connection and try again." : `Your theme is now ${name}.`);
           } catch {
             say("This did not load. Check your connection and try again.");
           } finally {
@@ -932,7 +932,7 @@ export function mountInbox() {
               location.assign(`/practice/?duel=${encodeURIComponent(d.id)}`);
             } catch (e) {
               b.disabled = false;
-              say(e && e.code === "not_friend" ? `A duel is only between friends. Add ${l.handle} as a friend under You → Friends → People, then send a duel.`
+              say(e && e.code === "not_friend" ? `A duel is only between friends. Add ${l.handle} under You → Friends → People first.`
                 : e && e.code === "open" ? `You already have a duel open with ${l.handle}.`
                 : e && e.code === "off" ? `${l.handle} has duels turned off.`
                 : m.inboxErrorText(e));

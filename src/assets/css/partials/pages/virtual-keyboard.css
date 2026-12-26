@@ -224,8 +224,13 @@ html[data-key-card] .vkbd{transform:translateY(100%)}
   .vkbd::after{left:100%}
 }
 
-/* The page keeps the keyboard's height clear under the text. */
-body.has-vkbd .practice-page{padding-bottom:calc(var(--vkbd-h, 240px) + var(--space-3))}
+/* The page keeps the keyboard's height clear under the text. Before the keys are
+   drawn (practice/early-keys.njk) it is reckoned from the sizes above, which are
+   the same three: the line, the bar, the rows, and the strip under them. */
+body.has-vkbd{--vkbd-room:calc(1px + var(--vkbd-bar, 36px) + var(--vkbd-rows, 4) * var(--vkbd-key, clamp(30px, 8.2svh, 54px)) * var(--vkbd-size, 1) + max(4px, env(safe-area-inset-bottom)))}
+@media (min-width:700px) and (min-height:501px){body.has-vkbd{--vkbd-key:clamp(44px, 6.4svh, 64px)}}
+@media (max-height:500px){body.has-vkbd{--vkbd-key:clamp(28px, 8.2svh, 32px);--vkbd-bar:30px}}
+body.has-vkbd .practice-page{padding-bottom:calc(var(--vkbd-h, var(--vkbd-room)) + var(--space-3))}
 
 @media (prefers-reduced-motion:reduce){
   .vkbd,.vkbd__cap{transition:none}

@@ -1,7 +1,8 @@
 /* The address of the reading data (lib/data-origin.js has the rules).
 
    The books' outlines and parts (/data/books/), the 1911 encyclopedia
-   (/data/eb1911/), the dictionary (/data/dictionary/), the shared poems (/data/poems/), the covers
+   (/data/eb1911/), the dictionary (/data/dictionary/), the shared poems (/data/poems/),
+   the long facts by topic (/data/long-facts/), the covers
    (/assets/img/covers/), and the large pictures of the backgrounds, of
    space, and of the myths come from one base (and the stations' music, /audio/,
    and the picture library, /assets/img/pictures/, which no build holds): this site in a local build
@@ -14,7 +15,7 @@
    scripts of the practice page and the book reader write the same
    address by hand (partials/practice/early-data.njk, typing-shell.njk,
    book-reader.njk), so a file fetched early is the one asked for later. */
-const MOVED = /^\/(?:data\/(?:books|eb1911|dictionary|poems)|assets\/img\/(?:covers|backgrounds|space|myths|moon|off-the-earth|pictures)|audio)\//;
+const MOVED = /^\/(?:data\/(?:books|eb1911|dictionary|poems|long-facts)|assets\/img\/(?:covers|backgrounds|space|myths|moon|off-the-earth|pictures)|audio)\//;
 /* The small pictures a page shows at once stay on this site
    (lib/data-origin.js, STAYS). */
 const STAYS = /^\/assets\/img\/(?:backgrounds|space|myths|moon|off-the-earth)\/(?:sheets\/|[a-z0-9-]+-160\.webp$)/;

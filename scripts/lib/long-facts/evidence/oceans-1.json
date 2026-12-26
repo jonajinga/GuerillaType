@@ -2,7 +2,7 @@
  "batch": "oceans-1",
  "facts": {
   "lf-oceans-0001": {
-   "text": "8d2c2940913649066645b6722f9646cb2409e6f677f2ca970edab48e346a7bb3",
+   "text": "4fc6c54ae29b18522b09e493a380e49ac2ed4af0b6999b8daa9c157bef631641",
    "revision": "1391477089",
    "article": "8115b362615e3df4ec2a450bfb4ae79f2c9d2ed4e002e03760ccfae415eed7a0",
    "source": "5e3b2ec8f06ae16afc13434760ec8753d18eda21c76f7cff0b65632232f55aee",
@@ -97,7 +97,7 @@
    "numbers": []
   },
   "lf-oceans-0010": {
-   "text": "b4b7b9f5d187f6c8fa7533046d399d099bc62820b40cabdfe561ef3c24588632",
+   "text": "b5a6e0dbd87d90cc2950c2d0df9d25d6a802c6bc6a43a0f55739fa71d34f75f3",
    "revision": "1392795120",
    "article": "c28320fac7a4c84bc09cdb353bb27cd2744425cd3321d7d816fdfd33ea4434ce",
    "source": "83c05272a0def12155f1cb65ad8da6abcfefcf1d4f2d07b42b58a286e68cf238",
@@ -161,7 +161,7 @@
    ]
   },
   "lf-oceans-0015": {
-   "text": "03b0c946b5cef1e8d5f1c9139783d93a3438a8108f2f171bc94a4fd3f892c49f",
+   "text": "6ff374b2b9478c01bcba012e99600c0a8d79219b817031bf713eee8fd1b2a0de",
    "revision": "1391986048",
    "article": "184861ae23da69066a1c27057953fa0cc64d04fa448ccbbd732f967091b177a2",
    "source": "03fddc334efc47d8d95406f1d00c9b118bfb1d669137dadcfb714a7864a9ec8f",
@@ -200,7 +200,7 @@
    ]
   },
   "lf-oceans-0018": {
-   "text": "cf31c0f6f51150a63da0b86af6c58f6a1f795f16aa48a605c640b6bb8443a598",
+   "text": "dd005ec3d850eb8836bdacc503044552187861f3041c7ed010e3da328918b12d",
    "revision": "1390423244",
    "article": "18c53c1bd50b7a7e8697961d43e6e7c0700b34bffe08432a3c514f83fe68e44c",
    "source": "a59b97d88da328a7e5ca495ce14d329973bb70d0e21752c1b04c74423815c7d4",
@@ -226,7 +226,7 @@
    ]
   },
   "lf-oceans-0020": {
-   "text": "9df8a5a28e6ab06012693115fcfe1d6ae80aa05eccbc020e08374fd8e93c1d90",
+   "text": "93e55af295482bef75d7fcbac66cc7158f3066246e7a401f5b2577d71228432f",
    "revision": "1388439376",
    "article": "95e5c220c26d2141c734031d971fe58886a1a5a85da13ed07bd4216d8c0fd1fb",
    "source": "b32ea274619b6bc1e87d450105dbac0666720069235a634b3f832174a5a53989",
@@ -259,7 +259,7 @@
    ]
   },
   "lf-oceans-0023": {
-   "text": "b0cdf6e9bbe22b854852c689a52335159d688a62d82a28aca824e606fafd7011",
+   "text": "632e05e3d160862fd74a6f728208c5514d318805e01faa91c17a07e8fd061beb",
    "revision": "1388219838",
    "article": "13064874459dff80035e94d348160e078d945a0372fbf20b0999fb371e3a9f3b",
    "source": "e458de4e54b983808f0a87c7889ee2e65b981a80a136ac6c19a8567c73edb169",
@@ -297,7 +297,7 @@
    "numbers": []
   },
   "lf-oceans-0026": {
-   "text": "646f4ce7096160f6d22ffba55b8e64140761947108893859efbe8b4d01d00643",
+   "text": "37f43f751223f35f061046ecce78d8306dd1abd40885320245b032eafcb9af5e",
    "revision": "1391415276",
    "article": "8ddba6e92a702cb54c584e52d0af8726c9257b690f0ce18fa994bbb4a8b13547",
    "source": "c07c7944a2adbbd4e004673d0102081fb479c32dfbbc760b98ed03a3ef97015f",
@@ -323,7 +323,7 @@
    ]
   },
   "lf-oceans-0028": {
-   "text": "b461dd4f96d6d27e9b5bbdcf8034bc8c151584e7ba3f0e18cd1c1fa78a9ea539",
+   "text": "7a55a15845bfd795c6d8fa2f625e6a240f1e86161afb74ef49a50e979a5bc4c9",
    "revision": "1391860815",
    "article": "35350b6763b9cb0371616c739e703c776c5f15a198182cb0a4ff9d716a167227",
    "source": "2a169f668b32402ed5b4aa256ccdd7982d41af4d940423b3c6f55507fe66f05c",
@@ -344,7 +344,7 @@
    "numbers": []
   },
   "lf-oceans-0030": {
-   "text": "6b89e112482e70e96c7f9f1ffeb8eb2ade69368a68a20f5c55d45ff912d4f3f6",
+   "text": "d60eb144e09fcf0359d07b33a46cb113326bc04f6bde56ef0b08ace826996b82",
    "revision": "1390592716",
    "article": "5c1c8d980d0b30752e720b3ab8e31d89a208fe1e0aed2fc624ead7a0d72d1e96",
    "source": "32d31f07f055c2ab1e8f8ee7e689654fde1206063dde9dd6a54b74a8377504d1",
@@ -428,7 +428,7 @@
    ]
   },
   "lf-oceans-0036": {
-   "text": "fa057b5818061c82643a3264422cace9eb14ef936ea1d8fdcb70a60afd78d37d",
+   "text": "ea33dce9ea815e16f0f1e0a4e48e9718d97bf91e86be73dcab79751b80ad2206",
    "revision": "1391198868",
    "article": "252d3b5cd992b0e28d69a65e18472f4517776b8a2b5cc1ce339883f12504641a",
    "source": "fc4a7d1d92272413691fbb0957e1b78416efa53b0b27f842f906c6edc415b59a",
@@ -516,7 +516,7 @@
    ]
   },
   "lf-oceans-0040": {
-   "text": "bdac58903f20bd6638be6f5cc9bb5a4a594040c1dc0286f461d553fd51abc495",
+   "text": "b6621cc3b87af30433c15099fe34c06db363ebdac532c734a7b5635ced2d4b78",
    "revision": "1385990132",
    "article": "f9f772347e1ec8a43cb39b8f6e115dff8dfbab589eb8b88958806ebac3b550e3",
    "source": "0beca560fa067e383cb692c196fdc8c3a49f8d93ff1cc756eb5128bbefa3a1b7",
@@ -546,7 +546,7 @@
    ]
   },
   "lf-oceans-0042": {
-   "text": "9ff68e35abbcdedb1271a3d6437fd84b8a217aed3f18eb37e5301ced43b2ae71",
+   "text": "af00816cf3bc4b83643fc4166feac7516e4bd5e6f6d97ba4c66df22616af1e24",
    "revision": "1390646691",
    "article": "8b9a47466517ef2f71eab1966cb2b19e16d0a205935c4bdec868694b5fd626d9",
    "source": "acd3ce9ba0a4ed86b8950dd80618b4b7d998e78fcdd01fa146663188740297ce",
@@ -567,7 +567,7 @@
    "numbers": []
   },
   "lf-oceans-0044": {
-   "text": "10db0779a70d7d1a0438781e74f126d48277f911f0a365ba4b87408eff5dda82",
+   "text": "cf8c59c97442bbd8c679b35a864cecd7a6f12329831c6dd8ce761643d7f06979",
    "revision": "1368563007",
    "article": "997f114de98ca28c61e452cfd7fe34fb3ef9b593a66ad88f38e3876f81e80bf5",
    "source": "48c72d0747c7f505eae522da35a939fe985f69d0bce4788ca374b4f5a68e6e32",
@@ -617,7 +617,7 @@
    "numbers": []
   },
   "lf-oceans-0047": {
-   "text": "59a2ffaed79ece74dc4320e529ec28b7f156aa2df4002c7090c4bccf8e369e62",
+   "text": "cd1bc1366cc4973abaa34fb2a47db67b28db0c0a400458cad93a8f29012c44ff",
    "revision": "1391214141",
    "article": "52c8d932c9ea7911f0a6ecba1ca7ff65ffc85e320779bf1f4c42eb2f9a2300f7",
    "source": "9e81377fc00688ccda2ba2f89e2e3983250ee46fe3cc2463db8a20352c6a1492",

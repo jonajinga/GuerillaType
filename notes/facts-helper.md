@@ -31,6 +31,7 @@ Reread each against its page, only for words that the page does not support, bef
 - What can change with time (who holds a post, what is the largest or the last, how many there are, what is planned, what a machine is doing now) is left out, or the sentence carries the year for which the page says it, and the entry has "year". Prefer to leave it out.
 - War, slavery, and death may be told plainly where history needs them, never for their own sake. No violence dwelt upon.
 - A legend is told as a legend, and a theory as somebody's theory.
+- The three faults most often found in the facts already live. **A dropped limit:** keep the page's "often", "usually", "about", "up to", "in level flight", "for its class", "in northern Colorado". **A memory told as an event:** what somebody recalled, claimed, or estimated is told so ("she remembered", "by one estimate"). **A figure of speech that says too much:** "no sun" for less sun, "far below the reach of any swimmer" for 25 yards, "to everyone's surprise".
 - What an inscription or a document says of itself is told so ("the inscription says"), and not as a legend.
 - A verdict is not a fact: tell what was made or done, and not how skilled, great, or remarkable somebody was.
 - Explain in a few words any term that a child of ten would not know: hard water, an aqueduct, a lock on a canal. Leave out counts that can change, such as the number of species in a place.

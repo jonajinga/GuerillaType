@@ -355,6 +355,17 @@ console.log("\nE. Everywhere a person types");
 
 console.log("\nF. How soon a key is on the screen");
 {
+  /* The text is painted before the keys are drawn, and the room kept for them until then is the
+     room they take, at each size of screen and for keys of another size or with a row more. */
+  const early = [];
+  for (const [name, o_] of [["phone", {}], ["small phone", { w: 320, h: 568 }], ["sideways", { w: 844, h: 390 }], ["tablet", { w: 820, h: 1180 }], ["large keys, four rows", { prefs: { touchKeysSize: 130 }, settings: { layout: "dvorak-l" } }]]) {
+    const o = await open(o_); await testReady(o.p, "/practice/?mode=words&words=25"); await o.p.waitForFunction(() => document.getElementById("tt-vkbd")?.dataset.layout);
+    await o.p.addInitScript(() => { const m = window.__seen = { room: [] }, f = () => { const c = document.querySelector("#tt-text .tt-char"), k = document.getElementById("tt-vkbd"), g = document.querySelector(".practice-page"); if (c && !m.text) { m.text = 1; m.first = !k; } if (c && g) { const r = parseFloat(getComputedStyle(g).paddingBottom); if (!m.room.some((x) => Math.abs(x - r) <= 1)) m.room.push(r); } if (!k || !k.dataset.layout) requestAnimationFrame(f); }; requestAnimationFrame(f); });
+    await o.p.reload({ waitUntil: "load" }); await o.p.waitForFunction(() => document.getElementById("tt-vkbd")?.dataset.layout); await o.p.waitForTimeout(200);
+    const m = await o.p.evaluate(() => ({ ...window.__seen, end: parseFloat(getComputedStyle(document.querySelector(".practice-page")).paddingBottom), keys: document.getElementById("tt-vkbd").getBoundingClientRect().height }));
+    if (!m.first || m.room.length !== 1 || Math.abs(m.end - m.room[0]) > 1) early.push([name, m]); await o.end();
+  }
+  chk(early.length === 0, "the text is painted before the keys are drawn, and their room does not change when they come", early);
   /* Plain, and a build with every light it can have. */
   for (const [name, parts, settings] of [["plain", [], {}], ["lit", ["keyboard-caps-carbon", "keyboard-case-graphite", "keyboard-lights-ripple", "keyboard-artisan-gorilla"], { light: { mode: "ripple", color: "green", brightness: "bright", speed: "fast" }, underglow: "violet" }]]) {
   const o = await open({ prefs: { keyboard: { active: "b1", builds: [{ id: "b1", name: "Everyday", parts, settings }] } }, bought: parts }); await testReady(o.p, "/practice/?mode=words&words=50&vkbd=1"); await o.p.waitForTimeout(600); await o.cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
@@ -384,9 +395,9 @@ console.log("\nG. The letters of the round, and its Paused card");
     await o.p.tap("#game-start"); await o.p.waitForFunction(() => window.__ttGame.state === "play", null, { timeout: 25000 });
     const is = await o.p.evaluate(() => ({ id: (document.getElementById("tt-vkbd") || { dataset: {} }).dataset.layout || "", ro: document.getElementById("game-input").readOnly, list: [...document.querySelectorAll(".vkbd__list option")].map((x) => x.value) }));
     let held = 0;
-    for (let i = 0; i < letters; i++) {
-      const at = await o.p.evaluate(() => { const c = window.__ttGame.snapshot().next, k = document.querySelector("#tt-vkbd .is-hold"), e = k || document.querySelector("#tt-vkbd .is-next"); if (!e) return null; const r = e.getBoundingClientRect(); return { c, hold: !!k, x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
-      if (!at) break;
+    for (let i = 0, n = 0; i < letters && n < letters * 4; i++, n++) {
+      const at = await o.p.evaluate(() => { const c = window.__ttGame.snapshot().next, k = document.querySelector("#tt-vkbd .is-hold"), e = k || document.querySelector("#tt-vkbd .is-next"); if (!e) return null; const r = e.getBoundingClientRect(); return { c, hold: !!k, again: /^(shift|layer)$/.test(e.dataset.action || ""), x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+      if (!at) break; if (at.again) i--;
       await o.touchAt("touchStart", [[at.x, at.y]]);
       if (at.hold) { held++; await o.p.waitForSelector(".vkbd__pop:not([hidden]) .vkbd__alt", { timeout: 2000 }).catch(() => {}); const b = await o.box(`.vkbd__pop .vkbd__alt[data-k="${at.c}"]`).catch(() => null); if (b) await o.touchAt("touchMove", [[b.cx, b.cy]]); }
       await o.touchAt("touchEnd", at.hold ? [] : [[at.x, at.y]]); await o.p.evaluate(() => new Promise((f) => requestAnimationFrame(() => requestAnimationFrame(f))));
@@ -417,11 +428,12 @@ console.log("\nG. The letters of the round, and its Paused card");
     chk(ru.id === "russian" && ru.says === "ABC" && en.id === "qwerty" && en.says === "АБВ" && back.id === "russian" && ru.h === en.h && ru.w >= 29, "one key goes from the words' alphabet to English and back, and the keyboard keeps its height", { ru, en, back });
     chk(cards.id === "qwerty" && word.id === "russian" && flare.id === "qwerty" && rest.id === "russian", "and they turn by themselves: to English for the cards and for flare, and back", { cards, word, flare, rest }); await o.end();
   }
-  /* A test in each language, by the marks on the keys, its accents under a press held. */
+  /* A test in each language, by the marks on the keys, its accents under a press held. Twelve letters: Shift
+     and the page keys come between them, as for the apostrophe of a Ukrainian word, and are not counted. */
   const LISTS = Object.keys(LANGS).filter((l) => l !== "en" && l !== "vi"), tested = await many(LISTS.map((l) => async () => {
     const o = await open({ settings: { language: `${l}-1k` } }); await testReady(o.p, "/practice/?mode=words&words=10"); let held = 0;
-    for (let i = 0; i < 12; i++) {
-      const at = await o.p.evaluate(() => { const c = window.__tt.targetArr[window.__tt.cursor], k = document.querySelector("#tt-vkbd .is-hold"), all = [...document.querySelectorAll("#tt-vkbd .is-next")], e = k || all.find((x) => x.dataset.action === "shift") || all[0]; if (!e) return { c }; const r = e.getBoundingClientRect(); return { c, hold: !!k, again: e.dataset.action === "shift", x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+    for (let i = 0, n = 0; i < 12 && n < 48; i++, n++) {
+      const at = await o.p.evaluate(() => { const c = window.__tt.targetArr[window.__tt.cursor], k = document.querySelector("#tt-vkbd .is-hold"), all = [...document.querySelectorAll("#tt-vkbd .is-next")], e = k || all.find((x) => x.dataset.action === "shift") || all[0]; if (!e) return { c }; const r = e.getBoundingClientRect(); return { c, hold: !!k, again: /^(shift|layer)$/.test(e.dataset.action || ""), x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
       if (!at.x) break; if (at.again) i--;
       await o.touchAt("touchStart", [[at.x, at.y]]);
       if (at.hold) { held++; await o.p.waitForSelector(".vkbd__pop:not([hidden]) .vkbd__alt", { timeout: 2000 }).catch(() => {}); const b = await o.box(`.vkbd__pop .vkbd__alt[data-k="${at.c}"]`).catch(() => null); if (b) await o.touchAt("touchMove", [[b.cx, b.cy]]); }
