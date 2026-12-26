@@ -5,6 +5,7 @@ import { flagsByHandle } from "../social/codename-flag.js";
 import { raceNow, recordings, recordingsOf, waitLonger } from "./now.js";
 import { racePast, recentRaces } from "./past.js";
 import { raceAgain } from "./again.js";
+import { track } from "./open-track.js";
 import { noteRaceCode } from "./codes.js";
 import { getOpenSwitch, getRoomOpen, listIfOpen, openRaces, setOpenSwitch, setRoomBoard, setRoomOpen } from "./open-rooms.js";
 import { dailyRace, getDailySwitch, setDailySwitch } from "./daily-race.js";
@@ -550,6 +551,7 @@ export async function route(request: Request, env: Env, ctx: ExecutionContext, p
   if (parts.length === 2 && parts[1] === "daily-switch" && m === "PUT") return setDailySwitch(request, env, ctx);
   if (m === "GET" && parts.length === 3 && parts[1] === "now") return recordings(request, env, ctx, parts[2]!);
   if (m === "POST" && parts.length === 4 && parts[1] === "now" && parts[3] === "wait") return waitLonger(request, env, ctx, parts[2]!);
+  if (m === "GET" && parts.length === 4 && parts[1] === "now" && parts[3] === "track") return track(request, env, ctx, parts[2]!);
   if (parts.length === 2 && parts[1] === "online-switch" && m === "GET") return getOnlineSwitch(request, env, ctx);
   if (parts.length === 2 && parts[1] === "online-switch" && m === "PUT") return setOnlineSwitch(request, env, ctx);
   if (parts.length === 2 && parts[1] === "challenge-switch" && m === "GET") return getChallengeSwitch(request, env, ctx);
