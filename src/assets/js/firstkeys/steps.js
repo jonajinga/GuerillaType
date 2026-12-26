@@ -112,6 +112,6 @@ export function stops(layout = "qwerty", touch = false) {
   const row = new Set(ROW_CODES.map(at));
   const rows = ROW_LESSONS.filter((l) => [...l.words.join("")].every((c) => row.has(c)));
   for (const l of rows) out.push({ id: `row-${l.id}`, kind: "row", hill: 2, words: l.words, letters: [...new Set(l.words.join(""))], place: `row-${l.id}` });
-  if (rows.length === ROW_LESSONS.length) out.push({ id: "story-salad", kind: "story", hill: 2, place: "story", title: "A Sad Salad", href: "/picture-stories/play/?s=salad", letters: ROW_CODES.map(at).filter((c) => /^\p{L}$/u.test(c || "")) });
+  if (rows.length === ROW_LESSONS.length) out.push({ id: "story-salad", kind: "story", hill: 2, place: "story", title: "A Sad Salad", href: "/picture-stories/play/?s=salad&from=first-keys", letters: ROW_CODES.map(at).filter((c) => /^\p{L}$/u.test(c || "")) });
   return out;
 }

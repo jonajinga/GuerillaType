@@ -8,8 +8,10 @@
      lad   4 a small boy's legs and body (shorts and a striped shirt), 5 his
            head with a cap, 6 his arms, one hand in the man's and a ball in
            the other.
-     flag  7 the pole, set in the grass, 8 the red cloth, flying, 9 a star on
-           it, 10 a knob on top and a streamer. */
+     flag  7 the pole, set in the grass, 8 the cloth, a pointed pennant, 9 a
+           broad band on it, 10 a knob on top and a streamer. The pennant is
+           orange with a green band and bears no star, cross, or crescent,
+           so that it is no country's flag. */
 import { v, sky, tent, flower, shade, finish, sparks } from "../places.js";
 
 const part = (n, s) => `<g class="fkw" data-n="${n}">${s}</g>`;
@@ -121,15 +123,15 @@ const ladArms = `${line("M503 368L488 354", "#FFD24A", 16)}${line("M488 354L469 
   <circle cx="564" cy="398" r="8" fill="${SKIN}"/>`;
 
 /* ---- the flag ---- */
-const CLOTH = "M752 164C778 148 804 156 824 166C848 178 870 176 890 164V252C870 266 846 268 824 256C802 244 778 240 752 254Z";
+const CLOTH = "M752 162C790 170 840 190 892 209C840 228 790 248 752 256Z";
 
 const pole = `${oval(749, 450, 24, 7, v("neard"))}
   <rect x="743" y="152" width="12" height="298" rx="5" fill="#B98552"/><rect x="749" y="152" width="6" height="298" rx="3" fill="#8F6038"/>
   ${tuft(738, 456)}${tuft(761, 458)}`;
-const flagCloth = `${path(CLOTH, "#D93A2B")}
-  ${path("M824 166C848 178 870 176 890 164V252C870 266 846 268 824 256Z", "#BE2C20")}
-  ${line("M760 165C780 156 800 160 818 169", "#F06A52", 6)}`;
-const star = path("M818 176L827 198L851 200L833 215L839 239L818 226L797 239L803 215L785 200L809 198Z", "#FFE58A");
+const flagCloth = `${path(CLOTH, "#F28C28")}
+  ${path("M752 209H892C840 230 790 246 752 254Z", "#D97418")}
+  ${line("M762 170C790 176 818 186 846 196", "#FFB45E", 5)}`;
+const band = `${path("M770 168L800 176V242L770 250Z", "#2F8F83")}${path("M770 209H800V242L770 250Z", "#237268")}`;
 const top = `${path("M748 152C722 140 708 172 682 162C672 158 664 160 656 166L668 172L660 184C674 178 684 180 692 184C716 192 726 160 748 166Z", "#FFD24A")}
   ${path("M748 160C726 154 714 184 692 184C716 192 726 160 748 166Z", "#E5A91F")}
   <circle cx="749" cy="146" r="13" fill="#F2B632"/><circle cx="745" cy="142" r="4.5" fill="#FFF1C9"/>`;
@@ -156,7 +158,7 @@ export default function picnic() {
     ${shade()}
     <g transform="translate(8 0)">${part(1, dadBody)}${part(2, dadHead)}${part(3, dadArms)}</g>
     <g transform="translate(8 0)">${part(4, ladBody)}${part(5, ladHead)}${part(6, ladArms)}</g>
-    ${part(7, pole)}${part(8, flagCloth)}${part(9, star)}${part(10, top)}
+    ${part(7, pole)}${part(8, flagCloth)}${part(9, band)}${part(10, top)}
     ${dog}${finish()}
     ${sparks([[330, 280], [430, 130], [500, 240], [560, 180], [640, 270], [700, 120], [830, 320], [870, 130], [600, 330], [330, 390]])}` };
 }

@@ -150,7 +150,8 @@ function drawHands(finger = handsFor, reach = handsReach) {
   if (far && which === "index") { const r = far.getBoundingClientRect(), x = r.left - box.left + r.width / 2; if (Math.abs(x - at[side === "L" ? "KeyF" : "KeyJ"][0]) > 1) reaches[side] = [x, r.top - box.top + r.height / 2]; }
   /* In a lesson of the middle row only that row is drawn, and the long key lies right beneath it. */
   const seen = rows.filter((r) => r.getBoundingClientRect().height > 0), first = seen[0].getBoundingClientRect(), last = seen[seen.length - 1].getBoundingClientRect(), pitch = seen.length > 1 ? (last.top - first.top) / (seen.length - 1) : last.height * 1.3;
-  const long = [at.KeyD[0] - u / 2, last.top - box.top + pitch, at.KeyK[0] - at.KeyD[0] + u, last.height];
+  /* The long key runs out past both hands, so that it is seen to be long. */
+  const long = [at.KeyA[0] - u * .9, last.top - box.top + pitch, at.Semicolon[0] - at.KeyA[0] + u * 1.8, last.height];
   /* With one row drawn the hands are cut a little higher, so that a short screen holds the place, the word, and the hands. */
   const height = long[1] + u * (seen.length > 1 ? 2.2 : 1.9);
   /* The hands may reach a key's width past the keys on either side, where the drawn keyboard stops short of the little finger's key. */
@@ -274,15 +275,15 @@ function go(state) {
   root.classList.toggle("fk--own", placed && stop.kind === "rest" && state === "play");
   root.classList.toggle("fk--live", placed && (stop.kind === "rest" || stop.kind === "echo"));
   /* Home shows the hill of the stop that is next; a lesson left unfinished goes back to its own hill. */
-  if (state === "home") { hill = (from === "play" && stop && stop.hill) || nextStop().hill || 1; drawHome(); }
+  if (state === "home") { hill = back || (from === "play" && stop && stop.hill) || nextStop().hill || 1; back = 0; drawHome(); }
 }
 /* A lesson of the hands that is going (firstkeys/echo.js, rest.js), or nothing. */
 let live = null;
 
 /* The kinds of stop whose lesson has a place: letters to find, words to make, Play, and the two lessons of the hands. */
 const PLACED = new Set(["find", "word", "row", "play", "echo", "rest"]);
-/* The hill in view: the one of the stop that is next. */
-let hill = 1;
+/* The hill in view: the one of the stop that is next. A story opened from a stop comes back to that stop's hill (?hill=2), once. */
+let hill = 1, back = +new URLSearchParams(location.search).get("hill") || 0;
 /* ---- the path ---- */
 /* A phone, and a tablet held upright, have a tall path that is scrolled, a few stops at a time. */
 const isTall = () => innerWidth < 620 || (innerWidth < 1000 && innerHeight > innerWidth);
@@ -351,7 +352,7 @@ function open(st) {
   if (st.kind === "play") return startPlay();
   if (st.kind === "row") return startRow();
   /* The story written for the middle row is a picture story, on its own page. The stop is done once it is opened. */
-  if (st.kind === "story") { markDone(st.id); location.href = st.href; return; }
+  if (st.kind === "story") { markDone(st.id); location.href = `${st.href}&hill=${st.hill}`; return; }
   if (st.kind === "echo") return startLive(startEcho);
   if (st.kind === "rest") return startLive(startRest);
   /* A child's place knows the name. Elsewhere a grown person types it first. */

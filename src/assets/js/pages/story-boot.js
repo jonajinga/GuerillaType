@@ -330,6 +330,13 @@ async function boot() {
   if (data.unit) unit = (await import("./unit-boot.js")).openUnit({ root, unit: data.unit, story, scene, go, last, full, whole: story.cover });
   else if (data.next) { $("story-on").textContent = `Next: ${data.next.title}`; $("story-on").href = data.next.href; $("story-on").hidden = false; }
   else if (!book) $("story-all").classList.add("btn--primary");
+  /* A story opened from a stop of First keys goes back to the path, at its end and by its X; opened any other way it is as it was. */
+  if (!learn && ask.get("from") === "first-keys") {
+    const home = `/first-keys/?hill=${/^[1-9]$/.test(ask.get("hill") || "") ? ask.get("hill") : 1}`, x = root.querySelector(".story__leave");
+    if (x) { x.href = home; x.setAttribute("aria-label", "Leave"); x.dataset.tip = "Leave"; }
+    $("story-on").textContent = "Next"; $("story-on").href = home; $("story-on").hidden = false;
+    $("story-all").classList.remove("btn--primary");
+  }
   if (unit && story.tune && story.tune.round) import("../story/hear-round.js").then((m) => { hear = m.mountHear({ button: $("unit-hear"), story, scene, whole: { ...full, names: "on" }, tune: () => (tune && tune.word ? tune : null), sounds }); }).catch((err) => console.warn("[story] the round has no button", err));
   $("story-go").disabled = false;
   root.dataset.ready = "";

@@ -496,6 +496,8 @@ else {
     const { p, c } = await open({ prefs: { firstKeysVoice: false } });
     await p.click("[data-hill]"); await p.click('[data-stop="row-picnic"]');
     chk(await until(p, "Press D with your left middle finger.") && await p.getAttribute("#fk-scene svg", "data-place") === "row-picnic" && await p.locator(".fk__row").evaluateAll((e) => e.filter((x) => x.getBoundingClientRect().height > 0).length) === 1 && await p.locator("#fk-hands .fkh-hand").count() === 2, "a lesson of the middle row opens in its place, with that row alone drawn under two hands, and asks for a key by its finger");
+    const lies = await p.evaluate(() => { const r = [...document.querySelectorAll("#fk-hands svg > rect")].map((e) => e.getBoundingClientRect()), keys = r.filter((x) => x.width > 0 && x.width < x.height * 1.5), long = r.find((x) => x.width > x.height * 4), row = document.querySelector(".fk__row.is-home").getBoundingClientRect(); return { plain: keys.length, long: !!long && long.left < row.left && long.right > row.right }; });
+    chk(lies.plain === 1 && lies.long, "the right little finger has a key under it, drawn plain, and the long key runs out past the row on both sides", J(lies));
     /* The brass finger lies on the key asked for, and no shown letter is under a finger. */
     const on = () => p.evaluate(() => { const k = document.querySelector(".fk__cap.is-lit, .fk__cap.is-want"), f = document.querySelector("#fk-hands .fkh-now"); if (!k || !f) return false; const a = k.getBoundingClientRect(), b = f.getBoundingClientRect(); return b.left < a.right && b.right > a.left && b.top > a.top && b.top < a.bottom; });
     chk(await on(), "the finger in brass lies on the key asked for");
@@ -519,6 +521,12 @@ else {
     await p.click('[data-stop="story-salad"]');
     await p.waitForURL(/\/picture-stories\/play\/\?s=salad/);
     chk(await p.waitForSelector("#story[data-ready]").then(() => true, () => false) && (await p.evaluate(() => localStorage.getItem("gt:first-keys"))).includes('"story-salad"'), "the last stop opens the picture story written for the middle row, and is done");
+    /* A story opened from a stop leads back to the path, by its X and at its end; opened any other way it is as it was. */
+    chk(await p.getAttribute(".story__leave", "href") === "/first-keys/?hill=2" && await p.getAttribute(".story__leave", "aria-label") === "Leave" && await p.getAttribute("#story-on", "href") === "/first-keys/?hill=2" && await p.textContent("#story-on") === "Next", "from a stop, the story's X and its last button lead back to the path");
+    await p.click(".story__leave"); await p.waitForSelector("#fk[data-ready]");
+    chk(await p.getAttribute('[data-stop="story-salad"]', "aria-description") === "Done", "and the path comes back on the second hill, with that stop lit");
+    await p.goto(`${B}/picture-stories/play/?s=salad`); await p.waitForSelector("#story[data-ready]");
+    chk(await p.getAttribute(".story__leave", "href") === "/picture-stories/" && await p.getAttribute(".story__leave", "aria-label") === "All picture stories" && await p.getAttribute("#story-on", "href") !== "/first-keys/?hill=2", "a story opened any other way is as it was");
     await c.close();
     for (const [width, height] of [[1440, 900], [1280, 720], [820, 1180], [600, 800]]) {
       const { p: q, c: d } = await open({ viewport: { width, height } });

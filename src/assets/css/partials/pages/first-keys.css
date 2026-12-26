@@ -11,6 +11,8 @@
 .fk__switches{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-4);max-width:none;margin:0}
 /* A lesson's place. It has the larger share of the height, since a child looks to it for what a key did. */
 .fk__scene{width:min(100%,calc((100svh - 26.5rem) * 2.4),60rem);min-width:min(100%,20rem);margin-inline:auto;border-radius:1.125rem;overflow:hidden}
+/* A little air between the buttons above and the picture. */
+.fk--place .fk__scene{margin-top:8px}
 .fk[data-state="end"] .fk__scene{width:min(100%,calc((100svh - 17rem) * 2.4))}
 .fk--place .fk__play{--big:clamp(3.75rem,9svh,5.5rem);gap:clamp(.5rem,1.6vh,1rem);padding-top:var(--space-3)}
 .fk--place .fk__key{margin-bottom:.6rem;box-shadow:0 .6rem 0 var(--key-edge)}
