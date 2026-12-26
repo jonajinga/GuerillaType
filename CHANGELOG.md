@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## The games' timings know how fast their machine is (2026-12-26)
+
+- No change a visitor sees. `punctuation-storm`, `ciphers`, `games-frames`, and `boss` read the machine's own pace before and after what they time (`scripts/lib/yardstick.mjs`), and say NOT JUDGED, never a pass, where poor figures come from a slow machine. No limit has moved.
+- `lateness` in `scripts/lib/stage-flash.mjs` types with uneven gaps and slows the processor before the page loads. With even gaps a stage that draws in turns fell in step with the keys, and slowed later it began as on a quick phone.
+- Asked because Storm and Boss Battle failed on a slower machine after the body came into them (releases 1022 and 1036). By turns, with the body and without: Storm's middle key 14.1 to 14.2 ms in both, and Boss Battle's own work a frame within 0.2 ms.
+- `boss` plays at double time. The boss stage of before release 1015 took that for a slow machine and was measured in its poorest state; the stage of today is measured in full. At normal speed the two cost the same.
+
 ## Two mends from the look at releases 995 to 1008 (2026-12-26)
 
 - On the page behind a race's link, Join the race stands clear of the list of racers. It lay two pixels over it since release 995.

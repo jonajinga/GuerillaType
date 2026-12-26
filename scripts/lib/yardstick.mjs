@@ -24,6 +24,9 @@
  *   const after = await rod.read();
  *   const verdict = judge(ok, before, after);    "pass", "fail", "not judged"
  *   say(before, after)                           both figures, in a sentence
+ *   const timed = judging(chk);                  a gate's own chk, for a timing:
+ *   timed(ok, name, extra, [before, after])      PASS, FAIL, or NOT JUDGED
+ *   leave(failed, timed.owed)                    the gate's end, and its last word
  */
 
 /* What a gate exits with when nothing failed and something was not judged. */
@@ -79,3 +82,14 @@ export function judge(ok, ...reads) {
 }
 const pair = (reads, k) => reads.map((r) => r[k].toFixed(1)).join(" and ");
 export const say = (...reads) => `the machine: drawing ${pair(reads, "draw")} ms, where the limits were set at ${SET.draw}; script ${pair(reads, "script")}, set at ${SET.script}`;
+export function judging(chk) {
+  const timed = (ok, name, extra, reads) => {
+    const verdict = judge(ok, ...reads);
+    if (verdict === "not judged") { timed.owed++; console.log(`  NOT JUDGED  ${name}  ${extra}; ${say(...reads)}`); } else chk(verdict === "pass", name, verdict === "pass" ? extra : `${extra}; ${say(...reads)}`);
+  };
+  timed.owed = 0; return timed;
+}
+export function leave(failed, owed) {
+  if (owed) console.log(`${owed} not judged: run this again on a quicker machine, or later`);
+  process.exit(failed ? 1 : owed ? OWED : 0);
+}
