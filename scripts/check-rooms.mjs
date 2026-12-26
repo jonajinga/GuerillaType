@@ -68,6 +68,10 @@ async function raid() {
   const [a, f] = [await signIn(A, B, service.api, "room-a@example.com"), await signIn(F, B, service.api, "room-b@example.com")];
   for (const [p, h] of [[A, f.handle], [F, a.handle]]) await p.evaluate(async ([u]) => { await fetch(u, { method: "POST", credentials: "include" }); }, [`${service.api}/friends/${h}`]);
 
+  /* The friend chooses a body, as a person does on their picture's page: the room is to carry it to the maker's page. */
+  const BODY = "b1:oak:kkkkk:moss:-:-:ready";
+  await F.evaluate(async ([u, body]) => { await fetch(u, { method: "PUT", credentials: "include", headers: { "content-type": "application/json" }, body: JSON.stringify({ body }) }); }, [`${service.api}/me/body`, BODY]);
+
   await G.goto(`${B}/games/together/?room=ZZZZ-ZZZ2`);
   chk(await wait(G, () => document.getElementById("tg-note").textContent === "This room is not open."), "A. a link to no room says so");
   await A.goto(`${B}/games/together/`);
@@ -98,6 +102,9 @@ async function raid() {
   chk(offered[0] === "Join as a guest" && /or sign in/.test(offered[1]), "B. a link offers nothing to press until the page knows who opened it", offered);
   await look(G, "2-asked");
   await must(A, () => document.querySelectorAll(".tg-seat__note").length === 3 && [...document.querySelectorAll(".tg-seat__note")].filter((e) => e.textContent !== "Played by the game").length === 2);
+  /* How a seat looks comes in a message of its own before the room (workers/api/src/play/seats.ts), and the page remembers it where every place reads a person's look. */
+  const bodies = await A.evaluate(async ([h, mine]) => { const v = new URL(document.querySelector('script[src*="/assets/js/main.js"]').src).search, w = await import(`/assets/js/social/worn.js${v}`); return [w.bodyBy(h), w.bodyBy(mine)]; }, [f.handle, a.handle]);
+  chk(bodies[0] === BODY && bodies[1] === "", "A. the room tells the maker's page the body its friend chose, and names no body for a person who chose none", bodies);
   const before = (await seats(A)).filter((x) => x[1] !== "Played by the game").length;
   await G.click("#tg-go");
   const all = await wait(A, () => ![...document.querySelectorAll(".tg-seat__note")].some((e) => e.textContent === "Played by the game"));
