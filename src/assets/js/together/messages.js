@@ -60,9 +60,12 @@ const CLIENT = {
   mine: { i: int(0, 4095) },
   word: { i: int(0, 4095) },
   flare: {},
+  /* A card of the rest between waves, by its place among the three: begun, and taken. */
+  pick: { c: int(0, 2) },
+  card: { c: int(0, 2) },
 };
 /* The ones that play, and the game each belongs to. */
-export const PLAYS = Object.freeze({ hit: "raid", safe: "raid", paused: "raid", rally: "raid", heave: "tug", mine: "fire", word: "fire", flare: "fire" });
+export const PLAYS = Object.freeze({ hit: "raid", safe: "raid", paused: "raid", rally: "raid", heave: "tug", mine: "fire", word: "fire", flare: "fire", pick: "fire", card: "fire" });
 
 const seatRow = (v) => exact(v, {
   n: int(0, MAX_SEATS - 1), handle: text(40), pic: (x) => x === null || text(80)(x), rank: (x) => x === null || int(0, 99)(x),

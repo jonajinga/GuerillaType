@@ -83,7 +83,7 @@ One fire, side by side, is built: `games/fire-room-rules.js`, `together/fire.js`
 
 - **The night is laid out wholly from the seed and each side's pace.** A creature's place is a function of its wave's start and the clock, so the room needs no tick and nothing is sent to move a creature. A wave's start is set when the wave before it ends.
 - **Three messages:** a word begun (`mine`), a word done (`word`), and the flare. There is no message for gnats or cards, since the first release has neither.
-- **Left for a second release:** the cards between waves, the gnats, and the Elder. Each is a shared thing with rules of its own. The guide says a night with friends has none of them.
+- **Left out of the first release:** the cards between waves (since built, below), the gnats, and the Elder. Each is a shared thing with rules of its own. The guide says a night with friends has no gnats and no Elder.
 - **No proof yet.** The room knows no words (they are drawn in the browser from the common English list), so it cannot play a seat's keys again without a word list in the service. The end card names the game's seats and says nothing of the people's.
 - **Two set phrases, not four:** "Help in the ring." and "Use the flare." A side goes by the seat, so "I take the left." and "I take the right." would not be true to the game.
 - **A seat the game plays** loses no log of its own and takes three in ten of a person's creatures far into the light, so that one person beside the game fares as two people do.
@@ -91,7 +91,8 @@ One fire, side by side, is built: `games/fire-room-rules.js`, `together/fire.js`
 - **A person who stops typing counts as away** (the same session, the same day): 20 seconds with no word begun or done while a word of theirs is in the light. Nothing new starts from their side and nothing more is lost to it until they type again.
 - **Balance** is held by `keep-the-fire`, part 16, with a scripted party whose keys come at uneven gaps: two people at their own paces see dawn in 73 to 90 nights of 100 at every pace; a person at 25 beside one at 100 in 77. A night turns sharply on speed, as the game alone does.
 - **Four quick seats, measured** (the same decision's test): at 60, 80, 100 and 120 wpm one key in 227 goes to a word its typist did not mean, against a bar of one in 50, so the woods are not thinned and four seats stand. Two words in the light begin alike at 8 first keys in 100; a key takes the seat's own word first, then the one nearer the fire. Hands must still say how four feels on a phone.
-- **The second release, F1b:** the cards between waves, offered to all (a card for the fire helps everyone, a card for the hands is its taker's); the gnats; the Elder at the last wave; and the proof, with the common words in the service. Planned, not built.
+- **The cards between waves** (F1b's first part, built): three in each rest, the same three to every seat. One card each; a card for the fire goes to the first who finishes its word and helps everyone; `ember` is its taker's. Five cards: kindle, flare, wider, steady and ember. Each is gentle: a party that takes every card it can is about a twentieth quicker for it, since a night turns sharply on speed. The rest is ten seconds and ends early once each person has a card. The room still keeps no clock: wider and steady change only the waves that begin after them.
+- **Still to come in F1b:** the gnats and the Elder at the last wave, and with them sweep and split; focus; and the proof, with the common words in the service. Planned, not built.
 
 ## 5. Fireworks
 

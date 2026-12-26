@@ -261,10 +261,44 @@ async function fire() {
   /* Both type to the end of the night: the nearest the fire that is theirs to type. */
   /* With SHOTS, a picture of each page at a moment when the other sits facing out of the picture, which is where a person's own body is drawn. */
   const shot = new Set();
+  /* The first rest: the cards between waves. The keeper takes a card for the fire that the other has begun;
+     the other is told at once and takes another. What each page showed is kept for the checks below. */
+  const rest = { seen: false, done: false };
+  async function cardsOf(p) {
+    return p.evaluate(() => { const st = document.querySelector(".gx-fire"), box = (e) => { const r = e.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom)]; }, cards = [...document.querySelectorAll(".gx-fire__rest.is-shared .gx-fire__card")]; return { stage: box(st), cards: cards.map(box), lines: cards.map((c) => Math.round(c.getBoundingClientRect().height)), cut: [...document.querySelectorAll(".gx-fire__rest.is-shared *")].filter((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== "inline" && !e.classList.contains("visually-hidden")).length, text: document.querySelector(".gx-fire__ask").textContent }; });
+  }
+  async function firstRest() {
+    rest.seen = true;
+    /* One page may be a frame ahead of the other: both are in the rest before either is read. */
+    await Promise.all([A, F].map((p) => wait(p, () => !!window.__ttRaid.snapshot().rest)));
+    const sa = await snap(A), fire = sa.rest.cards.findIndex((c) => c.fire), other = sa.rest.cards.findIndex((c, i) => i !== fire), word = sa.rest.cards[fire].word, second = sa.rest.cards[other].word;
+    rest.same = JSON.stringify(sa.rest.cards.map((c) => c.word)) === JSON.stringify(((await snap(F)).rest || { cards: [] }).cards.map((c) => c.word));
+    rest.open = await Promise.all([cardsOf(A), cardsOf(F)]);
+    const was = sa.room.logs + sa.room.flares + sa.room.has.join("");
+    await F.keyboard.type(word.slice(0, 2), { delay: 40 });
+    rest.begun = await wait(A, (i) => { const r = window.__ttRaid.snapshot().rest; return !!r && r.cards[i].begun.length === 1; }, fire);
+    await A.keyboard.type(word, { delay: 40 });
+    rest.told = await wait(F, (w) => { const r = window.__ttRaid.snapshot().rest; return !!r && r.note.includes(`took ${w}. Take another.`) && !window.__ttRaid.snapshot().card; }, word);
+    rest.spent = await wait(F, (i) => { const r = window.__ttRaid.snapshot().rest; return !!r && r.cards[i].spent && r.cards[i].takers.length === 1; }, fire);
+    await F.keyboard.type(second.slice(0, 2), { delay: 40 });
+    await Promise.all([look(A, "14-fire-rest"), look(F, "14-fire-rest")]);
+    rest.mid = await Promise.all([cardsOf(A), cardsOf(F)]);
+    await F.keyboard.type(second.slice(2), { delay: 40 });
+    rest.both = await wait(A, () => { const s = window.__ttRaid.snapshot(); return !!s.rest && s.rest.cards.filter((c) => c.takers.length).length === 2 && s.rest.left <= 3; });
+    const sb = await snap(A);
+    rest.changed = sb.room.logs + sb.room.flares + sb.room.has.join("") !== was;
+    rest.word = word; rest.done = true;
+  }
   const play = async (p, other) => {
     for (const t0 = Date.now(); Date.now() - t0 < 330000;) {
       const s = await snap(p);
       if (s.state === "end") return true;
+      if (s.phase === "rest" && s.rest) {
+        if (!rest.seen) await firstRest();
+        else if (rest.done && !s.rest.chosen) { const c = s.rest.cards.find((x) => !x.spent && !x.takers.length) || s.rest.cards.find((x) => !x.fire); if (c) await p.keyboard.type(c.word, { delay: 30 }); }
+        await p.waitForTimeout(80);
+        continue;
+      }
       if (process.env.SHOTS && !shot.has(p) && s.phase === "wave" && s.sitters && s.sitters[other] && /^front/.test(s.sitters[other].way)) { await p.screenshot({ path: join(process.env.SHOTS, `13-fire-front-${p.name}.png`) }); const q = ((await snap(p)).sitters || [])[other]; if (q && /^front/.test(q.way)) shot.add(p); /* else it turned as the picture was taken: the next time it faces out is tried */ }
       const all = s.creatures || [], held = all.find((c) => c.id === s.target), next = held || all.filter((c) => !c.dim && !c.held).sort((x, y) => x.p - y.p)[0];
       if (s.phase === "wave" && next) { await p.keyboard.press([...next.text][next.done]); await p.waitForTimeout(40); } else await p.waitForTimeout(60);
@@ -274,6 +308,12 @@ async function fire() {
   const ended = await Promise.all([play(A, 1), play(F, 0)]);
   await Promise.all([A, F].map((p) => p.waitForSelector("#tg-end-card tbody tr", { timeout: 10000 }).catch(() => {})));
   const cards = await Promise.all([A, F].map((p) => p.evaluate(() => ({ title: document.getElementById("tg-end-title").textContent, big: document.getElementById("tg-end-big").textContent, cells: [...document.querySelectorAll("#tg-end-card tbody td")].map((c) => c.textContent).join(), again: document.getElementById("tg-again-text").textContent, played: document.querySelectorAll("#tg-end-card .tg-played").length }))));
+  chk(rest.seen && rest.same && rest.open.every((o) => o.cards.length === 3), "J. between waves both are offered the same three cards", JSON.stringify(rest.open && rest.open.map((o) => o.cards.length)));
+  chk(rest.begun && rest.spent && rest.changed, "J. a card for the fire that one takes is spent for the other, with the taker's name on it, and the fire has what it gives", JSON.stringify([rest.word, rest.begun, rest.spent, rest.changed]));
+  chk(rest.told, "J. the one who had begun that card is told at once, and may take another");
+  chk(rest.both, "J. with a card each, the wave does not wait out the rest");
+  chk(rest.done && [...rest.open, ...rest.mid].every((o) => o.cut === 0) && rest.open.every((o, k) => JSON.stringify(o.lines) === JSON.stringify(rest.mid[k].lines) && JSON.stringify(o.cards) === JSON.stringify(rest.mid[k].cards)), "J. no card's words are cut, and no card moves or grows when somebody takes one", JSON.stringify(rest.mid && rest.mid.map((o, k) => [o.cut, rest.open[k].lines, o.lines])));
+  chk(rest.done && rest.mid.every((o) => o.cards[0][0] > o.stage[0] + (o.stage[1] - o.stage[0]) * 0.45), "J. the cards sit in the lower half of the stage, under the fire and the friends above it", JSON.stringify(rest.mid && rest.mid.map((o) => [o.stage, o.cards[0]])));
   chk(ended.every(Boolean) && /till dawn|fire is out/.test(cards[0].title) && cards[0].title === cards[1].title && cards[0].big === cards[1].big, "J. the night ends for both at once, and both are told the same end", cards.map((c) => `${c.title}, ${c.big}`));
   chk(cards[0].cells === cards[1].cells && cards[0].cells.split(",").slice(0, 1).every((x) => Number(x) > 10) && cards.every((c) => c.played === 0 && /^(Again, together|Play again|Ready)$/.test(c.again)), "J. both end cards hold the same figures, and name no seat as the game's", JSON.stringify(cards.map((c) => [c.cells, c.played, c.again])));
   await Promise.all([look(A, "12-fire-end"), look(F, "12-fire-end")]);

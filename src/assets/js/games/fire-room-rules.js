@@ -32,6 +32,14 @@
    the seed, a few of them late, in the light, where a person may be
    quicker. They are always named for what they are.
 
+   BETWEEN WAVES THREE CARDS ARE OFFERED, the same three to every seat
+   (ROOM_CARDS). A person takes one in a rest by typing its word. A card
+   for the fire helps everyone and goes to the first who finishes it; a
+   card for the hands is its taker's, and each person may take it. What a
+   card changes in the wood changes only the waves that begin after it,
+   so a wave is still laid out once: from the seed, and from the cards
+   held when it starts (fit).
+
    The room knows no words: a creature's word is drawn in the browser
    from the common English words, the same for everyone (wordsFor). The
    room bounds a word by its kind's fewest letters and the clock. */
@@ -42,7 +50,9 @@ import { draw } from "./raid-rules.js";
 export const SEATS = [2, 4];
 export const LEVELS = Object.freeze([1, 2.5, 4, 5.5, 7]);
 export const WAVE_MS = 40000;        // creatures come for this long
-export const REST_MS = 5000;         // between the last of a wave and the first of the next
+export const REST_MS = 10000;        // between the last of a wave and the first of the next: time to read three cards and type one
+/* Once every person present has a card, the wave begins this long after. */
+export const READY_MS = 2000;
 export const LEAD_MS = 1500;         // before the first creature of the night
 export const LIGHT = 0.45, IN_LIGHT = 0.75;
 export const CLAIM_MS = 2500;
@@ -56,11 +66,12 @@ export const MEND = Object.freeze([0, 1]);
 /* How much of a seat's pace a wave asks of it: by the pace, and more with
    each level. Measured with the scripted party of scripts/check-keep-the-
    fire.mjs, part 16, whose keys come at uneven gaps as a person's do, so
-   that two people at their own paces see dawn in more than eight nights
-   of ten: kinder than the game alone, since a night among friends should
-   mostly end at dawn. Between two paces it follows the line between them
+   that two people at their own paces see dawn in more than nine nights
+   of ten when they take the cards between waves, and in more than seven
+   when they take none: kinder than the game alone, since a night among
+   friends should mostly end at dawn. Between two paces it follows the line between them
    on a scale of doublings, as crossOf does. More is harder. */
-export const LOAD = Object.freeze([1.203, 1.04, 0.946, 0.898, 0.827, 0.756, 0.692, 0.636]);
+export const LOAD = Object.freeze([1.218, 1.084, 0.955, 0.911, 0.838, 0.761, 0.703, 0.641]);
 const RISE = 0.05;
 function loadOf(pace, level) {
   const p = clampPace(pace);
@@ -77,6 +88,51 @@ export const ALIVE = -1, HOME = 8, FLARED = 9, BURNED = 10;
    and takes nothing, so the fire never goes out by one side's fault
    alone, and a slow hand beside a quick one is never the end of a night. */
 export const mostLost = (seats) => Math.ceil(logsFor(seats) / 2);
+/* The cards of a night together. `fire` marks one that helps everyone and
+   that one person takes; the rest are their taker's. `most` is how often
+   one can be taken in a night: for the party, or by one person. Each is
+   a small help by itself: a night turns sharply on speed, and a party
+   that takes every card it can is about a twentieth quicker for it
+   (scripts/check-keep-the-fire.mjs, part 16), so that a night is neither
+   won by the cards nor lost for want of them. */
+export const ROOM_CARDS = Object.freeze({
+  kindle: { fire: true, most: 9, does: () => "One log back on the fire." },
+  flare: { fire: true, most: 2, does: () => "One more flare." },
+  wider: { fire: true, most: 3, does: () => "A larger ring of light." },
+  steady: { fire: true, most: 3, does: () => "Creatures in the light are slower still." },
+  ember: { fire: false, most: 1, does: () => "Every 24th word throws a second spark." },
+});
+/* Kindle mends: it is offered while the stack is under what the night began with. */
+export const mostLogs = (seats) => logsFor(seats);
+const WIDER = 0.05, STEADY = 0.04, EMBER = [24];
+/* The ring of light with these cards held, and how far out a word is anyone's. */
+export const lightOf = (has) => LIGHT + WIDER * Math.min(ROOM_CARDS.wider.most, (has && has.wider) || 0);
+export const reachOf = (has) => lightOf(has) + 0.05;
+/* The three cards of the rest before `wave`: drawn from the seed among
+   those that can still be taken. `has` is what the party holds, `logs`
+   the stack, and `embers` how many each person holds. */
+export function cardsFor(seed, wave, { has = {}, logs = 0, seats = 2, embers = [] } = {}) {
+  const bag = Object.keys(ROOM_CARDS).filter((c) => (c === "ember" ? embers.some((n) => n < ROOM_CARDS.ember.most) : (has[c] || 0) < ROOM_CARDS[c].most && !(c === "kindle" && logs >= mostLogs(seats))));
+  const out = [];
+  for (let k = 0; out.length < 3 && bag.length; k++) out.push(bag.splice(Math.floor(draw(seed, 67, wave, k) * bag.length), 1)[0]);
+  return out;
+}
+/* A wave's creatures with the cards held when it starts: a wider ring is
+   entered sooner, and in the light a creature is slower, and slower still
+   with steady. A creature's moments are worked out afresh from its first
+   laying out, so fitting twice is fitting once. */
+export function fit(night, wave, has) {
+  const w = night.waves[wave], L = lightOf(has), slow = 1 + STEADY * Math.min(ROOM_CARDS.steady.most, (has && has.steady) || 0);
+  if (!w) return;
+  for (let i = w.lo; i < w.hi; i++) {
+    const c = night.list[i];
+    if (c.ring0 == null) { c.ring0 = c.ring; c.home0 = c.home; }
+    /* With nothing held a wave is exactly as it was laid out. */
+    if (L === LIGHT && slow === 1) { c.light = L; c.ring = c.ring0; c.home = c.home0; continue; }
+    const whole = (c.ring0 - c.born) / (1 - LIGHT);
+    c.light = L; c.ring = Math.round(c.born + whole * (1 - L)); c.home = Math.round(c.ring + ((whole * L) / IN_LIGHT) * slow);
+  }
+}
 /* A person who has begun and finished no word for this long, while a word
    of their own side is in the light, counts as away, as a seat whose
    connection dropped does: no new creature starts from that side until
@@ -123,9 +179,10 @@ export function layOut(seed, paces) {
 /* How far out a creature is at `ms` from its wave's start: 1 at the edge
    of the dark, LIGHT at the ring, 0 at the fire. */
 export function placeOf(c, ms) {
+  const L = c.light || LIGHT;
   if (ms <= c.born) return 1;
-  if (ms < c.ring) return 1 - ((ms - c.born) / (c.ring - c.born)) * (1 - LIGHT);
-  return Math.max(0, LIGHT * (1 - (ms - c.ring) / (c.home - c.ring)));
+  if (ms < c.ring) return 1 - ((ms - c.born) / (c.ring - c.born)) * (1 - L);
+  return Math.max(0, L * (1 - (ms - c.ring) / (c.home - c.ring)));
 }
 
 /* How far out a creature may be and already be anyone's: at the ring, and
@@ -133,7 +190,7 @@ export function placeOf(c, ms) {
    dim there and plain a step later. The room and the page judge by this
    one measure. */
 export const REACH = LIGHT + 0.05;
-export const inReach = (c, ms) => ms >= c.born && placeOf(c, ms) <= REACH;
+export const inReach = (c, ms) => ms >= c.born && placeOf(c, ms) <= (c.light || LIGHT) + 0.05;
 
 /* When the game scatters a creature of a seat it plays, in ms from the
    wave's start. Most go among the trees and a few in the light, where a
@@ -210,9 +267,12 @@ export function fireState({ s, night }) {
   for (let i = w.lo; i < w.hi; i++) by += s.by[i] === ALIVE ? "." : CH[s.by[i]];
   return {
     v: s.version, over: s.over, wave: s.wave, from: Math.round(s.from), logs: s.logs, flares: s.flares, by,
+    /* What the party holds that changes the wood, and the rest under way: its cards, who took each card for the fire, each seat's choice, and who has begun which. */
+    has: [s.has.wider || 0, s.has.steady || 0],
+    ...(s.rest && s.now < s.from ? { rest: { cards: s.rest.cards, by: s.rest.by, took: s.rest.took, begun: s.rest.begun } } : {}),
     held: s.held.filter((h) => h[2] > s.now && s.by[h[0]] === ALIVE),
     /* Each seat: the game's or not, what it scattered, how many of those for others, the logs its side cost, since when it is as it is, the pace its side was laid out for, and since when its person is away (0 when not). */
-    seats: s.seats.map((x) => [x.game ? 1 : 0, x.got, x.helped, x.lost, Math.round(x.since), x.pace, Math.round(x.away || 0)]),
+    seats: s.seats.map((x) => [x.game ? 1 : 0, x.got, x.helped, x.lost, Math.round(x.since), x.pace, Math.round(x.away || 0), x.ember || 0]),
   };
 }
 export const readBy = (text) => [...text].map((ch) => (ch === "." ? ALIVE : CH.indexOf(ch)));
@@ -222,11 +282,12 @@ export const readBy = (text) => [...text].map((ch) => (ch === "." ? ALIVE : CH.i
 export function makeFireRoom({ seed, seats, start = 0, keysPerSec = 25, saved = null }) {
   const night = layOut(seed, seats.map((x) => x.pace));
   const s = {
-    version: 0, over: "", now: start, wave: 0, from: start + LEAD_MS, logs: logsFor(seats.length), flares: 1, lostIn: 0,
+    version: 0, over: "", now: start, wave: 0, from: start + LEAD_MS, logs: logsFor(seats.length), flares: 1, lostIn: 0, has: {}, rest: null,
     by: night.list.map(() => ALIVE), held: [],
-    seats: seats.map((x) => ({ pace: x.pace, game: !!x.game, since: start, got: 0, helped: 0, lost: 0, last: start, word: start, away: 0 })),
+    seats: seats.map((x) => ({ pace: x.pace, game: !!x.game, since: start, got: 0, helped: 0, lost: 0, last: start, word: start, away: 0, ember: 0, words: 0 })),
   };
   if (saved) Object.assign(s, structuredClone(saved));
+  fit(night, s.wave, s.has);
   const wave = () => night.waves[s.wave];
   /* The next thing that falls due by itself in the wave under way: the
      game scattering one of its own, or a creature at the fire. */
@@ -249,6 +310,39 @@ export function makeFireRoom({ seed, seats, start = 0, keysPerSec = 25, saved = 
     if (s.wave === night.waves.length - 1) { s.over = "dawn"; s.version++; return; }
     s.logs = Math.min(logsFor(seats.length), s.logs + (s.lostIn ? MEND[0] : MEND[1]));
     s.wave++; s.from = t + REST_MS; s.lostIn = 0; s.held = []; s.version++;
+    const cards = cardsFor(seed, s.wave, { has: s.has, logs: s.logs, seats: seats.length, embers: s.seats.filter((x) => !x.game).map((x) => x.ember) });
+    s.rest = { at: t, cards, by: cards.map(() => -1), took: s.seats.map(() => -1), begun: [] };
+    /* With no card left to offer, the rest is half as long. */
+    if (!cards.length) s.from = t + REST_MS / 2;
+    fit(night, s.wave, s.has);
+  }
+  /* Whether seat `n` may still take card `c` of the rest under way. */
+  function free(n, c) {
+    const r = s.rest, name = r && r.cards[c], x = s.seats[n];
+    if (!name || !x || x.game || r.took[n] >= 0) return false;
+    return ROOM_CARDS[name].fire ? r.by[c] < 0 : x.ember < ROOM_CARDS.ember.most;
+  }
+  /* Every person here has chosen, or has nothing left to choose: the wave need not wait. */
+  function ready(t) {
+    const waits = s.seats.some((x, n) => !x.game && !x.away && s.rest.cards.some((_, c) => free(n, c)));
+    if (!waits) s.from = Math.min(s.from, t + READY_MS);
+  }
+  /* With ember, every so many words of a seat scatter one more: the
+     nearest the fire on its own side, and failing that the nearest in the
+     light, that nobody has begun. */
+  function second(n, t) {
+    const x = s.seats[n], w = wave(), ms = t - s.from;
+    if (!x.ember || ++x.words % EMBER[Math.min(EMBER.length, x.ember) - 1]) return;
+    let best = -1, at = Infinity;
+    for (let i = w.lo; i < w.hi; i++) {
+      const c = night.list[i];
+      if (s.by[i] !== ALIVE || ms < c.born || ms > c.home + SETTLE_MS || holder(i, t) >= 0) continue;
+      if (c.seat !== n && !inReach(c, ms)) continue;
+      const p = placeOf(c, ms) + (c.seat === n ? 0 : 2);
+      if (p < at) { at = p; best = i; }
+    }
+    if (best < 0) return;
+    s.by[best] = n; x.got++; if (night.list[best].seat !== n) x.helped++;
   }
   const done = () => { const w = wave(); for (let i = w.lo; i < w.hi; i++) if (s.by[i] === ALIVE) return false; return true; };
   function to(t) {
@@ -316,8 +410,38 @@ export function makeFireRoom({ seed, seats, start = 0, keysPerSec = 25, saved = 
       if (h >= 0 && h !== n) return false;
       if (t - x.word < (c.min / keysPerSec) * 600) return false;
       x.last = x.word = t; x.away = 0; s.by[i] = n; x.got++; if (c.seat !== n) x.helped++;
+      second(n, t);
       s.version++;
       if (done()) endWave(t);
+      return true;
+    },
+    /* A card's word begun, so that the others see who is at it. Nothing is held by it. */
+    pick(n, { c }, t) {
+      to(t);
+      if (s.over || !s.rest || t >= s.from || !free(n, c)) return false;
+      s.rest.begun = s.rest.begun.filter((b) => b[1] !== n);
+      s.rest.begun.push([c, n]);
+      s.seats[n].last = t; s.version++;
+      return true;
+    },
+    /* A card taken: its word typed to its end. Where two finish one card
+       for the fire, the first the room hears has it, and the other is
+       refused and may take another. Refused too when it comes sooner
+       after the rest began than hands could type it. */
+    card(n, { c }, t) {
+      to(t);
+      if (s.over || !s.rest || t >= s.from || !free(n, c)) return false;
+      const r = s.rest, name = r.cards[c], x = s.seats[n];
+      if (t - r.at < (name.length / keysPerSec) * 600) return false;
+      r.took[n] = c; r.begun = r.begun.filter((b) => b[1] !== n && !(ROOM_CARDS[name].fire && b[0] === c));
+      if (ROOM_CARDS[name].fire) {
+        r.by[c] = n; s.has[name] = (s.has[name] || 0) + 1;
+        if (name === "kindle") s.logs = Math.min(mostLogs(seats.length), s.logs + 1);
+        if (name === "flare") s.flares++;
+        fit(night, s.wave, s.has);
+      } else x.ember++;
+      x.last = t; s.version++;
+      ready(t);
       return true;
     },
     /* The flare: everything in the light, for everyone. */
@@ -332,6 +456,6 @@ export function makeFireRoom({ seed, seats, start = 0, keysPerSec = 25, saved = 
       return true;
     },
     /* A person who left, or whose connection dropped, and one who is back. */
-    give(i, game, t, pace) { to(t); const x = s.seats[i]; if (!x || x.game === game) return; void pace; x.game = game; x.since = t; x.last = t; x.away = 0; s.version++; },
+    give(i, game, t, pace) { to(t); const x = s.seats[i]; if (!x || x.game === game) return; void pace; x.game = game; x.since = t; x.last = t; x.away = 0; s.version++; if (s.rest && t < s.from) ready(t); },
   };
 }

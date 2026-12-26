@@ -285,14 +285,34 @@ export default {
     /* ---- the rest between waves ---- */
     function paintRest() {
       if (s.phase !== "rest") { if (choosing) { choosing = ""; ui.rest.hidden = true; } return; }
-      const now = `${s.cards.join()}|${s.card}|${s.cardAt}|${s.slipped}`;
+      const now = seat ? JSON.stringify([s.rest, s.card, s.cardAt]) : `${s.cards.join()}|${s.card}|${s.cardAt}|${s.slipped}`;
       if (now === choosing) return;
       choosing = now;
       ui.rest.hidden = false;
+      if (seat) { paintShared(); return; }
       ui.rest.innerHTML = `<p class="gx-fire__ask">Type a word to take it</p><ul class="gx-fire__cards">${s.cards.map((c) => {
         const on = c === s.card, n = on ? s.cardAt : 0;
         return `<li class="gx-fire__card${on ? " is-on" : ""}"><span class="gx-fire__cardname"><span class="gx-fire__done">${c.slice(0, n)}</span>${c.slice(n)}</span><span class="gx-fire__does">${esc(CARDS[c].does(s.has[c] || 0))}</span></li>`;
       }).join("")}</ul>`;
+    }
+
+    /* The rest at a fire kept by several (games/fire-room-rules.js, ROOM_CARDS): the same three cards for
+       every seat, set low so that the fire and the friends show above them. A card keeps its two lines from
+       the first: whose it is stands where "For all" or "For you" stood, so nothing moves under the eye when
+       somebody takes one. The names a screen reader is given stay whole. */
+    const FLAME = '<svg class="gx-fire__sign" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5c.6 2.4 3.6 4 3.6 7.4a3.6 3.6 0 0 1-7.2 0c0-1.3.6-2.3 1.4-3 .1 1.1.7 1.7 1.3 1.7C7.9 6 6.9 4 8 1.5z" fill="currentColor"/></svg>';
+    const HAND = '<svg class="gx-fire__sign" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 8.2V4.3a.9.9 0 0 1 1.8 0v3M6.3 7.3V2.9a.9.9 0 0 1 1.8 0v4.4M8.1 7.3V3.5a.9.9 0 0 1 1.8 0v4.4M9.9 8V5.2a.9.9 0 0 1 1.8 0v4.6c0 2.7-1.7 4.7-4.3 4.7-1.7 0-2.8-.8-3.7-2.3L2.3 9.8a.9.9 0 0 1 1.5-1l.7 1" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    function paintShared() {
+      const r = s.rest;
+      ui.rest.classList.add("is-shared");
+      /* A stage too short for three cards of two lines under the fire: each is then one line. */
+      ui.rest.classList.toggle("is-short", api.height < 380);
+      ui.rest.innerHTML = `<p class="gx-fire__ask"><span class="gx-fire__say${r.note ? " is-note" : ""}">${esc(r.note || (r.chosen ? "You have a card" : "Type a word to take it"))}</span> <span class="gx-fire__in">Next wave in ${r.left}</span></p><ul class="gx-fire__cards">${r.cards.map((c) => {
+        const n = c.on ? s.cardAt : c.mine || c.spent ? c.word.length : 0, who = c.takers.length ? c.takers : c.begun;
+        const said = c.takers.length ? `Taken by ${c.takers.map((x) => x.name).join(", ")}.` : `${c.fire ? "For the fire: one of you takes it, for all." : "For the hands: each of you may take it."}${c.begun.length ? ` ${c.begun.map((x) => x.name).join(", ")} ${c.begun.length > 1 ? "are" : "is"} typing it.` : ""}`;
+        return `<li class="gx-fire__card${c.on || c.mine ? " is-on" : ""}${c.spent ? " is-spent" : ""}"><span class="gx-fire__cardtop"><span class="gx-fire__cardname"><span class="gx-fire__done">${c.word.slice(0, n)}</span>${c.word.slice(n)}</span><span class="gx-fire__for" aria-hidden="true">${(who.length ? who.map((x) => `${x.mark}<span class="gx-fire__byname">${esc(x.name)}</span>`) : [`<span class="gx-fire__byname">${c.fire ? "For all" : "For you"}</span>`]).map((x, i) => `<span class="gx-fire__by">${i ? "" : c.fire ? FLAME : HAND}${x}</span>`).join("")}</span><span class="visually-hidden">${esc(said)}</span></span><span class="gx-fire__does">${esc(c.does)}</span></li>`;
+      }).join("")}</ul>`;
+      paintLine();
     }
 
     const on = {
@@ -320,13 +340,19 @@ export default {
       startle() {},
       lost({ c }) { hurt = 900; wood.lost(); sound("logLost"); api.lost(c.gnats ? "" : c.text); api.say(s.logs === 1 ? "One log left." : `${s.logs} logs left.`); },
       rest({ cards, mended }) {
-        api.say(`${mended ? "A log mended. " : ""}Wave over. ${cards.map((c) => `${c}: ${CARDS[c].does(s.has[c] || 0)}`).join(" ")}`);
+        api.say(`${mended ? "A log mended. " : ""}Wave over. ${cards.map((c) => (c.word ? `${c.word}: ${c.does}` : `${c}: ${CARDS[c].does(s.has[c] || 0)}`)).join(" ")}`);
       },
-      take({ card }) { sound("upgrade"); title(card[0].toUpperCase() + card.slice(1), 1300); },
+      /* Alone, the card's name is shown. With several, the wood shows what was taken and who took it is said. */
+      take({ card, who, mine, name }) {
+        if (!seat) { sound("upgrade"); title(card[0].toUpperCase() + card.slice(1), 1300); return; }
+        wood.card(card, who); sound("card", { soft: mine ? 1 : 0.6 });
+        api.say(mine ? `You took ${card}.` : `${name} took ${card}.`);
+      },
+      missed({ text }) { api.say(text); },
       dawn() { if (!(api.score && api.score.tones)) sound("dawn"); title("Dawn", 4000); api.say("Dawn. The fire is still burning."); },
       out() { title("The fire is out", 4000); api.say("The fire is out."); },
     };
-    const game = seat ? seat.night({ same, on: (what, detail) => on[what](detail) }) : night({
+    const game = seat ? seat.night({ same, reduced: !!api.reduced, on: (what, detail) => on[what](detail) }) : night({
       pace: api.pace || PACE.start, long: mode === "long", phone: api.width < 640, calm, plan, rand: drawn || api.rand || Math.random, elders: ELDERS, same,
       word: (kind, taken) => { const [min, max] = bySize ? bySize[SIZE_OF[kind] ?? 1] : kindOf(kind).letters; return pick({ min, max, avoid: taken }); },
       on: (what, detail) => on[what](detail),
@@ -338,7 +364,7 @@ export default {
       const c = s.target, card = s.phase === "rest" ? s.card : null;
       const text = card || (s.flareAt ? "flare" : c ? c.text : ""), at = card ? s.cardAt : s.flareAt || (c ? c.done : 0);
       typedEl.innerHTML = text ? `<span class="gx-typed__text">${esc([...text].slice(0, at).join(""))}</span><span class="gx-typed__cursor"></span><span class="gx-fire__left">${esc([...text].slice(at).join(""))}</span>`
-        : `<span class="gx-typed__cursor"></span><span class="gx-typed__hint">${s.phase === "rest" ? "Type a card's word" : "Type a word you see"}</span>`;
+        : `<span class="gx-typed__cursor"></span><span class="gx-typed__hint">${s.phase === "rest" ? (s.rest && s.rest.chosen ? "The next wave is coming" : "Type a card's word") : "Type a word you see"}</span>`;
       line.toggleAttribute("data-bad", s.slipped);
     }
     function paintHud() {
@@ -379,7 +405,7 @@ export default {
         if (!calm && (crackle -= d) <= 0) { crackle = 2.5 + Math.random() * 4; if (s.logs) sound(own("crackle"), { soft: 0.5 }); }
         /* On the summit, the wind: a gust now and then, and never two close together. */
         if (place === "summit" && !calm && (gust -= d) <= 0) { gust = 11 + Math.random() * 12; sound(Math.random() < 0.5 ? "gust-summit" : "gust-summit-2", { soft: 0.35, pan: Math.random() - 0.5 }); }
-        if (phase !== s.phase || logs !== s.logs) paint();
+        if (phase !== s.phase || logs !== s.logs) paint(); else if (seat && s.phase === "rest") paintRest();
       },
       key(ch) {
         const res = game.key(ch);
@@ -428,7 +454,7 @@ export default {
       },
       snapshot() {
         return {
-          baked: wood.baked, held: wood.held, fireKind: fire, place, phase: s.phase, wave: s.wave, waves: s.endless ? 0 : s.waves, endless: s.endless, day: plan && plan.day ? plan.day : "", list: listed ? listNow() : "", bySize, kinds: plan && plan.kinds ? plan.kinds : null, logs: s.logs, points: s.score, flares: s.flares, flareAt: s.flareAt, combo: s.combo, light: game.light(), cards: s.cards.slice(), card: s.card, cardAt: s.cardAt, took: s.took.slice(), scattered: s.scattered, sparks: wood.sparks, fire: { ...wood.fire }, keeper: wood.keeper,
+          baked: wood.baked, held: wood.held, fireKind: fire, place, phase: s.phase, wave: s.wave, waves: s.endless ? 0 : s.waves, endless: s.endless, day: plan && plan.day ? plan.day : "", list: listed ? listNow() : "", bySize, kinds: plan && plan.kinds ? plan.kinds : null, logs: s.logs, points: s.score, flares: s.flares, flareAt: s.flareAt, combo: s.combo, light: game.light(), cards: s.cards.slice(), card: s.card, cardAt: s.cardAt, took: s.took.slice(), ...(seat ? { rest: s.rest ? { left: s.rest.left, chosen: s.rest.chosen, note: s.rest.note, cards: s.rest.cards.map((c) => ({ word: c.word, fire: c.fire, mine: c.mine, spent: c.spent, takers: c.takers.map((x) => x.name), begun: c.begun.map((x) => x.name) })) } : null, gifts: wood.gifts } : {}), scattered: s.scattered, sparks: wood.sparks, fire: { ...wood.fire }, keeper: wood.keeper,
           target: s.target ? s.target.id : null, creatures: s.creatures.map((c) => ({ id: c.id, kind: c.kind, text: c.text, done: c.done, p: c.p, gnats: c.gnats ? c.gnats.slice() : null, ...(seat ? { seat: c.seat, dim: !!c.dim, held: !!c.held } : {}) })), consts: { LOGS, MOST_LOGS },
         };
       },

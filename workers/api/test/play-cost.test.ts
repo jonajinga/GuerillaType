@@ -36,6 +36,15 @@ const PLAYERS: Record<string, (x: Turn) => Promise<void>> = {
   /* Keep the Fire: each person types the creature nearest the fire that is theirs to type, at their pace, and says so first when it is in the light. */
   async fire({ rules, s, t, n, every, done, say }) {
     const night = rules.night, w = night.waves[s.wave], ms = t - s.from, doing = done["i" + n] as number | undefined;
+    /* Between waves each person begins a card and takes it: the first for the fire that nobody has, or the hands' own. */
+    const r = (s as any).rest;
+    if (r && t < s.from) {
+      if (r.took[n] < 0 && t - r.at > 2500 + n * 700) {
+        const c = r.cards.findIndex((name: string, i: number) => (name === "ember" ? (s as any).seats[n].ember < 1 : r.by[i] < 0));
+        if (c >= 0) { await say(n, { t: "pick", c }); await say(n, { t: "card", c }); }
+      }
+      return;
+    }
     if (doing !== undefined) {
       if (t < (done["t" + n] as number)) return;
       done["i" + n] = undefined;

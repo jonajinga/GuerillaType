@@ -15,7 +15,7 @@
    with a message, so that it is this seat's for a moment. */
 import game from "../games/fire.js";
 import { commonWords } from "../games/words.js";
-import { layOut, wordsFor, placeOf, gameDoes, readBy, sideOf, logsFor, SEATS, LIGHT, REACH, LEVELS, ALIVE, HOME, FLARED, FLARE, CLAIM_MS } from "../games/fire-room-rules.js";
+import { layOut, wordsFor, placeOf, gameDoes, readBy, sideOf, logsFor, fit, lightOf, ROOM_CARDS, SEATS, LIGHT, LEVELS, ALIVE, HOME, FLARED, FLARE, CLAIM_MS } from "../games/fire-room-rules.js";
 import { markNode } from "../util/racer-mark.js";
 
 const SIDES = { 2: ["the left", "the right"], 3: ["the left", "the upper right", "the lower right"], 4: ["the left", "the top", "the right", "the bottom"] };
@@ -26,7 +26,7 @@ const END_MS = 2600;
 const BANDS = ["own", "blue", "orange", "green", "purple", "pink", "gold", "teal"];
 export function fireSeat({ room, words, markOf, who, seats = 2, artOf = () => ({}) }) {
   const n = room.n, seed = room.seed;
-  let st = null, by = [], night = null, texts = null, sides = 0;
+  let st = null, by = [], night = null, texts = null, sides = 0, fitted = "";
   const gone = new Map();   // creatures this seat typed to their end, until the room says so: i -> the room's ms
   const seat = {
     get state() { return st; }, get night() { return night; },
@@ -34,22 +34,55 @@ export function fireSeat({ room, words, markOf, who, seats = 2, artOf = () => ({
       if (st && next.v < st.v) return;
       if (!night) { sides = next.seats.length; night = layOut(seed, next.seats.map((x) => x[5])); texts = wordsFor(seed, night, words); }
       st = next; by = readBy(next.by);
+      /* The wave under way, with the cards the party holds: a wider ring, and a slower step in the light. */
+      const has = next.has || [0, 0], key = `${next.wave}|${has}`;
+      if (key !== fitted) { fitted = key; fit(night, next.wave, { wider: has[0], steady: has[1] }); }
     },
     side: () => (sides ? SIDES[sides][n] : ""),
     /* The night, shaped as the rules of the game alone are (games/fire-rules.js, night). */
-    night({ same, on }) {
+    night({ same, on, reduced = false }) {
       const s = {
         phase: "start", wave: 1, waves: LEVELS.length, endless: false, logs: logsFor(SEATS[0]), score: 0, combo: 0, bestCombo: 0, scattered: 0, flares: 1, flareAt: 0,
         creatures: [], target: null, slipped: false, cards: [], card: null, cardAt: 0, has: {}, took: [], lostTo: {}, over: false, helped: 0,
       };
       const shown = new Map();   // i -> the creature as the stage has it
       let waveWas = -1, logsWas = -1, endAt = 0, heldAt = 0, began = false;
+      /* The rest between waves: the card this seat is typing, the one it has sent and not yet heard of, and what was last seen of who has what. */
+      let cardIx = -1, sent = -1, sentAt = 0, restOf = -1, seenBy = [], seenTook = [], note = "", light = LIGHT;
+      const wide = () => lightOf({ wider: st && st.has ? st.has[0] : 0 }), reach = () => wide() + 0.05;
+      const freeCard = (r, c) => r.took[n] < 0 && (ROOM_CARDS[r.cards[c]].fire ? r.by[c] < 0 : (st.seats[n][7] || 0) < ROOM_CARDS.ember.most);
+      function rest(t, ms) {
+        const r = st.rest;
+        if (restOf !== st.wave) { restOf = st.wave; seenBy = r.cards.map(() => -1); seenTook = r.took.map(() => -1); cardIx = sent = -1; note = ""; s.card = null; s.cardAt = 0; on("rest", { cards: r.cards.map((c) => ({ word: c, does: ROOM_CARDS[c].does(st.seats[n][7] || 0) })), mended: logsWas >= 0 && st.logs > logsWas }); }
+        /* Who has taken what since the last look: the wood shows it, and it is said. */
+        r.took.forEach((c, k) => { if (c >= 0 && seenTook[k] !== c) { seenTook[k] = c; on("take", { card: r.cards[c], who: k, mine: k === n, name: k === n ? "You" : who(k) }); } });
+        r.by.forEach((k, c) => { seenBy[c] = k; });
+        if (r.took[n] >= 0) { sent = -1; note = ""; }
+        /* The room heard another seat first, or refused the card: this seat may take another, and is told so at once. */
+        const lostTo = (c) => (c >= 0 && ROOM_CARDS[r.cards[c]].fire && r.by[c] >= 0 && r.by[c] !== n ? r.by[c] : -1);
+        const k = lostTo(sent >= 0 ? sent : cardIx);
+        if (k >= 0) { const c = sent >= 0 ? sent : cardIx; sent = cardIx = -1; s.card = null; s.cardAt = 0; s.slipped = false; note = `${who(k)} took ${r.cards[c]}. Take another.`; on("missed", { text: note }); }
+        else if (sent >= 0 && t - sentAt > 3000) { sent = -1; note = "Not taken. Type it again."; on("missed", { text: note }); }
+        const mineIx = r.took[n] >= 0 ? r.took[n] : sent;
+        s.cards = r.cards;
+        s.rest = {
+          left: Math.max(0, Math.ceil(-ms / 1000)), chosen: mineIx >= 0, note,
+          cards: r.cards.map((word, c) => {
+            const fire = ROOM_CARDS[word].fire, takers = fire ? (r.by[c] >= 0 ? [r.by[c]] : []) : r.took.map((x, k) => (x === c ? k : -1)).filter((k) => k >= 0);
+            if (mineIx === c && !takers.includes(n)) takers.unshift(n);
+            /* What the card gives at this seat's own count of it: once taken, the count has gone up by the one just taken. */
+            return { word, fire, does: ROOM_CARDS[word].does(Math.max(0, (st.seats[n][7] || 0) - (r.took[n] === c ? 1 : 0))), mine: mineIx === c, spent: fire && takers.length > 0 && mineIx !== c, on: cardIx === c && s.card === word,
+              takers: takers.map((k) => ({ mark: markOf(k), name: k === n ? "You" : who(k) })), begun: takers.length && fire ? [] : r.begun.filter((b) => b[0] === c && b[1] !== n).map((b) => ({ mark: markOf(b[1]), name: who(b[1]) })) };
+          }),
+        };
+      }
+
       const holder = (i, t) => { const h = st.held.find((x) => x[0] === i && x[2] > t); return h ? h[1] : -1; };
       /* Whose keeper throws at a creature that is scattered: the seat that had it. */
       const drop = (c, why, by) => { if (by != null) c.by = by; return dropNow(c, why); };
       const dropNow = (c, why) => { shown.delete(c.id); s.creatures.splice(s.creatures.indexOf(c), 1); if (s.target === c) { s.target = null; s.slipped = false; } if (why) on("gone", { c, why, late: 0 }); };
-      const mine = (c) => c.seat === n || c.p <= REACH;
-      function step() {
+      const mine = (c) => c.seat === n || c.p <= reach();
+      function step(dt = 0) {
         if (!st || !night) return;
         const t = room.now();
         if (st.over) {
@@ -60,7 +93,11 @@ export function fireSeat({ room, words, markOf, who, seats = 2, artOf = () => ({
         if (st.wave !== waveWas) { waveWas = st.wave; s.wave = st.wave + 1; for (const c of [...s.creatures]) drop(c, ""); gone.clear(); if (began) on("wave", { n: s.wave, of: s.waves }); }
         const ms = t - st.from, w = night.waves[st.wave], seats = st.seats.map((x) => ({ game: !!x[0], since: x[4] }));
         if (ms >= 0 && !began) { began = true; on("wave", { n: s.wave, of: s.waves }); }
-        s.phase = ms < 0 ? (st.wave ? "go" : "start") : "wave";
+        /* The ring steps out to where a wider light now ends; with motion reduced it is there at once. */
+        const far = wide(); light = reduced || Math.abs(far - light) < 0.002 ? far : light + (far - light) * Math.min(1, dt * 2.5);
+        const resting = ms < 0 && st.wave > 0 && !!st.rest && st.rest.cards.length > 0;
+        s.phase = ms < 0 ? (resting ? "rest" : st.wave ? "go" : "start") : "wave";
+        if (resting) rest(t, ms); else if (s.rest) { s.rest = null; s.card = null; s.cardAt = 0; cardIx = sent = -1; }
         s.flares = st.flares;
         for (let i = w.lo; i < w.hi; i++) {
           const c0 = night.list[i], was = shown.get(i), state = by[i - w.lo];
@@ -82,7 +119,7 @@ export function fireSeat({ room, words, markOf, who, seats = 2, artOf = () => ({
           c.p = Math.max(0.02, placeOf(c0, ms));
           const held = holder(i, t);
           /* Dim only while it is not this seat's to type: at the ring it is as plain as one's own. */
-          c.dim = c.seat !== n && c.p > REACH;
+          c.dim = c.seat !== n && c.p > reach();
           c.mark = c.seat !== n || (held >= 0 && held !== n) ? markOf(held >= 0 ? held : c.seat) : "";
           c.held = held >= 0 && held !== n;
           if (!was) { shown.set(i, c); s.creatures.push(c); if (c.seat === n) on("come", c); }
@@ -91,20 +128,39 @@ export function fireSeat({ room, words, markOf, who, seats = 2, artOf = () => ({
           if (held >= 0 && held !== n && c.lookedBy !== held) { c.lookedBy = held; on("look", { who: held, c }); }
         }
         for (const [i, at] of gone) if (t - at > 4000) gone.delete(i);
-        if (logsWas >= 0 && st.logs > logsWas) on("rest", { cards: [], mended: true });
+        /* A wave that cost no log mends one. Where no cards are offered, that is still said. */
+        if (logsWas >= 0 && st.logs > logsWas && !resting) on("rest", { cards: [], mended: true });
         logsWas = s.logs = st.logs;
         /* A long word in the light is kept this seat's while it is being typed. */
-        if (s.target && (s.target.seat !== n || s.target.p <= REACH) && t - heldAt > CLAIM_MS - 700) { heldAt = t; room.send({ t: "mine", i: s.target.id }); }
+        if (s.target && (s.target.seat !== n || s.target.p <= reach()) && t - heldAt > CLAIM_MS - 700) { heldAt = t; room.send({ t: "mine", i: s.target.id }); }
       }
       function key(ch) {
-        if (!st || st.over || s.phase !== "wave") return null;
+        if (!st || st.over) return null;
         const t = room.now();
+        if (s.phase === "rest" && st.rest) {
+          const r = st.rest;
+          /* One card each: with one chosen, the keys rest till the wave. */
+          if (r.took[n] >= 0 || sent >= 0) return null;
+          if (!s.card) {
+            const c = r.cards.findIndex((w, i) => same(ch, w[0]) && freeCard(r, i));
+            if (c < 0) { s.slipped = true; return "bad"; }
+            cardIx = c; s.card = r.cards[c]; s.cardAt = 0; note = "";
+            room.send({ t: "pick", c });
+          }
+          if (!same(ch, s.card[s.cardAt])) { s.slipped = true; return "bad"; }
+          s.slipped = false; on("hit", null);
+          if (++s.cardAt < s.card.length) return "ok";
+          room.send({ t: "card", c: cardIx });
+          sent = cardIx; sentAt = t; cardIx = -1; s.card = null; s.cardAt = 0;
+          return "done";
+        }
+        if (s.phase !== "wave") return null;
         if (s.flareAt) {
           if (!same(ch, FLARE[s.flareAt])) { s.slipped = true; return "bad"; }
           s.slipped = false;
           if (++s.flareAt < FLARE.length) { on("hit", null); return "ok"; }
           s.flareAt = 0;
-          const lit = s.creatures.filter((c) => c.p <= LIGHT);
+          const lit = s.creatures.filter((c) => c.p <= wide());
           room.send({ t: "flare" });
           for (const c of lit) { gone.set(c.id, t); drop(c, "flare"); }
           on("flare", { n: lit.length });
@@ -120,7 +176,7 @@ export function fireSeat({ room, words, markOf, who, seats = 2, artOf = () => ({
             return "bad";
           }
           s.target = c; c.done = 0; on("look", { who: n, c });
-          if (c.seat !== n || c.p <= REACH) { heldAt = t; room.send({ t: "mine", i: c.id }); }
+          if (c.seat !== n || c.p <= reach()) { heldAt = t; room.send({ t: "mine", i: c.id }); }
         }
         const text = [...c.text];
         if (!same(ch, text[c.done])) { s.slipped = true; s.combo = 0; c.clean = false; return "bad"; }
@@ -137,9 +193,9 @@ export function fireSeat({ room, words, markOf, who, seats = 2, artOf = () => ({
       }
       return {
         state: s, step, key,
-        back() { if (s.flareAt) s.flareAt--; else if (s.target) { if (--s.target.done <= 0) { s.target.done = 0; s.target = null; } } s.slipped = false; },
-        letGo() { if (s.target) s.target.done = 0; s.target = null; s.flareAt = 0; s.slipped = false; },
-        light: () => LIGHT,
+        back() { if (s.card) { if (--s.cardAt <= 0) { s.cardAt = 0; s.card = null; cardIx = -1; } } else if (s.flareAt) s.flareAt--; else if (s.target) { if (--s.target.done <= 0) { s.target.done = 0; s.target = null; } } s.slipped = false; },
+        letGo() { s.card = null; s.cardAt = 0; cardIx = -1; if (s.target) s.target.done = 0; s.target = null; s.flareAt = 0; s.slipped = false; },
+        light: () => light,
         progress: () => (st && night ? Math.min(1, (st.wave + Math.max(0, Math.min(1, (room.now() - st.from) / 50000))) / LEVELS.length) : 0),
       };
     },

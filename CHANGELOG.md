@@ -2,6 +2,20 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: cards between waves, with friends (2026-12-26)
+
+- Keep the Fire with friends had no cards between waves. Three are now offered in each rest, the same three to every seat, drawn from the night's seed among those that can still be taken (`cardsFor` in `games/fire-room-rules.js`). A person takes one in a rest by typing its word.
+- A card for the fire helps everyone and goes to the first whose word the room hears: `kindle` puts one log back while the stack is under what the night began with, `flare` gives one more flare, `wider` a larger ring, and `steady` a slower step in the light. `ember` is the hands' own, and each person may take it once: every twenty-fourth word of theirs scatters one more creature, the nearest the fire on their own side.
+- The room still keeps no clock. `wider` and `steady` change only the waves that begin after they are taken: a wave's moments are worked out from its first laying out and the cards held when it starts (`fit`), in the room and in every browser alike. A page from before this release in the same room would draw such a wave a little wrong until it reloads.
+- Two new messages, `pick` (a card's word begun, so that the others see who is at it) and `card` (taken). The letters of a begun word are not sent, as with a creature's word. The state gains what the party holds, the rest under way, and each seat's count of `ember`.
+- Where two finish the same card, the room's order decides. The second sees the card spent with the taker's mark, their own letters cleared, and "took kindle. Take another." in the line over the cards, and it is said to a screen reader.
+- The rest is ten seconds, up from five, and ends two seconds after every person present has a card. A seat the game plays takes none. With no card left to offer, the rest is five seconds.
+- On the stage a card is two lines from the first, and whose it is stands where "For all" or "For you" stood, so that nothing moves when somebody takes one. On a wide screen the cards sit below the ring. On a phone they sit low, under the fire; on a stage under 380 px high (a phone with its keyboard up) each is one line, with the taker's mark alone.
+- The wood shows what was taken (`card` in `games/fire-stage.js`): a log falls in, the ring is drawn plainer as it steps out, the light holds still, a spark rises for a flare, and an ember goes to its taker's hands. With motion reduced nothing flies. The sound is `card` in `games/fire-sounds.js`.
+- The flame and the hand on a card are two small drawings in `games/fire.js`, made for the stage; they are not in the icon family.
+- **The cards were made gentle on purpose** (measured, `keep-the-fire` part 16). As first written, with the game alone's strengths, a party that took them saw dawn every night, even a tenth under its pace. They are now worth about a twentieth of a person's speed, and the loads are about 2 in 100 harder. Two people at their own paces see dawn in 87 to 100 nights of 100 with cards and in 60 to 83 with none; four in 97 to 100 and 63 to 80; one person beside a seat the game plays in 100 both ways.
+- A round costs two more messages for each card taken; the cost test's players take them.
+- Left for later, as planned: the gnats and the Elder, and with them `sweep` and `split`; `focus`, which needs the room to stop a creature the moment a word is begun; and the proof.
 ## Release 1074: the oldest long facts read again at their sources (2026-12-26)
 
 - Fifty of the 762 long facts live before release 1051, drawn by a seed written down first, and then the other 422 of the nine rated sets, were read whole at their pages by fresh readers (notes/fifty-live-facts.md). None was false in its main point. Twenty were false in a detail and 90 loosely said, and those are mended; two were cut.

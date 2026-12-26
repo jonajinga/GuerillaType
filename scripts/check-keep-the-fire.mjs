@@ -259,7 +259,10 @@ console.log("\n## 13. Tonight and the watch");
        games-together.md, F1), by a scripted party. Each seat types the
        creature nearest the fire that is its own to type, at its pace, its
        keys at uneven gaps as a person's are, with three wrong keys in a
-       hundred, and helps in the light when its own side is clear. Then
+       hundred, and helps in the light when its own side is clear. Between
+       waves each person reads the cards for two seconds and types the one
+       they want most that is still to be had; the same party is also
+       played taking none. Then
        four quick seats with the common words, to count how often a key
        goes to a word its typist did not mean. */
 {
@@ -267,13 +270,25 @@ console.log("\n## 13. Tonight and the watch");
   const mul = (a) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   /* A gap between keys: about the pace's, uneven, and never under 45 ms. */
   const gapOf = (rnd, pace, speed = 1) => Math.max(45, (60000 / (pace * speed * 5)) * Math.exp((rnd() + rnd() + rnd() - 1.5) * 0.7));
-  function party(seed, seats, speed = 1) {
+  /* What a person wants most of the cards offered, first to last. */
+  const WANT = ["kindle", "steady", "wider", "ember", "flare"];
+  function party(seed, seats, speed = 1, cards = true) {
     const r = R.makeFireRoom({ seed, seats, start: 0, keysPerSec: 25 }), rnd = mul(seed ^ 77), night = r.night, busy = seats.map(() => 0), doing = seats.map(() => -1);
-    let t = 0, msgs = 0, refused = 0;
+    let t = 0, msgs = 0, refused = 0, took = 0;
     for (; !r.s.over && t < 900000; t += 50) {
       r.to(t);
       if (r.s.over) break;
       const w = night.waves[r.s.wave], ms = t - r.s.from;
+      if (ms < 0 && r.s.rest) {
+        if (cards) seats.forEach((x, n) => {
+          if (x.game || x.idle || r.s.rest.took[n] >= 0) return;
+          const c = WANT.map((name) => r.s.rest.cards.indexOf(name)).find((i) => i >= 0 && (R.ROOM_CARDS[r.s.rest.cards[i]].fire ? r.s.rest.by[i] < 0 : r.s.seats[n].ember < R.ROOM_CARDS.ember.most));
+          if (c == null || t - r.s.rest.at < 2000 + r.s.rest.cards[c].length * (60000 / (x.pace * speed * 5)) * 1.2) return;
+          msgs += 2; if (r.card(n, { c }, t)) took++; else refused++;
+        });
+        doing.fill(-1);
+        continue;
+      }
       seats.forEach((x, n) => {
         if (x.game || x.idle) return;
         if (doing[n] >= 0) {
@@ -294,16 +309,22 @@ console.log("\n## 13. Tonight and the watch");
         if (c.seat !== n || ms >= c.ring) { msgs++; r.mine(n, { i: best }, t); }
       });
     }
-    return { dawn: r.s.over === "dawn", secs: t / 1000, msgs, refused, got: r.s.seats.map((x) => x.got), lost: r.s.seats.map((x) => x.lost) };
+    return { dawn: r.s.over === "dawn", secs: t / 1000, msgs, refused, took, got: r.s.seats.map((x) => x.got), lost: r.s.seats.map((x) => x.lost) };
   }
-  const N = 30, of = (mk, speed) => { let dawn = 0, secs = 0, msgs = 0, refused = 0; const got = [], lost = []; for (let i = 0; i < N; i++) { const o = party(31 + i * 7919, mk(), speed); dawn += o.dawn ? 1 : 0; secs = Math.max(secs, o.secs); msgs = Math.max(msgs, o.msgs); refused += o.refused; o.got.forEach((v, k) => { got[k] = (got[k] || 0) + v / N; lost[k] = Math.max(lost[k] || 0, o.lost[k]); }); } return { dawn: Math.round((100 * dawn) / N), secs: Math.round(secs), msgs, refused, got: got.map(Math.round), lost }; };
+  const N = 30, of = (mk, speed, cards = true) => { let dawn = 0, secs = 0, msgs = 0, refused = 0, took = 0; const got = [], lost = []; for (let i = 0; i < N; i++) { const o = party(31 + i * 7919, mk(), speed, cards); dawn += o.dawn ? 1 : 0; secs = Math.max(secs, o.secs); msgs = Math.max(msgs, o.msgs); refused += o.refused; took = Math.max(took, o.took); o.got.forEach((v, k) => { got[k] = (got[k] || 0) + v / N; lost[k] = Math.max(lost[k] || 0, o.lost[k]); }); } return { took, dawn: Math.round((100 * dawn) / N), secs: Math.round(secs), msgs, refused, got: got.map(Math.round), lost }; };
   const same = (p, n = 2) => () => Array.from({ length: n }, () => ({ pace: p }));
-  const two = FIRE_PACES.map((p) => of(same(p)));
-  chk(two.every((x) => x.dawn >= 70 && x.dawn <= 97), "16. two people at their own paces see dawn in most nights and not in all, at every pace", FIRE_PACES.map((p, i) => `${p}: ${two[i].dawn}`).join(", "));
-  const four = [25, 70, 130].map((p) => of(same(p, 4)));
-  chk(four.every((x) => x.dawn >= 60), "16. so do four", four.map((x) => x.dawn).join(", "));
-  const quick = [25, 70, 130].map((p) => of(same(p), 1.1)), slow = [25, 70, 130].map((p) => of(same(p), 0.85));
-  chk(quick.every((x) => x.dawn >= 90) && slow.every((x) => x.dawn <= 20), "16. the pace matters: a tenth quicker sees dawn, and well under the pace does not", `quicker ${quick.map((x) => x.dawn).join(", ")}; slower ${slow.map((x) => x.dawn).join(", ")}`);
+  /* With the cards a party takes, and with none taken. */
+  const two = FIRE_PACES.map((p) => of(same(p))), bare = FIRE_PACES.map((p) => of(same(p), 1, false));
+  chk(two.every((x) => x.dawn >= 83) && two.some((x) => x.dawn < 100), "16. two people at their own paces, taking a card each between waves, see dawn in most nights and not in all", FIRE_PACES.map((p, i) => `${p}: ${two[i].dawn}`).join(", "));
+  chk(bare.every((x) => x.dawn >= 60 && x.dawn <= 95) && bare.every((x, i) => x.dawn <= two[i].dawn), "16. two who take no card still see dawn in most nights, and never more often than with them", FIRE_PACES.map((p, i) => `${p}: ${bare[i].dawn}`).join(", "));
+  const four = [25, 70, 130].map((p) => of(same(p, 4))), four0 = [25, 70, 130].map((p) => of(same(p, 4), 1, false));
+  chk(four.every((x) => x.dawn >= 80) && four0.every((x) => x.dawn >= 50), "16. so do four, both ways", `with cards ${four.map((x) => x.dawn).join(", ")}; with none ${four0.map((x) => x.dawn).join(", ")}`);
+  /* A party of one: a person beside a seat the game plays. */
+  const one = [25, 70, 130].map((p) => of(() => [{ pace: p }, { pace: p, game: true }])), one0 = [25, 70, 130].map((p) => of(() => [{ pace: p }, { pace: p, game: true }], 1, false));
+  chk([...one, ...one0].every((x) => x.dawn >= 90), "16. a person alone beside a seat the game plays sees dawn, with cards and with none", `with cards ${one.map((x) => x.dawn).join(", ")}; with none ${one0.map((x) => x.dawn).join(", ")}`);
+  const quick = [25, 70, 130].map((p) => of(same(p), 1.1, false)), slow = [25, 70, 130].map((p) => of(same(p), 0.85)), slow0 = [25, 70, 130].map((p) => of(same(p), 0.85, false));
+  chk(quick.every((x) => x.dawn >= 90) && slow.every((x) => x.dawn <= 50) && slow0.every((x) => x.dawn <= 20), "16. the pace matters more than the cards: a tenth quicker sees dawn with none, and well under the pace does not with all", `quicker, no cards ${quick.map((x) => x.dawn).join(", ")}; slower, with cards ${slow.map((x) => x.dawn).join(", ")}; slower, with none ${slow0.map((x) => x.dawn).join(", ")}`);
+  chk(two.every((x) => x.took >= 4) && bare.every((x) => x.took === 0), "16. the party that takes cards takes them: in its fullest night, four or more between two", two.map((x) => x.took).join(", "));
   /* No side can cost more than half the logs (mostLost), so the fire is never out by one side's fault alone. */
   const beside = [25, 70, 130].map((p) => of(() => [{ pace: p, idle: true }, { pace: p, game: true }]));
   chk(beside.every((x) => x.dawn === 100 && x.lost[0] <= R.mostLost(2)), "16. a person who never types, beside a seat the game plays, costs half the logs at most, and the fire sees dawn", beside.map((x) => `${x.dawn} (${x.lost[0]} lost)`).join(", "));

@@ -49,6 +49,6 @@ export const ACTS = {
   fire: {
     order: () => [],
     make: makeFireRoom, state: fireState,
-    act: (fire, n, m, t) => (m.t === "mine" || m.t === "word" || m.t === "flare" ? fire[m.t](n, m, t) : false),
+    act: (fire, n, m, t) => (m.t === "mine" || m.t === "word" || m.t === "flare" || m.t === "pick" || m.t === "card" ? fire[m.t](n, m, t) : false),
   },
 };

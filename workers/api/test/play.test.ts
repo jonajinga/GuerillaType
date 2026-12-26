@@ -19,6 +19,7 @@ import { NO_MORE, isClientMessage, isServerMessage } from "../../../src/assets/j
 import { strikeAt } from "../../../src/assets/js/games/raid-rules.js";
 import { ARRIVE_MS } from "../../../src/assets/js/games/boss-rules.js";
 import { BEAT_MS } from "../../../src/assets/js/games/tug-rules.js";
+import { cardsFor, fit, lightOf, mostLogs, ROOM_CARDS, REST_MS, READY_MS, LIGHT } from "../../../src/assets/js/games/fire-room-rules.js";
 import { makeFireRoom, fireState, layOut, wordsFor, shares, together, inReach, readBy, sideOf, logsFor, LEVELS, SETTLE_MS, CLAIM_MS, WAKE_MS, HOME, ALIVE, FLARED, BURNED, AWAY_MS, mostLost, LEAD_MS as LEAD_FIRE } from "../../../src/assets/js/games/fire-room-rules.js";
 
 /* Untyped: the room's own type is too deep for the checker to follow. */
@@ -555,6 +556,91 @@ describe("Keep the Fire, one fire side by side", () => {
     expect(b.s.by[next.i]).toBe(ALIVE);
     /* A seat the game plays is never away. */
     expect(q.s.seats[1].away).toBe(0);
+  });
+  /* Both seats type every creature of the wave under way as soon as hands could, so the wave costs nothing. Returns the moment it ended. */
+  const clearWave = (r: any, by = [0, 1]) => {
+    const w = r.s.wave;
+    for (let t = Math.max(r.s.now, r.s.from); t < r.s.from + 200_000; t += 100) {
+      r.to(t);
+      if (r.s.wave !== w || r.s.over) return r.s.rest ? r.s.rest.at : t;
+      const span = r.night.waves[w];
+      for (let i = span.lo; i < span.hi; i++) {
+        const c = r.night.list[i];
+        if (r.s.by[i] === ALIVE && by.includes(c.seat) && t - r.s.from > c.born + 300) r.word(c.seat, { i }, t);
+        if (r.s.wave !== w) return r.s.rest.at;
+      }
+    }
+    throw new Error("the wave did not end");
+  };
+  it("offers the same three cards between waves: a card for the fire to the first who finishes it, for all; one card each; and the wave does not wait once each has one", () => {
+    const r = two(21, [60, 60]), at = clearWave(r), st = (fireState(r) as any).rest;
+    expect(r.s.from - at).toBe(REST_MS);
+    expect(st.cards).toEqual(cardsFor(21, 1, { has: {}, logs: r.s.logs, seats: 2, embers: [0, 0] } as any));
+    expect(st.cards.length).toBe(3);
+    expect(new Set(st.cards.map((c: string) => c[0])).size).toBe(3);
+    expect([st.by, st.took, st.begun]).toEqual([[-1, -1, -1], [-1, -1], []]);
+    const f = st.cards.findIndex((c: string) => ROOM_CARDS[c as keyof typeof ROOM_CARDS].fire), g = st.cards.findIndex((_c: string, i: number) => i !== f), name = st.cards[f];
+    const was = { logs: r.s.logs, flares: r.s.flares, light: lightOf(r.s.has), home: r.night.list[r.night.waves[1]!.lo]!.home };
+    /* Begun by the second seat: the others see who is at it, and nothing is held by it. */
+    expect(r.pick(1, { c: f }, at + 400)).toBe(true);
+    expect((fireState(r) as any).rest.begun).toEqual([[f, 1]]);
+    /* Sooner after the rest began than hands could type it: refused. */
+    expect(r.card(0, { c: f }, at + 50)).toBe(false);
+    /* Both finish it; the room hears seat 0 first. */
+    expect(r.card(0, { c: f }, at + 1500)).toBe(true);
+    expect(r.card(1, { c: f }, at + 1501)).toBe(false);
+    const now = (fireState(r) as any).rest;
+    expect([now.by[f], now.took, now.begun]).toEqual([0, [f, -1], []]);
+    if (name === "kindle") expect(r.s.logs).toBe(Math.min(mostLogs(2), was.logs + 1));
+    if (name === "flare") expect(r.s.flares).toBe(was.flares + 1);
+    if (name === "wider") expect(lightOf(r.s.has)).toBeGreaterThan(was.light);
+    if (name === "steady") expect(r.night.list[r.night.waves[1]!.lo]!.home).toBeGreaterThan(was.home);
+    /* One card each: the taker may take no other. The wave still waits for the second seat. */
+    expect(r.card(0, { c: g }, at + 1600)).toBe(false);
+    expect(r.s.from - at).toBe(REST_MS);
+    /* The second seat is not shut out: it takes another, and the wave begins soon after. */
+    expect(r.card(1, { c: g }, at + 2500)).toBe(true);
+    expect(r.s.from).toBe(at + 2500 + READY_MS);
+    expect((fireState(r) as any).rest.took).toEqual([f, g]);
+    /* Once the wave is under way the rest is over, and no card is taken. */
+    r.to(r.s.from + 10);
+    expect((fireState(r) as any).rest).toBeUndefined();
+    expect(r.card(1, { c: 0 }, r.s.from + 20)).toBe(false);
+    /* Kept and taken up again, the room is where it was: the same cards held, the same moments. */
+    const again = makeFireRoom({ seed: 21, start: 0, seats: [{ pace: 60, game: false }, { pace: 60, game: false }], keysPerSec: 25, saved: r.save() } as any);
+    expect(fireState(again)).toEqual(fireState(r));
+    expect(again.night.list.filter((c: any) => c.wave === 1).map((c: any) => [c.ring, c.home])).toEqual(r.night.list.filter((c: any) => c.wave === 1).map((c: any) => [c.ring, c.home]));
+  });
+  it("a seat the game plays takes no card, and a person alone beside it need not wait for it", () => {
+    const r = two(21, [60, 60], [false, true]), at = clearWave(r, [0]);
+    expect(r.card(1, { c: 0 }, at + 1500)).toBe(false);
+    expect(r.card(0, { c: 0 }, at + 1500)).toBe(true);
+    expect(r.s.from).toBe(at + 1500 + READY_MS);
+  });
+  it("what the cards give: a wider ring entered sooner, a slower step in the light, a log back only to a stack that has lost one, and a second spark from ember", () => {
+    const night = layOut(5, [50, 50]), first = night.list.filter((c: any) => c.wave === 0).map((c: any) => [c.ring, c.home]);
+    fit(night, 0, { wider: 1 });
+    for (const [i, c] of night.list.filter((c: any) => c.wave === 0).entries()) { expect(c.ring).toBeLessThan(first[i]![0]); expect(c.light).toBeCloseTo(LIGHT + 0.05); expect(c.home - c.ring).toBeGreaterThan(first[i]![1] - first[i]![0]); }
+    const wide = night.list.filter((c: any) => c.wave === 0).map((c: any) => [c.ring, c.home]);
+    fit(night, 0, { wider: 1, steady: 2 });
+    for (const [i, c] of night.list.filter((c: any) => c.wave === 0).entries()) { expect(c.ring).toBe(wide[i]![0]); expect(c.home).toBeGreaterThan(wide[i]![1]!); }
+    /* Fitting again is fitting once, and with nothing held a wave is as it was laid out. */
+    fit(night, 0, { wider: 1 }); expect(night.list.filter((c: any) => c.wave === 0).map((c: any) => [c.ring, c.home])).toEqual(wide);
+    fit(night, 0, {}); expect(night.list.filter((c: any) => c.wave === 0).map((c: any) => [c.ring, c.home])).toEqual(first);
+    /* Kindle is not offered to a stack that could not take both logs, and the hands' card only while someone can still take it. */
+    expect(cardsFor(3, 1, { has: {}, logs: mostLogs(2), seats: 2, embers: [0, 0] } as any)).not.toContain("kindle");
+    expect(cardsFor(3, 1, { has: { flare: 2, wider: 3 }, logs: mostLogs(2), seats: 2, embers: [1, 1] } as any)).toEqual(["steady"]);
+    const r = two(21, [60, 60]);
+    clearWave(r); r.to(r.s.from + 1);
+    clearWave(r);
+    /* Ember: with it held, every twenty-fourth word of that seat scatters one more of its own side that is out. */
+    r.to(r.s.from + 1);
+    const x = r.s.seats[0]; x.ember = 1; x.words = 23;
+    const span = r.night.waves[r.s.wave]!, mine = r.night.list.slice(span.lo, span.hi).filter((c: any) => c.seat === 0), t = r.s.from + mine[1].born + 400, got = x.got;
+    expect(r.word(0, { i: mine[0].i }, t)).toBe(true);
+    expect([x.got - got, r.s.by[mine[0].i], r.s.by[mine[1].i]]).toEqual([2, 0, 0]);
+    expect(r.word(0, { i: mine[2].i }, r.s.from + mine[2].born + 2000)).toBe(true);
+    expect(x.got - got).toBe(3);
   });
   it("clears the light with the one flare, for everyone, and only once", () => {
     const r = two(), from = r.s.from, lit = (t: number) => r.night.list.filter((c: any) => c.wave === 0 && r.s.by[c.i] === ALIVE && t - from >= c.ring && t - from <= c.home + SETTLE_MS);

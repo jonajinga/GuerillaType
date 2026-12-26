@@ -10,6 +10,8 @@ export default {
   gnat: { ms: 110, make: (v) => { v.tone({ from: 1150, to: 860, ms: 85, peak: 0.13, wave: "triangle" }); } },
   logLost: { ms: 395, make: (v) => { v.noise({ low: 480, ms: 330, peak: 0.36 }); v.tone({ from: 175, to: 82, ms: 380, peak: 0.32, wave: "triangle" }); } },
   upgrade: { ms: 380, make: (v) => { [440, 554, 659].forEach((from, i) => v.tone({ from, ms: 190, peak: 0.16, wave: "triangle", at: i * 85 })); } },
+  /* A card taken at a fire kept by several: low, and its own. */
+  card: { ms: 420, make: (v) => { v.tone({ from: 196, to: 247, ms: 300, peak: 0.13, wave: "triangle" }); v.tone({ from: 294, ms: 220, peak: 0.07, wave: "triangle", at: 150 }); v.noise({ low: 700, ms: 150, peak: 0.07, at: 30 }); } },
   flare: { ms: 395, make: (v) => { v.noise({ band: 900, ms: 380, peak: 0.28 }); v.tone({ from: 210, to: 760, ms: 360, peak: 0.18 }); } },
   elder: { ms: 1100, long: true, make: (v) => { v.tone({ from: 116, to: 98, ms: 1000, peak: 0.3, wave: "triangle" }); v.tone({ from: 174, to: 147, ms: 900, peak: 0.14, wave: "triangle", at: 90 }); v.noise({ low: 260, ms: 900, peak: 0.16 }); } },
   dawn: { ms: 1500, long: true, make: (v) => { [294, 370, 440, 587].forEach((from, i) => v.tone({ from, ms: 1500 - i * 220 - 40, peak: 0.13, at: i * 220 })); } },

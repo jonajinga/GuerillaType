@@ -93,6 +93,8 @@ export function createWood(canvas, { reduced = false, keeperOf = null, keepers =
   let w = 0, h = 0, dpr = 1, k = 1, t = 0, cx = 0, cy = 0, rx = 0, ry = 0, light = 0.45, burn = 0, shake = 0, flare = 0, ready = false, sprites = [], lights = [], ringWas = -1, dawnWas = -1, glowWas = -1;
   const X = new Float32Array(SPARKS), Y = new Float32Array(SPARKS), VX = new Float32Array(SPARKS), VY = new Float32Array(SPARKS), LEFT = new Float32Array(SPARKS), HUE = new Uint8Array(SPARKS);
   let next = 0, throws = [], fading = [], kept = 0, lag = 0.016, behind = false;
+  /* What a card taken at a fire kept by several shows: logs that fall in, an ember on its way to its taker, and for a while a ring drawn plainer (it has stepped out) or a light that holds still. */
+  let gifts = [], plain = 0, still = 0;
   /* Which way a keeper looks toward a point that lies (dx, dy) from it. */
   const wayTo = (dx, dy) => `${Math.abs(dx) > Math.abs(dy) * 0.9 ? "side" : dy > 0 ? "front" : "back"}-${dx >= 0 ? "right" : "left"}`;
   const KEEP = (keepers && keepers.length ? keepers : [{ of: keeperOf, at: null }]).map((q) => ({ of: q.of, at: q.at, own: !!q.own, facing: q.at == null ? "side-left" : wayTo(Math.cos(q.at), Math.sin(q.at)), turned: 0, thrown: -9, figs: new Map() }));
@@ -457,7 +459,7 @@ export function createWood(canvas, { reduced = false, keeperOf = null, keepers =
     /* How the device is keeping up: the time between frames, smoothed. Under about 25 a second it has fallen behind. */
     if (dt > 0) { lag += (Math.min(0.2, dt) - lag) * 0.04; behind = lag > 0.04; }
     t += dt; settle(dt, creatures); for (const c of creatures) stride(c, dt);
-    burn += (logs - burn) * Math.min(1, dt * 4); shake = Math.max(0, shake - dt * 2.5); flare = Math.max(0, flare - dt * 1.9); for (const q of KEEP) q.turned = Math.max(0, q.turned - dt * 6);
+    burn += (logs - burn) * Math.min(1, dt * 4); shake = Math.max(0, shake - dt * 2.5); flare = Math.max(0, flare - dt * 1.9); plain = Math.max(0, plain - dt / 1.4); still = Math.max(0, still - dt / 3); for (const q of KEEP) q.turned = Math.max(0, q.turned - dt * 6);
     for (let i = 0; i < SPARKS; i++) if (LEFT[i] > 0) { LEFT[i] -= dt; const d = Math.exp(-3 * dt); VX[i] *= d; VY[i] = VY[i] * d + 60 * k * dt; X[i] += VX[i] * dt; Y[i] += VY[i] * dt; }
   }
 
@@ -468,11 +470,11 @@ export function createWood(canvas, { reduced = false, keeperOf = null, keepers =
     if (ringKey !== ringWas) { ringWas = ringKey; const dark = (0.5 * (1 - pale1 * 0.7)).toFixed(3); shadeEl.style.background = lit0 ? `radial-gradient(ellipse ${Math.round(rx * ring * 1.12)}px ${Math.round(ry * ring * 1.12)}px at ${Math.round(cx)}px ${Math.round(cy)}px, rgba(4,6,20,0) 0, rgba(4,6,20,0) 80%, rgba(4,6,20,${dark}) 100%)` : `rgba(4,6,20,${(0.62 * (1 - pale1 * 0.7)).toFixed(3)})`; }
     if (duskEl) { const q = Math.max(0, Math.min(1, (done - 0.05) / 0.4)), raw = nightIn ? 1 - q * q * (3 - 2 * q) : 1, a = raw < 0.012 ? 0 : raw; /* gone, it is taken off the page, so that the browser has one picture fewer to lay down each frame */ if (a !== duskWas && (a === 0 || a === 1 || Math.abs(a - duskWas) > 0.008)) { duskWas = a; duskEl.style.opacity = a.toFixed(3); duskEl.style.display = a ? "block" : "none"; } }
     if (Math.abs(pale1 - dawnWas) > 0.01) { dawnWas = pale1; dawnEl.style.opacity = (pale1 * 0.9).toFixed(2); }
-    const glowNow = reduced ? Math.min(0.5, burn * 0.07) : Math.min(0.7, burn * 0.06 + flare * 0.3 + 0.02 * Math.sin(t * 9)); if (Math.abs(glowNow - glowWas) > 0.012) { glowWas = glowNow; glowEl.style.opacity = glowNow.toFixed(3); }
+    const glowNow = reduced ? Math.min(0.5, burn * 0.07) : Math.min(0.7, burn * 0.06 + flare * 0.3 + 0.02 * (1 - Math.min(1, still * 2)) * Math.sin(t * 9)); if (Math.abs(glowNow - glowWas) > 0.012) { glowWas = glowNow; glowEl.style.opacity = glowNow.toFixed(3); }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalAlpha = 1; ctx.clearRect(0, 0, w, h);
     if (shake > 0 && !reduced) ctx.translate(Math.sin(t * 60) * shake * 5, 0);
     /* where the light ends, and a flare going out over it */
-    ctx.beginPath(); ctx.ellipse(cx, cy, rx * ring, ry * ring, 0, 0, TAU); ctx.lineWidth = 1.4; ctx.strokeStyle = gold; ctx.globalAlpha = 0.34; ctx.stroke(); ctx.globalAlpha = 1;
+    ctx.beginPath(); ctx.ellipse(cx, cy, rx * ring, ry * ring, 0, 0, TAU); const shown = Math.min(1, Math.max(plain, still)); ctx.lineWidth = 1.4 + 1.2 * shown; ctx.strokeStyle = gold; ctx.globalAlpha = 0.34 + 0.4 * shown; ctx.stroke(); ctx.globalAlpha = 1;
     if (flare > 0) { const q = 1 - flare; ctx.beginPath(); ctx.ellipse(cx, cy, rx * ring * (reduced ? 1 : q), ry * ring * (reduced ? 1 : q), 0, 0, TAU); ctx.lineWidth = 7 * k; ctx.strokeStyle = gold; ctx.globalAlpha = flare; ctx.stroke(); ctx.globalAlpha = 1; }
     /* what moves, from the back to the front, and any kept thing something has gone behind */
     const list = [{ z: cy + 7 * k, f: () => fire(s.logs), x: cx - 40 * k, y: cy - 90 * k, w: 80 * k, h: 110 * k }, ...KEEP.map((q) => { const [x, y] = keepAt(q); return { z: y, f: () => keeper(q, mood), x: x - 38 * k, y: y - 94 * k, w: 76 * k, h: 100 * k }; })];
@@ -485,6 +487,22 @@ export function createWood(canvas, { reduced = false, keeperOf = null, keepers =
     /* a few fireflies, away from the fire */
     if (PL.snowfall && !reduced) { ctx.fillStyle = "#eef4fc"; for (let i = 0; i < 70; i++) { const sp = 18 + (i % 7) * 5, x = (((i * 137.5 + Math.sin(t * 0.5 + i) * 16 * k + t * 6 * ((i % 3) - 1)) % w) + w) % w, y = (i * 61.3 + t * sp * k) % h; ctx.globalAlpha = 0.35 + (i % 5) * 0.1; ell(ctx, x, y, (1 + (i % 3) * 0.6) * k, (1 + (i % 3) * 0.6) * k); } ctx.globalAlpha = 1; }
     for (let i = 0; i < (PL.flies ? 9 : 0); i++) { const a = i * 2.4 + 0.7, r = 0.78 + ((i * 37) % 50) / 100, tt = reduced ? i : t, x = cx + Math.cos(a) * rx * r + Math.sin(tt * 0.4 + i * 2.1) * 14 * k, y = cy + Math.sin(a) * ry * r + Math.sin(tt * 0.6 + i) * 9 * k, on = reduced ? 0.7 : Math.max(0, Math.sin(tt * 1.1 + i * 1.9)) ** 3; if (on < 0.06 || x < 4 || x > w - 4 || y < 4 || y > h - 4) continue; ctx.globalAlpha = 0.28 * on; ctx.fillStyle = "#c9f58c"; ell(ctx, x, y, 5.4 * k, 5.4 * k); ctx.globalAlpha = 0.95 * on; ctx.fillStyle = "#eaffc4"; ell(ctx, x, y, 1.5 * k, 1.5 * k); } ctx.globalAlpha = 1;
+    /* a card's gift: a log that falls onto the fire, or an ember from the fire to its taker's hands */
+    for (let i = gifts.length - 1; i >= 0; i--) {
+      const g = gifts[i], pr = (t - g.t0) / g.secs, [fx, fy] = fireAt();
+      if (pr < 0) continue;
+      if (pr >= 1) { if (g.log) spark(fx, fy + 6 * k, 8, 0, 0.7); else spark(g.x, g.y, 7, 0, 0.45); gifts.splice(i, 1); continue; }
+      if (g.log) {
+        const e = pr * pr, x = fx + g.side * (30 - 22 * e) * k, y = fy - 118 * k + 124 * k * e;
+        ctx.save(); ctx.translate(x, y); ctx.rotate(g.side * (0.5 - 0.35 * e));
+        ctx.fillStyle = "#7a4a2c"; ctx.beginPath(); ctx.roundRect(-15 * k, -5 * k, 30 * k, 10 * k, 4 * k); ctx.fill();
+        ctx.fillStyle = "#d09a66"; ell(ctx, 13 * k, 0, 2.6 * k, 4.2 * k);
+        ctx.restore();
+      } else {
+        const a = Math.max(0, pr - 0.25), at = (q) => [fx + (g.x - fx) * q, fy + (g.y - fy) * q - Math.sin(q * Math.PI) * 26 * k], [x0, y0] = at(a), [x1, y1] = at(pr);
+        ctx.strokeStyle = FIRE.ember; ctx.lineWidth = 3.4 * k; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+      }
+    }
     /* an ember on its way out to a creature, from the keeper's side of the fire */
     for (let i = throws.length - 1; i >= 0; i--) { const q = throws[i], pr = (t - q.t0) / 0.13; if (pr < 0) continue; const [fx, fy] = fireAt(); if (pr >= 1) { spark(q.x, q.y, q.n, q.hue); throws.splice(i, 1); continue; } ctx.strokeStyle = FIRE.ember; ctx.lineWidth = 3 * k; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(fx + (q.x - fx) * Math.max(0, pr - 0.3), fy + (q.y - fy) * Math.max(0, pr - 0.3) - Math.sin(Math.max(0, pr - 0.3) * Math.PI) * 14 * k); ctx.lineTo(fx + (q.x - fx) * pr, fy + (q.y - fy) * pr - Math.sin(pr * Math.PI) * 14 * k); ctx.stroke(); }
     [FIRE.sparks[0], FIRE.sparks[1], "#f58a76", "#86cdbd"].forEach((color, hue) => { ctx.strokeStyle = color; ctx.lineWidth = 2.4 * k; ctx.beginPath(); for (let i = 0; i < SPARKS; i++) if (LEFT[i] > 0 && HUE[i] === hue) { ctx.moveTo(X[i], Y[i]); ctx.lineTo(X[i] - VX[i] * 0.035, Y[i] - VY[i] * 0.035); } ctx.stroke(); });
@@ -501,6 +519,20 @@ export function createWood(canvas, { reduced = false, keeperOf = null, keepers =
     pop(x, y) { spark(x, y, 5, 3, 0.6); },
     lost() { shake = 1; const [x, y] = fireAt(); spark(x, y, 26, 2, 1.5); },
     flare() { flare = 1; },
+    /* A card taken at a fire kept by several, shown in the wood itself: a log falls in for kindle, the ring
+       is drawn plainer as it steps out for wider, the light holds still for steady, a spark rises for one more
+       flare, and an ember goes to the hands of the seat that took it. With motion reduced nothing flies: the
+       fire is larger, the ring is where it now is, and the card says the rest. */
+    card(kind, who = 0) {
+      const [fx, fy] = fireAt();
+      if (kind === "wider") plain = 1;
+      else if (kind === "steady") still = 1;
+      else if (reduced) return;
+      else if (kind === "kindle") gifts.push({ log: true, side: who % 2 ? 1 : -1, t0: t, secs: 0.5 });
+      else if (kind === "flare") spark(fx, fy - 20 * k, 12, 0, 0.8);
+      else if (kind === "ember") { const [x, y] = keepAt(KEEP[who] || KEEP[0]); gifts.push({ x, y: y - 40 * k, t0: t, secs: 0.4 }); }
+    },
+    get gifts() { return gifts.length; },
     get size() { return k; },
     get placeId() { return PLACES[placeId] ? placeId : "clearing"; },
     get fire() { return { x: cx, y: cy - 18 * k, w: 92 * k, h: 110 * k }; },
