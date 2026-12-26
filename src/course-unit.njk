@@ -1,6 +1,7 @@
 ---
 layout: layouts/base.njk
 typed: true
+preloadModules: "unit"
 title: "A unit"
 description: "Type a unit of a subject. Each sentence draws a part of the picture, and a short check asks what you learned."
 permalink: /courses/unit/
@@ -13,6 +14,17 @@ hidePageHeader: true
     sentences are played as a picture story (pages/story-boot.js), and
     then pages/unit-boot.js asks for its terms and its check. No gorilla:
     it opens and closes stories alone. -#}
+{#- The data is asked for with the page's modules (preloadModules), and
+    not after them. -#}
+<script>
+(function () {
+  var q = new URLSearchParams(location.search), id = (q.get("c") || "biology") + "-" + (q.get("u") || 1);
+  if (!/^[a-z0-9-]+$/.test(id)) return;
+  var l = document.createElement("link");
+  l.rel = "preload"; l.as = "fetch"; l.crossOrigin = "anonymous"; l.href = "/data/courses/" + id + ".json";
+  document.head.appendChild(l);
+})();
+</script>
 {% import "partials/apple.njk" as apple %}
 <div class="story unit" id="story" data-kind="unit" data-state="start" data-view="picture">
   <header class="story__bar">
@@ -23,7 +35,7 @@ hidePageHeader: true
     <a class="info-btn" href="{{ 'subjects' | guideHref }}" aria-label="About subjects" aria-haspopup="dialog" data-opens="page-about">{% inlineSvg "info" %}</a>
   </header>
   <div id="story-reader"></div>
-  {% infoSheet "page-about", "About subjects", "subjects" %}<p class="info-sheet__lede">Type a sentence, and the picture gains the part it speaks of.</p>{% endinfoSheet %}
+  {% infoSheet "page-about", "About subjects", "subjects" %}<p class="info-sheet__lede">Each sentence you type draws part of the picture.</p>{% endinfoSheet %}
   <div class="story__body">
     <div class="story__stage">
       <div class="story__picture" id="story-picture" aria-hidden="true"></div>
@@ -33,6 +45,16 @@ hidePageHeader: true
     <section class="story__start" id="story-start" aria-labelledby="story-title">
       <header class="ap-head story__head"><h1 class="story__title" id="story-title" tabindex="-1">A unit</h1></header>
       <p class="story__by" id="story-by"></p>
+      {#- The unit's name stands there with the page, and does not wait for
+          the scripts, which write the same. -#}
+      <script>
+      (function () {
+        var q = new URLSearchParams(location.search), u = { {%- for s in subjects %}{% for x in s.units %}"{{ s.id }}-{{ x.n }}":{{ [x.title, x.by] | dump | safe }},{% endfor %}{% endfor -%} }[(q.get("c") || "biology") + "-" + (q.get("u") || 1)];
+        if (!u) return;
+        document.getElementById("story-title").textContent = u[0];
+        document.getElementById("story-by").textContent = u[1];
+      })();
+      </script>
       <p class="story__missing" id="story-missing" role="status" hidden></p>
       <div class="story__view">{{ apple.seg("Show", [["picture", "Picture"], ["captions", "Captions"], ["words", "Words only"]], "picture", "story-view") }}</div>
       <div class="story__acts">

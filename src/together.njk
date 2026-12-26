@@ -37,9 +37,14 @@
     {% infoSheet "tg-about", "How to play Boss raid", "boss-raid" %}<p class="info-sheet__lede">Beat the five bosses together, before all of you are down at once.</p>{% endinfoSheet %}
     <p class="gx-start__rule" id="tg-rule">Hit the boss together. Type rally to bring back a friend.</p>
     <div class="gx-start__panel">
-      <div class="tabs gx-modes tg-games" role="group" aria-label="Game">
-        <button type="button" class="tabs__btn gx-mode" data-tg-game="raid" aria-pressed="true"><span class="gx-mode__label">Boss raid</span></button>
-        <button type="button" class="tabs__btn gx-mode" data-tg-game="tug" aria-pressed="false"><span class="gx-mode__label">Tug of War</span></button>
+      {#- The games are a list that opens, so that a new game adds no control to the page (plans/games-together.md, section 8). -#}
+      <div class="pop-anchor tg-games">
+        <button type="button" class="btn pop-btn" id="tg-game" aria-haspopup="true" aria-expanded="false" aria-controls="tg-games"><span class="pop-btn__text" id="tg-game-text">Boss raid</span><span class="pop-btn__chev">{% inlineSvg "chevron-down" %}</span></button>
+        <div class="more-menu pop-menu" id="tg-games" role="menu" aria-label="Game" hidden>
+          <button type="button" class="more-menu__item" role="menuitemradio" data-tg-game="raid" aria-checked="true"><span class="more-menu__label">Boss raid</span><span class="more-menu__check">{% inlineSvg "check" %}</span></button>
+          <button type="button" class="more-menu__item" role="menuitemradio" data-tg-game="tug" aria-checked="false"><span class="more-menu__label">Tug of War</span><span class="more-menu__check">{% inlineSvg "check" %}</span></button>
+          <button type="button" class="more-menu__item" role="menuitemradio" data-tg-game="fire" aria-checked="false"><span class="more-menu__label">Keep the Fire</span><span class="more-menu__check">{% inlineSvg "check" %}</span></button>
+        </div>
       </div>
       <div class="tabs gx-modes" id="tg-sizes" role="group" aria-label="Seats"></div>
       <div class="gx-pace" id="tg-pace-box">
@@ -108,6 +113,6 @@
     <div class="gx-end__card" id="tg-end-card"></div>
   </section>
 </div>
-<script type="application/json" id="tg-abouts">{ "raid": { "line": "Beat the five bosses together, before all of you are down at once.", "href": "{{ 'boss-raid' | guideHref }}" }, "tug": { "line": "Pull the rope over your line twice before they pull it over theirs.", "href": "{{ 'tug-of-war' | guideHref }}" } }</script>
+<script type="application/json" id="tg-abouts">{ "raid": { "line": "Beat the five bosses together, before all of you are down at once.", "href": "{{ 'boss-raid' | guideHref }}" }, "tug": { "line": "Pull the rope over your line twice before they pull it over theirs.", "href": "{{ 'tug-of-war' | guideHref }}" }, "fire": { "line": "Keep one fire burning till dawn, each of you on a side of the wood.", "href": "{{ 'keep-the-fire-with-friends' | guideHref }}" } }</script>
 <script type="module" src="/assets/js/pages/play-together-page.js?v={{ cssVersion }}"></script>
 {%- endif %}

@@ -1,7 +1,7 @@
 ---
 release: 1025
 date: 2026-12-26
-order: 1066
+order: 1067
 title: "Stories count for the layout you type on"
 labels: [stats]
 ---

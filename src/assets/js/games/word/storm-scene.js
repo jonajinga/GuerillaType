@@ -155,7 +155,10 @@ export function openStorm(box, { dark = false, reduced = false } = {}) {
   /* Painted once for each width, to the nearest 24 px. */
   function scrap(w) { const c = document.createElement("canvas"), r = st.res, h = 40; c.width = w * r; c.height = h * r; const g = c.getContext("2d"); g.scale(r, r); for (const [col, dy, z] of [["#0b1222", 4, 1], ["#33435f", 0, 1], ["#566a8d", -5, 0.8]]) { g.fillStyle = col; g.save(); g.translate(w / 2, 26 + dy); g.scale((w * z) / 86, 1); g.beginPath(); const n = Math.max(4, Math.round(w / 26)); for (let i = 0; i < n; i++) { const p = (i + 0.5) / n, a = 8 + 7 * Math.sin(p * Math.PI) * (0.7 + ((i * 37) % 10) / 22); g.moveTo((p - 0.5) * 72 + (a * 86) / w, -4); g.ellipse((p - 0.5) * 72, -4 - a * 0.25, (a * 1.5 * 86) / w, a, 0, 0, TAU); } g.fill(); g.restore(); } return c; }
   return {
-    st, frame: st.paced(frame, 2), struck, strike, cleared, leaked, wrong, reset, cloudlet, resize, get spot() { return s; }, get level() { return storm; }, get lamps() { return lamps; }, get beam() { return { off: beam.off || 0, on: beam.on }; },
+    st, frame: st.paced(frame, 2), struck, strike, cleared, leaked, wrong, reset, cloudlet, resize, get spot() { return s; },
+    /* Where the keeper stands on the gallery, in the stage's units, with room for the tallest build and what it wears: [left, top, right, bottom]. A plate on the page keeps clear of it (games/storm.js). */
+    get keeper() { return [s.x + 38 - T * 0.62, s.deck - T * 1.7, s.x + 38 + T * 0.74, s.deck + 2]; },
+    get level() { return storm; }, get lamps() { return lamps; }, get beam() { return { off: beam.off || 0, on: beam.on }; },
     finish({ won }) { done = { won, at: t }; if (won) { way = 1; st.light("lit", 0, 600); st.light("lift", 1, 1200); setTimeout(() => st.light("morn", 1, 2600), 500); } else { lamps = 0; st.light("lift", 0, 1500); } },
     set lamps(v) { lamps = v; }, set way(v) { way = v; }, remove() { st.remove(); },
   };

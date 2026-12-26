@@ -4,6 +4,7 @@
    art/stories/README.md. */
 import { STORIES } from "../../art/stories/index.mjs";
 import { countWords, draw, linesOf } from "../../art/stories/shape.mjs";
+import { pictureOf } from "../../lib/drawings.js";
 
 export default STORIES.map(({ story, scene }, i) => ({
   id: story.id,
@@ -22,7 +23,7 @@ export default STORIES.map(({ story, scene }, i) => ({
   ends: story.pages.reduce((a, p) => [...a, (a[a.length - 1] || 0) + countWords({ pages: [p] })], []),
   href: `/picture-stories/play/?s=${story.id}`,
   css: scene.css,
-  cover: draw(scene, story.cover, { box: "cover", uid: `cover-${story.id}` }),
+  cover: pictureOf(`story-${story.id}`, "story"),
   first: draw(scene, story.start.set, { box: "wide", uid: `first-${story.id}` }),
   /* The story after it on the shelf, for its last page. */
   data: JSON.stringify({ story, scene, next: STORIES[i + 1] ? { title: STORIES[i + 1].story.title, href: `/picture-stories/play/?s=${STORIES[i + 1].story.id}` } : null }),

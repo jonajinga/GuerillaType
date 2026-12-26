@@ -21,6 +21,10 @@
         from the closing page itself, whether it is left for another
         address or its tab is closed (1 November 2026). Checked from the
         other device, before any later page could send it instead.
+     W. A line typed on the welcome is kept as one run, marked "line", and
+        reaches the other device once: its time, its day, and the streak
+        are the same on both, further syncs add nothing, and it is in no
+        average on either.
      D. Settings follow the last change, field by field; a device-only
         setting stays put.
      E. A profile deleted on one device goes on the other, and stays
@@ -51,6 +55,14 @@
         its copy, marked so; deletes of a list and a link travel; the
         replay of a personal best reaches the other device, and when the
         best is beaten its old replay leaves the account.
+     X. A line typed signed out, in a browser that has typed nothing
+        else, joins the account made there after it, and reaches a second
+        device once. It is the day's only run: the streak is one day on
+        both devices, and further syncs add nothing. (On an account of its
+        own, at the end.)
+     Y. A line typed signed out in another browser joins the account that
+        has one already, through the Account card's question (Join): both
+        lines are on both devices, once each.
      L. Keep on this device only: a profile switched off on the laptop
         leaves the account, the phone keeps its copy there only, and the
         switch says so on both.
@@ -151,6 +163,8 @@ const errors = { laptop: [], phone: [] };
 const apiCalls = { laptop: [], phone: [] };
 
 async function device(name) {
+  errors[name] = errors[name] || [];
+  apiCalls[name] = apiCalls[name] || [];
   const ctx = await browser.newContext({ serviceWorkers: "block", viewport: { width: 1280, height: 900 } });
   /* Sign-in asks once whether you are 13 or older (release 75, S.1 A); this browser has said yes. */
   await ctx.addInitScript(() => { try { localStorage.setItem("tt:age13", "yes"); } catch {} });
@@ -262,6 +276,24 @@ async function typeRun(d) {
   await settle(400);
   return target;
 }
+
+/* Type the welcome's first line to its end, and wait until it is kept as
+   a run in this browser. -> true once it is. */
+async function typeLine(d) {
+  await d.page.goto(B + "/welcome/", { waitUntil: "load" });
+  await d.page.waitForTimeout(1500);
+  const line = await d.page.evaluate(() => document.querySelector("#welcome-words .sr-only").textContent);
+  for (const c of line) { await d.page.keyboard.press(c === " " ? "Space" : c); await d.page.waitForTimeout(80); }
+  const kept = await d.page.waitForFunction(() => !localStorage.getItem("gt:welcome-lines") && JSON.parse(localStorage.getItem("tt:profiles") || "[]").some((p) => (p.sessions || []).some((s) => s.pk === "line")), null, { timeout: 20000 }).then(() => true, () => false);
+  await settle(500);
+  return kept;
+}
+const linesOf = (p) => ((p && p.sessions) || []).filter((s) => s.pk === "line");
+/* The runs behind the average, by the module Stats reads. */
+const averaged = (d) => d.page.evaluate(async () => {
+  const [prof, kept] = await Promise.all([import("/assets/js/profiles.js"), import("/assets/js/stats/kept-range.js")]);
+  return [...kept.speedDays(prof.getActive()).values()].reduce((n, x) => n + x.n, 0);
+});
 
 /* Change settings the way the settings page does: through profiles.js,
    which stamps each changed field with the time. */
@@ -391,6 +423,38 @@ try {
     await syncNow(phone);
     P = await profiles(phone);
     chk(P[0].lifetime.sessions === 4 && (await dirty(phone)) === null, "the phone agrees, with nothing left queued", `${P[0].lifetime.sessions}`);
+  }
+
+  /* ================================================================ W */
+  console.log("\n## W. A line of the welcome is one run on both devices");
+  /* A fresh minute of the account's sync allowance (see E). */
+  await new Promise((r) => setTimeout(r, 61000));
+  {
+    /* What a line adds to: the time typed, the day, and the streak. */
+    const tally = (p) => ({ ms: p.lifetime.totalMs, runs: p.lifetime.sessions, day: p.daily[isoDay] || {}, streak: p.lifetime.streakDays });
+    const same = (a, b) => a.ms === b.ms && a.runs === b.runs && a.streak === b.streak && ["sessions", "timeMs", "chars", "wn", "ws", "as"].every((k) => (a.day[k] || 0) === (b.day[k] || 0));
+    const said = (t) => `${t.runs} runs, ${t.ms} ms, day ${t.day.sessions} runs ${t.day.timeMs} ms, ${t.day.wn} in the average, streak ${t.streak}`;
+    const was = tally((await profiles(laptop))[0]), wasPhone = tally((await profiles(phone))[0]);
+    const wasAveraged = await averaged(phone);
+    chk(same(was, wasPhone), "before it, both devices have the same totals", `${said(was)} / ${said(wasPhone)}`);
+
+    const kept = await typeLine(laptop);
+    L = await profiles(laptop);
+    const mine = linesOf(L[0]), run = mine[0] || {}, now = tally(L[0]);
+    chk(kept && mine.length === 1, "the line is one run on the laptop, marked as a line", `${mine.length}: ${run.id}, ${run.ms} ms`);
+    chk(now.runs === was.runs + 1 && now.ms === was.ms + run.ms && now.day.sessions === was.day.sessions + 1 && now.day.timeMs === was.day.timeMs + run.ms && now.streak === was.streak && now.streak === 1, "it adds one run and its own time to the total and to the day, and the streak is still one day", `${said(was)} -> ${said(now)}`);
+
+    /* Once to bring it, and twice more, where nothing may grow. */
+    for (const round of ["the phone has it", "after a second round", "after a third round"]) {
+      await openSettings(laptop); await syncNow(laptop);
+      await openSettings(phone); await syncNow(phone);
+      L = await profiles(laptop); P = await profiles(phone);
+      const there = linesOf(P[0]), a = tally(L[0]), b = tally(P[0]);
+      chk(there.length === 1 && there[0].id === run.id && there[0].ms === run.ms && P[0].sessions.filter((s) => s.id === run.id).length === 1, `${round}: the same run once, still marked as a line`, there.map((s) => `${s.id}, ${s.ms} ms`).join("; "));
+      chk(same(a, now) && same(b, now), `${round}: the time typed, the day, and the streak are the laptop's, counted once`, `laptop ${said(a)}; phone ${said(b)}`);
+    }
+    const inAverage = await averaged(phone);
+    chk(inAverage === wasAveraged && inAverage === was.runs && (P[0].daily[isoDay] || {}).wn === wasPhone.day.wn, "and it is in no average on the phone", `${inAverage} runs averaged of ${P[0].lifetime.sessions}`);
   }
 
   /* ================================================================ D */
@@ -939,9 +1003,79 @@ try {
   m = await manifest(phone);
   chk(m.status === 401, "the account is really gone", JSON.stringify(m));
 
+  /* ================================================================ X */
+  console.log("\n## X. A line typed signed out, and nothing else: it joins the account made after it, and is a day of the streak on both devices");
+  /* An account and browsers of their own, so no count above changes. */
+  const EMAIL2 = "line-" + Date.now() + "@example.com";
+  const tallyOf = (p) => { const lt = (p && p.lifetime) || {}, day = ((p && p.daily) || {})[isoDay] || {}; return { runs: lt.sessions, ms: lt.totalMs, dayRuns: day.sessions, dayMs: day.timeMs, wn: day.wn || 0, streak: lt.streakDays, last: lt.lastDay }; };
+  const saidOf = (t) => `${t.runs} runs, ${t.ms} ms, day ${t.dayRuns} runs ${t.dayMs} ms, ${t.wn} in the average, streak ${t.streak}, last day ${t.last}`;
+  /* What a profile holding these lines and nothing else must say. */
+  const onlyLines = (p, runs) => {
+    const t = tallyOf(p), there = linesOf(p), time = sum(runs.map((x) => x.ms));
+    return p.sessions.length === runs.length && there.length === runs.length && runs.every((x) => there.filter((s) => s.id === x.id && s.ms === x.ms).length === 1)
+      && t.runs === runs.length && t.dayRuns === runs.length && t.ms === time && t.dayMs === time && t.wn === 0 && Object.keys(p.daily).length === 1;
+  };
+  const oneDay = (p) => p.lifetime.streakDays === 1 && p.lifetime.lastDay === isoDay;
+  const told = (p) => `${linesOf(p).map((s) => `${s.id} ${s.ms} ms`).join(", ")}; ${saidOf(tallyOf(p))}`;
+  const home = await device("home"), away = await device("away");
+  let lineX = {};
+  {
+    const kept = await typeLine(home);
+    let H = await profiles(home);
+    lineX = linesOf(H[0])[0] || {};
+    chk(kept && H.length === 1 && lineX.ms > 0 && onlyLines(H[0], [lineX]), "signed out, the line is kept in the browser as its one run", H[0] && told(H[0]));
+    chk(H.length === 1 && oneDay(H[0]), "a line alone makes a streak of one day there", H[0] && saidOf(tallyOf(H[0])));
+    chk(apiCalls.home.filter((c) => /sync/.test(c)).length === 0, "and nothing was sent to an account", apiCalls.home.join(", "));
+
+    await signIn(home, EMAIL2);
+    await syncNow(home);
+    H = await profiles(home);
+    chk(H.length === 1 && H[0].sync && H[0].sync.mode === "account" && onlyLines(H[0], [lineX]) && oneDay(H[0]), "the account made in that browser takes the line in, with nothing to answer", H[0] && told(H[0]));
+    await signIn(away, EMAIL2);
+    for (const round of ["the second device has it", "after one more round"]) {
+      await openSettings(home); await syncNow(home);
+      await openSettings(away); await syncNow(away);
+      H = await profiles(home);
+      const S = await profiles(away);
+      chk(S.length === 1 && S[0].id === H[0].id && onlyLines(S[0], [lineX]) && onlyLines(H[0], [lineX]), `${round}: the same line once, its time and its day counted once, and in no average`, `first ${told(H[0])} / second ${told(S[0])}`);
+      chk(oneDay(H[0]) && oneDay(S[0]), `${round}: the streak is one day on both, ending today`, `first ${H[0].lifetime.streakDays} (${H[0].lifetime.lastDay}) / second ${S[0].lifetime.streakDays} (${S[0].lifetime.lastDay})`);
+    }
+    chk((await averaged(home)) === 0 && (await averaged(away)) === 0, "Stats averages no run on either device");
+  }
+
+  /* ================================================================ Y */
+  console.log("\n## Y. A line typed signed out in another browser joins that account through the card's question");
+  /* A fresh minute of the account's sync allowance (see E). */
+  await new Promise((r) => setTimeout(r, 61000));
+  {
+    const third = await device("third");
+    const kept = await typeLine(third);
+    let T = await profiles(third);
+    const lineY = linesOf(T[0])[0] || {};
+    chk(kept && T.length === 1 && lineY.ms > 0 && lineY.id !== lineX.id && onlyLines(T[0], [lineY]) && oneDay(T[0]), "signed out, the third browser has a line of its own", T[0] && told(T[0]));
+    await signIn(third, EMAIL2);
+    const asks = await third.page.waitForSelector("#sync-offers button:visible", { timeout: 15000 }).then(() => true, () => false);
+    const question = await third.page.evaluate(() => document.getElementById("sync-offers").textContent);
+    chk(asks && /named Default with 1 run\./.test(question), "signing in asks whether to join its one run into the account's profile", question);
+    await third.page.click("#sync-offers button:text-is('Join')");
+    await third.page.waitForFunction(() => !document.querySelector("#sync-offers button") && JSON.parse(localStorage.getItem("tt:profiles") || "[]").length === 1, null, { timeout: 20000 }).catch(() => {});
+    await syncNow(third);
+    for (const round of ["joined", "after one more round"]) {
+      await openSettings(third); await syncNow(third);
+      await openSettings(away); await syncNow(away);
+      T = await profiles(third);
+      const S = await profiles(away);
+      chk(T.length === 1 && S.length === 1 && T[0].id === S[0].id && onlyLines(T[0], [lineX, lineY]) && onlyLines(S[0], [lineX, lineY]), `${round}: both lines once each on both devices, their time and the day counted once, and in no average`, `third ${told(T[0])} / second ${told(S[0])}`);
+      chk(oneDay(T[0]) && oneDay(S[0]), `${round}: and the streak is still one day on both`, `third ${T[0].lifetime.streakDays} (${T[0].lifetime.lastDay}) / second ${S[0].lifetime.streakDays} (${S[0].lifetime.lastDay})`);
+    }
+    chk((await averaged(third)) === 0 && (await averaged(away)) === 0, "and Stats still averages no run");
+  }
+
   console.log("\n## Errors");
   chk(errors.laptop.length === 0, "no uncaught errors on the laptop", errors.laptop.slice(0, 2).join(" | "));
   chk(errors.phone.length === 0, "no uncaught errors on the phone", errors.phone.slice(0, 2).join(" | "));
+  const others = ["home", "away", "third"].flatMap((n) => errors[n]);
+  chk(others.length === 0, "nor in the browsers of X and Y", others.slice(0, 2).join(" | "));
 } catch (e) {
   chk(false, "the run completed", (e && e.stack) || String(e));
 } finally {

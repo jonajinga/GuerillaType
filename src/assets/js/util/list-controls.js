@@ -103,6 +103,11 @@ export function mountListControls(opts) {
   const page = root.dataset.lc;
   const one = root.dataset.lcOne || "item", many = root.dataset.lcMany || "items";
   const pageSize = Number(root.dataset.lcPage) || opts.pageSize || 200;
+  /* How many Show more adds, when not the first draw's number. */
+  const moreSize = opts.moreSize || pageSize;
+  /* As many past the limit are shown with it, so that no button stands for
+     one row. */
+  const spare = opts.spare || 0;
   const $ = (s) => root.querySelector(s);
   const search = $("[data-lc-q]");
   const filterEls = [...root.querySelectorAll("[data-lc-filter]")];
@@ -195,7 +200,11 @@ export function mountListControls(opts) {
     for (const el of filterEls) el.value = state.f[el.dataset.lcFilter] || "";
     sortEl.value = state.sort;
   }
+  /* A list whose bar says it forgets (`forgets`, partials/list-controls.njk)
+     keeps nothing for the next visit: the library's pages of all books. */
+  const forgets = root.hasAttribute("data-lc-forgets");
   function save() {
+    if (forgets) return;
     const qs = query(state);
     try { if (qs) localStorage.setItem(NS + page, qs); else localStorage.removeItem(NS + page); } catch {}
   }
@@ -291,7 +300,7 @@ export function mountListControls(opts) {
       if (ok) matched.push(r);
     }
     matched = order(matched);
-    shown = matched.slice(0, limit);
+    shown = matched.slice(0, matched.length <= limit + spare ? matched.length : limit);
     const on = new Set(shown);
     const grouped = groups.length && !state.sort;
     if (grouped) {
@@ -329,7 +338,7 @@ export function mountListControls(opts) {
     if (moreWrap) {
       const left = (opts.goesOn && !filtered() && !state.sort ? Math.max(opts.total, matched.length) : matched.length) - shown.length;
       moreWrap.hidden = left <= 0;
-      if (left > 0) moreBtn.textContent = `Show ${fmt(Math.min(pageSize, left))} more`;
+      if (left > 0) moreBtn.textContent = `Show ${fmt(Math.min(moreSize, left))} more`;
     }
     say(idle);
     if (opts.keepOrder) keepOrderSoon();
@@ -439,7 +448,7 @@ export function mountListControls(opts) {
   }
   if (moreBtn) moreBtn.addEventListener("click", () => {
     const from = shown.length;
-    limit += pageSize;
+    limit += moreSize;
     const drawn = draw();
     const goOn = () => {
       const first = shown[from];
@@ -523,7 +532,7 @@ export function mountListControls(opts) {
   }
   let stored = null;
   /* Nor may a search kept from last time hide the row an address names. */
-  if (!anyOurs(sp) && !named()) { try { stored = localStorage.getItem(NS + page); } catch {} }
+  if (!forgets && !anyOurs(sp) && !named()) { try { stored = localStorage.getItem(NS + page); } catch {} }
   Object.assign(state, fromParams(stored ? new URLSearchParams(stored) : sp));
   loadProgress();
   if (opts.prepare) { try { opts.prepare(rows); } catch (e) { console.warn("[list] prepare", e); } }
@@ -545,6 +554,17 @@ export function mountListControls(opts) {
     /* Read the person's record again and redraw (after Clear all marks). */
     refresh() { loadProgress(); draw(); },
     redraw: draw,
+    /* Another set of rows (What's new, another day): from its start, with
+       nothing chosen, and as far down as the row `id`. */
+    async restart(id) {
+      state.q = ""; state.f = {}; state.sort = "";
+      limit = pageSize;
+      toControls();
+      await draw();
+      const i = id ? matched.findIndex((r) => r.id === id) : -1;
+      if (i >= limit) { limit = matched.length; await draw(); }
+      commit(false);
+    },
     /* The page has drawn its rows again, in its own order (the board,
        from the account service's latest): read them, and keep what is
        searched, chosen and shown. A choice whose option is gone goes. */

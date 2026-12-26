@@ -118,6 +118,22 @@ export function plate(g, b, text, done, on, k, { fs, faint = false, shake = 0 })
   g.fillStyle = k.ink; g.fillText(z, tx, ty);
 }
 
+/* One plate on a small canvas of its own, over the stage: what a key changes,
+   seen in the frame after it, while the large sheet waits for the next. */
+export function createCap(box) {
+  const cv = document.createElement("canvas"), g = cv.getContext("2d"), PAD = 10; let up = false;
+  cv.setAttribute("aria-hidden", "true"); cv.dataset.sharp = "near"; cv.dataset.is = "plate"; cv.style.cssText = "position:absolute;inset:auto;left:0;top:0;visibility:hidden;pointer-events:none"; cv.width = cv.height = 1;
+  return {
+    show(o, look, fs, shake) {
+      const k = Math.min(3, window.devicePixelRatio || 1), b = o.box, w = Math.ceil((b.w + PAD * 2) * k), h = Math.ceil((b.h + PAD * 2) * k); if (!cv.parentNode) box.append(cv);
+      if (cv.width < w || cv.height < h) { cv.width = Math.max(w, cv.width); cv.height = Math.max(h, cv.height); cv.style.width = cv.width / k + "px"; cv.style.height = cv.height / k + "px"; } else { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); }
+      g.setTransform(k, 0, 0, k, (PAD - b.x) * k, (PAD - b.y) * k); plate(g, b, o.text, o.typed, true, look, { fs, faint: o.spent, shake }); cv.style.transform = `translate(${b.x - PAD}px,${b.y - PAD}px)`; if (!up) cv.style.visibility = "visible"; up = true;
+    },
+    hide() { if (up) cv.style.visibility = "hidden"; up = false; },
+    remove() { cv.remove(); },
+  };
+}
+
 /* A letter with its shade, kept as a picture: a word throws the same few. */
 const glyphs = new Map();
 function glyph(ch, fs, font, ink, k) {

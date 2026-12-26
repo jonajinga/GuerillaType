@@ -47,6 +47,7 @@ import { HUB_GROUPS, hubName, hubBoardFor } from "../src/assets/js/lb/boards.js"
 import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
 import { duelRecording, recordsAfterRefusal } from "./lib/duel-recording.mjs";
 import { competePart } from "./lib/guide-compete.mjs";
+import { whatsNew } from "./lib/whats-new.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -166,7 +167,7 @@ if (!built) {
   const site = (p) => (existsSync(join(SITE, p)) ? readFileSync(join(SITE, p), "utf8") : "");
   API = apiOf(site("index.html"));
   console.log(`\n## D. The build, with accounts ${API ? "on" : "off"}`);
-  const guide = site(GUIDE_ALL_FILE), privacy = site("privacy/index.html"), changes = site("changelog/index.html");
+  const guide = site(GUIDE_ALL_FILE), privacy = site("privacy/index.html"), changes = whatsNew(SITE);
   if (!API) {
     chk(!existsSync(join(SITE, "leaderboards", "index.html")), "no leaderboards page");
     /* The words a reader sees, and the board's own address: a heading's

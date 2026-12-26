@@ -33,6 +33,8 @@ let lights = null, loading = null, cfg = null, frame = 0, heard = false;
 const guard = createFlashGuard();
 const isStill = () => still || reducedMotion();
 
+/* The same build, on another alphabet's letters. */
+export function turned(id) { layout = id; }
 export function dress(box, id) {
   const who = getActive(), p = (who && who.preferences) || {}, worn = wornFor(who);
   if (host !== box) { undress(); host = box; }

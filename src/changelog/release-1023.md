@@ -1,7 +1,7 @@
 ---
 release: 1023
 date: 2026-12-26
-order: 1064
+order: 1065
 title: "Forty-nine books from other countries"
 labels: [library]
 ---

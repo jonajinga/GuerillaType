@@ -9,8 +9,8 @@
         Classic, with every fourth word let land, in a Sprint, with every word
         typed, and in the picture on the end card. No part of the view flashes
         more than twice in a second, by the one counter (scripts/lib/flash.mjs).
-        The picture must be at its fullest, with no finery given up. Star
-        Shooter's slow state, one sheet in every second frame, is counted too.
+        The picture must be at its fullest, with no finery given up. The
+        slow state, one sheet in some of the frames, is counted too.
         A stage in layers is read as the browser lays it (lib/stage-picture.mjs).
      B. Speed. 390 px, the processor slowed four times, no graphics chip,
         110 wpm: a key reaches the paint in 40 ms at the median and 100 at the
@@ -75,7 +75,7 @@ if (only.includes("A")) {
   console.log("## A. Flashing");
   /* What is calm at one speed or one width may not be at another. A release
      tries three speeds at four widths, and a Sprint at the one that moved it most; SWEEP=1 tries eight, in two rounds each. */
-  const SPEEDS = process.env.SWEEP ? [30, 60, 90, 120, 144, 180, 200, 240] : [60, 130, 200], ROUNDS = process.env.SWEEP ? [77, 19] : [77], jobs = [[1440, 806], [1280, 716], [768, 700], [390, 440]].flatMap(([w, h]) => PICKS.flatMap((pick) => ["classic", "sprint", ...(pick[0] === "stars" ? ["slow"] : [])].flatMap((mode) => (mode === "sprint" && !process.env.SWEEP ? [60] : SPEEDS).flatMap((wpm) => ROUNDS.map((seed) => [w, h, pick, wpm, seed, mode]))))), all = new Map();
+  const SPEEDS = process.env.SWEEP ? [30, 60, 90, 120, 144, 180, 200, 240] : [60, 130, 200], ROUNDS = process.env.SWEEP ? [77, 19] : [77], jobs = [[1440, 806], [1280, 716], [768, 700], [390, 440]].flatMap(([w, h]) => PICKS.flatMap((pick) => ["classic", "sprint", "slow"].flatMap((mode) => (mode === "sprint" && !process.env.SWEEP ? [60] : SPEEDS).flatMap((wpm) => ROUNDS.map((seed) => [w, h, pick, wpm, seed, mode]))))), all = new Map();
   await Promise.all([0, 1, 2, 3].map(async () => { for (let j; (j = jobs.shift()); ) {
     const [w, h, pick, wpm, seed, mode] = j, { ctx, p, errors } = await open(w, h, pick, "light", {}, seed, mode);
     const r = await p.evaluate(async ({ w, h, id, wpm, leave }) => {
@@ -92,7 +92,7 @@ if (only.includes("A")) {
     }, { w, h, id: pick[0], wpm, leave: mode === "sprint" ? 0 : 4 }); // a Sprint sends the next word when one is gone, so there none is left
     const most = Math.max(r.light.most, r.red.most, r.end ? r.end.light.most : 9, r.end ? r.end.red.most : 9), key = `${pick[1]}, ${mode}, ${w} px`, o = all.get(key) || { most: 0, at: [], bad: [] };
     o.most = Math.max(o.most, most); o.at.push(`${wpm} wpm ${r.light.most}, end ${r.end ? r.end.light.most : "none"}`);
-    if (errors.length || most > 2 || (mode === "slow" ? r.spare !== 4 && pick[0] === "stars" : r.spare) || r.broke < (mode === "sprint" ? Math.min(8, wpm / 20) : 2) /* Guard sends a word about every two seconds, however fast the typing */ || r.n < 300) o.bad.push(`${wpm} wpm, round ${seed}: ${JSON.stringify(r)} ${errors.join(" ")}`);
+    if (errors.length || most > 2 || (mode === "slow" ? r.spare < 3 : r.spare) || r.broke < (mode === "sprint" ? Math.min(8, wpm / 20) : 2) /* Guard sends a word about every two seconds, however fast the typing */ || r.n < 300) o.bad.push(`${wpm} wpm, round ${seed}: ${JSON.stringify(r)} ${errors.join(" ")}`);
     all.set(key, o); await ctx.close();
   } }));
   for (const [key, o] of all) chk(!o.bad.length, `${key}: at most ${o.most} in a second`, o.bad.length ? o.bad.join(" | ") : o.at.sort().join("; "));

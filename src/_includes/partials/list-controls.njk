@@ -16,7 +16,8 @@
 
    `lc`: { key, one, many, search, placeholder, filters, sorts, total,
    countId, countText, random: { id, label, tip }, page, summaryLink:
-   { id, href, label } } (filters and sorts as lib/mode-lists.js makes
+   { id, href, label }, forgets: true for a list that keeps no search
+   for the next visit } (filters and sorts as lib/mode-lists.js makes
    them; summaryLink is a link beside the count that the page shows). #}
 {# The top of a list page (plans/quiet.md, decision 3; the page title
    block, components/page-title.css): the title at the left edge of the
@@ -39,7 +40,7 @@
 {% endmacro %}
 
 {% macro bar(lc) %}
-<div class="lc" id="lc-{{ lc.key }}" data-lc="{{ lc.key }}" data-lc-one="{{ lc.one }}" data-lc-many="{{ lc.many }}"{% if lc.page %} data-lc-page="{{ lc.page }}"{% endif %}>
+<div class="lc" id="lc-{{ lc.key }}" data-lc="{{ lc.key }}" data-lc-one="{{ lc.one }}" data-lc-many="{{ lc.many }}"{% if lc.page %} data-lc-page="{{ lc.page }}"{% endif %}{% if lc.forgets %} data-lc-forgets{% endif %}>
   <noscript><style>.lc-bar,.lc-summary [data-lc-clear]{display:none !important}</style></noscript>
   <div class="lib-tools lc-bar">
     <div class="lib-tools__row lc-bar__row">
@@ -118,7 +119,7 @@
    moves into view. If the script never comes, the list shows after four
    seconds. #}
 {% macro wait(lc) %}
-<script>(function(s){try{var h=s.parentNode,k=/[?&](q|sort{% for f in lc.filters %}|{{ f.key }}{% endfor %})=/;if(k.test(location.search)||localStorage.getItem("tt:list:{{ lc.key }}")){h.setAttribute("data-lc-wait","");setTimeout(function(){h.removeAttribute("data-lc-wait")},4000)}}catch(e){}})(document.currentScript)</script>
+<script>(function(s){try{var h=s.parentNode,k=/[?&](q|sort{% for f in lc.filters %}|{{ f.key }}{% endfor %})=/;if(k.test(location.search){% if not lc.forgets %}||localStorage.getItem("tt:list:{{ lc.key }}"){% endif %}){h.setAttribute("data-lc-wait","");setTimeout(function(){h.removeAttribute("data-lc-wait")},4000)}}catch(e){}})(document.currentScript)</script>
 {% endmacro %}
 
 {# At the end of the box that holds the list: the flat list a sort other

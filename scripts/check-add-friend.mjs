@@ -45,6 +45,7 @@ import { fileURLToPath } from "node:url";
 import { KIND_GROUP, lineFor } from "../src/assets/js/social/push-rules.js";
 import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
 import { competePart } from "./lib/guide-compete.mjs";
+import { whatsNew } from "./lib/whats-new.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -156,7 +157,7 @@ if (!built) {
   const pages = ["u/index.html", "leaderboards/index.html", "you/friends/index.html", "you/friends/people/index.html", "you/inbox/index.html", "camps/index.html"];
   if (!API) {
     chk(pages.every((p) => !existsSync(join(SITE, p))), "none of the pages with Add friend is built");
-    const words = ["privacy/index.html", GUIDE_ALL_FILE, "changelog/index.html", "index.html"].filter((p) => existsSync(join(SITE, p))).filter((p) => /Add friend|friend request/i.test(site(p)));
+    const words = ["privacy/index.html", GUIDE_ALL_FILE, "changelog/index.html", "index.html"].filter((p) => existsSync(join(SITE, p))).filter((p) => /Add friend|friend request/i.test(p === "changelog/index.html" ? whatsNew(SITE) : site(p)));
     chk(!words.length, "and no page speaks of Add friend or a friend request", words.join(", "));
   } else {
     chk(pages.every((p) => existsSync(join(SITE, p))), "each page with Add friend is built");
@@ -165,7 +166,7 @@ if (!built) {
     chk(/id="?friend-requests"?/.test(site("you/friends/index.html")), "Friends holds Friend requests");
     const priv = squash(site("privacy/index.html").replace(/<[^>]+>/g, "").replace(/&#39;|&rsquo;|’/g, "'"));
     chk(priv.includes("Add friend sends someone a friend request") && priv.includes("A friend request has no switch either"), "the privacy page says what a request is");
-    chk(/Add friend, wherever you see someone/.test(site("changelog/index.html")), "What's new has 83's entry");
+    chk(/Add friend, wherever you see someone/.test(whatsNew(SITE)), "What's new has 83's entry");
   }
 }
 

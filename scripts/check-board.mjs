@@ -213,7 +213,7 @@ console.log("\n## D. The form's boxes, and the privacy page");
 /* ================================================================ E */
 console.log("\n## E. What's new");
 {
-  const entry = read("changelog/index.html") || "";
+  const entry = read("changelog/2026-11-16/index.html") || "";
   chk(existsSync(join(ROOT, "src", "changelog", "release-47.md")) && /id="?release-47"?/.test(entry), "47's entry is on What's new");
 }
 

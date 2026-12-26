@@ -1,0 +1,6 @@
+{#- The small picture of a story or a unit (lib/drawings.js), one in each
+    theme. It is asked for when it is about to be seen; its room is kept by
+    what stands round it, and the name beside it says what it is. -#}
+{% macro small(p) -%}
+<img class="drawing drawing--light" src="{{ p.light }}" width="{{ p.w }}" height="{{ p.h }}" alt="" loading="lazy" decoding="async"><img class="drawing drawing--dark" src="{{ p.dark }}" width="{{ p.w }}" height="{{ p.h }}" alt="" loading="lazy" decoding="async">
+{%- endmacro %}
