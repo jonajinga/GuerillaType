@@ -55,7 +55,7 @@ ${l("blue", 5, "M628 240C612 232 602 236 590 250M640 234C654 228 666 236 672 250
 const SHEET = (s) => `${FULL("wallp")}${[...Array(22)].map((_, i) => rect("wallpd", -60 + i * 66, -900, 3, 2600)).join("")}${rect("wallpd", 408, 18, 452, 600, 6)}${rect("paper", 402, 10, 452, 600, 6)}${s}${g("rotate(-8 420 22)", rect("tape", 386, 8, 70, 22, 2, ' opacity=".9"'))}${g("rotate(9 836 22)", rect("tape", 800, 8, 70, 22, 2, ' opacity=".9"'))}`;
 const FIG = k("fig", SHEET(`${OUTL("skind", 7)}${OUTL("skin", 0)}${o("ink0", 615, 78, 4.4)}${o("ink0", 645, 78, 4.4)}${l("ink0", 3.4, "M617 98C624 105 636 105 643 98")}
 ${k("lungs", LUNGS)}${k("vessels", BODYV)}${HEARTS}${k("hlit", `<circle cx="642" cy="254" r="52" fill="none" stroke="${v("ink0")}" stroke-width="4"/>${LEAD0()}`)}
-${k("legb", `${l("ink0", 3, "M552 494L646 476")}<circle cx="484" cy="506" r="74" fill="${v("ink0")}"/><circle cx="484" cy="506" r="69" fill="${v("skin")}"/><g clip-path="url(#~bn)">${rect("bone", 432, 420, 104, 180, 4)}${rect("boned", 432, 420, 5, 180)}${rect("boned", 531, 420, 5, 180)}${rect("mar", 450, 420, 68, 180)}${[[466, 552], [496, 562], [484, 528], [462, 512], [504, 506], [480, 488], [502, 464], [466, 460]].map(([x, y]) => CELL(x, y, 8)).join("")}</g>${rect("bone", 654, 420, 15, 108, 7, ` stroke="${v("boned")}" stroke-width="3"`)}`)}
+${k("legb", `${l("ink0", 3, "M528 494L646 476")}<g transform="translate(470 502) scale(.82) translate(-484 -506)"><circle cx="484" cy="506" r="74" fill="${v("ink0")}"/><circle cx="484" cy="506" r="69" fill="${v("skin")}"/><g clip-path="url(#~bn)">${rect("bone", 432, 420, 104, 180, 4)}${rect("boned", 432, 420, 5, 180)}${rect("boned", 531, 420, 5, 180)}${rect("mar", 450, 420, 68, 180)}${[[466, 552], [496, 562], [484, 528], [462, 512], [504, 506], [480, 488], [502, 464], [466, 460]].map(([x, y]) => CELL(x, y, 8)).join("")}</g></g>${rect("bone", 654, 420, 15, 108, 7, ` stroke="${v("boned")}" stroke-width="3"`)}`)}
 ${k("dot1", RINGED(634, 330, 7))}${k("dot2", RINGED(627, 250, 7, "cellb"))}${k("dot3", RINGED(613, 512, 7))}`));
 function LEAD0() { return l("ink0", 4, "M690 236L760 196"); }
 
@@ -119,6 +119,8 @@ const NAMES = {
   net: `${PLATE(366, 236, 100, "artery")}${PLATE(630, 526, 152, "capillaries")}${PLATE(900, 236, 66, "vein")}`,
   near: `${PLATE(404, 178, 112, "oxygen")}${PLATE(826, 526, 206, "carbon dioxide")}`,
   leg: `${PLATE(470, 60, 100, "artery")}${PLATE(780, 60, 66, "vein")}`,
+  flaps: `${PLATE(474, 606, 76, "open")}${PLATE(786, 606, 96, "closed")}`,
+  marrow: rect("white", 408, 570, 154, 32, 6) + T(485, 593, 22, "bone marrow"),
 };
 const GR = (id, x1, x2, a, b2) => `<linearGradient id="~${id}" gradientUnits="userSpaceOnUse" x1="${x1}" x2="${x2}"><stop stop-color="${v(a)}"/><stop offset="1" stop-color="${v(b2)}"/></linearGradient>`;
 export const svg = `<svg class="ht-pic" viewBox="0 0 1260 630" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
@@ -147,7 +149,7 @@ ${on("beat", [2], ".ht-b2", SHOW)}${on("beat", [2], ".ht-b1", HIDE)}${S} :is(.ht
 ${on("cell", Object.keys(AT), ".ht-cell", SHOW)}${S} .ht-cell{${tr(AT.ra)}}${Object.entries(AT).map(([n, q]) => on("cell", [n], ".ht-cell", tr(q))).join("")}
 ${TRIP("rv", AT.ra, [546, 372])}${TRIP("pa", AT.rv, [620, 400], [620, 150], [660, 106])}${TRIP("pv", [1000, 286])}${TRIP("la", AT.pv, [800, 296])}${TRIP("lv", AT.pv, [770, 292], [741, 330], [741, 380])}${TRIP("ao", AT.lv, [661, 400], [661, 130])}
 ${S} .ht-art{transform:translate(630px,300px);transition:transform .8s ease-in-out}${two("view", "wall", "step", 1, ".ht-art", "transform:translate(476px,300px)")}
-${two("view", "fig", "fig", "heart", ".ht-nheart")}${two("view", "big", "lit", ["atria", "vents"], ":is(.ht-natria,.ht-nvents)")}${["sac", "wall", "net", "near", "leg"].map((n) => on("view", [n], `.ht-n${n}`, SHOW)).join("")}
+${two("view", "fig", "fig", "heart", ".ht-nheart")}${two("view", "big", "lit", ["atria", "vents"], ":is(.ht-natria,.ht-nvents)")}${["sac", "wall", "net", "near", "leg", "flaps"].map((n) => on("view", [n], `.ht-n${n}`, SHOW)).join("")}${two("view", "fig", "fig", "new", ".ht-nmarrow")}
 ${S}${sel("names", "off")} .ht-names{opacity:0}${S}[data-box="narrow"] .ht-names text{font-weight:800}`;
 
 export const boxes = { wide: "0 0 1260 630", narrow: "315 0 630 630", cover: "210 0 840 630" };
@@ -162,7 +164,7 @@ export const story = {
   pages: [
     { lines: ["The heart is a muscle, and it pumps blood around the whole body."], beats: [
       b(0, 4, { fig: "heart" }, "The figure faces the reader, so its right side is at the reader's left. The heart lies next door to the lungs.", "", "pop"),
-      b(0, 12, { fig: "round" }, "The blood goes through tubes called blood vessels, which reach every cell in the body. One red blood cell has a white ring here, so that it can be followed.", "", "turn")] },
+      b(0, 12, { fig: "round" }, "The blood goes through tubes called blood vessels, which reach all through the body. One red blood cell has a white ring here, so that it can be followed.", "", "turn")] },
     { lines: ["It has four chambers: an atrium and a ventricle on each side."], beats: [
       b(0, 5, { view: "big", lit: "atria" }, "The two atria are the upper chambers. They receive the blood that comes to the heart.", "", "turn"),
       b(0, 11, { lit: "vents" }, "The two ventricles are the lower chambers. They pump the blood out of the heart.", "", "pop")] },
@@ -171,7 +173,7 @@ export const story = {
       b(0, 9, { lit: "left" }, "The other receives blood back from the lungs, and pushes it out to the body. Both ventricles pump at the same time.", "", "low")] },
     { lines: ["The right side sends blood that is poor in oxygen to the lungs."], beats: [
       b(0, 3, { lit: 0, cell: "rv" }, "The ringed cell has come into the right atrium. A valve opens, and the blood is pumped down into the right ventricle.", "", "pop"),
-      b(0, 12, { cell: "pa", beat: 2 }, "The right ventricle pumps it out of the heart, to the lungs. Vessels that carry blood away from the heart are arteries, so this artery carries blood that is poor in oxygen. Blue stands for such blood here.", "", "turn")] },
+      b(0, 12, { cell: "pa", beat: 2 }, "The right ventricle pumps it out of the heart, to the lungs. Vessels that carry blood away from the heart are arteries, so this artery carries blood that is poor in oxygen. Blue is only this picture's color for such blood.", "", "turn")] },
     { lines: ["There, red blood cells pick up oxygen and drop off carbon dioxide."], beats: [
       b(0, 3, { view: "sac", step: 0 }, "The smallest tubes in the lungs end in tiny sacs of air, called alveoli. The ringed cell goes past one of them.", "", "turn"),
       b(0, 11, { step: 1 }, "Oxygen passes from the lungs into the blood. Carbon dioxide passes from the blood into the lungs, and is breathed out. In this picture red stands for blood that is rich in oxygen.", "", "bright")] },

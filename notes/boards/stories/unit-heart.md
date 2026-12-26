@@ -12,6 +12,10 @@ The second reader opened every page, changed all twelve lines before anything wa
 
 Sentences that only say how the picture is drawn have no page, and cannot: that the figure faces the reader, that one cell has a ring, what red and blue stand for, and that a bone is drawn large.
 
+## After the first look
+
+Read once more on December 26, 2026, by the session that joins the work. Line 1 no longer says that vessels reach every cell, since a few parts of the body have none of their own, though its page does. Line 4 says what blue means in this picture. The two valves of line 10 are named open and closed, and the circle of line 12 is named bone marrow.
+
 ## The words, and the page behind each
 
 Words are counted from 0 within a line. The ringed cell is it.
@@ -21,7 +25,7 @@ Opening look: "A large sheet of paper on a wall, with the outline of a person dr
 1. **The heart is a muscle, and it pumps blood around the whole body.** (13) [S]
    - 4: "The figure faces the reader, so its right side is at the reader's left. The heart lies next door to the lungs."
      The page: S, "pushes it next door to your lungs"
-   - 12: "The blood goes through tubes called blood vessels, which reach every cell in the body. One red blood cell has a white ring here, so that it can be followed."
+   - 12: "The blood goes through tubes called blood vessels, which reach all through the body. One red blood cell has a white ring here, so that it can be followed."
      The page: S, "a network of tubes called blood vessels" and "it reaches every cell in your body"
    - Source: S, "the hardest working muscle in your body" and "Each time your heart beats, it pumps blood"
 2. **It has four chambers: an atrium and a ventricle on each side.** (12) [S, E]
@@ -39,7 +43,7 @@ Opening look: "A large sheet of paper on a wall, with the outline of a person dr
 4. **The right side sends blood that is poor in oxygen to the lungs.** (13) [S]
    - 3: "The ringed cell has come into the right atrium. A valve opens, and the blood is pumped down into the right ventricle."
      The page: S, "The right atrium (ay-tree-um) receives blood that needs to go to the lungs" and "When these valves open, blood is pumped from the two atria (ay-tree-uh), to the ventricles below"
-   - 12: "The right ventricle pumps it out of the heart, to the lungs. Vessels that carry blood away from the heart are arteries, so this artery carries blood that is poor in oxygen. Blue stands for such blood here."
+   - 12: "The right ventricle pumps it out of the heart, to the lungs. Vessels that carry blood away from the heart are arteries, so this artery carries blood that is poor in oxygen. Blue is only this picture's color for such blood."
      The page: S, "pumps oxygen-poor blood to the lungs" and "Blood travels away from the heart and lungs through the arteries"
    - Source: S, "The right ventricle (ven-trick-ul) pumps oxygen-poor blood to the lungs"
 5. **There, red blood cells pick up oxygen and drop off carbon dioxide.** (12) [S]

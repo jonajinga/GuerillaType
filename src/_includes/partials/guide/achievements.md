@@ -32,7 +32,7 @@ Open [Stats](/stats/) and then **Achievements**. The page shows:
 4. **Ribbons**, once you hold one.
 {% if site.accounts.enabled %}5. **Together**, once you have earned something with a friend. See [Achievements together](/guide/achievements-together/).
 {% endif %}
-Hover or focus a card, a mark or a line to see what it asks for and the day you earned it. A screen reader reads the same in words. An earned mark is brass, and one you have not earned is an outline. Hidden achievements you have not earned are one line that says how many are left. There are {{ achievementFamilies.hidden }} in this build.
+Hover or focus a card, a mark or a line to see what it asks for and the day you earned it. A screen reader reads the same in words. An achievement you have earned shows a brass badge in its family's shape, and one you have not earned is an outline. A badge grows richer as you climb a ladder: <span class="badge-row" role="img" aria-label="Five brass badges in a row, from a plain piece to one with rays behind it and a polished field.">{{ badgeRow | safe }}</span> Hidden achievements you have not earned are one line that says how many are left. There are {{ achievementFamilies.hidden }} in this build.
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}

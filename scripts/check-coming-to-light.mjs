@@ -33,6 +33,7 @@
      9. Flashing (WCAG 2.3.1, lib/flash.mjs), quickly and slowly typed: two
         in any second at most, by the rule the other games are held to.
     10. Today names the day's picture and opens it.
+    11. The list shows nineteen and Show all, which brings the rest.
 
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-coming-to-light.mjs */
 import { chromium } from "./lib/gate-browser.mjs";
@@ -56,7 +57,7 @@ const read = (p) => JSON.parse(readFileSync(resolve(ROOT, p), "utf8"));
 const READ = read("art/coming-to-light/sources.json"), LIB = new Map(read("scripts/lib/pictures-source.json").pictures.map((p) => [`${p.id}-${p.v}`, p]));
 
 console.log("1. The stories");
-chk(STORIES.length >= 20 && new Set(STORIES.map((s) => s.id)).size === STORIES.length, "twenty stories or more, each once", STORIES.length);
+chk(STORIES.length >= 50 && new Set(STORIES.map((s) => s.id)).size === STORIES.length, "fifty stories or more, each once", STORIES.length);
 for (const s of STORIES) {
   const src = READ.stories[s.id] || { lines: [] }, lib = LIB.get(s.pic), bad = [], says = (ok, w) => { if (!ok) bad.push(w); };
   const text = s.lines.map((l) => l[1]), own = s.lines.map((l) => l[0]).sort().join(), parts = s.parts.map((p) => p[0]).sort().join();
@@ -75,6 +76,7 @@ console.log("\n2. The day's picture");
   const day = (n) => new Date(Date.UTC(2026, 11, 24 + n)).toISOString().slice(0, 10), n = DECK.filter((d) => d.from === "2026-12-24").length, dealt = Array.from({ length: 200 }, (_, i) => storyOfDay(day(i)));
   chk(DECK.map((d) => d.con).sort().join() === STORIES.map((s) => s.id).sort().join() && DECK.every((d) => d.name && nameOf(d.con) === d.name && STORIES.find((s) => s.id === d.con).pic === d.pic && storyOfPicture(d.pic) === d.con), "every story is in the deck once, by its name and its picture");
   chk(dealt.every((c, i) => c !== dealt[i - 1]) && new Set(dealt.slice(0, n)).size === n, "a deck deals each once, and none two days running");
+  chk(dealt.slice(n).some((c) => DECK.find((d) => d.con === c).from !== "2026-12-24") && dealt.slice(0, n).every((c) => DECK.find((d) => d.con === c).from === "2026-12-24") && new Set(dealt.slice(n, n + DECK.length)).size === DECK.length, "the later stories come in with the second deck, and it deals every one");
   chk(dealt.slice(0, 5).join(" ") === READ.dealt, "the first five days are the ones they were", dealt.slice(0, 5).join(" "));
 }
 
@@ -181,9 +183,17 @@ if (B) {
   };
 
   console.log("\nIn a browser");
+  /* The list: nineteen and Show all, and the rest, with their own sheet, on a press. */
+  const lists = async (view) => {
+    const p = await open(view, ""), got = []; p.on("request", (r) => { if (/list-2\.avif/.test(r.url())) got.push(r.url()); });
+    const look = () => p.evaluate(() => { const li = [...document.querySelectorAll("#ctl-list li")].filter((e) => e.offsetParent); return { n: li.length, rows: getComputedStyle(document.getElementById("ctl-list")).gridTemplateColumns.split(" ").length, all: !!document.getElementById("ctl-all"), at: document.activeElement.dataset.id || "", right: [...document.querySelectorAll("#ctl-list .ctl__thumb")].every((i) => { const r = i.getBoundingClientRect(); return !r.width || r.right <= innerWidth + 0.5; }) }; });
+    await p.locator("#ctl-all").scrollIntoViewIfNeeded(); await p.waitForTimeout(300); const a = await look(), early = got.length; await p.click("#ctl-all"); await p.waitForTimeout(600); const b = await look();
+    chk(a.n === 20 && a.all && a.right && !early, `11. ${view.width} px: the list shows nineteen and Show all, and does not fetch the rest`, JSON.stringify([a, early]));
+    chk(b.n === STORIES.length && !b.all && b.at === STORIES[19].id && b.right && got.length === 1, `11. ${view.width} px: Show all shows every picture, and goes to the first it brought`, JSON.stringify([b, got.length])); await p.context().close();
+  };
   const id = STORIES.map((s) => s.id), one = (v, c, i, w) => async () => { const p = await last(v, c, i, w); chk(!p.errors.length, `   no error in ${w}`, p.errors.join()); await p.context().close(); };
   const D = { width: 1440, height: 900 }, M = { width: 390, height: 844 };
-  const jobs = [stays, enters, ways, daily, () => blurs(D, "both"), () => blurs(M, "darkroom"), one(D, "dark", id[1], "darkroom"), one(D, "light", id[2], "parts"), one(M, "light", id[1], "both"), one(M, "dark", id[2], "darkroom"), one(M, "light", id[0], "parts"), () => fits({ width: 390, height: 460 }), () => fits({ width: 320, height: 640 }), () => fits(D), () => flash(D, "both", id[0]), () => flash(M, "darkroom", id[1]), () => flash(M, "parts", id[2]), () => flash(M, "both", id[6], 240)];
+  const jobs = [() => lists(D), () => lists(M), stays, enters, ways, daily, () => blurs(D, "both"), () => blurs(M, "darkroom"), one(D, "dark", id[1], "darkroom"), one(D, "light", id[2], "parts"), one(M, "light", id[1], "both"), one(M, "dark", id[2], "darkroom"), one(M, "light", id[0], "parts"), () => fits({ width: 390, height: 460 }), () => fits({ width: 320, height: 640 }), () => fits(D), () => flash(D, "both", id[0]), () => flash(M, "darkroom", id[1]), () => flash(M, "parts", id[2]), () => flash(M, "both", id[6], 240)];
   const wide = Number(process.env.JOBS) || 3; await Promise.all(Array.from({ length: wide }, async () => { for (let j; (j = jobs.shift());) try { await j(); } catch (e) { chk(false, "a part of the gate ran to its end", e.message.split("\n")[0]); } }));
   await browser.close();
 }

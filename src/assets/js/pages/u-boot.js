@@ -690,11 +690,14 @@ async function paintAchievements(ids, pinned) {
   const { icon } = await import("../util/icons.js");
   const by = new Map(ACHIEVEMENTS.map((a) => [a.id, a]));
   const known = ids.filter((id) => by.has(id));
-  const badge = (a, big) => `<li class="u-badge${big ? " u-badge--pinned" : ""}"><span class="u-badge__mark" aria-hidden="true">${icon("trophy")}</span><span class="u-badge__name">${esc(a.name)}</span><span class="u-badge__desc">${esc(a.desc)}</span></li>`;
+  /* Each achievement's own badge, from its family and its grade (honors/badge-art.js), in the mark's place and at the mark's size; the trophy stands in for one with no family. */
+  const [{ badgeSvg }, { badgeOf }] = await Promise.all([import("../honors/badge-art.js"), import("../engine/achievement-families.js")]);
+  const mark = (a, px) => { const b = badgeOf(a), svg = b ? badgeSvg(b.family, b.grade, { size: px }) : ""; return svg ? `<span class="u-badge__mark u-badge__mark--badge" aria-hidden="true">${svg}</span>` : `<span class="u-badge__mark" aria-hidden="true">${icon("trophy")}</span>`; };
+  const badge = (a, big) => `<li class="u-badge${big ? " u-badge--pinned" : ""}">${mark(a, 36)}<span class="u-badge__name">${esc(a.name)}</span><span class="u-badge__desc">${esc(a.desc)}</span></li>`;
   const pins = pinned.filter((id) => by.has(id)).slice(0, 3);
   /* The pinned, in the row of three: a mark and a name. What each is
      for is in All achievements, with the rest. */
-  $("u-pinned").innerHTML = pins.map((id) => `<li class="u-badge u-badge--pinned"><span class="u-badge__mark" aria-hidden="true">${icon("trophy")}</span><span class="u-badge__name">${esc(by.get(id).name)}</span></li>`).join("");
+  $("u-pinned").innerHTML = pins.map((id) => `<li class="u-badge u-badge--pinned">${mark(by.get(id), 44)}<span class="u-badge__name">${esc(by.get(id).name)}</span></li>`).join("");
   $("u-pinned").hidden = !pins.length;
   document.querySelector(".u-honors__ach").hidden = !known.length;
   document.querySelector('[data-u="ach-count"]').textContent = known.length === 1 ? "1 achievement" : `All ${known.length.toLocaleString("en-US")} achievements`;
