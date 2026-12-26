@@ -451,6 +451,8 @@ export default withPlaceIcons([
     wins: true,
     modes: [
       { id: "mail", pace: true, key: "crew-mail", label: "Mail run", line: "Five legs with three crew the game plays. Bring the mail in at the pace you choose." },
+      { id: "daily", pace: true, key: "crew-daily", label: "Today's run", line: "One run a day, the same for everyone. It changes at midnight UTC." },
+      { id: "one", key: "crew-one", label: "One at a time", line: "Each order waits for you." },
     ],
     aliases: {},
     howto: [
@@ -460,6 +462,8 @@ export default withPlaceIcons([
       "Most calls on the line are for your panel. Read them, and set each control as it is wanted.",
       "When all hands is called, drop what you hold and type the word.",
       "The ship falls only when an order runs out or someone misses all hands. Make all five legs and the mail is in.",
+      "Today's run changes at midnight UTC. Only a day's first run counts.",
+      "One at a time has no clock. An order waits for you, and nothing is lost.",
     ],
   },
   {

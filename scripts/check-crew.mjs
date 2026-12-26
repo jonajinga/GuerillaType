@@ -13,7 +13,12 @@
      4. The balance with the game's own three, at paces 20, 40, 80 and 110:
         a typist at the pace brings the mail in 35 to 70 runs in 100, at
         1.15 of it over 75, and no leg leaves the person with nothing to do
-        for more than 12 parts in 100 of its time.
+        for more than 12 parts in 100 of its time. Today's run, dealt by
+        the day, keeps the same bands at 20, 40, 80 and 110.
+     4b. Today's run: a day deals the same panels and events, and the same
+        orders in the same order, to typists of any speed, and another day
+        others. One at a time: whole runs, one of them very slow, with one
+        order in play, no clock, no fall, no word lost, and every run made.
    In a browser, at 1440 and at 390:
      5. The start screen and its rule line.
      6. A key picks; a wrong key shows three dots and never the key; a
@@ -25,20 +30,28 @@
      9. A phone with its keyboard up, its own and the site's: two calls and a count, nothing cut,
         and the typing dots clear of the chips at the top.
     10. The frame: under 4 ms of the game's own work at the 95th percentile.
+    13. Today's run in the page: the same deal on two loads of a day and
+        another on another day; the first run of a day counts, a second is
+        practice; nothing is asked of a board.
+    14. One at a time in the page, played slowly to its end: one order in
+        play, nothing runs out or falls, every line is spoken whole and
+        once, and its best is kept under its own key.
 
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-crew.mjs */
 import { chromium } from "./lib/gate-browser.mjs";
 import { Worker, isMainThread, parentPort } from "node:worker_threads";
 import { availableParallelism } from "node:os";
-import { voyage, RULES } from "../src/assets/js/games/crew-rules.js";
+import { voyage, RULES, dayDeal } from "../src/assets/js/games/crew-rules.js";
 import { CONTROLS, HANDS, LEGS, LINES, MATES } from "../src/assets/js/games/crew-words.js";
 import { read, own, crewFor } from "../src/assets/js/games/crew-mates.js";
 import { blockedIn } from "../src/assets/js/engine/wordfilter.js";
 import { mulberry32 } from "../src/assets/js/util/rng.js";
 import { run, cell } from "./lib/crew-sim.mjs";
 
+/* A run of days, for what a day deals. */
+const dayAt = (i) => new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10);
 if (!isMainThread) {
-  parentPort.on("message", ({ pace, factor, n }) => parentPort.postMessage({ pace, factor, ...cell(pace, factor, n) }));
+  parentPort.on("message", ({ pace, factor, n, daily }) => parentPort.postMessage({ pace, factor, daily, ...cell(pace, factor, n, {}, daily ? (i) => ({ deal: dayDeal(dayAt(i)) }) : undefined) }));
   await new Promise(() => {});
 }
 
@@ -137,7 +150,7 @@ console.log("\n## 3. The invariants");
 console.log("\n## 4. The balance");
 {
   const jobs = [];
-  for (const pace of [20, 40, 80, 110]) for (const factor of [1, 1.15]) jobs.push({ pace, factor, n: factor === 1 ? 120 : 60 });
+  for (const pace of [20, 40, 80, 110]) for (const factor of [1, 1.15]) for (const daily of [false, true]) jobs.push({ pace, factor, daily, n: factor === 1 ? 120 : 60 });
   const done = [];
   const pool = Array.from({ length: Math.min(jobs.length, availableParallelism()) }, () => new Worker(new URL(import.meta.url)));
   await Promise.all(pool.map((w) => new Promise((ok, no) => {
@@ -149,10 +162,67 @@ console.log("\n## 4. The balance");
   await Promise.all(pool.map((w) => w.terminate()));
   done.sort((a, b) => a.factor - b.factor || a.pace - b.pace);
   const pct = (x) => Math.round(x * 100);
-  const at = done.filter((c) => c.factor === 1), quick = done.filter((c) => c.factor > 1);
-  chk(at.every((c) => c.won >= 0.35 && c.won <= 0.7), "at the pace the mail comes in 35 to 70 runs in 100", at.map((c) => `${c.pace}: ${pct(c.won)}`).join(", "));
-  chk(quick.every((c) => c.won > 0.75), "at 1.15 of the pace, over 75", quick.map((c) => `${c.pace}: ${pct(c.won)}`).join(", "));
-  chk(at.every((c) => c.idle <= 0.12), "no leg strands the person: at the pace, at most 12 parts in 100 with nothing to do", at.map((c) => `${c.pace}: ${pct(c.idle)}`).join(", "));
+  for (const daily of [false, true]) {
+  const of = done.filter((c) => c.daily === daily), tag = daily ? "Today's run: " : "";
+  const at = of.filter((c) => c.factor === 1), quick = of.filter((c) => c.factor > 1);
+  chk(at.every((c) => c.won >= 0.35 && c.won <= 0.7), `${tag}at the pace the mail comes in 35 to 70 runs in 100`, at.map((c) => `${c.pace}: ${pct(c.won)}`).join(", "));
+  chk(quick.every((c) => c.won > 0.75), `${tag}at 1.15 of the pace, over 75`, quick.map((c) => `${c.pace}: ${pct(c.won)}`).join(", "));
+  chk(at.every((c) => c.idle <= 0.12), `${tag}no leg strands the person: at the pace, at most 12 parts in 100 with nothing to do`, at.map((c) => `${c.pace}: ${pct(c.idle)}`).join(", "));
+  }
+}
+
+console.log("\n## 4b. Today's run and One at a time, in the rules");
+{
+  /* What a day deals, met by three typists: a leg ends on the crew's work,
+     so a faster one may come to the end of a leg with an order more. */
+  const met = (day, pace, factor, seed) => {
+    const legs = [];
+    let leg = 0;
+    const r = run({ pace, factor, seed, deal: dayDeal(day), heard: (name, d) => {
+      if (name === "leg-start") leg = d.leg;
+      const at = (legs[leg] ||= { orders: [], panels: "" });
+      if (name === "order" && d.order.caller === 0) at.orders.push(d.order.text);
+    }, watch: (g) => { const S = g.state, at = (legs[S.leg] ||= { orders: [], panels: "" }); at.panels ||= S.panels.map((p) => p.map((c) => c.name).sort().join()).join(" / "); } });
+    return { legs, over: r.over };
+  };
+  let panels = 0, first = 0, orders = 0, same = 0, days = 24;
+  const deals = new Set();
+  for (let i = 0; i < days; i++) {
+    const day = dayAt(i), all = [met(day, 40, 1.15, 1), met(day, 40, 1.4, 2), met(day, 80, 1.15, 3)];
+    if (all.every((x) => x.legs[0].panels === all[0].legs[0].panels && x.legs[1]?.panels === all[0].legs[1]?.panels)) panels++;
+    deals.add(all[0].legs[0].panels + all[0].legs[0].orders[0]);
+    for (const leg of [0, 1]) {
+      const lists = all.map((x) => x.legs[leg]?.orders || []), n = Math.min(...lists.map((l) => l.length));
+      first++;
+      orders += n;
+      if (n >= 2 && lists.every((l) => l.slice(0, n).join() === lists[0].slice(0, n).join())) same++;
+    }
+  }
+  chk(panels === days && deals.size === days, `${days} days: each deals its own panels, the same for three typists of three speeds`, `${panels} the same, ${deals.size} different days`);
+  /* A machine somebody has set wrong can turn an order about: one leg in fifty. */
+  chk(same >= first - 1, "and the person's orders come in the same order to each", `${same} of ${first} legs, ${orders} orders`);
+
+  const broken = new Set(), must = (ok, what) => { if (!ok) broken.add(what); };
+  let made = 0, own = 0, crew = 0, runs = 60;
+  for (let seed = 1; seed <= runs; seed++) {
+    let high = 0, live = 0;
+    const row = [];
+    const r = run({ pace: 40, factor: seed % 3 ? 1 : 0.2, seed, one: true, heard: (name, d) => {
+      must(!["out", "lost", "gap"].includes(name), `heard ${name}`);
+      if (name === "order") { live++; must(live === 1, "two orders in play"); must(!d.order.decoy, "a call between two game seats"); const mine = d.order.caller === 0; mine ? own++ : crew++; must(mine || d.order.holder === 0, "a call for nobody here"); row.push(mine); }
+      if (name === "worked") live--;
+      if (name === "call-done") must(d.clean && !d.order.lost.size, "a call that is not whole");
+      if (name === "hands-end") must(d.inStep, "all hands missed");
+    }, watch: ({ state: S }) => {
+      must(S.height >= high, "the ship fell"); high = S.height;
+      must(S.orders.every((o) => o.left === o.total), "an order's clock ran");
+      must(!S.hands || S.hands.seats.every((h) => h.left > 0), "all hands' clock ran");
+    } });
+    if (r.won && r.made === LEGS.length) made++;
+    must(row[0], "the first order is not the person's to call");
+    must(!row.some((x, i) => i > 1 && x === row[i - 1] && x === row[i - 2]), "three of a kind in a row");
+  }
+  chk(made === runs && !broken.size, `One at a time: ${runs} runs, a third of them typed at 8 wpm, are all made, with one order in play and nothing lost`, `${made} made, ${own} orders to call, ${crew} calls to work; ${[...broken].join(" | ")}`);
 }
 
 /* PARTS=9,9c runs only those of the browser's parts (5 to 12), for work on
@@ -163,17 +233,22 @@ if (!B) { console.log(`\n(no BASE_URL: the browser half is skipped)\n${pass} pas
 const browser = await chromium.launch();
 const WIDE = { width: 1440, height: 900 }, PHONE = { width: 390, height: 844 }, KEYS = { width: 390, height: 480 };
 const snap = (p) => p.evaluate(() => (window.__ttGame ? window.__ttGame.snapshot() : null));
-async function open({ view = WIDE, reduced = false, scheme = "light", rate = 1, start = true, prefs = null } = {}) {
+async function open({ mode = "", init = null, view = WIDE, reduced = false, scheme = "light", rate = 1, start = true, prefs = null } = {}) {
   /* A short window stands for a phone whose own keyboard has taken its room, so
      the site's is closed there; the site's comes up in the whole of the screen. */
   const mobile = view.width < 640;
   if (mobile && view.height < 560) prefs = { mobileKeyboard: "off", ...prefs };
   const ctx = await browser.newContext({ viewport: view, isMobile: mobile, hasTouch: mobile, serviceWorkers: "block", reducedMotion: reduced ? "reduce" : "no-preference", colorScheme: scheme });
+  if (init) await ctx.addInitScript(init.run, init.arg);
   const p = await ctx.newPage(), errors = [];
+  p.asked = [];
+  p.on("request", (q) => { if (/\/(lb|totals|records?)\b/.test(new URL(q.url()).pathname)) p.asked.push(`${q.url()} ${(q.postData() || "").slice(0, 160)}`); });
   p.on("pageerror", (e) => errors.push(String(e.stack || e).slice(0, 300)));
-  p.on("console", (m) => { if (m.type() === "error" && !/bunny|umami/.test(m.location()?.url || "")) errors.push(`${m.text().slice(0, 200)} ${m.location()?.url || ""}`); });
+  /* With accounts a round's time goes to the service's /totals/run, which is
+     not running beside this gate. Part 13 holds that Today's run asks for none. */
+  p.on("console", (m) => { if (m.type() === "error" && !/bunny|umami/.test(m.location()?.url || "") && !(/ERR_CONNECTION_REFUSED/.test(m.text()) && /\/totals\/run$/.test(m.location()?.url || ""))) errors.push(`${m.text().slice(0, 200)} ${m.location()?.url || ""}`); });
   await p.route(/bunny\.net|umami/, (r) => r.fulfill({ body: "" }));
-  await p.goto(`${B}/practice/all-hands/`, { waitUntil: "load" });
+  await p.goto(`${B}/practice/all-hands/${mode ? `?mode=${mode}` : ""}`, { waitUntil: "load" });
   await p.waitForFunction(() => !!window.__ttGame, null, { timeout: 8000 });
   if (prefs) {
     await p.evaluate(async (x) => { const m = await import("/assets/js/profiles.js"); m.updateActive((pr) => { pr.preferences = { ...pr.preferences, ...x }; return pr; }); }, prefs);
@@ -255,8 +330,11 @@ if (want("5")) {
 console.log("\n## 5. The start screen");
 for (const view of [WIDE, PHONE]) {
   const { ctx, p, errors } = await open({ view, start: false });
-  const u = await p.evaluate(() => ({ rule: document.getElementById("gx-rule").textContent.trim(), pace: !document.getElementById("gx-pace").hidden, sound: !!document.getElementById("gx-sound"), wide: document.documentElement.scrollWidth > innerWidth, tabs: [...document.querySelectorAll(".gx-mode__label")].map((e) => e.textContent) }));
-  chk(u.rule === LINES.rule && u.pace && u.sound && !u.wide && u.tabs.join() === "Mail run", `${view.width}: the rule line, the pace, the sound switch and the Mail run`, JSON.stringify(u));
+  const u = await p.evaluate(() => ({ rule: document.getElementById("gx-rule").textContent.trim(), pace: !document.getElementById("gx-pace").hidden, sound: !!document.getElementById("gx-sound"), wide: document.documentElement.scrollWidth > innerWidth, tabs: [...document.querySelectorAll(".gx-mode__label")].map((e) => e.textContent).map((x) => x.replace(/\u2019/g, "'")) }));
+  chk(u.rule === LINES.rule && u.pace && u.sound && !u.wide && u.tabs.join() === "Mail run,Today's run,One at a time", `${view.width}: the rule line, the pace, the sound switch and the three modes`, JSON.stringify(u));
+  const paces = [];
+  for (const m of ["daily", "one", "mail"]) { await p.click(`[data-gx-mode="${m}"]`); paces.push(await p.evaluate(() => !document.getElementById("gx-pace").hidden)); }
+  chk(paces.join() === "true,false,true", `${view.width}: One at a time has no pace, and the others have`, paces.join());
   chk(!errors.length, `${view.width}: no console errors`, errors.join(" | "));
   await ctx.close();
 }
@@ -656,6 +734,125 @@ console.log("\n## 12. The frame");
   await ctx.close();
 }
 
+}
+if (want("13")) {
+console.log("\n## 13. Today's run");
+{
+  /* The page's clock moved by whole days, and nothing else of it. */
+  const shifted = (days) => ({ arg: days * 86400000, run: (by) => { const D = Date; window.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(D.now() + by); } static now() { return D.now() + by; } }; } });
+  const dealt = async (days) => {
+    const { ctx, p, errors } = await open({ mode: "daily", init: shifted(days), rate: 2 });
+    const u = await p.evaluate(() => new Promise((done) => {
+      const seen = new Map(), S = window.__ttCrew.run, panels = S.panels.map((x) => x.map((c) => `${c.name} ${c.at}`).join()).join(" / ");
+      const look = () => { for (const o of S.orders) if (!seen.has(o.id)) seen.set(o.id, `${o.caller} ${o.text}`); if (seen.size >= 10 || S.over) done({ panels, day: window.__ttGame.snapshot().day, orders: [...seen].sort((a, b) => a[0] - b[0]).slice(0, 10).map((x) => x[1]) }); else requestAnimationFrame(look); };
+      look();
+    }));
+    await ctx.close();
+    return { ...u, errors };
+  };
+  const [a, b, c] = [await dealt(0), await dealt(0), await dealt(1)];
+  chk(a.orders.length === 10 && a.day === b.day && a.panels === b.panels && a.orders.join() === b.orders.join(), "two loads on a day deal the same panels and the same first ten orders", `${a.day}: ${a.orders.slice(0, 3).join("; ")}`);
+  chk(c.day > a.day && c.panels !== a.panels && c.orders.join() !== a.orders.join(), "another day deals others", `${c.day}: ${c.orders.slice(0, 3).join("; ")}`);
+  chk(![a, b, c].some((x) => x.errors.length), "no console errors", [a, b, c].flatMap((x) => x.errors).join(" | "));
+}
+{
+  const { ctx, p, errors } = await open({ mode: "daily", rate: 3 });
+  const kept = () => p.evaluate(() => ({ title: document.getElementById("gx-end-title").textContent, tip: document.getElementById("gx-end-tip").textContent, score: Number(document.querySelector("#gx-end-score .gx-end__big").textContent.replace(/[^0-9]/g, "")), board: document.getElementById("gx-end-board")?.textContent || "", day: localStorage.getItem("gt:crew-daily"), today: new Date().toISOString().slice(0, 10), modes: ((JSON.parse(localStorage.getItem("tt:profiles") || "[]")[0] || {}).gameStats || {}).byMode || {} }));
+  /* `n` orders called, then left alone until the ship is down. */
+  const fly = async (n) => {
+    await p.waitForFunction(() => window.__ttGame.state === "play", null, { timeout: 12000 });
+    await rate(p, 0.5);
+    for (let i = 0; i < n; i++) { const s = await until(p, (x) => x.order && !x.target && !x.hands && x.order.typed === 0, 20000, 0); await p.keyboard.type(s.order.text); }
+    await rate(p, 12);
+    await p.waitForFunction(() => window.__ttGame.state === "end", null, { timeout: 90000 });
+    await p.waitForTimeout(1500);
+    return kept();
+  };
+  const said = await p.evaluate(() => window.__gtLive.join(" "));
+  /* A run left from the pause menu neither counts nor uses the day up. */
+  await until(p, (x) => x.order, 20000, 0);
+  await rate(p, 0.5);
+  await p.keyboard.type((await snap(p)).order.text);
+  await p.keyboard.press("Escape");
+  await p.click("#gx-quit");
+  await p.waitForFunction(() => window.__ttGame.state === "end", null, { timeout: 8000 });
+  const left = await kept();
+  chk(!left.day && !(left.modes["crew-daily"]?.highScore > 0), "a run left before its end neither counts nor uses the day up", JSON.stringify(left));
+  await p.click("#gx-again");
+  const one = await fly(1);
+  chk(one.day === one.today && one.score > 0 && one.modes["crew-daily"]?.highScore === one.score && one.title !== LINES.end.again, "the first run of a day counts, and its best is kept under crew-daily", JSON.stringify(one));
+  await p.click("#gx-again");
+  const two = await fly(2);
+  chk(two.title === LINES.end.again && two.tip === LINES.tips.practice && two.score > one.score && two.modes["crew-daily"].highScore === one.score, "a second run that day is practice, says so, and leaves the best as it was", JSON.stringify(two));
+  chk(!two.modes["crew-mail"] && !two.modes["crew-one"], "no other mode is touched", Object.keys(two.modes).join());
+  chk(!two.board && !p.asked.some((a) => /\/lb\b/.test(a)), "no board is asked for or told", p.asked.join(" | "));
+  chk(!errors.length, "no console errors", `${errors.join(" | ")} ${said.slice(0, 0)}`);
+  await ctx.close();
+}
+}
+if (want("14")) {
+console.log("\n## 14. One at a time");
+{
+  const { ctx, p, errors } = await open({ mode: "one", rate: 6 });
+  await p.evaluate(() => {
+    const w = window.__one = { most: 0, fell: 0, clock: 0, urgent: 0, drawn: 0, high: 0, said: new Map(), over: null };
+    const S = window.__ttCrew.run;
+    const look = () => {
+      w.most = Math.max(w.most, S.orders.length);
+      if (S.height < w.high) w.fell++;
+      w.high = S.height;
+      for (const o of S.orders) { if (o.left !== o.total) w.clock++; if (!w.said.has(o.id)) w.said.set(o.id, o.caller === 0 ? `New order for you: ${o.text}.` : o.rang ? `The ${o.control.name} rang. Set it to ${o.control.settings[o.setting]}.` : `A call on the line for anyone: ${o.text}.`); }
+      if (document.querySelector(".gx-crew .ctl.urgent, .gx-crew__gauge.is-low")) w.urgent++;
+      if ([...document.querySelectorAll(".gx-crew__clock")].some((e) => e.getClientRects().length)) w.drawn++;
+      w.over = S.over;
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+  chk((await p.evaluate(() => window.__gtLive.join(" "))).includes(`${LINES.start.one} ${LINES.start.read}`), "a listener is told, as the run begins, that each order waits");
+  /* A wrong key: the cursor stays, and the call goes out whole. */
+  const s0 = await until(p, (x) => x.order && !x.target, 60000, 0);
+  await p.keyboard.type(s0.order.text.slice(0, 6) + "7");
+  await p.waitForTimeout(200);
+  const slip = await p.evaluate(() => { const s = window.__ttGame.snapshot(); return { typed: s.order?.typed, lost: s.order?.lostWords.length, gone: document.querySelectorAll(".gx-crew__w.is-gone").length, view: window.__ttCrew.hand.view(1).line.map((l) => l.said).join() }; });
+  chk(slip.typed === 6 && slip.lost === 0 && !slip.gone && slip.view === s0.order.text.slice(0, 6).trimEnd(), "a wrong key does not move on, and no word is lost", JSON.stringify(slip));
+  let groups = 0;
+  const t0 = Date.now();
+  while (Date.now() - t0 < 420000) {
+    const s = await snap(p);
+    if (s.state !== "play" || s.over) break;
+    if (s.rest > 0 || !(s.order || s.waiting.length === 0 && s.panel.some((c) => c.rung >= 0 && c.rung !== c.at) || read(s, true).length || (s.hands && !s.hands.landed))) { await p.waitForTimeout(60); continue; }
+    await p.waitForTimeout(3000);
+    groups++;
+    await turn(p);
+  }
+  const line = await p.evaluate(() => window.__one.over);
+  await p.waitForFunction(() => window.__ttGame.state === "end", null, { timeout: 20000 }).catch(() => {});
+  await p.waitForTimeout(1500);
+  const e = await p.evaluate(() => { const w = window.__one; return { ...w, said: [...w.said.values()], live: window.__gtLive.join(" "), title: document.getElementById("gx-end-title").textContent, stats: Object.fromEntries([...document.querySelectorAll("#gx-end-stats .gx-end__stat")].map((x) => [x.querySelector("dt").textContent, x.querySelector("dd").textContent])), score: Number(document.querySelector("#gx-end-score .gx-end__big").textContent.replace(/[^0-9]/g, "")), row: document.querySelector("#gx-end-card tbody th").textContent, modes: ((JSON.parse(localStorage.getItem("tt:profiles") || "[]")[0] || {}).gameStats || {}).byMode || {} }; });
+  chk(line === "made" && e.stats["Legs made"] === "5 of 5", "typed with 3 seconds before each group of keys, the run comes to its end", `${groups} groups, ${e.title}, ${JSON.stringify(e.stats)}`);
+  chk(e.most === 1 && !e.fell && !e.clock, "never more than one order in play, no clock runs, and the height never drops", JSON.stringify({ most: e.most, fell: e.fell, clock: e.clock }));
+  chk(!e.drawn && !e.urgent, "no clock is drawn and nothing is marked as pressing", JSON.stringify({ drawn: e.drawn, urgent: e.urgent }));
+  const spoken = e.live.match(/New order for you: [^.]*\.|The [a-z]+ [a-z]+ rang\. Set it to [a-z]+\.|A call on the line for anyone: [^.]*\./g) || [];
+  chk(e.said.length >= 20 && spoken.join("|") === e.said.join("|"), "each order and each call is spoken whole, once, and in its turn", `${spoken.length} spoken of ${e.said.length}; ${e.said.slice(0, 3).join(" ")}`);
+  chk(!e.live.includes(GONE) && !/blank|ran out|Missed by/.test(e.live) && !/\b\d+ seconds?\b/.test(e.live), "no line has a lost word, a loss, or a count of time");
+  const m = e.modes["crew-one"] || {};
+  chk(m.highScore === e.score && e.score > 0 && m.rounds === 1 && m.bestCount === 5 && !m.topPace && Object.keys(e.modes).join() === "crew-one", "its best is kept under crew-one, with no pace", JSON.stringify(e.modes));
+  const [clean, calls] = (e.stats["Clean calls"] || "").split(" of ").map(Number);
+  chk(calls - clean === 1 && !("Pace" in e.stats) && e.row === "You", "the card counts the call with a wrong key as not clean, and names no pace", JSON.stringify({ stats: e.stats, row: e.row }));
+  chk(!errors.length, "no console errors", errors.join(" | "));
+  await ctx.close();
+}
+for (const [view, scheme] of [[PHONE, "dark"], [KEYS, "light"]]) {
+  const { ctx, p, errors } = await open({ mode: "one", view, scheme, rate: 4 }), tag = `${view.width} by ${view.height}`;
+  const seen = [];
+  let looks = 0;
+  const t0 = Date.now();
+  while (Date.now() - t0 < 60000 && looks < 40) { const s = await turn(p, 12); if (s && s.leg > 1) break; seen.push(...await cut(p)); looks++; }
+  chk(looks > 10 && !seen.length, `${tag}: no text or machine is cut off`, `${looks} looks; ${[...new Set(seen)].slice(0, 5).join(" | ")}`);
+  chk(!errors.length, `${tag}: no console errors`, errors.join(" | "));
+  await ctx.close();
+}
 }
 await browser.close();
 console.log(`\n${pass} passed, ${fail} failed`);

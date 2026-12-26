@@ -9,15 +9,18 @@ import { mulberry32 } from "../../src/assets/js/util/rng.js";
 const DT = 0.1, LONGEST = 1800;
 
 /* One run at a pace, the person typing at `factor` of it. `watch(game)` is
-   looked at every two seconds. Returns whether the mail came in, the legs
+   looked at every two seconds, `heard(name, detail)` is told each
+   event, and `deal` and `one` are the rules' own (Today's run, One at a
+   time). Returns whether the mail came in, the legs
    made, and each leg's share of time each seat had nothing to do. */
-export function run({ pace, factor = 1, seed, watch = null, tune = {} }) {
+export function run({ pace, factor = 1, seed, watch = null, tune = {}, heard = null, deal = null, one = false }) {
   const rand = mulberry32(seed), crew = crewFor(pace);
   const legs = Array.from({ length: LEGS.length }, () => ({ play: 0, idle: crew.map(() => 0), seconds: 0 }));
   let made = 0, from = 0;
   const game = voyage({
-    seats: crew.map((c) => ({ pace: c.pace, game: c.game })), deck: CONTROLS, hands: HANDS, solo: true, legs: LEGS.length, rand, tune,
+    seats: crew.map((c) => ({ pace: c.pace, game: c.game })), deck: CONTROLS, hands: HANDS, solo: true, legs: LEGS.length, rand, tune, deal, one,
     on(name, d) {
+      if (heard) heard(name, d);
       if (name === "leg-made") { made++; legs[d.leg].seconds = game.state.t - from; }
       if (name === "leg-start") from = game.state.t;
     },
@@ -45,8 +48,8 @@ export function run({ pace, factor = 1, seed, watch = null, tune = {} }) {
 
 /* `n` runs: the share that brought the mail in, and, of any leg, the most
    share of time the person had nothing to do. */
-export function cell(pace, factor, n = 100, tune = {}) {
-  const runs = Array.from({ length: n }, (_, i) => run({ pace, factor, seed: 1000 + i, tune }));
+export function cell(pace, factor, n = 100, tune = {}, more = () => ({})) {
+  const runs = Array.from({ length: n }, (_, i) => run({ pace, factor, seed: 1000 + i, tune, ...more(i) }));
   const won = runs.filter((r) => r.won).length / n;
   let idle = 0;
   for (let leg = 0; leg < LEGS.length; leg++) {

@@ -278,7 +278,7 @@ export const GAME_KEYS = {
   fire: ["fire-short", "fire-long", "fire-calm", "fire-tonight", "fire-watch"],
   starbystar: ["starbystar-figure", "starbystar-daily", "starbystar-north", "starbystar-south"],
   worldbyworld: ["worldbyworld-world"],
-  crew: ["crew-mail"],
+  crew: ["crew-mail", "crew-daily", "crew-one"],
   comingtolight: ["comingtolight-picture", "comingtolight-daily"],
 };
 /* Catch the Word's three modes, Classic and Defuse in either length. */

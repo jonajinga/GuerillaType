@@ -2,6 +2,14 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba-crew-two: All Hands, Today's run and One at a time (2026-12-26)
+
+- The first two items of C2 in `plans/crew-game.md`. Two modes beside the Mail run, each with a best of its own (`crew-daily`, `crew-one`).
+- Today's run is dealt from the UTC day (`dayDeal` in `games/crew-rules.js`). Each part of a run draws from a seed of its own, so what one person does with their hands never moves what another is dealt: the panels, the moments of a leg, the orders a person calls, and the calls for their panel come in the same order to everyone. A leg still ends on the crew's work, so a faster crew may see an order more or fewer of it, and a control asked for a second time asks for the other setting only if the first was worked. The mode steps in whole ticks of 50 ms, so a screen's frames change nothing. Its clocks are 0.985 of the Mail run's, which brings the mail in as often.
+- The first run of a day played to its end on a device counts, as in the daily course of Typing Golf; a later one is practice and its card says so. No board; its typed time goes to the site's totals as every game's round does.
+- One at a time is an option of the same rules: one order in play across the crew, either the person's to call or a call for their panel that comes whole. No clock runs, nothing falls, all hands waits, and a fog lasts for two orders worked. A wrong key takes no word, since a person who listens cannot hear which one went; the call is then not clean and does not score. A call that rings is spoken by its ring, and one in fog by the call, so each is said once.
+- Gates: `crew` plays both, in Node and in a browser (parts 4b, 13, and 14), and `games-more` and `achievements` know the two modes.
+
 ## Release 997: colors for the bandana, the hat, and the scarf (2026-12-26)
 
 - Release 4 of `plans/avatar-engine.md`. The owner chose on December 13 that further colors are items sold for GuerillaCoin; the coordinating session, in the owner's place on December 25, chose the twelve, their names, the price, the parts, and what follows here.

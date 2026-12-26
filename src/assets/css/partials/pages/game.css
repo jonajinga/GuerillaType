@@ -745,6 +745,8 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-crew__clock{display:block;background:var(--bg-3);border-radius:2px;overflow:hidden}
 .gx-crew__clock i{display:block;height:100%;background:var(--rule);transform-origin:left}
 .gx-crew__call .gx-crew__clock{position:absolute;left:6px;right:6px;bottom:1px;height:2px}
+/* One at a time has no clock, so none is drawn. */
+.gx-crew[data-one] .gx-crew__clock{display:none}
 .gx-crew__call.is-new{animation:gx-crew-in .3s ease-out}
 @keyframes gx-crew-in{from{opacity:0;transform:translateX(-8px)}}
 .gx-crew__fog{align-self:flex-end;padding:1px 8px;border-radius:var(--radius-sm);font-size:.75rem;font-weight:700}

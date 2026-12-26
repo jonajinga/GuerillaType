@@ -143,7 +143,7 @@ const ALL_GAMES = [
   { id: "worldbyworld", url: "/practice/world-by-world/", modes: [["world", "worldbyworld-world"]], quit: true },
   /* All Hands (plans/crew-game.md); its own gate is check-crew.mjs. A run
      of five legs takes six minutes. */
-  { id: "crew", url: "/practice/all-hands/", modes: [["mail", "crew-mail"]], quit: true, rate: 4 },
+  { id: "crew", url: "/practice/all-hands/", modes: [["mail", "crew-mail"], ["daily", "crew-daily"], ["one", "crew-one"]], quit: true, rate: 4 },
   /* Coming to Light (plans/coming-to-light.md); its own gate is
      check-coming-to-light.mjs. */
   { id: "comingtolight", url: "/practice/coming-to-light/", modes: [["picture", "comingtolight-picture"], ["daily", "comingtolight-daily"]], quit: true, play: 800 },

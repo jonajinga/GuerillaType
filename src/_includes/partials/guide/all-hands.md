@@ -47,7 +47,9 @@ The ship never sinks by itself. It falls only when an order runs out or somebody
 
 Set the pace before a run. It sizes your clocks and your crew's speeds, and a run does not change with how well it goes. Make all five legs and the mail is in, and the last screen offers the next pace. Your best score, the highest pace at which the mail came in, and the most legs made are kept. A kept round counts as [every game's does](/guide/games/#what-a-kept-game-round-counts-toward).
 
-A crew's calls go by quickly, so All Hands is a game for reading against a clock. A screen reader is told each new order and each call once it is finished, but not the letters as they arrive.
+**Today's run** is one run a day, the same for everyone at any pace. It changes at midnight UTC. Only the first run of a day that you play to its end on a device counts toward your best, and a later one is practice.
+
+A crew's calls go by quickly, so the other two are for reading against a clock. A screen reader is told each new order and each call once it is finished, but not the letters as they arrive. **One at a time** has no clock and no pace, and can be played by ear. One order comes, is read out whole, and waits for you. A wrong key loses no word, but only a call typed with none is clean and scores. Nothing sinks, and the run keeps its five legs and a personal best of its own.
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}

@@ -12,9 +12,14 @@
 
    The game draws its own line (`ownsLine`): the order's slip and the calls
    stand on the stage, and the typing field is there for a phone and a
-   screen reader and is not seen. */
+   screen reader and is not seen.
 
-import { voyage } from "./crew-rules.js";
+   Three modes. Mail run; Today's run, one deal a day, the same for
+   everyone, whose first run of the day counts and a later one is practice,
+   as Typing Golf's daily course has it; and One at a time, with one order
+   in play, which waits, and no clock anywhere. */
+
+import { voyage, dayDeal } from "./crew-rules.js";
 import { crewFor, mate } from "./crew-mates.js";
 import { CONTROLS, HANDS, LEGS, LINES } from "./crew-words.js";
 import { createSky } from "./crew-scene.js";
@@ -26,8 +31,16 @@ import { myPicture } from "../social/my-picture.js";
 import { ownWorn, showWornOn } from "../social/worn.js";
 import { parsePicture } from "../og/picture.js";
 import { mulberry32 } from "../util/rng.js";
+import { utcDay } from "./ciphers-rules.js";
 
 const GONE = "\u00b7\u00b7\u00b7";
+/* The day whose run this device has flown to its end. */
+const DAILY_KEY = "gt:crew-daily";
+const readDay = () => { try { return localStorage.getItem(DAILY_KEY) || ""; } catch { return ""; } };
+const writeDay = (d) => { try { localStorage.setItem(DAILY_KEY, d); } catch {} };
+/* Today's run goes by whole ticks, so that the crew's hands do not follow
+   the screen's frames. In seconds. */
+const TICK = 0.05;
 /* The stage keeps the run's end in sight this long before the card. */
 const OVER_MS = 2200;
 const fill = (text, ...args) => args.reduce((t, a) => t.replace("{}", a), text);
@@ -88,18 +101,22 @@ export default {
   ownsLine: true,
   needed: "abcdefghijklmnopqrstuvwxyz ",
   hud: () => [{ id: "leg", label: LINES.hud.leg }, { id: "score", label: LINES.hud.score }],
-  startSay: () => "Each order is read out. Type it to call it. Type the name of a control on your panel, a space, and a setting to work it.",
+  startSay: (mode) => [...(mode === "one" ? [LINES.start.one] : []), LINES.start.read, LINES.rule, LINES.order.toWork].join(" "),
 
-  async create(api) {
+  async create(api, mode) {
     const { stage, line } = api;
     const arena = stage.closest(".gx-arena");
     const pace = api.pace || 40;
-    const rand = api.rand || Math.random;
+    const daily = mode === "daily", one = mode === "one";
+    const day = api.ticketDay || utcDay(), replay = daily && readDay() === day;
+    const deal = daily ? dayDeal(day) : null;
+    const rand = deal ? deal("hands") : api.rand || Math.random;
     const crew = crewFor(pace);
     const sound = (name, how) => api.sound(name, how);
 
     /* ---------------- the stage's parts ---------------- */
     stage.classList.add("gx-crew");
+    stage.toggleAttribute("data-one", one);
     line.classList.add("gx-crew-line");
     /* The stage is read by a screen reader here: the slips and the panel
        are text, and only the drawing is hidden. */
@@ -157,7 +174,7 @@ export default {
     const mates = crew.map((s, i) => (i ? mate({ ...s.temper }, { rand: mulberry32(Math.floor(rand() * 1e9) + i) }) : null));
     const game = voyage({
       seats: crew.map((s) => ({ pace: s.pace, game: s.game })), deck: CONTROLS, hands: HANDS, solo: true, legs: LEGS.length,
-      rand, on: (name, detail) => heard(name, detail),
+      rand, deal, one, on: (name, detail) => heard(name, detail),
     });
     const S = game.state;
     /* The hand that types for a seat the game plays. */
@@ -182,7 +199,9 @@ export default {
              a run, and a call nobody hears cannot be worked by somebody
              who listens. */
           run.callsDone++;
-          announce(fill(LINES.live.onLine, game.said(d.order).replaceAll(GONE, LINES.labels.blank)));
+          /* One at a time every call is for the person's panel, and one
+             that rings is said by its ring alone. */
+          if (!one || S.fog > 0) announce(fill(LINES.live.onLine, game.said(d.order).replaceAll(GONE, LINES.labels.blank)));
         }
       } else if (name === "gap") {
         if (d.seat === 0) sound("gap");
@@ -256,6 +275,7 @@ export default {
         sky.on("leg-start", d);
         run.ranOut = null;
       } else if (name === "lost" || name === "made") {
+        if (daily && !replay) writeDay(day);
         sky.on(name, d);
         announce(fill(LINES.live.runOver, run.legsMade));
         sound(name);
@@ -445,7 +465,7 @@ export default {
         drain(ui.clock, o.left / o.total);
       } else {
         const gone = run.ranOut && run.t - run.ranOut.at < 3;
-        const full = v.waiting.length >= 2;
+        const full = one ? S.orders.length > 0 : v.waiting.length >= 2;
         const key = gone ? `gone|${run.ranOut.text}` : full ? "full" : "idle";
         if (key !== sentenceWas) {
           sentenceWas = key;
@@ -584,7 +604,7 @@ export default {
       if (resting && ui.rest.hidden) {
         setText(ui.made, fill(LINES.rest.made, LEGS[S.leg].name));
         setText(ui.next, LEGS[S.leg + 1].name);
-        setText(ui.nextLine, LEGS[S.leg + 1].line);
+        setText(ui.nextLine, one && LEGS[S.leg + 1].clock ? "" : LEGS[S.leg + 1].line);
       }
       if (ui.rest.hidden === resting) ui.rest.hidden = !resting;
       if (run.live.length) { api.say(run.live.join(" ")); run.live = []; }
@@ -605,7 +625,7 @@ export default {
         }),
       };
     }
-    let drawn = 0;
+    let drawn = 0, owed = 0;
     const draw = (dt) => sky.draw(skyView(), dt);
     /* On a short stage the stage's height follows the count of machines
        (game.css), so it is framed again when its box changes. */
@@ -662,7 +682,9 @@ export default {
       frame(dt, _ms, last = true) {
         const d = dt / 1000;
         drawn += d;
-        if (!S.over) advance(d);
+        if (!S.over && daily) {
+          for (owed += d; owed >= TICK && !S.over; owed -= TICK) advance(TICK);
+        } else if (!S.over) advance(d);
         else {
           run.t += d;
           if ((run.over += dt) >= OVER_MS) { api.end({}); return; }
@@ -688,7 +710,9 @@ export default {
         const t = S.tally[0], made = S.over === "made", quit = !!out.quit && !S.over;
         const avg = (a) => a.reduce((x, y) => x + y, 0) / a.length;
         const worst = Object.entries(run.missedKeys).sort((a, b) => b[1] - a[1])[0];
-        const tip = run.handsMissed ? fill(LINES.tips.missedHands, run.handsMissed)
+        const tip = replay ? LINES.tips.practice
+          : one ? (run.wrongControl > 1 ? fill(LINES.tips.wrongControl, run.wrongControl) : worst && worst[1] > 1 ? fill(LINES.tips.worstKey, worst[0]) : "")
+          : run.handsMissed ? fill(LINES.tips.missedHands, run.handsMissed)
           : t.missed ? fill(LINES.tips.ranOut, t.missed)
           : run.wrongControl > 1 ? fill(LINES.tips.wrongControl, run.wrongControl)
           : t.calls > t.clean ? fill(LINES.tips.lostLetters, t.calls - t.clean)
@@ -709,16 +733,18 @@ export default {
           marks: crew.map((_, i) => ({ className: "gx-crew__mark", d: markPath(i), fill: BANDS[i % BANDS.length] })),
           rows: crew.map((c, i) => {
             const s = S.tally[i], wpm = `${c.pace} wpm`;
-            return [c.game ? fill(LINES.end.mate, c.name, wpm) : fill(LINES.end.you, wpm), String(s.calls), String(s.clean), String(s.worked)];
+            return [c.game ? fill(LINES.end.mate, c.name, wpm) : one ? c.name : fill(LINES.end.you, wpm), String(s.calls), String(s.clean), String(s.worked)];
           }),
         };
         const { legsMade } = run;
         return {
           score: t.score, count: legsMade, ...(made ? { won: true } : quit ? {} : { lost: true }),
-          title: made ? LINES.end.landed : quit ? LINES.end.quit : LINES.end.down,
+          /* Today's run counts once, and flown to its end. */
+          counts: !daily || (!replay && !quit),
+          title: replay ? LINES.end.again : made ? LINES.end.landed : quit ? LINES.end.quit : LINES.end.down,
           rows, card, tip,
           keep(p) {
-            const m = p.gameStats.byMode["crew-mail"];
+            const m = p.gameStats.byMode[`crew-${mode}`];
             if (!quit && legsMade > 0 && t.calls > 0 && t.clean === t.calls) m.cleanRuns = (Number(m.cleanRuns) || 0) + 1;
             if (t.early) m.early = (Number(m.early) || 0) + t.early;
           },
@@ -730,11 +756,12 @@ export default {
         if (roomy) roomy.disconnect();
         sky.close();
         stage.classList.remove("gx-crew");
+        stage.removeAttribute("data-one");
         stage.setAttribute("aria-hidden", "true");
         line.classList.remove("gx-crew-line");
       },
       snapshot() {
-        return { ...game.view(0), names: crew.map((c) => c.name), paces: crew.map((c) => c.pace), heads: people.map((p) => p.who), figures: sky.figures(), legsMade: run.legsMade, score: S.tally[0].score, dots: sky.layout().dots, ship: sky.layout().ship, callsDone: run.callsDone };
+        return { ...game.view(0), day: daily ? day : "", replay, names: crew.map((c) => c.name), paces: crew.map((c) => c.pace), heads: people.map((p) => p.who), figures: sky.figures(), legsMade: run.legsMade, score: S.tally[0].score, dots: sky.layout().dots, ship: sky.layout().ship, callsDone: run.callsDone };
       },
     };
   },

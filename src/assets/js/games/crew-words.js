@@ -11,12 +11,13 @@ export const MATES = [
   { name: "Pebble", temper: "careful" },
 ];
 
-/* The legs of the mail run, in order, each with what is new on it. */
+/* The legs of a run, in order, each with what is new on it; `clock` where
+   that is not so with no clock (One at a time). */
 export const LEGS = [
   { name: "Morning valley", line: "Clear air. Call your orders and work your controls." },
   { name: "The cloud bank", line: "Fog. No call rings in fog, so read the line." },
   { name: "Goose weather", line: "Gusts now carry controls from one panel to another." },
-  { name: "The long storm", line: "Fuller panels, and less time to spare on each order." },
+  { name: "The long storm", line: "Fuller panels, and less time to spare on each order.", clock: true },
   { name: "Night landing", line: "Controls with look-alike names. Read the whole name." },
 ];
 
@@ -24,6 +25,8 @@ export const LEGS = [
    the game fills. */
 export const LINES = {
   rule: "Type your order to call it. Type a control to work it.",
+  /* Said as a run begins, before the rule: `one` in One at a time. */
+  start: { read: "Each order is read out.", one: "Each order waits for you." },
   labels: {
     order: "Your order", panel: "Your panel", line: "The line", height: "Height", hands: "All hands",
     inStep: "In step", called: "Called", rang: "Rang its control", lost: "Lost to the wind",
@@ -50,11 +53,12 @@ export const LINES = {
   },
   rest: { made: "Leg made: {}" },
   end: {
-    landed: "The mail is in", down: "Down in the treetops", quit: "Run ended",
+    landed: "The mail is in", down: "Down in the treetops", quit: "Run ended", again: "Today's run, played again",
     legs: "Legs made", clean: "Clean calls", worked: "Controls worked", early: "{}, {} early",
     crew: "The crew", name: "Name", short: "Calls", shortClean: "Clean", shortWorked: "Worked", you: "You, {}", mate: "{}, {}, played by the game",
   },
   tips: {
+    practice: "Only a day's first run counts.",
     lostLetters: "Calls with lost words: {}. A clean call rings the control.",
     ranOut: "Orders that ran out: {}. Call an order as soon as it arrives.",
     wrongControl: "Controls set wrong: {}. Read the whole name before typing it.",
