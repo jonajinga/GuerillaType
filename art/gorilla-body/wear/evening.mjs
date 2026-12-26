@@ -106,7 +106,7 @@ export function shoesFront(ops, J, C, dress, heel = 0) {
     inked(ops, up, C.c0, { part: "shoe" }, 7, C.rim);
     stitch(ops, `M${pt([X(-rx * 0.62), -18])}Q${pt([X(-rx * 0.5), -13])} ${pt([X(-rx * 0.52), -6])}`, LINE, 4, 70);
     /* A thin sole, and a low heel under the back of it. */
-    inked(ops, `M${pt([X(-back + 2), -6])}L${pt([X(toe - 3), -6])}Q${pt([X(toe + 2), 0])} ${pt([X(toe - 9), 0])}L${pt([X(rx * 0.3), 0])}L${pt([X(rx * 0.2), heel ? -3 : 0])}L${pt([X(-rx * 0.2), heel ? -3 : 0])}L${pt([X(-rx * 0.24), 0])}L${pt([X(-back + 7), 0])}Q${pt([X(-back - 2), -1])} ${pt([X(-back + 2), -6])}Z`, C.c1, { part: "sole" }, 5, C.rim);
+    inked(ops, `M${pt([X(-back + 2), -6])}L${pt([X(toe - 3), -6])}Q${pt([X(toe + 2), 0])} ${pt([X(toe - 9), 0])}L${pt([X(rx * 0.3), 0])}L${pt([X(rx * 0.2), heel ? -3 : 0])}L${pt([X(-rx * 0.2), heel ? -3 : 0])}L${pt([X(-rx * 0.24), 0])}L${pt([X(-back + 7), 0])}Q${pt([X(-back - 2), -1])} ${pt([X(-back + 2), -6])}Z`, C.c1, { part: "sole" }, 5);
     /* The lining at the opening. */
     stitch(ops, `M${pt([tx - (r - 1) * dir, top + 1])}Q${pt([tx, top + 10])} ${pt([tx + (r - 1) * dir, top + 1])}`, lo(C.c0), 4.5, 90);
     if (dress) dress(ops, { X, rx, toe, back, tx, dir, r, top });
@@ -117,7 +117,7 @@ export function shoeSide(ops, B, L, r, C, far, dress, heel = 0) {
   const { inked, stitch, poly, turn, add } = S, q = (x, y) => { const v = turn(x * r, y, L.tip); return add(L.F, v[0], v[1]); };
   const c0 = far ? lo(C.c0) : C.c0;
   inked(ops, blob([q(-0.74, 6), q(-0.7, -8), q(-0.42, -13), q(-0.1, -6), q(0.3, -6), q(0.8, -8), q(1.42, -3), q(1.86, 6), q(1.8, 13), q(0.5, 14), q(-0.66, 13)], 0.85), c0, { part: "shoe" }, 7, C.rim);
-  inked(ops, poly([q(-0.74, 12), q(1.82, 12), q(1.72, 18), q(0.42, 18), q(0.28, heel ? 14 : 18), q(-0.06, heel ? 14 : 18), q(-0.12, 18), q(-0.72, 18)]), far ? lo(C.c1) : C.c1, { part: "sole" }, 4, C.rim);
+  inked(ops, poly([q(-0.74, 12), q(1.82, 12), q(1.72, 18), q(0.42, 18), q(0.28, heel ? 14 : 18), q(-0.06, heel ? 14 : 18), q(-0.12, 18), q(-0.72, 18)]), far ? lo(C.c1) : C.c1, { part: "sole" }, 4);
   stitch(ops, `M${pt(q(-0.42, -11))}Q${pt(q(0, -1))} ${pt(q(0.5, -6))}`, far ? C.c1 : lo(C.c0), 4.5, 80);
   if (dress && !far) dress(ops, q, C);
 }
