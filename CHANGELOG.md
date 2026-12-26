@@ -2,6 +2,20 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 1015: Star Shooter, the bosses, and Tug of War as sharp as the screen (2026-12-26)
+
+- `stars-stage.js` was one canvas at 2 pixels to the point, 1.5 on a slow device. It is in layers now, by `scenery/sharp.js`: the place at the screen's ratio, up to 3; the moons, the asteroids, the ship, its glass, its shield, and the words as small pictures that the browser moves (`word/cutouts.js`); and what flies on one sheet at 1.5. An asteroid and a hull are painted in the light of the way they are turned, and the browser turns them on until that light has changed.
+- A slow device has one opaque sheet instead: at 2 as before, then at 1.5, and at last in every second frame. It has its layers back when it is quick again.
+- By turns with the old stage, uneven keys, slowed before the page loads: as quick or quicker at four, six, and eight times slower. On a quick device a key takes 1 to 2 ms more.
+- `sky-stage` reads a stage in layers as the browser lays it (`scripts/lib/stage-picture.mjs`), counts the slow state for flashes, and times Star Shooter in both states.
+- `bout/tug-stage.js` had the bosses' old rule: 2 pixels to the point, down to 0.85 after a slow spell, for good. It is on `games/scenery/sharp.js` now: both its sheets at the screen's ratio, up to 3. One step down it draws every second frame; from the second step, where a slow device begins, the moving sheet is at 1.5 and drawn in one frame of three, and it comes back.
+- It stays on two sheets. Layers would cost more here than they save, since rope, fists, and river touch everywhere.
+- `games-sharp` plays only the games with a page of their own, so it does not look at this one.
+- The second game on the rule of `games/scenery/sharp.js`, with Boss raid on the same stage. All that moved was on one sheet as large as the stage at 2 pixels to the point, which fell to 0.85 after a slow spell and never came back, in that lair or the next.
+- `bout/boss-stage.js` is in layers now: the lair at the screen's ratio, up to 3; the beast on a sheet cut to the room it takes (`FIVE` in `battle-stage.js` says how much, in every pose); the players and the word in hand as small pictures that the browser moves; and what flies on one sheet at 1.5.
+- One step down, the beast, the players, and what flies are drawn in turn, one to a frame. From the second step, where a slow device begins, all that moves is on the one sheet at 1.5, drawn in one frame of three, without the embers and the breath, over a ground at 2; the layers come back when it is quick again. Layers cost a slow device more than they save, since every sheet laid over another is laid again when either changes.
+- `boss-flash` lays each layer where it stands.
+
 ## Release 1014: six great moons (2026-12-26)
 
 - World by World: Io, Europa, Ganymede, Enceladus, Titan, and Triton, ten lines each, so seventeen worlds in all, each moon after its planet (plans/worlds.md). A moon's planet stands in the sky behind it, painted once on the ground of the sky (`behind` in games/worlds-scene.js). Every line was read again against its page by a reader who had not written it (art/worlds/sources.json).

@@ -12,9 +12,15 @@
    A PULLER is the person's own picture, standing braced on a rope
    (lib/og/figure.js, pose "pull"), cut at the hips into a leg behind, all
    above, and a leg before. The legs stay planted while the rest leans by any
-   amount, and the rope runs through the fists wherever they are. */
+   amount, and the rope runs through the fists wherever they are.
+
+   TWO SHEETS: the place, painted once, and one for all that moves, since rope,
+   fists, and river touch everywhere. How sharp each is, and what a slow device
+   gives up and has back, is scenery/sharp.js: first every second frame, then
+   the moving sheet goes to 1.5 and is drawn in one frame of three. */
 import { canvas, css, mix, tint, clamp, lerp, ease, TAU, ell, poly } from "./lit.js";
 import { sparks } from "./sparks.js";
+import { createSharp, quick, LEAST } from "../scenery/sharp.js";
 const PAPER = "#f1ead8", FACES = ["surprised", "tired", "calm"];
 
 /* The head of the figure seen from the front, cut from it with its neck. */
@@ -45,21 +51,20 @@ function braced(person, turn, u) {
   return { ready: first, get glad() { return glad; }, u, get box() { return box; }, flip, dir: left ? -1 : 1, get: (n) => parts[n] || parts.calm, has: () => !!parts.calm };
 }
 
-export function createTugStage(host, { place, players, reduced = false, colors = ["#2f6fd0", "#d8642a"], dprMost = 2 }) {
-  const layer = (z) => { const c = document.createElement("canvas"); c.style.cssText = `position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:${z}`; c.setAttribute("aria-hidden", "true"); host.append(c); return c; };
-  const ground = layer(0), main = layer(1), near = document.createElement("canvas"), g = main.getContext("2d"), fx = sparks(180), size = players.length / 2;
-  let odd = false, w = 0, h = 0, dpr = 1, res = 1, tier = 0, slow = 0, seen = 0, wait = 0, L = null, t = 0, rope = 0, ropeV = 0, ropeTo = 0, line = 5, lineTo = 5, tense = 0.3, won = [0, 0], took = -1, tookT = 0, onEdge = 0, ended = "", stepT = [9, 9];
+export function createTugStage(host, { place, players, reduced = false, colors = ["#2f6fd0", "#d8642a"], dprMost = 3 }) {
+  const layer = (z, mark) => { const c = document.createElement("canvas"); c.style.cssText = `position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:${z}`; c.setAttribute("aria-hidden", "true"); c.dataset.sharp = mark; host.append(c); return c; };
+  const sharp = createSharp(); if (!quick()) sharp.begin(2);
+  const ground = layer(0, "ground"), main = layer(1, "near"), near = document.createElement("canvas"), g = main.getContext("2d"), fx = sparks(180), size = players.length / 2;
+  let at = 0, w = 0, h = 0, dpr = 1, res = 1, wait = 0, L = null, t = 0, rope = 0, ropeV = 0, ropeTo = 0, line = 5, lineTo = 5, tense = 0.3, won = [0, 0], took = -1, tookT = 0, onEdge = 0, ended = "", stepT = [9, 9];
   const Q = players.map((o, i) => ({ ...o, i, side: i < size ? 0 : 1, place: i < size ? i : i - size, lean: 0.4, leanV: 0, slip: 0, slide: 0, grip: 0, face: "calm", faceT: 0, wet: 0, joy: 0, foot: Math.random() * 3, landed: 9 }));
 
   function resize(nw, nh) {
-    if (!nw || !nh || (nw === w && nh === h)) return Promise.resolve(); w = nw; h = nh; dpr = Math.min(dprMost, window.devicePixelRatio || 1); L = place.layout(w, h, size); for (const c of [ground]) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+    if (!nw || !nh || (nw === w && nh === h)) return Promise.resolve(); w = nw; h = nh; dpr = Math.min(dprMost, sharp.of(sharp.level > 1 ? "ground" : "", w, h)); L = place.layout(w, h, size); for (const c of [ground]) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
     let c = ground.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); place.bake(c, { w, h, ...L }); place.dark(c, { w, h }); near.width = Math.round(w * dpr); near.height = Math.round(58 * L.S * dpr); c = near.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, -(h - 58 * L.S) * dpr); place.front(c, { w, h, ...L }); fine();
     return Promise.all(Q.map((q) => { q.fig = braced(q, q.side ? "left" : "right", (L.tall / HIGH) * L.S * dpr); return q.fig.ready.then(() => { q.heads = headsOf(q, L.tall * 0.4 * L.S * dpr); }); }));
   }
-  /* A slow machine gets the moving picture at fewer pixels, as in
-     boss-stage.js. */
-  function fine() { res = tier ? Math.min(dpr, [2, 1.25, 0.85][tier]) : dpr; main.width = Math.round(w * res); main.height = Math.round(h * res); wait = 0; odd = true; fx.thin([1, 0.7, 0.45][tier]); }
-  function pace(dt) { if (tier > 1 || reduced || window.__ttFullShow) return; seen++; if (seen < 20) return; slow = Math.max(0, slow + (dt > 0.026 ? 1 : -0.2)); if (slow > 16) { tier++; slow = 0; seen = 0; fine(); } }
+  /* The moving sheet's pixels, by how quick the machine has shown itself. */
+  function fine() { const n = Math.min(dpr, sharp.level > 1 ? LEAST : sharp.of("near", w, h)), a = Math.round(w * n), b = Math.round(h * n); if (main.width !== a || main.height !== b) { main.width = a; main.height = b; } res = n; wait = 0; at = -1; fx.thin([1, 0.7, 0.45][Math.min(2, sharp.level)]); }
   /* Where a puller's front foot is, in units; its side's sign is s. */
   const sign = (q) => (q.side ? 1 : -1), footOf = (q) => sign(q) * (L.first + q.place * L.gap) - rope * L.u;
   const px = (x, y) => [w / 2 + x * L.S, L.y0 + y * L.S];
@@ -90,7 +95,7 @@ export function createTugStage(host, { place, players, reduced = false, colors =
   }
 
   function step(dt, gap = dt) {
-    if (!L) return; if (gap) pace(gap); t += dt; tookT += dt; tense = Math.max(0.25, tense - dt * 0.35); for (const i of [0, 1]) stepT[i] += dt; fx.step(dt);
+    if (!L) return; if (gap && sharp.pace(gap)) fine(); t += dt; tookT += dt; tense = Math.max(0.25, tense - dt * 0.35); for (const i of [0, 1]) stepT[i] += dt; fx.step(dt);
     if (reduced) { rope = ropeTo; line = lineTo; } else { ropeV += ((ropeTo - rope) * 46 - ropeV * 9) * dt; rope += ropeV * dt; line += (lineTo - line) * Math.min(1, dt * 1.6); }
     if (took >= 0) { const pull = took === 0 ? 1 : -1; ropeTo += pull * dt * (tookT < 0.8 ? 1.8 : 0); }
     for (const q of Q) {
@@ -142,7 +147,7 @@ export function createTugStage(host, { place, players, reduced = false, colors =
   function poles() { for (const i of [0, 1]) { const s = i ? 1 : -1, x = s * (L.half - 20), top = -168; g.fillStyle = "#6b4a32"; g.fillRect(x - 2.4, top, 4.8, -top + 4); g.fillStyle = "#a87c50"; g.fillRect(x - 2.4, top, 1.6, -top + 4); g.fillStyle = "#e2b94e"; ell(g, x, top - 3, 4.6); for (let n = 0; n < 2; n++) { const on = won[i] > n, y = top + 6 + n * 34; if (!on) { g.strokeStyle = "rgba(90,66,40,.55)"; g.lineWidth = 1.6; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(x, y); g.lineTo(x - s * 40, y + 13); g.lineTo(x, y + 26); g.stroke(); g.setLineDash([]); continue; } g.fillStyle = colors[i]; g.beginPath(); g.moveTo(x, y); for (let j = 0; j <= 6; j++) g.lineTo(x - s * j * 7, y + j * 2.1 + (reduced ? 0 : Math.sin(t * 4 + j * 0.9 + i) * j * 0.45)); for (let j = 6; j >= 0; j--) g.lineTo(x - s * j * 7, y + 26 - j * 2.1 + (reduced ? 0 : Math.sin(t * 4 + j * 0.9 + i) * j * 0.45)); g.fill(); g.fillStyle = "rgba(255,255,255,.26)"; g.fillRect(x - (s > 0 ? 7 : 0), y + 1, 7, 24); } } }
 
   function draw() {
-    if (!L) return; if (wait > 0 && tier) { wait--; return; } if (tier > 1 && (odd = !odd)) return; g.setTransform(res, 0, 0, res, 0, 0); g.clearRect(0, 0, w, h); const e = { t, w, h, ...L, reduced, lite: tier > 1 }; g.save(); g.translate(w / 2, L.y0); g.scale(L.S, L.S);
+    if (!L) return; if (wait > 0 && !window.__ttFullShow) { wait--; return; } at = (at + 1) % (Math.min(2, sharp.level) + 1); if (at) return; g.setTransform(res, 0, 0, res, 0, 0); g.clearRect(0, 0, w, h); const e = { t, w, h, ...L, reduced, lite: sharp.level > 1 }; g.save(); g.translate(w / 2, L.y0); g.scale(L.S, L.S);
     place.behind(g, e); place.river(g, { ...e, l: waterAt(0), r: waterAt(1) }); poles();
     place.watcher(g, { t, look: clamp(-rope / 3 * 1, -1, 1), glad: took === 0 && tookT > 0.6, reduced });
     for (const q of Q) if (q.wet >= 0.62) puller(q);
@@ -154,5 +159,5 @@ export function createTugStage(host, { place, players, reduced = false, colors =
     const me = Q[0]; if (me.hx != null) { const y = me.hy - (me.got != null && me.landed < 1.6 && !me.joy && !me.wet ? tall + 8 : 6) - (reduced ? 0 : Math.abs(Math.sin(t * 2.4)) * 4); g.fillStyle = PAPER; g.strokeStyle = "#14110f"; g.lineWidth = 2; g.lineJoin = "round"; poly(g, [[me.hx - 9, y - 11], [me.hx + 9, y - 11], [me.hx, y]]); g.fill(); g.stroke(); }
     place.over(g, { ...e, l: waterAt(0), r: waterAt(1) }); g.restore(); { const nh = 58 * L.S, cw = Math.min(w / 2, 116 * L.S), k = near.width / w; for (const x of [0, w - cw]) g.drawImage(near, x * k, 0, cw * k, near.height, x, h - nh, cw, nh); } fx.draw(g);
   }
-  return Object.defineProperties(S, Object.getOwnPropertyDescriptors({ resize, step, draw, pullers: Q, get layout() { return L; }, get tense() { return tense; }, get rope() { return rope; }, set reduced(v) { reduced = v; }, picture(c, cw, ch) { c.drawImage(ground, 0, 0, cw, ch); c.drawImage(main, 0, 0, cw, ch); }, keyed() { wait = 1; }, /* How far the rope's middle stands from the water's, in px of the stage: less than nothing is to the left. */ get off() { return L ? -rope * L.u : 0; }, get tier() { return tier; }, destroy() { for (const c of [ground, main]) c.remove(); } }));
+  return Object.defineProperties(S, Object.getOwnPropertyDescriptors({ resize, step, draw, pullers: Q, get layout() { return L; }, get tense() { return tense; }, get rope() { return rope; }, set reduced(v) { reduced = v; }, picture(c, cw, ch) { c.drawImage(ground, 0, 0, cw, ch); c.drawImage(main, 0, 0, cw, ch); }, keyed() { wait = 1; }, /* How far the rope's middle stands from the water's, in px of the stage: less than nothing is to the left. */ get off() { return L ? -rope * L.u : 0; }, get tier() { return sharp.level; }, destroy() { for (const c of [ground, main]) c.remove(); } }));
 }

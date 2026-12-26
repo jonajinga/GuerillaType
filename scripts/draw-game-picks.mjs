@@ -9,12 +9,15 @@ import { mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import sharp from "sharp";
 import { chromium } from "./lib/gate-browser.mjs";
+import { pictureOf } from "./lib/stage-picture.mjs";
 import GAMES from "../src/_data/games.js";
 
 const B = (process.env.BASE_URL || "http://127.0.0.1:8765").replace(/\/$/, ""), OUT = resolve(import.meta.dirname, "../src/assets/img/games"), only = process.argv.slice(2);
 mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch(), p = await browser.newPage({ viewport: { width: 700, height: 460 }, deviceScaleFactor: 1 });
 await p.goto(B + "/404.html", { waitUntil: "load" });
+/* A stage may be in layers (lib/stage-picture.mjs). */
+await p.evaluate(`window.pictureOf = ${pictureOf}; window.seen = (box) => { const k = window.devicePixelRatio, c = document.createElement("canvas"); c.width = box.clientWidth * k; c.height = box.clientHeight * k; pictureOf(box, c.getContext("2d"), k); return c.toDataURL("image/png"); }`);
 for (const g of GAMES.filter((x) => x.picks && (!only.length || only.includes(x.id)))) for (const { id } of g.picks.list) {
   const url = await p.evaluate(async ({ game, id }) => {
     const box = document.createElement("div"); box.style.cssText = "position:fixed;left:0;top:0;width:640px;height:400px"; document.body.append(box);
@@ -37,7 +40,7 @@ for (const g of GAMES.filter((x) => x.picks && (!only.length || only.includes(x.
     const w = box.clientWidth, h = box.clientHeight; stage.resize(w, h); if (game === "stars") stage.aim(w * 0.8, h * 0.1);
     await new Promise((d) => setTimeout(d, 500));
     for (let i = 0; i < 40; i++) stage.draw(0.05, {});
-    const out = box.querySelector("canvas").toDataURL("image/png"); stage.remove(); box.remove(); return out;
+    const out = seen(box); stage.remove(); box.remove(); return out;
   }, { game: g.id, id });
   const file = join(OUT, `${g.id}-${id}.webp`), { size } = await (g.id === "stars" ? sharp(Buffer.from(url.split(",")[1], "base64")).extract({ left: 170, top: 106, width: 300, height: 188 }) : sharp(Buffer.from(url.split(",")[1], "base64"))).webp({ quality: 80 }).toFile(file);
   console.log(`${g.id}-${id}.webp`, Math.round(size / 1024), "KB");
@@ -60,7 +63,7 @@ for (const [game, modes] of Object.entries(MODES)) if (!only.length || only.incl
     stage.resize(w, h); await new Promise((d) => setTimeout(d, 500));
     const rocks = (how.rocks || []).map(([text, x, y, r, big], id) => ({ id, text, x: x * w, y: y * h, r, big, p: 0.3, typed: 0, on: false, box: { x: -400, y: -400, w: 60, h: 20 } }));
     for (let i = 0; i < 40; i++) stage.draw(0.05, { rocks });
-    const out = box.querySelector("canvas").toDataURL("image/png"); stage.remove(); box.remove(); return out;
+    const out = seen(box); stage.remove(); box.remove(); return out;
   }, { game, how });
   const pic = sharp(Buffer.from(url.split(",")[1], "base64")), { width, height } = await pic.metadata(), w = Math.round(width * (640 / 1800)), h = Math.round((w * 5) / 8), inside = (v, max) => Math.max(0, Math.min(max, Math.round(v)));
   const { size } = await pic.extract({ left: inside(width * how.at[0] - w / 2, width - w), top: inside(height * how.at[1] - h / 2, height - h), width: w, height: h }).resize(480, 300).webp({ quality: 80 }).toFile(join(OUT, `${game}-mode-${id}.webp`));
