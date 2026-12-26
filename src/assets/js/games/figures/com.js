@@ -1,5 +1,6 @@
 /* Berenice's Hair, for Star by Star: its story and its picture. */
-import { T, P } from "../constellations-draw.js";
+import { T, E } from "../constellations-draw.js";
+import { at } from "../constellations-pencil.js";
 import { tale } from "../constellations-rules.js";
 
 export const story = tale("Com", `
@@ -8,16 +9,31 @@ export const story = tale("Com", `
   g Conon, who knew the stars, found it shining in the sky.`,
   "In Berenice's Hair is the Black Eye, a galaxy with a dark band of dust. Its outer gas turns one way, and its inner gas and stars the other.");
 
-/* A long tress, tied with a ribbon, falling through the sky. */
+/* One loose braid, tied near the top with a narrow ribbon. */
 export function draw(k) {
-  /* Locks, each along its own way, the back ones first. */
-  const way = (o, r, e = 0) => [[78, -76 + o * 0.3, r * 0.7], [44, -84 + o * 0.8, r], [6, -86 + o, r * 1.1], [-34, -80 + o * 1.1, r * 1.15], [-66 + o * 0.7, -58 + o * 0.9, r * 1.15], [-80 + o, -22 + o * 0.3, r * 1.1], [-74 + o * 1.1, 16, r], [-60 + o + e * 0.4, 48, r * 0.85], [-64 + o + e, 78, r * 0.5], [-78 + o + e * 1.6, 92 - Math.abs(e) * 0.5, 0.6]];
-  for (const [o, r, e] of [[34, 7, 22], [-6, 7, -14], [26, 8, 12], [2, 8, -6], [18, 8.6, 6], [9, 9, 0]]) { const L = way(o, r, e); k.solid([T(L)], { deep: 0.7, lean: 24 }); k.ink([-0.55, -0.15, 0.25, 0.6].map((v) => L.slice(0, 9).map(([x, y, q], i) => [x + (i < 4 ? 0 : q * v), y + (i < 4 ? q * v : q * v * 0.3)].map((n) => n.toFixed(1)).join(",")).join(" ")), { width: 0.7, alpha: 0.85 }); }
-  /* Two curls that have come loose. */
-  for (const c of ["-24,-74,0.6 -14,-44,3.2 -26,-22,3 -40,-24,2 -36,-34,0.6", "-46,6,0.6 -26,40,3 -20,66,2.8 -32,78,1.8 -40,70,0.6"]) { k.solid([T(c)], { deep: 0.4, lean: 40 }); }
-  /* The knot, and the ends of the ribbon. */
-  k.solid([T("66,-70,3 74,-48,5 88,-34,5.4 90,-14,1"), T("64,-68,3 58,-46,5 64,-28,5.2 56,-10,1")], { shade: "hatch", lean: 100, deep: 0.5, fill: 1.35 });
-  k.solid([P("66,-76 82,-98 102,-104 104,-88 88,-76 70,-70"), P("66,-76 48,-58 44,-44 60,-48 70,-66")], { deep: 0.5, lean: 60, fill: 1.35 });
-  k.solid([P("58,-88 70,-88 76,-76 74,-62 62,-62 58,-74")], { shade: "none", deep: 0.3, fill: 1.6 });
-  k.ink(["72,-78 88,-92 100,-98", "64,-66 54,-54 50,-48", "63,-84 66,-76 64,-66", "70,-84 72,-74 69,-65", "76,-46 86,-32", "60,-44 61,-26"], { width: 0.8 });
+  /* The way the braid hangs, [x, y, half its width], and a place on it: `t`
+     along, `u` across, in half widths. */
+  const way = [[88, -78, 15], [70, -80, 13], [48, -85, 16], [14, -89, 18], [-22, -88, 19], [-52, -76, 19], [-70, -52, 18.5], [-76, -22, 18], [-74, 8, 16.5], [-69, 34, 14.5], [-65, 56, 11.5], [-64, 72, 8]];
+  const on = (t, u) => { const [x, y, r] = at(way, Math.max(0, Math.min(0.999, t))), [a, b] = at(way, Math.max(0, t - 0.03)), [c, d] = at(way, Math.min(0.999, t + 0.03)), l = Math.hypot(c - a, d - b) || 1; return [x + ((d - b) / l) * u * r, y - ((c - a) / l) * u * r, r]; };
+  const line = (L) => L.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+  /* The cut end, above the ribbon, and the loose end below: fine locks that
+     stop a little unevenly. */
+  const top = [[-8, 101, -96], [-5, 109, -91], [-2, 104, -87], [1, 112, -83], [4, 106, -78], [7, 110, -73], [9, 100, -69]];
+  k.solid([T("70,-81,10 82,-82,11 92,-82,9 99,-82,5"), ...top.map(([o, x, y]) => T(`76,${-81 + o * 0.7},4 90,${-81.5 + o * 1.1},3.2 ${x},${y},0.5`))], { deep: 0.4, lean: 176 });
+  k.ink([-8, -5.5, -3, -0.5, 2, 4.5, 7].map((o, i) => `72,${-81 + o * 0.8} 86,${-81.5 + o * 1.1} ${97 + (i % 3) * 3},${(-81.5 + o * 1.35).toFixed(1)}`), { width: 0.65 });
+  const tail = [[-7, -73, 101], [-4, -68, 109], [0, -62, 113], [4, -57, 107], [7, -53, 99]];
+  k.solid([T("-64,66,8 -64,78,10 -63,90,8 -62,100,3"), ...tail.map(([o, x, y]) => T(`${-64 + o * 0.5},72,4 ${-64 + o * 1.2},88,3.4 ${x},${y},0.5`))], { deep: 0.5, lean: 86 });
+  k.ink([-6, -4, -2, 0, 2, 4, 6].map((o, i) => `${-64 + o * 0.8},70 ${-64 + o * 1.3},84 ${-63 + o * 1.4},${98 + (i % 3) * 3}`), { width: 0.65 });
+  /* The plait: each lock comes from one side and goes in under the next. */
+  k.solid([T(way.slice(2).map(([x, y, r]) => [x, y, r * 0.62]))], { deep: 0.6, shade: "none", fill: 0.5 });
+  const n = 16; for (let i = n - 1; i >= 0; i--) {
+    const s = i % 2 ? 1 : -1, t0 = 0.1 + (i / n) * 0.86, L = 0.13, lock = [[0, 0.5, 0.3], [0.22, 0.72, 0.46], [0.5, 0.52, 0.52], [0.78, 0.1, 0.4], [1, -0.34, 0.16]].map(([q, u, w]) => { const [x, y, r] = on(t0 + q * L, u * s); return [x, y, r * w]; });
+    k.solid([T(lock)], { deep: 0.45, lean: 30 + i * 12 });
+    k.ink([-0.62, -0.32, 0, 0.32, 0.62].map((v) => line([[0.04, 0.5, 0.26], [0.24, 0.72, 0.42], [0.5, 0.52, 0.48], [0.76, 0.12, 0.36], [0.95, -0.24, 0.16]].map(([q, u, w]) => on(t0 + q * L, (u + v * w) * s)))), { width: 0.6, alpha: 0.8 });
+  }
+  /* The ribbon: two turns about the braid, a small knot, and two tails. */
+  k.solid([T("60,-72,2.4 56,-52,2.8 62,-34,2.8 57,-14,2.8 60,-2,2.4"), T("66,-72,2.4 74,-54,2.8 72,-36,2.8 80,-20,2.8 79,-9,2.4")], { shade: "none", deep: 0.3, fill: 1.7 });
+  k.solid([T("60,-96,2.6 62.6,-82,3 61,-66,2.6"), T("67,-95,2.6 69,-81,3 67,-65,2.6")], { shade: "none", deep: 0.3, fill: 1.7 });
+  k.solid([E(64.5, -73, 5, 4.4, 10)], { shade: "none", deep: 0.3, fill: 1.9 });
+  k.ink(["62,-75 64,-72 63,-70", "66,-76 67,-73"], { width: 0.7 });
 }

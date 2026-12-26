@@ -26,6 +26,8 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Fishes, the Crab, the Sea Goat, the Scales, the Serpent Bearer, the Serpent, the Little Dog, Berenice's Hair, the Triangle, and the Raven, so that 40 of the 88 have a story. Seventy-one lines, each from a source that was opened and read again by a reader who had not written it; 16 of the 81 texts were corrected (art/constellations/sources.json)
 - Ten drawings of our own over the true places of the stars. The zodiac is whole
 - They join the nights at once, and the day's deck on March 4, 2027, when the next deck is dealt, so no day before it changes. If this release comes later than that, move FOURTH in games/constellations-day.js to the first day of a later deck before it goes out. The gate pins the first seventy days
+- Two drawings were done again before the release: Berenice's Hair is one loose braid with a narrow ribbon, since the first one read as a squid, and the Raven has quills that overlap and part at the tips, a deep bill that hooks, and claws.
+- In a child's place the Serpent Bearer's story tells of the fall from the chariot and leaves out the death (`figures/oph.js`, `child` in art/constellations/sources.json).
 
 ## Release 1060: World by World as sharp as the screen (2026-12-26)
 

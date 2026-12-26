@@ -93,6 +93,10 @@ chk(/reader who had not written it/.test(READ.second), "the stories had a second
 
 console.log("\n3. The rules");
 {
+  /* A child's place hears a gentler line where a story has a death shown whole. */
+  { globalThis.document = { documentElement: { hasAttribute: (n) => n === "data-child" } };
+    for (const [con, f] of Object.entries(READ.figures)) { if (!f.lines.some((l) => l.child)) continue; const { story: s } = await import(`${pathToFileURL(resolve(ROOT, `src/assets/js/games/figures/${con.toLowerCase()}.js`)).href}?child`); chk(f.lines.every((l, i) => s.lines[i][1] === (l.child || l.text)), `${con}: a child's place has its own line`, JSON.stringify(s.lines)); }
+    delete globalThis.document; }
   { const m = R.telling({ lines: [["a", "The sky at dusk."], ["b", "Go on."]] }, {}); for (const c of "The sky atdusk.") m.key(c);
     chk(m.state.line === 1 && m.state.at === 0 && !m.state.bad, "3. a missed space before a line's last word puts no mistake in the next line", JSON.stringify([m.state.line, m.state.at, m.state.bad])); }
   const g = R.telling({ lines: [["a", "Two bé."], ["b", "Go on."], ["c", "End."]] }), put = (t) => [...t].map((c) => g.key(c));
