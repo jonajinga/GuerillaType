@@ -1,6 +1,6 @@
 ## Kits
 
-A kit is an outfit saved with a name, so that you can wear it again with one press. You can keep up to six.
+A kit is an outfit saved with a name, so that you can wear it again with one press. It keeps your whole look: what you wear, your character, face, and bandana, the colors on your hat and scarf, and your body. You can keep up to six.
 
 ### How to save a kit
 
@@ -12,7 +12,7 @@ Kits show once you own gear. A name holds up to 24 characters. Saving under a na
 
 ### How to wear a kit
 
-Each kit is a card with a picture of the outfit. Press **Wear it**. What you wear changes to the kit's outfit at once, and **Put it back** undoes it. The same four-piece limit applies as for any outfit.
+Each kit is a card with a picture of the outfit. Press **Wear it**. Your look changes to the kit's at once, and **Put it back** undoes it. A kit saved before kits kept the whole look changes only what you wear. The same four-piece limit applies as for any outfit.
 
 ### How to delete a kit
 

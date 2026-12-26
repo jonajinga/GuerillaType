@@ -38,6 +38,13 @@
         free parts on this page. The family's shuffle icon, as the lists'
         own random button has, and no words to see. -#}
     <button type="button" class="btn btn--icon picture-page__surprise" id="picture-surprise" aria-label="Surprise me">{% inlineSvg "shuffle" %}</button>
+    {#- A way back (the coordinating session in the owner's place,
+        December 26, 2026): after a shuffle, each press returns the picture
+        before, for up to ten, so a good one is never lost to the next
+        press. A picture chosen by hand after a shuffle is kept too. It is
+        not there before the first shuffle, and takes no room when it
+        comes: it stands under the shuffle button, over the box's corner. -#}
+    <button type="button" class="btn btn--icon picture-page__undo" id="picture-undo" aria-label="Undo" hidden>{% inlineSvg "undo-2" %}</button>
   </figure>
 
   {#- The quiet pass, step 6 (plans/quiet.md; the owner, November 29,
