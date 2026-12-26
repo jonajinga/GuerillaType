@@ -25,7 +25,15 @@ export async function loadMe(plain = {}) {
   let frame = ""; try { frame = myBodyValue(); } catch { frame = ""; }
   me = { who: mark.who, face: mark.face, band: mark.band, worn, frame, dark: false, ...plain };
 }
-/* A framed figure is mostly room round the body (og/figure.js FRAME_BOX),
-   so it is kept taller by FRAME_GROW and the body stands as tall as the
+/* A framed figure is mostly room round the body (og/figure.js),
+   so it is kept taller, by the number the figure itself gives, and the body stands as tall as the
    old figure sat. Where it stands and what it can touch do not change. */
-export const gorilla = (tall, o = {}) => { const made = figureSvgWith(outfitSvgLoaded, { ...me, ink: "#15110f", paper: "#f4ead6", size: 430, seed: "word", ...o }); return keep(made.svg, tall * (made.grow || 1)); };
+export const gorilla = (tall, o = {}) => {
+  const made = figureSvgWith(outfitSvgLoaded, { ...me, ink: "#15110f", paper: "#f4ead6", size: 430, seed: "word", ...o });
+  if (!made.grow || !made.fit) return keep(made.svg, tall);
+  /* The picture is cut to the body's own room in the frame, which is even
+     about the feet and ends at the frame's foot, so it stands on the same
+     spot and is no larger than it needs to be. */
+  const [x, y, w, h] = made.fit, big = (tall * made.grow * h) / made.box[3], px = 430;
+  return keep(made.svg.replace(/viewBox="[^"]*" width="[^"]*" height="[^"]*"/, `viewBox="${x} ${y} ${w} ${h}" width="${Math.round((px * w) / h)}" height="${px}"`), big);
+};

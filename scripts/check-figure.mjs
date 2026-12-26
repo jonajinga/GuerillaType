@@ -168,6 +168,10 @@ console.log("\n## 9. A person's own body, in its frame");
     const [x, y, w, h] = f.box, inside = (p) => p[0] >= x && p[0] <= x + w && p[1] >= y && p[1] <= y + h;
     if (!inside(f.points.head) || !inside(f.points.hand)) odd.push(`${who} ${b} ${st} ${pose} ${turn}: a point outside the frame`);
     jobs.push({ k: `${who} ${b} ${st} ${pose} ${turn} ${Object.keys(sh).join("") || "plain"}`, svg: f.svg });
+    /* The same figure cut to its own room, as a game keeps it. */
+    const [qx, qy, qw, qh] = f.fit || [];
+    if (!(qw > 0 && qh > 0) || Math.abs(qx + qw / 2) > 0.01 || Math.abs(qy + qh - (y + h)) > 0.01 || qx < x || qy < y) odd.push(`${who} ${b} ${st} ${pose} ${turn}: its own room is not even about the feet, down to the frame's foot, and inside the frame`);
+    else jobs.push({ k: `cut: ${who} ${b} ${st} ${pose} ${turn} ${Object.keys(sh).join("") || "plain"}`, svg: f.svg.replace(/viewBox="[^"]*" width="[^"]*" height="[^"]*"/, `viewBox="${qx} ${qy} ${qw} ${qh}" width="${Math.round((160 * qw) / qh)}" height="160"`) });
   }
   chk(!odd.length, `every body has the one frame, its feet on the one spot, and its points inside (${jobs.length})`, odd.slice(0, 4).join("; "));
   const mirror = fig({ view: "front", pose: "throw", turn: "left", frame: "" }), right = fig({ view: "front", pose: "throw", frame: "" });
@@ -181,9 +185,9 @@ console.log("\n## 9. A person's own body, in its frame");
   chk(dx(lr) < 0 && dx(ll) > 0 && (lr.match(/<filter id="fl/g) || []).length === 1 && !/<filter id="fl/.test(fig({ view: "front", frame: "" }).svg) && ll.indexOf('<g filter="url(#fl') < ll.indexOf('transform="scale(-1 1)"'), "the stage's light is one rim along the outline on the side the light stands, whichever way the figure is turned, and none where no light is given");
   /* A framed figure is mostly room, and says how much taller to draw it: every file that asks for a frame must read that number. */
   { const fs = await import("node:fs"), dir = join(ROOT, "src/assets/js/games"), deaf = [];
-    const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = join(d, e.name); if (e.isDirectory()) walk(f); else if (f.endsWith(".js")) { const t = fs.readFileSync(f, "utf8"); if (/\bframe: true\b|\{ frame: |, frame, dark/.test(t) && !/own-figure\.js$/.test(f) && !/\.grow\b/.test(t)) deaf.push(f.slice(dir.length + 1)); } } };
+    const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = join(d, e.name); if (e.isDirectory()) walk(f); else if (f.endsWith(".js")) { const t = fs.readFileSync(f, "utf8"); if (/\bframe: true\b|\{ frame: |, frame, dark/.test(t) && !/own-figure\.js$/.test(f) && !/\.grow\b/.test(t)) deaf.push(f.slice(dir.length + 1)); if (/FRAME_BOX|FRAME_GROW/.test(t)) deaf.push(`${f.slice(dir.length + 1)} copies the frame's numbers`); } } };
     walk(dir);
-    chk(!deaf.length && /\.grow\b/.test(fs.readFileSync(join(dir, "word/me.js"), "utf8")) && /\.grow\b/.test(fs.readFileSync(join(dir, "scenery/flight.js"), "utf8")), "every file that asks for a frame reads how much taller to draw it", deaf.join(" ")); }
+    chk(!deaf.length && /\.grow\b/.test(fs.readFileSync(join(dir, "word/me.js"), "utf8")) && /\.grow\b/.test(fs.readFileSync(join(dir, "scenery/flight.js"), "utf8")), "every game file that asks for a frame reads how much taller to draw it from the figure, and none copies the frame's numbers", deaf.join(" ")); }
   const browser = await chromium.launch(), page = await browser.newPage();
   const look = (list) => page.evaluate(async (list) => {
     const out = [];
