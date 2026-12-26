@@ -32,11 +32,19 @@ After the letters come words of three keys, three words to a stop. Each right ke
 
 A wrong key shows the right one again: the hand and the light go to it, and nothing is said of the mistake. There is no clock and no speed.
 
+### The second hill
+
+After the words a signpost leads to a second hill. Its three stops are for a child of about eight who is ready to use the right fingers. They need a real keyboard, and say so on a tablet or a phone that has none.
+
 ### The two bumps
 
-The last stop is for a child of about eight who is ready to use the right fingers. F and J are the keys on it, and have small bumps that the pointing fingers can feel. After them come the keys beside them, D and K. On another keyboard layout the bumps are under other letters, and First keys asks for those.
+F and J have small bumps that the pointing fingers can feel. Two hands lie on the drawn keys, and the finger that should press is brass. After F and J come the keys beside them, D and K. On another keyboard layout the bumps are under other letters, and First keys asks for those.
 
-On a tablet or a phone with no keyboard of its own, the child presses the drawn keys. That teaches where letters are, and not which finger to use, so the two bumps are left out there.
+### Echo and Rest
+
+In **Echo** four frogs sing a short tune, and the child plays it back, one finger after another. A wrong key brings the tune again, a little slower.
+
+In **Rest** the fingers come down on their eight keys and stay there while two owls sleep. A hand too small to hold four keys at once is not ready for this hill yet, and may come back later. Some keyboards cannot feel eight keys at once, and then each hand takes its turn.
 
 ### The voice in First keys
 

@@ -2,6 +2,16 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 1067: First keys, a second hill, for the hands (2026-12-26)
+
+- Release Y3 of `plans/young-children.md`. The path is two hills now, as decided past twelve stops: the first holds Play, the name, the letters, and the words; the second, at dusk, holds Two bumps, Echo, and Rest. A signpost leads from one to the other, and the page opens on the hill of the stop that is next.
+- The hands (`firstkeys/hands.js`) are redrawn: one outline to a hand, creases where a finger bends, a soft second tone, and a wrist that runs off the picture. They lie over the keys with each fingertip on its own key, measured from the drawn keys so that they fit every layout, and the thumbs rest on a long key drawn beneath. The finger that should press is brass. Nothing says a finger was wrong, since the page cannot know.
+- Echo (`firstkeys/echo.js`, `places/echo.js`): four frogs, each with a key and a note. Five tunes of two to four keys; the child plays each back. No clock: a tune waits and comes again by itself, and a wrong key brings it back a little slower.
+- Rest (`firstkeys/rest.js`, `places/rest.js`): the fingers come down on the eight resting keys, bump first, and are held while two owls sleep and five stars come out. It is also the test of whether a hand can hold four keys at once. Where a keyboard cannot feel eight keys together, each hand takes its turn.
+- On a screen with no keyboard of its own, a stop of the second hill shows its place and says "This one needs a real keyboard."; the first real key begins it. Until now the two bumps were left out there.
+- `child-start` holds the two hills, the way between them, the hands under the keys, and the stop with no keyboard.
+- Not tried yet: no child has played it, no real slow tablet has drawn it, and nobody has listened to its voice or its notes.
+
 ## Release 1066: the road in a race has sounds (2026-12-26)
 
 - The road in a live race takes Typing Race's own sounds (`games/course/tunes.js`, unchanged): a note for each right key, the engine by the racer's own speed, and a few bars at their line. The maker is laid in the countdown and kept shut until the first key, and every sound is made from the page's frame, never from a key (`live/road-track.js`).
