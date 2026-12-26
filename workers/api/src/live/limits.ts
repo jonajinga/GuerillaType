@@ -8,9 +8,10 @@ import type { Env } from "../env.js";
    the plan gives is here, and nowhere else: the room, the routes and the
    tests read these names.
 
-   One daily count is spent: the rooms a signed-out browser may join
-   (LIVE_GUEST_DAILY, a var in wrangler.jsonc, moved without a release as
-   the guide's and the chat's are). It lives in help_counts, the table the
+   One daily count is spent: the seats a signed-out network may take
+   (LIVE_JOIN_DAILY, a var in wrangler.jsonc, moved without a release as
+   the guide's and the chat's are; LIVE_GUEST_DAILY is the rooms of Play
+   together, play/routes.ts). It lives in help_counts, the table the
    other daily limits use (B14), under the kind "live_guest".
 
    Three more settings are unused and limit nothing: LIVE_ROOMS_DAILY,
@@ -77,6 +78,15 @@ export const GUEST_TOKEN_MS = 2 * 3_600_000;
 export const DEFAULT_ROOMS = 30;
 export const DEFAULT_RACES = 100;
 export const DEFAULT_GUEST_ROOMS = 10;
+/* Seats in live races that one network may take in a day with no account
+   (the coordinating session in the owner's place, December 26, 2026): a
+   classroom or a family sits behind one network, so joining by a code is
+   counted apart from making and from the rooms of Play together. Up to
+   this many with nothing asked; then each asks the contact form's check;
+   and at GUEST_JOIN_TIMES times as many, no more that day. Where the
+   check has no secret, this many is all. */
+export const DEFAULT_GUEST_JOINS = 40;
+export const GUEST_JOIN_TIMES = 5;
 
 const num = (v: string | undefined, d: number) => {
   const n = Number(v);
@@ -86,6 +96,7 @@ export const liveCaps = (env: Env) => ({
   rooms: num(env.LIVE_ROOMS_DAILY, DEFAULT_ROOMS),
   races: num(env.LIVE_RACES_DAILY, DEFAULT_RACES),
   guestRooms: num(env.LIVE_GUEST_DAILY, DEFAULT_GUEST_ROOMS),
+  guestJoins: num(env.LIVE_JOIN_DAILY, DEFAULT_GUEST_JOINS),
 });
 
 /* The seats a kind of race has, and whether a count is allowed for it. */

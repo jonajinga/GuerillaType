@@ -250,3 +250,27 @@ Still open:
 - The stage's frame times were taken in software, with no graphics card, and on no real phone.
 - A person's own figure is not in the trial; it shows the plain gorilla with a seat's bandana.
 - Symptoms, One at a time, Today's board and crews of five to eight are designed and not in the trial. The trial plays the first three legs.
+
+## 16. What has happened since, to December 26, 2026
+
+The sections above are the plan as it was written. This one says where it stands.
+
+**Live.** C1 went live on December 24, 2026 as release 933: All Hands at `/practice/all-hands/`, one person with three seats the game plays. The owner played it and wrote: "yes, all hands is good to go". Since then, all for a phone with a keyboard up: the whole airship in the stage (957), every machine in sight on small phones (963), the machines holding their place whatever the words (965), and the note over the calls with every finished call spoken (969).
+
+**The phone's short stage, as it stands.** The head bar lies over the sky as plates. Under the stage stand a band for two calls, the order with a line for its state, and two rows of machines, in a room that never changes. The calls, the calls that wait, and the note are one list on the band's foot that grows upward over the stage. The stage is framed by the ship's whole box. The crew gate holds it: 9b (the ship inside the stage, clear of the plates), 9c (a whole run on small phones), and 9d (the widest words the game can put together, on the real machines). One case is not mended: at 320 by 340, two calls and two waiting calls of two lines each pass the stage's top by 48 px.
+
+**The trial of picking a machine.** The owner found it hard to see how to type a machine's words. On `task/crew-pick`, behind `?pick=letters` and `?pick=numbers` and joined to nothing: the big box always shows the exact words to type next; a tap or a click picks; each machine carries a small key; a waiting call is marked on its own machine, which ends the case above; faces stand beside the calls. Recommended: letters, with a tap or a click as the second way. A letter costs nothing, being the word's first; a number costs a key for each machine and a tap 0.35 s, and the simulated crews bring the mail in 45 runs in 100 at 40 wpm with either, where today's way brings it in 58. It waits for the owner to play it.
+
+**The order of what is next** (the owner, December 25, 2026, on games with several people: All Hands comes first of them). C2's first two items, One at a time and the day's run with no board. Then C3, two to four people by link, friends, and camps. Then the rest of C2: choosing the crew, the logbook, the achievements. Strangers and a board stay later, and a child's place has none of it.
+
+**C3's conditions** (the coordinating session, in the owner's place): no migration; the room validates each message and drops a bad one; the room sleeps between messages; friends and camps only, with no strangers, no board, and no typed words; the four phrases pass the word filter and the voice gate and are shown first; a seat that drops is taken over by the game, and the person may return.
+
+**The base for C3, as agreed with the session that builds it** (`plans/games-together.md`, T3, T1, T4):
+
+- All Hands is one shared state stepped in time, so one seat cannot be played again alone. The proof is `replay(round, seat, log)`, where `round` is what the rules hand the room at the round's end: the seed, the leg begun at, each seat's pace and whether the game played it, and every other seat's keys with their times. A seat's part is its own count: calls finished, clean calls, machines worked, worked early, all hands landed.
+- The room's clock orders the keys. The room stamps each batch and sends it to every seat, the sender too, as `{ t: "did", r, n, at, d }`; `d` is flat, so a batch of keys goes as one string. A browser's message is at most 256 bytes, and a socket sends at most four a second.
+- The rules will step in whole ticks of 50 ms and apply a key at the tick its time falls in, so that a replay is exact whatever the frames were. This is still to be written.
+- A seat's keys are batched and sent at most three times a second: four people send at most 5,760 messages in eight minutes. A run counts as three rounds (10.5 minutes and 7,200 messages for the room), and the cost test holds the game to its requests and rows at every size.
+- The key log is the shared one (`together/keylog.js`), with case kept, since a small letter for an order's capital is a wrong key (release 964). The end card is the shared frame, and a result's rows carry the seat's number.
+
+**Also agreed.** The music's session adds a theme and a reading of the game's mood to `games/crew.js`; the game's own sounds for the mail in and the ship down stand aside where the music plays. The site keyboard's session will give `markKeys(chars, name)` to light the keys that pick; until then the trial marks them from outside, on the private page only.

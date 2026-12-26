@@ -320,7 +320,11 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     return !!(account.getAccount() || (st && st.state === "signed-in"));
   }
   const inbox = async () => (inboxApi ||= await import("../net/inbox-api.js"));
-  const recordedHref = () => (S.mine ? `/practice/?open=${encodeURIComponent(S.code)}` : `/d/${encodeURIComponent(S.code)}`);
+  /* A race a visitor made has no recorded duel behind it (S.noDuel, from
+     the room's facts): its way on is Race now. */
+  const recordedHref = () => (S.noDuel ? "/race/#now" : S.mine ? `/practice/?open=${encodeURIComponent(S.code)}` : `/d/${encodeURIComponent(S.code)}`);
+  const recordedWord = () => (S.noDuel ? "Race now" : S.mine ? "Type it now" : "Open the duel");
+  const recordedLine = () => (S.noDuel ? "" : "You can still take the duel as a recording.");
 
   /* ---- the panel's views ---- */
   function show(title, body, actions = []) {
@@ -519,7 +523,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
       sel.disabled = true;
       try {
         if (!S.api) S.api = await import("../net/live-api.js");
-        await S.api.setRoomBoard(S.code, `words-${sel.value}`);
+        await S.api.setRoomBoard(S.code, `words-${sel.value}`, S.guest ? S.guest.token : "");
         S.watchNote = "";
       } catch (e) { S.watchNote = S.api ? S.api.liveErrorText(e) : ""; }
       /* The room sends itself again with the new board; until then the
@@ -885,7 +889,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
       /* The race's length (release 990): 10, 25, 50 or 100 words, as the
          sheet that made races offered, chosen here before the first
          start. Not a Race now, whose text comes with its recordings. */
-      if (!S.rn && !S.guest) rows.append(wordsRow());
+      if (!S.rn && (!S.guest || S.noDuel)) rows.append(wordsRow());
       rows.append(watchSwitch());
       if (S.listOpen !== undefined && !S.guest) rows.append(openSwitch());
       grp.append(t, rows);
@@ -953,8 +957,8 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
       left: "You left the race",
       lost: "The connection was lost",
     }[why] || "This race is not open";
-    const acts = [link(`${P}-recorded`, recordedHref(), S.mine ? "Type it now" : "Open the duel", "btn btn--primary")];
-    show(title, "You can still take the duel as a recording.", acts);
+    const acts = [link(`${P}-recorded`, recordedHref(), recordedWord(), "btn btn--primary")];
+    show(title, recordedLine(), acts);
     /* A race that has run is kept (since December 16, 2026, for good): the replay is offered beside the
        recorded duel, and neither door is lost (release 483). */
     if (why !== "taken" && why !== "left") probeReplay(why);
@@ -1553,7 +1557,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
       const t = panel.querySelector(`#${P}-title`);
       const body = panel.querySelector(`#${P}-note-line`);
       if (t) t.textContent = "This race is over";
-      if (body) body.textContent = "You can still take the duel as a recording.";
+      if (body) body.textContent = recordedLine();
     }
   }
   function probeReplay(why) {
@@ -1580,7 +1584,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
       const gone = e && e.status === 404;
       show(gone ? "There is no replay" : "The race could not open",
         gone ? "There is no replay of this race." : S.api.liveErrorText(e),
-        [link(`${P}-recorded`, `/d/${encodeURIComponent(S.code)}`, "Open the duel", "btn btn--primary")]);
+        [link(`${P}-recorded`, recordedHref(), recordedWord(), "btn btn--primary")]);
       return;
     }
     const who = await signedIn();
@@ -2133,6 +2137,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
       let gone = false, facts = null;
       try { facts = await S.api.getLiveFacts(S.code, { mine: !!who }); } catch (e) { gone = !!(e && e.status === 404); }
       S.mine = !!(facts && facts.mine);
+      S.noDuel = !!(facts && facts.noDuel);
       if (facts && Number.isInteger(facts.cap) && facts.cap > 0) S.cap = facts.cap;
       if (facts && facts.kind === "group") S.kind = "group";
       /* Race now (release 540): the room starts by itself, and the
@@ -2169,7 +2174,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
           try { S.guest = kept || await joinGuest(); } catch (e) {
             if (e && e.status === 404) closedView("fallback");
             else if (e && e.code === "daily_limit") guestLimitView(e);
-            else { S.view = "closed"; settle(null); show("The live race could not open", S.api.liveErrorText(e), [link(`${P}-recorded`, recordedHref(), "Open the duel", "btn btn--primary")]); }
+            else { S.view = "closed"; settle(null); show("The live race could not open", S.api.liveErrorText(e), [link(`${P}-recorded`, recordedHref(), recordedWord(), "btn btn--primary")]); }
             return null;
           }
         }
@@ -2233,8 +2238,25 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     paintWatch();
   }
   /* A codename for this visit, kept in the tab for the token's two hours. */
+  /* A seat with no account. Past the day's free joins from one network
+     the service asks for the contact form's check first: it is drawn
+     here, above whatever the page shows, and the join is asked again
+     with its answer. A check nobody answers within two minutes is a
+     refusal, and the page says what happened as for any other. */
   async function joinGuest() {
-    const g = await S.api.joinLiveAsGuest(S.code);
+    let g;
+    try { g = await S.api.joinLiveAsGuest(S.code); } catch (e) {
+      if (!e || e.code !== "challenge") throw e;
+      const box = el("div", "live-check");
+      box.id = `${P}-check`;
+      show("", "There is one quick check first.");
+      panel.append(box);
+      const check = (await import("../util/person-check.js")).personCheck(box, (document.getElementById("tt-stage") || stage).dataset.turnstile || "");
+      let token = await check.token();
+      for (let i = 0; i < 110 && !token && check.asking; i++) token = await check.token();
+      box.remove();
+      g = await S.api.joinLiveAsGuest(S.code, token);
+    }
     sessionPut(GUEST_KEY + S.code, JSON.stringify(g));
     return g;
   }

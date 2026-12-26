@@ -16,6 +16,7 @@
    picture id carries it, so a shared run's link names no gear. */
 
 import { getActive, updateActive } from "../profiles.js";
+import { wornWithDyes, dyeOf, dyeId, DYES, DYE_PARTS } from "../engine/dye.js";
 import { cleanWorn, cleanKits, ownedIds, ledgerOf, bankInto, buy, toggleWorn, KITS_MAX, sellBack, sellable, withPurchase, depotOf, owns } from "../engine/depot.js";
 
 export const OUTFIT_EVENT = "gt:outfit";
@@ -27,6 +28,41 @@ export function myWorn(profile) {
   if (!p) return [];
   return cleanWorn(p.preferences && p.preferences.outfit, ownedIds(p));
 }
+/* A color on a part (og/dye.js): the bandana's, the cloth of a hat's, a
+   scarf's. Each is one entry kept beside the things worn, in the same
+   stored list, so that every place that already carries what you wear
+   carries its colors. myWorn stays the things alone, for the pages that
+   read each one as an item; myWornLook is the things and their colors,
+   for a drawing of you. A color stays while it is free or you hold what
+   gives it, and while its part is there to take it. */
+const storedOutfit = (p) => (p && p.preferences && Array.isArray(p.preferences.outfit) ? p.preferences.outfit : []);
+export function myWornLook(profile) {
+  const p = profile || getActive();
+  if (!p) return [];
+  return wornWithDyes(storedOutfit(p), myWorn(p), ownedIds(p));
+}
+/* The things in `worn` (a try-on, say) with your colors on them. A list
+   that names a color itself (a color being tried) stands as it is. */
+export function withMyDyes(worn, profile) {
+  const p = profile || getActive(), list = Array.isArray(worn) ? worn : [];
+  return !p || list.some((id) => dyeOf(id)) ? list : wornWithDyes(storedOutfit(p), list, ownedIds(p));
+}
+/* The color each part has now: { band, head, neck }, each a color's id or "". */
+export function myDyes(profile) {
+  const out = Object.fromEntries(DYE_PARTS.map((part) => [part, ""]));
+  for (const id of myWornLook(profile)) { const d = dyeOf(id); if (d) out[d.part] = d.color; }
+  return out;
+}
+/* Give a part a color, or its own again with "". */
+export function setDye(part, color) {
+  if (!DYE_PARTS.includes(part) || (color && !DYES[color])) return false;
+  return savePrefs((p) => {
+    const rest = storedOutfit(p).filter((id) => { const d = dyeOf(id); return !d || d.part !== part; });
+    const items = cleanWorn(rest, ownedIds(p));
+    return { outfit: wornWithDyes(color ? [...rest, dyeId(part, color)] : rest, items, ownedIds(p)) };
+  });
+}
+
 export function myKits(profile) {
   const p = profile || getActive();
   if (!p) return [];
@@ -60,7 +96,8 @@ export function setShowWorn(on) {
 }
 
 export function setWorn(list) {
-  return savePrefs((p) => ({ outfit: cleanWorn(list, ownedIds(p)) }));
+  /* The colors chosen stay through a change of what is worn. */
+  return savePrefs((p) => ({ outfit: wornWithDyes([...storedOutfit(p), ...(Array.isArray(list) ? list : [])], cleanWorn(list, ownedIds(p)), ownedIds(p)) }));
 }
 /* Put an item on or take it off: { ok, worn, removed, full }. */
 export function toggleItem(id) {
@@ -129,7 +166,10 @@ export function recordBought(id, price, now = new Date()) {
    rest), for a sale back or a trade. */
 export function takeOffEverywhere(p, id) {
   const prefs = { ...(p.preferences || {}) };
-  if (Array.isArray(prefs.outfit)) prefs.outfit = prefs.outfit.filter((x) => x !== id);
+  /* A color that this thing gave leaves every part it was on, that same
+     moment: the color's own item, or the solid bandana of that color. */
+  const gave = (x) => { const d = dyeOf(x); return !!d && !!DYES[d.color] && DYES[d.color].from === id; };
+  if (Array.isArray(prefs.outfit)) prefs.outfit = prefs.outfit.filter((x) => x !== id && !gave(x));
   if (Array.isArray(prefs.kits)) prefs.kits = prefs.kits.map((k) => (k && Array.isArray(k.worn) ? { ...k, worn: k.worn.filter((x) => x !== id) } : k));
   p.preferences = prefs;
 }
