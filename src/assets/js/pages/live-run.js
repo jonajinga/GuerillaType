@@ -1079,7 +1079,14 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     const rem = goAt() - Date.now();
     if (rem <= 0) { go(); return; }
     const n = rem <= 3000 ? Math.ceil(rem / 1000) : 0;
-    const text = n ? String(n) : "";
+    /* While the road's place is kept and its frame is not yet on the page,
+       the numeral waits: shown at once it stood over the text, and a
+       moment later jumped into the road, which a three-second countdown
+       gave no time to hide. It waits a second and a half at most, so that
+       a road that never comes costs the count nothing more. */
+    if (!S.countAt) S.countAt = Date.now();
+    const pending = trackHost.hasAttribute("data-road") && !trackHost.firstElementChild && Date.now() - S.countAt < 1500;
+    const text = n && !pending ? String(n) : "";
     seatCount();
     if (overlay.textContent !== text) {
       overlay.textContent = text;
@@ -1090,13 +1097,14 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
       overlay.classList.add("is-tick");
     }
     stage.dataset.liveCount = String(Math.ceil(rem / 1000));
-    S.ticker = setTimeout(tickCountdown, Math.max(30, Math.min(200, rem % 1000 || 200)));
+    S.ticker = setTimeout(tickCountdown, pending ? 30 : Math.max(30, Math.min(200, rem % 1000 || 200)));
   }
   function go() {
     S.phase = "racing";
     stage.classList.remove("is-live-hold");
     overlay.remove();
     dropNames();
+    S.countAt = 0;
     stage.dataset.liveGo = String(Date.now());
     delete stage.dataset.liveCount;
     say("Go.");
@@ -1312,6 +1320,8 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     if (first) trackHost.replaceChildren(first);
     /* The room kept for the road is given up where there is to be none. */
     else delete trackHost.dataset.road;
+    /* The numeral was waiting to learn which: it is seated now. */
+    tickCountdown();
     try { trackKit = await import("../live/track.js"); } catch { return; }
     if (seq !== S.startSeq || (S.phase !== "countdown" && S.phase !== "racing")) return;
     /* The car drawn in full beside yours is one racer from Go to the end:
@@ -2401,7 +2411,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     if (!start) return null;
     S.sat = false;
     S.consumed = start.n;
-    S.phase = "countdown";
+    S.phase = "countdown"; S.countAt = 0;
     S.view = "race";
     await ensureBoardTexts(start.board);
     S.text = rankedText(start.board, start.seed);
@@ -2509,7 +2519,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     stage.dataset.liveStart = String(Math.round(goAt()));
     delete stage.dataset.liveGo;
     keys(true);
-    S.phase = "countdown";
+    S.phase = "countdown"; S.countAt = 0;
     const secs = Math.max(1, Math.round((goAt() - Date.now()) / 1000));
     say(`The race starts in ${secs} seconds.`);
     if (group() && engine.renderer) {

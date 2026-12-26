@@ -668,6 +668,9 @@ async function browserHalf() {
        codename ends in digits, which would run into the speed. */
     setInterval(() => { for (const e of document.querySelectorAll("#tt-lr-places .place-list__wpm")) { const m = /[\d,]+(?:\.\d+)?/.exec(e.textContent || ""); const v = m ? Number(m[0].replace(/,/g, "")) : 0; if (v > window.__topSpeed) window.__topSpeed = v; } }, 60);
     /* Whether a page ever asks to be allowed notices: it never may. */
+    /* The countdown's numeral, seen anywhere but on the road while the road is on the page or its place is kept. */
+    window.__countOut = 0;
+    setInterval(() => { const o = document.getElementById("tt-lr-count"); if (o && o.textContent && !o.closest(".race-track--road") && document.querySelector(".race-track--road, .live-track-host[data-road]")) window.__countOut += 1; }, 25);
     window.__askedNotices = 0;
     try { if (window.Notification) { const was = window.Notification.requestPermission; window.Notification.requestPermission = function (...a) { window.__askedNotices += 1; return was ? was.apply(this, a) : Promise.resolve("default"); }; } } catch { /* no notices in this browser */ }
     const watch = () => {
@@ -2202,7 +2205,7 @@ async function browserHalf() {
                 const box = (x) => { if (!x || !x.checkVisibility()) return null; const b = x.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; };
                 const o = document.getElementById("tt-lr-count"), rt = document.querySelector(".race-track--road"), rd = rt && rt.querySelector(".race-track__road"), cs = getComputedStyle(o);
                 const px = (v) => parseFloat(rt.style.getPropertyValue(v)) || 0;
-                return { racers: document.querySelectorAll(".race-track__key li").length, inRoad: o.parentNode === rt, road: box(rd), num: box(o), top: px("--road-top"), foot: px("--road-foot"), size: parseFloat(cs.fontSize), color: cs.color, edge: cs.webkitTextStrokeColor, edgeW: parseFloat(cs.webkitTextStrokeWidth), names: box(document.querySelector(".race-track__names")), onRoad: !!rt.querySelector(".race-track__names"), key: box(rt.querySelector(".race-track__key")), text: box(document.getElementById("tt-text")), sideways: document.documentElement.scrollWidth > innerWidth + 1 };
+                return { racers: document.querySelectorAll(".race-track__key li").length, inRoad: o.parentNode === rt, road: box(rd), num: box(o), top: px("--road-top"), foot: px("--road-foot"), size: parseFloat(cs.fontSize), color: cs.color, edge: cs.webkitTextStrokeColor, edgeW: parseFloat(cs.webkitTextStrokeWidth), names: box(document.querySelector(".race-track__names")), onRoad: !!rt.querySelector(".race-track__names"), key: box(rt.querySelector(".race-track__key")), text: box(document.getElementById("tt-text")), sideways: document.documentElement.scrollWidth > innerWidth + 1, out: window.__countOut };
               }) : null;
               await c.close();
               return m;
@@ -2213,7 +2216,7 @@ async function browserHalf() {
               const fits = !!m && !!r && !!n && m.inRoad && n[0] >= (r[0] + r[2]) / 2 - 1 && n[2] <= r[2] + 1 && n[1] >= r[1] + m.top - 1 && n[3] <= r[3] - m.foot + 1 && m.size * 0.75 <= n[3] - n[1] && m.top + m.foot > 20;
               const cream = !!m && /^rgb\(244, 234, 214\)$/.test(m.color) && /^rgb\(12, 15, 19\)$/.test(m.edge) && m.edgeW > 1;
               const named = !!m && !m.onRoad && (w < 640 ? !!m.names && !m.key && m.names[1] >= m.text[3] - 1 : !m.names && !!m.key && m.key[1] >= r[3] - 1);
-              chk(!!m && m.racers === others + 1 && fits && cream && named && !m.sideways, `at ${w} with ${others + 1} racers the numeral is on the road, in its open half, clear of the line of progress, cream with a dark edge, and the names are ${w < 640 ? "under the text" : "beneath the road"}`, JSON.stringify(m));
+              chk(!!m && m.racers === others + 1 && fits && cream && named && !m.sideways && m.out === 0, `at ${w} with ${others + 1} racers the numeral is on the road, in its open half, clear of the line of progress, cream with a dark edge, and the names are ${w < 640 ? "under the text" : "beneath the road"}`, JSON.stringify(m));
             }
             chk(/more\.length \? 80 \* Math\.max\(0, 1 - m \/ 20\) : 0/.test(rd) && /- \(160 \+ o\.i \* 26\) \* Math\.max\(0, 1 - c \/ 20\)/.test(rd) && /road\.step\(stood \? 0 : 1, where\(\)\)/.test(rt), "at the line the first three cars stand apart, each at its place from the first frame, and come to their true places within their first words; a road with one other car is as it was");
             /* Its sounds are Typing Race's own, under the games' switch. */
@@ -2398,6 +2401,8 @@ async function browserHalf() {
           }
           chk(went, "Race now, signed out, goes to the race", went ? "" : `${pG.url()} ${await pG.evaluate(() => (document.getElementById("race-now-status") || {}).textContent)}`);
           await pG.waitForFunction(() => document.querySelectorAll("#tt-text .tt-char").length > 0 && document.getElementById("tt-stage").dataset.liveGo, null, { timeout: 40000 });
+          /* A visitor's countdown is three seconds, with no lobby before it: the numeral waits for the road's frame and is never seen over the text first. */
+          chk((await pG.evaluate(() => window.__countOut)) === 0 && /const pending = trackHost\.hasAttribute\("data-road"\) && !trackHost\.firstElementChild && Date\.now\(\) - S\.countAt < 1500;/.test(read("src/assets/js/pages/live-run.js")), "in a visitor's three-second countdown the numeral is never seen off the road while the road's place is kept", String(await pG.evaluate(() => window.__countOut)));
           const mid = await pG.evaluate(() => ({ marks: document.querySelectorAll("#tt-lr-track .race-track__mark").length, carets: document.querySelectorAll(".tt-pace-caret").length }));
           chk(mid.marks === 2 && mid.carets === 1, "the race starts by itself, with the recording on the track and in the text", JSON.stringify(mid));
           /* Live is said only of a race with a person in it (RC1). */

@@ -2,6 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: the countdown's numeral waits for the road (2026-12-26)
+
+- In a race with no lobby before it (a visitor's Race now, three seconds), the first numeral was shown before the road's frame was on the page: it stood over the text, on the line of progress on a phone, and jumped into the road a moment later. While the road's place is kept and its frame has not come, the numeral now waits, a second and a half at most, and is seated the moment the track is decided (`pages/live-run.js`, `tickCountdown`, `openTrack`). Found by the session building the pacers, in its pictures.
+- `scripts/check-live.mjs` counts every moment the numeral is seen off the road while the road is there or its place is kept: none in a visitor's race, and none in the eight countdown checks.
+
 ## Release 1076: the letters come back after an apostrophe (2026-12-26)
 
 - On the site's keyboard an apostrophe is on the 123 page, and the page stayed up, so "don't" took 123, the apostrophe, ABC, and t. The letters now come back by themselves after an apostrophe, and after a space, on any page but the letters (`engine/touch-keys.js`). It is always so and reads nothing of the text ahead, as decided by the coordinating session.
