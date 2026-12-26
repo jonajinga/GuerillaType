@@ -2,6 +2,14 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 1056: the end of a run comes after its start (2026-12-26)
+
+- `/` and `/practice/` asked for 282 scripts, 648 KB as sent, before the engine could start. What only the end of a run needs is now one part, `pages/practice-end.js`, asked for once the engine runs: 235 scripts, 520 KB (`plans/front-page-speed.md`, step 1). The plan reckoned 218; the depot and a few others are wanted at the start by something else, and stay.
+- A run that ends before that part has come is written down at once in `tt:held-runs` (`engine/held-runs.js`), with the number it will have in the history. The page that typed it records it when the part comes. If the page is left first, the next page that opens records it (`engine/held-settle.js`): the history, bests, achievements, the drop, coins, points, and the replay. The number and a lock across tabs hold it to one count, and it is entered under the time it was typed.
+- The card shows its speed, accuracy, and buttons at once, and keeps the room of the rest. Without a connection it says that the run is kept here.
+- Before this, a page whose recorder had not come could lose the run.
+- Gate: `first-load`, section E: the part late, the part cut after the last key, three tabs opened at once, a reload, two runs, and a run of yesterday. Its ceilings go down to 235 files and 520 KB.
+
 ## The welcome's story door shows its picture again (2026-12-26)
 
 - No change a visitor sees: nothing links to `/welcome/`. In the build without accounts, the "Type a story" door printed two words of an object where its picture belongs, since a story's cover became a small picture for each theme (`lib/drawings.js`) and the page still wrote it as markup. Those two words put the page over its calm ceiling at both widths. The door now draws the cover with `drawing.small`, as the shelf of picture stories does, and the story's own styles no longer load for it.

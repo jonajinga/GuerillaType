@@ -72,6 +72,7 @@ All of it:
 - In a camp, a class, or a family, for each profile, whether your week or your summary is still to be sent and when it last went (`tt:owed`).{% endif %}
 {%- if site.accounts.enabled %}
 - In each profile, whether it speaks for your account (see [Which profile speaks for you](#speaks)). Signed in, until that is settled, the profile that was open when you signed in, and what your runs earned or posted, so it can be sent once it is.{% endif %}
+- A run that ended while you were offline, with its keys, until it is counted (`tt:held-runs`).
 - The Wikipedia articles you opened, so you can read and type them offline (see [Wikipedia articles](#wikipedia-articles)).
 
 This is in your browser's `localStorage` under keys prefixed `tt:`. Open dev tools → Application → Local Storage to see it. Clearing browser storage clears it.
