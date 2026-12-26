@@ -1864,6 +1864,18 @@ describe("what a code is", () => {
     expect((await call("GET", `/codes/${g.code}`)).body).toEqual({ kind: null });
   });
 
+  it("sweeps a race's row a day past its end, whoever made it, and leaves a competition's", async () => {
+    const a = await signIn();
+    const old = new Date(Date.now() - 2 * 86_400_000).toISOString(), soon = new Date(Date.now() + 3_600_000).toISOString();
+    for (const [code, kind, ends] of [["OLDR-2345", "race", old], ["NEWR-2345", "race", soon], ["OLDC-2345", "competition", old]] as const) {
+      await env.DB.prepare("INSERT INTO play_codes (code, kind, maker_id, guest, created_at, ends_at) VALUES (?, ?, ?, NULL, ?, ?)").bind(code, kind, a.u.id, old, ends).run();
+    }
+    const { sweepRaceCodes } = await import("../src/live/codes.js");
+    expect(await sweepRaceCodes(env as any)).toBe(1);
+    const left = (await env.DB.prepare("SELECT code FROM play_codes WHERE code IN ('OLDR-2345','NEWR-2345','OLDC-2345') ORDER BY code").all<any>()).results.map((r: any) => r.code);
+    expect(left).toEqual(["NEWR-2345", "OLDC-2345"]);
+  });
+
   it("keeps a code one thing: no open duel takes a competition's code, and no competition an open duel's", async () => {
     const a = await signIn();
     const now = new Date().toISOString();

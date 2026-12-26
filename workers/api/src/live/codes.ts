@@ -1,6 +1,6 @@
 import { json } from "../http.js";
 import { authenticate } from "../auth/session.js";
-import { NO_STORE } from "../social/common.js";
+import { NO_STORE, limitClient, limitUser } from "../social/common.js";
 import { normalizeInvite } from "../../../../src/assets/js/social/invites.js";
 import type { Env } from "../env.js";
 
@@ -68,6 +68,16 @@ async function raceAnswer(env: Env, row: CodeRow, viewerId: string | null): Prom
   };
 }
 
+/* A race's row serves only while its room is open, and open_duels keeps
+   the race itself: the nightly sweep takes each one a day past ends_at,
+   whoever made it. A competition's row is its own module's to keep. */
+export async function sweepRaceCodes(env: Env): Promise<number> {
+  try {
+    const r = await env.DB.prepare(`DELETE FROM play_codes WHERE kind = 'race' AND ends_at < ?`).bind(new Date(Date.now() - 86_400_000).toISOString()).run();
+    return r.meta?.changes ?? 0;
+  } catch { return 0; }
+}
+
 /* GET /codes/<code> */
 export async function route(request: Request, env: Env, ctx: ExecutionContext, pathname: string): Promise<Response | null> {
   const parts = pathname.split("/").filter(Boolean);
@@ -77,6 +87,9 @@ export async function route(request: Request, env: Env, ctx: ExecutionContext, p
   if (!code) return out(NONE);
   const viewer = await authenticate(request, env, ctx).catch(() => null);
   const viewerId = viewer ? viewer.user.id : null;
+  /* The limit the open duel's own read has: by account signed in, by
+     network signed out, so nobody tries codes by the thousand. */
+  if (viewerId) await limitUser(env, viewerId); else await limitClient(env, request);
   let row = await env.DB.prepare(`SELECT code, kind, maker_id, guest, created_at, ends_at FROM play_codes WHERE code = ?`).bind(code).first<CodeRow>().catch(() => null);
   if (!row) {
     /* A race made before play_codes, or while it is not there yet. */

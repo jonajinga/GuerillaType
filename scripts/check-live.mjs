@@ -1051,6 +1051,21 @@ async function browserHalf() {
     }));
     chk(whoG.rows.length >= 1 && whoG.rows.every((h) => /^[A-Z][A-Za-z]+\d{3}$/.test(h || "")) && whoG.status === "" && whoG.filled.join() === "od-join" && !/[0-9a-f]{8}-[0-9a-f]{4}-/.test(whoG.html), "the page behind the link lists who is in the race, by codename, above its one filled button, Join the race", JSON.stringify({ rows: whoG.rows, status: whoG.status, filled: whoG.filled }));
     chk((await fits(pG, "#od-who")).length === 0, "and the list fits at 390 px", (await fits(pG, "#od-who")).join(", "));
+    /* A race closed to watching names nobody to somebody outside it: the
+       page keeps its count, and has no list. Asked of the service as the
+       page asks it, with the maker's switch turned by the maker's page. */
+    {
+      const shut = (await apiCall(pA, "POST", "/duels/open", { board: "words-10" })).body;
+      await apiCall(pA, "POST", "/live/race", { code: shut.code, kind: "group", seats: 4 });
+      await pA.goto(`${BASE}/practice/?live=${shut.code}`, { waitUntil: "load" });
+      await pA.waitForSelector("#tt-lr-open-watch", { timeout: 20000 });
+      if ((await pA.getAttribute("#tt-lr-open-watch", "aria-checked")) === "true") await pA.click("#tt-lr-open-watch");
+      await pA.waitForFunction(() => document.getElementById("tt-lr-open-watch") && document.getElementById("tt-lr-open-watch").getAttribute("aria-checked") === "false", null, { timeout: 10000 }).catch(() => {});
+      const closed = await apiCall(pG, "GET", `/codes/${shut.code}`);
+      const facts = await apiCall(pG, "GET", `/live/race/${shut.code}`);
+      chk(closed.body && closed.body.kind === "race" && Array.isArray(closed.body.seats) && closed.body.seats.length === 0 && facts.body && facts.body.here === 1, "a race closed to watching gives the page a count and no names", JSON.stringify({ code: closed.body, here: facts.body && facts.body.here }));
+      await pA.goto(`${BASE}/practice/`, { waitUntil: "load" });
+    }
     await Promise.all([pG.waitForURL(/\/practice\/\?live=/, { timeout: 15000 }), pG.click("#od-join")]);
     await pB.click("#tt-lr-hold", { timeout: 9000 });
     await pG.waitForSelector("#tt-lr-leave", { timeout: 25000 });
