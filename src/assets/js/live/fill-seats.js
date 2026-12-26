@@ -8,15 +8,16 @@
  * in a room a person made. This file knows no page and no service. */
 
 /* The cast, each with the one manner it types in (live/pacer-hand.js)
-   and how it is drawn: a kind, a bandana of the free eight, and a body
-   (og/body-record.js). */
+   and how it is drawn: its picture, as a person's is written
+   (og/picture.js), and a face, a kind, a bandana of the free eight, and
+   a body (og/body-record.js). */
 export const CAST = Object.freeze({
-  moss: Object.freeze({ id: "moss", name: "Moss", manner: "steady", look: Object.freeze({ who: "gorilla", band: "green", body: "b1:oak:kmlkk:moss:-:-:ready" }) }),
-  lichen: Object.freeze({ id: "lichen", name: "Lichen", manner: "lead", look: Object.freeze({ who: "female", band: "teal", body: "b1:cedar:mkikk:slate:-:-:typing" }) }),
-  pebble: Object.freeze({ id: "pebble", name: "Pebble", manner: "careful", look: Object.freeze({ who: "chimpanzee", band: "blue", body: "b1:sapling:ikkkk:ash:-:-:typing" }) }),
-  thistle: Object.freeze({ id: "thistle", name: "Thistle", manner: "quick", look: Object.freeze({ who: "female-tuft", band: "purple", body: "b1:reed:kjilm:plum:-:-:proud" }) }),
-  bramble: Object.freeze({ id: "bramble", name: "Bramble", manner: "late", look: Object.freeze({ who: "gorilla", band: "orange", body: "b1:boulder:kooki:umber:-:-:relaxed" }) }),
-  acorn: Object.freeze({ id: "acorn", name: "Acorn", manner: "new", look: Object.freeze({ who: "orangutan", band: "gold", body: "b1:sapling:gkmkh:ink:-:-:ready" }) }),
+  moss: Object.freeze({ id: "moss", name: "Moss", manner: "steady", pic: "m:head:calm:green", look: Object.freeze({ face: "calm", who: "gorilla", band: "green", body: "b1:oak:kmlkk:moss:-:-:ready" }) }),
+  lichen: Object.freeze({ id: "lichen", name: "Lichen", manner: "lead", pic: "m:head:determined:teal:female", look: Object.freeze({ face: "determined", who: "female", band: "teal", body: "b1:cedar:mkikk:slate:-:-:typing" }) }),
+  pebble: Object.freeze({ id: "pebble", name: "Pebble", manner: "careful", pic: "m:head:original:blue:chimpanzee", look: Object.freeze({ face: "original", who: "chimpanzee", band: "blue", body: "b1:sapling:ikkkk:ash:-:-:typing" }) }),
+  thistle: Object.freeze({ id: "thistle", name: "Thistle", manner: "quick", pic: "m:head:grin:purple:female-tuft", look: Object.freeze({ face: "grin", who: "female-tuft", band: "purple", body: "b1:reed:kjilm:plum:-:-:proud" }) }),
+  bramble: Object.freeze({ id: "bramble", name: "Bramble", manner: "late", pic: "m:head:sleepy:orange", look: Object.freeze({ face: "sleepy", who: "gorilla", band: "orange", body: "b1:boulder:kooki:umber:-:-:relaxed" }) }),
+  acorn: Object.freeze({ id: "acorn", name: "Acorn", manner: "new", pic: "m:head:surprised:gold:orangutan", look: Object.freeze({ face: "surprised", who: "orangutan", band: "gold", body: "b1:sapling:gkmkh:ink:-:-:ready" }) }),
 });
 
 export const MOST = 3; // pacers in one race, at most

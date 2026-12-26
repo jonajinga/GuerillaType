@@ -55,7 +55,7 @@ console.log("\nA. the hand");
     const p = H.pace(text, { wpm, manner, seed: s });
     if (p.ms !== H.finishMs(text, wpm, manner, s)) time = false;
     label = Math.max(label, Math.abs((text.length / 5) / (p.ms / 60000) / wpm - 1));
-    if (Object.keys(p).sort().join() !== "ms,samples" || p.samples.some((x) => x.length !== 3 || x.some((v) => !Number.isInteger(v)))) shape = false;
+    if (Object.keys(p).sort().join() !== "acc,ms,samples" || !(p.acc >= 80 && p.acc <= 100) || p.samples.some((x) => x.length !== 3 || x.some((v) => !Number.isInteger(v)))) shape = false;
     if (p.samples.length !== Math.ceil(p.ms / H.EVERY) + 1 || p.samples.some((x, i) => i < p.samples.length - 1 && x[0] !== i * H.EVERY)) shape = false;
     const last = p.samples[p.samples.length - 1];
     if (last[0] !== p.ms || last[1] !== text.length || last[2] !== text.length || H.where(p.samples, p.ms).good !== text.length || H.where(p.samples, p.ms + 5000).good !== text.length) ends = false;
@@ -87,7 +87,7 @@ console.log("\nA. the hand");
   const each = (performance.now() - t0) / 200;
   ok(each < 5, "a hundred words are made in a few milliseconds", `${each.toFixed(2)} ms`);
 }
-function PACE_SUM() { return 2596240739; }
+function PACE_SUM() { return 370667051; }
 
 console.log("\nB. the rule of stepping aside");
 {
@@ -100,6 +100,8 @@ console.log("\nB. the rule of stepping aside");
     for (const c of Object.values(F.CAST)) for (const dark of [false, true]) { try { const r = bodyFigureSvgWith(outfitSvg, { who: c.look.who, band: c.look.band, worn: [], body: c.look.body, size: 120, dark, ink: dark ? "#ededed" : "#111111", paper: dark ? "#111111" : "#ffffff" }); if (!parseBody(c.look.body) || !/^<svg/.test(r.svg)) { drawn = false; why = c.id; } } catch (e) { drawn = false; why = `${c.id}: ${e.message}`; } }
     ok(drawn, "each of the six is drawn by the body system, on a light ground and a dark", why);
     ok(new Set(Object.values(F.CAST).map((c) => c.look.band)).size === 6, "no two of the cast wear one bandana");
+    const { parsePicture } = await mod("lib/og/picture.js");
+    ok(Object.values(F.CAST).every((c) => { const pic = parsePicture(c.pic); return pic && pic.kind === "mark" && pic.who === c.look.who && pic.band === c.look.band && pic.face === c.look.face; }), "each has a picture a list can draw, of the same character");
   }
   ok([0, 1, 2, 3].map((r) => F.emptySeats({ seats: 4, recordings: r })).join() === "3,2,1,0", "in a race of four, pacers take what recordings leave: 3, 2, 1, none");
   ok(F.emptySeats({ seats: 8, recordings: 0 }) === 3 && F.emptySeats({ seats: 8, recordings: 6 }) === 1 && F.emptySeats({ seats: 8, recordings: 7 }) === 0, "never more than three, in a race of eight too");
@@ -133,6 +135,8 @@ console.log("\nC. the pacers of one race");
   const three = P.pacersOf(text, { seats: 4, speed: 44, seed: 9 });
   ok(three.length === 3 && three.every((r) => r.pacer === true && r.rec === undefined && r.tr.pacer === true && r.tr.rec === undefined), "each carries a flag of its own, and never a recording's");
   ok(three.every((r, k) => r.n === P.PACER_N + k) && P.PACER_N >= 400, "their seats are numbered apart from people's and recordings'");
+  const seats = P.seatsOf({ seats: 4, speed: 44, seed: 9 });
+  ok(seats.length === 3 && seats.every((r, k) => r.n === three[k].n && r.id === three[k].id && r.wpm === three[k].wpm && r.tr === undefined && r.pacer === true && r.handle === r.name), "the seats of a lobby are the racers of the race, before the text is known");
   ok(three.every((r) => r.tr.fin === r.ms && r.tr.samples[r.tr.samples.length - 1].i === text.length && r.tr.samples.every((x, i, all) => !i || (x.ms > all[i - 1].ms && x.i >= all[i - 1].i))), "a track ends with the whole text, in order of time");
   ok(three.every((r) => Math.abs((text.length / 5) / (r.ms / 60000) / r.wpm - 1) <= 0.035), "each finishes at the speed beside its name");
   ok(P.pacersOf(text, { seats: 4, others: 1, speed: 44 }).length === 0 && P.pacersOf(text, { seats: 4, recordings: 3, speed: 44 }).length === 0 && P.pacersOf("", { seats: 4 }).length === 0, "none beside a person, none in a full race, none with no text");

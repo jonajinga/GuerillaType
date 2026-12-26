@@ -1,6 +1,6 @@
 ## Race now
 
-Race now finds you a race in one press. It is the first button on [Race](/race/), under Compete. Signed in, it seats you in an open race if a person has one waiting; if not, it races you at once against recordings of runs near your speed, and the race is kept and counted. Without an account it is not; [Racing signed out](/guide/racing-signed-out/) says how.
+Race now finds you a race in one press. It is the first button on [Race](/race/), under Compete. Signed in, it seats you in an open race if a person has one waiting; if not, it races you at once against recordings of runs near your speed, and against pacers where a seat is still empty. Signed in, the race is kept. Without an account it is not; [Racing signed out](/guide/racing-signed-out/) says how.
 
 ### How it finds a race
 
@@ -8,7 +8,11 @@ Race now matches you by your [rating](/guide/rating/): your rating divided by th
 
 ### Recordings
 
-Each other seat is a recording: a run someone posted to a leaderboard, on the same text, by a typist whose rating is near yours, played back as it was typed, mistakes and all. Its row says **Recording**, with a clock icon, in the race and at the finish. Its speed in the race is the speed it had reached by then, so you never see where it ends until it gets there. A race against recordings alone is headed **Race**. It says **Live** only when a person is in it.
+A seat with no person in it may be a recording: a run someone posted to a leaderboard, on the same text, by a typist whose rating is near yours, played back as it was typed, mistakes and all. Its row says **Recording**, with a clock icon, in the race and at the finish. Its speed in the race is the speed it had reached by then, so you never see where it ends until it gets there. A race against recordings alone is headed **Race**. It says **Live** only when a person is in it.
+
+### Pacers
+
+Where nobody and no recording fills a seat, the site plays it. Such a racer is a pacer: one of six of the camp, each with one word for a name, and marked **Pacer**, with a metronome, wherever it shows. A pacer types the race's own text at the speed beside its name, in uneven gaps and with a mistake now and then. Each has a manner of its own: Lichen runs a little ahead of your speed, Moss holds it exactly, and Thistle starts fast. A pacer is made in your browser, and nothing about it is sent. It gives no place, no rating, and no win. [Pacers in a race](/settings/while-you-type/#pref-racePacers), in Settings, turns them off, and the seat then stays empty.
 
 ### A person who began just before you
 
@@ -16,7 +20,7 @@ If someone near your speed pressed Race now in the 20 seconds before you, you ge
 
 ### The finish
 
-The list at the finish places you among everyone, recordings included, with each speed, accuracy, and [exact time](/guide/duels/#how-time-is-measured). **Race now** finds you another race. Your run counts as any live race does, toward your measured speed, your Service points, and Stats. Race now is always on a text the rating rates, so it counts toward your rating too, under Races and duels, and a counted run is marked **Verified**.
+The list at the finish is in order, with each speed, accuracy, and [exact time](/guide/duels/#how-time-is-measured). A place is between people: where you were the only person in the race, nobody has one, and the finish says which pacer you passed. **Race now** finds you another race. A race with another person in it counts as any live race does, toward your measured speed, your Service points, and Stats; it is always on a text the rating rates, so it counts toward your rating too, under Races and duels, and a counted run is marked **Verified**. A race you ran with no other person in it counts toward your measured speed and Stats, where it is listed under Races.
 
 ### Whose runs are recordings
 

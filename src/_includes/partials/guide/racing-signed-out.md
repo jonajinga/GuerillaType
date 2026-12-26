@@ -4,7 +4,7 @@ You do not need an account to race. **Race now** races you against recordings at
 
 ### Race now without an account
 
-Press **Race now** on [Race](/race/). You race up to three recordings, runs that people posted to a leaderboard, on the same text, near your own recent speed in this browser. With no runs in this browser yet, one is slow, one is middling, and one is quick. There is no lobby: the race starts three seconds after the text appears. At the end you see your place, everyone's exact time, the chart, and the replay, and **Race again** finds you another.
+Press **Race now** on [Race](/race/). You race up to three recordings, runs that people posted to a leaderboard, on the same text, near your own recent speed in this browser. With no runs in this browser yet, one is slow, one is middling, and one is quick. Where fewer than three are kept, [pacers](/guide/race-now/#pacers) take the empty seats. There is no lobby: the race starts three seconds after the text appears. At the end you see the list in order, everyone's exact time, the chart, and the replay, and **Race again** finds you another.
 
 The race is not kept, and nothing about it counts toward a rating, a record, or a board. Your run is saved in this browser's own stats, as any test is. Your keystrokes go to the account service once, to work out your result, and it keeps none of them. It counts your races for a day by your network, up to 60; when they are used, sign in to race on. On a day when very many visitors race, the page may ask for a quick check that you are a person first.
 

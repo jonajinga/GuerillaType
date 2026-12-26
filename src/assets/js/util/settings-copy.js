@@ -822,6 +822,7 @@ const WHILE_YOU_TYPE = {
         "pref-showKeyTips": { label: "Key tips", hint: null, guide: "while-you-type-settings", oldNames: [] },
         "pref-showTicker": { label: "Ticker of your last keys", hint: null, guide: "while-you-type-settings", oldNames: ["Show ticker"] },
         "pref-raceRoad": { label: "The road in a race", hint: null, guide: "while-you-type-settings", oldNames: [], accountsOnly: true },
+        "pref-racePacers": { label: "Pacers in a race", hint: null, guide: "while-you-type-settings", oldNames: [], accountsOnly: true },
         "pref-raceTrack": {
           label: "Race track", hint: null, guide: "while-you-type-settings", oldNames: [], accountsOnly: true,
           choices: [

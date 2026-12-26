@@ -100,7 +100,7 @@ const later = {
     "setting-preset-name"],
   /* The race track, on the build with accounts, which has the races (release RR6) */
   /* and the road in a race (plans/racing.md, RC3) */
-  "while-you-type": [...(ACCOUNTS ? ["pref-raceTrack", "pref-raceRoad"] : [])],
+  "while-you-type": [...(ACCOUNTS ? ["pref-raceTrack", "pref-raceRoad", "pref-racePacers"] : [])],
   "after-a-run": [ /* What to train on the results card (e4dfe824, 11 December 2026), Replay (December 22), and Missions (December 23), each a section of its own */
     "pref-cardSection-coaching", "pref-cardSection-replay", "pref-cardSection-missions",
     /* Earned, a part of the card (December 22) */

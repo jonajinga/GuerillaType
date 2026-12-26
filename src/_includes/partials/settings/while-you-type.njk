@@ -92,6 +92,7 @@
       {#- The road (live/road-track.js): on, the painted road stands in the
           track's place; off, the track chosen under it stands as it did. -#}
       {{ row.toggle("pref-raceRoad", { checked: true }) }}
+      {{ row.toggle("pref-racePacers", { checked: true }) }}
       {{ row.select("pref-raceTrack", { selected: "lanes" }) }}
       {%- endif %}
     {{ row.endgroup("around-advanced") }}

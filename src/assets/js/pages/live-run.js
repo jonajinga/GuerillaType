@@ -87,7 +87,7 @@ import { encodeLog, toBase64Url } from "../share/codec.js";
 import { createLiveClient } from "../live/client.js";
 import { markColor, markName, markNode, marksFor } from "../util/racer-mark.js";
 import { placeList, ordinal, placeWord, markWord } from "../social/place-list.js";
-import { markTies, nobodyLeads, placeRows } from "../engine/places.js";
+import { markTies, nobodyLeads, placeRace, placeRows } from "../engine/places.js";
 import { setCodename, PROVEN } from "../social/rank-tag.js";
 import { discNode } from "../social/person.js";
 import { bodyBeside } from "../social/body-stand.js";
@@ -156,6 +156,16 @@ function recMark() {
   m.innerHTML = `${icon("history")}<span>Recording</span>`;
   return m;
 }
+
+/* "Pacer", with its sign, after the name of a racer the site plays
+   (plans/good-company.md): never a recording's mark, and never bare. */
+function pacerMark() {
+  const m = document.createElement("span");
+  m.className = "live-rec live-rec--pacer";
+  m.innerHTML = `${icon("pacer")}<span>Pacer</span>`;
+  return m;
+}
+const PACER_SAID = ", a pacer, run by the site";
 
 const speed = (wpm) => speedText(Number(wpm) || 0, speedUnit());
 const wordsOfBoard = (board) => { const sp = boardSpec(board); return (sp && sp.words) || 25; };
@@ -230,14 +240,28 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
   const track = (n) => { let t = S.tracks.get(n); if (!t) { t = { samples: [], fin: null }; S.tracks.set(n, t); } return t; };
   /* The other seats racing this round, by seat number. A duel's one other
      seat always races; a group's are the ones that were ready at the start. */
-  const others = () => [...[...S.seats.values()].filter((x) => x.n !== S.me && (!S.racers || S.racers.has(x.n))).sort((a, b) => a.n - b.n), ...(S.rn && S.rn.live ? S.rn.live : []), ...(S.rn && S.rn.ahead ? S.rn.ahead : [])];
+  const others = () => [...[...S.seats.values()].filter((x) => x.n !== S.me && (!S.racers || S.racers.has(x.n))).sort((a, b) => a.n - b.n), ...(S.rn && S.rn.live ? S.rn.live : []), ...(S.rn && S.rn.ahead ? S.rn.ahead : []), ...(S.rn && S.rn.pacers ? S.rn.pacers : [])];
+  /* The other people in this race: every other seat, and everyone on the
+     open track. A recording is nobody, and neither is a pacer, whose track
+     is drawn by its own clock as a recording's is and says `pacer`. */
+  const company = () => others().filter((t) => { const tr = track(t.n); return !tr.rec || tr.ahead; }).length + ((S.rn && S.rn.others) || []).length;
+  /* One person raced: no place, no win, and not a live race (plans/good-company.md, section 9). */
+  const alone = () => !!S.rn && company() === 0;
+  /* The seats that nobody and no recording fills (section 8): what the
+     rule is told, with the person's own speed and their switch. */
+  async function pacerRace(recordings, seed) {
+    let prefs = {}, mine = 0;
+    try { prefs = ((await import("../profiles.js")).getActive() || {}).preferences || {}; } catch { prefs = {}; }
+    try { mine = Number(await (await import("../social/my-average.js")).browserAverage()) || 0; } catch { mine = 0; }
+    return { seats: Math.max(seatCap(), 4), others: company(), recordings, speed: mine, seed: Math.floor(Number(seed)) || 0, on: prefs.racePacers !== false };
+  }
   /* Each racer's mark (util/racer-mark.js), by seat: you are the circle, a
      recording's comes after the people's, and nobody's changes while they
      are here. */
   let marks = new Map();
   let markSig = "";
   const markOf = (n) => {
-    const ns = [...[...S.seats.keys()].sort((a, b) => a - b), ...((S.rn && S.rn.recs) || []).map((r) => r.n), ...((S.rn && S.rn.ahead) || []).map((r) => r.n), ...((S.rn && S.rn.others) || []).map((r) => r.n)];
+    const ns = [...[...S.seats.keys()].sort((a, b) => a - b), ...((S.rn && S.rn.recs) || []).map((r) => r.n), ...((S.rn && S.rn.ahead) || []).map((r) => r.n), ...((S.rn && S.rn.others) || []).map((r) => r.n), ...((S.rn && (S.rn.pacers || S.rn.seated)) || []).map((r) => r.n)];
     const sig = `${S.me}|${ns.join()}`;
     if (sig !== markSig) { markSig = sig; marks = marksFor(ns, S.me >= 0 ? S.me : null, marks); }
     return marks.get(n);
@@ -725,7 +749,18 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
       if (st) st.replaceWith(mark); else li.append(mark);
       ul.append(li);
     }
-    const taken = ns.length + (S.rn.recs || []).length;
+    /* A seat the site will play, named for what it is. */
+    for (const r of (S.rn.seated || [])) {
+      const li = seatRow(r.n, { ...r, here: true, ready: false });
+      li.dataset.pacer = "";
+      for (const b of li.querySelectorAll("button")) b.remove();
+      const st = li.querySelector(".live-seat__state");
+      const mark = pacerMark();
+      mark.classList.add("live-seat__state");
+      if (st) st.replaceWith(mark); else li.append(mark);
+      ul.append(li);
+    }
+    const taken = ns.length + (S.rn.recs || []).length + (S.rn.seated || []).length;
     for (let i = taken; i < seatCap(); i++) ul.append(seatRow(-1 - i, null));
     panel.append(ul);
     const line = el("p", "ranked-panel__status", rnLine());
@@ -1215,7 +1250,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
         /* A person ahead on the open track is drawn the same way, by
            their own clock, and is said to be here only while their room
            says so and they have not finished. */
-        rows.push({ n: t.n, handle: t.handle, pic: t.pic, rankNo: t.rank || undefined, mark: markOf(t.n), wpm: runMs >= SPEED_FROM_MS ? (i / 5) / (runMs / 60000) : 0, i, rec: !tr.ahead, ahead: !!tr.ahead && t.here && tr.fin === null, rating: ratingOf(t) });
+        rows.push({ n: t.n, handle: t.handle, pic: t.pic, rankNo: t.rank || undefined, mark: markOf(t.n), wpm: runMs >= SPEED_FROM_MS ? (i / 5) / (runMs / 60000) : 0, i, rec: !tr.ahead && !tr.pacer, pacer: !!tr.pacer, ahead: !!tr.ahead && t.here && tr.fin === null, rating: ratingOf(t) });
         continue;
       }
       rows.push({ n: t.n, handle: t.handle, pic: t.pic, rankNo: t.rank || undefined, mark: markOf(t.n), wpm: theirWpm(tr), i: tr.samples.length ? tr.samples[tr.samples.length - 1].i : 0, gone: !t.here, rating: ratingOf(t) });
@@ -1224,6 +1259,8 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     if (nobodyLeads(rows)) return rows.map((r) => ({ ...r, place: 0 }));
     let place = 0, prev = null;
     rows.forEach((r, k) => { if (prev === null || r.i !== prev) place = k + 1; prev = r.i; r.place = place; });
+    /* With one person in it, the list is in order and nobody has a place. */
+    if (alone()) rows.forEach((r) => { r.place = 0; });
     return rows;
   }
   function drawRaceList(force) {
@@ -1246,10 +1283,11 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
       const acc = li.querySelector(".place-list__acc");
       if (acc) acc.remove();
       const r = shown[k];
-      li.setAttribute("aria-label", `${placeWord(r.place)}${r.handle}${markWord(r)}${ratingTail(r)}${r.rec ? ", recording" : r.ahead ? `, ${HERE_EARLIER}` : ""}, ${speed(r.wpm)}`);
+      li.setAttribute("aria-label", `${placeWord(r.place)}${r.handle}${markWord(r)}${ratingTail(r)}${r.rec ? ", recording" : r.pacer ? PACER_SAID : r.ahead ? `, ${HERE_EARLIER}` : ""}, ${speed(r.wpm)}`);
       /* On its own line under the name, beside the speed, so a codename
          keeps the row's width (the owner, December 20, 2026). */
       if (r.rec) li.append(recMark());
+      else if (r.pacer) li.append(pacerMark());
       else if (r.ahead) li.append(aheadMark());
       if (r.gone) {
         const w = el("span", "live-seat__state");
@@ -1286,7 +1324,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     try { trackPrefs = await import("../profiles.js").then((m) => (m.getActive() || {}).preferences || {}); } catch { trackPrefs = {}; }
     if (seq !== S.startSeq || (S.phase !== "countdown" && S.phase !== "racing")) return;
     const m = meSeat();
-    const racers = [{ n: S.me, name: m ? m.handle : "You", mark: markOf(S.me), you: true }, ...others().map((t) => ({ n: t.n, name: t.handle, mark: markOf(t.n), rec: !!track(t.n).rec && !track(t.n).ahead, pic: t.pic || null, handle: t.guest || t.handle === "A racer" ? "" : t.handle }))];
+    const racers = [{ n: S.me, name: m ? m.handle : "You", mark: markOf(S.me), you: true }, ...others().map((t) => ({ n: t.n, name: t.handle, mark: markOf(t.n), rec: !!track(t.n).rec && !track(t.n).ahead && !t.pacer, pacer: !!t.pacer, look: t.pacer ? t.look : undefined, pic: t.pic || null, handle: t.guest || t.pacer || t.handle === "A racer" ? "" : t.handle }))];
     const choice = trackPrefs.raceTrack;
     /* Not for a person who asked their device to save data: the road is
        drawings and code that the strip does without. */
@@ -1319,7 +1357,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
        every other is a recording, the one whose speed is nearest your own
        average, which is known for them. */
     let onRoad = racers;
-    if (road && racers.length > 2 && racers.slice(1).every((r) => r.rec)) {
+    if (road && racers.length > 2 && racers.slice(1).every((r) => r.rec || r.pacer)) {
       let avg = 0;
       try { avg = Number(await (await import("../social/my-average.js")).browserAverage()) || 0; } catch { avg = 0; }
       if (seq !== S.startSeq) return;
@@ -1350,10 +1388,10 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     trackBuild = build;
     build();
   }
-  /* Each typist's own keyboard, in their lane (live/lane-keys.js). A recorded racer has none. */
+  /* Each typist's own keyboard, in their lane (live/lane-keys.js). A recorded racer has none, and neither has a pacer. */
   async function laneBoards(t, racers) {
     let m; try { m = await import("../live/lane-keys.js"); } catch { return; }
-    for (const r of racers) if (!r.rec) (r.you ? m.myKeys() : m.keysOf(r.name)).then((k) => { if (k && trk === t) t.keys(r.n, k); });
+    for (const r of racers) if (!r.rec && !r.pacer) (r.you ? m.myKeys() : m.keysOf(r.name)).then((k) => { if (k && trk === t) t.keys(r.n, k); });
   }
   let trackBuild = null;
   /* The games' own switch, written as Settings writes it; that code is asked for at the press. */
@@ -1614,7 +1652,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
   }
   function dropChart() { if (chart) chart.destroy(); chart = null; story = null; asked = null; ownCosts = null; chartHost.replaceChildren(); wonHost.replaceChildren(); }
   /* The marks worn on this page, by codename. */
-  const wornMark = (r) => (r.you && S.me >= 0 ? 0 : ([...S.seats.values(), ...((S.rn && S.rn.recs) || [])].filter((x) => x.handle === r.handle).map((x) => markOf(x.n))[0]));
+  const wornMark = (r) => (r.you && S.me >= 0 ? 0 : ([...S.seats.values(), ...((S.rn && S.rn.recs) || []), ...((S.rn && S.rn.pacers) || [])].filter((x) => x.handle === r.handle).map((x) => markOf(x.n))[0]));
   /* The latest round's answer, or `round`'s; the service writes a race's
      places a moment after it sends the result, so a first try that finds
      nothing yet is made again. */
@@ -1872,6 +1910,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
       if (Number.isInteger(r.n)) li.dataset.n = String(r.n);
       const sub = started && li.querySelector(".place-list__sub");
       if (sub) { sub.append(el("small", "place-list__start")); writeStart(li, r); }
+      if (r.pacer) { li.append(pacerMark()); li.dataset.pacer = ""; li.setAttribute("aria-label", li.getAttribute("aria-label").replace(/^([^,]+, [a-z]+)/, `$1${PACER_SAID}`)); return; }
       if (!r.rec) return;
       li.append(recMark());
       li.setAttribute("aria-label", li.getAttribute("aria-label").replace(/^((?:Tied for )?\w+, [^,]+(?:, [a-z ]+)?)/, "$1, recording"));
@@ -2345,13 +2384,16 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
         S.rn.onHour = facts.onHour === true;
         /* Kept as a promise: the start may now reach this page before
            the recordings do, and the race waits for them (below). */
-        S.rn.loading = S.api.getRaceNow(S.code).then((r) => {
+        S.rn.loading = S.api.getRaceNow(S.code).then(async (r) => {
           const list = r && Array.isArray(r.recs) ? r.recs : [];
           S.rn.recs = list.filter((x) => x && typeof x.log === "string" && Number.isFinite(x.wpm)).slice(0, 7).map((x, i) => ({
             n: REC_N + i, handle: typeof x.handle === "string" && x.handle ? x.handle : "A racer", pic: x.handle ? x.pic || null : null,
             rank: x.handle && x.rankNo ? x.rankNo : null, wpm: Number(x.wpm), acc: Number(x.acc) || 0, ms: Number(x.ms) || 0, log: x.log, rec: true, here: true,
           }));
           if (r && r.past && typeof r.past === "object") S.rn.past = { of: typeof r.past.of === "string" ? r.past.of : null, round: Number.isInteger(r.past.round) ? r.past.round : null, day: typeof r.past.day === "string" ? r.past.day : "", hidden: Math.max(0, Number(r.past.hidden) || 0) };
+          /* The seats left are the site's to play, each named a pacer
+             (plans/good-company.md, GC1). A race from another day has none. */
+          if (!S.rn.past) { try { S.rn.race = await pacerRace(S.rn.recs.length, r && r.seed); S.rn.seated = (await import("../live/pacers.js")).seatsOf(S.rn.race); } catch { S.rn.seated = []; } }
           if (S.view === "lobby") paintLobby();
           /* The open track: the races ahead on this text, each watched as
              anyone may watch a race. A second and a half for their rooms
@@ -2426,6 +2468,18 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     /* The people ahead on the open track: their positions, as their own
        rooms sent them, on their own clocks. */
     for (const a of (S.rn && S.rn.ahead) || []) S.tracks.set(a.n, a.tr);
+    /* Pacers, in the seats still empty now that the recordings that can
+       be played are known: each types this text in its own manner, made
+       here, and is drawn by its own clock, as a recording is. Nothing of
+       them is sent. */
+    if (S.rn && !S.rn.past) {
+      try {
+        const race = { ...(S.rn.race || await pacerRace(0, start.seed)), recordings: (S.rn.live || []).length, others: company(), seed: Math.floor(Number(start.seed)) || 0 };
+        S.rn.pacers = (await import("../live/pacers.js")).pacersOf(S.text, race);
+        for (const p of S.rn.pacers) S.tracks.set(p.n, { ...p.tr, rec: true });
+      } catch { S.rn.pacers = []; }
+      S.rn.seated = S.rn.pacers;
+    }
     S.words = (boardSpec(start.board) || {}).words || S.text.split(" ").length;
     if (stateRef) stateRef.words = S.words;
     sessionPut(NOTE_KEY, null);
@@ -2587,7 +2641,11 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
       if (o.state !== "done") { row.note = o.state === "typing" ? "Still typing" : "Did not finish"; row.figures = false; }
       return row;
     });
-    return placeRows([...real, ...recs, ...more].map((r) => ({ ...r, counted: r.figures !== false })));
+    /* The pacers, each at the speed it typed; and then who has a place:
+       nobody, where one person raced, and never a pacer (placeRace). */
+    const chars = Array.from(S.text || "").length;
+    const pacers = ((S.rn && S.rn.pacers) || []).map((p) => ({ n: p.n, handle: p.handle, pic: p.pic, mark: markOf(p.n), you: false, wpm: p.ms > 0 ? (chars / 5) / (p.ms / 60000) : p.wpm, acc: p.acc, ms: p.ms, at: p.wpm, pacer: true, counted: true }));
+    return placeRace([...placeRows([...real, ...recs, ...more].map((r) => ({ ...r, counted: r.figures !== false }))), ...pacers]);
   }
   /* ", 19 of 25 words": how far a racer who did not finish was last seen,
      from the positions this page drew. Nothing where it saw none, as on a
@@ -2662,6 +2720,12 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     return [{ handle: s.handle, pic: s.pic, rankNo: s.rank || undefined, mark: markOf(r.n), onOpen: (opener) => openRacer(r, s, { canRace, canFriend, named }, opener) }];
   });
 
+  /* What a finish says where nobody has a place: the fastest pacer the
+     person finished ahead of, or only that they finished. */
+  function unplaced(rows, mine) {
+    const p = rows.filter((r) => r.pacer && r.ms > mine.ms).sort((a, b) => a.ms - b.ms)[0];
+    return p ? `You passed ${p.handle} at ${speed(p.at)}.` : "You finished.";
+  }
   function renderFinish() {
     if (!box) return;
     const holder = box.querySelector(`#${P}-list`) || (() => { const d = el("div", "live-list"); d.id = `${P}-list`; (box.querySelector(`#${P}-gap`) || verdict).after(d); return d; })();
@@ -2687,6 +2751,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
       if (mine) {
         verdict.textContent = mine.state === "counted"
           ? (S.rn && S.rn.past && myRow ? `You would have ${myRow.tied ? "tied for" : "finished"} ${ordinal(myRow.place)} of ${rows.length}.${S.rn.past.hidden === 1 ? " One racer is not shown." : S.rn.past.hidden > 1 ? ` ${S.rn.past.hidden} racers are not shown.` : ""}`
+            : myRow && myRow.place === 0 ? unplaced(rows, myRow)
             : typingNow() === 1 && myRow ? `You are ${ordinal(myRow.place)} of ${rows.length} so far. 1 more is typing.`
             : typingNow() > 1 && myRow ? `You are ${ordinal(myRow.place)} of ${rows.length} so far. ${typingNow()} more are typing.`
             : `You ${(myRow || mine).tied ? "tied for" : "finished"} ${ordinal((myRow || mine).place)} of ${rows.length}.`)
@@ -2700,14 +2765,16 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
       wantOf(meSeat(), ...others());
       for (const t of others()) {
         const tr = track(t.n);
-        rows.push({ n: t.n, place: 0, fin: tr.fin, handle: t.handle, pic: t.pic, rankNo: t.rank || undefined, mark: markOf(t.n), wpm: theirWpm(tr), acc: 0, note: tr.fin !== null ? "Finished" : "Still typing", rating: ratingOf(t) });
+        /* A pacer has finished when its own clock says so, not before. */
+        const fin = tr.pacer && S.own && tr.fin > S.own.ms && S.engine && S.engine.startTs && S.engine.now() - S.engine.startTs < tr.fin ? null : tr.fin;
+        rows.push({ n: t.n, place: 0, fin, handle: t.handle, pic: t.pic, rankNo: t.rank || undefined, mark: markOf(t.n), wpm: theirWpm(tr), acc: 0, note: fin !== null ? "Finished" : "Still typing", rating: ratingOf(t) });
       }
       /* Your place so far, among those who have finished; a racer still
          typing has none yet. */
       if (!(S.own && S.own.refused)) {
         const ms = (r) => (r.you ? (S.own ? S.own.ms : Infinity) : r.fin === null || r.fin === undefined ? Infinity : r.fin);
         rows.sort((x, y) => (ms(x) === ms(y) ? 0 : ms(x) - ms(y)));
-        rows.forEach((r) => { r.place = ms(r) === Infinity ? 0 : 1 + rows.filter((q) => ms(q) < ms(r)).length; });
+        rows.forEach((r) => { r.place = ms(r) === Infinity || alone() ? 0 : 1 + rows.filter((q) => ms(q) < ms(r)).length; });
       }
       ol = placeList(rows);
       ol.querySelectorAll(".place-list__row").forEach((li, k) => {
@@ -3030,6 +3097,8 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
   return {
     board: null,
     get label() { return !liveRace() ? "Race" : group() ? "Live race" : "Live duel"; },
+    /* One person raced: the run is a race's, and not a live race's (pages/practice-boot.js). */
+    get alone() { return alone(); },
     get caption() {
       if (group()) {
         const n = others().length;

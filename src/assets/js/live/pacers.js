@@ -16,15 +16,22 @@ export const PACER_N = 400;
 
 /* `race` is what fill-seats.js reads: seats, others, recordings, own,
    made, on, speed, and seed. */
+
+/* Who will sit, before the text is known: for a lobby. The name stands
+   where a person's codename does, so a list draws a pacer as it draws
+   anyone; `pacer: true` is what tells them apart. */
+export function seatsOf(race = {}) {
+  return fillSeats(race).map((p, k) => ({ n: PACER_N + k, id: p.id, name: p.name, handle: p.name, pic: p.pic, look: p.look, manner: p.manner, wpm: p.wpm, rank: null, pacer: true, here: true }));
+}
+
+/* The same racers with how each types this text: its time, and a track
+   of places and times. */
 export function pacersOf(text, race = {}) {
   const chars = Array.from(String(text || "")).length;
   if (!chars) return [];
   const seed = Math.floor(Number(race.seed)) || 0;
-  return fillSeats(race).map((p, k) => {
+  return seatsOf(race).map((p, k) => {
     const made = pace(text, { wpm: p.wpm, manner: p.manner, seed: seed + k * 7919 });
-    return {
-      n: PACER_N + k, id: p.id, name: p.name, look: p.look, wpm: p.wpm, ms: made.ms, pacer: true, here: true,
-      tr: { samples: made.samples.map(([ms, good]) => ({ i: good, ms })), fin: made.ms, pacer: true },
-    };
+    return { ...p, ms: made.ms, acc: made.acc, tr: { samples: made.samples.map(([ms, good]) => ({ i: good, ms })), fin: made.ms, pacer: true } };
   });
 }

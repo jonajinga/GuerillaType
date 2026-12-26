@@ -307,6 +307,7 @@ const DEFAULT_PREFERENCES = {
      painted stage of Typing Race in place of that track. On; off, the
      track above stands as it did. */
   raceRoad: true,
+  racePacers: true,
   /* Ask the guide's button (plans/live-help.md, L1; help/switch.js), in
      the build with accounts. On. */
   helpButton: true,
@@ -364,6 +365,7 @@ export function testConfig(profile) {
     blindMode: !!(prefs.blindMode || settings.blindMode),
     raceTrack: oneOf(prefs.raceTrack, ["lanes", "strip", "off"], "lanes"),
     raceRoad: prefs.raceRoad !== false,
+    racePacers: prefs.racePacers !== false,
     indicateTypos: oneOf(prefs.indicateTypos, ["replace", "below", "both", "off"], "below"),
     quickRestart: oneOf(prefs.quickRestart, ["off", "tab", "esc", "enter"], "off"),
     paragraphRestart: oneOf(prefs.paragraphRestart, ["tab", "off"], "tab"),

@@ -213,7 +213,8 @@ function type(text, { wpm = 40, manner = "steady", seed = 1, board = plainBoard 
 
 /* What the site's module gives out: where the hand stands every EVERY
    milliseconds, as [ms, letters right, letters in the field], and at
-   its last moment. */
+   its last moment; with them, the time the text took and how many keys
+   in a hundred were right. */
 export const EVERY = 200;
 export function pace(text, opts = {}) {
   const run = type(text, opts);
@@ -224,7 +225,7 @@ export function pace(text, opts = {}) {
     samples.push(k ? [t, run.events[k - 1][3], run.events[k - 1][2]] : [t, 0, 0]);
   }
   samples.push([run.ms, text.length, text.length]);
-  return { ms: run.ms, samples };
+  return { ms: run.ms, acc: Math.round(run.acc * 1000) / 10, samples };
 }
 /* Where a pace stands at a moment, between two of its samples: `good`
    letters right, as a lane draws it, and `slip`, whether a wrong letter
