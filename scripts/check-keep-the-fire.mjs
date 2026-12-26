@@ -256,13 +256,17 @@ console.log("\n## 13. Tonight and the watch");
 }
 
 /* 16. One fire kept by several people (games/fire-room-rules.js; plans/
-       games-together.md, F1), by a scripted party: each seat types the
-       creature nearest the fire that is its own to type, at its pace, with
-       three wrong keys in a hundred, and helps in the light when its own
-       side is clear. */
+       games-together.md, F1), by a scripted party. Each seat types the
+       creature nearest the fire that is its own to type, at its pace, its
+       keys at uneven gaps as a person's are, with three wrong keys in a
+       hundred, and helps in the light when its own side is clear. Then
+       four quick seats with the common words, to count how often a key
+       goes to a word its typist did not mean. */
 {
   const R = await import("../src/assets/js/games/fire-room-rules.js"), FIRE_PACES = (await import("../src/assets/js/games/fire-rules.js")).PACES;
   const mul = (a) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  /* A gap between keys: about the pace's, uneven, and never under 45 ms. */
+  const gapOf = (rnd, pace, speed = 1) => Math.max(45, (60000 / (pace * speed * 5)) * Math.exp((rnd() + rnd() + rnd() - 1.5) * 0.7));
   function party(seed, seats, speed = 1) {
     const r = R.makeFireRoom({ seed, seats, start: 0, keysPerSec: 25 }), rnd = mul(seed ^ 77), night = r.night, busy = seats.map(() => 0), doing = seats.map(() => -1);
     let t = 0, msgs = 0, refused = 0;
@@ -271,7 +275,7 @@ console.log("\n## 13. Tonight and the watch");
       if (r.s.over) break;
       const w = night.waves[r.s.wave], ms = t - r.s.from;
       seats.forEach((x, n) => {
-        if (x.game) return;
+        if (x.game || x.idle) return;
         if (doing[n] >= 0) {
           if (t < busy[n]) return;
           if (r.s.by[doing[n]] === R.ALIVE) { msgs++; if (!r.word(n, { i: doing[n] }, t)) refused++; }
@@ -284,28 +288,71 @@ console.log("\n## 13. Tonight and the watch");
           if (c.home - ms < left) { left = c.home - ms; best = i; }
         }
         if (best < 0) return;
-        const c = night.list[best], keyMs = 60000 / (x.pace * speed * 5);
-        let keys = 0; for (let k = 0; k < (c.min + c.max) / 2; k++) keys += rnd() < 0.03 ? 3 : 1;
-        doing[n] = best; busy[n] = t + 180 + keys * keyMs;
+        const c = night.list[best];
+        let time = 220; for (let k = 0; k < (c.min + c.max) / 2; k++) time += gapOf(rnd, x.pace, speed) * (rnd() < 0.03 ? 3 : 1);
+        doing[n] = best; busy[n] = t + time;
         if (c.seat !== n || ms >= c.ring) { msgs++; r.mine(n, { i: best }, t); }
       });
     }
-    return { dawn: r.s.over === "dawn", secs: t / 1000, msgs, refused };
+    return { dawn: r.s.over === "dawn", secs: t / 1000, msgs, refused, got: r.s.seats.map((x) => x.got), lost: r.s.seats.map((x) => x.lost) };
   }
-  const N = 30, of = (mk, speed) => { let dawn = 0, secs = 0, msgs = 0, refused = 0; for (let i = 0; i < N; i++) { const o = party(31 + i * 7919, mk(), speed); dawn += o.dawn ? 1 : 0; secs = Math.max(secs, o.secs); msgs = Math.max(msgs, o.msgs); refused += o.refused; } return { dawn: Math.round((100 * dawn) / N), secs: Math.round(secs), msgs, refused }; };
+  const N = 30, of = (mk, speed) => { let dawn = 0, secs = 0, msgs = 0, refused = 0; const got = [], lost = []; for (let i = 0; i < N; i++) { const o = party(31 + i * 7919, mk(), speed); dawn += o.dawn ? 1 : 0; secs = Math.max(secs, o.secs); msgs = Math.max(msgs, o.msgs); refused += o.refused; o.got.forEach((v, k) => { got[k] = (got[k] || 0) + v / N; lost[k] = Math.max(lost[k] || 0, o.lost[k]); }); } return { dawn: Math.round((100 * dawn) / N), secs: Math.round(secs), msgs, refused, got: got.map(Math.round), lost }; };
   const same = (p, n = 2) => () => Array.from({ length: n }, () => ({ pace: p }));
   const two = FIRE_PACES.map((p) => of(same(p)));
   chk(two.every((x) => x.dawn >= 70 && x.dawn <= 97), "16. two people at their own paces see dawn in most nights and not in all, at every pace", FIRE_PACES.map((p, i) => `${p}: ${two[i].dawn}`).join(", "));
   const four = [25, 70, 130].map((p) => of(same(p, 4)));
   chk(four.every((x) => x.dawn >= 60), "16. so do four", four.map((x) => x.dawn).join(", "));
-  const beside = [25, 70, 130].map((p) => of(() => [{ pace: p }, { pace: p, game: true }])), three = [25, 70, 130].map((p) => of(() => [{ pace: p }, ...Array.from({ length: 3 }, () => ({ pace: p, game: true }))]));
-  chk([...beside, ...three].every((x) => x.dawn >= 60), "16. a person beside seats the game plays fares as well as beside people", `beside one ${beside.map((x) => x.dawn).join(", ")}; beside three ${three.map((x) => x.dawn).join(", ")}`);
   const quick = [25, 70, 130].map((p) => of(same(p), 1.1)), slow = [25, 70, 130].map((p) => of(same(p), 0.85));
-  chk(quick.every((x) => x.dawn >= 95) && slow.every((x) => x.dawn <= 20), "16. the pace matters: a tenth quicker sees dawn, and well under the pace does not", `quicker ${quick.map((x) => x.dawn).join(", ")}; slower ${slow.map((x) => x.dawn).join(", ")}`);
-  const mixed = of(() => [{ pace: 110 }, { pace: 25 }]);
-  chk(mixed.dawn >= 50, "16. a quick person and a slow one keep one fire, each at their own pace", mixed.dawn);
+  chk(quick.every((x) => x.dawn >= 90) && slow.every((x) => x.dawn <= 20), "16. the pace matters: a tenth quicker sees dawn, and well under the pace does not", `quicker ${quick.map((x) => x.dawn).join(", ")}; slower ${slow.map((x) => x.dawn).join(", ")}`);
+  /* No side can cost more than half the logs (mostLost), so the fire is never out by one side's fault alone. */
+  const beside = [25, 70, 130].map((p) => of(() => [{ pace: p, idle: true }, { pace: p, game: true }]));
+  chk(beside.every((x) => x.dawn === 100 && x.lost[0] === R.mostLost(2)), "16. a person who never types, beside a seat the game plays, costs half the logs and no more, and the fire sees dawn", beside.map((x) => `${x.dawn} (${x.lost[0]} lost)`).join(", "));
+  const pair = of(() => [{ pace: 25 }, { pace: 100 }]), idle = of(() => [{ pace: 25, idle: true }, { pace: 100 }]);
+  chk(pair.dawn >= 70 && pair.got[0] >= 40 && pair.lost[0] <= R.mostLost(2), "16. a person at 25 beside one at 100 has a night's work of their own, and the two see dawn in most nights", `dawn ${pair.dawn}; the slower scattered ${pair.got[0]}, the quicker ${pair.got[1]}`);
+  chk(idle.lost[0] <= R.mostLost(2) && R.mostLost(2) < R.logsFor(2) && R.mostLost(4) < R.logsFor(4), "16. and if the slower one stops typing, their side alone cannot put the fire out", `their side cost ${idle.lost[0]} of ${R.logsFor(2)}; dawn ${idle.dawn}`);
   const most = of(same(130, 4));
   chk(most.msgs < 4800 && most.secs < 420 && [...two, ...four].every((x) => x.refused === 0), "16. the busiest night, four people at 130, is within what a night may send and last, and the room refuses no honest word", `${most.msgs} messages, ${most.secs} s`);
+
+  /* Four quick seats, key by key, with the words: a first key takes the seat's own word first, then the
+     nearest the fire (together/fire.js). Where two words begin alike it may take one the typist did not mean. */
+  const { readFileSync } = await import("node:fs");
+  const list = JSON.parse(readFileSync(new URL("../src/data/words/en-1k.json", import.meta.url), "utf8")), words = (Array.isArray(list) ? list : list.words).filter((w) => /^[a-z]{2,12}$/.test(w));
+  function crowd(seed, paces) {
+    const seats = paces.map((pace) => ({ pace })), r = R.makeFireRoom({ seed, seats, start: 0, keysPerSec: 25 }), nt = r.night, texts = R.wordsFor(seed, nt, words), rnd = mul(seed ^ 991);
+    const hand = seats.map(() => ({ at: 0, tgt: -1, done: 0 })), o = { keys: 0, first: 0, wrong: 0, alike: 0, most: 0 };
+    for (let t = 0; !r.s.over && t < 900000; t += 10) {
+      r.to(t);
+      if (r.s.over) break;
+      const w = nt.waves[r.s.wave], ms = t - r.s.from, held = (i) => { const h = r.s.held.find((x) => x[0] === i && x[2] > t); return h ? h[1] : -1; }, out = [];
+      for (let i = w.lo; i < w.hi; i++) if (r.s.by[i] === R.ALIVE && ms >= nt.list[i].born) out.push(i);
+      o.most = Math.max(o.most, out.length);
+      seats.forEach((x, n) => {
+        const h = hand[n];
+        if (t < h.at) return;
+        if (h.tgt >= 0 && r.s.by[h.tgt] !== R.ALIVE) { h.tgt = -1; h.at = t + 150; return; }
+        if (h.tgt < 0) {
+          const mine = out.filter((i) => { const c = nt.list[i]; return (c.seat === n || ms >= c.ring) && (held(i) < 0 || held(i) === n); });
+          if (!mine.length) { h.at = t + 60; return; }
+          const near = (a, b) => R.placeOf(nt.list[a], ms) - R.placeOf(nt.list[b], ms), meant = mine.slice().sort(near)[0], ch = texts[meant][0];
+          const got = mine.filter((i) => texts[i][0] === ch).sort((a, b) => Number(nt.list[a].seat !== n) - Number(nt.list[b].seat !== n) || near(a, b))[0];
+          const lit = mine.filter((i) => ms >= nt.list[i].ring).map((i) => texts[i][0]);
+          o.first++; o.keys++; if (new Set(lit).size < lit.length) o.alike++; if (got !== meant) o.wrong++;
+          h.tgt = got; h.done = 1;
+          if (nt.list[got].seat !== n || ms >= nt.list[got].ring) r.mine(n, { i: got }, t);
+          h.at = t + gapOf(rnd, x.pace);
+          return;
+        }
+        o.keys++;
+        if (rnd() < 0.03) { h.at = t + gapOf(rnd, x.pace) * 3; return; }
+        if (++h.done >= texts[h.tgt].length) { r.word(n, { i: h.tgt }, t); h.tgt = -1; h.at = t + 220 + gapOf(rnd, x.pace); }
+        else { if ((nt.list[h.tgt].seat !== n || ms >= nt.list[h.tgt].ring) && t % 1500 < 10) r.mine(n, { i: h.tgt }, t); h.at = t + gapOf(rnd, x.pace); }
+      });
+    }
+    return o;
+  }
+  const c4 = { keys: 0, first: 0, wrong: 0, alike: 0, most: 0 }, c2 = { keys: 0, wrong: 0 };
+  for (let i = 0; i < 12; i++) { const o = crowd(77 + i * 7919, [60, 80, 100, 120]); for (const k of ["keys", "first", "wrong", "alike"]) c4[k] += o[k]; c4.most = Math.max(c4.most, o.most); const q = crowd(77 + i * 7919, [40, 70]); c2.keys += q.keys; c2.wrong += q.wrong; }
+  chk(c4.wrong * 50 <= c4.keys && c2.wrong === 0, "16. with four seats at 60, 80, 100 and 120 wpm, fewer than one key in fifty goes to a word its typist did not mean, and with two seats none does", `${c4.wrong} of ${c4.keys} keys, one in ${c4.wrong ? Math.round(c4.keys / c4.wrong) : "none"}; two words in the light begin alike at ${Math.round((100 * c4.alike) / c4.first)} first keys in 100; ${c4.most} creatures out at most`);
 }
 
 if (!B) { console.log(`\n(no BASE_URL: the browser half is skipped)\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0); }

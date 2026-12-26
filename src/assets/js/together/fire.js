@@ -66,6 +66,7 @@ export function fireSeat({ room, words, markOf, who }) {
           if (taken || ms < c0.born) {
             if (was) {
               if (state === HOME) { s.lostTo[was.kind] = (s.lostTo[was.kind] || 0) + c0.takes; drop(was, ""); on("lost", { c: was }); }
+              /* Burned away at the fire with no log taken (mostLost): it goes as one scattered does. */
               else drop(was, state === FLARED ? "flare" : "scattered");
             }
             continue;

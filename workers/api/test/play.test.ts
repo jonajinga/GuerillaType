@@ -19,7 +19,7 @@ import { NO_MORE, isClientMessage, isServerMessage } from "../../../src/assets/j
 import { strikeAt } from "../../../src/assets/js/games/raid-rules.js";
 import { ARRIVE_MS } from "../../../src/assets/js/games/boss-rules.js";
 import { BEAT_MS } from "../../../src/assets/js/games/tug-rules.js";
-import { makeFireRoom, fireState, layOut, wordsFor, shares, readBy, sideOf, logsFor, LEVELS, SETTLE_MS, CLAIM_MS, WAKE_MS, HOME, ALIVE, FLARED, LEAD_MS as LEAD_FIRE } from "../../../src/assets/js/games/fire-room-rules.js";
+import { makeFireRoom, fireState, layOut, wordsFor, shares, readBy, sideOf, logsFor, LEVELS, SETTLE_MS, CLAIM_MS, WAKE_MS, HOME, ALIVE, FLARED, BURNED, mostLost, LEAD_MS as LEAD_FIRE } from "../../../src/assets/js/games/fire-room-rules.js";
 
 /* Untyped: the room's own type is too deep for the checker to follow. */
 const runInDurableObject = inObject as unknown as (stub: any, fn: (room: any, st: any) => any) => Promise<any>;
@@ -466,6 +466,16 @@ describe("Keep the Fire, one fire side by side", () => {
     expect([r.s.over, r.s.logs]).toEqual(["out", 0]);
     expect(r.wake()).toBeNull();
     expect(r.word(0, { i: 3 }, 1e7 + 1)).toBe(false);
+  });
+  it("lets no one side cost more than half the logs, so the fire is never out by one side's fault alone", () => {
+    /* A person who never types, beside a seat the game plays. */
+    const r = two(15, [40, 40], [false, true]);
+    r.to(1e7);
+    expect(mostLost(2)).toBe(Math.ceil(logsFor(2) / 2));
+    expect([r.s.over, r.s.seats[0].lost, r.s.logs >= logsFor(2) - mostLost(2)]).toEqual(["dawn", mostLost(2), true]);
+    expect(r.s.by.filter((x: number) => x === BURNED).length).toBeGreaterThan(0);
+    expect(readBy(fireState(r).by).every((x: number) => x !== ALIVE)).toBe(true);
+    for (const n of [2, 3, 4]) expect(mostLost(n)).toBeLessThan(logsFor(n));
   });
   it("clears the light with the one flare, for everyone, and only once", () => {
     const r = two(), from = r.s.from, lit = (t: number) => r.night.list.filter((c: any) => c.wave === 0 && r.s.by[c.i] === ALIVE && t - from >= c.ring && t - from <= c.home + SETTLE_MS);

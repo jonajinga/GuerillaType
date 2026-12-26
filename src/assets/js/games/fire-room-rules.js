@@ -19,7 +19,7 @@
    WHAT IS SHARED. One stack of logs, and one flare. A creature that
    reaches the fire takes a log, a boar two. A wave that costs no log
    mends one. With no logs the fire is out; after the last wave it is
-   dawn.
+   dawn. No one side can cost more than half the logs (mostLost).
 
    THE CLOCK HAS NO TICK. A creature's place is worked out from its
    wave's start and the time. A wave's start is set when the wave before
@@ -55,11 +55,12 @@ export const logsFor = (seats) => LOGS + 2 * (seats - 1);
 export const MEND = Object.freeze([0, 1]);
 /* How much of a seat's pace a wave asks of it: by the pace, and more with
    each level. Measured with the scripted party of scripts/check-keep-the-
-   fire.mjs, so that two people at their own paces see dawn in nearly nine
-   nights of ten: kinder than the game alone, since a night among friends
-   should mostly end at dawn. Between two paces it follows the line between
-   them on a scale of doublings, as crossOf does. More is harder. */
-export const LOAD = Object.freeze([1.286, 1.175, 1.05, 1.015, 0.916, 0.855, 0.786, 0.73]);
+   fire.mjs, part 16, whose keys come at uneven gaps as a person's do, so
+   that two people at their own paces see dawn in more than eight nights
+   of ten: kinder than the game alone, since a night among friends should
+   mostly end at dawn. Between two paces it follows the line between them
+   on a scale of doublings, as crossOf does. More is harder. */
+export const LOAD = Object.freeze([1.203, 1.04, 0.946, 0.898, 0.827, 0.756, 0.692, 0.636]);
 const RISE = 0.05;
 function loadOf(pace, level) {
   const p = clampPace(pace);
@@ -68,8 +69,14 @@ function loadOf(pace, level) {
   return LOAD[i] + (LOAD[i + 1] - LOAD[i]) * (Math.log(p / PACES[i]) / Math.log(PACES[i + 1] / PACES[i])) + RISE * (level - 1);
 }
 const COST = { moth: 5, beetle: 7.8, boar: 10.8 };
-/* What `by` holds for a creature: nobody yet, a seat's number, the fire, or the flare. */
-export const ALIVE = -1, HOME = 8, FLARED = 9;
+/* What `by` holds for a creature: nobody yet, a seat's number, the fire
+   with a log taken, the flare, or the fire with none taken. */
+export const ALIVE = -1, HOME = 8, FLARED = 9, BURNED = 10;
+/* The most logs one side may cost in a night: half of them, rounded up.
+   Past that, a creature of that side that reaches the fire is burned away
+   and takes nothing, so the fire never goes out by one side's fault
+   alone, and a slow hand beside a quick one is never the end of a night. */
+export const mostLost = (seats) => Math.ceil(logsFor(seats) / 2);
 
 /* A seat's side of the wood, as angles: seat 0 has the left, and the
    rest follow round by way of the top. */
@@ -175,7 +182,7 @@ export function wordsFor(seed, night, words) {
 
 /* What everyone in the room is told: small, whole, and the same for all.
    `by` is one character for each creature of the wave under way. */
-const CH = "01234567hf";
+const CH = "01234567hfb";
 export function fireState({ s, night }) {
   const w = night.waves[s.wave];
   let by = "";
@@ -225,8 +232,13 @@ export function makeFireRoom({ seed, seats, start = 0, keysPerSec = 25, saved = 
       if (e.who < 0 || e.at > t) break;
       const c = night.list[e.who];
       if (e.home) {
-        s.by[e.who] = HOME; s.logs = Math.max(0, s.logs - c.takes); s.lostIn += c.takes; s.seats[c.seat].lost += c.takes; s.version++;
-        if (s.logs <= 0) { s.over = "out"; break; }
+        const x = s.seats[c.seat], takes = Math.min(c.takes, mostLost(seats.length) - x.lost);
+        s.version++;
+        if (takes <= 0) s.by[e.who] = BURNED;
+        else {
+          s.by[e.who] = HOME; s.logs = Math.max(0, s.logs - takes); s.lostIn += takes; x.lost += takes;
+          if (s.logs <= 0) { s.over = "out"; break; }
+        }
       } else { s.by[e.who] = e.by; s.seats[e.by].got++; if (e.by !== c.seat) s.seats[e.by].helped++; s.version++; }
       if (done()) endWave(e.at);
     }
