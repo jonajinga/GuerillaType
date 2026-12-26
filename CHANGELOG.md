@@ -2,6 +2,17 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: a race made with no account (2026-12-26)
+
+- The last part of making and joining in one press (plans/racing.md, RC2). Signed out, the Race page has Make a race beside Race now. One press makes a group race of up to eight seats on 25 words, copies its link, and lands in its room, as it does signed in: 1.3 seconds from the press to the room on this machine. The maker has a codename made for that visit, sets Words and Open to watch, and has no Ask friends. A second visitor joins from the page behind the link in one press, and the race starts by itself.
+- `POST /live/guest-make` (`live/guest-make.ts`). There is no open duel behind such a race: its row in `play_codes` is all that is kept, the code and a scrambled mark of the visit's token, with no account, no address and no codename, the first row written with no maker. The row ends with the token, two hours on, and the nightly sweep takes it a day later. `raceOf` reads a race's code as its open duel or this row, for the socket and the room's facts.
+- The limit: ten a day from one network, counted in `help_counts` by the network's hashed key. Past ten each race asks the contact form's check first, and past sixty nothing more is made that day; where the check has no secret, ten is all.
+- A visitor's race has no recorded duel to fall back to. The room's facts say so (`noDuel`), and its page then offers Race now where it offered Open the duel, and says nothing of a recording, so no way out of it is a dead end.
+- The guest's token moved to `live/guest-token.ts` (`signGuest`, `readGuest`, `guestMark`), for whatever else a code names. `PUT /live/race/<code>/board` takes the token that made the race (`g`).
+- The line under Race now reads "No account needed. Race now is against recordings of real runs.", since the other button now beside it is not against recordings.
+- The privacy page, in this release and not before: line 9 says what a signed-out visit stores, "a day's count of races and, for a day past its end, the code of a race you make with a scrambled mark of that visit"; Live duels says "Signed out, you join or make a race under a codename made for that visit." The page's ceiling is not raised. Cut from the same paragraph, none of it a promise: "for any duel" and "as duels always were" from the sentence on turning Live off, and "while it is on," from the one before it.
+- Worker tests hold the row, the maker's seat, the length by the maker's token alone, and the limit; `live` holds the press, the row, the page behind the link, the start, and the way on.
+
 ## Release tba: who is in a race, on the page behind its link (2026-12-26)
 
 - The third part of making and joining in one press (plans/racing.md, RC2), and the frame the competing plan builds into. A link to a race opened on a page that said how many people were there. It lists them: each seat as its row in the room shows it, codename, picture and rank, Guest or Away where true, above the page's one filled button, Join the race, which seats a person in a race that starts by itself (release 983).

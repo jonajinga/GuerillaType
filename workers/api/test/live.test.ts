@@ -1864,6 +1864,64 @@ describe("what a code is", () => {
     expect((await call("GET", `/codes/${g.code}`)).body).toEqual({ kind: null });
   });
 
+  it("lets a visitor make a race: a row with a scrambled mark and no account, a seat as its maker, and its length by the token that made it", async () => {
+    const made = await call("POST", "/live/guest-make", { body: {} });
+    expect(made.status).toBe(200);
+    expect(made.body.handle).toMatch(/^[A-Z][a-z]+[A-Z][a-z]+\d{3}$/);
+    expect(new Date(made.body.expiresAt).getTime()).toBe(t + 2 * 3_600_000);
+    const code = made.body.code as string;
+    const row = await env.DB.prepare("SELECT kind, maker_id, guest, ends_at FROM play_codes WHERE code = ?").bind(code).first<any>();
+    expect([row.kind, row.maker_id, row.ends_at]).toEqual(["race", null, made.body.expiresAt]);
+    /* The mark is not the token, its id, or the codename. */
+    expect(row.guest).toMatch(/^[0-9a-f]{32}$/);
+    const inside = JSON.parse(atob(String(made.body.token).split(".")[0]!.replace(/-/g, "+").replace(/_/g, "/")));
+    expect(row.guest).not.toContain(inside.id);
+    expect(await env.DB.prepare("SELECT 1 FROM open_duels WHERE code = ?").bind(code).first()).toBeNull();
+    /* The facts say there is no recorded duel behind it. */
+    const f = await call("GET", `/live/race/${code}`);
+    expect([f.status, f.body.open, f.body.kind, f.body.cap, f.body.noDuel]).toEqual([200, true, "group", 8, true]);
+    /* The maker sits with the token, and is the maker. */
+    const G = await socket(`/live/race/${code}?g=${made.body.token}`);
+    expect(G.status).toBe(101);
+    send(G, { t: "hello", v: 1 });
+    const first = await G.next("room");
+    expect([first.you.n, first.maker, first.seats[0].handle, first.seats[0].guest]).toEqual([0, 0, made.body.handle, true]);
+    /* What the code is: a race, made by nobody with a name. */
+    const got = await call("GET", `/codes/${code}`);
+    expect([got.body.kind, got.body.maker, got.body.seats.map((x: any) => x.handle)]).toEqual(["race", null, [made.body.handle]]);
+    /* Its length: the maker's token sets it; another guest's does not, nor does an account. */
+    const other = (await call("POST", "/live/guest", { body: { code } })).body.token;
+    expect((await call("PUT", `/live/race/${code}/board`, { body: { board: "words-50", g: other } })).status).toBe(404);
+    const a = await signIn();
+    expect((await call("PUT", `/live/race/${code}/board`, { h: a.h, body: { board: "words-50" } })).status).toBe(404);
+    expect((await call("PUT", `/live/race/${code}/board`, { body: { board: "words-50", g: made.body.token } })).body).toEqual({ board: "words-50" });
+    expect((await G.next("room")).board).toBe("words-50");
+    /* A person signed in joins it as any race, and the two race. */
+    const A = (await seated(code, a)).s;
+    send(G, { t: "ready", on: true }); send(A, { t: "ready", on: true });
+    await settle();
+    t += AUTO_GROUP_MS;
+    await runDurableObjectAlarm(room(code));
+    const start = await A.next("start");
+    expect(start.board).toBe("words-50");
+    const kept = await env.DB.prepare("SELECT maker_id FROM live_races WHERE code = ?").bind(code).first<any>();
+    expect(kept.maker_id).toBeNull();
+  });
+
+  it("counts a visitor's races by network: ten a day, and where the check has no secret, no more", async () => {
+    const { GUEST_MAKE_FREE } = await import("../src/live/guest-make.js");
+    const h = { "CF-Connecting-IP": "203.0.113.77" };
+    for (let i = 0; i < GUEST_MAKE_FREE; i++) expect((await call("POST", "/live/guest-make", { h, body: {} })).status).toBe(200);
+    const over = await call("POST", "/live/guest-make", { h, body: {} });
+    expect([over.status, over.body.error]).toEqual([429, "guest_limit"]);
+    /* With the check's secret, the eleventh is asked for the check. */
+    const asked = await call("POST", "/live/guest-make", { h, body: {}, envOver: { TURNSTILE_SECRET: "x" } });
+    expect([asked.status, asked.body.error]).toEqual([403, "challenge"]);
+    const n = await env.DB.prepare("SELECT who, n FROM help_counts WHERE kind = 'guest_make'").first<any>();
+    expect([n.n, /^n:[0-9a-f]{32}$/.test(n.who)]).toEqual([GUEST_MAKE_FREE, true]);
+    expect((await call("POST", "/live/guest-make", { h, body: { more: 1 } })).status).toBe(400);
+  });
+
   it("sweeps a race's row a day past its end, whoever made it, and leaves a competition's", async () => {
     const a = await signIn();
     const old = new Date(Date.now() - 2 * 86_400_000).toISOString(), soon = new Date(Date.now() + 3_600_000).toISOString();
