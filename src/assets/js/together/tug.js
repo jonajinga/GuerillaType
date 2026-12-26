@@ -39,7 +39,7 @@ function viewFrom(n, size) {
 const SIDES = ["Your side", "Their side"];
 
 export default {
-  id: "tug", key: "tug", title: "Tug of War", pace: false, needed: "abcdefghijklmnopqrstuvwxyz ",
+  id: "tug", key: "tug", title: "Tug of War", pace: false, wordsFrom: "race", needed: (mode, lang = "en") => (lang === "en" ? "abcdefghijklmnopqrstuvwxyz " : " "),
   rule: "Land a word before each beat.",
   sizes: [1, 2, 3, 4].map((v) => ({ v, label: `${v} a side` })),
   hud: [["won", "Pulls"], ["heave", "Heave"], ["step", "In step"]],

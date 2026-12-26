@@ -11,12 +11,20 @@
       heard on it, or stands in CANNOT, below.
    D. Its letters are timed and judged as a person's.
    E. Speed, on a processor slowed four times.
+   F. A round's keys have the letters of its words, in every language the games
+      offer, and the card of a paused round stands whole over them.
    What each layout's keys are is onscreen-keyboard's to check.
 
    BASE_URL=http://127.0.0.1:8765 node scripts/check-touch-keyboard.mjs */
 import { createTouchKeys, nearestKey, HOLD_MS } from "../src/assets/js/engine/touch-keys.js";
 import { typingLayers, layoutFits, layoutFor } from "../src/assets/js/engine/keyboard-layers.js";
 import { LAYOUT_LIST } from "../src/assets/js/engine/layouts.js";
+import { readFileSync } from "node:fs";
+import { keysForRound } from "../src/assets/js/keyboards/touch-choice.js";
+import { cleanWords, fits, roundLetters } from "../src/assets/js/games/words.js";
+import { typesLetter } from "../src/assets/js/games/letters.js";
+import { BLOCKED_BY_LANG } from "../src/assets/js/engine/wordfilter-langs.js";
+import LANGS from "../src/_data/gameLangs.js";
 
 let pass = 0, fail = 0;
 const chk = (ok, name, detail = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${!ok ? "  " + (typeof detail === "string" ? detail : JSON.stringify(detail)).slice(0, 600) : ""}`); ok ? pass++ : fail++; };
@@ -86,6 +94,24 @@ const rig = ({ next = () => null, free = false } = {}) => {
   chk(layoutFor("aàáảãạăằắẳẵặâầấẩẫậ") === "" && layoutFor("한국어") === "" && layoutFor("नमस्ते") === "", "a text whose letters are too many or are put together keeps the device's keyboard");
   const alone = LAYOUT_LIST.filter((l) => l.id !== "numpad" && typingLayers(l.id, "").rows.some((r) => r.length < 3)).map((l) => l.id);
   chk(alone.length === 0, "no layout has a row of one or two keys", alone);
+}
+
+/* The languages a round may be in, and the alphabet of each. */
+const RTL = ["ar", "he", "fa", "ur"], listOf = (l) => { const j = JSON.parse(readFileSync(new URL(`../src/data/words/${l}-1k.json`, import.meta.url), "utf8")); return Array.isArray(j) ? j : j.words; };
+const PLAYED = Object.keys(LANGS).filter((l) => l !== "en" && !RTL.includes(l)).map((l) => ({ l, words: cleanWords(listOf(l), { lang: l, other: BLOCKED_BY_LANG[l] || null }) }));
+{
+  const lost = [];
+  for (const { l, words } of PLAYED) for (const mine of ["qwerty", "dvorak", "russian", "hebrew"]) {
+    const letters = roundLetters({ words }, ""), k = keysForRound(mine, letters, l), T = k && typingLayers(k.id, k.needed);
+    /* Each letter is typed on the letters themselves, or by a press held there. */
+    const none = !k ? ["no keys"] : [...letters].filter((c) => ![c, ...(typesLetter(c.normalize("NFD")[0], c) ? [c.normalize("NFD")[0]] : [])].some((x) => (T.reach(x) || {}).layer === "letters"));
+    if (none.length) lost.push([l, mine, k && k.id, none.join("")]);
+  }
+  chk(PLAYED.length > 30 && lost.length === 0, `each letter of the words of ${PLAYED.length} languages is on the keys a round brings up, whatever layout the person has`, lost);
+  const id = (mine, text, l) => (keysForRound(mine, text, l) || {}).id;
+  chk(id("dvorak", "street", "en") === "dvorak" && id("russian", "groß", "de") === "qwertz" && id("dvorak", "мир", "ru") === "russian" && id("ukrainian", "мир", "ru") === "ukrainian", "the person's own layout first, then the one made for the language");
+  chk(!keysForRound("qwerty", "мирfreeze", "ru") && !keysForRound("russian", "мирfreeze", "ru"), "a round in two alphabets, which no layout types, keeps the device's keyboard");
+  chk(!layoutFits("hebrew", "street") && layoutFits("hebrew", "STREET") && !layoutFits("hebrew", "Street"), "a layout with capitals alone does not type small letters");
 }
 
 const B = process.env.BASE_URL;
@@ -279,6 +305,50 @@ console.log("\nE. How soon a key is on the screen");
   const fades = await o.p.evaluate(() => [...document.querySelectorAll("#tt-vkbd .vkbd__cap")].map((e) => getComputedStyle(e).transitionProperty).filter((x) => !/^(transform|all)$/.test(x) || x === "all"));
   chk(fades.length === 0, "only a key's place moves over time", fades.slice(0, 3)); await o.end();
   }
+}
+console.log("\nF. The letters of the round, and its Paused card");
+{
+  /* A word typed by the marks on the keys: a tap, or a press held until the letter shows. */
+  const round = async (url, { language, mode = "", letters = 0, only = null, layout = "qwerty" }) => {
+    const o = await open({ settings: { language, layout } }), l = language.slice(0, 2);
+    if (only) await o.ctx.route(`**/data/words/${language}.json*`, (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify(Array.from({ length: 60 }, (_, i) => only[i % only.length])) }));
+    await o.p.goto(`${B}${url}${mode ? "?mode=" + mode : ""}`, { waitUntil: "load" }); await o.p.waitForFunction(() => window.__ttGame);
+    await o.p.tap("#game-start"); await o.p.waitForFunction(() => window.__ttGame.state === "play", null, { timeout: 25000 });
+    const is = await o.p.evaluate(() => ({ id: (document.getElementById("tt-vkbd") || { dataset: {} }).dataset.layout || "", ro: document.getElementById("game-input").readOnly, list: [...document.querySelectorAll(".vkbd__list option")].map((x) => x.value) }));
+    let held = 0;
+    for (let i = 0; i < letters; i++) {
+      const at = await o.p.evaluate(() => { const c = window.__ttGame.snapshot().next, k = document.querySelector("#tt-vkbd .is-hold"), e = k || document.querySelector("#tt-vkbd .is-next"); if (!e) return null; const r = e.getBoundingClientRect(); return { c, hold: !!k, x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+      if (!at) break;
+      await o.touchAt("touchStart", [[at.x, at.y]]);
+      if (at.hold) { held++; await o.p.waitForSelector(".vkbd__pop:not([hidden]) .vkbd__alt", { timeout: 2000 }).catch(() => {}); const b = await o.box(`.vkbd__pop .vkbd__alt[data-k="${at.c}"]`).catch(() => null); if (b) await o.touchAt("touchMove", [[b.cx, b.cy]]); }
+      await o.touchAt("touchEnd", at.hold ? [] : [[at.x, at.y]]);
+    }
+    const s = await o.p.evaluate(() => { const s = window.__ttGame.snapshot(); return { right: s.right, wrong: s.wrong }; });
+    await o.end(); return { l, ...is, ...s, held };
+  };
+  const many = async (jobs) => { const out = []; let at = 0; await Promise.all([0, 1, 2].map(async () => { while (at < jobs.length) { const i = at++; out[i] = await jobs[i]().catch((e) => ({ error: e.message.slice(0, 120) })); } })); return out; };
+  const raced = PLAYED.filter(({ words }) => fits(words, "race")), typed = await many(raced.map(({ l }) => () => round("/practice/race/", { language: `${l}-1k`, letters: 8 })));
+  const bad = typed.map((r, i) => ({ of: raced[i].l, ...r, list: (r.list || []).length })).filter((r) => r.error || !r.id || r.right !== 8 || r.wrong);
+  chk(typed.length > 30 && bad.length === 0, `the first letters of a race in each of ${typed.length} languages are typed on the site's keys`, bad);
+  const HARD = { de: ["groß", "straße", "weiß"], pl: ["łódź", "był", "żółw"], cs: ["příliš", "kůň", "ještě"], es: ["señor", "niño", "corazón"], fr: ["cœur", "garçon", "œuvre"], tr: ["ışık", "kız", "altı"], da: ["æble", "køb", "være"], mk: ["ѓавол", "ќерка", "куќа"] };
+  const marks = await many(Object.entries(HARD).map(([l, only]) => () => round("/practice/race/", { language: `${l}-1k`, letters: 16, only })));
+  const off = marks.filter((r) => r.error || r.right !== 16 || r.wrong), need = ["de", "pl", "fr", "tr", "da"];
+  chk(off.length === 0 && marks.filter((r) => need.includes(r.l)).every((r) => r.held > 0), "a letter with no key, and no plain one to stand for it, is there under a press held on its base letter (ß, ł, œ, ı, æ)", marks.map((r) => ({ ...r, list: 0 })));
+  const other = await many([["skyline", "/practice/guard/", "uk-1k", "", "ukrainian"], ["stars", "/practice/star-shooter/", "el-1k", "", "greek"], ["boss", "/practice/boss/", "ru-1k", "", "russian"], ["catch, one word at a time", "/practice/game/", "ru-1k", "defuse", "russian"], ["catch, with its English bonus words", "/practice/game/", "ru-1k", "", ""], ["fire, with its English cards", "/practice/keep-the-fire/", "ru-1k", "", ""], ["fire, in German", "/practice/keep-the-fire/", "de-1k", "", "qwerty"]].map(([name, url, language, mode, want]) => async () => ({ name, want, ...(await round(url, { language, mode })) })));
+  chk(other.every((r) => r.id === r.want && (r.want ? r.ro && r.list.includes(r.want) && (r.want === "qwerty" || !r.list.includes("qwerty")) : !r.ro)), "the other games bring up, and list, the layouts of their words, and leave a round in two alphabets to the phone's keyboard", other);
+
+  /* Paused: the card is whole, over the keys, and each button can be pressed. */
+  const cards = [];
+  for (const [w, h] of [[320, 568], [667, 375], [844, 390], [390, 664], [768, 1024]]) for (const size of [100, 140]) {
+    const o = await open({ w, h, prefs: { touchKeysSize: size } }); await play(o); await o.p.evaluate(() => document.getElementById("game-pause").click()); await o.p.waitForTimeout(150);
+    cards.push(await o.p.evaluate(({ w, h, size }) => {
+      const m = document.getElementById("gx-pause-menu"), c = m.firstElementChild, keys = document.getElementById("tt-vkbd").getBoundingClientRect().top, bad = []; m.scrollTop = 0;
+      const top = c.getBoundingClientRect().top, first = c.querySelector("h2").getBoundingClientRect().top;
+      for (const b of m.querySelectorAll(".btn")) { if (!b.offsetParent) continue; b.scrollIntoView({ block: "nearest" }); const r = b.getBoundingClientRect(), on = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); if (r.top < -1 || r.bottom > keys + 1 || !b.contains(on) || b.scrollWidth > b.clientWidth + 1) bad.push(b.id); }
+      return { at: `${w}x${h}, ${size}`, top, first, bad, scrolls: m.scrollHeight - m.clientHeight, close: document.querySelector(".vkbd__close").contains(document.elementFromPoint(...(([r]) => [r.x + r.width / 2, r.y + r.height / 2])([document.querySelector(".vkbd__close").getBoundingClientRect()]))) };
+    }, { w, h, size })); await o.end();
+  }
+  chk(cards.every((c) => c.top >= 0 && c.first >= 0 && !c.bad.length && c.close && (c.scrolls <= 0 || /140/.test(c.at))), "paused on a small phone, the card's top and every button are in view over the keys, and the keyboard's Close is clear of it", cards);
 }
 chk(errors.length === 0, "no page threw an error", errors.slice(0, 4));
 await browser.close();
