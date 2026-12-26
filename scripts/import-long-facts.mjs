@@ -255,5 +255,5 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   let total = 0;
   shards.forEach((o, n) => { const c = Object.keys(o).length; total += c; if (c) fs.writeFileSync(path.join(OUT, `${n}.json`), JSON.stringify(o) + "\n"); });
   if (!total) fs.rmSync(OUT, { recursive: true, force: true });
-  console.log(`${total} long facts from ${names.length} signed batches`);
+  console.log(`${total} long facts from ${names.length} signed batches. Now run scripts/import-facts.mjs, which lists their sources.`);
 }

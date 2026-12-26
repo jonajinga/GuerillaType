@@ -158,6 +158,35 @@ The second reading of every fact is not a place to save.
 
 A site's refusal of AI readers is looked for by name, in its robots.txt and in the terms on its pages, before a page is given to a writer.
 
+## The next batch
+
+Written so that a new session can begin from this section alone. Read `notes/writing-long-facts.md` and `notes/facts-pages-1.md` first, and no more of the history than that. Whether to begin, and how many to make, is the owner's to say.
+
+**Size.** One session makes 200 facts: two hundreds, one after the other, each from 20 pages with a new writer and a new reader. Then it signs off and ends, and the next 200 are another session's. This is a judgment from one hundred, not a measurement: beyond 200 the session's own conversation grows long enough to cost more than the facts.
+
+**The steps for a hundred**
+
+1. **Choose 24 pages, for 20.** Good pages have 5,000 to 13,000 characters of plain telling about one subject. Take at least six fields and several countries. Leave out pages that a fact on the site already names (`/data/fact-sources.json` has every one).
+2. **Look at the terms and robots.txt first.** `scripts/facts/dossier.py` opens nothing that robots.txt closes to it or to AI readers by name, and drops a page whose terms forbid AI use. Read the site's terms page yourself for any site not used before. A site that refuses is left alone, and no other road to it is sought. Known to refuse: the British Museum, British History Online, Historic England, the National Gallery of Art, the National Archives catalog, Chronicling America, the Library of Congress's pages, the Victoria and Albert Museum, and OpenStax. Known to open: UNESCO (reading for reference, not training), NASA, the European Space Agency, the U.S. Geological Survey, NOAA, the National Park Service, the National Human Genome Research Institute, the Smithsonian's National Zoo, English Heritage, the National Archives, and the medical library's service for programs.
+3. **Trim each page** of menus, other languages, and notices, and put the 20 in one folder, `p00.txt` to `p19.txt`, with a list of what the site already has on each subject.
+4. **One writer, a middle model,** takes the brief in `notes/facts-briefs.md` and writes five facts from each page. Tell it to keep any helper program in a folder of its own.
+5. **Choose the article by the fact's own subject,** not by the page's. For each fact, name the encyclopedia article on the thing it tells of: a fact on Greenland's ice goes beside "Greenland ice sheet", not "Glacier". Fetch the articles from Wikipedia's API, 50 to a request, and give the reader the four sentences nearest to each fact (`scripts/facts/pages/readers.py`, which now chooses by page and needs this change).
+6. **One reader, a middle model that did not write,** reads each page whole and then its facts, each beside its article, by the brief.
+7. **The planning session reads every mend and every fact passed,** beside the page's nearest sentences (`scripts/facts/pages/show.py`). If more than 5 in the 100 still fail on truth, stop and say why.
+8. **Every change made after that goes back to the reader.** Nobody passes their own words.
+9. **Make the batch file and its record** (`scripts/lib/long-facts/README.md`), run `npm run long-facts-check`, and push it unsigned. Another session reads 20 and signs. Then build: `node scripts/import-long-facts.mjs`, and after it `node scripts/import-facts.mjs`.
+
+**What it costs.** For the 99 facts kept of the first hundred:
+
+| Tokens | Writer and reader | Planning session | Together | A fact |
+|---|---|---|---|---|
+| New: read for the first time, or written | 456,000 | 120,000 | 576,000 | 5,800 |
+| Read again: the conversation, at every step | 9.1 million or more | 20 million | 29 million or more | 290,000 or more |
+
+What is read again is charged at a lower rate, so the two rows cannot be added as if they were alike; set each against its own price. The planning session's share was so large because its conversation was already long when the batch began. A new session should read again a small part of that, and the writer and reader can be brought down by taking fewer steps: several pages in one reading, and verdicts in two files, not seven. Neither saving has been measured. Report both rows for every batch.
+
+**What to watch.** A page's "now" is its writer's, not the reader's. A drawn-out ending that adds color and no fact is a fault.
+
 ## Phases
 
 - **F1. The proof:** 200 facts across eight topics, with sources and the readings' records. Done on December 23, 2026.

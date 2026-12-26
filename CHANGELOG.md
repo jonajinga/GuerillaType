@@ -2,6 +2,12 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release TBA (long-facts-pages): 117 long facts from good pages (2026-12-26)
+
+- The set pages-1, signed by the coordinating session (notes/long-facts/pages-1.md), is built into src/data/long-facts/. It is not rated and has no board. No migration.
+- /data/fact-sources.json lists the sources of the long facts too. The reader's line "Every fact's source" stands under a long fact as well, and the list had only the short facts'. The count on the license page is taken from the list, and the page counts the long facts beside the short.
+- The guide says that a fact about something that changes gives its year, and names the sources used most.
+
 ## Release 997: colors for the bandana, the hat, and the scarf (2026-12-26)
 
 - Release 4 of `plans/avatar-engine.md`. The owner chose on December 13 that further colors are items sold for GuerillaCoin; the coordinating session, in the owner's place on December 25, chose the twelve, their names, the price, the parts, and what follows here.
