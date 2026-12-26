@@ -30,6 +30,9 @@
         seldom and never at a mistake, it is whole with motion off, flat
         where a device falls behind, pressed on a tablet, and on one
         screen.
+     L. Flashing and a slow phone: a lesson mashed through never flashes
+        more than twice in a second (scripts/lib/flash.mjs), and on a
+        phone slowed four times a key reaches the picture in time.
      H. A child's page, by the verses done and the days of this week; in
         an adult's own place it is not shown (accounts on).
      I. The reading of a child's place (accounts on; src/child-place-js.njk,
@@ -169,7 +172,7 @@ else {
     await p.keyboard.type("Mia");
     chk(await p.$$eval("#fk-caps .fk__keycap", (e) => e.map((x) => x.textContent).join()) === "M,I,A", "and the letters of the name stand there as keys while it is typed");
     await p.keyboard.press("Enter");
-    chk(await until(p, "Find the M.") && await lit(p) === "m" && await p.locator(".fk__cap.is-lit .fk__hand").count() === 1, "the first letter of the name, lit, with a hand on it");
+    chk(await until(p, "Find the M.") && await lit(p) === "m" && await readUntil(() => p.locator(".fk__cap.is-lit .fk__hand").count(), (n) => n === 1) === 1, "the first letter of the name, lit, and then a hand on it");
     const before = (await said(p)).length;
     await p.keyboard.press("k");
     chk(await until(p, "Here is the M.") && await lit(p) === "m" && (await said(p)).length === before, "a wrong key shows the right one again, and the voice says nothing of it");
@@ -332,6 +335,42 @@ else {
       chk(v.wide && v.foot <= height && v.inside && v.read >= 14 && v.scene >= 150 && v.keys === 0, `${width} by ${height}: the place, the key, and the keyboard are on one screen, and every letter in the place can be read`, J(v));
       if (touch) { await q.tap(`button.fk__cap[data-ch="${first}"]`); chk(await readUntil(() => q.$$eval("#fk-scene .fkp-h.is-lit", (e) => e.length), (t) => t === 1) === 1, `${width} by ${height}: the drawn key is pressed, and the place answers`); }
       await d.close();
+    }
+  }
+  console.log("\n## L. Flashing, and a slow phone");
+  {
+    /* A lesson typed as fast as a child can mash, and its end, recorded from the screen and counted by the one counter (scripts/lib/flash.mjs). The site's limit is two bright changes a second; the guideline's is three. */
+    const { counter } = await import("./lib/flash.mjs");
+    const sharp = (await import("sharp")).default;
+    for (const [theme, stop, keys] of [["light", "find-amoste", "amoste"], ["dark", "find-wykvj", "wykvj"]]) {
+      const { p, c } = await open({ viewport: { width: 1024, height: 768 }, colorScheme: theme });
+      if (theme === "dark") await p.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
+      await p.click(`[data-stop="${stop}"]`); await until(p, `Find the ${big(keys[0])}.`);
+      const cdp = await c.newCDPSession(p), frames = [];
+      cdp.on("Page.screencastFrame", (f) => { frames.push({ data: f.data, t: f.metadata.timestamp }); cdp.send("Page.screencastFrameAck", { sessionId: f.sessionId }).catch(() => {}); });
+      await cdp.send("Page.startScreencast", { format: "jpeg", quality: 60, maxWidth: 256, maxHeight: 192, everyNthFrame: 1 });
+      for (let i = 0; i < keys.length * 2; i++) { const k = await readUntil(() => p.textContent("#fk-small"), (t) => !!t); await p.keyboard.press(k); await p.keyboard.press("x"); await p.waitForTimeout(700); }
+      await readUntil(() => state(p), (t) => t === "end"); await p.waitForTimeout(2500);
+      await cdp.send("Page.stopScreencast");
+      const cw = 128, ch = 96, cnt = counter(cw, ch, 8), t0 = frames[0].t;
+      for (const f of frames) { const raw = await sharp(Buffer.from(f.data, "base64")).resize(cw, ch, { fit: "fill" }).ensureAlpha().raw().toBuffer(); cnt.see(raw, f.t - t0); }
+      const sum = cnt.sum(frames[frames.length - 1].t - t0);
+      console.log(`        ${theme}: ${frames.length} frames over ${(frames[frames.length - 1].t - t0).toFixed(1)} s; light most ${sum.light.most} in a second, red most ${sum.red.most}`);
+      chk(frames.length > 60 && sum.light.most <= 2 && sum.red.most === 0, `${theme}: a lesson mashed through and its end never flash more than twice in a second, and no red flashes`, J({ light: sum.light.most, red: sum.red.most, frames: frames.length }));
+      await c.close();
+    }
+    /* A slow phone: the processor slowed four times, at a phone's size. From a key to the picture that answers it. */
+    {
+      const { p, c } = await open({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+      const cdp = await c.newCDPSession(p);
+      await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+      await p.tap('[data-stop="find-nirldh"]'); await until(p, "Find the N.");
+      await p.evaluate(() => { window.__ms = []; addEventListener("keydown", () => { const t = performance.now(); requestAnimationFrame(() => requestAnimationFrame(() => window.__ms.push(performance.now() - t))); }, true); });
+      for (let i = 0; i < 12; i++) { const k = await readUntil(() => p.textContent("#fk-small"), (t) => !!t); await p.keyboard.press(k); await p.waitForTimeout(900); }
+      const ms = (await p.evaluate(() => window.__ms)).sort((a, b) => a - b), mid = ms[Math.floor(ms.length / 2)], slowest = ms[ms.length - 1], paint = await p.getAttribute("#fk", "data-paint");
+      console.log(`        a phone slowed four times: a key reaches the picture in ${mid.toFixed(0)} ms at the median and ${slowest.toFixed(0)} ms at the slowest of ${ms.length}; drawn ${paint}`);
+      chk(ms.length === 12 && mid <= 60 && slowest <= 150, "on a phone slowed four times a key reaches the picture in 60 ms at the median and 150 at the slowest", J({ mid: Math.round(mid), slowest: Math.round(slowest), paint }));
+      await c.close();
     }
   }
   console.log("\n## H. A child's page");
