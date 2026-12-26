@@ -1103,17 +1103,30 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     tr.shownMs = ms;
     return tr.shown;
   }
+  /* A speed so far means nothing in a run's first half second: three
+     letters in a tenth of a second are 360 words a minute. Until
+     SPEED_FROM_MS of a run have passed, its speed so far is 0, for every
+     row of the list. */
+  const SPEED_FROM_MS = 500;
   const theirWpm = (tr = track(themN())) => {
     const a = tr.samples;
     if (!a.length) return 0;
     const l = a[a.length - 1];
-    return l.ms > 0 ? (l.i / 5) / (l.ms / 60000) : 0;
+    return l.ms >= SPEED_FROM_MS ? (l.i / 5) / (l.ms / 60000) : 0;
   };
   const myWpm = () => {
     const e = S.engine;
     if (!e || !e.startTs) return 0;
-    const ms = Math.max(1, (e.finished ? (S.own && S.own.ms) || 0 : e.now() - e.startTs));
-    return ms > 0 ? (e.cursor / 5) / (ms / 60000) : 0;
+    /* A finished run's time is the result's own, once the finish has it.
+       Between the last key and that moment there is none yet, and the
+       time is the run's own span, first key to last: it was taken as 0,
+       held up to one millisecond, so the row read 900,000 wpm for as long
+       as the finish took to come (seen in the gate, December 25, 2026,
+       when it did not come at all). Never less than the keystrokes' span. */
+    const span = Math.max(1, (e.lastKeyTs || e.now()) - e.startTs);
+    const own = S.own && S.own.ms > 0 ? S.own.ms : 0;
+    const ms = e.finished ? (own || span) : Math.max(1, e.now() - e.startTs);
+    return ms >= SPEED_FROM_MS ? (e.cursor / 5) / (ms / 60000) : 0;
   };
 
   /* A group race draws every other cursor on a computer; on a phone only the
@@ -1152,7 +1165,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
         /* A recording (release 540): where it stood this far into the run,
            and its speed so far, never its final one. */
         const i = runMs > 0 ? Math.floor(theirChars(runMs, tr)) : 0;
-        rows.push({ n: t.n, handle: t.handle, pic: t.pic, rankNo: t.rank || undefined, mark: markOf(t.n), wpm: runMs > 0 ? (i / 5) / (runMs / 60000) : 0, i, rec: true, rating: ratingOf(t) });
+        rows.push({ n: t.n, handle: t.handle, pic: t.pic, rankNo: t.rank || undefined, mark: markOf(t.n), wpm: runMs >= SPEED_FROM_MS ? (i / 5) / (runMs / 60000) : 0, i, rec: true, rating: ratingOf(t) });
         continue;
       }
       rows.push({ n: t.n, handle: t.handle, pic: t.pic, rankNo: t.rank || undefined, mark: markOf(t.n), wpm: theirWpm(tr), i: tr.samples.length ? tr.samples[tr.samples.length - 1].i : 0, gone: !t.here, rating: ratingOf(t) });

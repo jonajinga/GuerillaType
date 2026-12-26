@@ -28,6 +28,10 @@
    asks for its Shift: Shift is marked, the small letter is a wrong key,
    and Shift and then the letter goes on.
 
+   There too, in each game of running text, a wrong letter in the middle of a
+   word stands in red while the word goes on, and Backspace goes back to it
+   and puts it right; and the site's keyboard stays under the text.
+
    A new game in scripts/check-games.mjs that is not here fails.
 
    Usage: BASE_URL=http://127.0.0.1:8765 npm run game-typing
@@ -244,8 +248,42 @@ for (const g of GAMES.filter((x) => mine(x.id) && ["crew", "golf", "fireworks", 
   await ctx.close();
 }
 
+/* A mistake in the middle of a word, put right by taps. */
+for (const g of GAMES.filter((x) => x.runs && mine(x.id))) {
+  const { ctx, p, errors } = await page(g.url + "?vkbd=1", () => !!window.__ttGame, null, { viewport: { width: 393, height: 852 }, hasTouch: true, isMobile: true });
+  await p.tap("#game-start");
+  await p.waitForFunction(() => window.__ttGame.state === "play", null, { timeout: 20000 });
+  const now = reader(p, g), key = (sel) => p.locator(`.vkbd ${sel}`).first().tap({ timeout: 5000 });
+  /* A capital asks for Shift, and a mark for the page of numbers and marks. */
+  const there = (c) => p.locator(`.vkbd [data-k="${c.replace(/"/g, '\\"')}"]`).count();
+  const tap = async (c) => {
+    if (/[A-Z]/.test(c)) await key('[data-action="shift"]');
+    for (let i = 0; i < 3 && !(await there(c)); i++) await key(/[a-z ]/i.test(c) ? '[data-action="layer"][aria-label="Letters"]' : '[data-action="layer"]');
+    await key(`[data-k="${c.replace(/"/g, '\\"')}"]`);
+  };
+  const wrongs = () => p.evaluate(() => document.querySelectorAll("#gx-line .is-wrong").length);
+  let s = await now(1, true);
+  /* To the start of a word of six small letters or more. */
+  for (let i = 0, fresh = true; s && i < 200 && !(fresh && /^[a-z]{6}/.test(plain(s.rest))); i++) { const c = plain(s.rest)[0]; await tap(c); fresh = c === " "; s = await now(); }
+  if (!s || !/^[a-z]{6}/.test(plain(s.rest))) chk(false, `${g.id}, 393 px: there is a word to slip in`);
+  else {
+    const w = plain(s.rest).match(/^[a-z]+/)[0], bad = w[2] === "x" ? "z" : "x";
+    for (const c of w.slice(0, 2) + bad + w.slice(3, 5)) await tap(c);
+    const a = await now(), aw = await wrongs(), under = await p.evaluate(() => { const l = document.getElementById("gx-line").getBoundingClientRect(), k = document.querySelector(".vkbd").getBoundingClientRect(); return k.height > 0 && l.top >= 0 && l.bottom <= k.top + 1; });
+    chk(a.at === s.at + 5 && aw === 1 && under, `${g.id}, 393 px: a wrong letter in a word stands in red, the word goes on, and the text stays over the keyboard`, JSON.stringify({ was: s.at, now: a.at, red: aw, under }));
+    for (let i = 0; i < 3; i++) await key('[data-action="backspace"]');
+    const b = await now(), bw = await wrongs();
+    chk(b.at === s.at + 2 && !bw, `${g.id}, 393 px: Backspace goes back to it`, JSON.stringify({ was: s.at, now: b.at, red: bw }));
+    for (const c of w.slice(2)) await tap(c);
+    const c = await now(), cw = await wrongs();
+    chk(!cw && (g.id === "fireworks" ? c.rest !== b.rest : c.at === s.at + w.length), `${g.id}, 393 px: and the word is right when it is typed again`, JSON.stringify({ was: s.at, now: c && c.at, red: cw }));
+  }
+  chk(!errors.length, `${g.id}, 393 px: no page error after a correction`, errors.join(" | "));
+  await ctx.close();
+}
+
 /* Boss raid and Tug of War, alone with seats the game plays. */
-if ((await fetch(`${B}/games/together/`)).ok) for (const [id, read] of [
+if ((await fetch(`${B}/games/together/`, { method: "HEAD" })).ok) for (const [id, read] of [
   ["raid", (s) => (s.phase === "fight" && s.word && s.hearts > 0 && !s.wind ? { at: s.typed, rest: s.word.slice(s.typed) } : null)],
   ["tug", (s) => (s.pair && s.left > 2500 ? { at: s.typed, rest: s.pair[s.mine ? s.mine - 1 : 1].slice(s.typed) } : null)],
 ].filter(([id]) => mine(id))) {

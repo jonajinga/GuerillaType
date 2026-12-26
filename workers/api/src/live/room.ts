@@ -740,7 +740,16 @@ export class RaceRoom extends RoomBase<Att> {
     const s = this.seatByN(att.n);
     if (!s || !s.racer || s.state !== "racing") { this.err(ws, "not_racing"); return; }
     this.run(`UPDATE seat SET state = 'typed', last_at = ? WHERE n = ?`, this.now(), s.n);
-    this.fanout({ t: "fin", n: s.n, ms }, s.n, ws);
+    /* The time a racer claims as they finish is shown to the others until
+       the replayed result comes. It is never passed on as less than the
+       room itself saw pass between that racer's first position and now,
+       within the allowance a log has (TIME_ALLOWANCE_MS): a page whose
+       clock went wrong, or a false claim, cannot show a run of a
+       millisecond on anyone's screen. The result is the replay's, as ever. */
+    /* With no position ever seen from this seat, which no real page does,
+       the time since Go stands in. */
+    const seen = this.now() - (typeof s.first_at === "number" && s.first_at > 0 ? s.first_at : r.at) - TIME_ALLOWANCE_MS;
+    this.fanout({ t: "fin", n: s.n, ms: Math.max(ms, Math.round(seen), 0) }, s.n, ws);
   }
 
   private onSay(ws: WebSocket, att: Att, k: number) {

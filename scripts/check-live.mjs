@@ -659,6 +659,13 @@ async function browserHalf() {
   /* The live region's sentences, kept in order on the page itself. */
   const SAID = () => {
     window.__said = [];
+    /* The highest speed a race's list ever shows on this page. A speed so
+       far in a run's first instant is noise, and a finished run whose
+       time was taken as nothing read 900,000 wpm (December 25, 2026). */
+    window.__topSpeed = 0;
+    /* Each row's own figure is read, never the row's whole text: a
+       codename ends in digits, which would run into the speed. */
+    setInterval(() => { for (const e of document.querySelectorAll("#tt-lr-places .place-list__wpm")) { const m = /[\d,]+(?:\.\d+)?/.exec(e.textContent || ""); const v = m ? Number(m[0].replace(/,/g, "")) : 0; if (v > window.__topSpeed) window.__topSpeed = v; } }, 60);
     /* Whether a page ever asks to be allowed notices: it never may. */
     window.__askedNotices = 0;
     try { if (window.Notification) { const was = window.Notification.requestPermission; window.Notification.requestPermission = function (...a) { window.__askedNotices += 1; return was ? was.apply(this, a) : Promise.resolve("default"); }; } } catch { /* no notices in this browser */ }
@@ -1818,7 +1825,19 @@ async function browserHalf() {
       chk(rows4.every((n) => n === 3), "with nothing pressed the race starts, and everyone who was in the lobby races", JSON.stringify(rows4));
       await Promise.all([typeIt(pM, 60, 160), typeIt(pB, 100, 200), typeIt(pH, 140, 260)]);
       const done4 = await Promise.all(trio.map((p) => p.waitForSelector("#tt-lr-actions", { timeout: 60000 }).then(() => true, () => false)));
-      chk(done4.every(Boolean), "and all three come to the finish", JSON.stringify(await Promise.all(trio.map((p) => p.evaluate(() => ({ lr: document.getElementById("tt-lr").textContent.slice(0, 120), stage: document.getElementById("tt-stage").hidden, state: document.getElementById("tt-stage").dataset.state, cursor: window.__tt && window.__tt.cursor, bar: (document.getElementById("tt-lr-places") || {}).textContent }))))));
+      /* What each page held true at its finish: no speed in the race's
+         list was ever past what a person types, and the time its own row
+         shows is never less than its keystrokes' own span, first key to
+         last. */
+      const held4 = await Promise.all(trio.map((p) => p.evaluate(() => {
+        const t = window.__tt, span = t && t.lastKeyTs && t.startTs ? Math.round(t.lastKeyTs - t.startTs) : 0;
+        const mine = [...document.querySelectorAll("#tt-lr-result .place-list__row")].find((r) => r.querySelector(".place-list__you"));
+        const m = mine && /(\d+):(\d\d)\.(\d{3})/.exec((mine.querySelector(".place-list__time") || {}).textContent || "");
+        return { top: window.__topSpeed, span, shown: m ? Number(m[1]) * 60000 + Number(m[2]) * 1000 + Number(m[3]) : null, verdict: (document.getElementById("tt-lr-verdict") || {}).textContent || "" };
+      })));
+      chk(held4.every((h) => h.top <= 400), "no speed a race's list ever showed was past 400 wpm, in the first instant or at the end", JSON.stringify(held4.map((h) => h.top)));
+      chk(held4.every((h) => h.shown === null || h.shown >= h.span - 5), "a finished run's time is never less than its keystrokes' own span", JSON.stringify(held4.map((h) => [h.shown, h.span])));
+      chk(done4.every(Boolean), "and all three come to the finish", JSON.stringify(held4.map((h) => h.verdict)) + " " + JSON.stringify(await Promise.all(trio.map((p) => p.evaluate(() => ({ lr: document.getElementById("tt-lr").textContent.slice(0, 120), stage: document.getElementById("tt-stage").hidden, state: document.getElementById("tt-stage").dataset.state, cursor: window.__tt && window.__tt.cursor, bar: (document.getElementById("tt-lr-places") || {}).textContent }))))));
     }
 
     console.log("  A group with one page out of view");

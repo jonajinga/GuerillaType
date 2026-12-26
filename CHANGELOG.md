@@ -17,6 +17,41 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The season's line is worked out, not stored: `engine/rating.js`, `ratingByDay`, the rating at the end of each day a counted run was typed, each run under the day of its text's best run. `GET /rating/me` answers with it as `line`, from the rows it already reads. No migration, and nothing new for the privacy page.
 - The second part, the links of Compete brought down to a handful with On now, is a release of its own.
 - Gates: `play`, section F; `rating`, the line's numbers; Worker `rating.test.ts`.
+## Release 980a: the keys have the letters of the words (2026-12-26)
+
+- A fault of release 980, found on the live site by the coordinating session: Russian, Ukrainian, and Greek words came over QWERTY, and the list of layouts did not offer theirs. Each game told the keyboard it needed a to z, whatever its words were.
+- A round's keys are chosen by the letters of its own words (`roundKeys` in `games/shell.js`, `keysForRound` in `keyboards/touch-choice.js`): the person's layout if it types them all, else the one made for the language, else the first of its script, else the device's own keyboard. The choice is made in the tap that starts the round, from the words the start screen has read; where they came late, it is made again before the count.
+- Two alphabets in one round are typed by no layout: Keep the Fire's cards and flare, and Catch the Word's freeze and clear, are English in every language. Those rounds keep the device's keyboard in Russian, Ukrainian, Greek, and the others not written in Latin letters.
+- `layoutFits` holds a letter to its case: the Hebrew layout types only Latin capitals, and was offered for English.
+- An accent is typed by its plain letter in a game. A letter with no plain one to stand for it (ß, ł, œ, ı, æ, đ) lies under a press held on their base letter. A language with too many accents for that, Vietnamese, is typed with its plain letters.
+- The Paused card stands whole in a short arena: its buttons side by side, its name over them, and it scrolls where the keys are made very large. It was cut at the top at 320 by 568 and at 844 by 390, and lay over the layout's name and Close.
+- Gate: `touch-keyboard`, sections A and F: the letters of 40 languages, a race begun by touch in each, the other games in another alphabet, and the card at five sizes.
+
+## The sync card keeps its reason (2026-12-26)
+
+- When a profile is removed because it was deleted on another device, the card's sentence stays, though the same cycle's upload comes a moment later. "1 uploaded" used to take its place, which `sync-e2e` saw on a busy machine.
+- The rank's patch shows beside the whole body in You's head while a nameplate is worn. It was drawn on the round picture, which has been hidden there since the body stands alone; `one-insignia` found it.
+- `game-typing`, `game-sounds`, and `small-details` ask only for a page's head when they want to know whether it is there. A whole page left unread could end the check halfway with an error of the fetching code.
+- `auto-advance` asks for the present words of the hint about a physical keyboard.
+
+## Release 994: a finished run never reads 900,000 wpm (2026-12-25)
+
+- Seen once in the live gate, on three pages at once: each page's own row read 900,000.00 wpm at the end of a race, and no result came. The coordinating session took it for a clock read wrongly. It was two things, neither a clock.
+- The figure. Between a racer's last key and the page's finish, the row's time was the result's, which did not exist yet, taken as 0 and held up to one millisecond (`myWpm` in `pages/live-run.js`). Fifteen words in a millisecond are 900,000 a minute. It is now the run's own span, first key to last, until the result comes, so it is never less than the keystrokes' span. Usually the gap is a few milliseconds and nobody sees it.
+- Why no result came. Each of the three runs was refused by the site's own check against typing that does not look like a person's, which ends the race for that person with "Not sent" and no row of buttons, by design. The gate's scripted keys can bunch together when the machine is busy, and then they look like a machine's. Made to happen again by hand with one page; with three it was seen once in four whole runs. The gate's check now prints each page's verdict, so the next such failure names itself.
+- No speed is shown for a run's first half second, in any row: a speed so far is noise there.
+- The room passes on no finishing time shorter than it saw pass itself between a racer's first position and their finish, within a log's allowance of two seconds, or since Go for a seat that never sent a position (`onDone` in `live/room.ts`). A page with a wrong clock, or a false claim, cannot show the others a run of a millisecond. The result was always the replay's, and a log shorter than the room saw was already refused (B8); neither changes.
+- `live` holds, in a three-racer race, that no speed a race's list ever shows is past 400 wpm and that a finished run's time is never less than its keystrokes' span; the Worker test holds the room's bound. Honest note: while looking, a first measure of "5,961,500 wpm" in a run's first instant was this session's own misreading (a codename's last digits ran into the speed), and is not a fault of the site.
+
+## Release 993: one way of drawing a person, and the coat with the picture (2026-12-25)
+
+- The pages' own round pictures are drawn by the one call (`lib/og/look.js`, `drawLook`), as the coordinating session asked once the body's release 3 had joined: there is no second way of drawing a person. `social/person.js` (every disc of a person, plain and dressed), `social/you-button.js` (the header's picture), and a new `social/my-look.js` (you wearing something: the try-on, the Shop's cards, a trade, your room) all hand a look to it: the picture, what is worn, the flag where it flies in the picture, and the body, whose coat the head takes.
+- The call is in two files so that no page grows. `look.js` is light and draws the round picture; every page that shows a person loads it, and it loads none of the body's modules. `look-figure.js` has the same call and draws the person's own body and the games' figure as well. A body's value passes through a look whole, whatever its version.
+- The coat reaches a drawing in one of two ways. On a page the drawing is marked with its coat and the styles give the fur for the ground, as the body's release made it, so a kept drawing is right in both themes. Where no page's styles reach, the head is drawn in the coat's fur: the file Download saves, in the fur for the ground the page has, and the address `/u/<handle>/picture.svg`, in the deep fur on the light paper and the pale one with `?theme=dark`. The address reads the body the public profile's answer names, under the same switch as what is worn. Its tag follows the coat.
+- The heads for link previews stay in the plain coat, as decided.
+- The Function's part is 24.3 KiB compressed, of 40 allowed; the coats' furs are the one thing it takes from `body.js`.
+- `person-look` holds that the disc, the header's picture, your own look, the try-ons, and the saved file are drawn by the one call and no other way, and that the coat is marked or drawn in its fur. `picture-address` holds the coat at the address in both themes.
+- Still drawn their own way, since none is a round picture of a person: the tiles of choices on Your picture, the body and the builds, the camp's figure and the friends at its fire, the games' figures, and the share card.
 
 ## Release 992: the run just above (2026-12-25)
 
