@@ -10,6 +10,27 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - What is left, about 20 ms at that speed, is the rules for the page with the keys up, and the page's few more bytes. About 5 of it is other work in the train.
 - Gate: `touch-keyboard`, section F: the text first, and the same room before and after the keys come, on five screens.
 
+## The privacy and license pages under their calm ceilings (2026-12-26)
+
+- `calm` failed on three measures of the two pages, and no ceiling moves.
+- **License.** Nine entries each said why an old text may be here. That is said once, at the head of the list, as is where the transcriptions come from. The page is 43.5 screens on a phone, where it was 46.9 and may be 46.5, and 31.3 at 1440 px. No work, maker, printing, or license is left out.
+- **Privacy.** What is counted stands second, before Wikipedia articles. In the build without accounts it begins with a plain sentence, so the first screen of a phone holds nine controls again. No sentence is cut; one says "the analytics" where it said "the analytics below".
+- `share-copy` took "Aggregate analytics" for the end of the sharing section. It ends now at Messages, which follows it in both builds.
+
+## Release 1065: the two of a duel by name, and first load under its ceiling (2026-12-26)
+
+- **First load.** The typing page reached 284 files where the ceiling is 282. The cause was one import: `share/share.js`, which every page loads, took `myBodyValue` from `social/my-picture.js` for the shared picture's body, and that module brought `og/picture.js` and `og/characters.js` with it. The value is one short field of the open profile, so `social/worn.js`, already in every first load, now gives it as `ownBody`, and `share.js` reads it there. Three files leave the first load: `first-load` passes in both builds.
+- **An open duel's page after typing** showed the maker's whole body alone above "You typed", which a reader could take for their own. The two now stand as at a finish, the reader on the left and the maker turned to face them, each with a name beneath ("You" and the codename). Decided by the coordinating session, in the owner's place, December 26, 2026. Where either picture is no character, the maker's round picture stands as before.
+- `standPair` in `social/body-stand.js` is the one piece that stands two people facing each other; a duel's finish uses it too, without names, since its list follows. Its styles moved from the practice page's sheet to `components/social.css`, since the open duel's page does not load that sheet.
+- **A duel's finish on a wide screen:** the paragraphs under the list (Report their run, Report, Watch the replay) stop at the reading width and stood at the card's left edge. They take the card's middle (`.results--run .ranked-result .place-list ~ p`). A phone was already right, being narrower than the reading width. The rule also reaches a live race's result, which has a list followed by a paragraph and would be centered the same way; that page was not staged. A ranked run's card and a quote board's card have no such list and are untouched; a ranked run was typed before and after and measured the same.
+
+## Three mends to the road at the countdown (2026-12-26)
+
+- The numeral is the road's while the road is the track: it is moved into the road's frame, in the right half, between the frame's edge and the line of progress (`--road-top`, `--road-foot`, set by `live/road-track.js` from the road's own measure), in the road's cream with a dark edge. Its size and motion are unchanged, and with no road it lies over the text as before.
+- On a phone the names are no longer a plate over the road: they stand under the text, in the place of the sentence that counts the racers, until Go.
+- At the line the rival stands 80 back and the others from 160 back, 26 apart, only where a road has more than one other car, and each comes to its true place within its first 20 letters (`games/course/road.js`, two lines). The cars take those places in the first frame: the road's first step in the countdown is a long one, since a step of no time moved nothing, which is why three cars stood on one spot.
+- `scripts/check-live.mjs` holds the first two at 320, 390, 820, and 1440, with two racers and with eight.
+
 ## Release 1064: parts of seven drawings glide (2026-12-26)
 
 - Some movements in seven drawings of The Earth and Music were written and never seen: a part came to the right place in one jump. In each drawing the rule that fades every group (`g[class]`) counts for more than a rule for one group by its class. The rules now name the element too, `g.sail` and not `.sail`.
@@ -34,6 +55,8 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Fishes, the Crab, the Sea Goat, the Scales, the Serpent Bearer, the Serpent, the Little Dog, Berenice's Hair, the Triangle, and the Raven, so that 40 of the 88 have a story. Seventy-one lines, each from a source that was opened and read again by a reader who had not written it; 16 of the 81 texts were corrected (art/constellations/sources.json)
 - Ten drawings of our own over the true places of the stars. The zodiac is whole
 - They join the nights at once, and the day's deck on March 4, 2027, when the next deck is dealt, so no day before it changes. If this release comes later than that, move FOURTH in games/constellations-day.js to the first day of a later deck before it goes out. The gate pins the first seventy days
+- Two drawings were done again before the release: Berenice's Hair is one loose braid with a narrow ribbon, since the first one read as a squid, and the Raven has quills that overlap and part at the tips, a deep bill that hooks, and claws.
+- In a child's place the Serpent Bearer's story tells of the fall from the chariot and leaves out the death (`figures/oph.js`, `child` in art/constellations/sources.json).
 
 ## Release 1060: World by World as sharp as the screen (2026-12-26)
 
@@ -134,6 +157,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - `/leagues/` is closed: `src/leagues.njk` and its data file are gone, and `_redirects` sends the old address to `/rating/#week`. Every link followed it: the menu's Weekly leagues row and the footer's, Everything in Compete, the news line, the privacy page, the guide's article and its map, and the pennant's address in the icon family (`art/icons/places.mjs`; the three lists were edited by hand to match, since the drawing scripts need a package this machine lacks).
 - The page's information button opens the guide for the part in view: the rating's article, or How the leagues work while the week is shown.
 - On a wide screen a name and its figure stay within one glance: signed in, your rating stands at the left and the season's list at the right; a visitor's list and the week keep the list pages' column, and the switch is a short pair at the left.
+- Compete's page on a phone: the fullest state a person can have, a rating with its season's line, today's gain and a league, with all four rows of On now, was 910 px tall where the bar begins at 768, so Everything in Compete lay under the bar. It now ends at 746: the season's line stands beside the rating's figure, Play and Race share a row, and rows are 48 px with the gaps between parts a little closer. No type is smaller. `play` holds it (F).
 - Most improved stays where it is: it has its own tests, languages, and filters, which the league's list cannot hold.
 - Calm: `/leagues/` gives up its ceilings; the week has its own, `rating-week`, from a first measure (42 and 85 words, 11 controls, where the old page had 52, 95 and 9); `/rating/` may show 14 controls in the first screen, for the switch (`plans/quiet.md`), and its words come down to what is measured.
 - Gates changed with what they pin: `leagues` (the page is Rating's week; the old address has a redirect and no page).

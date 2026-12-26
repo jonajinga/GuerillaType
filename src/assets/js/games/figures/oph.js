@@ -3,10 +3,13 @@ import { T, P } from "../constellations-draw.js";
 import { within, head, fist, person, scales } from "../constellations-pencil.js";
 import { tale } from "../constellations-rules.js";
 
+/* A child's place (html[data-child]) hears of the fall, and not of the death. */
+const young = typeof document !== "undefined" && !!document.documentElement?.hasAttribute?.("data-child");
+
 export const story = tale("Oph", `
   a The man who holds the Serpent is Aesculapius, the healer.
   b A bull from the sea frightened the horses of Hippolytus,
-  h and they dragged him over the rocks until he died.
+  h ${young ? "and he fell from his chariot, and lay on the ground." : "and they dragged him over the rocks until he died."}
   z Aesculapius took herbs from an ivory box.
   e Their use was learned from a snake that helped a snake.
   d Three times he touched the young man's breast,
