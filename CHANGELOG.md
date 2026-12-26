@@ -2,6 +2,17 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: Race now always has a race (tba)
+
+- GC1 of `plans/good-company.md`. In Race now, a seat that no person and no recording takes is played by the site: a pacer, one of six of the camp (`live/fill-seats.js`), drawn with its own face and marked Pacer, with the family's new sign, in the lobby, the standings, the lanes, and the finish. A screen reader hears "pacer" after its name, as it hears "recording".
+- How a pacer types is made in the browser (`live/pacer-hand.js`): a text, a speed, a manner, and a seed become a pace, five places a second, the same in every browser. It imports nothing and gives out nothing else, and nothing of a pacer is sent. Its shape was measured in `notes/trials/good-company/`, on the plan's branch.
+- The rule of stepping aside (`live/fill-seats.js`): a person before a recording, a recording before a pacer; never more than three; none beside another person; none in a room a person made. Lichen runs a little ahead of the person's own speed and Moss holds it; a first visit, with no speed yet, meets Lichen at 50, Moss at 35, and Acorn at 20.
+- A place is between people (`engine/places.js`, `placeRace`, beside `placeRows`, which is unchanged): with one person in a race nobody has a place and nobody won, and a pacer never has one. The finish then says which pacer was passed. Such a run is saved as a race and not a live race (`vs: "race"`), so it earns no race coins and none of a live race's achievements, and Stats lists it under Races.
+- The account service no longer refuses a visitor's Race now where no run is kept (`live/guest-race.ts`): it gives a fresh text of 50 words and no recording.
+- One switch, Pacers in a race, beside The road in a race. The guide's Race now gains a part on pacers; the privacy page gains a sentence and gives up as many words.
+- Seen in a browser as a visitor against a service on the building machine, at 390 and 1440, in both themes, with nobody and with one recording kept.
+- Not in this release: the road's own drawing of a pacer at the wheel, which is the racing session's; a pacer in a replay; and the room's own rule for a race one person ran, which is the racing session's too and must be in before this goes live.
+- Gate: `company`, 52 checks in node: the hand, the rule, the pacers of one race, and the finish.
 ## Release 1076: the letters come back after an apostrophe (2026-12-26)
 
 - On the site's keyboard an apostrophe is on the 123 page, and the page stayed up, so "don't" took 123, the apostrophe, ABC, and t. The letters now come back by themselves after an apostrophe, and after a space, on any page but the letters (`engine/touch-keys.js`). It is always so and reads nothing of the text ahead, as decided by the coordinating session.
