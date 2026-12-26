@@ -834,7 +834,7 @@ button.trading-card:focus-visible{outline:2px solid var(--ring,var(--focus));out
 .od-comp__row .plist__sub{white-space:nowrap}
 /* A long codename takes a second line and never runs under the points. */
 .od-comp__row .plist__who{min-width:0}
-.od-comp__row .plist__name{min-width:0;white-space:normal;overflow-wrap:anywhere}
+.od-comp__row .plist__name,.od-comp__row .plist__name .codename{min-width:0;white-space:normal;overflow-wrap:anywhere}
 .od-comp__row[aria-current]{box-shadow:inset 3px 0 0 var(--fg-0)}
 
 /* Groups, the Apple way (family F, 23 November 2026; the board's F4;
