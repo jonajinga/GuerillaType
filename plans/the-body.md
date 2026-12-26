@@ -26,7 +26,7 @@ The subject opens as one release with three units: The heart and the blood, Eati
 | --- | --- | --- | --- |
 | 1. Bones and muscles | what bones do; joints; how a muscle moves a bone | one arm that lifts one cup | written last; waits for a host |
 | 2. The heart and the blood | four chambers, valves, two pumps | one red blood cell, twice through the heart | written first; sets the look of the figure |
-| 3. Breathing | the way of the air; oxygen in, carbon dioxide out | one breath | waits for the terms of its host |
+| 3. Breathing | the way of the air; oxygen in, carbon dioxide out | one breath | can be written |
 | 4. Eating | the way through | one bite of a sandwich | written second |
 | 5. Seeing and hearing | light to the retina; sound to the cochlea | one bell that rings: its light and its sound | written third |
 | 6. The brain and the nerves | signals, there and back | the message of a touch on a prickly leaf, with no hurt drawn | waits for a host |
@@ -42,7 +42,7 @@ The owner said yes to the subject on December 26, 2026, and let the environment 
 | `www.niddk.nih.gov` | 4. Eating | Open. Its robots.txt asks for 10 seconds between pages. "The majority of information on this site is copyright free and can be freely downloaded and reproduced." |
 | `www.nei.nih.gov` | 5. Seeing | Open. Its text is in the public domain unless a page says otherwise; its graphics are not to be used. |
 | `www.nidcd.nih.gov` | 5. Hearing | Open. In the public domain unless a page says otherwise. |
-| `www.nhlbi.nih.gov` | 3. Breathing | Lets programs in. No page on reuse has been found yet, so nothing is used from it. |
+| `www.nhlbi.nih.gov` | 3. Breathing | Open. Its page on its name and logo has the rule: "Most of the information on the NHLBI website is in the public domain and can be used without restriction." Some of its images are not. |
 | `www.ninds.nih.gov` | 6. The brain and the nerves | Answers programs with a refusal, its robots.txt too. Left alone. |
 | `www.niams.nih.gov` | 1. Bones and muscles | Its robots.txt sends the reader on to `www.nih.gov`, which the environment does not reach. Not read. |
 
