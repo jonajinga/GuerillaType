@@ -15,6 +15,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 ## Two mends from the look at releases 995 to 1008 (2026-12-26)
 
+## Release 1052: the person on a shared picture is the person on the site (2026-12-26)
+
+- `plans/avatar-engine.md`, section 9, the first of what was still to do. The picture of a run made in the browser (`share/local-card.js`) dressed its person through a call of its own, which knew what was worn and nothing else: a person who had made a character with a coat, or put a color on a hat, was shown as the plain gorilla in the hat's first color. It now goes through the one call that draws a person (`lib/og/look.js`, `drawLook`), given what is worn, the colors on the parts, and the body.
+- No page's styles reach a picture file, so the coat is drawn in its fur for the card's theme: the light fur on a light card, the dark on a dark one, the measured pair of `lib/og/body.js`.
+- The body rides under the switch that what is worn rides under (Show what I wear), and only on a card that names the person. Nothing new leaves the browser: the picture is drawn there.
+- The link preview of a person's page shows the coat, and not what is worn (the coordinating session, December 26). A preview is a PNG at an address and nothing draws one on request, so each head is drawn ahead once more in each coat, in the fur for a light ground: 3,600 cards beside the 630 there are (`lib/og/head-picture.js`, `scripts/head-pictures.mjs`). A character with fur of its own takes no coat and keeps its one card. The head on a card is now drawn by the one call too, and no card's name changed, so a person with no coat keeps the address their card has.
+- The coats' cards are named only where the build says they are on the data host: `HEAD_COATS_ON` in `lib/data-origin.js`, carried to a page as `data-coats="1"` beside `data-heads`. It was added false in one commit and turned on in the next, with the public line, so that the first could ship before the files were up (`npm run head-pictures-draw`, then `npm run r2-sync`) and the second after.
+- A preview made in the person's browser and sent up is refused for good: it would put any picture at an address with the site's name on it. `plans/avatar-engine.md`, section 9, says what each of the two shows and why.
+- Gates: `share-local-png`, section F2, which reads the picture out of the card and looks for the fur and the color; `head-pictures`, section 6. Each holds its drawing to the one call.
+
 ## Release 1051: 255 long facts in six sets (2026-12-26)
 
 - The sets pages-2 to pages-7, signed by the coordinating session (notes/long-facts/), are built into src/data/long-facts/, which now holds 1,017. None is rated and none has a board. No migration.
