@@ -335,12 +335,14 @@ export function measureInPage({ content = [], cardRules = null, scope = null, ba
     if (el instanceof SVGElement && el.getScreenCTM) { const m = el.getScreenCTM(); if (m) px *= Math.hypot(m.b, m.d); }
     return px;
   }
+  const KEYBOARD = "aside.vkbd", KEYS = `${KEYBOARD} .vkbd__keys`;
+  const keyboard = { words: 0, controls: 0, share: 0, foreign: [] };
   function take(el, text, isContent) {
     const n = wordsIn(text);
-    /* The keys a finger types on (the site's keyboard on a phone) are one thing to
-       type with, as a phone's own keyboard is, and not thirty controls and words:
-       check-touch-keyboard holds their size. What stands above them counts. */
-    if (!n || el.closest(".vkbd__keys")) return;
+    /* The site's keyboard on a phone is counted by itself, as `keys` below, and
+       held to a ceiling of its own (plans/quiet.md, December 26, 2026): a page's
+       ceilings are for the page, and a phone's own keyboard was never in them. */
+    if (!n || el.closest(KEYS)) return;
     const px = sizeOf(el);
     /* A key's name on the drawn keyboard fits its cap, however small the
        drawing (the owner, December 23, 2026). The keyboard's own gate,
@@ -349,6 +351,7 @@ export function measureInPage({ content = [], cardRules = null, scope = null, ba
     const least = el.closest(".live-kb__lbl") ? 6 : minText;
     if (px < least - 0.05) tinyList.push({ name: nameOf(el), px: Math.round(px * 10) / 10, text: clip(text) });
     if (isContent) { contentWords += n; return; }
+    if (el.closest(KEYBOARD)) { keyboard.words += n; return; }
     words += n;
     const where = regionOf(el);
     wordsBy.set(where, (wordsBy.get(where) || 0) + n);
@@ -514,8 +517,7 @@ export function measureInPage({ content = [], cardRules = null, scope = null, ba
   for (const el of root.querySelectorAll(SELECTOR)) {
     /* In the Tab order but not something to press: a region that scrolls, a group. */
     if (!pressable(el) || inGrid.has(el)) continue;
-    /* The keys to type on are one thing (take, above). */
-    if (el.closest(".vkbd__keys")) continue;
+    if (el.closest(KEYS)) continue;
     const own = shownBox(el);
     const more = [...[...(el.labels || [])].map(shownBox).filter(Boolean), ...(own ? stretchOf(el) : [])];
     const parts = own ? [own, ...more] : more;
@@ -583,11 +585,21 @@ export function measureInPage({ content = [], cardRules = null, scope = null, ba
     if (small) smallList.push({ name: nameOf(x.el), w: near(w), h: near(h), text: clip(x.el.getAttribute("aria-label") || x.el.textContent || x.el.value || x.el.getAttribute("title") || ""), why });
     const iw = Math.min(x.r, vw) - Math.max(x.l, 0), ih = Math.min(x.b, vh) - Math.max(x.t, 0);
     if (iw > 0 && ih > 0 && iw * ih >= (x.w * x.h) / 2) {
+      if (x.el.closest(KEYBOARD)) { keyboard.controls++; continue; }
       first++;
       const part = x.el.closest("dialog, header, nav, footer, main, aside");
       const where = part ? nameOf(part) : "body";
       firstBy.set(where, (firstBy.get(where) || 0) + 1);
     }
+  }
+
+  /* Only the keyboard's own parts may stand in it: a word or a control of the
+     page put there would be counted nowhere. */
+  const board = document.querySelector(KEYBOARD);
+  if (board && drawn(board)) {
+    keyboard.share = Math.round((board.getBoundingClientRect().height / vh) * 1000) / 1000;
+    const own = (el) => { for (let a = el; a && a !== board; a = a.parentElement) if ([...a.classList].some((c) => c.startsWith("vkbd__"))) return true; return false; };
+    for (const el of board.querySelectorAll("*")) if (!own(el) && (pressable(el) || [...el.childNodes].some((t) => t.nodeType === 3 && HAS_WORD.test(t.nodeValue)))) keyboard.foreign.push(nameOf(el));
   }
 
   /* ── the page ──────────────────────────────────────────────────── */
@@ -620,6 +632,7 @@ export function measureInPage({ content = [], cardRules = null, scope = null, ba
     first,
     screens: Math.round((tall / vh) * 10) / 10,
     tabs,
+    keyboard,
     barShown: !!barEl && barEl.checkVisibility(VIS),
     /* Dialogs open at once. A dialog opened inside another counts as
        one layer with it only when it takes the outer's place: outside

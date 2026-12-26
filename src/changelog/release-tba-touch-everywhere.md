@@ -10,3 +10,5 @@ labels: [typing-test, lessons, library, settings]
 - Better: A test of figures starts on the figures.
 - Better: Picture stories typed in a child's place have larger keys.
 - Better: For a language these keys cannot type, such as Vietnamese, your phone's keyboard opens as before.
+- New: Where a game mixes your language with English words, one key beside 123 changes the alphabet, and the keys turn by themselves when they can.
+- Fixed: All Hands shows every machine on a phone held sideways and on a small tablet.

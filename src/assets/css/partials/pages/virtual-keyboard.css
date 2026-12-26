@@ -121,6 +121,7 @@ body:has(#tt-key-card[open]) .vkbd{transform:translateY(100%)}
 }
 .vkbd__key .icon{width:1.375rem;height:1.375rem}
 .vkbd__key--mod .vkbd__cap{background:var(--bg-2);color:var(--fg-1);font-family:var(--font-sans);font-size:clamp(.8125rem, calc(var(--key-h) * .3), 1.125rem)}
+.vkbd__key--alphabet .vkbd__cap{font-size:.8125rem;letter-spacing:-.01em}
 /* Shift and Backspace stand a little apart from the letters beside them. The
    room between is still theirs to touch. */
 .vkbd__key--apart.vkbd__key--shift{padding-right:11px}
@@ -217,6 +218,10 @@ body:has(#tt-key-card[open]) .vkbd{transform:translateY(100%)}
 @media (max-height:500px){
   .vkbd{--key-h:calc(clamp(28px, 8.2svh, 32px) * var(--size, 1));--bar-h:30px;max-width:720px}
   .vkbd__cap{font-size:1.0625rem}
+  /* The keys keep to the middle, and their ground runs the whole width. */
+  .vkbd::before,.vkbd::after{content:"";position:absolute;top:-1px;bottom:0;width:max(0px, calc(50vw - 50%));background:var(--bg-1);border-top:1px solid var(--rule)}
+  .vkbd::before{right:100%}
+  .vkbd::after{left:100%}
 }
 
 /* The page keeps the keyboard's height clear under the text. */

@@ -13,6 +13,7 @@ import { layoutTitle } from "../engine/layouts.js";
 import { resolveBuild } from "./build.js";
 import { wornFor } from "./parts.js";
 import { inChildRoom } from "../room.js";
+import { baseLetter } from "../engine/plain-keys.js";
 
 /* Where it comes up first: everywhere a person types (the owner, December 25,
    2026). A place taken out of this list starts with the phone's own again. */
@@ -33,10 +34,27 @@ export function siteKeyboard(place, p = prefs()) {
 export const onPhones = (p = prefs()) => tapChoice(p.mobileKeyboard) === "off" && isMobileLike();
 /* The layout to draw for a text: the person's, or one of its script; "" where
    no layout here types it, and the phone's own keyboard is the one to use. */
-export function layoutToTap(chosen, needed) {
+export function layoutToTap(chosen, needed, lang = "") {
   if (layoutFits(chosen, needed)) return chosen;
-  const other = layoutFor(needed);
+  const other = layoutFor(needed, lang);
   return !other && tapChoice(prefs().mobileKeyboard) === "on" ? chosen : other;
+}
+/* The same for a round of a game, whose letters are those of its own words:
+   { id, needed }, or null where the device's own keyboard serves. A game takes
+   a plain letter for an accented one (games/letters.js), so a language with too
+   many accents to lie under the keys (Vietnamese) is typed with plain ones. */
+export function keysForRound(chosen, letters, lang = "") {
+  const plain = Array.from(letters, (c) => (/^[a-z]$/i.test(baseLetter(c)) ? baseLetter(c) : c)).join("");
+  for (const needed of [letters, plain]) {
+    const id = layoutFits(chosen, needed) ? chosen : layoutFor(needed, lang);
+    if (id) return { id, needed };
+  }
+  /* Two alphabets in one round, the words' and the game's own English: keys for
+     each, and one key to go between them. */
+  const latin = letters.replace(/[^\p{Script=Latin}]/gu, ""), rest = letters.replace(/\p{Script=Latin}/gu, "");
+  if (!latin || !/\p{L}/u.test(rest)) return null;
+  const first = keysForRound(chosen, rest, lang), second = first && keysForRound(chosen, latin, "en");
+  return second ? { ...first, second: { layout: second.id, needed: second.needed } } : null;
 }
 const choose = (v) => { writePreference("mobileKeyboard", v); rememberTap(v); };
 export const usePhones = () => choose("off");

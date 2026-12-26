@@ -110,6 +110,9 @@ export default {
   sounds,
   score: (mode) => (mode === "calm" ? null : FIRE),
   ownsLine: true,
+  /* The cards and the flare are English in every language. Tonight's words, and
+     a list chosen for the watch, are English too. */
+  wordsFrom: (mode) => (mode === "tonight" || (mode === "watch" && listNow()) ? null : mode === "watch" ? "fire-watch" : "fire"),
   needed: "abcdefghijklmnopqrstuvwxyz ",
   /* The game board (lb/game-post.js): Tonight played again on this device
      asks for no ticket, and its card says why it was not posted. */
@@ -320,7 +323,7 @@ export default {
     }
     function nextKey() {
       const c = s.target;
-      api.nextKey(s.card ? s.card[s.cardAt] : s.flareAt ? "flare"[s.flareAt] : c ? [...c.text][c.done] : null);
+      api.nextKey(s.card ? s.card[s.cardAt] : s.flareAt ? "flare"[s.flareAt] : c ? [...c.text][c.done] : null, s.phase === "rest" ? "k" : null);   // the cards are English
     }
     function paint() { paintLine(); paintHud(); paintRest(); nextKey(); }
 

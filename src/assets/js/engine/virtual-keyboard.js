@@ -45,6 +45,7 @@ import { offerKeys } from "../keyboards/touch-choice.js";
 
 let host = null, area = null, bar = null, mounted = false, opts = {};
 let L = null;               // the layers for the layout and text
+let sides = [], side = 0, byHand = false;   // a text in two alphabets: the layers of each, the one shown, and whether a finger chose it
 let nextCh = null, free = false;
 let keys = [], boxes = null, old = [];
 let lastPointerAt = -1e9, ro = null, off = null;
@@ -82,6 +83,7 @@ const T = createTouchKeys({
   changed(s) { if (host.dataset.layer !== String(s.layer)) draw(); else label(); },
   lit(k, on) { if (!k.el) return; k.el.classList.toggle("is-down", on); if (on && dress) dress.press(k.el); },
   peek,
+  turn() { byHand = true; turnTo(1 - side); },
   open: openRow,
   close() { const p = pop(); if (p) { p.hidden = true; p.textContent = ""; } },
   next: () => nextCh,
@@ -92,6 +94,9 @@ const pop = () => host && host.querySelector(".vkbd__pop");
 /* mountVirtualKeyboard({ layout, needed, lights, onClose, ... })
    layout    a layout id (the numpad has no letters, so QWERTY stands in);
    needed    the characters the text may ask for, so each has a key;
+   second    { layout, needed } for a text in two alphabets, which no layout
+             types: a key beside the space bar goes from one to the other, and
+             the keys turn by themselves when the next letter is in the other;
    lights    "next" marks the next key, as the on-screen keyboard does;
    fingers   true where the next key is lit in the color of the finger for it,
              in a lesson that teaches keys;
@@ -112,6 +117,8 @@ export function mountVirtualKeyboard(o = {}) {
   free = opts.free === true;
   const id = getLayout(opts.layout) ? opts.layout : "qwerty";
   L = typingLayers(id, opts.needed || "");
+  sides = opts.second ? [L, typingLayers(opts.second.layout, opts.second.needed)] : [];
+  side = 0; byHand = false;
   if (!mounted || !host || !document.body.contains(host)) {
     const stale = document.getElementById("tt-vkbd");
     if (stale) stale.remove();
@@ -276,6 +283,21 @@ const sign = (c) => typed({ base: c, shift: c, alts: [] });
 const SPACE = () => ({ ...sign(" "), cls: "vkbd__key--space" });
 const act = (action, cls, u, more = {}) => ({ action, cls: `vkbd__key--mod vkbd__key--${cls}`, u, ...more });
 
+/* The other alphabet: the same places, other letters. The key that goes there
+   shows its first letters, as the one for figures shows 123. */
+const ALPHABET = [[/\p{Script=Latin}/u, "ABC"], [/\p{Script=Cyrillic}/u, "АБВ"], [/\p{Script=Greek}/u, "ΑΒΓ"]];
+const alphabetOf = (l) => (ALPHABET.find(([is]) => l.rows.flat().some((k) => is.test(k.base))) || [])[1] || "";
+function turnTo(n) {
+  if (!sides[n] || n === side) return;
+  side = n; L = sides[n];
+  host.dataset.layout = L.layout;
+  if (T.state.layer !== "letters") T.state.layer = "letters";
+  if (dress) dress.turned(L.layout);
+  draw();
+}
+/* Which of the two a letter is in; with none to type, the text's own. */
+const sideOf = (ch) => { const at = (sides[side].reach(ch) || {}).layer === "letters" ? side : 1 - side; return (sides[at].reach(ch) || {}).layer === "letters" ? at : side; };
+
 /* The keys of the layer now shown, row by row. */
 function rowsNow() {
   const W = L.width, layer = T.state.layer, dot = { ...typed(L.period), alts: L.period.alts };
@@ -287,18 +309,19 @@ function rowsNow() {
   let rows;
   if (layer === "letters") {
     rows = L.rows.map((r) => r.map(typed));
+    const turn = sides.length ? [act("alphabet", "alphabet", 1.2, { label: alphabetOf(sides[1 - side]), aria: `Letters: ${alphabetOf(sides[1 - side])}` })] : [], less = turn.length * 1.2;
     const last = rows.length - 1;
-    if (L.modsBelow) rows.push([page(1.2), shift(1.3), sign(","), { ...SPACE(), u: W - 7 }, dot, back(1.3), ret(1.2)]);
+    if (L.modsBelow) rows.push([page(1.2), shift(1.3), ...turn, sign(","), { ...SPACE(), u: W - 7 - less }, dot, back(1.3), ret(1.2)]);
     else {
-      const side = Math.max(1, (W - rows[last].length) / 2);
-      rows[last] = [apart(shift(side)), ...rows[last], apart(back(side))];
-      rows.push([page(1.5), sign(","), { ...SPACE(), u: W - 5 }, dot, ret(1.5)]);
+      const wide = Math.max(1, (W - rows[last].length) / 2);
+      rows[last] = [apart(shift(wide)), ...rows[last], apart(back(wide))];
+      rows.push([page(1.5), ...turn, sign(","), { ...SPACE(), u: W - 5 - less }, dot, ret(1.5)]);
     }
   } else {
     rows = L.pages[layer].map((r, ri) => r.map((c, ci) => ({ ...sign(c), pg: `${ri}-${ci}` })));
     const side = Math.max(1.5, (W - rows[2].length) / 2);
     rows[2] = [page(side), ...rows[2], apart(back(side))];
-    rows.push([act("layer", "layer", 1.5, { to: "letters", label: "ABC", aria: "Letters" }), sign(","), { ...SPACE(), u: W - 5 }, dot, ret(1.5)]);
+    rows.push([act("layer", "layer", 1.5, { to: "letters", label: alphabetOf(L) || "ABC", aria: "Letters" }), sign(","), { ...SPACE(), u: W - 5 }, dot, ret(1.5)]);
   }
   return opts.look && opts.look.form === "split" ? rows.map(cut) : rows;
 }
@@ -395,10 +418,15 @@ function peek(k, id) {
 }
 
 /* The next key to press, marked as the on-screen keyboard marks it:
-   the key, and Shift or the page key when it takes one. */
-export function highlightNextKey(ch) {
+   the key, and Shift or the page key when it takes one. In a text of two
+   alphabets the keys turn to the one it is in; `near`, where no letter is
+   asked for yet, is one of those the person may choose from. */
+export function highlightNextKey(ch, near = null) {
   nextCh = ch == null ? null : ch;
   if (!mounted || !host) return;
+  if (sides.length && nextCh !== " ") {
+    if (nextCh != null) { byHand = false; turnTo(sideOf(nextCh)); } else if (!byHand) turnTo(near ? sideOf(near) : 0);
+  }
   area.querySelectorAll(".is-next, .is-hold").forEach((k) => k.classList.remove("is-next", "is-hold"));
   if (opts.lights !== "next" || nextCh == null || !L) return;
   const mark = (el, cls = "is-next") => { if (el) el.classList.add(cls); }, find = (f) => (keys.find(f) || {}).el, layer = T.state.layer, shift = T.state.shift;

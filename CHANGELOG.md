@@ -10,7 +10,21 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - `tt:first-test` holds the choice as `tk` 1 or 0, or not at all, when the device decides. It is written where the choice is made, so Close in a game holds for the next test's first paint.
 - The bar at a phone's foot stands on the keys until a run begins, so the way to the rest of the site stays in sight. It goes with the first letter, and no key moves. In a game and a story it gives way, as before.
 - The first paint shows Use the site's keyboard to somebody who closed it, so nothing under the text moves.
+- Two alphabets: where a round's words are in another script and the game adds English ones (Keep the Fire's cards and flare, Catch the Word's freeze and clear), the keyboard has letters for both, and one key beside 123 goes between them. The keys turn by themselves when the next letter is in the other alphabet, and turn back when its word is done. Until now those rounds were left to the phone's keyboard.
+- All Hands on the site's keys: on a phone held sideways the machines stand beside the sky and the order, where the second row had been under the keys; and on a small tablet it keeps the smaller spaces of a phone.
+- Resume shuts the panel of sizes, which had stayed open in play. On a phone held sideways the keyboard's ground runs the whole width.
+- `calm` counts the site's keyboard by itself, against a ceiling of its own (`scripts/lib/calm/keyboard-ceiling.json`): the controls and words of its bar, and its share of the screen at two sizes of phone. A page's ceilings are for the page. The coordinating session decided it (`plans/quiet.md`).
 - Left with the device's keyboard: an answer typed in a course unit, search, and every form. First keys has large drawn keys of its own to press.
+
+## Release tba (keys-letters): the keys have the letters of the words (2026-12-25)
+
+- A fault of release 980, found on the live site by the coordinating session: Russian, Ukrainian, and Greek words came over QWERTY, and the list of layouts did not offer theirs. Each game told the keyboard it needed a to z, whatever its words were.
+- A round's keys are chosen by the letters of its own words (`roundKeys` in `games/shell.js`, `keysForRound` in `keyboards/touch-choice.js`): the person's layout if it types them all, else the one made for the language, else the first of its script, else the device's own keyboard. The choice is made in the tap that starts the round, from the words the start screen has read; where they came late, it is made again before the count.
+- Two alphabets in one round are typed by no layout: Keep the Fire's cards and flare, and Catch the Word's freeze and clear, are English in every language. Those rounds keep the device's keyboard in Russian, Ukrainian, Greek, and the others not written in Latin letters.
+- `layoutFits` holds a letter to its case: the Hebrew layout types only Latin capitals, and was offered for English.
+- An accent is typed by its plain letter in a game. A letter with no plain one to stand for it (ß, ł, œ, ı, æ, đ) lies under a press held on their base letter. A language with too many accents for that, Vietnamese, is typed with its plain letters.
+- The Paused card stands whole in a short arena: its buttons side by side, its name over them, and it scrolls where the keys are made very large. It was cut at the top at 320 by 568 and at 844 by 390, and lay over the layout's name and Close.
+- Gate: `touch-keyboard`, sections A and F: the letters of 40 languages, a race begun by touch in each, the other games in another alphabet, and the card at five sizes.
 
 ## Release 994: a finished run never reads 900,000 wpm (2026-12-25)
 

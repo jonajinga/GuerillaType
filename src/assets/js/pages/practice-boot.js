@@ -4079,7 +4079,7 @@ function startEngine(target) {
      where it is made of one, since a timed test draws more words. Known before
      the engine is, which then waits for no tap to raise a keyboard. */
   tapNeeds = (Array.isArray(target) ? target.join(" ") : String(target || "")) + (listRun() ? mixLists(state.language).map(listChars).join("") : "");
-  tapping = siteKeyboard("text", (getActive() || profile).preferences || {}) ? layoutToTap(runLayout(), tapNeeds) : "";
+  tapping = siteKeyboard("text", (getActive() || profile).preferences || {}) ? layoutToTap(runLayout(), tapNeeds, listRun() && /^[a-z]{2}-/.test(state.language) ? state.language.slice(0, 2) : "") : "";
   if (tapping) inputEl.setAttribute("inputmode", "none"), inputEl.setAttribute("readonly", "");
   engine = new TypingEngine({
     /* A Wikipedia article's signs no key types: passed over. */

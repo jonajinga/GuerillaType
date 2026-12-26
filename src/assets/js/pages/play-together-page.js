@@ -24,7 +24,8 @@ import { PACE, clampPace, paceOf, paceWeight } from "../games/pace.js";
 import { attachInput } from "../engine/input-capture.js";
 import { plainKey, baseLetter } from "../engine/plain-keys.js";
 import { mountVirtualKeyboard, unmountVirtualKeyboard, highlightNextKey } from "../engine/virtual-keyboard.js";
-import { siteKeyboard, layoutToTap, usePhones, touchLook } from "../keyboards/touch-choice.js";
+import { siteKeyboard, keysForRound, usePhones, touchLook } from "../keyboards/touch-choice.js";
+import { loadWords, wordsGot, roundLetters } from "../games/words.js";
 import { setSoundPrefs, soundPrefsOf, playKey, playMistake } from "../engine/sounds.js";
 import { activeClock } from "../engine/active-time.js";
 import { FLAG_WPM } from "../engine/limits.js";
@@ -399,6 +400,9 @@ function layout() {
 for (const [t, e] of [[window, "resize"], [window.visualViewport, "resize"], [window.visualViewport, "scroll"]]) if (t) t.addEventListener(e, layout);
 document.addEventListener("touchmove", (e) => { if (!$("tg-arena").hidden && !(e.target.closest && e.target.closest(".vkbd"))) e.preventDefault(); }, { passive: false });
 
+/* The words' letters choose the keys, in the tap that begins. */
+if (siteKeyboard("game")) for (const g of GAMES) loadWords(g.wordsFrom);
+
 async function begin() {
   if (state === "loading" || state === "play") return;
   state = "loading"; root.dataset.state = "play";
@@ -406,10 +410,11 @@ async function begin() {
   $("tg-start").hidden = true; $("tg-end").hidden = true; $("tg-arena").hidden = false; $("tg-ask").hidden = true;
   document.documentElement.classList.add("gx-lock");
   try { $("tg-input").focus({ preventScroll: true }); } catch { /* no focus */ }
-  const tapped = siteKeyboard("game") && layoutToTap(((getActive() || {}).settings || {}).layout || "qwerty", game.needed);
+  const words = wordsGot(game.wordsFrom), lang = words ? words.lang : "en", own = typeof game.needed === "function" ? game.needed("", lang) : game.needed;
+  const tapped = siteKeyboard("game") && keysForRound(((getActive() || {}).settings || {}).layout || "qwerty", lang === "en" ? own : roundLetters(words, own), lang);
   if (tapped) {
     /* A round together has no pause, so the layout is a name here. */
-    mountVirtualKeyboard({ input: $("tg-input"), layout: tapped, needed: game.needed, lights: "next", look: touchLook(), still: () => true, onHeight: layout, onClose: () => { vkbd = false; usePhones(); layout(); } });
+    mountVirtualKeyboard({ input: $("tg-input"), layout: tapped.id, needed: tapped.needed, second: tapped.second, lights: "next", look: touchLook(), still: () => true, onHeight: layout, onClose: () => { vkbd = false; usePhones(); layout(); } });
     vkbd = true;
   }
   Object.keys(hudWas).forEach((k) => delete hudWas[k]);

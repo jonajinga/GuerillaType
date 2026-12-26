@@ -26,6 +26,7 @@
           peek(k, id)    show its letter over the finger; null takes it away
           open(k, list), close()    the row of accents
           next()         the text's next letter, or null
+          turn()         the other alphabet, where the text has two
           free()         true where there is no text to keep to
    A key is { action, base, shift, alts, to }: action "" types. */
 
@@ -81,6 +82,8 @@ export function createTouchKeys(h, { after = (ms, f) => setTimeout(f, ms), stop 
     } else if (k.action === "layer") {
       f.was = s.layer;
       set({ layer: k.to, shift: s.shift === "once" ? "off" : s.shift });
+    } else if (k.action === "alphabet") {
+      h.turn();
     } else if (k.action) {
       h.press(k.action); f.down = k.action; others(f);
       if (k.action === "Backspace") again(f);
