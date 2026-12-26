@@ -2,6 +2,14 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: a room of a game with friends carries how each seat looks (2026-12-26)
+
+- No public entry: this shows nothing by itself. It joins with Keep the Fire's four friends, whose session draws from it.
+- A room of Boss raid, Tug of War, or Keep the Fire with friends carried a seat's picture and nothing with it, so every seat was a plain head. As a signed-in person comes in, `play/routes.ts` now reads what their picture wears and their body (`looksByHandle`, one read) and their flag (one read), as a race's room does, and passes them in three headers. The room keeps them in a table of its own by the person's key (`look` in `play/seats.ts`), written again each time that person's socket is accepted, so a change between rounds shows in the next, and a person who shows nothing has no row. A room made before this gains the table when it is first written.
+- Before each `room` message the room sends `{ t: "look", list }`, one row for each seat that has anything: `handle`, `pic`, and where they exist `worn`, `flagCc`, and `body`. The seat's row in `room` is unchanged, and a page from before this drops the new message whole. `together/net-room.js` takes it and remembers it where every place reads a person's look (`noteWorn`, `noteFlags`), so whoever draws a seat asks `wornBy(handle)` and `bodyBy(handle)` and reads no message. A guest keeps the letter.
+- The privacy page's paragraph on games played together now names what the room holds: the picture with what it wears, the flag, and the character's body. The words are the coordinating session's, in the owner's place (December 26, 2026). A room's look goes when the room goes.
+- Measured: the Worker's typecheck; the play, play-cost, and live tests, 191 passed, with a new test that the message comes before the room, names only the seat that has something, and leaves the seat's row as it was.
+
 ## Release tba: other people stand whole (2026-12-26)
 
 - The first release of other people's bodies (`plans/gorilla-body.md`), in the places the coordinating session named: the public profile, the open duel, a duel's finish, a gift and the gift exchange, and a live race's lobby. **Nothing new is read or sent.** The body already came with the picture in every one of these answers (`looksByHandle`, release 986), and a live room's second look message carries it.
