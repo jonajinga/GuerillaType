@@ -905,12 +905,20 @@ export class RaceRoom extends RoomBase<Att> {
 
   /* The results, from the replays, listed best first: counted by time,
      to the millisecond (engine/places.js), then not counted, then did not
-     finish. Two with the same time share a place. */
+     finish. Two with the same time share a place.
+
+     A race one person ran has no place: there was nobody to be placed
+     among. Recordings and pacers are drawn by the page and hold no seat
+     here, so a room with one racer is such a race, and its row carries
+     place 0, which the list shows as no number and which is stored so
+     (finish). Two people who raced are placed as before, whether or not
+     both finished. */
   private resultList() {
     const order = (st: string) => (st === "counted" ? 0 : st === "not counted" ? 1 : 2);
     const rows = this.seats().filter((s) => s.racer).sort((a, b) => order(a.state) - order(b.state) || a.n - b.n)
       .map((s) => ({ n: s.n, wpm: s.wpm ?? 0, acc: s.acc ?? 0, ms: s.ms ?? 0, state: s.state, counted: s.state === "counted" }));
-    return placed(rows).map((r) => ({ n: r.n, place: r.place, wpm: r.wpm, acc: r.acc, ms: r.ms, state: r.state }));
+    const alone = rows.length < 2;
+    return placed(rows).map((r) => ({ n: r.n, place: alone ? 0 : r.place, wpm: r.wpm, acc: r.acc, ms: r.ms, state: r.state }));
   }
 
   private async finish() {

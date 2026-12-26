@@ -111,6 +111,8 @@ describe("the first count", () => {
     await env.DB.batch([
       env.DB.prepare("INSERT INTO live_races (id, code, round, kind, board, seed, maker_id, started_at) VALUES ('r612b', 'C', 1, 'open', 'words-25', 1, ?, ?)").bind(a.u.id, `${day(1)}T10:00:00.000Z`),
       env.DB.prepare("INSERT INTO live_race_runs (race_id, user_id, handle, wpm, acc, ms, log) VALUES ('r612b', ?, 'x', 60, 99, 20000, '')").bind(a.u.id),
+      /* A second racer: a race one person ran is not counted as a live race. */
+      env.DB.prepare("INSERT INTO live_race_runs (race_id, user_id, handle, wpm, acc, ms, log) VALUES ('r612b', NULL, 'y', 55, 98, 22000, '')"),
     ]);
     await post(a, "/trade/start", { earned: claims });
     const refs = (await env.DB.prepare("SELECT ref FROM trade_credits WHERE user_id = ? ORDER BY ref").bind(a.u.id).all<any>()).results.map((r) => r.ref);

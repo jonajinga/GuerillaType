@@ -269,8 +269,9 @@ async function onRecord(env: Env, userId: string, refs: string[]): Promise<Set<s
     let all = 0;
     try {
       const { results } = await env.DB.prepare(
+        /* A race one person ran earns nothing as a live race: only races with a second run in them are counted. */
         `SELECT substr(l.started_at, 1, 10) AS day, COUNT(*) AS n FROM live_race_runs r JOIN live_races l ON l.id = r.race_id
-          WHERE r.user_id = ? GROUP BY day`,
+          WHERE r.user_id = ? AND (SELECT COUNT(*) FROM live_race_runs o WHERE o.race_id = r.race_id) >= 2 GROUP BY day`,
       ).bind(userId).all<{ day: string; n: number }>();
       for (const x of results ?? []) { byDay.set(x.day, Number(x.n) || 0); all += Number(x.n) || 0; }
     } catch { /* no table yet: nothing counted */ }

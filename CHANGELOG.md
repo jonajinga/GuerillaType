@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: a race one person ran has no place and earns no race coins (2026-12-26)
+
+- The room stored the one racer of a race alone as 1st, and a page that read the stored place took it for a win. A room with one racer now gives place 0 in its results and stores it (`workers/api/src/live/room.ts`, `resultList`): recordings and pacers are drawn by the page and hold no seat in the room. Two people who raced are placed as before, whether or not both finished. `place IS NOT NULL` still means a counted run everywhere it is read.
+- Race coins are credited from the service's own count of a day's races (`social/trading-post.ts`). That count now leaves out a race with one run in it, so a race alone earns none, and the live-race achievements count the same races.
+- To be joined with the pacers' change, which makes the page say the same: until then a page still claims a coin for a race against recordings, and the service no longer credits it.
+- Two of the service's coin tests gave each race one run; each has a second racer now, and one test holds that a race alone earns nothing. The room's rule has no test of its own yet.
+
 ## Release 1076: the letters come back after an apostrophe (2026-12-26)
 
 - On the site's keyboard an apostrophe is on the 123 page, and the page stayed up, so "don't" took 123, the apostrophe, ABC, and t. The letters now come back by themselves after an apostrophe, and after a space, on any page but the letters (`engine/touch-keys.js`). It is always so and reads nothing of the text ahead, as decided by the coordinating session.

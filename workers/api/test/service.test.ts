@@ -347,6 +347,11 @@ describe("a live race's coins pay through the Trading Post, as the service count
       await env.DB.prepare(`INSERT INTO live_races (id, code, round, kind, board, seed, maker_id, started_at, ended_at) VALUES (?, ?, 1, 'duel', 'words-25', 1, NULL, ?, ?)`).bind(`COIN-${i}AAA.1`, `COIN-${i}AAA`, new Date().toISOString(), new Date().toISOString()).run();
       await env.DB.prepare(`INSERT INTO live_race_runs (race_id, user_id, handle, wpm, acc, ms, log) VALUES (?, ?, ?, 60, 97, 15000, 'x')`).bind(`COIN-${i}AAA.1`, a.u.id, a.u.handle).run();
     }
+    /* A race one person ran earns nothing: there are two races here, each with one run. */
+    const alone = await (await call("POST", "/trade/earn", a.h, { earned: ids })).json<any>();
+    expect(alone.credited).toBe(0);
+    /* A second racer in each, and they count. */
+    for (let i = 0; i < 2; i++) await env.DB.prepare(`INSERT INTO live_race_runs (race_id, user_id, handle, wpm, acc, ms, log) VALUES (?, NULL, 'AnotherRacer', 50, 96, 18000, 'x')`).bind(`COIN-${i}AAA.1`).run();
     const two = await (await call("POST", "/trade/earn", a.h, { earned: ids })).json<any>();
     expect(two.credited).toBe(4);
     const again = await (await call("POST", "/trade/earn", a.h, { earned: [...ids, `race:${day}:11`] })).json<any>();
