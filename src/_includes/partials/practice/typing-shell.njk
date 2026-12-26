@@ -930,9 +930,11 @@
             inp.setAttribute("readonly", "");
             if (window.__ttEarlyKeys) window.__ttEarlyKeys(ft.kd, inp);
           } else if (touch && ft.tk === 0) {
-            /* The way back to them, for who closed them: its room from the first. */
+            /* The way back to them, for who closed them: its room from the first.
+               A long text pushes it down as it comes, so it is seen when it is
+               where it will stay (paintUseKeys, pages/practice-boot.js). */
             var back = d.getElementById("tt-use-keys");
-            if (back) back.hidden = false;
+            if (back) { back.style.visibility = "hidden"; back.hidden = false; }
           }
         } catch (e0) {}
         d.documentElement.removeAttribute("data-foot-wait");

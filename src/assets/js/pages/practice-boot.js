@@ -5507,7 +5507,12 @@ const needsTap = () => isMobileLike() && !tapping;
 /* The way back to them, for who chose the phone's own (keyboards/touch-choice.js):
    under the text, before a run. */
 const useKeysBtn = document.getElementById("tt-use-keys");
-function paintUseKeys() { if (useKeysBtn) useKeysBtn.hidden = !onPhones(); }
+function paintUseKeys() {
+  if (!useKeysBtn) return;
+  useKeysBtn.hidden = !onPhones();
+  /* Its room was kept from the first paint, and the text is in its place now. */
+  if (useKeysBtn.style.visibility) requestAnimationFrame(() => requestAnimationFrame(() => { useKeysBtn.style.visibility = ""; }));
+}
 if (useKeysBtn) useKeysBtn.addEventListener("click", () => {
   useSites();
   paintUseKeys();
