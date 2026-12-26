@@ -366,19 +366,44 @@ html:not([data-signed-in]) .ev .mc-rows > [data-signed-in-only]:first-child + li
 
 /* Your standing, first on Compete's page (src/menu.njk; pages/compete-stand.js;
    plans/competing.md, release 3). A quiet card, as Rating's own is, and a
-   link to it. Its room stands from the first paint for someone signed in,
-   so the menu under it does not move when the answer comes. */
-.cp-stand{display:flex;flex-direction:column;gap:var(--space-1);min-height:calc(8.4rem + 1.05 * clamp(2.75rem,2rem + 3vw,4rem));max-width:34rem;margin:0 0 var(--space-4);padding:var(--space-4) var(--space-5);border-radius:calc(var(--radius) * 2);background:var(--bg-1);color:var(--fg-0);text-decoration:none;font-family:var(--font-sans)}
+   link to it. The page knows before its first paint whether the person had
+   a rating at the last visit and whether its line was drawn (data-stand,
+   "line" or "plain"), and keeps the card's room from then, so the menu
+   under it does not move when the answer comes. Its text starts where the
+   rows under it start. From 1024 px the card and Play stand on one row
+   across the page, the card two thirds and Play one third and as tall. */
+.cp-stand{display:flex;flex-direction:column;gap:var(--space-1);margin:0 0 var(--space-4);padding:var(--space-4) .9rem;border-radius:16px;background:var(--bg-1);color:var(--fg-0);text-decoration:none;font-family:var(--font-sans)}
 .cp-stand[hidden]{display:none}
-html[data-signed-in]:not([data-child]) .cp-stand[hidden]{display:flex;visibility:hidden}
+[data-stand] > .cp-stand{min-height:calc(4.6rem + 1.05 * clamp(2.75rem,2rem + 3vw,4rem))}
+[data-stand="line"] > .cp-stand{min-height:calc(7.9rem + 1.05 * clamp(2.75rem,2rem + 3vw,4rem))}
+[data-stand] > .cp-stand[hidden]{display:flex;visibility:hidden}
 .cp-stand:hover{background:var(--bg-2)}
 .cp-stand__label{font-size:var(--fs-200);color:var(--fg-2);line-height:1.4}
 .cp-stand__row{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 var(--space-3)}
 .cp-stand__big{font-size:clamp(2.75rem,2rem + 3vw,4rem);font-weight:var(--fw-bold);letter-spacing:-.03em;line-height:1.05;font-variant-numeric:tabular-nums}
-.cp-stand__big.is-none{font-size:var(--fs-500);font-weight:var(--fw-regular);letter-spacing:0;color:var(--fg-1);line-height:1.4}
 .cp-stand__of{font-size:var(--fs-400);font-weight:var(--fw-semibold);color:var(--fg-1);font-variant-numeric:tabular-nums}
-.cp-stand__line{display:block;width:100%;height:2.25rem;margin-top:var(--space-1);color:var(--fg-2);overflow:visible}
-.cp-stand__line[hidden]{display:none}
-.cp-stand__figs{display:flex;flex-wrap:wrap;gap:var(--space-1) var(--space-5);margin-top:auto;font-size:var(--fs-200);font-variant-numeric:tabular-nums}
-.cp-stand__fig[hidden]{display:none}
+.cp-stand__chart{position:relative;display:block;height:2.75rem;margin:var(--space-1) .3rem var(--space-1) 0}
+.cp-stand__chart[hidden]{display:none}
+.cp-stand__chart svg{display:block;width:100%;height:100%;overflow:visible}
+.cp-stand__ground{fill:color-mix(in srgb, var(--fg-0) 7%, transparent)}
+.cp-stand__base{stroke:color-mix(in srgb, var(--fg-0) 30%, transparent);stroke-width:1;stroke-dasharray:3 3}
+.cp-stand__path{stroke:var(--fg-0);stroke-width:2}
+.cp-stand__dot{position:absolute;right:0;top:0;width:.55rem;height:.55rem;margin:-.275rem -.275rem 0 0;border-radius:50%;background:var(--fg-0)}
+.cp-stand__figs{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-1) var(--space-5);margin-top:auto;font-size:var(--fs-200);font-variant-numeric:tabular-nums}
+.cp-stand__fig{display:inline-flex;align-items:center;gap:.4em}
+.cp-stand__fig[hidden],.cp-stand__move[hidden]{display:none}
+.cp-stand__fig .icon{width:1.1em;height:1.1em;flex:none;color:var(--fg-1)}
+.cp-stand__move{display:inline-flex}
 .cp-stand__name{color:var(--fg-2)}
+@media (min-width:1024px){
+  [data-section-page="compete"][data-stand]{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);column-gap:var(--space-4);row-gap:var(--space-4)}
+  [data-section-page="compete"][data-stand] > *{grid-column:1 / -1}
+  [data-section-page="compete"][data-stand] > .cp-stand{grid-column:1;grid-row:2;margin:0}
+  [data-section-page="compete"][data-stand] > .mc,[data-section-page="compete"][data-stand] > .mc > .mc-first{display:contents}
+  [data-section-page="compete"][data-stand] .mc-first > *,[data-section-page="compete"][data-stand] > .mc > *{grid-column:1 / -1}
+  [data-section-page="compete"][data-stand] .mc-first > .mc-lead{grid-column:2;grid-row:2;height:100%;max-width:none;flex-direction:column;justify-content:center;gap:var(--space-3);text-align:center}
+  [data-section-page="compete"][data-stand] .mc-lead .mc-lead__icon{width:64px;height:64px;border-radius:18px}
+  [data-section-page="compete"][data-stand] .mc-lead .mc-lead__icon .icon{width:32px;height:32px}
+  [data-section-page="compete"][data-stand] .mc-lead .mc-lead__label{font-size:var(--fs-600)}
+  [data-section-page="compete"][data-stand] .mc-lead .mc-lead__go{display:none}
+}
