@@ -150,7 +150,7 @@ function show() {
   if (s.word == null) for (const [i, t] of [...$("fk-tiles").children].entries()) t.classList.toggle("is-now", i === s.at);
   light(s.lit, s.lit && !told.has(`lit ${s.ch}`));
   for (const h of scene.querySelectorAll(".fkp-h")) h.classList.toggle("is-now", +h.dataset.at === s.at);
-  if (!s.lit) { if (s.word != null) flyTo($("fk-key"), true); else flyTo(scene.querySelector(`.fkp-h[data-at="${s.at}"]`) || $("fk-key")); }
+  if (!s.lit) { if (s.word != null) flyTo($("fk-tiles").children[s.letter] || $("fk-tiles"), true); else flyTo(scene.querySelector(`.fkp-h[data-at="${s.at}"]`) || $("fk-key")); }
   /* The voice names a key the first time it is asked for, speaks once at the turn, and then keeps quiet. */
   const first = s.word != null ? `word ${s.word}` : s.lit ? `lit ${s.ch}` : "alone";
   /* In a lesson of words the voice says the word, once, as it begins: the keys are on the tiles. */
@@ -374,10 +374,13 @@ addEventListener("keydown", (e) => {
   if (root.dataset.state !== "home" || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || e.target.closest("a,button,input,select,textarea,dialog,[role=dialog],[role=button]") || document.querySelector("dialog[open]")) return;
   if (e.key !== "Enter" && !/^\p{L}$/u.test(e.key)) return;
   e.preventDefault();
+  /* The key that begins a stop is not also a key of its lesson. */
+  began = e;
   open(nextStop());
 });
+let began = null;
 addEventListener("keydown", (e) => {
-  if (root.dataset.state !== "play" || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+  if (e === began || root.dataset.state !== "play" || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
   const ch = (emulator && emulator.translate(e)) || e.key;
   /* Tab, Escape, and Enter keep their own work. Space would scroll. */
   if (ch === " " && e.target.tagName !== "BUTTON") e.preventDefault();

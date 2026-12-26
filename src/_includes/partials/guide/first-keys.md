@@ -8,7 +8,7 @@ Open [First keys](/first-keys/) from the [lessons page](/lessons/). Sit beside t
 
 First keys opens on a path of stops up a hill. Each stop's sign is a small keyboard with its keys in brass, and each stop is a place of its own. Press a stop, or press Enter or any letter, and the stop that is next begins. A stop that is done has its lantern lit.
 
-### Play
+### A field to play in
 
 The first stop is a field at night. Nothing is asked there, and it has no end: every key wakes a firefly of its own, with its letter and its note. It is for a child of about four, and for anyone who wants a rest. Press **Leave** to go back to the path.
 

@@ -18,9 +18,10 @@
 .fk--place .fk__board{--cap:min(calc((100vw - 2rem) / var(--wide,10)),calc(40rem / var(--wide,10)),5.6svh)}
 .fk--place .fk__end{padding-block:var(--space-4)}
 /* In a lesson of words the tiles are small, beside the key, so that the place keeps its height. In Play there is no key asked for. */
-.fk--place .fk__tiles > span{min-width:0;padding:.35rem .5rem;font-size:1.25rem}
-.fk--free .fk__key{display:none}
-.fk--word .fk__scene{width:min(100%,calc((100svh - 30rem) * 2.4),60rem)}
+/* In a lesson of words the tiles are the keys asked for: the one wanted now is brass, as the large key is elsewhere, so the large key is left out and the place keeps its height. */
+.fk--place .fk__tiles > span{min-width:3rem;padding:.5rem .65rem;font-size:1.6rem}
+.fk--free .fk__key,.fk--word .fk__key{display:none}
+.fk--word .fk__tiles .is-now{box-shadow:0 .35rem 0 var(--key-edge);margin-bottom:.35rem}
 .fk--place .fk__gorilla{display:none}
 .fk__cap.is-near{transform:translateY(6%)}
 /* A letter in the shape a school teaches (firstkeys/letters.js): its drawing stands where the face's letter would. */
