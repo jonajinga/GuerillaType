@@ -17,7 +17,7 @@ Written December 26, 2026, and approved the same day by the coordinating session
 | 5. Scales, melody, and harmony | a scale; tones together; the round | the tune, then in three voices |
 | 6. The instruments | strings, wind, brass, and drums | the tune, handed on |
 
-A line that draws itself under the thing that sounds goes through all six (the coordinating session, December 26, 2026).
+A line that draws itself goes under the thing that sounds, in every unit where one is shown to sound; where the picture is a staff, the staff has its place. From Beat and measure on, every picture of the tune has its bars. (Both from the coordinating session, December 26, 2026.)
 
 ## The rules
 
