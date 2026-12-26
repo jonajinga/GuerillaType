@@ -31,6 +31,10 @@ import { campFor, campRoom, get as campGet, keepCampRoom } from "./camps.js";
      POST /play/room/<code>/ask { to } -> { ok }
        One friend asked, by someone who has a seat.
 
+     POST /play/room/<code>/proof { seat, round, keys } -> { mark }
+       A seat's keys for the round just over, by the seat's own token
+       (room.ts, "the round's proof"). Once a seat a round.
+
    There is no list of rooms and no way in for a stranger: a room is
    reached by its link, by a friend's asking, or from a camp by its
    members. A person whom a block
@@ -150,6 +154,21 @@ async function ask(request: Request, env: Env, ctx: ExecutionContext, raw: strin
   return json({ ok: true }, request, env, { headers: NO_STORE });
 }
 
+/* A seat's token is its right to speak for the seat, so no session is
+   asked for: a guest proves a round as anyone does. */
+const MAX_PROOF = 72 * 1024;
+async function proof(request: Request, env: Env, raw: string): Promise<Response> {
+  assertTrustedOrigin(request, env);
+  await limitClient(env, request);
+  const code = cleanCode(raw);
+  const body = await readJsonObject(request, MAX_PROOF, "That is too much to send.");
+  const { seat, round, keys } = body;
+  if (Object.keys(body).length !== 3 || typeof seat !== "string" || !/^[A-Za-z0-9_-]{16,64}$/.test(seat) || !Number.isInteger(round) || typeof keys !== "string") throw new HttpError(400, "bad_request", "That is not a round's keys.");
+  const r = await roomOf(env, code).prove(seat, round as number, keys);
+  if (!r) throw notOpen();
+  return json(r, request, env, { headers: NO_STORE });
+}
+
 export async function route(request: Request, env: Env, ctx: ExecutionContext, pathname: string): Promise<Response | null> {
   if (!playOn(env)) return null;
   try { return await answer(request, env, ctx, pathname); } catch (e) { throw !(e instanceof HttpError) && isSpent(e) ? spentError() : e; }
@@ -163,5 +182,6 @@ async function answer(request: Request, env: Env, ctx: ExecutionContext, pathnam
   if (what !== "room" || !code) return null;
   if (m === "GET" && !act) return request.headers.get("Upgrade") === "websocket" ? socket(request, env, ctx, code) : facts(request, env, ctx, code);
   if (m === "POST" && act === "ask") return ask(request, env, ctx, code);
+  if (m === "POST" && act === "proof") return proof(request, env, code);
   return null;
 }

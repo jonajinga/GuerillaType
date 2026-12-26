@@ -6,17 +6,71 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - The third unit of The Earth, Volcanoes and earthquakes, for age 11 and up (art/stories/volcano.mjs, art/subjects/earth-volcanoes.mjs). Twelve lines, six terms, and six questions, from ten pages of three public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-volcano.md). The cone keeps to 32 degrees at each of its four heights, the three kinds of volcano stand at one scale, and of the sixty dots on the ball 57 lie on the edges of the plates. It takes its ball, and two of its views, from Inside the Earth.
 
-## Release tba-subjects-row: Subjects, two to a row (2026-12-26)
+## Release 1010 (low stage): the race on a phone held sideways (2026-12-26)
+
+- Found by the keyboard's checks: on a phone held sideways, with the site's keys up, Typing Race's stage is 62 to 122 px tall. The line that shows the way lay over the driver's head, and at keys of 140 percent only wheels could be seen. The road's scale never went under 0.6, so 62 px was 103 units, and the line and a car need 246.
+- Where the stage cannot hold the line over the cars (`low`, `games/course/road.js`), the line lies along the foot, before the wheels, and the road is as small as it must be for a whole car: 192 units, by the tallest hat there is at the top of a hop, or 214 where the other car's driver may wear one too. The welcome's race and the race of two do not ask for it, and are as they were.
+- The photograph at the end sees a low stage taller, so that the car that won is whole in it.
+- Typing Golf puts its scene away on a stage this low, and the race of two is 170 px tall there with its cars clear of the line: neither needed a mend.
+- `race-road` reads the cars' own paint at 844 by 390 and 667 by 375, keys at 100 and 140 percent, in both themes, and at twelve heights from 56 to 300 px.
+
+## Release 1009: 51 more books, 2,058 in all (2026-12-26)
+
+- The next 51 books from Project Gutenberg. First books by 43 authors the library lacked, among them Aldrich, Bell, Burroughs, Cable, Corelli, Dunne, Fabre, Garland, Glasgow, Gorky, Grossmith, Harris, Harte, Keller, Kinglake, Lennox, Levy, Marryat, Mencken, Merezhkovsky, Morrison, Ouida, Schnitzler, Stockton, and Symons; and gaps in E. F. Benson, Haggard, Hawthorne, Jacobs, Kipling, Lie, and Zangwill.
+- Every book holds every word it was given (0 missing, 0 extra). Two second readers (coding agents, not people) read samples of all, and what they found was mended in the books' rows. Two more checked the notes on the authors, and one the descriptions and the years. The books were not read whole.
+- Left out, since the bar is whole texts only: Montaigne's _Essays_, whose page has lost its four Greek phrases; Schopenhauer's _Essays_, whose page says that its accents were lost; Mary Kingsley's _Travels in West Africa_, which is her own abridgment; the shorter _Granny's Wonderful Chair_ (the fuller page is used); Santayana's _The Sense of Beauty_, whose page marks no chapters; and three whose translation or parts were in doubt.
+- _Uncle Remus_ is among the short fiction and the myths, not on the children's shelf.
+- `child-start` counts Today's six picks without the daily picture, which stands beside them since release 938.
+- plans/library-growth.md says what a book's page from a function would cost, corrects two points of the older design, and recommends raising the limit of files sent instead.
+
+## Release 1008: Subjects, two to a row (2026-12-26)
 
 - The page of subjects (/courses/) grew with every subject. From 1024 pixels up, two folded cards now share a row, in the order they are read, and an open one spans both columns with its units under it (src/courses.njk, partials/pages/course.css). The markup's order, and so the Tab key's and a screen reader's, is as it was. A phone and a tablet held upright keep one card to a row.
 - An open card that stood on the right leaves the place beside the one before it empty. Filling it would put a later subject before an earlier one on the page and not for a screen reader.
 - With seven cards the page is 2 screens tall at 1440, from 2.5, and its ceilings go down to what was measured (plans/quiet.md).
 
-## Release tba-earth-inside: an anteater cuts an Earth of clay (2026-12-26)
+## Release 1007: achievements, the coach, and the course's stages, in fewer words (2026-12-26)
+
+- About 530 words out of the interface, which stood at 66,125 on the train. What an achievement asks was said in many ways ("Spend ten hours actively typing", "Type for 10 hours total"); one condition has one sentence now, so a translator meets it once. No condition changed. The asides after a speed ("Almost no one gets here") are gone, since the names say as much.
+- The words gate no longer counts what a script hands to the page's styles or a canvas, a transform, a gradient, a font, or a row of lengths. That takes 76 words off the count, which are not among the 530.
+
+## Release 1006: a way back after a shuffle, and a set keeps the whole look (2026-12-26)
+
+- Release 5 of `plans/avatar-engine.md`, decided by the coordinating session in the owner's place. On a branch from the colors.
+- No gallery of ready-made looks. The plan should carry this line with its reasons: the free parts make 480 heads, and twelve presets would show a fortieth of them; the Character and Face tabs already show every character and every face at once, each one press away; a preset cannot hold what a person does not hold, so it could only be what the shuffle gives; and a gallery would cost a tab or a sheet, a heading, and a dozen names. The one real want a gallery would meet is a way back to a picture already seen, and a smaller thing meets it. (The plan's file is on its own branch, `task/avatar-engine-plan`, and is not changed here.)
+- Undo on Your picture (`pages/picture-boot.js`): after the first shuffle, a second icon button under the shuffle, out of the flow, so nothing moves when it comes. Each press goes one picture further back, ten at most. A picture chosen by hand after a shuffle is on the trail too. A shuffle shows its own bandana, so a color held on the bandana leaves it, and Undo brings that color back with the picture. Focus stays on the button while there is more behind; when there is none it goes away and focus goes to the shuffle. The trail is the page's own and is gone when the page is left.
+- A set keeps the whole look (`social/my-sets.js`): the things, as before, and with them the character, the face, the bandana, the colors on the parts, and the body. The look is kept beside the set, in `preferences.kitLooks`, a map from a set's name to its look, and not in the set, because an older page rewrites every set as a name and its things whenever it saves one. It never writes a preference it does not know, and each preference goes to the device that changed it last, so the look is not lost to it; `sync-merge` holds that with a test of an old page saving after a new one. A look names the things it was saved with, so a set saved again on an older page with other things no longer answers to its old look and wears as sets always did. A set from before wears the things alone. A thing or a color sold or given away since is left bare.
+- On Your items a set's card is drawn as its own character in its own coat and colors, "Wearing it" means the whole look is on, and Put it back undoes the whole of what a set changed. The large picture there repaints when a color or the body changes.
+- The guide's page on kits says what a kit keeps. The site's word for a set is "kit" and stays.
+- Gates: `you-picture` gains a section of twelve checks (100 in all without accounts); `sync-merge` gains one test (111).
+
+## Release 1005: 117 long facts from good pages (2026-12-26)
+
+- The set pages-1, signed by the coordinating session (notes/long-facts/pages-1.md), is built into src/data/long-facts/. It is not rated and has no board. No migration.
+- /data/fact-sources.json lists the sources of the long facts too. The reader's line "Every fact's source" stands under a long fact as well, and the list had only the short facts'. The count on the license page is taken from the list, and the page counts the long facts beside the short.
+- The guide says that a fact about something that changes gives its year, and names the sources used most.
+
+## The round's proof, for games made on the base (2026-12-26)
+
+- T1 of `plans/games-together.md`. When a round ends, a browser posts its seat's keys (`together/keylog.js`) to `POST /play/room/<code>/proof`, by the seat's token, once a seat a round. The room plays them again on the game's rules, `replay(round, seat, log)`, and compares the result with what it took from the seat's messages. The seats' marks go to everyone in a `marks` message, and the end card says "Typed by a person" for a seat that replayed.
+- A game gives `proof` in `together/acts.js` and its rules a `round()`. Boss raid and Tug of War give none (the coordinating session's decision, in the plan), so nothing changes in either, and the first user is a made-up game in `workers/api/test/play.test.ts`.
+- An `act` may answer with a small object, which the room sends to every seat with its own time (`did`): for a game whose seats apply each other's keys in one order.
+- A round the room did not hold whole in memory is not proved, and its seats say nothing.
+- Nothing a visitor sees yet. No migration and no table.
+
+## Release 1004: one end card for every game in the room (2026-12-26)
+
+- T4 of `plans/games-together.md`. The end card's table was written out in the page for the two games it had. It is now one frame, `together/end-card.js`, which every game in the room uses: a game's `result` gives its caption, its columns, and a row for each seat with the seat's number, and the frame adds the seat's mark, its pace where the game has one, and who typed it, each on its own line under the name, so eight seats and a long codename wrap.
+- A seat with nobody in it shows the pace the room played it at: the middle of the party's paces.
+- "Who typed it" has four values (`TYPED`). Today only "Played by the game" is said. A seat a person held says nothing until the round's proof (T1) can say "Typed by a person".
+- The card ends with "A round played here is on no board.", and the button reads "Again, together" when someone else is in the room.
+- Gate: `together`, section H, holds the frame: each seat's mark and pace, the game's seat named, your own claiming nothing, and the line about boards.
+
+## Release 1003: an anteater cuts an Earth of clay (2026-12-26)
 
 - The second unit of The Earth, Inside the Earth, for age 11 and up (art/stories/inside.mjs, art/subjects/earth-inside.mjs). Twelve lines, six terms, and six questions, from eleven pages of three public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-inside.md). The layers of the ball are to scale. The coasts and the edges of the plates are points in degrees, put on the ball as it is seen from above 10 south and 20 west, and South America closes on Africa by one turn.
 
-## Release tba-earth-rocks: an armadillo, three stones, and one grain of quartz (2026-12-26)
+## Release 1002: an armadillo, three stones, and one grain of quartz (2026-12-26)
 
 - A seventh subject, The Earth, after Astronomy, and its first unit, Rocks, for age 11 and up (art/stories/rocks.mjs, art/subjects/earth-rocks.mjs). Twelve lines, six terms, and six questions, from twelve pages of two public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-rocks.md). The crystals are worked out by a small program, so that each stone has the second reader's share of each mineral and no gaps.
 - The six units planned are in plans/the-earth.md, and the mistakes that the sources hold are in notes/boards/stories/subject-earth.md.

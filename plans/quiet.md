@@ -463,3 +463,5 @@ Standing, with a gate each:
 **And the new home page, before it opens (December 26, 2026).** Decided by the coordinating session in the owner's place: /welcome/ stands 3.8 screens at 1440 without accounts, from 3.6, and 3.9 with them, from 3.8, since its games are four to a row there, so that the words in their pictures can be read. Its ceilings are set for good when the page is finished.
 
 **And the Race page, signed out (December 26, 2026).** Decided by the coordinating session in the owner's place: 14 controls in the first screen of /race/ with accounts, from 13, at both widths. The one more is Make a race, which a person with no account had to sign in for before release 996; the owner asked that a race be extremely easy to make.
+
+**And the Subjects page (December 26, 2026).** Decided by the coordinating session in the owner's place: 16 controls in the first screen of /courses/ at 1440, from 13, in both builds. Its cards stand two to a row there, so the page is 2 screens tall, from 2.5, and more of what it held is in sight; nothing was added.

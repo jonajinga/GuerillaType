@@ -10,7 +10,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import worker from "../src/index.js";
 import { API, ORIGIN, clearAll, signIn } from "./social-helpers.js";
 import { CLEAR_AFTER_MS, LOBBY_ALONE_MS, RECONNECT_GRACE_MS } from "../src/live/limits.js";
-import { LEAD_MS } from "../src/play/room.js";
+import { LEAD_MS, MARK, TABLES } from "../src/play/room.js";
+import { keyLog, readLog, MAX_LOG_KEYS } from "../../../src/assets/js/together/keylog.js";
+import { randomInvite } from "../../../src/assets/js/social/invites.js";
 import { NotKept } from "../src/play/seats.js";
 import { ROOMS_EACH } from "../src/play/limits.js";
 import { NO_MORE, isClientMessage, isServerMessage } from "../../../src/assets/js/together/messages.js";
@@ -59,7 +61,8 @@ async function sit(code: string, h: H = {}, { g = "", seat = null as string | nu
   s.ws.accept();
   s.ws.addEventListener("message", (e: MessageEvent) => {
     const m = JSON.parse(String(e.data));
-    if (!isServerMessage(m)) throw new Error("the room sent what the page would drop: " + e.data);
+    /* The made-up game of "the round's proof" is in no page's list; its room is held to a real game's form. */
+    if (!isServerMessage(m.t === "room" && m.game === "taps" ? { ...m, game: "raid" } : m)) throw new Error("the room sent what the page would drop: " + e.data);
     s.seen.push(m);
     if (m.t === "room") { s.token = m.you.token; s.n = m.you.n; }
   });
@@ -381,5 +384,153 @@ describe("a Tug of War", () => {
     /* And a match left to itself comes to an end. */
     await until(code, now() + 400_000);
     expect(A.last("room").state).toBe("finished");
+  });
+});
+
+/* The round's proof (plans/games-together.md, T1), with a small made-up
+   game as its first user, since Boss raid and Tug of War have none. In
+   "taps" a seat sends each letter it types; a round is five seconds; a
+   seat's part is how many letters it sent and the sum of their codes;
+   and one seat's letters change nothing for another, so its round is the
+   seed alone. A "!" is no letter of the game, and a log that holds one
+   does not play. */
+const TAPS_MS = 5000;
+const taps = {
+  order: () => [],
+  make({ seed, start, seats, saved }: any) {
+    const s: any = saved ?? { version: 0, over: "", seed, seats: seats.map((x: any) => ({ game: !!x.game, person: !x.game, n: 0, sum: 0 })) };
+    return {
+      s, to(t: number) { if (!s.over && t >= start + TAPS_MS) { s.over = "done"; s.version++; } },
+      wake: () => (s.over ? null : start + TAPS_MS), soon: () => null, woke() { s.version += 1000; }, save: () => structuredClone(s),
+      give(n: number, game: boolean) { const x = s.seats[n]; if (!x) return; x.game = game; if (!game) x.person = true; s.version++; },
+      round: () => ({ seed: s.seed }),
+    };
+  },
+  state: (r: any) => ({ v: r.s.version, over: r.s.over, seats: r.s.seats.map((x: any) => [x.n]) }),
+  act(r: any, n: number, m: any, t: number) {
+    r.to(t);
+    const x = r.s.seats[n];
+    if (m.t !== "tap" || !x || x.game || r.s.over) return false;
+    x.n++; x.sum += m.k; r.s.version++;
+    return { k: m.k };
+  },
+  proof: {
+    part: (r: any, n: number) => (r.s.seats[n].person ? { n: r.s.seats[n].n, sum: r.s.seats[n].sum } : null),
+    replay(round: any, _n: number, log: [number, string][]) {
+      if (typeof round.seed !== "number" || log.some(([t, ch]) => ch === "!" || t > TAPS_MS)) return null;
+      return { n: log.length, sum: log.reduce((a, [, ch]) => a + ch.codePointAt(0)!, 0) };
+    },
+  },
+};
+describe("the round's proof", () => {
+  beforeEach(() => { TABLES.acts.taps = taps as any; TABLES.games.taps = { sizes: [2], seats: (size) => size, side: () => 0 }; TABLES.plays.tap = "taps"; });
+  afterEach(() => { delete TABLES.acts.taps; delete TABLES.games.taps; delete TABLES.plays.tap; });
+  /* Two people seated in a room of the made-up game, and the round begun. */
+  async function begun(people = 2) {
+    const a = await signIn(), b = await signIn(), code = randomInvite();
+    await stub(code).open({ code, game: "taps", size: 2, maker: "u:" + a.u.id });
+    const A = await sit(code, a.h), B = people > 1 ? await sit(code, b.h) : null;
+    if (B) await B.say({ t: "ready", on: true });
+    await A.say({ t: "start" });
+    const at = A.last("room").at;
+    await until(code, at + 10);
+    return { code, A, B: B as Sock, at, round: A.last("room").round as number };
+  }
+  /* A seat types `text`, a key each 100 ms, through the room's own door for a message. */
+  async function type(code: string, n: number, text: string, at: number) {
+    const log = keyLog();
+    let k = 0;
+    for (const ch of text) {
+      t = at + 100 * ++k - real();
+      await runInDurableObject(stub(code), (r: any) => r.on({ send() {} }, { n }, { t: "tap", k: ch.codePointAt(0) }));
+      log.key(100 * k, ch);
+    }
+    await settle();
+    return log.text();
+  }
+  const prove = (code: string, seat: string, round: number, keys: string) => call("POST", `/play/room/${code}/proof`, {}, { seat, round, keys });
+
+  it("a log is read back as it was kept, and what is not a log is refused", () => {
+    const log = keyLog();
+    for (const [at, ch] of [[48, "a"], [123, "B"], [123, "\b"], [90, "."], [2000, "\n"], [2001, "é"], [2500, "\u{1F600}"]] as [number, string][]) log.key(at, ch);
+    /* A key that would go back in time stands at the last. */
+    expect(readLog(log.text())).toEqual([[48, "a"], [123, "B"], [123, "\b"], [123, "."], [2000, "\n"], [2001, "é"], [2500, "\u{1F600}"]]);
+    expect(log.text().startsWith("1c.a23.B0.\b0..")).toBe(true);
+    expect(readLog("")).toEqual([]);
+    for (const bad of ["a", "1c", ".a", "1C.a", "1c.a.", "-1.a", "zzzzzzzz.a", 5, null]) expect(readLog(bad as any), String(bad)).toBeNull();
+    expect(readLog("1.a".repeat(MAX_LOG_KEYS))!.length).toBe(MAX_LOG_KEYS);
+    expect(readLog("1.a".repeat(MAX_LOG_KEYS + 1))).toBeNull();
+    expect(readLog("1.a".repeat(11), 10)).toBeNull();
+  });
+
+  it("tells every seat what one did, its own too, at the room's time", async () => {
+    const { code, A, B, at } = await begun();
+    await type(code, 0, "ab", at);
+    for (const s of [A, B]) expect(s.seen.filter((m: any) => m.t === "did").map((m: any) => [m.n, Math.floor((m.at - at) / 100) * 100, m.d])).toEqual([[0, 100, { k: 97 }], [0, 200, { k: 98 }]]);
+  });
+
+  it("marks a seat as typed by a person when its keys play to what the room took, once, and tells everyone", async () => {
+    const { code, A, B, at, round } = await begun();
+    const mine = await type(code, 0, "steady", at), theirs = await type(code, 1, "hands", at);
+    /* Before the end there is nothing to prove. */
+    expect((await prove(code, A.token, round, mine)).status).toBe(404);
+    await until(code, at + TAPS_MS + 10);
+    expect(A.last("room").state).toBe("finished");
+    expect(B.last("marks")).toEqual({ t: "marks", r: round, m: [MARK.none, MARK.none] });
+    expect((await prove(code, A.token, round, mine)).body).toEqual({ mark: MARK.person });
+    await settle();
+    expect(B.last("marks").m).toEqual([MARK.person, MARK.none]);
+    /* The other seat sends keys that are not what it typed: the game's, and earning nothing. */
+    expect((await prove(code, B.token, round, theirs.replace(".s", ".z"))).body).toEqual({ mark: MARK.unproved });
+    /* Once a seat a round: a second log, the right one now, changes nothing. */
+    expect((await prove(code, B.token, round, theirs)).body).toEqual({ mark: MARK.unproved });
+    await settle();
+    expect(A.last("marks").m).toEqual([MARK.person, MARK.unproved]);
+  });
+
+  it("names a seat the game played, and refuses a wrong token, a wrong round, and what is not a log", async () => {
+    const { code, A, at, round } = await begun(1);
+    const mine = await type(code, 0, "one", at);
+    await until(code, at + TAPS_MS + 10);
+    expect(A.last("marks").m).toEqual([MARK.none, MARK.game]);
+    expect((await prove(code, "x".repeat(32), round, mine)).status).toBe(404);
+    expect((await prove(code, A.token, round + 1, mine)).status).toBe(404);
+    expect((await call("POST", `/play/room/${code}/proof`, {}, { seat: A.token, round, keys: mine, more: 1 })).status).toBe(400);
+    expect((await call("POST", `/play/room/${code}/proof`, {}, { seat: A.token, round, keys: 5 })).status).toBe(400);
+    expect((await call("POST", `/play/room/${code}/proof`, {}, { seat: A.token, round, keys: "1.a".repeat(30_000) })).status).toBeGreaterThanOrEqual(400);
+    /* A log the game's rules refuse, and one that is no log at all, did not play. */
+    expect((await prove(code, A.token, round, "2s.!")).body).toEqual({ mark: MARK.unproved });
+  });
+
+  it("gives the marks to a person who comes back after the end, and clears them for the next round", async () => {
+    const { code, A, at, round } = await begun();
+    const mine = await type(code, 0, "back", at);
+    await until(code, at + TAPS_MS + 10);
+    await prove(code, A.token, round, mine);
+    const a2 = await sit(code, {}, { seat: A.token, hello: false });
+    void a2;
+    await runInDurableObject(stub(code), (r: any) => r.tellMarks());
+    await settle();
+    expect(A.last("marks").m).toEqual([MARK.person, MARK.none]);
+    await A.say({ t: "start" });
+    expect(await runInDurableObject(stub(code), (r: any) => r.read("marks"))).toBeNull();
+  });
+
+  it("proves nothing of a round it did not hold whole, and nothing of a game with no proof", async () => {
+    const { code, A, at, round } = await begun();
+    const mine = await type(code, 0, "lost", at);
+    await sleep(code);
+    await until(code, at + TAPS_MS + 10);
+    expect(A.last("room").state).toBe("finished");
+    expect(A.last("marks")).toBeUndefined();
+    expect((await prove(code, A.token, round, mine)).status).toBe(404);
+    /* Boss raid: no marks at its end, and nothing to post to. */
+    const a = await signIn(), raid = await make(a), R = await sit(raid, a.h);
+    await R.say({ t: "start" });
+    await runInDurableObject(stub(raid), async (r: any) => { const rules = r.rules(); rules.s.over = "lost"; await r.finish(rules); });
+    await settle();
+    expect(R.last("room").state).toBe("finished");
+    expect(R.last("marks")).toBeUndefined();
+    expect((await prove(raid, R.token, R.last("room").round, "1.a")).status).toBe(404);
   });
 });

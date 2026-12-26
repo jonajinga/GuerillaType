@@ -1,7 +1,7 @@
 ---
-release: tba-subjects-row
+release: 1008
 date: 2026-12-26
-order: 9904
+order: 1049
 title: "Subjects, two to a row"
 labels: [lessons]
 ---

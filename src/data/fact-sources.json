@@ -410,9 +410,10 @@
   "title": "How much oxygen comes from the ocean?",
   "publisher": "NOAA National Ocean Service",
   "url": "https://oceanservice.noaa.gov/facts/ocean-oxygen.html",
-  "checked": "2026-11-08",
+  "checked": "2026-12-22",
   "facts": [
-   "oceans-3"
+   "oceans-3",
+   "lf-oceans-0013"
   ]
  },
  {
@@ -626,9 +627,10 @@
   "title": "The General Sherman Tree - Sequoia & Kings Canyon National Parks (U.S. National Park Service)",
   "publisher": "National Park Service",
   "url": "https://www.nps.gov/seki/learn/nature/sherman.htm",
-  "checked": "2026-11-08",
+  "checked": "2026-12-22",
   "facts": [
-   "plants-7"
+   "plants-7",
+   "lf-plants-0003"
   ]
  },
  {
@@ -832,26 +834,36 @@
   "title": "Komodo dragon",
   "publisher": "Smithsonian Institution",
   "url": "https://nationalzoo.si.edu/animals/komodo-dragon",
-  "checked": "2026-11-08",
+  "checked": "2026-12-26",
   "facts": [
    "animals-90",
    "animals-91",
    "animals-92",
-   "animals-93"
+   "animals-93",
+   "lf-animals-0113",
+   "lf-animals-0114",
+   "lf-animals-0115",
+   "lf-animals-0116",
+   "lf-animals-0117"
   ]
  },
  {
   "title": "Comet Facts",
   "publisher": "NASA",
   "url": "https://science.nasa.gov/solar-system/comets/facts/",
-  "checked": "2026-11-08",
+  "checked": "2026-12-26",
   "facts": [
    "space-148",
    "space-155",
    "space-167",
    "space-178",
    "space-179",
-   "space-180"
+   "space-180",
+   "lf-space-0077",
+   "lf-space-0078",
+   "lf-space-0079",
+   "lf-space-0080",
+   "lf-space-0081"
   ]
  },
  {
@@ -889,6 +901,5644 @@
   "facts": [
    "body-24",
    "body-25"
+  ]
+ },
+ {
+  "title": "American alligator",
+  "publisher": "Smithsonian's National Zoo",
+  "url": "https://nationalzoo.si.edu/animals/reptilesamphibians/facts/factsheets/americanalligator.cfm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-animals-0001",
+   "lf-animals-0002",
+   "lf-animals-0003"
+  ]
+ },
+ {
+  "title": "American Crocodile: Species Profile: Everglades National Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/ever/learn/nature/crocodile.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-animals-0004"
+  ]
+ },
+ {
+  "title": "American Pika at Mount Rainier National Park: Keeping an eye on one of Mount Rainier's most climate sensitive species",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/articles/american-pika-at-mount-rainier.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-animals-0005"
+  ]
+ },
+ {
+  "title": "Asian small-clawed otter",
+  "publisher": "Smithsonian's National Zoo",
+  "url": "https://nationalzoo.si.edu/animals/asian-small-clawed-otter",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-animals-0006"
+  ]
+ },
+ {
+  "title": "New Kits Born in Black-footed Ferret Cloning Research",
+  "publisher": "Smithsonian's National Zoo",
+  "url": "https://nationalzoo.si.edu/news/new-kits-born-black-footed-ferret-cloning-research",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-animals-0007"
+  ]
+ },
+ {
+  "title": "California Condor Reintroduction & Recovery",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/articles/california-condor-recovery.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-animals-0008"
+  ]
+ },
+ {
+  "title": "Condor Myths & Facts: California Condors",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/subjects/condors/condor-myths-facts.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-animals-0009"
+  ]
+ },
+ {
+  "title": "Cuban crocodile",
+  "publisher": "Smithsonian's National Zoo",
+  "url": "https://nationalzoo.si.edu/animals/cuban-crocodile",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-animals-0010"
+  ]
+ },
+ {
+  "title": "Desert Tortoise (Gopherus agassizii): Mojave National Preserve",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/moja/learn/nature/desert-tortoise.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-animals-0011"
+  ]
+ },
+ {
+  "title": "Devils Hole 2022 count: Death Valley National Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/deva/learn/news/devils-hole-2022-count.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-animals-0012"
+  ]
+ },
+ {
+  "title": "Devils Hole: Death Valley National Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/deva/learn/nature/devils-hole.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-animals-0013"
+  ]
+ },
+ {
+  "title": "Synchronous Fireflies: Great Smoky Mountains National Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/grsm/learn/nature/fireflies.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-animals-0014"
+  ]
+ },
+ {
+  "title": "Gila monster",
+  "publisher": "Smithsonian's National Zoo",
+  "url": "https://nationalzoo.si.edu/animals/gila-monster",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-animals-0015"
+  ]
+ },
+ {
+  "title": "Greater Roadrunner: White Sands National Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/whsa/learn/nature/roadrunner.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-animals-0016",
+   "lf-animals-0017"
+  ]
+ },
+ {
+  "title": "How long do Greenland sharks live?",
+  "publisher": "NOAA National Ocean Service",
+  "url": "https://oceanservice.noaa.gov/facts/greenland-shark.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-animals-0018"
+  ]
+ },
+ {
+  "title": "Guam kingfisher (sihek)",
+  "publisher": "Smithsonian's National Zoo",
+  "url": "https://nationalzoo.si.edu/animals/guam-kingfisher",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-animals-0019"
+  ]
+ },
+ {
+  "title": "Conserving the Last of Guam's Avifauna: The Recovery of the Guam Rail",
+  "publisher": "Smithsonian's National Zoo",
+  "url": "https://nationalzoo.si.edu/center-species-survival/news/conserving-last-guams-avifauna-recovery-guam-rail",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-animals-0020",
+   "lf-animals-0021"
+  ]
+ },
+ {
+  "title": "Kemp's ridley sea turtles: Padre Island National Seashore",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/pais/learn/nature/kridley.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-animals-0022"
+  ]
+ },
+ {
+  "title": "Mountain Goat Capture and Translocation: Olympic National Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/olym/planyourvisit/mountain-goat-capture-and-translocation.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-animals-0023"
+  ]
+ },
+ {
+  "title": "Mountain Goats: North Cascades National Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/noca/learn/nature/mountain-goats.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-animals-0024"
+  ]
+ },
+ {
+  "title": "North America's Earliest Beaver Discovered: John Day Fossil Beds National Monument",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/joda/learn/news/earliest-beaver.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-animals-0025"
+  ]
+ },
+ {
+  "title": "North American porcupine",
+  "publisher": "Smithsonian's National Zoo",
+  "url": "https://nationalzoo.si.edu/animals/north-american-porcupine",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-animals-0026"
+  ]
+ },
+ {
+  "title": "North American river otter",
+  "publisher": "Smithsonian's National Zoo",
+  "url": "https://nationalzoo.si.edu/animals/north-american-river-otter",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-animals-0027"
+  ]
+ },
+ {
+  "title": "African Oryx: White Sands National Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/whsa/learn/nature/african-oryx.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-animals-0028"
+  ]
+ },
+ {
+  "title": "Poison frogs",
+  "publisher": "Smithsonian's National Zoo",
+  "url": "https://nationalzoo.si.edu/Animals/Amazonia/Facts/fact-poisondartfrog.cfm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-animals-0029",
+   "lf-animals-0030"
+  ]
+ },
+ {
+  "title": "What is a Portuguese Man o' War?",
+  "publisher": "NOAA National Ocean Service",
+  "url": "https://oceanservice.noaa.gov/facts/portuguese-man-o-war.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-animals-0031",
+   "lf-oceans-0022"
+  ]
+ },
+ {
+  "title": "Przewalski's horse",
+  "publisher": "Smithsonian's National Zoo",
+  "url": "https://nationalzoo.si.edu/animals/przewalskis-horse",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-animals-0032"
+  ]
+ },
+ {
+  "title": "Who goes farthest of them all? The world's longest wild animal terrestrial migrations and movements",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/articles/worldmigration.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-animals-0033"
+  ]
+ },
+ {
+  "title": "Caribou vs. Reindeer",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/articles/000/reinderrvscaribou.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-animals-0034"
+  ]
+ },
+ {
+  "title": "A Keystone Species, the Sea Otter, Colonizes Glacier Bay: Glacier Bay National Park & Preserve",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/glba/blogs/a-keystone-species-the-sea-otter-colonizes-glacier-bay.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-animals-0035"
+  ]
+ },
+ {
+  "title": "Sockeye Salmon",
+  "publisher": "NOAA Fisheries",
+  "url": "https://www.fisheries.noaa.gov/species/sockeye-salmon",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-animals-0036"
+  ]
+ },
+ {
+  "title": "Wolverines Return to Mount Rainier National Park After More Than 100 Years: Mount Rainier National Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/mora/learn/news/wolverines-return-to-mount-rainier-national-park-after-more-than-100-years.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-animals-0037"
+  ]
+ },
+ {
+  "title": "Elk: Yellowstone National Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/yell/learn/nature/elk.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-animals-0038"
+  ]
+ },
+ {
+  "title": "California sea lion",
+  "publisher": "Smithsonian's National Zoo",
+  "url": "https://nationalzoo.si.edu/animals/california-sea-lion",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-animals-0039"
+  ]
+ },
+ {
+  "title": "American Lobster",
+  "publisher": "NOAA Fisheries",
+  "url": "https://www.fisheries.noaa.gov/species/american-lobster",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-animals-0040"
+  ]
+ },
+ {
+  "title": "Atlantic Sturgeon",
+  "publisher": "NOAA Fisheries",
+  "url": "https://www.fisheries.noaa.gov/species/atlantic-sturgeon",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-animals-0041"
+  ]
+ },
+ {
+  "title": "Bowhead Whale",
+  "publisher": "NOAA Fisheries",
+  "url": "https://www.fisheries.noaa.gov/species/bowhead-whale",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-animals-0042"
+  ]
+ },
+ {
+  "title": "Giant Manta Ray",
+  "publisher": "NOAA Fisheries",
+  "url": "https://www.fisheries.noaa.gov/species/giant-manta-ray",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-animals-0043"
+  ]
+ },
+ {
+  "title": "Bonnethead Shark",
+  "publisher": "NOAA Fisheries",
+  "url": "https://www.fisheries.noaa.gov/species/bonnethead-shark",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-animals-0044"
+  ]
+ },
+ {
+  "title": "North Atlantic Right Whale",
+  "publisher": "NOAA Fisheries",
+  "url": "https://www.fisheries.noaa.gov/species/north-atlantic-right-whale",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-animals-0045"
+  ]
+ },
+ {
+  "title": "Ringed Seal",
+  "publisher": "NOAA Fisheries",
+  "url": "https://www.fisheries.noaa.gov/species/ringed-seal",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-animals-0046"
+  ]
+ },
+ {
+  "title": "Smalltooth Sawfish",
+  "publisher": "NOAA Fisheries",
+  "url": "https://www.fisheries.noaa.gov/species/smalltooth-sawfish",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-animals-0047"
+  ]
+ },
+ {
+  "title": "Northeast Coastal and Barrier Network Species Spotlight: Atlantic Horseshoe Crab",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/articles/ncbn-species-spotlight-atlantic-horseshoe-crab.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-animals-0048"
+  ]
+ },
+ {
+  "title": "White Abalone",
+  "publisher": "NOAA Fisheries",
+  "url": "https://www.fisheries.noaa.gov/species/white-abalone",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-animals-0049"
+  ]
+ },
+ {
+  "title": "Vaquita",
+  "publisher": "NOAA Fisheries",
+  "url": "https://www.fisheries.noaa.gov/species/vaquita",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-animals-0050"
+  ]
+ },
+ {
+  "title": "Fork-tailed drongos use deceptive mimicked alarm calls to steal food",
+  "publisher": "Proceedings of the Royal Society B: Biological Sciences",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/21047861/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0051"
+  ]
+ },
+ {
+  "title": "Sexual selection of male parental care in giant water bugs",
+  "publisher": "Royal Society Open Science",
+  "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4892440/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0052"
+  ]
+ },
+ {
+  "title": "Environmental Effects on Compulsive Tail Chasing in Dogs",
+  "publisher": "PLOS ONE",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/22844513/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0053"
+  ]
+ },
+ {
+  "title": "Death of an order: a comprehensive molecular phylogenetic study confirms that termites are eusocial cockroaches",
+  "publisher": "Biology Letters",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/17412673/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0054"
+  ]
+ },
+ {
+  "title": "Morphological and ecological convergence at the lower size limit for vertebrates highlighted by five new miniaturised microhylid frog species from three different Madagascan genera",
+  "publisher": "PLOS ONE",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/30917162/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0055"
+  ]
+ },
+ {
+  "title": "Expectations about numerical events in four lemur species (Eulemur fulvus, Eulemur mongoz, Lemur catta and Varecia rubra)",
+  "publisher": "Animal Cognition",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/15729569/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0056"
+  ]
+ },
+ {
+  "title": "A new species of Telmatobius (Amphibia, Anura, Telmatobiidae) from the Pacific slopes of the Andes, Peru",
+  "publisher": "Pensoft",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/25685025/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0057"
+  ]
+ },
+ {
+  "title": "Are dogs red-green colour blind?",
+  "publisher": "Royal Society Open Science",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/29291080/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0058"
+  ]
+ },
+ {
+  "title": "La storia della pulce nell'arte e nella letteratura",
+  "publisher": "Parasitologia",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/15305680/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0059"
+  ]
+ },
+ {
+  "title": "Can the elongated hindwing tails of fluttering moths serve as false sonar targets to divert bat attacks?",
+  "publisher": "Journal of the Acoustical Society of America",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/27250152/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0060"
+  ]
+ },
+ {
+  "title": "Regenerative capacity in newts is not altered by repeated regeneration and ageing",
+  "publisher": "Nature Communications",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/21750538/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0061"
+  ]
+ },
+ {
+  "title": "Mushroom harvesting ants in the tropical rain forest",
+  "publisher": "Naturwissenschaften",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/18633583/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0062"
+  ]
+ },
+ {
+  "title": "Chromosome level genome assembly of the Etruscan shrew Suncus etruscus",
+  "publisher": "Scientific Data",
+  "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10850158/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0063"
+  ]
+ },
+ {
+  "title": "Exceptional running and turning performance in a mite",
+  "publisher": "ScienceDaily",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/26787481/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0064"
+  ]
+ },
+ {
+  "title": "Social structure of the mound-building mouse Mus spicilegus revealed by genetic analysis with microsatellites",
+  "publisher": "Molecular Ecology",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/9394460/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0065"
+  ]
+ },
+ {
+  "title": "Edible and medicinal termites: a global overview",
+  "publisher": "Journal of Ethnobiology and Ethnomedicine",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/25925503/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0066"
+  ]
+ },
+ {
+  "title": "Revisiting the organohalogens associated with 1979-samples of Brazilian bees (Eufriesea purpurata)",
+  "publisher": "Science of the Total Environment",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/17379276/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0067"
+  ]
+ },
+ {
+  "title": "Novel Symbiotic Association Between Euwallacea Ambrosia Beetle and Fusarium Fungus on Fig Trees in Japan",
+  "publisher": "Frontiers in Microbiology",
+  "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8506114/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0068"
+  ]
+ },
+ {
+  "title": "Small but powerful: the oribatid mite Archegozetes longisetosus Aoki (Acari, Oribatida) produces disproportionately high forces",
+  "publisher": "Journal of Experimental Biology",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/17704078/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0069"
+  ]
+ },
+ {
+  "title": "The functional morphology of color changing in a spider: development of ommochrome pigment granules",
+  "publisher": "Journal of Experimental Biology",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/18281341/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0070"
+  ]
+ },
+ {
+  "title": "The effectiveness of Mesocyclops longisetus (Copepoda) for the control of container-inhabiting mosquitoes in residential environments",
+  "publisher": "Journal of the American Mosquito Control Association",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/22329269/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0071"
+  ]
+ },
+ {
+  "title": "Calcareous termite mounds in South Africa are ancient carbon reservoirs",
+  "publisher": "Science of the Total Environment",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/38537830/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0072"
+  ]
+ },
+ {
+  "title": "Genetic evidence supports three previously described species of greater glider, Petauroides volans, P. minor, and P. armillatus",
+  "publisher": "Scientific Reports",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/33159131/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0073"
+  ]
+ },
+ {
+  "title": "Interacting effects of vessel noise and shallow river depth elevate metabolic stress in Ganges river dolphins",
+  "publisher": "Scientific Reports",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/31659202/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0074"
+  ]
+ },
+ {
+  "title": "Parasitoid wasp uses a venom cocktail injected into the brain to manipulate the behavior and metabolism of its cockroach prey",
+  "publisher": "Archives of Insect Biochemistry and Physiology",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/16304619/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0075"
+  ]
+ },
+ {
+  "title": "Why do woodpeckers resist head impact injury: a biomechanical investigation",
+  "publisher": "PLOS ONE",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/22046293/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0076"
+  ]
+ },
+ {
+  "title": "How do workers of the primitively eusocial wasp Ropalidia marginata detect the presence of their queens?",
+  "publisher": "Journal of Theoretical Biology",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/17307201/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0077"
+  ]
+ },
+ {
+  "title": "Effects of Chytrid and Carbaryl Exposure on Survival, Growth and Skin Peptide Defenses in Foothill Yellow-legged Frogs",
+  "publisher": "Environmental Science and Technology",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/17396672/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0078"
+  ]
+ },
+ {
+  "title": "Direct and indirect interactions between ants (Pheidole megacephala), scales (Coccus viridis) and plants (Pluchea indica)",
+  "publisher": "Oecologia",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/28313840/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0079"
+  ]
+ },
+ {
+  "title": "Aggressive mimicry coexists with mutualism in an aphid",
+  "publisher": "Proceedings of the National Academy of Sciences",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/25583474/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0080"
+  ]
+ },
+ {
+  "title": "Kanab Ambersnail: Grand Canyon National Park (U.S. National Park Service)",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/grca/learn/nature/kanabasnail.htm",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0081"
+  ]
+ },
+ {
+  "title": "Tiger moth jams bat sonar",
+  "publisher": "Science",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/19608920/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0082"
+  ]
+ },
+ {
+  "title": "Viable Nematodes from Late Pleistocene Permafrost of the Kolyma River Lowland",
+  "publisher": "Doklady Biological Sciences",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/30009350/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0083"
+  ]
+ },
+ {
+  "title": "Isolation of an antifreeze peptide from the Antarctic sponge Homaxinella balfourensis",
+  "publisher": "Cellular and Molecular Life Sciences",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/12568347/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0084"
+  ]
+ },
+ {
+  "title": "Seasonal variation in hippocampal volume in a food-storing bird, the black-capped chickadee",
+  "publisher": "Journal of Neurobiology",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/7643072/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0085"
+  ]
+ },
+ {
+  "title": "Electric organ discharge patterns during group hunting by a mormyrid fish",
+  "publisher": "Proceedings of the Royal Society",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/16006329/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0086"
+  ]
+ },
+ {
+  "title": "Ultraviolet signals fighting ability in a lizard",
+  "publisher": "Biology Letters",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/17148355/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0087"
+  ]
+ },
+ {
+  "title": "Embryonic and Larval Development in the Caecilian Ichthyophis kohtaoensis (Amphibia, Gymnophiona): A Staging Table",
+  "publisher": "Journal of Morphology",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/10629095/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0088"
+  ]
+ },
+ {
+  "title": "Hybrid incompatibility is consistent with a hybrid origin of Heliconius heurippa Hewitson from its close relatives, Heliconius cydno Doubleday and Heliconius melpomene Linnaeus",
+  "publisher": "Journal of Evolutionary Biology",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/15715831/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0089"
+  ]
+ },
+ {
+  "title": "Tales from the crypt: a parasitoid manipulates the behaviour of its parasite host",
+  "publisher": "Proceedings of the Royal Society",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/28123089/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0090"
+  ]
+ },
+ {
+  "title": "The broad range of contractile behaviour of the avian pectoralis: functional and evolutionary implications",
+  "publisher": "The Journal of Experimental Biology",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/21697427/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0091"
+  ]
+ },
+ {
+  "title": "Bird migration: Magnetic cues trigger extensive refuelling",
+  "publisher": "Nature",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/11689932/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0092"
+  ]
+ },
+ {
+  "title": "The Dufour Gland and the Secretion Placed on Eggs of Two Species of Social Wasps,Liostenogaster Flavolineata and Parischnogaster Jacobsoni (Vespidae: Stenogastrinae)",
+  "publisher": "Journal of Chemical Ecology",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/24248874/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0093"
+  ]
+ },
+ {
+  "title": "Australian Honeypot Ant (Camponotus inflatus) Honey-A Comprehensive Analysis of the Physiochemical Characteristics, Bioactivity, and HPTLC Profile of a Traditional Indigenous Australian Food",
+  "publisher": "Molecules",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/35408553/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0094"
+  ]
+ },
+ {
+  "title": "Novel microsatellite DNA markers indicate strict parthenogenesis and few genotypes in the invasive willow sawfly Nematus oligospilus",
+  "publisher": "Bulletin of Entomological Research",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/22929915/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0095"
+  ]
+ },
+ {
+  "title": "Rediscovery of Leptoxis compacta (Anthony, 1854) (Gastropoda: Cerithioidea: Pleuroceridae)",
+  "publisher": "PLOS ONE",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/22905139/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0096"
+  ]
+ },
+ {
+  "title": "Evidence from milk casein genes that cetaceans are close relatives of hippopotamid artiodactyls",
+  "publisher": "Molecular Biology and Evolution",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/8752004/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0097"
+  ]
+ },
+ {
+  "title": "Pollinator deception in the orchid mantis",
+  "publisher": "The American Naturalist",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/24334741/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0098"
+  ]
+ },
+ {
+  "title": "The Cayman Crab Fly Revisited: Phylogeny and Biology of Drosophila endobranchia",
+  "publisher": "PLOS ONE",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/18398468/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0099"
+  ]
+ },
+ {
+  "title": "Integration of visual and infrared information in bimodal neurons in the rattlesnake optic tectum",
+  "publisher": "Science",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/7256281/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0100"
+  ]
+ },
+ {
+  "title": "Laonastes and the \"Lazarus effect\" in Recent mammals",
+  "publisher": "Science",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/16527978/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0101"
+  ]
+ },
+ {
+  "title": "Evolutionary history of enigmatic bears in the Tibetan Plateau-Himalaya region and the identity of the yeti",
+  "publisher": "Proceedings of the Royal Society B",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/29187630/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0102"
+  ]
+ },
+ {
+  "title": "World Heritage Nomination",
+  "publisher": "UNESCO",
+  "url": "https://whc.unesco.org/archive/advisory_body_evaluation/654.pdf",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0103"
+  ]
+ },
+ {
+  "title": "Oligocene Termite Nests with In Situ Fungus Gardens from the Rukwa Rift Basin, Tanzania, Support a Paleogene African Origin for Insect Agriculture",
+  "publisher": "PLOS ONE",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/27333288/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0104"
+  ]
+ },
+ {
+  "title": "Knuckle-walking anteater: a convergence test of adaptation for purported knuckle-walking features of African Hominidae",
+  "publisher": "American Journal of Physical Anthropology",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/15861420/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0105"
+  ]
+ },
+ {
+  "title": "Face pictures reduce behavioural, autonomic, endocrine and neural indices of stress and fear in sheep",
+  "publisher": "Proceedings of the Royal Society of London. Series B: Biological Sciences",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/15451699/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0106"
+  ]
+ },
+ {
+  "title": "Using naturally shed feathers for individual identification, genetic parentage analyses, and population monitoring in an endangered Eastern imperial eagle (Aquila heliaca) population from Kazakhstan",
+  "publisher": "Molecular Ecology",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/16101766/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0107"
+  ]
+ },
+ {
+  "title": "A biological screw in a beetle's leg",
+  "publisher": "Science",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/21719669/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0108"
+  ]
+ },
+ {
+  "title": "The first true millipede: 1,306 legs long",
+  "publisher": "Scientific Reports",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/34916527/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0109"
+  ]
+ },
+ {
+  "title": "Shrinking Wings for Ultrasonic Pitch Production: Hyperintense Ultra-Short-Wavelength Calls in a New Genus of Neotropical Katydids (Orthoptera: Tettigoniidae)",
+  "publisher": "PLOS ONE",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/24901234/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0110"
+  ]
+ },
+ {
+  "title": "Sporobolomyces koalae sp. nov., a basidiomycetous yeast isolated from nasal smears of Queensland koalas kept in a Japanese zoological park",
+  "publisher": "International Journal of Systematic and Evolutionary Microbiology",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/19060093/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0111"
+  ]
+ },
+ {
+  "title": "Genealogical Correspondence of Mushroom Bodies across Invertebrate Phyla",
+  "publisher": "Current Biology",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/25532890/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-animals-0112"
+  ]
+ },
+ {
+  "title": "Beaver Natural History Narrative: Glacier National Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/glac/learn/education/beaver-natural-history-narrative.htm",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-animals-0118",
+   "lf-animals-0119",
+   "lf-animals-0120",
+   "lf-animals-0121",
+   "lf-animals-0122"
+  ]
+ },
+ {
+  "title": "Abraham Lincoln in Cornish: Saint-Gaudens National Historical Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/saga/learn/news/lincoln.htm",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-arts-0001"
+  ]
+ },
+ {
+  "title": "Abraham Lincoln in Cornish: Saint-Gaudens National Historical Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/saga/learn/news/Lincoln.htm",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-arts-0002"
+  ]
+ },
+ {
+  "title": "Ansel Adams: Yosemite National Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/yose/learn/historyculture/ansel-adams.htm",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-arts-0003",
+   "lf-arts-0004"
+  ]
+ },
+ {
+  "title": "Frequently Asked Questions: Saint-Gaudens National Historical Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/saga/faqs.htm",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-arts-0005"
+  ]
+ },
+ {
+  "title": "Frequently Asked Questions: Carl Sandburg Home National Historic Site",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/carl/faqs.htm",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-arts-0006"
+  ]
+ },
+ {
+  "title": "Lilian \"Paula\" Sandburg: Carl Sandburg Home National Historic Site",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/carl/learn/historyculture/lilian-sandburg.htm",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-arts-0007"
+  ]
+ },
+ {
+  "title": "The Collapse of Ford's Theatre: Ford's Theatre National Historic Site",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/foth/learn/historyculture/the-collapse-of-ford-s-theatre.htm",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-arts-0008",
+   "lf-arts-0009",
+   "lf-history-0011"
+  ]
+ },
+ {
+  "title": "Frequently Asked Questions: Glen Echo Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/glec/faqs.htm",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-arts-0010"
+  ]
+ },
+ {
+  "title": "Correcting the Record on Dorothea Lange's Japanese Internment Photos",
+  "publisher": "National Archives",
+  "url": "https://www.archives.gov/news/articles/japanese-internment-75th-anniversary",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-arts-0011"
+  ]
+ },
+ {
+  "title": "Christmas Bells: Longfellow House Washington's Headquarters National Historic Site",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/long/learn/historyculture/christmas-bells.htm",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-arts-0012"
+  ]
+ },
+ {
+  "title": "Julian Alden Weir: Weir Farm National Historical Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/wefa/learn/historyculture/jaldenweir.htm",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-arts-0013"
+  ]
+ },
+ {
+  "title": "Desolation Peak Trail: North Cascades National Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/noca/planyourvisit/desolation-peak-trail.htm",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-arts-0014"
+  ]
+ },
+ {
+  "title": "Jazz Origins in New Orleans: New Orleans Jazz National Historical Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/jazz/learn/historyculture/history_early.htm",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-arts-0015",
+   "lf-arts-0016",
+   "lf-arts-0017",
+   "lf-arts-0018"
+  ]
+ },
+ {
+  "title": "Golden Record Sounds and Music",
+  "publisher": "NASA",
+  "url": "https://science.nasa.gov/mission/voyager/golden-record-contents/sounds/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-arts-0019"
+  ]
+ },
+ {
+  "title": "Voyager at 30: Looking Beyond and Within: The Golden Record",
+  "publisher": "NASA",
+  "url": "https://science.nasa.gov/missions/voyager-program/voyager-at-30-the-golden-record/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-arts-0020",
+   "lf-space-0049"
+  ]
+ },
+ {
+  "title": "Secret Symbol of the Lincoln Memorial",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/articles/secret-symbol-of-the-lincoln-memorial.htm",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-arts-0021"
+  ]
+ },
+ {
+  "title": "Long Day's Journey Into Night (1941): Eugene O'Neill National Historic Site",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/euon/learn/historyculture/long-day-s-journey-into-night-1941.htm",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-arts-0022"
+  ]
+ },
+ {
+  "title": "Mahonri Young: Weir Farm National Historical Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/wefa/learn/historyculture/mahonriyoung.htm",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-arts-0023"
+  ]
+ },
+ {
+  "title": "Marian Anderson House",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/places/marian-anderson-house.htm",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-arts-0024"
+  ]
+ },
+ {
+  "title": "The Civil War as Photographed by Mathew Brady",
+  "publisher": "National Archives",
+  "url": "https://www.archives.gov/education/lessons/brady-photos/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-arts-0025"
+  ]
+ },
+ {
+  "title": "Orpheus: Fort McHenry National Monument and Historic Shrine",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/fomc/learn/historyculture/orpheus.htm",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-arts-0026"
+  ]
+ },
+ {
+  "title": "The Great Garrison Flag: Fort McHenry National Monument and Historic Shrine",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/fomc/learn/historyculture/the-great-garrison-flag.htm",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-arts-0027"
+  ]
+ },
+ {
+  "title": "The Minute Man statue by Daniel Chester French: Minute Man National Historical Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/mima/learn/historyculture/the-minute-man-statue-by-daniel-chester-french.htm",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-arts-0028"
+  ]
+ },
+ {
+  "title": "Emma Lazarus: Statue Of Liberty National Monument",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/stli/learn/historyculture/emma-lazarus.htm",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-arts-0029"
+  ]
+ },
+ {
+  "title": "The People, Yes: Carl Sandburg Home National Historic Site",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/carl/learn/historyculture/the-people-yes.htm",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-arts-0030"
+  ]
+ },
+ {
+  "title": "The Wayside: Home of Authors: Minute Man National Historical Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/mima/learn/historyculture/thewayside.htm",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-arts-0031",
+   "lf-arts-0032"
+  ]
+ },
+ {
+  "title": "Frequently Asked Questions: Vietnam Veterans Memorial",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/vive/faqs.htm",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-arts-0033"
+  ]
+ },
+ {
+  "title": "Collections: Vietnam Veterans Memorial",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/vive/learn/collections.htm",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-arts-0034"
+  ]
+ },
+ {
+  "title": "Dorothy Weir Young: Weir Farm National Historical Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/wefa/learn/historyculture/dorothyweiryoung.htm",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-arts-0035"
+  ]
+ },
+ {
+  "title": "Sperry Andrews: Weir Farm National Historical Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/wefa/learn/historyculture/sperryandrews.htm",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-arts-0036"
+  ]
+ },
+ {
+  "title": "Longfellow, Slavery and Abolition: Longfellow House Washington's Headquarters National Historic Site",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/long/learn/historyculture/longfellow-slavery-and-abolition.htm",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-arts-0037"
+  ]
+ },
+ {
+  "title": "Hemingway on War and Its Aftermath",
+  "publisher": "National Archives",
+  "url": "https://www.archives.gov/publications/prologue/2006/spring/hemingway.html",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-arts-0038"
+  ]
+ },
+ {
+  "title": "Teaching With Documents: Photographs of Lewis Hine: Documentation of Child Labor",
+  "publisher": "National Archives",
+  "url": "https://www.archives.gov/education/lessons/hine-photos",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-arts-0039"
+  ]
+ },
+ {
+  "title": "The Many Faces of Paul Robeson",
+  "publisher": "National Archives",
+  "url": "https://www.archives.gov/education/lessons/robeson",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-arts-0040"
+  ]
+ },
+ {
+  "title": "Family Release Regarding the Passing of Apollo, Skylab Astronaut Alan Bean",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/press-release/family-release-regarding-the-passing-of-apollo-skylab-astronaut-alan-bean",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-arts-0041"
+  ]
+ },
+ {
+  "title": "De Smet, Dakota Territory, Little Town in the National Archives",
+  "publisher": "National Archives",
+  "url": "https://www.archives.gov/publications/prologue/2003/winter/little-town-in-nara-2.html",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-arts-0042"
+  ]
+ },
+ {
+  "title": "Frederick Douglass: Frederick Douglass National Historic Site",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/frdo/learn/historyculture/frederickdouglass.htm",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-arts-0043"
+  ]
+ },
+ {
+  "title": "Boca Negra Canyon: Petroglyph National Monument",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/petr/planyourvisit/bocanegra.htm",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-arts-0044"
+  ]
+ },
+ {
+  "title": "Rinconada Canyon: Petroglyph National Monument",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/petr/planyourvisit/rincon.htm",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-arts-0045"
+  ]
+ },
+ {
+  "title": "The Poe House",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/places/poe-house.htm",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-arts-0046"
+  ]
+ },
+ {
+  "title": "Longfellow Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/places/longfellow-park.htm",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-arts-0047"
+  ]
+ },
+ {
+  "title": "Robert Gould Shaw and the 54th Regiment: Boston African American National Historic Site",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/boaf/learn/historyculture/shaw.htm",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-arts-0048"
+  ]
+ },
+ {
+  "title": "Amos Bronson Alcott",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/people/bronson-alcott.htm",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-arts-0049"
+  ]
+ },
+ {
+  "title": "Horseshoe Canyon: Canyonlands National Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/cany/planyourvisit/horseshoecanyon.htm",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-arts-0050"
+  ]
+ },
+ {
+  "title": "History meets Legend at Tintagel Castle",
+  "publisher": "English Heritage",
+  "url": "https://www.english-heritage.org.uk/about-us/search-news/tintagel-outdoor-press-release/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-arts-0051"
+  ]
+ },
+ {
+  "title": "Lady Macbeth",
+  "publisher": "Smithsonian American Art Museum",
+  "url": "https://americanart.si.edu/artwork/lady-macbeth-18677",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-arts-0052"
+  ]
+ },
+ {
+  "title": "Fanny Longfellow",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/long/learn/historyculture/fanny-longfellow.htm",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-arts-0053"
+  ]
+ },
+ {
+  "title": "Historic Centre of Riga",
+  "publisher": "UNESCO World Heritage Centre",
+  "url": "https://whc.unesco.org/en/list/852",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-arts-0054"
+  ]
+ },
+ {
+  "title": "Puranic Encyclopaedia: A Comprehensive Dictionary With Special Reference to the Epic and Puranic Literature",
+  "publisher": "Motilal Banarsidass",
+  "url": "https://archive.org/stream/puranicencyclopa00maniuoft/puranicencyclopa00maniuoft_djvu.txt",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-arts-0055"
+  ]
+ },
+ {
+  "title": "Ajanta Caves",
+  "publisher": "UNESCO World Heritage Centre",
+  "url": "https://whc.unesco.org/en/list/242/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-arts-0056",
+   "lf-arts-0057",
+   "lf-arts-0058",
+   "lf-arts-0059",
+   "lf-arts-0060"
+  ]
+ },
+ {
+  "title": "Meidan Emam, Esfahan",
+  "publisher": "UNESCO World Heritage Centre",
+  "url": "https://whc.unesco.org/en/list/115/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-arts-0061",
+   "lf-arts-0062",
+   "lf-arts-0063",
+   "lf-arts-0064",
+   "lf-arts-0065"
+  ]
+ },
+ {
+  "title": "Tick bite-induced alpha-gal syndrome and immunologic responses in an alpha-gal deficient murine model",
+  "publisher": "Frontiers in Immunology",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/38390396/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-body-0002"
+  ]
+ },
+ {
+  "title": "Walking through doorways causes forgetting: Further explorations",
+  "publisher": "Quarterly Journal of Experimental Psychology",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/21563019/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-body-0003"
+  ]
+ },
+ {
+  "title": "Some certainty for the \"zone of uncertainty\"? Exploring the function of the zona incerta",
+  "publisher": "Neuroscience",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/15561420/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-body-0004"
+  ]
+ },
+ {
+  "title": "Hippocampal Place Cells, Context, and Episodic Memory",
+  "publisher": "Hippocampus",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/16897724/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-body-0005"
+  ]
+ },
+ {
+  "title": "Erich Mühe and the Rejection of Laparoscopic Cholecystectomy (1985): A Surgeon Ahead of His Time",
+  "publisher": "Journal of the Society of Laparoendoscopic Surgeons",
+  "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3015244/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-body-0007"
+  ]
+ },
+ {
+  "title": "Retained surgical sponges, needles and instruments",
+  "publisher": "Annals of the Royal College of Surgeons of England",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/23484986/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-body-0008"
+  ]
+ },
+ {
+  "title": "Cardiac T-Tubule Microanatomy and Function",
+  "publisher": "Physiological Reviews",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/27881552/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-body-0009"
+  ]
+ },
+ {
+  "title": "An fMRI-Based Neurologic Signature of Physical Pain",
+  "publisher": "New England Journal of Medicine",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/23574118/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-body-0010"
+  ]
+ },
+ {
+  "title": "Representing multiple objects as an ensemble enhances visual cognition",
+  "publisher": "Trends in Cognitive Sciences",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/21292539/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-body-0012"
+  ]
+ },
+ {
+  "title": "In memoriam Fidel Pagés Miravé (1886-1923) on the 75th anniversary of the publication of \"Anesthesia metamérica\"",
+  "publisher": "Revista Española de Anestesiología y Reanimación",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/8869650/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-body-0013"
+  ]
+ },
+ {
+  "title": "Pearl Kendrick, Grace Eldering, and the Pertussis Vaccine",
+  "publisher": "Centers for Disease Control and Prevention",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/20678322/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-body-0014"
+  ]
+ },
+ {
+  "title": "Alexander Gordon, puerperal sepsis, and modern theories of infection control: Semmelweis in perspective",
+  "publisher": "The Lancet Infectious Diseases",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/20334850/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-body-0015"
+  ]
+ },
+ {
+  "title": "Tickle",
+  "publisher": "Journal of the American Academy of Dermatology",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/14699372/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-body-0016"
+  ]
+ },
+ {
+  "title": "Chromosomes Fact Sheet",
+  "publisher": "National Human Genome Research Institute",
+  "url": "https://www.genome.gov/about-genomics/fact-sheets/Chromosomes-Fact-Sheet",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-body-0017",
+   "lf-body-0018",
+   "lf-body-0019",
+   "lf-body-0020",
+   "lf-body-0021"
+  ]
+ },
+ {
+  "title": "Cloning Fact Sheet",
+  "publisher": "National Human Genome Research Institute",
+  "url": "https://www.genome.gov/about-genomics/fact-sheets/Cloning-Fact-Sheet",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-body-0022",
+   "lf-body-0023",
+   "lf-body-0024",
+   "lf-body-0025",
+   "lf-body-0026"
+  ]
+ },
+ {
+  "title": "Polymorphism in Molecular Solids: An Extraordinary System of Red, Orange, and Yellow Crystals",
+  "publisher": "Accounts of Chemical Research",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/20560545/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-chemistry-0001"
+  ]
+ },
+ {
+  "title": "Partial digestion of tRNA--aminoacyl-tRNA synthetase complexes with cobra venom ribonuclease",
+  "publisher": "Biochemistry",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/7011369/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-chemistry-0002"
+  ]
+ },
+ {
+  "title": "1811-1812 New Madrid Earthquakes Overview from Otto W. Nuttli (1974)",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://www.usgs.gov/natural-hazards/earthquake-hazards/science/1811-1812-new-madrid-earthquakes-overview-otto-w-nuttli?qt-science_center_objects=0",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-earth-0001",
+   "lf-earth-0002",
+   "lf-earth-0003"
+  ]
+ },
+ {
+  "title": "Summary of 1811-1812 New Madrid Earthquakes Sequence",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://www.usgs.gov/natural-hazards/earthquake-hazards/science/summary-1811-1812-new-madrid-earthquakes-sequence?qt-science_center_objects=0",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-earth-0004"
+  ]
+ },
+ {
+  "title": "What was the largest landslide in the United States? In the world?",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://www.usgs.gov/faqs/what-was-largest-landslide-united-states-world?qt-news_science_products=0",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-earth-0005"
+  ]
+ },
+ {
+  "title": "1980 Cataclysmic Eruption",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://www.usgs.gov/volcanoes/mount-st-helens/1980-cataclysmic-eruption",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-earth-0006"
+  ]
+ },
+ {
+  "title": "Ecology of Mount St. Helen's National Monument",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://www.usgs.gov/geology-and-ecology-of-national-parks/ecology-mount-st-helens-national-monument",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-earth-0007"
+  ]
+ },
+ {
+  "title": "Remembering Mount Pinatubo 25 Years Ago: Mitigating a Crisis",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://www.usgs.gov/news/remembering-mount-pinatubo-25-years-ago-mitigating-crisis",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-earth-0008"
+  ]
+ },
+ {
+  "title": "Bathymetry and the Floor of Crater Lake",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://www.usgs.gov/volcanoes/crater-lake/bathymetry-and-floor-crater-lake",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-earth-0009"
+  ]
+ },
+ {
+  "title": "Post-Caldera Volcanism and Crater Lake",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://www.usgs.gov/volcanoes/crater-lake/science/post-caldera-volcanism-and-crater-lake",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-earth-0010"
+  ]
+ },
+ {
+  "title": "Geology and History Summary for Mount Mazama and Crater Lake",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://www.usgs.gov/volcanoes/crater-lake/science/geology-and-history-summary-mount-mazama-and-crater-lake",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-earth-0011"
+  ]
+ },
+ {
+  "title": "New Elevation for Nation’s Highest Peak",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://www.usgs.gov/news/new-elevation-nation%E2%80%99s-highest-peak",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-earth-0012"
+  ]
+ },
+ {
+  "title": "NASA Satellite Reveals How Much Saharan Dust Feeds Amazon’s Plants",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/content/goddard/nasa-satellite-reveals-how-much-saharan-dust-feeds-amazon-s-plants",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-earth-0013"
+  ]
+ },
+ {
+  "title": "Cool Earthquake Facts",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://www.usgs.gov/natural-hazards/earthquake-hazards/science/cool-earthquake-facts",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-earth-0014",
+   "lf-earth-0015"
+  ]
+ },
+ {
+  "title": "Is there earthquake weather?",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://www.usgs.gov/faqs/there-earthquake-weather",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-earth-0016"
+  ]
+ },
+ {
+  "title": "Florence Bascom, Trailblazer of the U.S. Geological Survey",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://www.usgs.gov/news/featured-story/florence-bascom-trailblazer-us-geological-survey",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-earth-0017",
+   "lf-earth-0018"
+  ]
+ },
+ {
+  "title": "What is a supervolcano? What is a supereruption?",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://www.usgs.gov/faqs/what-a-supervolcano-what-a-supereruption",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-earth-0019"
+  ]
+ },
+ {
+  "title": "Discovery of ancient super-eruptions suggests the Yellowstone hotspot may be waning",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://www.usgs.gov/center-news/discovery-ancient-super-eruptions-suggests-yellowstone-hotspot-may-be-waning?qt-news_science_products=4",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-earth-0020"
+  ]
+ },
+ {
+  "title": "The real hazards of Yellowstone",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://www.usgs.gov/observatories/yvo/news/real-hazards-yellowstone",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-earth-0021"
+  ]
+ },
+ {
+  "title": "Geysers: what exactly are they made of?",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://www.usgs.gov/news/geysers-what-exactly-are-they-made",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-earth-0022"
+  ]
+ },
+ {
+  "title": "Is glacier ice a type of rock?",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://www.usgs.gov/faqs/glacier-ice-a-type-rock",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-earth-0023"
+  ]
+ },
+ {
+  "title": "Time Series of Glacier Retreat",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://www.usgs.gov/centers/norock/science/time-series-glacier-retreat?qt-science_center_objects=0",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-earth-0024"
+  ]
+ },
+ {
+  "title": "John Wesley Powell",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://www.usgs.gov/staff-profiles/john-wesley-powell",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-earth-0025"
+  ]
+ },
+ {
+  "title": "Uncovering the Valleys Hidden Below Greenland’s Ice",
+  "publisher": "NASA Science",
+  "url": "https://science.nasa.gov/earth/earth-observatory/uncovering-the-valleys-hidden-below-greenlands-ice/",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-earth-0026"
+  ]
+ },
+ {
+  "title": "Where is Earth's Water?",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://www.usgs.gov/special-topic/water-science-school/science/where-earths-water?qt-science_center_objects=0",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-earth-0027"
+  ]
+ },
+ {
+  "title": "Rivers Contain Groundwater",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://www.usgs.gov/special-topics/water-science-school/science/rivers-contain-groundwater",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-earth-0028"
+  ]
+ },
+ {
+  "title": "Tonga Eruption Blasted Unprecedented Amount of Water Into Stratosphere",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/feature/jpl/tonga-eruption-blasted-unprecedented-amount-of-water-into-stratosphere",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-earth-0029"
+  ]
+ },
+ {
+  "title": "Kama‘ehuakanaloa",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://www.usgs.gov/volcanoes/kama%E2%80%98ehuakanaloa",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-earth-0030"
+  ]
+ },
+ {
+  "title": "Volcano Watch: Hawaiian oral tradition describes formation of Kīlauea's caldera",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://www.usgs.gov/observatories/hvo/news/volcano-watch-hawaiian-oral-tradition-describes-formation-kilaueas-caldera",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-earth-0031"
+  ]
+ },
+ {
+  "title": "Frequently Asked Questions About Kīlauea Volcano's Summit Water",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://www.usgs.gov/volcanoes/kilauea/frequently-asked-questions-about-kilauea-volcanos-summit-water",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-earth-0032"
+  ]
+ },
+ {
+  "title": "NASA Study Shows Antarctica’s Larsen B Ice Shelf Nearing Its Final Act",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/press-release/nasa-study-shows-antarctica-s-larsen-b-ice-shelf-nearing-its-final-act",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-earth-0033"
+  ]
+ },
+ {
+  "title": "Eruptions of Lassen Peak, California, 1914 to 1917: A Centennial Commemoration",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://www.usgs.gov/news/eruptions-lassen-peak-california-1914-1917-%E2%80%94-centennial-commemoration",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-earth-0034"
+  ]
+ },
+ {
+  "title": "Long Valley Caldera",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://www.usgs.gov/volcanoes/long-valley-caldera",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-earth-0035"
+  ]
+ },
+ {
+  "title": "Volcanic Gas Monitoring at Mammoth Mountain",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://www.usgs.gov/volcanoes/mammoth-mountain/science/volcanic-gas-monitoring-mammoth-mountain",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-earth-0036"
+  ]
+ },
+ {
+  "title": "Mauna Loa",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://www.usgs.gov/volcanoes/mauna-loa",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-earth-0037"
+  ]
+ },
+ {
+  "title": "How big are the Hawaiian volcanoes?",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://www.usgs.gov/faqs/how-big-are-hawaiian-volcanoes",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-earth-0038"
+  ]
+ },
+ {
+  "title": "Volcano Watch: The 1950 eruption of Mauna Loa: a nightmare that could reoccur",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://www.usgs.gov/center-news/volcano-watch-1950-eruption-mauna-loa-a-nightmare-could-reoccur",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-earth-0039"
+  ]
+ },
+ {
+  "title": "Volcano Watch: Evolution of Hawaiian volcanoes",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://www.usgs.gov/news/volcano-watch-evolution-hawaiian-volcanoes",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-earth-0040"
+  ]
+ },
+ {
+  "title": "2025 Tracy Arm Landslide-Generated Tsunami",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://www.usgs.gov/programs/landslide-hazards/science/2025-tracy-arm-landslide-generated-tsunami",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-earth-0041"
+  ]
+ },
+ {
+  "title": "Mount Rainier",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://www.usgs.gov/volcanoes/mount-rainier",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-earth-0042"
+  ]
+ },
+ {
+  "title": "Monitoring Lahars at Mount Rainier",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://www.usgs.gov/volcanoes/mount-rainier/monitoring-lahars-mount-rainier",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-earth-0043"
+  ]
+ },
+ {
+  "title": "Mount Shasta",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://www.usgs.gov/volcanoes/mount-shasta",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-earth-0044"
+  ]
+ },
+ {
+  "title": "Warm Air Helped Make 2017 Ozone Hole Smallest Since 1988",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/feature/goddard/2017/warm-air-helped-make-2017-ozone-hole-smallest-since-1988",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-earth-0045"
+  ]
+ },
+ {
+  "title": "Pyroclastic flows move fast and destroy everything in their path",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://www.usgs.gov/programs/VHP/pyroclastic-flows-move-fast-and-destroy-everything-their-path",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-earth-0046"
+  ]
+ },
+ {
+  "title": "How would sea level change if all glaciers melted?",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://www.usgs.gov/faqs/how-would-sea-level-change-if-all-glaciers-melted",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-earth-0047"
+  ]
+ },
+ {
+  "title": "Seismometers, seismographs, seismograms - what's the difference? How do they work?",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://www.usgs.gov/faqs/seismometers-seismographs-seismograms-whats-difference-how-do-they-work?",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-earth-0048"
+  ]
+ },
+ {
+  "title": "International Team Studies Tsunami Deposits in Japan to Improve Understanding and Mitigation of Tsunami Hazards",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://www.usgs.gov/centers/pcmsc/news/international-team-studies-tsunami-deposits-japan-improve-understanding-and",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-earth-0049"
+  ]
+ },
+ {
+  "title": "Auroras",
+  "publisher": "NASA Science",
+  "url": "https://science.nasa.gov/sun/auroras/",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-earth-0050"
+  ]
+ },
+ {
+  "title": "Federal Scientists Assess Unusual River-Erosion Disaster in Ecuadorian Amazon",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://www.usgs.gov/centers/pcmsc/news/federal-scientists-assess-unusual-river-erosion-disaster-ecuadorian-amazon",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-earth-0051"
+  ]
+ },
+ {
+  "title": "Trajectories of the Earth System in the Anthropocene",
+  "publisher": "Proceedings of the National Academy of Sciences",
+  "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6099852/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-earth-0052"
+  ]
+ },
+ {
+  "title": "Evidence for the extraterrestrial origin of a natural quasicrystal",
+  "publisher": "Proceedings of the National Academy of Sciences",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/22215583/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-earth-0054"
+  ]
+ },
+ {
+  "title": "Kızılırmak Delta Wetland and Bird Sanctuary",
+  "publisher": "UNESCO World Heritage Centre",
+  "url": "https://whc.unesco.org/en/tentativelists/6125/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-earth-0055"
+  ]
+ },
+ {
+  "title": "Bryce Point",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/places/000/bryce-point.htm",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-earth-0056"
+  ]
+ },
+ {
+  "title": "Dorset and East Devon Coast",
+  "publisher": "UNESCO World Heritage Centre",
+  "url": "https://whc.unesco.org/pg.cfm?cid=31&id_site=1029",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-earth-0057"
+  ]
+ },
+ {
+  "title": "Spritacular",
+  "publisher": "NASA Science",
+  "url": "https://science.nasa.gov/citizen-science/spritacular/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-earth-0058"
+  ]
+ },
+ {
+  "title": "Cool Earthquake Facts",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://www.usgs.gov/programs/earthquake-hazards/cool-earthquake-facts",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-earth-0059",
+   "lf-earth-0060",
+   "lf-earth-0061",
+   "lf-earth-0062",
+   "lf-earth-0063"
+  ]
+ },
+ {
+  "title": "Glaciers and Icecaps",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://www.usgs.gov/special-topics/water-science-school/science/glaciers-and-icecaps",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-earth-0064",
+   "lf-earth-0065",
+   "lf-earth-0066",
+   "lf-earth-0067",
+   "lf-earth-0068"
+  ]
+ },
+ {
+  "title": "Speleothems (Cave Formations): Wind Cave National Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/wica/learn/nature/cave-formations-speleothems.htm",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-earth-0069",
+   "lf-earth-0070",
+   "lf-earth-0071",
+   "lf-earth-0072",
+   "lf-earth-0073"
+  ]
+ },
+ {
+  "title": "X-1E Research Aircraft",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/centers/armstrong/news/FactSheets/FS-083-DFRC.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-flight-0001"
+  ]
+ },
+ {
+  "title": "First Generation X-1",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/aeronautics/first-generation-x-1/",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-flight-0002",
+   "lf-flight-0003"
+  ]
+ },
+ {
+  "title": "Bell X-2 Starbuster",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/centers/armstrong/news/FactSheets/FS-079-DFRC.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-flight-0004",
+   "lf-flight-0005"
+  ]
+ },
+ {
+  "title": "X-5 Research Aircraft",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/centers-and-facilities/armstrong/nasa-armstrong-fact-sheet-x-5-research-aircraft/",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-flight-0006",
+   "lf-flight-0007"
+  ]
+ },
+ {
+  "title": "X-15 Hypersonic Research Program",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/centers/armstrong/news/FactSheets/FS-052-DFRC.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-flight-0008",
+   "lf-flight-0009",
+   "lf-flight-0010"
+  ]
+ },
+ {
+  "title": "B-52 Heavy-Lift Airborne Launch Aircraft",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/centers/armstrong/news/FactSheets/FS-005-DFRC.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-flight-0011"
+  ]
+ },
+ {
+  "title": "NACA Airfoils",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/image-feature/langley/100/naca-airfoils/",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-flight-0012"
+  ]
+ },
+ {
+  "title": "Eastman N. 'Jake' Jacobs",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/centers-and-facilities/langley/eastman-n-jake-jacobs/",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-flight-0013",
+   "lf-flight-0014"
+  ]
+ },
+ {
+  "title": "NASA’s Chevron Technology Has Quieted the Skies",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/centers-and-facilities/glenn/nasas-chevron-technology-quiets-the-skies/",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-flight-0015"
+  ]
+ },
+ {
+  "title": "X-29 Advanced Technology Demonstrator Aircraft",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/aeronautics/aircraft/x-29-demonstrator/",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-flight-0016"
+  ]
+ },
+ {
+  "title": "NASA'S X-43A Scramjet Breaks Speed Record",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/news-release/nasas-x-43a-scramjet-breaks-speed-record/",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-flight-0017"
+  ]
+ },
+ {
+  "title": "50 Years Ago: The Lunar Landing Training Vehicle",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/feature/50-years-ago-the-lunar-landing-training-vehicle/",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-flight-0018"
+  ]
+ },
+ {
+  "title": "Astronaut Armstrong Survives LLRV Crash",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/history/55-years-ago-astronaut-armstrong-survives-llrv-crash/",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-flight-0019"
+  ]
+ },
+ {
+  "title": "Katherine Johnson Biography",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/centers-and-facilities/langley/katherine-johnson-biography/",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-flight-0020"
+  ]
+ },
+ {
+  "title": "She Was a Computer When Computers Wore Skirts",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/centers/langley/news/researchernews/rn_kjohnson.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-flight-0021",
+   "lf-flight-0022"
+  ]
+ },
+ {
+  "title": "Standing on the Shoulders of a Computer",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/centers/langley/news/researchernews/rn_CDarden.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-flight-0023"
+  ]
+ },
+ {
+  "title": "Mary W. Jackson",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/people/mary-w-jackson-biography/",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-flight-0024",
+   "lf-flight-0025"
+  ]
+ },
+ {
+  "title": "Annie Easley, Computer Scientist",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/feature/annie-easley-computer-scientist",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-flight-0026",
+   "lf-flight-0027"
+  ]
+ },
+ {
+  "title": "Mary Ross: A Hidden Figure",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/image-feature/mary-ross-a-hidden-figure",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-flight-0028"
+  ]
+ },
+ {
+  "title": "Where Are They Now: M2-F1 Lifting Body",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/image-article/where-are-they-now-m2-f1-lifting-body/",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-flight-0029"
+  ]
+ },
+ {
+  "title": "Where Are They Now: HL-10 Lifting Body",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/centers/armstrong/history/where_are_they_now/HL-10.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-flight-0030"
+  ]
+ },
+ {
+  "title": "NASA Armstrong Fact Sheet: Shuttle Carrier Aircraft",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/centers/armstrong/news/FactSheets/FS-013-DFRC.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-flight-0031",
+   "lf-flight-0032"
+  ]
+ },
+ {
+  "title": "40 Years Ago: Space Shuttle Enterprise rolls to the Pad",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/feature/40-years-ago-space-shuttle-enterprise-rolls-to-the-pad",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-flight-0033"
+  ]
+ },
+ {
+  "title": "ER-2 High-Altitude Airborne Science Aircraft",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/centers/armstrong/news/FactSheets/FS-046-DFRC.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-flight-0034"
+  ]
+ },
+ {
+  "title": "NASA’s Retired SOFIA Aircraft Finds New Home at Arizona Museum",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/feature/nasa-s-retired-sofia-aircraft-finds-new-home-at-arizona-museum",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-flight-0035"
+  ]
+ },
+ {
+  "title": "John Stack",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/centers-and-facilities/langley/john-stack/",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-flight-0036"
+  ]
+ },
+ {
+  "title": "95 years ago: First Human Rocket-Powered Aircraft Flight",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/feature/95-years-ago-first-human-rocket-powered-aircraft-flight",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-flight-0037",
+   "lf-flight-0038"
+  ]
+ },
+ {
+  "title": "F-8 Supercritical Wing",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/image-article/f-8-supercritical-wing/",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-flight-0039"
+  ]
+ },
+ {
+  "title": "NASA X-59 Explainer: Science of Sonic Booms",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/blogs/quesst/2026/08/10/nasa-x-59-explainer-science-of-sonic-booms/",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-flight-0040",
+   "lf-flight-0041"
+  ]
+ },
+ {
+  "title": "What Is Supersonic Flight?",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/audience/forstudents/5-8/features/nasa-knows/what-is-supersonic-flight-58.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-flight-0042",
+   "lf-flight-0043"
+  ]
+ },
+ {
+  "title": "NASA's X-59 Aircraft Flies Supersonic for First Time",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/aeronautics/x-59-first-supersonic-flight/",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-flight-0044"
+  ]
+ },
+ {
+  "title": "Guppy",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/specials/jsc-aircraft-ops/guppy.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-flight-0045"
+  ]
+ },
+ {
+  "title": "H. Julian Allen",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/people/h-julian-allen/",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-flight-0046"
+  ]
+ },
+ {
+  "title": "Smith J. DeFrance",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/people/smith-defrance/",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-flight-0047"
+  ]
+ },
+ {
+  "title": "X-48 Research All good things must come to an end",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/topics/aeronautics/features/X-48_research_ends.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-flight-0048"
+  ]
+ },
+ {
+  "title": "NASA, Partners Explore Sustainable Fuel’s Effects on Aircraft Contrails",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/centers-and-facilities/armstrong/nasa-partners-explore-sustainable-fuels-effects-on-aircraft-contrails/",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-flight-0049"
+  ]
+ },
+ {
+  "title": "DC-8 Airborne Science Laboratory",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/centers/armstrong/news/FactSheets/FS-050-DFRC.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-flight-0050"
+  ]
+ },
+ {
+  "title": "A gharial from the Oligocene of Puerto Rico: transoceanic dispersal in the history of a non-marine reptile",
+  "publisher": "The Royal Society",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/17341454/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-fossils-0001"
+  ]
+ },
+ {
+  "title": "Predation upon Hatchling Dinosaurs by a New Snake from the Late Cretaceous of India",
+  "publisher": "PLOS Biology",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/20209142/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-fossils-0002"
+  ]
+ },
+ {
+  "title": "Sierra de las Quijadas National Park",
+  "publisher": "UNESCO World Heritage Centre",
+  "url": "https://whc.unesco.org/en/tentativelists/2021/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-fossils-0003"
+  ]
+ },
+ {
+  "title": "Mesozoic lacewings from China provide phylogenetic insight into evolution of the Kalligrammatidae (Neuroptera)",
+  "publisher": "BMC Evolutionary Biology",
+  "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4113026/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-fossils-0004"
+  ]
+ },
+ {
+  "title": "An ancestral turtle from the Late Triassic of southwestern China",
+  "publisher": "Nature",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/19037315/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-fossils-0005"
+  ]
+ },
+ {
+  "title": "The first definitive Asian spinosaurid (Dinosauria: Theropoda) from the early cretaceous of Laos",
+  "publisher": "Naturwissenschaften",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/22528021/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-fossils-0006"
+  ]
+ },
+ {
+  "title": "Snakefly diversity in Early Cretaceous amber from Spain (Neuropterida, Raphidioptera)",
+  "publisher": "ZooKeys",
+  "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3391719/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-fossils-0007"
+  ]
+ },
+ {
+  "title": "A great-appendage arthropod with a radial mouth from the Lower Devonian Hunsrück Slate, Germany",
+  "publisher": "Science",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/19197061/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-fossils-0008"
+  ]
+ },
+ {
+  "title": "Incremental lines of von Ebner in dinosaurs and the assessment of tooth replacement rates using growth line counts",
+  "publisher": "Proceedings of the National Academy of Sciences",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/8962103/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-fossils-0009"
+  ]
+ },
+ {
+  "title": "Morphological and Behavioral Convergence in Extinct and Extant Bugs: The Systematics and Biology of a New Unusual Fossil Lace Bug from the Eocene",
+  "publisher": "PLOS ONE",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/26267108/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-fossils-0010"
+  ]
+ },
+ {
+  "title": "New and rediscovered primitive ants (Hymenoptera, Formicidae) in Cretaceous amber from New Jersey, and their phylogenetic relationships.",
+  "publisher": "American Museum Novitates",
+  "url": "https://archive.org/stream/ants_08419/ants_08419_djvu.txt",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-fossils-0011"
+  ]
+ },
+ {
+  "title": "Turbinates in therapsids: Evidence for Late Permian origins of mammalian endothermy",
+  "publisher": "Evolution",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/28568303/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-fossils-0012"
+  ]
+ },
+ {
+  "title": "The first deep-snouted tyrannosaur from Upper Cretaceous Ganzhou City of southeastern China",
+  "publisher": "Scientific Reports",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/39054316/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-fossils-0013"
+  ]
+ },
+ {
+  "title": "In vitro digestibility of fern and gymnosperm foliage: implications for sauropod feeding ecology and diet selection",
+  "publisher": "Proceedings of the Royal Society B: Biological Sciences",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/18252667/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-fossils-0014"
+  ]
+ },
+ {
+  "title": "A pug-nosed crocodyliform from the Late Cretaceous of Madagascar",
+  "publisher": "Nature",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/10879533/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-fossils-0015"
+  ]
+ },
+ {
+  "title": "First complete pterosaur from the Afro-Arabian continent: insight into pterodactyloid diversity",
+  "publisher": "Scientific Reports",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/31784545/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-fossils-0016"
+  ]
+ },
+ {
+  "title": "Camelosphecia gen. nov., lost ant-wasp intermediates from the mid-Cretaceous (Hymenoptera, Formicoidea)",
+  "publisher": "ZooKeys",
+  "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7762752/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-fossils-0017"
+  ]
+ },
+ {
+  "title": "Wing Shape of Four New Bee Fossils (Hymenoptera: Anthophila) Provides Insights to Bee Evolution",
+  "publisher": "PLOS ONE",
+  "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4212905/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-fossils-0018"
+  ]
+ },
+ {
+  "title": "Vetufebrus ovatus n. gen., n. sp. (Haemospororida: Plasmodiidae) vectored by a streblid bat fly (Diptera: Streblidae) in Dominican amber",
+  "publisher": "Parasites and Vectors",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/22152687/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-fossils-0019"
+  ]
+ },
+ {
+  "title": "Extreme Morphogenesis and Ecological Specialization among Cretaceous Basal Ants",
+  "publisher": "Current Biology",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/27238278/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-fossils-0020"
+  ]
+ },
+ {
+  "title": "Anomalocaridid trunk limb homology revealed by a giant filter-feeder with paired flaps",
+  "publisher": "Nature",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/25762145/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-fossils-0021"
+  ]
+ },
+ {
+  "title": "Equisetum thermale sp. nov. (Equisetales) from the Jurassic San Agustin hot spring deposit, Patagonia: Anatomy, paleoecology, and inferred paleoecophysiology.",
+  "publisher": "American Journal of Botany",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/21613167/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-fossils-0022"
+  ]
+ },
+ {
+  "title": "Evidence of mycoparasitism and hypermycoparasitism in Early Cretaceous amber",
+  "publisher": "Mycological Research",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/17512712/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-fossils-0023"
+  ]
+ },
+ {
+  "title": "A Late Triassic dinosauromorph assemblage from New Mexico and the rise of dinosaurs",
+  "publisher": "Science",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/17641198/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-fossils-0024"
+  ]
+ },
+ {
+  "title": "The bizarre wing of the Jamaican flightless ibis Xenicibis xympithecus: a unique vertebrate adaptation",
+  "publisher": "Proceedings of the Royal Society B: Biological Sciences",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/21208965/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-fossils-0025"
+  ]
+ },
+ {
+  "title": "Associated skeletons of a new middle Triassic \"Rauisuchia\" from Brazil",
+  "publisher": "Naturwissenschaften",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/21445632/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-fossils-0026"
+  ]
+ },
+ {
+  "title": "A stem batrachian from the Early Permian of Texas and the origin of frogs and salamanders",
+  "publisher": "Nature",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/18497824/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-fossils-0027"
+  ]
+ },
+ {
+  "title": "The phylogeny of fossil whip spiders",
+  "publisher": "BMC Evolutionary Biology",
+  "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5399839/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-fossils-0028"
+  ]
+ },
+ {
+  "title": "A Silurian armoured aplacophoran and implications for molluscan phylogeny",
+  "publisher": "Nature",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/23038472/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-fossils-0029"
+  ]
+ },
+ {
+  "title": "A new long-necked 'sauropod-mimic' stegosaur and the evolution of the plated dinosaurs",
+  "publisher": "The Royal Society",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/19324778/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-fossils-0030"
+  ]
+ },
+ {
+  "title": "Phylogeography of lions (Panthera leo ssp.) reveals three distinct taxa and a late Pleistocene reduction in genetic diversity",
+  "publisher": "Molecular Ecology",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/19302360/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-fossils-0031"
+  ]
+ },
+ {
+  "title": "A marine stem-tetrapod from the Devonian of Western North America",
+  "publisher": "PLOS ONE",
+  "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3308997/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-fossils-0032"
+  ]
+ },
+ {
+  "title": "Kakum National Park (Assin Attandanso Reserve) (#)",
+  "publisher": "UNESCO World Heritage Centre",
+  "url": "https://whc.unesco.org/en/tentativelists/1396/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-geography-0001"
+  ]
+ },
+ {
+  "title": "Struve Geodetic Arc",
+  "publisher": "UNESCO World Heritage Centre",
+  "url": "https://whc.unesco.org/en/list/1187/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-geography-0002",
+   "lf-geography-0003",
+   "lf-geography-0004",
+   "lf-geography-0005",
+   "lf-geography-0006"
+  ]
+ },
+ {
+  "title": "Homestead Act (1862)",
+  "publisher": "National Archives",
+  "url": "https://www.archives.gov/milestone-documents/homestead-act",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-history-0001"
+  ]
+ },
+ {
+  "title": "African American Homesteaders in the Great Plains",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/articles/african-american-homesteaders-in-the-great-plains.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-history-0002"
+  ]
+ },
+ {
+  "title": "Successful Escapes From Andersonville: Andersonville National Historic Site",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/ande/learn/historyculture/escapefromandersonville.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-history-0003"
+  ]
+ },
+ {
+  "title": "Fascinating Facts",
+  "publisher": "Library of Congress",
+  "url": "https://www.loc.gov/about/fascinating-facts/",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-history-0004"
+  ]
+ },
+ {
+  "title": "Thomas Jefferson's Library (June 2008)",
+  "publisher": "Library of Congress",
+  "url": "https://www.loc.gov/loc/lcib/0806/jefferson.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-history-0005"
+  ]
+ },
+ {
+  "title": "National Archives Discovers Date Change on Lincoln Record",
+  "publisher": "National Archives",
+  "url": "https://www.archives.gov/press/press-releases/2011/nr11-57.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-history-0006"
+  ]
+ },
+ {
+  "title": "Robert Smalls",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/people/robert-smalls.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-history-0007"
+  ]
+ },
+ {
+  "title": "Henry 'Box' Brown: New Bedford Whaling National Historical Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/nebe/learn/historyculture/henryboxbrown.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-history-0008"
+  ]
+ },
+ {
+  "title": "Summer 1814: Dolley Madison saves Washington's portrait, with some help",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/articles/dolley-madison-washingtons-portrait.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-history-0009"
+  ]
+ },
+ {
+  "title": "The Map That Named America (September 2003)",
+  "publisher": "Library of Congress",
+  "url": "https://loc.gov/loc/lcib/0309/maps.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-history-0010"
+  ]
+ },
+ {
+  "title": "Origins of Sound Recording: Edouard-Leon Scott de Martinville: Thomas Edison National Historical Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/edis/learn/historyculture/origins-of-sound-recording-edouard-leon-scott-de-martinville.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-history-0012"
+  ]
+ },
+ {
+  "title": "Very Early Recorded Sound: Thomas Edison National Historical Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/edis/learn/photosmultimedia/very-early-recorded-sound.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-history-0013",
+   "lf-inventions-0020"
+  ]
+ },
+ {
+  "title": "Roosevelt Pursues the Boat Thieves: Theodore Roosevelt National Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/thro/learn/historyculture/roosevelt-pursues-boat-thieves.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-history-0014"
+  ]
+ },
+ {
+  "title": "Glidden's Patent Application for Barbed Wire",
+  "publisher": "National Archives",
+  "url": "https://www.archives.gov/education/lessons/barbed-wire/index.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-history-0015"
+  ]
+ },
+ {
+  "title": "Statue Statistics: Statue Of Liberty National Monument",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/stli/learn/historyculture/statue-statistics.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-history-0016"
+  ]
+ },
+ {
+  "title": "Domestic Sabotage: The Explosion at Black Tom Island",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/articles/black-tom-wwi.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-history-0017"
+  ]
+ },
+ {
+  "title": "Frequently Asked Questions: Washington Monument",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/wamo/faqs.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-history-0018",
+   "lf-inventions-0041"
+  ]
+ },
+ {
+  "title": "Carving History: Mount Rushmore National Memorial",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/moru/learn/historyculture/carving-history.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-history-0019",
+   "lf-history-0020"
+  ]
+ },
+ {
+  "title": "Hall of Records: Mount Rushmore National Memorial",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/moru/learn/historyculture/hall-of-records.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-history-0021"
+  ]
+ },
+ {
+  "title": "The 1973 Fire, National Personnel Records Center",
+  "publisher": "National Archives",
+  "url": "https://www.archives.gov/st-louis/military-personnel/fire-1973.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-history-0022"
+  ]
+ },
+ {
+  "title": "Notable Thefts From The National Archives",
+  "publisher": "National Archives",
+  "url": "https://www.archives.gov/research/recover/notable-thefts.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-history-0023"
+  ]
+ },
+ {
+  "title": "\"First in the Path of the Firemen\"",
+  "publisher": "National Archives",
+  "url": "https://www.archives.gov/publications/prologue/1996/spring/1890-census-3.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-history-0024"
+  ]
+ },
+ {
+  "title": "Travels of the Charters of Freedom",
+  "publisher": "National Archives",
+  "url": "https://www.archives.gov/publications/prologue/2002/winter/travels-charters.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-history-0025"
+  ]
+ },
+ {
+  "title": "Did You Know... Independence Day Should Actually Be July 2?",
+  "publisher": "National Archives",
+  "url": "https://www.archives.gov/press/press-releases/2005/nr05-83.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-history-0026"
+  ]
+ },
+ {
+  "title": "Great Escapes (February 24, 1997)",
+  "publisher": "Library of Congress",
+  "url": "https://www.loc.gov/loc/lcib/970224/houdini.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-history-0027"
+  ]
+ },
+ {
+  "title": "Benjamin Franklin's Resume: Independence National Historical Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/inde/learn/historyculture/people-franklin-resume.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-history-0028"
+  ]
+ },
+ {
+  "title": "FDR's \"Day of Infamy\" Speech",
+  "publisher": "National Archives",
+  "url": "https://www.archives.gov/publications/prologue/2001/winter/crafting-day-of-infamy-speech.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-history-0029"
+  ]
+ },
+ {
+  "title": "Togo",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/people/togo.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-history-0030"
+  ]
+ },
+ {
+  "title": "The Story of the Teddy Bear: Theodore Roosevelt Birthplace National Historic Site",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/thrb/learn/historyculture/storyofteddybear.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-history-0031"
+  ]
+ },
+ {
+  "title": "History & Culture: Pony Express National Historic Trail",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/poex/learn/historyculture/index.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-history-0032"
+  ]
+ },
+ {
+  "title": "Triangle Shirtwaist Factory (Brown Building)",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/places/triangle-shirtwaist-factory-brown-building.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-history-0033"
+  ]
+ },
+ {
+  "title": "Clara Barton and Andersonville: Andersonville National Historic Site",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/ande/learn/historyculture/clara_barton.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-history-0034"
+  ]
+ },
+ {
+  "title": "Clara Barton",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/people/clara-barton.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-history-0035"
+  ]
+ },
+ {
+  "title": "The First Thanksgiving: Castillo de San Marcos National Monument",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/casa/learn/historyculture/the-first-thanksgiving.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-history-0036"
+  ]
+ },
+ {
+  "title": "Congress Establishes Thanksgiving",
+  "publisher": "National Archives",
+  "url": "https://www.archives.gov/legislative/features/thanksgiving/",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-history-0037"
+  ]
+ },
+ {
+  "title": "Boston Tea Party Timeline",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/articles/000/boston-tea-party-in-real-time.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-history-0038"
+  ]
+ },
+ {
+  "title": "Boston Massacre Trial",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/articles/000/boston-massacre-trial.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-history-0039"
+  ]
+ },
+ {
+  "title": "Japanese Americans at Manzanar: Manzanar National Historic Site",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/manz/learn/historyculture/japanese-americans-at-manzanar.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-history-0040"
+  ]
+ },
+ {
+  "title": "Spruce Tree House: Mesa Verde National Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/meve/learn/historyculture/cd_spruce_tree_house.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-history-0041"
+  ]
+ },
+ {
+  "title": "Sojourner Truth",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/people/sojourner-truth.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-history-0042"
+  ]
+ },
+ {
+  "title": "Susan B. Anthony",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/people/susan-b-anthony.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-history-0043"
+  ]
+ },
+ {
+  "title": "Into the Woods: The First Year of the Civilian Conservation Corps",
+  "publisher": "National Archives",
+  "url": "https://www.archives.gov/publications/prologue/2006/fall/ccc.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-history-0044"
+  ]
+ },
+ {
+  "title": "\"Incited by the Love of Liberty\"",
+  "publisher": "National Archives",
+  "url": "https://www.archives.gov/publications/prologue/2003/spring/amistad-1.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-history-0045"
+  ]
+ },
+ {
+  "title": "Jim Crow, Meet Lieutenant Robinson",
+  "publisher": "National Archives",
+  "url": "https://www.archives.gov/publications/prologue/2008/spring/robinson.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-history-0046"
+  ]
+ },
+ {
+  "title": "Susie King Taylor",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/people/susie-king-taylor.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-history-0047"
+  ]
+ },
+ {
+  "title": "Memorial Builders: Lincoln Memorial",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/linc/learn/historyculture/lincoln-memorial-design-individuals.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-history-0048"
+  ]
+ },
+ {
+  "title": "Ellis Island Chronology: Ellis Island Part of Statue of Liberty National Monument",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/elis/learn/historyculture/ellis-island-chronology.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-history-0049"
+  ]
+ },
+ {
+  "title": "Photographs of the 369th Infantry and African Americans during World War I",
+  "publisher": "National Archives",
+  "url": "https://www.archives.gov/education/lessons/369th-infantry",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-history-0050"
+  ]
+ },
+ {
+  "title": "The Story of the Typewriter, 1873-1923",
+  "publisher": "Herkimer County Historical Society",
+  "url": "https://www.gutenberg.org/cache/epub/60794/pg60794-images.html",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-history-0051"
+  ]
+ },
+ {
+  "title": "History and Culture: Indiana Dunes National Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/indu/learn/historyculture/index.htm",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-history-0052"
+  ]
+ },
+ {
+  "title": "Obendorf, George, Gothic Arch Truss Barn, National Register of Historic Places",
+  "publisher": "National Park Service",
+  "url": "https://npgallery.nps.gov/GetAsset/5ab26d09-2c6f-478b-bf37-fb6fb4494f3d/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-history-0053"
+  ]
+ },
+ {
+  "title": "A Howiesons Poort tradition of engraving ostrich eggshell containers dated to 60,000 years ago at Diepkloof Rock Shelter, South Africa",
+  "publisher": "Proceedings of the National Academy of Sciences",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/20194764/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-history-0054"
+  ]
+ },
+ {
+  "title": "Saimaly-Tash Petroglyphs",
+  "publisher": "UNESCO World Heritage Centre",
+  "url": "https://whc.unesco.org/en/tentativelists/1512/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-history-0055"
+  ]
+ },
+ {
+  "title": "The Gulf and Inland Waters, by A. T. Mahan",
+  "publisher": "Project Gutenberg",
+  "url": "https://www.gutenberg.org/ebooks/21562.html.images",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-history-0056"
+  ]
+ },
+ {
+  "title": "The Archaeology of the Cuneiform Inscriptions",
+  "publisher": "Cambridge University Press",
+  "url": "https://archive.org/stream/archaeologyofcun00sayc/archaeologyofcun00sayc_djvu.txt",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-history-0057"
+  ]
+ },
+ {
+  "title": "Haeinsa Temple Janggyeong Panjeon, the Depositories for the Tripitaka Koreana Woodblocks",
+  "publisher": "UNESCO World Heritage Centre",
+  "url": "https://whc.unesco.org/en/list/737/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-history-0058"
+  ]
+ },
+ {
+  "title": "The earliest archaeological maize (Zea mays L.) from highland Mexico: new accelerator mass spectrometry dates and their implications",
+  "publisher": "National Academy of Sciences",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/11172082/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-history-0059"
+  ]
+ },
+ {
+  "title": "Herma Albertson Baggley Papers",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/yell/learn/historyculture/upload/msc001_baggley.pdf",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-history-0060"
+  ]
+ },
+ {
+  "title": "Rambles and Recollections of an Indian Official",
+  "publisher": "Oxford University Press",
+  "url": "https://www.gutenberg.org/files/15483/15483-h/15483-h.htm",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-history-0061"
+  ]
+ },
+ {
+  "title": "Rapa Nui National Park",
+  "publisher": "UNESCO World Heritage Centre",
+  "url": "https://whc.unesco.org/en/list/715/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-history-0062",
+   "lf-history-0063",
+   "lf-history-0064",
+   "lf-history-0065",
+   "lf-history-0066"
+  ]
+ },
+ {
+  "title": "Petra",
+  "publisher": "UNESCO World Heritage Centre",
+  "url": "https://whc.unesco.org/en/list/326/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-history-0067",
+   "lf-history-0068",
+   "lf-history-0069",
+   "lf-history-0070",
+   "lf-history-0071"
+  ]
+ },
+ {
+  "title": "Great Zimbabwe National Monument",
+  "publisher": "UNESCO World Heritage Centre",
+  "url": "https://whc.unesco.org/en/list/364/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-history-0072",
+   "lf-history-0073",
+   "lf-history-0074",
+   "lf-history-0075",
+   "lf-history-0076"
+  ]
+ },
+ {
+  "title": "Lines and Geoglyphs of Nasca and Pampas de Jumana",
+  "publisher": "UNESCO World Heritage Centre",
+  "url": "https://whc.unesco.org/en/list/700/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-history-0077",
+   "lf-history-0078",
+   "lf-history-0079",
+   "lf-history-0080",
+   "lf-history-0081"
+  ]
+ },
+ {
+  "title": "History of Hadrian's Wall",
+  "publisher": "English Heritage",
+  "url": "https://www.english-heritage.org.uk/visit/places/hadrians-wall/hadrians-wall-history-and-stories/history/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-history-0082",
+   "lf-history-0083",
+   "lf-history-0084",
+   "lf-history-0085",
+   "lf-history-0086"
+  ]
+ },
+ {
+  "title": "The Declaration of Independence: A History",
+  "publisher": "National Archives",
+  "url": "https://www.archives.gov/founding-docs/declaration-history",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-history-0087",
+   "lf-history-0088",
+   "lf-history-0089",
+   "lf-history-0090",
+   "lf-history-0091"
+  ]
+ },
+ {
+  "title": "Lighthouse Keepers",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/articles/lighthouse-keepers.htm",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-history-0092",
+   "lf-history-0093",
+   "lf-history-0094",
+   "lf-history-0095"
+  ]
+ },
+ {
+  "title": "Staple Bend Tunnel: Allegheny Portage Railroad National Historic Site",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/alpo/learn/historyculture/staplebend.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-inventions-0001",
+   "lf-inventions-0002"
+  ]
+ },
+ {
+  "title": "Canal Operation: Chesapeake & Ohio Canal National Historical Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/choh/learn/historyculture/canaloperation.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-inventions-0003"
+  ]
+ },
+ {
+  "title": "Blackstone Canal: Blackstone River Valley National Historical Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/blrv/learn/historyculture/blackstonecanal.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-inventions-0004"
+  ]
+ },
+ {
+  "title": "Architecture & Construction: Castillo de San Marcos National Monument",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/casa/learn/historyculture/construction.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-inventions-0005"
+  ]
+ },
+ {
+  "title": "Coquina, the Rock that Saved St. Augustine: Castillo de San Marcos National Monument",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/casa/learn/historyculture/coquina-the-rock-that-saved-st-augustine.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-inventions-0006"
+  ]
+ },
+ {
+  "title": "History of the Linn Cove Viaduct: Blue Ridge Parkway",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/blri/learn/historyculture/linn-cove-viaduct.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-inventions-0007"
+  ]
+ },
+ {
+  "title": "James B. Francis: Lowell National Historical Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/lowe/learn/historyculture/james-b-francis.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-inventions-0008",
+   "lf-inventions-0009"
+  ]
+ },
+ {
+  "title": "Eli Whitney's Patent for the Cotton Gin",
+  "publisher": "National Archives",
+  "url": "https://www.archives.gov/education/lessons/cotton-gin-patent",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-inventions-0010",
+   "lf-inventions-0011"
+  ]
+ },
+ {
+  "title": "Early American Manufacturing: Lowell National Historical Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/lowe/learn/photosmultimedia/early_american.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-inventions-0012"
+  ]
+ },
+ {
+  "title": "Hannah Wilkinson Slater: Blackstone River Valley National Historical Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/blrv/learn/historyculture/hannah-wilkinson-slater.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-inventions-0013"
+  ]
+ },
+ {
+  "title": "1824 Strike: Blackstone River Valley National Historical Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/blrv/learn/historyculture/1824-strike.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-inventions-0014"
+  ]
+ },
+ {
+  "title": "Glassmaking at Jamestown: Historic Jamestowne Part of Colonial National Historical Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/jame/learn/historyculture/glassmaking-at-jamestown.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-inventions-0015"
+  ]
+ },
+ {
+  "title": "A Few Gifted Men Who Worked For Edison: Thomas Edison National Historical Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/edis/learn/kidsyouth/the-gifted-men-who-worked-for-edison.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-inventions-0016"
+  ]
+ },
+ {
+  "title": "Edison and his Era: Thomas Edison National Historical Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/edis/learn/kidsyouth/edison-and-his-era.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-inventions-0017"
+  ]
+ },
+ {
+  "title": "Black Maria Grand Reopening: Thomas Edison National Historical Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/edis/learn/news/black-maria-reopening.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-inventions-0018"
+  ]
+ },
+ {
+  "title": "Hear Edison Talking Doll Sound Recordings: Thomas Edison National Historical Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/edis/learn/photosmultimedia/hear-edison-talking-doll-sound-recordings.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-inventions-0019"
+  ]
+ },
+ {
+  "title": "Mina Miller Edison: Thomas Edison National Historical Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/edis/learn/historyculture/mina-miller-edison.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-inventions-0021"
+  ]
+ },
+ {
+  "title": "The Trolleys: Lowell National Historical Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/lowe/learn/historyculture/the-trolleys.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-inventions-0022"
+  ]
+ },
+ {
+  "title": "Origins of Sound Recording: Charles Cros: Thomas Edison National Historical Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/edis/learn/historyculture/origins-of-sound-recording-charles-cros.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-inventions-0023",
+   "lf-inventions-0024"
+  ]
+ },
+ {
+  "title": "Everlasting Steam: The Story of Jupiter and No. 119: Golden Spike National Historical Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/gosp/learn/historyculture/everlasting-steam-the-story-of-jupiter-and-no-119.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-inventions-0025",
+   "lf-inventions-0026",
+   "lf-inventions-0027"
+  ]
+ },
+ {
+  "title": "Four Special Spikes: Golden Spike National Historical Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/gosp/learn/historyculture/four-special-spikes.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-inventions-0028"
+  ]
+ },
+ {
+  "title": "Chinese Labor and the Iron Road: Golden Spike National Historical Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/gosp/learn/historyculture/chinese-labor-and-the-iron-road.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-inventions-0029",
+   "lf-inventions-0030"
+  ]
+ },
+ {
+  "title": "Wright Cycle Exchange: Dayton Aviation Heritage National Historical Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/daav/learn/historyculture/wrightcycleexchange.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-inventions-0031"
+  ]
+ },
+ {
+  "title": "An Administrative History-Pierce Mill and the Art Barn: Rock Creek Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/rocr/learn/historyculture/adhi4f.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-inventions-0032"
+  ]
+ },
+ {
+  "title": "Quincy Smelter: Keweenaw National Historical Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/kewe/learn/historyculture/quincy-smelter.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-inventions-0033"
+  ]
+ },
+ {
+  "title": "Space Pens, Pencils, and How NASA Takes Notes in Space",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/technology/tech-transfer-spinoffs/space-pens-pencils-and-how-nasa-takes-notes-in-space/",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-inventions-0034"
+  ]
+ },
+ {
+  "title": "Aerogels: Thinner, Lighter, Stronger",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/topics/technology/features/aerogels.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-inventions-0035"
+  ]
+ },
+ {
+  "title": "Working Overtime: NASA's Deep Space Atomic Clock Completes Mission",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/feature/jpl/working-overtime-nasa-s-deep-space-atomic-clock-completes-mission",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-inventions-0036"
+  ]
+ },
+ {
+  "title": "Astronaut Still Photography During Apollo",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/history/astronaut-still-photography-during-apollo/",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-inventions-0037"
+  ]
+ },
+ {
+  "title": "Frequently Asked Questions: Gateway Arch National Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/jeff/planyourvisit/arch-faq.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-inventions-0038"
+  ]
+ },
+ {
+  "title": "Nevada and Arizona: Hoover Dam",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/articles/nevada-and-arizona-hoover-dam.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-inventions-0039",
+   "lf-inventions-0040"
+  ]
+ },
+ {
+  "title": "Frequently Asked Questions: Statue Of Liberty National Monument",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/stli/faqs.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-inventions-0042"
+  ]
+ },
+ {
+  "title": "C. A. Thayer: San Francisco Maritime National Historical Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/safr/learn/historyculture/c-a-thayer.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-inventions-0043"
+  ]
+ },
+ {
+  "title": "Hopewell Culture Obsidian",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/articles/000/hopewell-culture-obsidian.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-inventions-0044"
+  ]
+ },
+ {
+  "title": "R5",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/technology/r5/",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-inventions-0045"
+  ]
+ },
+ {
+  "title": "Old Faithful Historic District: Yellowstone National Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/yell/learn/historyculture/oldfaithfuldistrict.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-inventions-0046"
+  ]
+ },
+ {
+  "title": "Bodie Island Light Station: Cape Hatteras National Seashore",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/caha/planyourvisit/bils.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-inventions-0047"
+  ]
+ },
+ {
+  "title": "The Spruce Production Division",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/articles/spruceproductiondivision.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-inventions-0048"
+  ]
+ },
+ {
+  "title": "Lucy Larcom: Lowell National Historical Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/lowe/learn/historyculture/lucy-larcom.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-inventions-0049"
+  ]
+ },
+ {
+  "title": "Geology: Alibates Flint Quarries National Monument",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/alfl/learn/nature/geology.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-inventions-0050"
+  ]
+ },
+ {
+  "title": "A cargo-sorting DNA robot",
+  "publisher": "Science",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/28912216/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-inventions-0051"
+  ]
+ },
+ {
+  "title": "Autonomic healing of polymer composites",
+  "publisher": "Nature",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/11236987/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-inventions-0052"
+  ]
+ },
+ {
+  "title": "Testing the Focometer: A new refractometer",
+  "publisher": "Optometry and Vision Science",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/8502463/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-inventions-0053"
+  ]
+ },
+ {
+  "title": "Challenges and opportunities for structural DNA nanotechnology",
+  "publisher": "Nature Nanotechnology",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/22056726/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-inventions-0054"
+  ]
+ },
+ {
+  "title": "Mill Network at Kinderdijk-Elshout",
+  "publisher": "UNESCO World Heritage Centre",
+  "url": "https://whc.unesco.org/en/list/818/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-inventions-0055",
+   "lf-inventions-0056",
+   "lf-inventions-0057",
+   "lf-inventions-0058"
+  ]
+ },
+ {
+  "title": "The Fresnel Lens: Cape Hatteras National Seashore",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/caha/learn/historyculture/fresnellens.htm",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-inventions-0059",
+   "lf-inventions-0060",
+   "lf-inventions-0061",
+   "lf-inventions-0062"
+  ]
+ },
+ {
+  "title": "Is there gold in the ocean?",
+  "publisher": "NOAA National Ocean Service",
+  "url": "https://oceanservice.noaa.gov/facts/gold.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-oceans-0001"
+  ]
+ },
+ {
+  "title": "What is a barrier island?",
+  "publisher": "NOAA National Ocean Service",
+  "url": "https://oceanservice.noaa.gov/facts/barrier-islands.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-oceans-0002"
+  ]
+ },
+ {
+  "title": "What is the Bermuda Triangle?",
+  "publisher": "NOAA National Ocean Service",
+  "url": "https://oceanservice.noaa.gov/facts/bermudatri.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-oceans-0003"
+  ]
+ },
+ {
+  "title": "What is the bloop?",
+  "publisher": "NOAA National Ocean Service",
+  "url": "https://oceanservice.noaa.gov/facts/bloop.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-oceans-0004"
+  ]
+ },
+ {
+  "title": "Are corals animals or plants?",
+  "publisher": "NOAA National Ocean Service",
+  "url": "https://oceanservice.noaa.gov/facts/coral.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-oceans-0005"
+  ]
+ },
+ {
+  "title": "What is the Great Pacific Garbage Patch?",
+  "publisher": "NOAA National Ocean Service",
+  "url": "https://oceanservice.noaa.gov/facts/garbagepatch.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-oceans-0006"
+  ]
+ },
+ {
+  "title": "What is a dead zone?",
+  "publisher": "NOAA National Ocean Service",
+  "url": "https://oceanservice.noaa.gov/facts/deadzone.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-oceans-0007"
+  ]
+ },
+ {
+  "title": "What is a hydrothermal vent?",
+  "publisher": "NOAA National Ocean Service",
+  "url": "https://oceanservice.noaa.gov/facts/vents.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-oceans-0008"
+  ]
+ },
+ {
+  "title": "What lives in a kelp forest",
+  "publisher": "NOAA National Ocean Service",
+  "url": "https://oceanservice.noaa.gov/facts/kelplives.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-oceans-0009"
+  ]
+ },
+ {
+  "title": "What is a \"mangrove\" forest?",
+  "publisher": "NOAA National Ocean Service",
+  "url": "https://oceanservice.noaa.gov/facts/mangroves.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-oceans-0010"
+  ]
+ },
+ {
+  "title": "What is marine snow?",
+  "publisher": "NOAA National Ocean Service",
+  "url": "https://oceanservice.noaa.gov/facts/marinesnow.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-oceans-0011"
+  ]
+ },
+ {
+  "title": "What is a meteotsunami?",
+  "publisher": "NOAA National Ocean Service",
+  "url": "https://oceanservice.noaa.gov/facts/meteotsunami.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-oceans-0012"
+  ]
+ },
+ {
+  "title": "How deep is the ocean?",
+  "publisher": "NOAA National Ocean Service",
+  "url": "https://oceanservice.noaa.gov/facts/oceandepth.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-oceans-0014"
+  ]
+ },
+ {
+  "title": "What is the Sargasso Sea?",
+  "publisher": "NOAA National Ocean Service",
+  "url": "https://oceanservice.noaa.gov/facts/sargassosea.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-oceans-0015"
+  ]
+ },
+ {
+  "title": "Why do we have an ocean?",
+  "publisher": "NOAA National Ocean Service",
+  "url": "https://oceanservice.noaa.gov/facts/why_oceans.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-oceans-0016"
+  ]
+ },
+ {
+  "title": "Where is Point Nemo?",
+  "publisher": "NOAA National Ocean Service",
+  "url": "https://oceanservice.noaa.gov/facts/nemo.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-oceans-0017"
+  ]
+ },
+ {
+  "title": "What is the longest mountain range on earth?",
+  "publisher": "NOAA National Ocean Service",
+  "url": "https://oceanservice.noaa.gov/facts/midoceanridge.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-oceans-0018"
+  ]
+ },
+ {
+  "title": "Can the ocean freeze?",
+  "publisher": "NOAA National Ocean Service",
+  "url": "https://oceanservice.noaa.gov/facts/oceanfreeze.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-oceans-0019"
+  ]
+ },
+ {
+  "title": "What is a red tide?",
+  "publisher": "NOAA National Ocean Service",
+  "url": "https://oceanservice.noaa.gov/facts/redtide.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-oceans-0020"
+  ]
+ },
+ {
+  "title": "What is the global ocean conveyor belt?",
+  "publisher": "NOAA National Ocean Service",
+  "url": "https://oceanservice.noaa.gov/facts/conveyor.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-oceans-0021"
+  ]
+ },
+ {
+  "title": "What is sea foam?",
+  "publisher": "NOAA National Ocean Service",
+  "url": "https://oceanservice.noaa.gov/facts/seafoam.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-oceans-0023"
+  ]
+ },
+ {
+  "title": "How does pressure change with ocean depth?",
+  "publisher": "NOAA National Ocean Service",
+  "url": "https://oceanservice.noaa.gov/facts/pressure.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-oceans-0024"
+  ]
+ },
+ {
+  "title": "Can humans drink seawater?",
+  "publisher": "NOAA National Ocean Service",
+  "url": "https://oceanservice.noaa.gov/facts/drinksw.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-oceans-0025"
+  ]
+ },
+ {
+  "title": "Where is the highest tide?",
+  "publisher": "NOAA National Ocean Service",
+  "url": "https://oceanservice.noaa.gov/facts/highesttide.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-oceans-0026"
+  ]
+ },
+ {
+  "title": "Do the Great Lakes have tides?",
+  "publisher": "NOAA National Ocean Service",
+  "url": "https://oceanservice.noaa.gov/facts/gltides.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-oceans-0027"
+  ]
+ },
+ {
+  "title": "What is a perigean spring tide?",
+  "publisher": "NOAA National Ocean Service",
+  "url": "https://oceanservice.noaa.gov/facts/perigean-spring-tide.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-oceans-0028"
+  ]
+ },
+ {
+  "title": "What is a tide pool?",
+  "publisher": "NOAA National Ocean Service",
+  "url": "https://oceanservice.noaa.gov/facts/tide-pool.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-oceans-0029"
+  ]
+ },
+ {
+  "title": "What are the vampire squid and the vampire fish?",
+  "publisher": "NOAA National Ocean Service",
+  "url": "https://oceanservice.noaa.gov/facts/vampire-squid-fish.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-oceans-0030"
+  ]
+ },
+ {
+  "title": "Shallow Water Drifter",
+  "publisher": "NOAA National Ocean Service",
+  "url": "https://oceanservice.noaa.gov/education/tutorial_currents/06measure3.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-oceans-0031"
+  ]
+ },
+ {
+  "title": "What is a current?",
+  "publisher": "NOAA National Ocean Service",
+  "url": "https://oceanservice.noaa.gov/facts/current.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-oceans-0032"
+  ]
+ },
+ {
+  "title": "Boundary Currents",
+  "publisher": "NOAA National Ocean Service",
+  "url": "https://oceanservice.noaa.gov/education/tutorial_currents/04currents3.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-oceans-0033"
+  ]
+ },
+ {
+  "title": "What are the three main types of coral reefs?",
+  "publisher": "NOAA National Ocean Service",
+  "url": "https://oceanservice.noaa.gov/facts/threecorals.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-oceans-0034"
+  ]
+ },
+ {
+  "title": "Sand Beach in Winter",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/articles/sand-beach-in-winter.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-oceans-0035"
+  ]
+ },
+ {
+  "title": "What are El Nino and La Nina?",
+  "publisher": "NOAA National Ocean Service",
+  "url": "https://oceanservice.noaa.gov/facts/ninonina.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-oceans-0036"
+  ]
+ },
+ {
+  "title": "Moving the Cape Hatteras Lighthouse: Cape Hatteras National Seashore",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/caha/learn/historyculture/movingthelighthouse.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-oceans-0037",
+   "lf-oceans-0038"
+  ]
+ },
+ {
+  "title": "The Mysterious Identity of the Bright-Red Sea Toad",
+  "publisher": "NOAA Fisheries",
+  "url": "https://www.fisheries.noaa.gov/science-blog/mysterious-identity-bright-red-sea-toad",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-oceans-0039"
+  ]
+ },
+ {
+  "title": "Shipwrecks: The Winfield Scott: Channel Islands National Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/chis/learn/historyculture/winfieldscott.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-oceans-0040"
+  ]
+ },
+ {
+  "title": "The Cape Lookout Light and the Civil War: Cape Lookout National Seashore",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/calo/learn/historyculture/civil-war-lighthouse.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-oceans-0041"
+  ]
+ },
+ {
+  "title": "Lifesavers: Cape Cod National Seashore",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/caco/learn/historyculture/lifesavers.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-oceans-0042",
+   "lf-oceans-0043"
+  ]
+ },
+ {
+  "title": "A Heavy Sea Running",
+  "publisher": "National Archives",
+  "url": "https://www.archives.gov/publications/prologue/1987/winter/us-life-saving-service-1.html",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-oceans-0044"
+  ]
+ },
+ {
+  "title": "Marconi Beach: Cape Cod National Seashore",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/caco/planyourvisit/marconi-beach.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-oceans-0045"
+  ]
+ },
+ {
+  "title": "Tabby: Timucuan Ecological & Historic Preserve",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/timu/learn/historyculture/kp_tabby.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-oceans-0046"
+  ]
+ },
+ {
+  "title": "Geology: Dry Tortugas National Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/drto/learn/nature/geology.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-oceans-0047"
+  ]
+ },
+ {
+  "title": "Geology of White Sands: White Sands National Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/whsa/learn/geology-of-white-sands.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-oceans-0048"
+  ]
+ },
+ {
+  "title": "History of Turtle Excluder Devices",
+  "publisher": "NOAA Fisheries",
+  "url": "https://www.fisheries.noaa.gov/southeast/bycatch/history-turtle-excluder-devices",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-oceans-0049"
+  ]
+ },
+ {
+  "title": "Gulf Coast: Oyster Shell Recycling Key to Sustainable Seafood and Coastal Protection",
+  "publisher": "NOAA Fisheries",
+  "url": "https://www.fisheries.noaa.gov/feature-story/gulf-coast-oyster-shell-recycling-key-sustainable-seafood-and-coastal-protection",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-oceans-0050"
+  ]
+ },
+ {
+  "title": "Bioluminescence in the deep-sea cirrate octopod Stauroteuthis syrtensis Verrill (Mollusca: Cephalopoda)",
+  "publisher": "The Biological Bulletin",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/28296499/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-oceans-0051"
+  ]
+ },
+ {
+  "title": "Hematological analysis of the ascidian Botrylloides leachii (Savigny, 1816) during whole-body regeneration",
+  "publisher": "The Biological Bulletin",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/28898595/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-oceans-0052"
+  ]
+ },
+ {
+  "title": "Energy integration between the solitary polyps of the clonal coral Lobophyllia corymbosa",
+  "publisher": "The Journal of Experimental Biology",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/16621949/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-oceans-0053"
+  ]
+ },
+ {
+  "title": "Larval development and settlement of a whale barnacle",
+  "publisher": "Biology Letters",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/17148335/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-oceans-0054"
+  ]
+ },
+ {
+  "title": "Passive versus active engulfment: verdict from trajectory simulations of lunge-feeding fin whales Balaenoptera physalus",
+  "publisher": "Journal of the Royal Society Interface",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/19158011/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-oceans-0055"
+  ]
+ },
+ {
+  "title": "Getting around when you're round: quantitative analysis of the locomotion of the blunt-spined brittle star, Ophiocoma echinata",
+  "publisher": "Journal of Experimental Biology",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/22573771/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-oceans-0056"
+  ]
+ },
+ {
+  "title": "Analysis of the bite force and mechanical design of the feeding mechanism of the durophagous horn shark Heterodontus francisci",
+  "publisher": "Journal of Experimental Biology",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/16155227/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-oceans-0057"
+  ]
+ },
+ {
+  "title": "Anthropogenic noise playback impairs embryonic development and increases mortality in a marine invertebrate",
+  "publisher": "Scientific Reports",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/25080997/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-oceans-0058"
+  ]
+ },
+ {
+  "title": "Baleen whales host a unique gut microbiome with similarities to both carnivores and herbivores",
+  "publisher": "Nature Communications",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/26393325/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-oceans-0059"
+  ]
+ },
+ {
+  "title": "Biomechanics of Adhesion in Sea Cucumber Cuvierian Tubules (Echinodermata, Holothuroidea)",
+  "publisher": "Integrative and Comparative Biology",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/21680394/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-oceans-0060"
+  ]
+ },
+ {
+  "title": "Global phylogeography and seascape genetics of the lemon sharks (genus Negaprion)",
+  "publisher": "Molecular Ecology",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/19121001/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-oceans-0061"
+  ]
+ },
+ {
+  "title": "A Guide to the Study of Fishes",
+  "publisher": "H. Holt and Company",
+  "url": "https://archive.org/stream/aguidetostudyfi02jordgoog/aguidetostudyfi02jordgoog_djvu.txt",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-oceans-0062"
+  ]
+ },
+ {
+  "title": "Response in Nematocyst Uptake by the Nudibranch Flabellina verrucosa to the Presence of Various Predators in the Southern Gulf of Maine",
+  "publisher": "The Biological Bulletin",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/14672990/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-oceans-0063"
+  ]
+ },
+ {
+  "title": "Reconstruction of bipinnaria larvae from dissociated embryonic cells of the starfish, Asterina pectinifera",
+  "publisher": "Journal of Embryology and Experimental Morphology",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/3760763/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-oceans-0064"
+  ]
+ },
+ {
+  "title": "Rapid speciation in a newly opened postglacial marine environment, the Baltic Sea",
+  "publisher": "BMC Evolutionary Biology",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/19335884/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-oceans-0065"
+  ]
+ },
+ {
+  "title": "Patterns of stimulated bioluminescence in two pyrosomes (Tunicata: Pyrosomatidae)",
+  "publisher": "Biological Bulletin",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/29314963/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-oceans-0066"
+  ]
+ },
+ {
+  "title": "Outbreak and persistence of opportunistic symbiotic dinoflagellates during the 2005 Caribbean mass coral ‘bleaching’ event",
+  "publisher": "Proceedings of the Royal Society B",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/19740874/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-oceans-0067"
+  ]
+ },
+ {
+  "title": "Surviving in a marine desert: the sponge loop retains resources within coral reefs",
+  "publisher": "Science",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/24092742/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-oceans-0068"
+  ]
+ },
+ {
+  "title": "Opposite Patterns of Diurnal Activity in the Box Jellyfish Tripedalia cystophora and Copula sivickisi",
+  "publisher": "Biological Bulletin",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/22426630/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-oceans-0069"
+  ]
+ },
+ {
+  "title": "A Cretaceous Scleractinian Coral with a Calcitic Skeleton",
+  "publisher": "American Association for the Advancement of Science",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/17916731/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-oceans-0070"
+  ]
+ },
+ {
+  "title": "Prespawning Behavior, Spawning, and Development of the Brooding Starfish Leptasterias polaris",
+  "publisher": "Biological Bulletin",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/29281304/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-oceans-0071"
+  ]
+ },
+ {
+  "title": "Evolution, insular restriction, and extinction of oceanic land crabs, exemplified by the loss of an endemic Geograpsus in the Hawaiian Islands",
+  "publisher": "PLOS ONE",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/21603620/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-oceans-0072"
+  ]
+ },
+ {
+  "title": "Dogger Bank Itch. 4. an eczema-causing sulfoxonium ion from the marine animal, Alcyonidium gelatinosum",
+  "publisher": "Toxicon",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/6210974/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-oceans-0073"
+  ]
+ },
+ {
+  "title": "Infrared Waves",
+  "publisher": "NASA Science",
+  "url": "https://science.nasa.gov/ems/07_infraredwaves/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-physics-0001",
+   "lf-physics-0002",
+   "lf-physics-0003",
+   "lf-physics-0004",
+   "lf-physics-0005"
+  ]
+ },
+ {
+  "title": "The Myth of the Tree You Can Drive Through: Sequoia & Kings Canyon National Parks",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/seki/faqtunnel.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-plants-0001",
+   "lf-plants-0002"
+  ]
+ },
+ {
+  "title": "Grizzly Giant Tour: Enduring Giant",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/places/000/grizzly-giant-tour-enduring-giant-stop-1.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-plants-0004"
+  ]
+ },
+ {
+  "title": "Giant Sequoias and Fire: Sequoia & Kings Canyon National Parks",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/seki/learn/nature/giant-sequoias-and-fire.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-plants-0005"
+  ]
+ },
+ {
+  "title": "Coast Redwood",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/articles/000/coast-redwood.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-plants-0006",
+   "lf-plants-0007",
+   "lf-plants-0008",
+   "lf-plants-0009"
+  ]
+ },
+ {
+  "title": "What is an old-growth coast redwood forest?: Muir Woods National Monument",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/muwo/learn/nature/old-growth.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-plants-0010"
+  ]
+ },
+ {
+  "title": "Should I Hike to Hyperion?: Redwood National and State Parks",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/redw/planyourvisit/hyperion.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-plants-0011"
+  ]
+ },
+ {
+  "title": "How Saguaros Grow: Saguaro National Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/sagu/learn/nature/how-saguaros-grow.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-plants-0012"
+  ]
+ },
+ {
+  "title": "Saguaro: Saguaro National Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/sagu/learn/nature/saguaro.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-plants-0013"
+  ]
+ },
+ {
+  "title": "Organ Pipe Cactus: Organ Pipe Cactus National Monument",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/orpi/learn/nature/organ-pipe-cactus.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-plants-0014",
+   "lf-plants-0015",
+   "lf-plants-0016",
+   "lf-plants-0017"
+  ]
+ },
+ {
+  "title": "Cacti / Desert Succulents: Joshua Tree National Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/jotr/learn/nature/cacti.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-plants-0018"
+  ]
+ },
+ {
+  "title": "Quaking Aspen: Bryce Canyon National Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/brca/learn/nature/quakingaspen.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-plants-0019",
+   "lf-plants-0020"
+  ]
+ },
+ {
+  "title": "Ghost Orchid: Big Cypress National Preserve",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/bicy/learn/nature/ghost-orchid.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-plants-0021"
+  ]
+ },
+ {
+  "title": "Lichen: The Little Things That Matter",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/articles/lichen-and-our-air.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-plants-0022",
+   "lf-plants-0023"
+  ]
+ },
+ {
+  "title": "Pawpaw: Small Tree, Big Impact",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/articles/pawpaw.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-plants-0024"
+  ]
+ },
+ {
+  "title": "Fossil Cycad National Monument",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/articles/fossil-cycad-national-monument.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-plants-0025"
+  ]
+ },
+ {
+  "title": "Celebrating Moon Trees on Arbor Day",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/feature/celebrating-moon-trees-on-arbor-day/",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-plants-0026"
+  ]
+ },
+ {
+  "title": "Scientists Grow Plants in Lunar Soil",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/feature/biological-physical/scientists-grow-plants-in-soil-from-the-moon/",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-plants-0027"
+  ]
+ },
+ {
+  "title": "Constant Gardening on the Space Station",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/image-article/constant-gardening-space-station/",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-plants-0028"
+  ]
+ },
+ {
+  "title": "The aquatic moss of Crater Lake: Crater Lake National Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/crla/learn/nature/the-aquatic-moss-of-crater-lake.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-plants-0029"
+  ]
+ },
+ {
+  "title": "Alpine Tundra Ecosystem: Rocky Mountain National Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/romo/learn/nature/alpine_tundra_ecosystem.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-plants-0030"
+  ]
+ },
+ {
+  "title": "The Witness Tree",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/articles/the-witness-tree.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-plants-0031",
+   "lf-plants-0032"
+  ]
+ },
+ {
+  "title": "History of the Cherry Trees: Cherry Blossom Festival",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/subjects/cherryblossom/history-of-the-cherry-trees.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-plants-0033"
+  ]
+ },
+ {
+  "title": "The Olmsted Elm: Frederick Law Olmsted National Historic Site",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/frla/learn/historyculture/olmsted-elm.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-plants-0034"
+  ]
+ },
+ {
+  "title": "Tobacco: Colonial Cultivation Methods: Historic Jamestowne Part of Colonial National Historical Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/jame/learn/historyculture/tobacco-colonial-cultivation-methods.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-plants-0035"
+  ]
+ },
+ {
+  "title": "Santa Rosa Island: Channel Islands National Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/chis/planyourvisit/santa-rosa-island.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-plants-0036"
+  ]
+ },
+ {
+  "title": "Sabal Palm",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/places/000/sabal-palm.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-plants-0037"
+  ]
+ },
+ {
+  "title": "Petrified Wood: Prince William Forest Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/prwi/learn/nature/petrifiedwood.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-plants-0038"
+  ]
+ },
+ {
+  "title": "Sequoia affinis Reconstruction: Florissant Fossil Beds National Monument",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/flfo/learn/nature/sequoia-affinis.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-plants-0039"
+  ]
+ },
+ {
+  "title": "Prairies and Grasslands: Wind Cave National Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/wica/learn/nature/prairies.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-plants-0040"
+  ]
+ },
+ {
+  "title": "Fire and Grazing in the Prairie: Tallgrass Prairie National Preserve",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/tapr/learn/nature/fire-and-grazing-in-the-prairie.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-plants-0041"
+  ]
+ },
+ {
+  "title": "Non-Native Species: Denali National Park & Preserve",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/dena/learn/nature/nonnativespecies.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-plants-0042"
+  ]
+ },
+ {
+  "title": "Ethiopia's Forest in the Clouds",
+  "publisher": "NASA",
+  "url": "https://science.nasa.gov/earth/earth-observatory/ethiopias-forest-in-the-clouds-147970/",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-plants-0043"
+  ]
+ },
+ {
+  "title": "Buffelgrass: Saguaro National Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/sagu/learn/nature/buffelgrass.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-plants-0044"
+  ]
+ },
+ {
+  "title": "Wildflowers: Great Smoky Mountains National Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/grsm/learn/nature/wildflowers.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-plants-0045"
+  ]
+ },
+ {
+  "title": "The General Grant Tree: Sequoia & Kings Canyon National Parks",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/seki/learn/nature/grant.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-plants-0046"
+  ]
+ },
+ {
+  "title": "Booker T. Washington Tree",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/places/000/booker-t-washington-tree.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-plants-0047"
+  ]
+ },
+ {
+  "title": "How Women Saved Muir Woods",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/articles/how-women-saved-muir-woods.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-plants-0048"
+  ]
+ },
+ {
+  "title": "Boom Year for Desert Blooms",
+  "publisher": "NASA",
+  "url": "https://science.nasa.gov/earth/earth-observatory/boom-year-for-desert-blooms/",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-plants-0049"
+  ]
+ },
+ {
+  "title": "Endemic Plants: Great Basin National Park",
+  "publisher": "National Park Service",
+  "url": "https://www.nps.gov/grba/learn/nature/endemic-plants.htm",
+  "checked": "2026-12-22",
+  "facts": [
+   "lf-plants-0050"
+  ]
+ },
+ {
+  "title": "Host selection of symbiotic cyanobacteria in 31 species of the Australian cycad genus: Macrozamia (Zamiaceae)",
+  "publisher": "Molecular Plant-Microbe Interactions",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/20459320/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-plants-0051"
+  ]
+ },
+ {
+  "title": "Amanita thiersii is a saprotrophic fungus expanding its range in the United States",
+  "publisher": "Mycologia",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/21914823/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-plants-0053"
+  ]
+ },
+ {
+  "title": "Cd-tolerant Suillus luteus: a fungal insurance for pines exposed to Cd",
+  "publisher": "Environmental Pollution",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/19211178/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-plants-0055"
+  ]
+ },
+ {
+  "title": "Durianella, a new gasteroid genus of boletes from Malaysia",
+  "publisher": "Mycologia",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/19202849/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-plants-0056"
+  ]
+ },
+ {
+  "title": "Fly pollination of Gorteria diffusa (Asteraceae), and a possible mimetic function for dark spots on the capitulum",
+  "publisher": "American Journal of Botany",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/21708596/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-plants-0057"
+  ]
+ },
+ {
+  "title": "Kalapuya brunnea gen. and sp. nov. and its relationship to the other sequestrate genera in Morchellaceae",
+  "publisher": "Mycologia",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/20943505/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-plants-0059"
+  ]
+ },
+ {
+  "title": "From museums to genomics: old herbarium specimens shed light on a C3 to C4 transition",
+  "publisher": "Journal of Experimental Botany",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/25258360/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-plants-0061"
+  ]
+ },
+ {
+  "title": "Effect of Strobilanthes tonkinensis Lindau Addition on Black Tea Flavor Quality and Volatile Metabolite Content",
+  "publisher": "Foods",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/35741875/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-plants-0062"
+  ]
+ },
+ {
+  "title": "Mimulus peregrinus (Phrymaceae): A new British allopolyploid species",
+  "publisher": "PhytoKeys",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/23170069/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-plants-0063"
+  ]
+ },
+ {
+  "title": "First evidence for multimodal animal seed dispersal in orchids",
+  "publisher": "Current Biology",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/36521493/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-plants-0064"
+  ]
+ },
+ {
+  "title": "Seed fate in a population of Carex pilulifera L. I. Seed dispersal and ant-seed mutualism",
+  "publisher": "Oecologia",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/28311577/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-plants-0066"
+  ]
+ },
+ {
+  "title": "Green Fluorescent Protein Transformation Sheds More Light on a Widespread Mycoparasitic Interaction",
+  "publisher": "American Phytopathological Society",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/30900938/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-plants-0067"
+  ]
+ },
+ {
+  "title": "On the Origin and Domestication History of Barley (Hordeum vulgare)",
+  "publisher": "Molecular Biology and Evolution",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/10742042/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-plants-0068"
+  ]
+ },
+ {
+  "title": "The electron-proton bottleneck of photosynthetic oxygen evolution",
+  "publisher": "Nature",
+  "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10191853/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-plants-0071"
+  ]
+ },
+ {
+  "title": "Voyager 1: What Is a Light-Day",
+  "publisher": "NASA Science",
+  "url": "https://science.nasa.gov/mission/voyager/voyager-1/voyager-1-what-is-a-light-day/",
+  "checked": "2026-12-21",
+  "facts": [
+   "lf-space-0001"
+  ]
+ },
+ {
+  "title": "NASA's Voyager 2 Probe Enters Interstellar Space",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/press-release/nasa-s-voyager-2-probe-enters-interstellar-space",
+  "checked": "2026-12-21",
+  "facts": [
+   "lf-space-0002"
+  ]
+ },
+ {
+  "title": "Sixty Years in Canberra: NASA's Deep Space Network",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/image-article/sixty-years-in-canberra-nasas-deep-space-network/",
+  "checked": "2026-12-21",
+  "facts": [
+   "lf-space-0003"
+  ]
+ },
+ {
+  "title": "NASA Turns Off Science Instrument to Save Voyager 2 Power",
+  "publisher": "NASA Science",
+  "url": "https://science.nasa.gov/blogs/voyager/2024/10/01/nasa-turns-off-science-instrument-to-save-voyager-2-power/",
+  "checked": "2026-12-21",
+  "facts": [
+   "lf-space-0004"
+  ]
+ },
+ {
+  "title": "Voyager Mission Celebrates 30 Years Since Uranus",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/feature/jpl/voyager-mission-celebrates-30-years-since-uranus",
+  "checked": "2026-12-21",
+  "facts": [
+   "lf-space-0005"
+  ]
+ },
+ {
+  "title": "NASA's Voyager 1 Revives Backup Thrusters Before Command Pause",
+  "publisher": "NASA Science",
+  "url": "https://science.nasa.gov/blogs/voyager/2025/05/14/nasas-voyager-1-revives-backup-thrusters-before-command-pause/",
+  "checked": "2026-12-21",
+  "facts": [
+   "lf-space-0006"
+  ]
+ },
+ {
+  "title": "NASA Engineers Help Prolong Voyager 2's Science Mission",
+  "publisher": "NASA Science",
+  "url": "https://science.nasa.gov/blogs/voyager/2026/08/04/nasa-engineers-help-prolong-voyager-2s-science-mission/",
+  "checked": "2026-12-21",
+  "facts": [
+   "lf-space-0007"
+  ]
+ },
+ {
+  "title": "NASA's Webb Sunshield Stacks Up to Test!",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/image-article/nasas-webb-sunshield-stacks-up-test/",
+  "checked": "2026-12-21",
+  "facts": [
+   "lf-space-0008"
+  ]
+ },
+ {
+  "title": "NASA's Webb Delivers Deepest Infrared Image of Universe Yet",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/image-feature/goddard/2022/nasa-s-webb-delivers-deepest-infrared-image-of-universe-yet",
+  "checked": "2026-12-21",
+  "facts": [
+   "lf-space-0009"
+  ]
+ },
+ {
+  "title": "Nancy Grace Roman: The Mother of Hubble",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/image-feature/nancy-grace-roman-the-mother-of-hubble-2",
+  "checked": "2026-12-21",
+  "facts": [
+   "lf-space-0010"
+  ]
+ },
+ {
+  "title": "Hubble Confirms Largest Comet Nucleus Ever Seen",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/feature/goddard/2022/hubble-confirms-largest-comet-nucleus-ever-seen",
+  "checked": "2026-12-21",
+  "facts": [
+   "lf-space-0011"
+  ]
+ },
+ {
+  "title": "Record Broken: Hubble Spots Farthest Star Ever Seen",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/feature/goddard/2022/record-broken-hubble-spots-farthest-star-ever-seen",
+  "checked": "2026-12-21",
+  "facts": [
+   "lf-space-0012"
+  ]
+ },
+ {
+  "title": "Saturn Plunge Nears for Cassini Spacecraft",
+  "publisher": "NASA Science",
+  "url": "https://science.nasa.gov/missions/cassini/saturn-plunge-nears-for-cassini-spacecraft/",
+  "checked": "2026-12-21",
+  "facts": [
+   "lf-space-0013"
+  ]
+ },
+ {
+  "title": "616,400 Signatures",
+  "publisher": "NASA Science",
+  "url": "https://science.nasa.gov/resource/616400-signatures/",
+  "checked": "2026-12-21",
+  "facts": [
+   "lf-space-0014"
+  ]
+ },
+ {
+  "title": "NASA Spacecraft Dives Between Saturn and Its Rings",
+  "publisher": "NASA Science",
+  "url": "https://science.nasa.gov/missions/cassini/nasa-spacecraft-dives-between-saturn-and-its-rings/",
+  "checked": "2026-12-21",
+  "facts": [
+   "lf-space-0015"
+  ]
+ },
+ {
+  "title": "Quick Facts",
+  "publisher": "NASA Science",
+  "url": "https://science.nasa.gov/mission/cassini/quick-facts/",
+  "checked": "2026-12-21",
+  "facts": [
+   "lf-space-0016"
+  ]
+ },
+ {
+  "title": "NASA's Juno Shares First Image From Flyby of Jupiter's Moon Europa",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/feature/jpl/nasa-s-juno-shares-first-image-from-flyby-of-jupiter-s-moon-europa",
+  "checked": "2026-12-21",
+  "facts": [
+   "lf-space-0017"
+  ]
+ },
+ {
+  "title": "NASA's Juno to Get a Close Look at Jupiter's Moon Ganymede",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/feature/jpl/nasa-s-juno-to-get-a-close-look-at-jupiter-s-moon-ganymede",
+  "checked": "2026-12-21",
+  "facts": [
+   "lf-space-0018"
+  ]
+ },
+ {
+  "title": "NASA's Three-Billion-Mile Journey to Pluto Reaches Historic Encounter",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/press-release/nasas-three-billion-mile-journey-to-pluto-reaches-historic-encounter",
+  "checked": "2026-12-21",
+  "facts": [
+   "lf-space-0019"
+  ]
+ },
+ {
+  "title": "NASA's New Horizons Spacecraft Crosses Neptune Orbit En Route to Historic Pluto Encounter",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/press/2014/august/nasa-s-new-horizons-spacecraft-crosses-neptune-orbit-en-route-to-historic-pluto",
+  "checked": "2026-12-21",
+  "facts": [
+   "lf-space-0020"
+  ]
+ },
+ {
+  "title": "NASA's New Horizons Conducts the First Interstellar Parallax Experiment",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/feature/nasa-s-new-horizons-conducts-the-first-interstellar-parallax-experiment",
+  "checked": "2026-12-21",
+  "facts": [
+   "lf-space-0021"
+  ]
+ },
+ {
+  "title": "New Horizons Returns Last Bits of 2015 Flyby Data to Earth",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/feature/new-horizons-returns-last-bits-of-2015-flyby-data-to-earth",
+  "checked": "2026-12-21",
+  "facts": [
+   "lf-space-0022"
+  ]
+ },
+ {
+  "title": "NASA's Perseverance Mars Rover Extracts First Oxygen from Red Planet",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/press-release/nasa-s-perseverance-mars-rover-extracts-first-oxygen-from-red-planet",
+  "checked": "2026-12-21",
+  "facts": [
+   "lf-space-0023"
+  ]
+ },
+ {
+  "title": "Perseverance Has a Pet Rock!",
+  "publisher": "NASA Science",
+  "url": "https://science.nasa.gov/blog/perseverance-has-a-pet-rock/",
+  "checked": "2026-12-21",
+  "facts": [
+   "lf-space-0024"
+  ]
+ },
+ {
+  "title": "After Three Years on Mars, NASA's Ingenuity Helicopter Mission Ends",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/news-release/after-three-years-on-mars-nasas-ingenuity-helicopter-mission-ends",
+  "checked": "2026-12-21",
+  "facts": [
+   "lf-space-0025"
+  ]
+ },
+ {
+  "title": "Signature Chips on Mars",
+  "publisher": "NASA Science",
+  "url": "https://science.nasa.gov/resource/signature-chips-on-mars/",
+  "checked": "2026-12-21",
+  "facts": [
+   "lf-space-0026"
+  ]
+ },
+ {
+  "title": "Galileo Jupiter Atmospheric Probe",
+  "publisher": "NASA Science",
+  "url": "https://science.nasa.gov/mission/galileo-jupiter-atmospheric-probe/",
+  "checked": "2026-12-21",
+  "facts": [
+   "lf-space-0027"
+  ]
+ },
+ {
+  "title": "More Than 1.1 Million Names Installed on NASA's Parker Solar Probe",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/feature/goddard/2018/more-than-11-million-names-installed-on-nasa-s-parker-solar-probe",
+  "checked": "2026-12-21",
+  "facts": [
+   "lf-space-0028"
+  ]
+ },
+ {
+  "title": "NASA Renames Solar Probe Mission to Honor Pioneering Physicist Eugene Parker",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/feature/goddard/2017/nasa-renames-solar-probe-mission-to-honor-pioneering-physicist-eugene-parker",
+  "checked": "2026-12-21",
+  "facts": [
+   "lf-space-0029"
+  ]
+ },
+ {
+  "title": "50 Years Ago: Lunar Landing Sites Selected",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/feature/50-years-ago-lunar-landing-sites-selected",
+  "checked": "2026-12-21",
+  "facts": [
+   "lf-space-0030"
+  ]
+ },
+ {
+  "title": "Putting a Square Peg in a Round Hole",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/image-feature/putting-a-square-peg-in-a-round-hole",
+  "checked": "2026-12-21",
+  "facts": [
+   "lf-space-0031"
+  ]
+ },
+ {
+  "title": "Rosetta arrives at comet destination",
+  "publisher": "ESA",
+  "url": "https://www.esa.int/Science_Exploration/Space_Science/Rosetta/Rosetta_arrives_at_comet_destination",
+  "checked": "2026-12-21",
+  "facts": [
+   "lf-space-0032"
+  ]
+ },
+ {
+  "title": "Mission complete: Rosetta's journey ends in daring descent to comet",
+  "publisher": "ESA",
+  "url": "https://www.esa.int/Our_Activities/Space_Science/Rosetta/Mission_complete_Rosetta_s_journey_ends_in_daring_descent_to_comet",
+  "checked": "2026-12-21",
+  "facts": [
+   "lf-space-0033"
+  ]
+ },
+ {
+  "title": "Rosetta comet probe enters hibernation in deep space",
+  "publisher": "ESA",
+  "url": "https://www.esa.int/Enabling_Support/Operations/Rosetta_comet_probe_enters_hibernation_in_deep_space",
+  "checked": "2026-12-21",
+  "facts": [
+   "lf-space-0034"
+  ]
+ },
+ {
+  "title": "Three touchdowns for Rosetta's lander",
+  "publisher": "ESA",
+  "url": "https://www.esa.int/Science_Exploration/Space_Science/Rosetta/Three_touchdowns_for_Rosetta_s_lander",
+  "checked": "2026-12-21",
+  "facts": [
+   "lf-space-0035"
+  ]
+ },
+ {
+  "title": "Philae found!",
+  "publisher": "ESA",
+  "url": "https://www.esa.int/Science_Exploration/Space_Science/Rosetta/Philae_found",
+  "checked": "2026-12-21",
+  "facts": [
+   "lf-space-0036"
+  ]
+ },
+ {
+  "title": "Science on the surface of a comet",
+  "publisher": "ESA",
+  "url": "https://www.esa.int/Science_Exploration/Space_Science/Rosetta/Science_on_the_surface_of_a_comet",
+  "checked": "2026-12-21",
+  "facts": [
+   "lf-space-0037"
+  ]
+ },
+ {
+  "title": "NASA Confirms DART Mission Impact Changed Asteroid's Motion in Space",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/press-release/nasa-confirms-dart-mission-impact-changed-asteroid-s-motion-in-space",
+  "checked": "2026-12-21",
+  "facts": [
+   "lf-space-0038"
+  ]
+ },
+ {
+  "title": "NASA's First Asteroid Sample Has Landed, Now Secure in Clean Room",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/news-release/nasas-first-asteroid-sample-has-landed-now-secure-in-clean-room/",
+  "checked": "2026-12-21",
+  "facts": [
+   "lf-space-0039"
+  ]
+ },
+ {
+  "title": "NASA Mission Selects Final Four Site Candidates for Asteroid Sample Return",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/press-release/nasa-mission-selects-final-four-site-candidates-for-asteroid-sample-return",
+  "checked": "2026-12-21",
+  "facts": [
+   "lf-space-0040"
+  ]
+ },
+ {
+  "title": "NASA's Dawn Mission to Asteroid Belt Comes to End",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/press-release/nasa-s-dawn-mission-to-asteroid-belt-comes-to-end",
+  "checked": "2026-12-21",
+  "facts": [
+   "lf-space-0041"
+  ]
+ },
+ {
+  "title": "Europa Clipper Vault Plate",
+  "publisher": "NASA Science",
+  "url": "https://science.nasa.gov/mission/europa-clipper/europa-clipper-vault-plate/",
+  "checked": "2026-12-21",
+  "facts": [
+   "lf-space-0042"
+  ]
+ },
+ {
+  "title": "NASA's Lucy Surprises Again, Observes 1st-ever Contact Binary Orbiting Asteroid",
+  "publisher": "NASA Science",
+  "url": "https://science.nasa.gov/missions/lucy/nasas-lucy-surprises-again-observes-1st-ever-contact-binary-orbiting-asteroid/",
+  "checked": "2026-12-21",
+  "facts": [
+   "lf-space-0043"
+  ]
+ },
+ {
+  "title": "NASA's Lucy Spacecraft Images Asteroid Donaldjohanson",
+  "publisher": "NASA Science",
+  "url": "https://science.nasa.gov/image-article/nasas-lucy-spacecraft-images-asteroid-donaldjohanson/",
+  "checked": "2026-12-21",
+  "facts": [
+   "lf-space-0044"
+  ]
+ },
+ {
+  "title": "Solar Orbiter gets world-first views of the Sun's poles",
+  "publisher": "ESA",
+  "url": "https://www.esa.int/Science_Exploration/Space_Science/Solar_Orbiter/Solar_Orbiter_gets_world-first_views_of_the_Sun_s_poles",
+  "checked": "2026-12-21",
+  "facts": [
+   "lf-space-0045"
+  ]
+ },
+ {
+  "title": "NASA's Psyche Mission to Fly by Mars for Gravity Assist",
+  "publisher": "NASA Science",
+  "url": "https://science.nasa.gov/blogs/psyche/2026/05/08/nasas-psyche-mission-to-fly-by-mars-for-gravity-assist/",
+  "checked": "2026-12-21",
+  "facts": [
+   "lf-space-0046"
+  ]
+ },
+ {
+  "title": "Last starlight for ground-breaking Gaia",
+  "publisher": "ESA",
+  "url": "https://www.esa.int/Science_Exploration/Space_Science/Gaia/Last_starlight_for_ground-breaking_Gaia",
+  "checked": "2026-12-21",
+  "facts": [
+   "lf-space-0047"
+  ]
+ },
+ {
+  "title": "Gaia unravels the ancient threads of the Milky Way",
+  "publisher": "ESA",
+  "url": "https://www.esa.int/Science_Exploration/Space_Science/Gaia/Gaia_unravels_the_ancient_threads_of_the_Milky_Way",
+  "checked": "2026-12-21",
+  "facts": [
+   "lf-space-0048"
+  ]
+ },
+ {
+  "title": "NASA's Webb Telescope is an International Endeavor",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/feature/goddard/2020/nasa-s-webb-telescope-is-an-international-endeavor",
+  "checked": "2026-12-21",
+  "facts": [
+   "lf-space-0050"
+  ]
+ },
+ {
+  "title": "Large-scale cryovolcanic resurfacing on Pluto",
+  "publisher": "Nature Communications",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/35351895/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-space-0051"
+  ]
+ },
+ {
+  "title": "Citizen Science Provides Valuable Data for Monitoring Global Night Sky Luminance",
+  "publisher": "Scientific Reports",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/23677222/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-space-0052"
+  ]
+ },
+ {
+  "title": "Chapter 16: The Hubble Space Telescope Servicing Mission",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/history/SP-4219/Chapter16.html",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-space-0053"
+  ]
+ },
+ {
+  "title": "Active Dune Field on Mars",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/content/active-dune-field-on-mars",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-space-0054"
+  ]
+ },
+ {
+  "title": "Francisco",
+  "publisher": "NASA",
+  "url": "https://science.nasa.gov/uranus/moons/francisco/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-space-0055"
+  ]
+ },
+ {
+  "title": "NASA's TESS Mission Uncovers Its 1st World With Two Stars",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/universe/nasas-tess-mission-uncovers-its-1st-world-with-two-stars/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-space-0056"
+  ]
+ },
+ {
+  "title": "Asteroid shower on the Earth-Moon system immediately before the Cryogenian period revealed by KAGUYA",
+  "publisher": "Nature Communications",
+  "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7374575/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-space-0057"
+  ]
+ },
+ {
+  "title": "Martian Morse Code",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/image-feature/martian-morse-code",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-space-0058"
+  ]
+ },
+ {
+  "title": "Evolution of the Rembrandt Impact Basin on Mercury",
+  "publisher": "Science",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/19407197/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-space-0059"
+  ]
+ },
+ {
+  "title": "NASA Hubble Finds a True Blue Planet",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/content/nasa-hubble-finds-a-true-blue-planet",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-space-0060"
+  ]
+ },
+ {
+  "title": "Cheops discovers late bloomer from another era",
+  "publisher": "ESA",
+  "url": "https://www.esa.int/Science_Exploration/Space_Science/Cheops/Cheops_discovers_late_bloomer_from_another_era",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-space-0061"
+  ]
+ },
+ {
+  "title": "NASA's Hubble Traces Dark Matter in Dwarf Galaxy Using Stellar Motions",
+  "publisher": "NASA",
+  "url": "https://science.nasa.gov/missions/hubble/nasas-hubble-traces-dark-matter-in-dwarf-galaxy-using-stellar-motions/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-space-0062"
+  ]
+ },
+ {
+  "title": "Astronomers Directly Image Massive Star's 'Super-Jupiter'",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/topics/universe/features/super-jupiter.html",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-space-0063"
+  ]
+ },
+ {
+  "title": "Frequently asked questions: What is the difference between asteroids and comets?",
+  "publisher": "European Space Agency",
+  "url": "https://www.esa.int/Science_Exploration/Space_Science/Rosetta/Frequently_asked_questions",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-space-0064"
+  ]
+ },
+ {
+  "title": "50 Years Ago: NASA Benefits from MOL Cancellation",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/feature/50-years-ago-nasa-benefits-from-mol-cancellation",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-space-0065"
+  ]
+ },
+ {
+  "title": "Multimessenger observations of a flaring blazar coincident with high-energy neutrino IceCube-170922A",
+  "publisher": "Science",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/30002226/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-space-0066"
+  ]
+ },
+ {
+  "title": "Dark Galaxy CDG-2 Near Perseus Cluster: NASA Science",
+  "publisher": "NASA",
+  "url": "https://science.nasa.gov/asset/hubble/dark-galaxy-cdg-2-near-perseus-cluster/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-space-0067"
+  ]
+ },
+ {
+  "title": "NASA Successfully Acquires GPS Signals on Moon",
+  "publisher": "NASA",
+  "url": "https://www.nasa.gov/directorates/somd/space-communications-navigation-program/nasa-successfully-acquires-gps-signals-on-moon/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-space-0068"
+  ]
+ },
+ {
+  "title": "The sub-energetic γ-ray burst GRB 031203 as a cosmic analogue to the nearby GRB 980425",
+  "publisher": "Nature",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/15295592/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-space-0069"
+  ]
+ },
+ {
+  "title": "Hubble Reveals Stellar Fireworks in 'Skyrocket' Galaxy",
+  "publisher": "NASA",
+  "url": "https://science.nasa.gov/missions/hubble/hubble-reveals-stellar-fireworks-in-a-skyrocket-galaxy/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-space-0070"
+  ]
+ },
+ {
+  "title": "Microbial growth at hyperaccelerations up to 403,627 xg",
+  "publisher": "Proceedings of the National Academy of Sciences",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/21518884/",
+  "checked": "2026-12-23",
+  "facts": [
+   "lf-space-0071"
+  ]
+ },
+ {
+  "title": "Venus: Facts",
+  "publisher": "NASA Science",
+  "url": "https://science.nasa.gov/venus/venus-facts/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-space-0072",
+   "lf-space-0073",
+   "lf-space-0074",
+   "lf-space-0075",
+   "lf-space-0076"
+  ]
+ },
+ {
+  "title": "Io: Facts",
+  "publisher": "NASA Science",
+  "url": "https://science.nasa.gov/jupiter/jupiter-moons/io/facts/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-space-0082",
+   "lf-space-0083",
+   "lf-space-0084",
+   "lf-space-0085",
+   "lf-space-0086"
+  ]
+ },
+ {
+  "title": "Giotto overview",
+  "publisher": "European Space Agency",
+  "url": "https://www.esa.int/Science_Exploration/Space_Science/Giotto_overview",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-space-0087",
+   "lf-space-0088",
+   "lf-space-0089",
+   "lf-space-0090",
+   "lf-space-0091"
   ]
  }
 ]
