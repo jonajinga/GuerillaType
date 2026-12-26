@@ -2,6 +2,14 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 1010 (low stage): the race on a phone held sideways (2026-12-26)
+
+- Found by the keyboard's checks: on a phone held sideways, with the site's keys up, Typing Race's stage is 62 to 122 px tall. The line that shows the way lay over the driver's head, and at keys of 140 percent only wheels could be seen. The road's scale never went under 0.6, so 62 px was 103 units, and the line and a car need 246.
+- Where the stage cannot hold the line over the cars (`low`, `games/course/road.js`), the line lies along the foot, before the wheels, and the road is as small as it must be for a whole car: 192 units, by the tallest hat there is at the top of a hop, or 214 where the other car's driver may wear one too. The welcome's race and the race of two do not ask for it, and are as they were.
+- The photograph at the end sees a low stage taller, so that the car that won is whole in it.
+- Typing Golf puts its scene away on a stage this low, and the race of two is 170 px tall there with its cars clear of the line: neither needed a mend.
+- `race-road` reads the cars' own paint at 844 by 390 and 667 by 375, keys at 100 and 140 percent, in both themes, and at twelve heights from 56 to 300 px.
+
 ## Release 1009: 51 more books, 2,058 in all (2026-12-26)
 
 - The next 51 books from Project Gutenberg. First books by 43 authors the library lacked, among them Aldrich, Bell, Burroughs, Cable, Corelli, Dunne, Fabre, Garland, Glasgow, Gorky, Grossmith, Harris, Harte, Keller, Kinglake, Lennox, Levy, Marryat, Mencken, Merezhkovsky, Morrison, Ouida, Schnitzler, Stockton, and Symons; and gaps in E. F. Benson, Haggard, Hawthorne, Jacobs, Kipling, Lie, and Zangwill.
