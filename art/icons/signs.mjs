@@ -76,6 +76,12 @@ export const SIGNS = {
   sparkle: S("Something special", "A gleam", "new delight", (t) => { const g = (x, y, r) => `M${x},${y - r}C${x + r * 0.14},${y - r * 0.3} ${x + r * 0.3},${y - r * 0.14} ${x + r},${y}C${x + r * 0.3},${y + r * 0.14} ${x + r * 0.14},${y + r * 0.3} ${x},${y + r}C${x - r * 0.14},${y + r * 0.3} ${x - r * 0.3},${y + r * 0.14} ${x - r},${y}C${x - r * 0.3},${y - r * 0.14} ${x - r * 0.14},${y - r * 0.3} ${x},${y - r}Z`; t.ink(g(9.6, 13.4, 9.4), g(19.2, 5, 4.6)); }),
   modifier: S("Modifiers", "The text, changed", "wand", (t) => { t.ink(bar(2, 22, 13.4, 10.6, 3 * Math.sqrt(t.thin)), bar(14.6, 9.4, 16.6, 7.4, 3 * Math.sqrt(t.thin))); for (const [x, y] of [[17, 1.4], [21.6, 7.2], [9.8, 3.8], [20, 14]]) t.ink(star(x, y + 0.6, 2.3 * Math.sqrt(t.thin), 0.5)); }),
   snowflake: S("Frozen", "Ice on the words", "cold", (t) => t.ink(...[0, 60, 120].flatMap((a) => { const q = (p) => turn(p, a, 12, 12); return [t.l(open(q([[12, 1.4], [12, 22.6]])), 1.9), ...(t.z ? [t.l(open(q([[8.8, 3], [12, 6.2], [15.2, 3]])), 1.7), t.l(open(q([[8.8, 21], [12, 17.8], [15.2, 21]])), 1.7)] : [t.l(open(q([[9, 2.6], [12, 5.4], [15, 2.6]])), 1.6), t.l(open(q([[9, 21.4], [12, 18.6], [15, 21.4]])), 1.6)])]; }))),
+  pacer: S("Pacer", "A metronome: what the site plays, at a pace of its own", "site crew metronome company", (t) => {
+    const d = round([[8.6, 1.6], [15.4, 1.6], [20.4, 22.4], [3.6, 22.4]], 1.6), arm = union(bar(12, 15.4, 17.6, 2.2, 2 * t.thin), t.o(16.2, 5.4, 2.1));
+    t.form(d);
+    if (t.on) t.cut(grow(arm, t.g)).ink(less(arm, d));
+    else t.ink(arm);
+  }),
   ghost: S("Ghost", "The run you are racing", "racer recorded", (t) => t.form("M3,22.4V11.4C3,5.2 6.8,1.4 12,1.4C17.2,1.4 21,5.2 21,11.4V22.4L17.8,19.6L14.8,22.4L12,19.6L9.2,22.4L6.2,19.6Z", { foot: false, marks: [t.o(8.6, 10.4, 1.7), t.o(15.4, 10.4, 1.7)] })),
   bug: S("Typo", "The bug in the text", "boss error", (t) => { t.ink(t.l("M6,9.6L2,7M18,9.6L22,7M5.4,14.4H1.4M18.6,14.4H22.6M6.6,18.4L2.8,21.6M17.4,18.4L21.2,21.6M9.2,5L7.2,1.8M14.8,5L16.8,1.8", 1.8)); t.form(R(5.6, 4, 12.8, 18.8, 6.2), { foot: false, over: false, marks: [t.b(5.6, 9.4, 12.8, 1.7, 0), t.v(11.15, 10, 1.7, 12, 0)] }); }),
   sword: S("Duel", "One sword", "race fight", (t) => { t.form(poly([[21.8, 2.2], [21.4, 6.6], [10.4, 17], [7, 13.6], [17.4, 2.6]]), { foot: false }); t.ink(bar(4, 11.4, 12.6, 20, 2.4 * Math.sqrt(t.thin)), bar(7.4, 16.6, 3, 21, 2.4 * Math.sqrt(t.thin)), t.o(2.8, 21.2, 1.7)); }),

@@ -2,7 +2,7 @@
 
 The owner asked, on December 26, 2026, whether the site should build opponents of its own or add baseline records, so that people can use the features that need others while the site is young. And, of the outline the coordinating session gave in answer: "I want this world class/best in class, the sky is the limit."
 
-This plan answers yes to both, in one form: the site keeps a person company, says plainly that it is the site, and gives way to people as they come. It covers every page that needs others to be worth a visit. **State:** approved on December 26, 2026, by the coordinating session in the owner's place, with every decision of section 20 but one. GC1 is being built.
+This plan answers yes to both, in one form: the site keeps a person company, says plainly that it is the site, and gives way to people as they come. It covers every page that needs others to be worth a visit. **State:** approved on December 26, 2026, by the coordinating session in the owner's place; the owner answered the one question that was theirs. GC1 is being built.
 
 The boards are a private page, with four pacers on it that can be raced on the site's own road, the cast typing, and the climb drawn: https://claude.ai/artifact/6srU8kAo3nN8tjSJpY19mr. Their sources are in `notes/boards/good-company/`. The trial of the typist is in `notes/trials/good-company/`.
 
@@ -319,7 +319,7 @@ One rule, counted each time from what is there. Nobody switches it off, and noth
 - **No class's or family's race exists in the code.** The racing plan says a child's place may make and join only its family's and its class's races, and that is a plan, not yet a page. GC7 is built only when those rooms are, and only on the owner's answer to question 8.
 - **Then, the empty seats are pacers.** A recording there would be a stranger's run. A pacer is nobody: it is made on that computer and sends nothing, so the account service is still told nothing of the child.
 - **This is where the cast helps most.** A class of two pupils cannot make a race that looks like one, and a child at home has nobody of their speed. Acorn types at 10 to 30 wpm, which few recordings on a young site do.
-- **A child alone racing a pacer** would need a page opened in a child's place. That is a rule to bend, and it is asked in question 8, not assumed.
+- **A child alone racing a pacer** needs a page opened in a child's place. That is a rule the owner has changed (section 20, question 8), and release GC2a builds it and changes the rule's words in the same commit.
 - **A teacher** sets the pacers' speeds for a class's race, or leaves them at each pupil's own. A pupil never sees another pupil's speed set against a pacer.
 - **Words.** "Only your family and the pacers race here."
 
@@ -382,6 +382,7 @@ Each is worth having alone. Sizes: S is a day, M two to three. Each names the se
 |---|---|---|---|---|
 | **GC1. No dead end** | Race now always has a race. Moss and Lichen, and a third where three seats are empty, on the road, signed. The finish with no place, and what was passed. The run counts as practice | M | Racing: `pages/live-run.js`, `live/solo-race.js`, `live/track.js`, `live/road-track.js`, `live/race-frames.js`, `live/race-results.js`, `engine/places.js`, `engine/race-coins.js`, `pages/practice-boot.js`, `engine/session-recorder.js`, `stats/reports-view.js`. The icons, for one. The guide's Race now. The privacy page's sentence | `live/now.ts`: no room for a race with no recording and nobody. `live/guest-race.ts`: a text in place of the refusal. No migration |
 | **GC2. The cast, and the climb** | The Pacers page with a stage for each of the six; the climb drawn as a path; Moss at a speed of one's choosing; Watch for a race with pacers. In both builds | M | Racing; the body, for six fixed characters; Stats, for one figure; `live/replay-plan.js`, `live/replay-view.js` | With an account, one number among the settings |
+| **GC2a. A child's own race** | One page in a child's place, with pacers and the child's own earlier runs and nothing else: no board, no person, no recording of anybody, no rating, and no way out to Race. Speeds from 10 wpm, Acorn first. Words from the lists fit for a child, few and large. The switch for pacers is the grown person's | M | The rule, changed in `CLAUDE.md` and `docs/rules.md` in the same commit, with the owner's words; `_data/childAway.js`; the privacy page; the guide; the child's gates. Its look is agreed with the young children's session, and the place's rules with the families' | None. Everything is kept on that computer |
 | **GC3. Crew** | A face, a name, and one word on every seat the game plays, in the three games together and on their end card. All Hands' "played by the game" becomes the same word | S | Games together: `pages/play-together-page.js`, `together/end-card.js`; the crew game: `games/crew-words.js` | None |
 | **GC4. Pace marks** | Lines to pass on a board of fewer than 30 people, by the board's own count, never by the rows shown | S | Competing: `pages/leaderboards-boot.js` and the boards that share its rows | None |
 | **GC5. The day's mark** | The day's ranked run and the Daily typed beside a pacer. Marks in the Weekly's standings. The sparring rival signed as a pacer | S | Competing; `pages/duel-run.js`, `pages/open-duel-page.js`, `engine/pace-caret.js`, `social/rival.js` | None |
@@ -478,7 +479,7 @@ The reader confirmed against the code: the four places where the site plays a se
 
 ## 20. The decisions
 
-Answered on December 26, 2026, by the coordinating session in the owner's place, the owner being away and having left every decision to it. One part of one question waits for the owner.
+Answered on December 26, 2026, by the coordinating session in the owner's place, the owner being away and having left every decision to it. Question 8 was put to the owner, who answered it.
 
 1. **Two words and one sign: Pacer in a race, Crew in a game. Yes.**
 2. **One cast for the whole site: Moss, Thistle, Pebble, Bramble, Acorn, and Lichen. Yes.**
@@ -487,7 +488,7 @@ Answered on December 26, 2026, by the coordinating session in the owner's place,
 5. **The window of recordings: a year where 30 days give fewer than three. Yes.**
 6. **Marks at 20, 40, 60, 80, and 100 on a board of fewer than 30 people. Yes,** and the mark at 40 stays when the board's own rows sit far from it.
 7. **One switch for all of it, starting on. Yes.**
-8. **Pacers in a child's place. In part.** Pacers in a class's and a family's race: yes, when those rooms exist. The page where a child alone races pacers **waits for the owner**: it opens something in a child's place, and that rule is the owner's. Nothing else waits on it.
+8. **Pacers in a child's place. Yes, whole.** Pacers in a class's and a family's race: yes, when those rooms exist. And the owner, word for word, December 26, 2026: "yes to the money course and the pacers for kids", to the question "May a child, alone in a child's place, race the site's own pacers? A pacer is not a person, sends nothing, and is always labeled. The page would hold only pacers and the child's own earlier runs. Racing is closed there today." It is a release of its own, after GC2 (section 15).
 9. **The cast acting on a stage. Yes for the road.** For Keep the Fire, yes once its session has the side view; never over the text, and still with motion off.
 10. **The week's goal for everyone. Later.**
 
