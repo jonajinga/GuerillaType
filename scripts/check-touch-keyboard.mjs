@@ -355,6 +355,17 @@ console.log("\nE. Everywhere a person types");
 
 console.log("\nF. How soon a key is on the screen");
 {
+  /* The text is painted before the keys are drawn, and the room kept for them until then is the
+     room they take, at each size of screen and for keys of another size or with a row more. */
+  const early = [];
+  for (const [name, o_] of [["phone", {}], ["small phone", { w: 320, h: 568 }], ["sideways", { w: 844, h: 390 }], ["tablet", { w: 820, h: 1180 }], ["large keys, four rows", { prefs: { touchKeysSize: 130 }, settings: { layout: "dvorak-l" } }]]) {
+    const o = await open(o_); await testReady(o.p, "/practice/?mode=words&words=25"); await o.p.waitForFunction(() => document.getElementById("tt-vkbd")?.dataset.layout);
+    await o.p.addInitScript(() => { const m = window.__seen = { room: [] }, f = () => { const c = document.querySelector("#tt-text .tt-char"), k = document.getElementById("tt-vkbd"), g = document.querySelector(".practice-page"); if (c && !m.text) { m.text = 1; m.first = !k; } if (c && g) { const r = parseFloat(getComputedStyle(g).paddingBottom); if (!m.room.some((x) => Math.abs(x - r) <= 1)) m.room.push(r); } if (!k || !k.dataset.layout) requestAnimationFrame(f); }; requestAnimationFrame(f); });
+    await o.p.reload({ waitUntil: "load" }); await o.p.waitForFunction(() => document.getElementById("tt-vkbd")?.dataset.layout); await o.p.waitForTimeout(200);
+    const m = await o.p.evaluate(() => ({ ...window.__seen, end: parseFloat(getComputedStyle(document.querySelector(".practice-page")).paddingBottom), keys: document.getElementById("tt-vkbd").getBoundingClientRect().height }));
+    if (!m.first || m.room.length !== 1 || Math.abs(m.end - m.room[0]) > 1) early.push([name, m]); await o.end();
+  }
+  chk(early.length === 0, "the text is painted before the keys are drawn, and their room does not change when they come", early);
   /* Plain, and a build with every light it can have. */
   for (const [name, parts, settings] of [["plain", [], {}], ["lit", ["keyboard-caps-carbon", "keyboard-case-graphite", "keyboard-lights-ripple", "keyboard-artisan-gorilla"], { light: { mode: "ripple", color: "green", brightness: "bright", speed: "fast" }, underglow: "violet" }]]) {
   const o = await open({ prefs: { keyboard: { active: "b1", builds: [{ id: "b1", name: "Everyday", parts, settings }] } }, bought: parts }); await testReady(o.p, "/practice/?mode=words&words=50&vkbd=1"); await o.p.waitForTimeout(600); await o.cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });

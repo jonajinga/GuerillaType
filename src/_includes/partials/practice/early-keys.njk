@@ -1,19 +1,25 @@
 {#- The site's keyboard in the first paint (plans/touch-keyboard.md, release
     two): on a phone or a tablet the keys are drawn, and take a tap, before any
-    script of the page has loaded. The tap goes to the text's box as a key, where
-    the early script keeps it with its time for the engine (typing-shell.njk).
-    engine/virtual-keyboard.js puts its own in their place, the same size in the
-    same place, once it is here. `k` is what practice-boot.js kept of the
-    person's (keyboards/touch-choice.js firstKeys), or nothing: QWERTY as it
-    comes. Shift and Backspace work here; 123 waits for the engine. A computer
-    runs none of it. -#}
+    script of the page has loaded. The text is painted first, and the keys in the
+    moment after it, in room kept for them (has-vkbd, set at the top of
+    typing-shell.njk, and --vkbd-room, virtual-keyboard.css). The tap goes to the
+    text's box as a key, where the early script keeps it with its time for the
+    engine (typing-shell.njk). engine/virtual-keyboard.js puts its own in their
+    place, the same size in the same place, once it is here. `k` is what
+    practice-boot.js kept of the person's (keyboards/touch-choice.js firstKeys),
+    or nothing: QWERTY as it comes. Shift and Backspace work here; 123 waits for
+    the engine. A computer runs none of it. -#}
 <template id="tt-early-icons">{% inlineSvg "chevron-down" %}{% inlineSvg "settings" %}{% inlineSvg "keyboard-off" %}{% inlineSvg "arrow-big-up" %}{% inlineSvg "delete" %}{% inlineSvg "corner-down-left" %}</template>
 <script>{% minscript %}
 window.__ttEarlyKeys = function (k, inp) {
+  var d = document;
+  if (!k || !Array.isArray(k.r)) k = { n: "QWERTY (US)", r: ["qwertyuiop", "asdfghjkl", "zxcvbnm"], b: 0, w: 10, z: 100, f: "full", p: [] };
+  var size = String(Math.min(140, Math.max(80, +k.z || 100)) / 100);
+  requestAnimationFrame(function () { setTimeout(function () {
+  /* The engine's are here already, or the device's own were chosen. */
+  if (d.getElementById("tt-vkbd") || !d.body.classList.contains("has-vkbd")) return;
   try {
-    var d = document, up = false, pics = d.getElementById("tt-early-icons").content.children, keys = [];
-    if (!k || !Array.isArray(k.r)) k = { n: "QWERTY (US)", r: ["qwertyuiop", "asdfghjkl", "zxcvbnm"], b: 0, w: 10, z: 100, f: "full", p: [] };
-    d.body.classList.add("has-vkbd");
+    var up = false, pics = d.getElementById("tt-early-icons").content.children, keys = [];
     /* The keys that take their place, asked for once this frame is drawn. */
     requestAnimationFrame(function () { setTimeout(function () { ["engine/virtual-keyboard", "engine/touch-keys", "keyboards/tapped"].forEach(function (m) { var l = d.createElement("link"); l.rel = "modulepreload"; l.href = "/assets/js/" + m + ".js?v={{ cssVersion }}"; d.head.appendChild(l); }); }, 0); });
     if (k.f === "split") return;
@@ -21,7 +27,7 @@ window.__ttEarlyKeys = function (k, inp) {
     var pic = function (i) { return pics[i].cloneNode(true); };
     var host = make("aside", "vkbd"), bar = make("div", "vkbd__bar", "", host), name = make("span", "vkbd__layout", "", bar), tools = make("span", "vkbd__tools", "", bar), close;
     host.id = "tt-vkbd"; host.setAttribute("role", "group"); host.setAttribute("aria-label", "Typing keyboard, " + k.n); host.setAttribute("translate", "no");
-    host.style.setProperty("--size", String(Math.min(140, Math.max(80, +k.z || 100)) / 100)); host.style.setProperty("--w", String(+k.w || 10));
+    host.style.setProperty("--size", size); host.style.setProperty("--w", String(+k.w || 10));
     host.setAttribute("data-form", k.f === "left" || k.f === "right" ? k.f : "full"); host.setAttribute("data-layer", "letters");
     ["profile", "legend-size", "legend-at"].forEach(function (a, i) { if (k.p && /^[a-z-]{1,12}$/.test(k.p[i] || "")) host.setAttribute("data-" + a, k.p[i]); });
     make("span", "vkbd__name", String(k.n), name); name.appendChild(pic(0));
@@ -73,7 +79,7 @@ window.__ttEarlyKeys = function (k, inp) {
       if (up && c.length === 1) shift(false);
     });
     d.body.appendChild(host);
-    d.documentElement.style.setProperty("--vkbd-h", host.offsetHeight + "px");
   } catch (e2) {}
+  }, 0); });
 };
 {% endminscript %}</script>

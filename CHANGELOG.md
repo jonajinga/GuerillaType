@@ -2,6 +2,14 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba (text-first): the text before the keys (2026-12-26)
+
+- Release 1039 drew the site's keys in the first paint with the text, and the text waited for them. On a phone slowed four times, on a line of 3.2 Mbit/s with 100 ms of delay, pages compressed as the site sends them, the middle of 15 rounds by turns: the text of a test came at 781 ms, from 728 before that release. It now comes at 748, a lesson's at 774 (from 810, and 754 before), and a book page's at 862 (from 912, and 840 before).
+- The first letter, typed as soon as it can be, shows at 838 ms in a test (857 in release 1039), 884 in a lesson (927), and 999 on a book page (1,046). None was lost in 135 rounds.
+- The keys are drawn in the moment after the first frame (`partials/practice/early-keys.njk`), 34 to 66 ms later on that slowed phone. Their room is reckoned by the styles until then (`--vkbd-room` in `virtual-keyboard.css`), so nothing moves when they come. A size or a count of rows that is not the usual one is set on the body while the page is still almost empty; set later, on the root, it cost some 20 ms, since the browser works out every style again.
+- What is left, about 20 ms at that speed, is the rules for the page with the keys up, and the page's few more bytes. About 5 of it is other work in the train.
+- Gate: `touch-keyboard`, section F: the text first, and the same room before and after the keys come, on five screens.
+
 ## Release 1040: the Books page, 27 screens to under 3 (2026-12-26)
 
 - The Books page showed eight shelves and then every book, 27 screens of a phone. It is now the search, the books you have begun, the ways into the library, and one shelf (`src/library.njk`). The coordinating session approved the drawing in the owner's place (plans/quiet.md, December 26, 2026).
