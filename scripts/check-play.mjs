@@ -21,7 +21,8 @@
         signed in: the rating, its place, the season's line, what today
         added, and the league's place with its mark and its move, a link
         to Rating; its room kept from a note of the last visit, so nothing
-        moves; beside Play at 1440 and over it on a phone; no line under
+        moves; beside Play at 1440 and over it on a phone, where the
+        fullest state ends above the bar; no line under
         three days of runs; no card with no rating, on a first visit, or
         signed out, when nothing is asked of the service; gone when the
         service cannot be reached.
@@ -153,7 +154,8 @@ if (!ACCOUNTS) {
   /* A page that types without a field keeps its keys: P is asked for there. */
   {
     const p = await open("/first-keys/");
-    await p.fill("#fk-name", "pip"); await p.click("#fk-go");
+    /* A page that does not show the field fails this check below, and the gate goes on. */
+    await p.fill("#fk-name", "pip", { timeout: 5000 }).then(() => p.click("#fk-go", { timeout: 5000 })).catch(() => {});
     const began = await p.waitForFunction(() => document.querySelector('[data-state="play"]'), null, { timeout: 15000 }).then(() => true, () => false);
     await p.evaluate(() => { const x = document.activeElement; if (x && x.blur) x.blur(); });
     const at = await key(p, "p", 1200);
@@ -161,11 +163,11 @@ if (!ACCOUNTS) {
     await p.context().close();
   }
   {
-    const p = await open("/race-of-two/");
+    const p = await open("/games/race-of-two/");
     await p.waitForFunction(() => document.getElementById("duo") && "ready" in document.getElementById("duo").dataset, null, { timeout: 20000 }).catch(() => {});
-    await p.click("#duo-go"); await settle(p, 1500);
-    const phase = await p.evaluate(() => document.getElementById("duo").dataset.phase), at = await key(p, "p", 1200);
-    chk(phase !== "start" && at === "/race-of-two/", "D. P in a race of two is the racers'", { phase, at });
+    await p.click("#duo-go", { timeout: 5000 }).catch(() => {}); await settle(p, 1500);
+    const phase = await p.evaluate(() => (document.getElementById("duo") || { dataset: {} }).dataset.phase || "start"), at = await key(p, "p", 1200);
+    chk(phase !== "start" && at === "/games/race-of-two/", "D. P in a race of two is the racers'", { phase, at });
     await p.context().close();
   }
   {
@@ -208,6 +210,9 @@ if (ACCOUNTS) {
         line: chart.querySelector("polyline").getAttribute("points").split(" ").filter(Boolean).length, lineShown: !chart.hidden, dot: Math.round(chart.querySelector(".cp-stand__dot").getBoundingClientRect().width), base: chart.querySelector("line").getAttribute("y1"), ground: chart.querySelector("polygon").getAttribute("points").split(" ").filter(Boolean).length,
         mark: !!c.querySelector("[data-stand-league] svg"), move: [...c.querySelectorAll("[data-stand-move]")].filter((e) => !e.hidden).map((e) => e.dataset.standMove + ":" + e.textContent.trim()).join(),
         play: Math.round(pr.top + scrollY), playH: Math.round(pr.height), playW: Math.round(pr.width), edge: Math.round(c.querySelector(".cp-stand__label").getBoundingClientRect().left - firstRow.left),
+        /* Where the page's last row ends and the phone's bar begins, with the page at its top. */
+        end: Math.round(document.querySelector("main .mc-all").getBoundingClientRect().bottom + scrollY), bar: (() => { const t = document.querySelector(".tab-bar"); return t && t.getClientRects().length ? Math.round(t.getBoundingClientRect().top) : 0; })(),
+        rows: [...document.querySelectorAll("main .cf-run")].filter((e) => e.getClientRects().length).length, low: Math.min(...[...document.querySelectorAll("main .mc-row, main .mc-all, main .mc-lead")].filter((e) => e.getClientRects().length).map((e) => Math.round(e.getBoundingClientRect().height))),
         href: c.getAttribute("href"), note: localStorage.getItem("gt:stand"), wide: document.documentElement.scrollWidth > innerWidth, cut: [...c.querySelectorAll("*")].some((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow !== "visible" && !e.closest(".visually-hidden")) };
     });
     return { p, ctx, asked, read };
@@ -226,6 +231,9 @@ if (ACCOUNTS) {
     chk(Math.abs(b.edge) <= 3, `F. at ${width} px, the card's words start where the rows under it start`, b.edge);
     if (width === 1440) chk(b.play === b.top && Math.abs(b.playH - b.room) <= 1 && b.w > b.playW * 1.8 && b.w < b.playW * 2.2, "F. at 1440 px the card and Play stand on one row, the card two thirds and Play one third and as tall", b);
     else chk(b.play >= b.top + b.room, `F. at ${width} px Play stands under the card`, b);
+    /* The fullest state a person can have: a rating with its season's
+       line, what today added, and a league, and every row of On now. */
+    if (width === 390) chk(b.rows === 4 && b.bar > 0 && b.end <= b.bar && b.low >= 44, "F. at 390 by 844, the fullest state ends above the bar: the line, today's gain, the league, and all four rows of On now, with no row under 44 px", { end: b.end, bar: b.bar, rows: b.rows, low: b.low });
     await ctx.close();
   }
   {
