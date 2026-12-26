@@ -4,7 +4,7 @@ import { CLEAR_AFTER_MS, LOBBY_ALONE_MS, RECONNECT_GRACE_MS } from "../live/limi
 import { GAMES, PLAYS, SAYS, parseClient } from "../../../../src/assets/js/together/messages.js";
 import { ACTS } from "../../../../src/assets/js/together/acts.js";
 import { NotKept, SeatRoom, type Att, type Seat } from "./seats.js";
-import { ROUND_MESSAGES, ROUND_MS, spendPlay } from "./limits.js";
+import { ROUND_MESSAGES, ROUND_MS, roundOf, spendPlay } from "./limits.js";
 import { HttpError } from "../http.js";
 
 /* A game played together (plans/games.md, section 7): the referee. One
@@ -160,7 +160,7 @@ export class GameRoom extends SeatRoom {
     r.to(now);
     if (r.s.version !== this.told) { this.told = r.s.version; this.tellState(); this.save(); }
     if (r.s.over) { await this.finish(r); return; }
-    this.paidTo ||= this.i!.at + ROUND_MS;
+    this.paidTo ||= this.i!.at + roundOf(this.i!.game).ms;
     if (now > this.paidTo) { this.paidTo = now + ROUND_MS; if (!(await this.again())) return; }
     const soon = r.soon() ?? 0;
     await this.wakeAt(Math.max(now + 20, soon > now ? soon : r.wake() ?? 0));
@@ -231,11 +231,14 @@ export class GameRoom extends SeatRoom {
       if (this.seat(att.n)?.key !== this.makerKey()) { this.err(ws, "not_maker"); return; }
       await this.alone(async () => {
         if (this.i!.state === "play") return;
-        try { await spendPlay(this.env, att.key, "play_round"); } catch (e) {
+        const { counts } = roundOf(this.i!.game);
+        try { await spendPlay(this.env, att.key, "play_round", counts); } catch (e) {
           if (!(e instanceof HttpError)) throw e;
           this.err(ws, "spent");
           return;
         }
+        /* What was counted pays for that many times the messages. */
+        this.messages = Math.max(this.messages, 0) - (counts - 1) * ROUND_MESSAGES;
         this.run(`UPDATE seat SET ready = 1 WHERE n = ?`, att.n);
         await this.start();
       });

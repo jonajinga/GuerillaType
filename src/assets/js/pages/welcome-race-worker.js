@@ -41,7 +41,7 @@ function face(id, bitmap, box, head) {
 const PACE = 40 * 5 / 60000;
 const REST = 3000, ROLL = 2600;
 let out = null, own = null, road = null, size = null, made = "", shown = false, missing = 2, res = 1, still = false;
-let line = "", right = [], n = 0, words = 0, from = 0, gone = 0, over = false, until = 0, was = 0, going = false, cost = 6;
+let line = "", right = [], n = 0, words = 0, from = 0, gone = 0, over = false, home = false, until = 0, was = 0, going = false, cost = 6;
 const now = () => performance.now();
 /* Where the other car is by now; it stays there once the line is done. */
 const theirs = () => (from ? Math.min(line.length, (now() - from) * PACE) : 0);
@@ -57,9 +57,18 @@ function put() {
   road.step(0, { you: n, rival: gone });
   paint();
 }
-/* The line is done. Over it first, the person's car rolls on; else it stops
-   where it is. No paper is thrown, which would fall for long after. */
-const end = () => { if (n === line.length && gone < n) road.win(false); };
+/* The other car is over the line first: it drives on out of sight, and the
+   person types on to the end, as in the game. */
+const theyAreIn = () => { if (!home && road && line && gone >= line.length && n < line.length) { home = true; road.rivalHome(); } };
+/* The line is done. Over it first, the person's car rolls on, and no paper
+   is thrown, which would fall for long after; after the other, it crosses
+   the line all the same. */
+const end = () => {
+  if (n !== line.length) return;
+  if (gone < n && !home) return road.win(false);
+  if (!home) { home = true; road.rivalHome(); }
+  road.arrive();
+};
 
 /* The land, painted for this box, this ground, and this length of line; the
    lines are of one length, so that it is painted once. */
@@ -73,6 +82,7 @@ function lay() {
   road = createRoad({ ...idle }, { rival: { id: "toad" }, place: "coast", chars: line.length, dark, own, reduced: still });
   road.resize(w, h, dpr);
   if (from && !over) gone = theirs();
+  if (home) road.rivalHome();
   if (over) end();
   put();
   /* The faces come a moment later; it does not wait for them for ever. */
@@ -86,7 +96,7 @@ function frame() {
   if (cost < 12 || dt > 0.045) {
     was = t;
     /* After a rest it makes up the way it has gone since, and does not jump. */
-    if (!over) gone = Math.min(theirs(), gone + dt * 1000 * PACE * 6);
+    if (!over) { gone = Math.min(theirs(), gone + dt * 1000 * PACE * 6); theyAreIn(); }
     road.step(dt, { you: n, rival: gone });
     paint();
     cost += (now() - t - cost) * 0.1;
@@ -116,7 +126,7 @@ const HEAR = {
   face,
   reset(text) {
     going = false;
-    line = text; right = []; n = words = from = gone = 0; over = false;
+    line = text; right = []; n = words = from = gone = 0; over = home = false;
     if (road) { road.again(); put(); }
     lay();
   },
@@ -127,11 +137,11 @@ const HEAR = {
     if (road && word && past > words && !still) road.word(right.lastIndexOf(false) <= line.lastIndexOf(" ", at - 2));
     words = past;
     if (!road) return;
-    if (!still) go(REST); else if (word) { gone = theirs(); put(); }
+    if (!still) go(REST); else if (word) { gone = theirs(); theyAreIn(); put(); }
   },
   finish(k, ms) {
     mark(k, line.length);
-    over = true; gone = Math.min(line.length, ms * PACE);
+    over = true; if (!home) gone = Math.min(line.length, ms * PACE);
     if (!road) return;
     end();
     if (still) put(); else go(ROLL);
@@ -141,4 +151,4 @@ const HEAR = {
 self.onmessage = ({ data: [what, ...rest] }) => { try { HEAR[what](...rest); } catch { self.postMessage(["failed"]); } };
 
 /* Where both cars are, for the gate (scripts/check-welcome.mjs). */
-self.__race = () => ({ you: road.state.you / road.step1, rival: road.state.rival / road.step1, n, over, going });
+self.__race = () => ({ you: road.state.you / road.step1, rival: road.state.rival / road.step1, n, over, going, end: road.state.over, home });

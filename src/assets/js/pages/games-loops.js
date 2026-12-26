@@ -6,7 +6,8 @@
    row nearest the middle of the screen plays: each of its two tiles once
    through, one and then the other, five seconds and no more for each (WCAG
    2.2.2). The row rests on its pictures until it has left the middle and
-   come back.
+   come back. In a row that scrolls sideways, as the welcome's does
+   (src/welcome.njk), the tiles in view are the row.
 
    A loop is asked for only as it is about to play. None is with motion off,
    on a device that asks for less, or with the phone's data saver on. If it
@@ -80,7 +81,7 @@ function nearest() {
   if (hovers.matches) return;
   const seen = [...grid.querySelectorAll(".game-tile")].map((tile) => {
     const r = tile.querySelector(".game-tile__pic").getBoundingClientRect();
-    return { tile, far: Math.abs((r.top + r.bottom) / 2 - innerHeight / 2), whole: r.height > 0 && Math.min(r.bottom, innerHeight) - Math.max(r.top, 0) >= r.height * 0.75 };
+    return { tile, far: Math.abs((r.top + r.bottom) / 2 - innerHeight / 2), whole: r.height > 0 && Math.min(r.bottom, innerHeight) - Math.max(r.top, 0) >= r.height * 0.75 && Math.min(r.right, innerWidth) - Math.max(r.left, 0) >= r.width * 0.75 };
   }).filter((x) => x.whole).sort((a, b) => a.far - b.far);
   const best = seen.filter((x) => x.far < seen[0].far + 8).map((x) => x.tile);
   if (best[0] === row[0] && best.length === row.length) { if (!now) next(); return; }
@@ -91,7 +92,8 @@ function nearest() {
 }
 let settle = 0;
 const soon = () => { clearTimeout(settle); settle = setTimeout(nearest, 140); };
-addEventListener("scroll", soon, { passive: true });
+/* Heard on its way down, so that a row's own scroll is heard too. */
+addEventListener("scroll", soon, { passive: true, capture: true });
 addEventListener("resize", soon);
 for (const q of [hovers, narrow]) q.addEventListener("change", () => { stop(); row = []; soon(); });
 onMotionChange((ok) => { if (ok) soon(); else stop(); });

@@ -1,7 +1,7 @@
 ---
-release: tba
+release: 997
 date: 2026-12-26
-order: tba
+order: 1038
 title: "Colors for your bandana, your hat, and your scarf"
 labels: [profiles]
 ---
