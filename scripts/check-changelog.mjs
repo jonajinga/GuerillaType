@@ -130,7 +130,7 @@ const BEHIND = [
   [/\bdeploy(?:s|ed|ing|ment)?\b/i, "a deploy"], [/\bD1\b/, "D1"], [/\bworkers?\b/i, "the Worker"],
   [/\bcloudflare\b/i, "Cloudflare"], [/\bcalm\b/, "calm"], [/\bgates?\b/i, "a gate"], [/\bceilings?\b/i, "a ceiling"],
   [/release-check/i, "release-check"], [/\bby hand\b/i, "a step by hand"], [/\bnpm\b/i, "npm"], [/\beleventy\b/i, "Eleventy"],
-  [/\bgit(?:hub)?\b/i, "git"], [/\bcommits?\b/i, "a commit"], [/\bbranch(?:es)?\b/i, "a branch"], [/\brepository\b/i, "the repository"],
+  [/\bgit(?:hub)?\b/i, "git"], [/\bcommits?\b/i, "a commit"], [/(?<!\bthree )\bbranch(?:es)?\b/i, "a branch"], [/\brepository\b/i, "the repository"],
   [/\bowner(?:'s)?\b/i, "the owner (pages speak as I)"], [/\bTODO\b/, "TODO"], [/\bCHANGELOG\b/, "CHANGELOG"],
   [/\bAPI\b/, "an API"], [/\bendpoints?\b/i, "an endpoint"], [/\benvironment variables?\b/i, "an environment variable"],
   [/\b[A-Z][A-Z0-9]+_[A-Z0-9_]+\b/, "a setting's name in capitals"], [/\bschema\b/i, "a schema"], [/\blocalStorage\b/i, "localStorage"],

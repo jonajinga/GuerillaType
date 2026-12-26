@@ -9,6 +9,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 ## Release tba: a third unit of How laws are made (2026-12-26)
 
 - The three branches, for age 11 and up (art/stories/branches.mjs, art/subjects/laws-branches.mjs). A mast on a hill is held upright by three ropes, one for each branch, and a check is a rope drawn tight. Each of the three houses stands in front in its turn, so that none reads as the chief. It says only what the Constitution says outright, and one decision of 1803 (notes/boards/stories/unit-three-branches.md).
+- Gate: `changelog` holds the word "branch" back from a public entry as talk of the work behind it. "The three branches" is the name of this unit, so those two words together may stand; the word alone is still held back.
 
 ## Release tba: a new subject, How laws are made (2026-12-26)
 
