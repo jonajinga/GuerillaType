@@ -48,7 +48,7 @@ export function createStage(box, { place, hour = "night", season = "summer", wea
   let least = 0;
   /* Asked three times, since a slow device has quick moments. */
   const isQuick = () => quick() && quick() && quick();
-  if (bent() || !isQuick()) { sharp.begin(sharp.last); least = bent() ? 3 : 1; }
+  if (bent() || (!window.__ttFullShow && !isQuick())) { sharp.begin(sharp.last); least = bent() ? 3 : 1; }
   front.dataset.sharp = "near";
   const seed = Math.floor(Math.random() * 2 ** 31), day = () => look.hour === "day" || look.hour === "dawn";
   const engine = (canvas) => { const s = createShellSky(canvas, { ground: day() ? [214, 226, 236] : [12, 18, 32], palette: day() ? DAY_COLORS : NIGHT_COLORS, u, keep: false, seed, shared: true, pull: look.place.pull ?? 1, ratio: (cw, ch) => of("near", cw, ch) }); s.resize(w, h); s.ease(Math.max(least, lightest)); return s; };
