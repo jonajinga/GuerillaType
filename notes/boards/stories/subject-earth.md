@@ -10,7 +10,7 @@ No national park, company, or living person is named. How things work is told, a
 | 2. Inside the Earth | the four layers, how thick and how hot; how waves from earthquakes show them; plates, how fast they move, and their three kinds of boundary; the ocean that opened between Africa and South America | NASA on the Earth and its magnet; NASA Space Place on the layers and on earthquakes; National Park Service on plates; NOAA on plates and on the longest mountains |
 | 3. Volcanoes and earthquakes | how magma rises, and where; the conduit and the vent; cinder cones, composite volcanoes, and shields, at one scale; lava and new rock; faults, how they stick and slip; the seismometer | NASA Space Place on volcanoes and on earthquakes; National Park Service on the parts of volcanoes, cinder cones, shields, lava, faults, and plates; NOAA on volcanoes under the sea |
 | 4. Water | where the water is; evaporation, and the salt that stays; condensation and cloud; rain and snow; glaciers; streams; groundwater; plants; how little the air holds; that it has no first step | NASA Science on the water cycle, four pages; NOAA on where the water is; National Park Service on salt flats and on glaciers |
-| 5. Weather | to come | |
+| 5. Weather | what the air is, and its weight; air pressure, and the barometer; why there is wind; why warm air rises and cools; how a cloud forms; a cold front, from the side and from the hill; weather and climate | NASA Science on the Earth, the layers of the air, a weather front, and climate; NASA Space Place on the atmosphere; National Park Service on Wind Cave and on the barometer; NOAA on weather and climate |
 | 6. The sea | to come | |
 
 ## The sources' own mistakes and loose words, so far
@@ -51,3 +51,11 @@ Those found before any unit was written are in `plans/the-earth.md`.
 - The Earth is given as covered with water over 75% of its face, and elsewhere over 71%. The second is right for the sea.
 - The winds are said to move water "from land to ocean". By the same page's numbers it is from the ocean to the land. That page also calls vapor "steam".
 - The water in vents of the sea floor is said to be heated by magma "from the Earth's core". No magma comes from there.
+- Pressure is said to be lower high up "because gravity weakens". On a mountain gravity is hardly weaker. There is less air above.
+- Pressure is called the weight of the air "pressing down". It presses from every side.
+- Cooled air is said to condense and sink. It shrinks and sinks; it is the vapor that condenses.
+- A cloud is called a "visible mass of water vapor". It is drops, as the same page says two lines later.
+- One page turns 75,000 feet into 2,286 meters, which is 22,860, and 1,000 feet into 30.5, which is 305.
+- One page counts six layers of the atmosphere, and another five. The first counts one that lies within others.
+- Trade winds north of the equator are said to slant "in a southwesterly direction". They blow toward the southwest, and so are northeast winds.
+- Weather is called "the more local changes in the climate". It is no change in the climate.
