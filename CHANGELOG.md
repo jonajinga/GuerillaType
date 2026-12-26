@@ -6,11 +6,34 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - The fifth unit of The Earth, Weather, for age 11 and up (art/stories/weather.mjs, art/subjects/earth-weather.mjs). Twelve lines, six terms, and six questions, from eight pages of three public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-weather.md). One red sock shows the wind through a day in which a cold front goes by. Left is northwest in every picture of the hill, so the wind blows it one way before the front and the other way after.
 
-## Release tba-earth-water: one gold molecule goes around with the water (2026-12-26)
+## Release 1015: Star Shooter, the bosses, and Tug of War as sharp as the screen (2026-12-26)
+
+- `stars-stage.js` was one canvas at 2 pixels to the point, 1.5 on a slow device. It is in layers now, by `scenery/sharp.js`: the place at the screen's ratio, up to 3; the moons, the asteroids, the ship, its glass, its shield, and the words as small pictures that the browser moves (`word/cutouts.js`); and what flies on one sheet at 1.5. An asteroid and a hull are painted in the light of the way they are turned, and the browser turns them on until that light has changed.
+- A slow device has one opaque sheet instead: at 2 as before, then at 1.5, and at last in every second frame. It has its layers back when it is quick again.
+- By turns with the old stage, uneven keys, slowed before the page loads: as quick or quicker at four, six, and eight times slower. On a quick device a key takes 1 to 2 ms more.
+- `sky-stage` reads a stage in layers as the browser lays it (`scripts/lib/stage-picture.mjs`), counts the slow state for flashes, and times Star Shooter in both states.
+- `bout/tug-stage.js` had the bosses' old rule: 2 pixels to the point, down to 0.85 after a slow spell, for good. It is on `games/scenery/sharp.js` now: both its sheets at the screen's ratio, up to 3. One step down it draws every second frame; from the second step, where a slow device begins, the moving sheet is at 1.5 and drawn in one frame of three, and it comes back.
+- It stays on two sheets. Layers would cost more here than they save, since rope, fists, and river touch everywhere.
+- `games-sharp` plays only the games with a page of their own, so it does not look at this one.
+- The second game on the rule of `games/scenery/sharp.js`, with Boss raid on the same stage. All that moved was on one sheet as large as the stage at 2 pixels to the point, which fell to 0.85 after a slow spell and never came back, in that lair or the next.
+- `bout/boss-stage.js` is in layers now: the lair at the screen's ratio, up to 3; the beast on a sheet cut to the room it takes (`FIVE` in `battle-stage.js` says how much, in every pose); the players and the word in hand as small pictures that the browser moves; and what flies on one sheet at 1.5.
+- One step down, the beast, the players, and what flies are drawn in turn, one to a frame. From the second step, where a slow device begins, all that moves is on the one sheet at 1.5, drawn in one frame of three, without the embers and the breath, over a ground at 2; the layers come back when it is quick again. Layers cost a slow device more than they save, since every sheet laid over another is laid again when either changes.
+- `boss-flash` lays each layer where it stands.
+
+## Release 1014: six great moons (2026-12-26)
+
+- World by World: Io, Europa, Ganymede, Enceladus, Titan, and Triton, ten lines each, so seventeen worlds in all, each moon after its planet (plans/worlds.md). A moon's planet stands in the sky behind it, painted once on the ground of the sky (`behind` in games/worlds-scene.js). Every line was read again against its page by a reader who had not written it (art/worlds/sources.json).
+- Star by Star: at 1440 the Herdsman's left foot went behind a mountain, found by the coordinating session. A picture that leans was measured by an oval, and is now measured by its own points. The sky also kept less room for the hill than its highest mountain takes, so upright pictures dipped behind a peak too: the room is now the highest mountain's. The gate tries every figure at thirty leans, at 390 and 1440.
+
+## Release 1013: a donkey, a washing line, and one red sock (2026-12-26)
+
+- The fifth unit of The Earth, Weather, for age 11 and up (art/stories/weather.mjs, art/subjects/earth-weather.mjs). Twelve lines, six terms, and six questions, from eight pages of three public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-weather.md). One red sock shows the wind through a day in which a cold front goes by. Left is northwest in every picture of the hill, so the wind blows it one way before the front and the other way after.
+
+## Release 1012: one gold molecule goes around with the water (2026-12-26)
 
 - The fourth unit of The Earth, Water, for age 11 and up (art/stories/water.mjs, art/subjects/earth-water.mjs). Twelve lines, six terms, and six questions, from seven pages of three public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-water.md). One gold bead stands for one molecule, and is followed from the sea to the sea again by a cloud, a glacier, a stream, the ground, and a tree. The thousand cups, the liter of sea water with its salt, and the two drops are each at one scale. The second group of the subject, Water and air, begins with it.
 
-## Release tba-earth-volcanoes: a gecko, a small cone, and a block on a spring (2026-12-26)
+## Release 1011: a gecko, a small cone, and a block on a spring (2026-12-26)
 
 - The third unit of The Earth, Volcanoes and earthquakes, for age 11 and up (art/stories/volcano.mjs, art/subjects/earth-volcanoes.mjs). Twelve lines, six terms, and six questions, from ten pages of three public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-volcano.md). The cone keeps to 32 degrees at each of its four heights, the three kinds of volcano stand at one scale, and of the sixty dots on the ball 57 lie on the edges of the plates. It takes its ball, and two of its views, from Inside the Earth.
 

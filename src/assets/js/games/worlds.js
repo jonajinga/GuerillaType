@@ -24,6 +24,9 @@ import { speedText } from "../util/speed-unit.js";
 
 export const ORDER = Object.keys(COUNTS);
 export const nameOf = (id) => NAMES[id];
+/* The list on the page, in groups: its name, and whose it is. */
+const MOONS = new Set(["moon", "io", "europa", "ganymede", "enceladus", "titan", "triton"]);
+export const GROUPS = [["Out from the Sun", ORDER.filter((id) => !MOONS.has(id))], ["Moons", ORDER.filter((id) => MOONS.has(id))]];
 export const inLine = (id) => NAMES[id].replace(/^The /, "the ");
 export const foundNow = () => cleanFound(((getActive() || {}).gameStats || {}).worldbyworld, COUNTS);
 
@@ -112,7 +115,7 @@ export default {
           score: wpm, count: s.clears.length, counts: done, speedKeys: typed, typedMs, untilMs: typedMs,
           title: done ? `${nameOf(id)} is whole` : "Round ended",
           rows: [["Lines clear", `${clear} of ${of}`], ["Found", `${Object.keys(found).length} of ${ORDER.length}`]],
-          tip: !done ? "A world is kept when its last line is typed." : clear < of ? "Type the story again to clear the haze." : "",
+          tip: !done ? "Finish the story to keep it." : clear < of ? "Type the story again to clear the haze." : "",
           ...(then ? { next: { label: `Next: ${inLine(then)}`, go: () => choose(then) } } : {}),
           keep: (p) => { if (done) p.gameStats.worldbyworld = { figures: found }; },
         };

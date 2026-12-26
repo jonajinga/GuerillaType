@@ -1,7 +1,7 @@
 ---
-release: tba-earth-water
+release: 1012
 date: 2026-12-26
-order: 9906
+order: 1053
 title: "One gold molecule goes around with the water"
 labels: [lessons]
 ---

@@ -1,6 +1,6 @@
 {
  "about": "Where each line of World by World was read. `from` names the works. `drawn` says where a picture's measures were read. All were read on December 24, 2026.",
- "second": "December 24, 2026: every line and closing text was read again against its page by a reader who had not written it. None was false; the four that said a little more than their pages, or said it less plainly, were corrected, and one was given the page that holds it. The ten of Saturn had been read the same way earlier that day. The six that followed were read the same way: of their 60 lines and 6 closing texts one was wrong, that Neptune was found before anyone saw it move, and it and five loose ones were corrected; five more were made plainer.",
+ "second": "December 24, 2026: every line and closing text was read again against its page by a reader who had not written it. None was false; the four that said a little more than their pages, or said it less plainly, were corrected, and one was given the page that holds it. The ten of Saturn had been read the same way earlier that day. The six that followed were read the same way: of their 60 lines and 6 closing texts one was wrong, that Neptune was found before anyone saw it move, and it and five loose ones were corrected; five more were made plainer. December 24, 2026, the six great moons: of 60 lines one was wrong, that the bands of Europa fit one another, and nine were loose or behind newer findings; all are corrected, and six more made plainer.",
  "works": {
   "sun": {
    "title": "NASA, Sun: Facts",
@@ -189,6 +189,42 @@
   "hor": {
    "title": "NASA, New Horizons",
    "url": "https://science.nasa.gov/mission/new-horizons/"
+  },
+  "iof": {
+   "title": "NASA, Io: Facts",
+   "url": "https://science.nasa.gov/jupiter/jupiter-moons/io/facts/"
+  },
+  "euf": {
+   "title": "NASA, Europa: Facts",
+   "url": "https://science.nasa.gov/jupiter/jupiter-moons/europa/europa-facts/"
+  },
+  "eui": {
+   "title": "NASA, Juno measures the thickness of Europa's ice shell",
+   "url": "https://www.nasa.gov/missions/juno/nasas-juno-measures-thickness-of-europas-ice-shell/"
+  },
+  "cli": {
+   "title": "NASA, Europa Clipper",
+   "url": "https://science.nasa.gov/mission/europa-clipper/"
+  },
+  "gaf": {
+   "title": "NASA, Ganymede: Facts",
+   "url": "https://science.nasa.gov/jupiter/jupiter-moons/ganymede/facts/"
+  },
+  "tic": {
+   "title": "NASA, Cassini, significant events of November 24, 2010",
+   "url": "https://science.nasa.gov/missions/cassini/cassini-significant-events-112410-113010/"
+  },
+  "tis": {
+   "title": "NASA, Titan may not have a global ocean",
+   "url": "https://www.nasa.gov/solar-system/planets/saturn/saturn-moons/titan/nasa-study-suggests-saturns-moon-titan-may-not-have-global-ocean/"
+  },
+  "eno": {
+   "title": "NASA, North pole of Enceladus",
+   "url": "https://science.nasa.gov/photojournal/north-pole-of-enceladus/"
+  },
+  "vhi": {
+   "title": "NASA, 30 years ago: Voyager 2 explores Neptune",
+   "url": "https://www.nasa.gov/history/30-years-ago-voyager-2-explores-neptune/"
   },
   "sizes": {
    "title": "NASA, Planet sizes and locations in our solar system",
@@ -532,6 +568,150 @@
     "from": "jup"
    }
   },
+  "io": {
+   "lines": [
+    {
+     "text": "Io is a little wider than our Moon.",
+     "from": "io"
+    },
+    {
+     "text": "It is the most volcanically active world in the solar system.",
+     "from": "iof"
+    },
+    {
+     "text": "Some of them throw lava dozens of miles high.",
+     "from": "iof"
+    },
+    {
+     "text": "Jupiter pulls it one way, and two other moons pull it another.",
+     "from": "iof"
+    },
+    {
+     "text": "So its ground rises and falls by as much as 330 feet.",
+     "from": "iof"
+    },
+    {
+     "text": "That keeps it hot inside, and melted rock finds a way out.",
+     "from": "iof"
+    },
+    {
+     "text": "Fresh lava fills the craters that falling rocks make.",
+     "from": "iof"
+    },
+    {
+     "text": "Its many colors may come from sulfur.",
+     "from": "iof"
+    },
+    {
+     "text": "It always turns the same side toward Jupiter.",
+     "from": "iof"
+    },
+    {
+     "text": "Voyager 1 saw the first signs of its volcanoes in 1979.",
+     "from": "io"
+    }
+   ],
+   "after": {
+    "text": "Jupiter's moon of fire.",
+    "from": "io"
+   }
+  },
+  "europa": {
+   "lines": [
+    {
+     "text": "Europa is a quarter as wide as Earth.",
+     "from": "euf"
+    },
+    {
+     "text": "Its ground is mostly ice, and brighter than our Moon's.",
+     "from": "euf"
+    },
+    {
+     "text": "Long dark cracks and ridges crisscross its ice.",
+     "from": "euf"
+    },
+    {
+     "text": "The two sides of some dark bands match like puzzle pieces.",
+     "from": "euf"
+    },
+    {
+     "text": "It has few large craters, so its ice is thought to be young.",
+     "from": "euf"
+    },
+    {
+     "text": "The ice is probably ten miles thick or more.",
+     "from": "eui euf"
+    },
+    {
+     "text": "Under it there may be a sea forty miles deep or more.",
+     "from": "euf"
+    },
+    {
+     "text": "That sea may hold twice as much water as all our oceans.",
+     "from": "euf"
+    },
+    {
+     "text": "Thin plumes of water may rise above the ice, but none is proven.",
+     "from": "euf"
+    },
+    {
+     "text": "Europa Clipper is on its way, and should arrive in 2030.",
+     "from": "cli"
+    }
+   ],
+   "after": {
+    "text": "A shell of ice, and perhaps a sea.",
+    "from": "euf"
+   }
+  },
+  "ganymede": {
+   "lines": [
+    {
+     "text": "Ganymede is the largest moon in the solar system.",
+     "from": "gaf"
+    },
+    {
+     "text": "It is wider than Mercury, which is a planet.",
+     "from": "gaf"
+    },
+    {
+     "text": "Its dark ground is old and thick with craters.",
+     "from": "gan"
+    },
+    {
+     "text": "Its bright ground is newer, and grooves run through it.",
+     "from": "gan gaf"
+    },
+    {
+     "text": "Some grooves go on for thousands of miles.",
+     "from": "gaf"
+    },
+    {
+     "text": "Deep inside, it has a core of iron.",
+     "from": "gaf"
+    },
+    {
+     "text": "It is the only moon known to have a magnetic field of its own.",
+     "from": "gaf"
+    },
+    {
+     "text": "So lights glow in the sky around its poles.",
+     "from": "gaf"
+    },
+    {
+     "text": "A salt sea may lie far down under its ice.",
+     "from": "gaf"
+    },
+    {
+     "text": "Galileo found it in 1610, with three more of Jupiter's moons.",
+     "from": "gaf"
+    }
+   ],
+   "after": {
+    "text": "The largest moon of all.",
+    "from": "gaf"
+   }
+  },
   "saturn": {
    "lines": [
     {
@@ -578,6 +758,102 @@
    "after": {
     "text": "The ringed planet, with seven of its moons.",
     "from": "sat"
+   }
+  },
+  "enceladus": {
+   "lines": [
+    {
+     "text": "Enceladus is a small moon of Saturn, about 310 miles across.",
+     "from": "enc"
+    },
+    {
+     "text": "Nothing in the solar system is whiter or throws back more light.",
+     "from": "enc"
+    },
+    {
+     "text": "Its north has craters, but its far south has almost none.",
+     "from": "eno enc"
+    },
+    {
+     "text": "Warm cracks called the tiger stripes run across the south.",
+     "from": "enc"
+    },
+    {
+     "text": "Ice and vapor rush out of them at 800 miles an hour.",
+     "from": "enc"
+    },
+    {
+     "text": "They come from a salt sea that lies under all its ice.",
+     "from": "enc"
+    },
+    {
+     "text": "Most of the ice falls back like snow, and keeps it white.",
+     "from": "enc"
+    },
+    {
+     "text": "The rest has made a ring of its own around Saturn.",
+     "from": "enc"
+    },
+    {
+     "text": "A larger moon, Dione, pulls on it, and that helps to warm it.",
+     "from": "enc"
+    },
+    {
+     "text": "The Cassini spacecraft found the spray in 2005.",
+     "from": "enc"
+    }
+   ],
+   "after": {
+    "text": "A small white moon with a sea inside.",
+    "from": "enc"
+   }
+  },
+  "titan": {
+   "lines": [
+    {
+     "text": "Titan is Saturn's largest moon, and wider than Mercury.",
+     "from": "tit"
+    },
+    {
+     "text": "A golden haze hides its ground from view.",
+     "from": "tit"
+    },
+    {
+     "text": "No other moon has thick air, and Titan's is thicker than ours.",
+     "from": "tit"
+    },
+    {
+     "text": "Dark dunes stretch around its middle.",
+     "from": "tit"
+    },
+    {
+     "text": "Rain falls there, but it is methane, not water.",
+     "from": "tit"
+    },
+    {
+     "text": "It fills rivers, lakes, and seas.",
+     "from": "tit"
+    },
+    {
+     "text": "It is so cold that ice there is as hard as rock.",
+     "from": "tic"
+    },
+    {
+     "text": "Far below the ground there may be a sea, or only slush.",
+     "from": "tis"
+    },
+    {
+     "text": "In 2005 the Huygens probe came down through its air.",
+     "from": "tit"
+    },
+    {
+     "text": "Its year is as long as Saturn's: 29 of ours.",
+     "from": "tit"
+    }
+   ],
+   "after": {
+    "text": "The moon with weather.",
+    "from": "tit"
    }
   },
   "uranus": {
@@ -674,6 +950,54 @@
    "after": {
     "text": "The farthest planet, and the windiest.",
     "from": "nep"
+   }
+  },
+  "triton": {
+   "lines": [
+    {
+     "text": "Triton was found in 1846, days after Neptune itself.",
+     "from": "tri"
+    },
+    {
+     "text": "It is by far the largest of Neptune's moons.",
+     "from": "tri vhi"
+    },
+    {
+     "text": "It is the only large moon that goes around its planet backward.",
+     "from": "tri"
+    },
+    {
+     "text": "So it may have come from far away and been captured.",
+     "from": "nep"
+    },
+    {
+     "text": "It is much like Pluto, the best known world of the Kuiper Belt.",
+     "from": "tri"
+    },
+    {
+     "text": "Nitrogen lies frozen on its ground as frost.",
+     "from": "tri"
+    },
+    {
+     "text": "That frost throws back most of the light that falls on it.",
+     "from": "tri"
+    },
+    {
+     "text": "Its ground is thought to be young, with few craters.",
+     "from": "vhi"
+    },
+    {
+     "text": "It is one of the coldest places known, yet geysers rise there.",
+     "from": "tri"
+    },
+    {
+     "text": "Voyager 2 flew past in 1989, and no other craft has been there.",
+     "from": "tri voy"
+    }
+   ],
+   "after": {
+    "text": "The moon that goes the other way.",
+    "from": "tri"
    }
   },
   "pluto": {
