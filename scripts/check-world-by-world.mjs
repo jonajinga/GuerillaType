@@ -31,6 +31,7 @@
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-world-by-world.mjs */
 import { chromium } from "./lib/gate-browser.mjs";
 import { counter } from "./lib/flash.mjs";
+import { pictureOf } from "./lib/stage-picture.mjs";
 import { pathToFileURL, fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 import { readFileSync } from "node:fs";
@@ -129,22 +130,22 @@ if (B) {
   };
 
   const flash = async (what) => {
-    const [world, w, h, wpm] = what.split(" ").map((v, i) => (i ? Number(v) : v)), p = await open({ width: w, height: h + 100 }, world), z = 8;
-    const r = await p.evaluate(async ([world, w, h, wpm, z, base, src]) => {
-      window.__ttFullShow = true;
-      const counter = (0, eval)(`(${src})`), { createWorld } = await import(`${base}worlds-scene.js`), { story, scene } = await import(`${base}worlds/${world}.js`), box = document.createElement("div"); box.style.cssText = `position:fixed;left:0;top:0;width:${w}px;height:${h}px;z-index:9999`; document.body.append(box);
+    const slow = / slow$/.test(what), [world, w, h, wpm] = what.split(" ").map((v, i) => (i ? Number(v) : v)), p = await open({ width: w, height: h + 100 }, world), z = 8;
+    const r = await p.evaluate(async ([world, w, h, wpm, z, base, src, pic, slow]) => {
+      if (slow) window.__ttSlowShow = 4; else window.__ttFullShow = true;
+      const seen = (0, eval)(`(${pic})`), counter = (0, eval)(`(${src})`), { createWorld } = await import(`${base}worlds-scene.js`), { story, scene } = await import(`${base}worlds/${world}.js`), box = document.createElement("div"); box.style.cssText = `position:fixed;left:0;top:0;width:${w}px;height:${h}px;z-index:9999`; document.body.append(box);
       const sky = createWorld(box, scene), cw = Math.round(w / z), ch = Math.round(h / z), c = document.createElement("canvas"); c.width = cw; c.height = ch; const x = c.getContext("2d", { willReadFrequently: true }), n = counter(cw, ch, z); sky.resize(w, h); sky.work(1e6);
       let t = 0, due = 0.5, tail = 0, frames = 0, seed = 7, i = 0, at = 0; const gap = 12 / wpm, rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }, lines = story.lines.map((l) => l[1].length);
       while (tail < 20) {
         t += 1 / 60; if (i >= lines.length) tail += 1 / 60; else while (t >= due && i < lines.length) { due += gap * (0.75 + rand() * 0.5); if (++at === lines[i]) { sky.done(true); i++; at = 0; } else sky.come(at / lines[i]); }
-        sky.step(1 / 60); for (const v of sky.canvases) x.drawImage(v, 0, 0, cw, ch); n.see(x.getImageData(0, 0, cw, ch).data, t); if (++frames % 120 === 0) await new Promise((d) => setTimeout(d));
+        sky.step(1 / 60); x.clearRect(0, 0, cw, ch); seen(box, x, 1 / z); n.see(x.getImageData(0, 0, cw, ch).data, t); if (++frames % 120 === 0) await new Promise((d) => setTimeout(d));
       }
       return { ...n.sum(t), calm: sky.calm };
-    }, [world, w, h, wpm, z, `${B}/assets/js/games/`, counter.toString()]);
+    }, [world, w, h, wpm, z, `${B}/assets/js/games/`, counter.toString(), pictureOf.toString(), slow]);
     const near = (v) => v.most > 2 || (v.most === 2 && v.next > 0.2);
-    chk(!near(r.light) && !near(r.red) && r.calm === 0, `10. ${world}, ${w} by ${h}, ${wpm} wpm: ${Math.max(r.light.most, r.red.most)} flashes at most in a second, with nothing left out`, `${r.light.next} of a part goes through one more, at ${r.light.at} s; red ${r.red.most}, ${r.red.next}${r.calm ? "; THE SKY WAS LIGHTENED" : ""}`); await p.context().close();
+    chk(!near(r.light) && !near(r.red) && r.calm === (slow ? 4 : 0), `10. ${world}, ${w} by ${h}, ${wpm} wpm: ${Math.max(r.light.most, r.red.most)} flashes at most in a second, ${slow ? "on a slow device" : "with nothing left out"}`, `${r.light.next} of a part goes through one more, at ${r.light.at} s; red ${r.red.most}, ${r.red.next}${slow || !r.calm ? "" : "; THE SKY WAS LIGHTENED"}`); await p.context().close();
   };
-  const SIZES = [[390, 400], [390, 610], [768, 700], [1280, 640], [1440, 640]], ALL = ORDER.flatMap((c) => SIZES.flatMap(([w, h]) => [25, 60, 130, 180].map((s) => `${c} ${w} ${h} ${s}`))), FLASHES = !process.env.FLASH ? ["saturn 1440 640 180", "uranus 390 610 130", "io 390 610 60"] : process.env.FLASH === "all" ? ALL : process.env.FLASH.split(",");
+  const SIZES = [[390, 400], [390, 610], [768, 700], [1280, 640], [1440, 640]], ALL = ORDER.flatMap((c) => SIZES.flatMap(([w, h]) => [25, 60, 130, 180].map((s) => `${c} ${w} ${h} ${s}`))).concat(ORDER.flatMap((c) => ["390 610 60", "390 610 180", "1440 640 130"].map((v) => `${c} ${v} slow`))), FLASHES = !process.env.FLASH ? ["saturn 1440 640 180", "uranus 390 610 130", "io 390 610 60", "saturn 390 610 130 slow"] : process.env.FLASH === "all" ? ALL : process.env.FLASH.split(",");
 
   console.log("\nIn a browser");
   const jobs = [...(process.env.FLASH ? [] : [fetched, () => ends({ width: 1440, height: 900 }, "dark", "sun", 0, "mercury"), () => ends({ width: 390, height: 844 }, "light", "saturn", 2, "enceladus"), () => fits({ width: 390, height: 460 }), () => fits({ width: 320, height: 568 }), () => fits({ width: 1440, height: 900 }), still]), ...FLASHES.map((f) => () => flash(f))];

@@ -26,6 +26,7 @@
 import { createShellSky } from "../fx/shell-sky.js";
 import { throwShell, lights, NIGHT_COLORS, C } from "./fireworks-shells.js";
 import { createScenery } from "./scenery/engine.js";
+import { createPane } from "./scenery/pane.js";
 import { createSharp, quick } from "./scenery/sharp.js";
 import hill from "./scenery/places/hill.js";
 import { mulberry32 } from "../util/rng.js";
@@ -43,22 +44,7 @@ const GRAIN = (() => { const rand = mulberry32(41), out = []; for (let i = 0; i 
 
 let known = null;   // how slow this device has proved, for the next round
 export function createHeavens(box, { reduced = false, still = false, later = false } = {}) {
-  /* A canvas on the stage, and at(): where it lies and how many pixels it has,
-     in px of the stage. Its size is written only when it changes, for that
-     empties it. */
-  function sheet(mark, inside = box) {
-    const c = document.createElement("canvas"), g = c.getContext("2d"), s = { c, g, x: 0, y: 0, w: 0, h: 0, k: 1, on: true };
-    c.setAttribute("aria-hidden", "true"); c.dataset.sharp = mark; c.style.cssText = "position:absolute;inset:0 auto auto 0;display:block;pointer-events:none"; if (inside) inside.append(c);
-    s.at = (x, y, w, h, k) => {
-      const q = window.devicePixelRatio || 1, W = Math.max(1, Math.round(w * k)), H = Math.max(1, Math.round(h * k)); x = Math.round(x * q) / q; y = Math.round(y * q) / q; let fresh = false;
-      if (c.width !== W || c.height !== H) { c.width = W; c.height = H; fresh = true; } if (s.w !== w || s.h !== h) { c.style.width = `${w}px`; c.style.height = `${h}px`; }
-      if (s.x !== x || s.y !== y) c.style.transform = x || y ? `translate(${x}px,${y}px)` : ""; Object.assign(s, { x, y, w, h, k }); s.show(true); return fresh;
-    };
-    /* The pen, in px of the stage, on a canvas wiped clean. */
-    s.pen = () => { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.setTransform(s.k, 0, 0, s.k, -s.x * s.k, -s.y * s.k); return g; };
-    s.show = (on) => { if (s.on !== on) { s.on = on; c.style.display = on ? "block" : "none"; } };
-    return s;
-  }
+  const sheet = (mark, inside = box) => createPane(inside, mark);
   const hold = (css) => { const e = document.createElement("div"); e.style.cssText = `position:absolute;left:0;top:0;pointer-events:none;${css}`; box.append(e); return e; };
   const back = sheet("ground"), figure = sheet("near"), lit = hold("width:100%;height:100%"), mark = sheet("near"), flights = [0, 1].map(() => ({ s: sheet("near"), sparks: [] })), air = sheet("wide"), over = hold("overflow:hidden"), low = sheet("wide", over), fronts = [sheet("ground"), sheet("ground")];
   for (const v of [figure, mark, flights[0].s, flights[1].s, low, fronts[1]]) v.show(false);

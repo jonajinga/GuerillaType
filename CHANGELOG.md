@@ -2,6 +2,17 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba-sharp-worlds: World by World as sharp as the screen (2026-12-26)
+
+- `worlds-scene.js` drew one sheet as large as the stage, in every frame, at two pixels to the point at most, and at one on a slow device. The ball, its rings, and its plates now stand on a pane of their own size, which is painted only while one of them comes, dot for dot as it was made. The browser gives it the slow sway. What lives (moons, storms, craft) has a sheet of its own, there only while something is on it. The ball and the stars are at the screen's own ratio, up to 3. No file of a world is changed, nor any other file of the game.
+- The rule is `scenery/sharp.js` now, and `LIMIT` is gone. A slow device keeps 1.5 or more. One with a wide screen begins at 1.5, since it has five times a phone's pixels to fill.
+- A slow device makes its pictures fastest before the first key. After it, what this line or the next wants has a slice of every frame, and the rest only of the frames that draw nothing.
+- Timed by turns with the old one, 393 points wide at 3, with no graphics chip, from a key to the picture that shows it, at the median. Mercury: 13 ms against 13 at full speed, 15 against 25 at four times slower, 17 against 32 at six. Saturn: 16 against 18 at four times, 24 against 28 at six. Jupiter at 1440 points, four times slower: 24 against 40. Frames in a second are level or better.
+- A thing whose line is typed may be gone for good; that is asked of its drawing once, by a pen that only listens, so that an empty sheet is not wiped in every frame.
+- A thin dark line where the near half of the rings crossed the ball's edge was there before, faintly, and showed more at the full sharpness. The clip now reaches a pixel past the edge.
+- New and shared: `scenery/pane.js`, a canvas no larger than what it holds. Star by Star's are made by it too.
+- `world-by-world` counts flashes on the stage as the browser lays it, and in the slow state. `worldbyworld` is off the list in `games-sharp.json`.
+
 ## Release tba-sharp-star-by-star: Star by Star as sharp as the screen (2026-12-26)
 
 - `constellations-sky.js` drew five sheets as large as the stage, at two pixels to the point at most, and at 1.25 on a slow device for the rest of the visit, with its bursts at 0.75. Now each thing has a canvas no larger than it needs. The sky behind, each star, the ring, the rocket with its tail, and the finished picture are at the screen's own ratio, up to 3; the bursts are at 2; the hill is a band at the foot, at the screen's ratio. A slow device keeps 1.5 or more for everything.
