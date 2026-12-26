@@ -49,7 +49,9 @@ const WAYS = {
         { const v = unit(a.S, a.E), u = unit(a.E, a.e), o = a.far ? -1 : 1, from = off(a.E, v, -30, o * a.rb * 0.96), to = off(a.E, u, 30, o * (a.rb + a.rc) * 0.48);
           inked(ops, `M${pt(from)}Q${pt(off(a.E, u, -2, o * a.rb * 1.16))} ${pt(to)}Q${pt(off(a.E, u, 2, o * a.rb * 0.02))} ${pt(from)}Z`, a.far ? lo(lo(C.c0)) : lo(C.c0), { min: 80 }, 5);
           stitch(ops, `M${pt(off(a.E, v, -17, o * a.rb * 0.8))}Q${pt(off(a.E, u, 0, o * a.rb * 0.22))} ${pt(off(a.E, u, 18, o * a.rb * 0.74))}`, a.far ? C.c0 : lo(lo(C.c0)), 2.6, 150); }
-        if (a.far) creases(ops, a, lo(lo(C.c0))); const { u, s } = cuff(ops, a, C.c0, 14); if (!a.far) { const m = off(a.e, u, -7, 0); inked(ops, poly([off(m, u, -5, -3), off(m, u, -5, a.rc + 2), off(m, u, 5, a.rc + 2), off(m, u, 5, -3)]), lo(C.c0), { min: 120 }, 4); ops.push({ d: ball(off(m, u, 0, 3), 3.6), fill: C.c1, min: 120 }); } }),
+        /* On a sharply bent far arm a fold would run out past the sleeve. */
+        const bent = (() => { const v = unit(a.S, a.E), u = unit(a.E, a.e); return v[0] * u[0] + v[1] * u[1] < 0.3; })();
+        if (a.far && !bent) creases(ops, a, lo(lo(C.c0))); const { u, s } = cuff(ops, a, C.c0, 14); if (!a.far) { const m = off(a.e, u, -7, 0); inked(ops, poly([off(m, u, -5, -3), off(m, u, -5, a.rc + 2), off(m, u, 5, a.rc + 2), off(m, u, 5, -3)]), lo(C.c0), { min: 120 }, 4); ops.push({ d: ball(off(m, u, 0, 3), 3.6), fill: C.c1, min: 120 }); } }),
       trunk(ops, T, C) { under(ops, T); const F = frame(T), { P } = F, y1 = T.hc[1] + 8, dark = lo(lo(C.c0)), n = neck(T);
         inked(ops, F.shell(5, y1), C.c0, { part: "coat" }, 7, C.rim);
         /* The shade under the far side, and the yoke's seam. */
@@ -327,14 +329,16 @@ const WAYS = {
       leg(ops, J, T, C) { gaiter(ops, J.B, J.leg, C, false); },
     },
     utilitybelt: { z: Z.coat + 0.5, colors: COLORS.utilitybelt,
-      leg(ops, J, T, C) { const R = frame(T), u = T.tor * 0.13, h = 10, g = 8, dark = lo(C.c0);
+      leg(ops, J, T, C) { const F = frame(T), u = T.tor * 0.13, h = 10, g = 8, dark = lo(C.c0);
+        /* A belly can hang as low as the ground, and the belt stops short of it. */
+        const R = { P: (a, b, c) => { const q = F.P(a, b, c); return [q[0], Math.min(q[1], -7)]; } };
         inked(ops, `${curve([R.P(u + h, 0, g), R.P(u + h - 3, 0.5, g), R.P(u + h, 1, g)])}${run([R.P(u - h, 1, g), R.P(u - h - 4, 0.5, g), R.P(u - h, 0, g)])}Z`, C.c0, { part: "belt" }, 8, C.rim);
         stitch(ops, curve([R.P(u + 4, 0, g - 2), R.P(u + 1, 0.5, g - 2), R.P(u + 4, 1, g - 2)]), dark, 2.4, 130);
         for (const k of [0.24, 0.68]) { const P = (du, dk_) => R.P(u + du, k + dk_, g);
           inked(ops, poly([P(8, -0.13), P(8, 0.13), P(-25, 0.13), P(-30, 0.08), P(-30, -0.08), P(-25, -0.13)]), C.c0, { min: 40 }, 6, C.rim);
           inked(ops, poly([P(12, -0.15), P(12, 0.15), P(-3, 0.15), P(-10, 0), P(-3, -0.15)]), dark, { min: 64 }, 5);
           ops.push({ d: ball(P(-4, 0), 3.6), fill: C.c2, stroke: LINE, w: 2, min: 90 }); }
-        const m = R.P(u, 1, g - 3);
+        const q = R.P(u, 1, g - 3), m = [q[0], Math.min(q[1], -16)];
         inked(ops, `M${pt([m[0] - 6, m[1] - 12])}h12v24h-12Z`, C.c2, { min: 40 }, 5.5);
       },
     },

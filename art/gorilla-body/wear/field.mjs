@@ -93,7 +93,9 @@ const WAYS = {
         /* The waistband, and the drawcord's two ends. */
         inked(ops, `M${pt(P(-1, waist - 8, 6))}Q${pt(P(0, waist + 14))} ${pt(P(1, waist - 8, 6))}L${pt(P(1, waist + 7, 7))}Q${pt(P(0, waist + 31))} ${pt(P(-1, waist + 7, 7))}Z`, dark, { min: 40 }, 5.5);
         const m = P(0.03, waist + 20);
-        for (const [dx, len, sway] of [[-7, 34, -8], [7, 26, 9]]) { const cord = `M${pt([m[0] + dx * 0.4, m[1]])}Q${pt([m[0] + dx + sway, m[1] + len * 0.4])} ${pt([m[0] + dx + sway * 0.6, m[1] + len])}`;
+        /* On a squat figure the cord is short, so that it does not hang past the crotch. */
+        const k = Math.max(0.4, Math.min(1, (-J.hc[1] - 40) / 80));
+        for (const [dx, len, sway] of [[-7, 34 * k, -8 * k], [7, 26 * k, 9 * k]]) { const cord = `M${pt([m[0] + dx * 0.4, m[1]])}Q${pt([m[0] + dx + sway, m[1] + len * 0.4])} ${pt([m[0] + dx + sway * 0.6, m[1] + len])}`;
           stitch(ops, cord, LINE, 8, 56); stitch(ops, cord, C.c2, 4, 56); ops.push({ d: ball([m[0] + dx + sway * 0.6, m[1] + len], 4.4), fill: C.c2, stroke: LINE, w: 2, min: 90 }); }
       },
     },
