@@ -85,12 +85,22 @@ export type Joined = { code: string; kind: "duel" | "group"; cap: number; board:
 
 const DONE_STATES = ["counted", "not counted", "did not finish"];
 
+/* The positions of a round a room keeps for a late watcher. */
+const HIST = 600;
+
 export class RaceRoom extends RoomBase<Att> {
   private raceCache: Race | null | undefined;
   /* Positions are in memory only; a room that slept has forgotten them,
      and the next ones come within half a second. */
   private pos = new Map<number, { i: number; ms: number; e: number }>();
   private lastP = new Map<number, number>();
+  /* Every position a racer sent this round, in order, in memory only (the
+     open track, open-track.ts): a person who comes to watch a race under
+     way is sent them all, so their page can draw the racer where they
+     were at any moment of their run, not only where they are now. At two
+     a second, HIST of them is five minutes; a room that slept has none,
+     and the watcher then gets the last position alone, as before. */
+  private hist = new Map<number, { i: number; ms: number; e: number }[]>();
   /* When this object woke: a last key it has forgotten is counted from here,
      so a room that slept never moves a racer for a pause it did not see. */
   private born = Date.now();
@@ -207,6 +217,10 @@ export class RaceRoom extends RoomBase<Att> {
     if (r && this.phase(r) === "racing") {
       for (const [n, p] of this.pos) {
         if (att.role === "seat" && n !== att.n && this.hidden(att.n, n)) continue;
+        /* A watcher gets the round so far, each as the position message
+           it was; the last of them is where the racer is. */
+        const past = att.role === "watch" ? this.hist.get(n) : undefined;
+        if (past && past.length) { for (const q of past) send(ws, { t: "p", n, ...q }); if (past[past.length - 1]!.ms === p.ms) continue; }
         send(ws, { t: "p", n, ...p });
       }
     }
@@ -289,6 +303,16 @@ export class RaceRoom extends RoomBase<Att> {
     const r = this.race();
     if (!r || this.phase(r) !== "lobby") return { open: false, state: r ? this.phase(r) : null, board: r?.board ?? "", cap: r?.cap ?? 0, watch: false, seats: [] };
     return { open: true, state: "lobby", board: r.board, cap: r.cap, watch: canWatch(r), seats: this.seats().map((s) => ({ ...this.view(s), user: s.user || null })) };
+  }
+
+  /* Whether a person is in this room now, in a race that has not ended,
+     and whether it may be watched (the open track, open-track.ts): the
+     room's own word, so nobody is said to be here who is not. */
+  async here(key: string): Promise<{ here: boolean; watch: boolean; state: string | null }> {
+    const r = this.race();
+    if (!r || r.state === "finished") return { here: false, watch: false, state: r ? this.phase(r) : null };
+    const s = this.seatByKey(key);
+    return { here: !!s && this.isHere(s.n) && !s.away, watch: canWatch(r), state: this.phase(r) };
   }
 
   /* What the Worker needs to replay a seat's log: the race it is on, or
@@ -717,6 +741,7 @@ export class RaceRoom extends RoomBase<Att> {
     const round = r.round + 1;
     const raceId = `${r.code}.${round}`;
     this.pos.clear();
+    this.hist.clear();
     this.lastP.clear();
     this.run(`UPDATE seat SET racer = 0, state = 'watch', again = 0, first_at = NULL, last_at = NULL, wpm = NULL, acc = NULL, ms = NULL`);
     for (const n of racers) this.run(`UPDATE seat SET racer = 1, state = 'racing' WHERE n = ?`, n);
@@ -741,6 +766,8 @@ export class RaceRoom extends RoomBase<Att> {
     if (s.first_at == null) this.run(`UPDATE seat SET first_at = ? WHERE n = ?`, this.now(), s.n);
     this.lastP.set(s.n, this.now());
     this.pos.set(s.n, { i, ms, e });
+    const h = this.hist.get(s.n) || this.hist.set(s.n, []).get(s.n)!;
+    if (h.length < HIST) h.push({ i, ms, e });
     this.fanout({ t: "p", n: s.n, i, ms, e }, s.n, ws);
   }
 
@@ -926,6 +953,7 @@ export class RaceRoom extends RoomBase<Att> {
     this.makeTables();
     this.raceCache = undefined;
     this.pos.clear();
+    this.hist.clear();
   }
 
   /* The next moment the room must act without a message (B11, B14). */
