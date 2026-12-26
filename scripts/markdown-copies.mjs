@@ -125,7 +125,7 @@ export function pageMarkdown(html, path, td = makeTurndown()) {
    the site on that plan needs a data host (docs/your-own-copy.md). */
 export const COPIED = ["/about/", "/guide/", "/library/encyclopedia/", "/plays/", "/poetry/", "/parables/"];
 export const copied = (p) => COPIED.some((c) => p.startsWith(c));
-export const MAX_FILES = 13000;
+export const MAX_FILES = 16000;
 export const MAX_WHOLE = 24000;
 
 /* Where a sitemap address's page and copy live in _site. */

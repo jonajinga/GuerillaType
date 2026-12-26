@@ -1,7 +1,7 @@
 ---
-release: tba-earth-inside
+release: 1003
 date: 2026-12-26
-order: 9903
+order: 1044
 title: "An anteater cuts an Earth of clay"
 labels: [lessons]
 ---

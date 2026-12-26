@@ -29,7 +29,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { readManifest, buildShards, buildSources, OUT, SOURCES_OUT, SHARDS, TOPIC_IDS, wordCount } from "./import-facts.mjs";
+import { readManifest, buildShards, buildSources, readLong, OUT, SOURCES_OUT, SHARDS, TOPIC_IDS, wordCount } from "./import-facts.mjs";
 import { typedOk } from "../src/assets/js/util/typeset.js";
 import { plainKey, baseLetter } from "../src/assets/js/engine/plain-keys.js";
 import { blockedIn } from "../src/assets/js/engine/wordfilter.js";
@@ -82,6 +82,10 @@ const shards = buildShards(M);
 const staleFiles = shards.map((o, n) => [n, JSON.stringify(o) + "\n"]).filter(([n, t]) => !fs.existsSync(path.join(OUT, `${n}.json`)) || fs.readFileSync(path.join(OUT, `${n}.json`), "utf8") !== t).map(([n]) => String(n));
 chk(staleFiles.length === 0, `the ${SHARDS} files are exactly what the import script gives`, some(staleFiles));
 chk(fs.existsSync(SOURCES_OUT) && fs.readFileSync(SOURCES_OUT, "utf8") === JSON.stringify(buildSources(M), null, 1) + "\n", "the list of sources is exactly what the import script gives");
+{
+  const listed = new Set(buildSources(M).flatMap((s) => s.facts)), all = readLong().map((f) => f.id);
+  chk(all.every((id) => listed.has(id)), "the list of sources names every long fact too", some(all.filter((id) => !listed.has(id))));
+}
 const extra = fs.readdirSync(OUT).filter((f) => !/^\d+\.json$/.test(f) || Number(f.slice(0, -5)) >= SHARDS);
 chk(extra.length === 0, "src/data/facts/ holds the facts' files and nothing else", some(extra));
 const recs = shards.flatMap((o) => Object.values(o));

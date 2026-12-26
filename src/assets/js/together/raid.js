@@ -40,7 +40,7 @@ export default {
     return {
       title: quit ? "You left the raid" : won ? "The raid is won" : "The party is down", big: `${beaten} of 5 bosses`, count: beaten,
       caption: "The party", head: ["Seat", "Damage", "Counters", "Guards", "Rallies"],
-      rows: st ? st.seats.map((x, n) => ({ name: who(n), game: !!x[1], cells: [`${Math.round((100 * x[6]) / all)}%`, x[2], x[3], x[4]] })) : [],
+      rows: st ? st.seats.map((x, n) => ({ n, name: who(n), game: !!x[1], cells: [`${Math.round((100 * x[6]) / all)}%`, x[2], x[3], x[4]] })) : [],
     };
   },
 };

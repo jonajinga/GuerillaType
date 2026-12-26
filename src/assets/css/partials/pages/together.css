@@ -14,7 +14,15 @@
 .tg-who__state .icon{width:14px;height:14px}
 .tg-who.is-down{color:var(--bad)}
 .tg-who.is-down .tg-who__state{color:var(--bad);font-weight:var(--fw-semibold)}
-.tg-played{display:block;font-weight:var(--fw-regular);font-size:.8125rem;color:var(--fg-2)}
+.tg-played,.tg-end__pace{display:block;font-weight:var(--fw-regular);font-size:.8125rem;color:var(--fg-2)}
+/* The end card's frame (together/end-card.js): a seat's mark and name, then its pace and who typed it, each on a line that wraps. */
+.tg-end__who{display:flex;align-items:baseline;gap:var(--space-1);min-width:0}
+.tg-end__who .tg-mark{flex:none;width:13px;height:13px;align-self:center}
+.tg-end__name{min-width:0;overflow-wrap:anywhere}
+.tg-end__table th[scope="row"]{vertical-align:top}
+.tg-end__table td{vertical-align:top}
+.tg-end__line{margin:var(--space-3) 0 0}
+.tg-end__board{margin:var(--space-2) 0 0;color:var(--fg-1);font-size:var(--fs-300)}
 .gx-arena[data-compact] .tg-party{padding:2px 0}
 .gx-arena[data-tiny] .tg-party{display:none}
 #tg-end-card{overflow-x:visible}

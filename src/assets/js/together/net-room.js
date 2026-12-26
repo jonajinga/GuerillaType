@@ -5,13 +5,15 @@
    seconds with the seat's token. Meanwhile the game plays the seat.
 
      const net = netRoom({ code, url, pace, storage })
-     net.on("room" | "st" | "say" | "err" | "status", fn)
+     net.on("room" | "st" | "say" | "marks" | "err" | "status", fn)
      net.round()   the round under way, shaped as local-room.js's room is:
                    { seed, order, start, now, n, begin, send, leave }
 
    A round is never quiet for long, so a page that hears nothing asks, and
    if nothing answers it takes the connection for lost and tries again: a
    service that has stopped answering must not look like a slow game.
+
+   net.on("marks", fn) hears who typed each seat, once a round is over.
 
    Status: "connecting", "open", "reconnecting", "lost", "closed". */
 import { PROTOCOL, isServerMessage } from "./messages.js";
@@ -55,6 +57,8 @@ export function netRoom({ code, url, pace, storage = null, Sock = WebSocket }) {
       if (st && m.r === st.r && m.s.v < st.s.v) return;
       st = m;
       if (hear && info && m.r === hear.round) hear.fn(m.s);
+    } else if (m.t === "did") {
+      if (hear && hear.did && info && m.r === hear.round) hear.did(m.n, m.at, m.d);
     } else if (m.t === "err") why = m.code;
     fire(m.t, m);
   }
@@ -105,13 +109,14 @@ export function netRoom({ code, url, pace, storage = null, Sock = WebSocket }) {
   return {
     code, now,
     on(name, fn) { (fns[name] = fns[name] || []).push(fn); return this; },
-    get status() { return status; }, get info() { return info; }, get why() { return why; }, get state() { return st && info && st.r === info.round ? st.s : null; },
+    get status() { return status; }, get info() { return info; }, get seat() { return token; }, get why() { return why; }, get state() { return st && info && st.r === info.round ? st.s : null; },
     send: write,
     round() {
       const r = info.round;
       return {
         seed: info.seed, order: info.order, start: info.at, n: info.you.n, now,
-        begin(fn) { hear = { fn, round: r }; if (st && st.r === r) fn(st.s); },
+        /* `did(n, at, d)`, when given, hears what each seat did, in the room's order. */
+        begin(fn, did = null) { hear = { fn, did, round: r }; if (st && st.r === r) fn(st.s); },
         send: write,
         leave() { hear = null; },
       };
