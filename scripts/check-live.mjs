@@ -721,6 +721,10 @@ async function browserHalf() {
     for (const ch of t) await p.keyboard.type(ch, { delay: Math.max(25, Math.min(4 * mid, Math.round(mid * Math.exp(s * bell() - s * s / 2)))) });
     return t;
   }
+  /* The road in a race is on from the start (live/road-track.js). The
+     strip and the lanes keep their own checks: for those races it is
+     turned off, as a person turns it off in Settings. */
+  const roadOff = (p) => p.evaluate(async () => { const at = performance.getEntriesByType("resource").map((e) => e.name).find((n) => /\/assets\/js\/profiles\.js/.test(n)) || "/assets/js/profiles.js"; const m = await import(at); m.updateActive((x) => { x.preferences = { ...(x.preferences || {}), raceRoad: false }; return x; }); });
   /* Is anything cut off, or running sideways? */
   const fits = (p, root) => p.evaluate((sel) => {
     const out = [];
@@ -775,6 +779,7 @@ async function browserHalf() {
       chk((await fits(pB, "#tt-lr")).length === 0, "and nothing is cut off at 390 px", (await fits(pB, "#tt-lr")).join(", "));
     }
 
+    for (const p of [pA, pB]) await roadOff(p);
     console.log("  The sheet");
     const status = await apiCall(pA, "GET", "/live/status");
     chk(status.status === 200 && status.body && status.body.on === true, "GET /live/status answers { on: true }", JSON.stringify(status));
@@ -2124,6 +2129,53 @@ async function browserHalf() {
             chk(/"body\?"/.test(read("src/assets/js/live/messages.js")) && /X-Live-Body/.test(read("workers/api/src/live/routes.ts")) && /looksByHandle/.test(read("workers/api/src/live/routes.ts")) && /const second = seats\.filter\(\(s\) => s\.body\)/.test(read("workers/api/src/live/room.ts")), "the service reads the body with what is worn, the room sends it in a second message, and the page's check on a look takes it");
             for (const x of duo) await x.c.close();
           }
+          /* The road in a race (plans/racing.md, RC3): the painted stage of
+             Typing Race above the text, each racer in their own character,
+             named in words, with the text never moved by it; the strip in
+             its place where it is turned off, where data is saved, and
+             where it cannot come. */
+          console.log("  The road in a race");
+          {
+            const rd = read("src/assets/js/games/course/road.js"), rt = read("src/assets/js/live/road-track.js"), lr = read("src/assets/js/pages/live-run.js");
+            chk(/others = \[\]/.test(rd) && /const more = others\.map/.test(rd) && /if \(st\.quick\) \{ st\.quick = false; return; \}\s+\/\*[^*]*\*\/\s+for \(const o of more\) if \(!o\.done && o\.car\.ready\)/.test(rd) && !/more/.test((rd.match(/key\(i\) \{[^\n]*/) || [""])[0]), "the road takes other cars, paints each once and never in a frame that answers a key, and a key touches none of them");
+            chk(/if \(trk\.tick && \(S\.phase === "racing" \|\| S\.own\)\) trk\.tick\(\);/.test(lr) && /raceRoad !== false && !lean/.test(lr) && /onSlow: giveWay/.test(lr) && /raceRoad: prefs\.raceRoad !== false/.test(read("src/assets/js/profiles.js")) && /SLOW_MS = 42/.test(rt), "the road is stepped from the page's own frame, starts on, and gives way to the strip for a device that saves data or falls behind");
+            const roadRace = async (opts = {}) => {
+              const c = await newCtx({ viewport: { width: opts.wide ? 1440 : 390, height: opts.wide ? 900 : 844 } });
+              if (opts.save) await c.addInitScript(() => { Object.defineProperty(navigator, "connection", { value: { saveData: true }, configurable: true }); });
+              const p = await c.newPage();
+              watchErrors("road " + JSON.stringify(opts), p);
+              if (opts.block) await p.route("**/road-track.js*", (r) => r.abort());
+              await p.addInitScript(() => { window.__tops = []; setInterval(() => { const x = document.querySelector("#tt-text .tt-char"), st = document.getElementById("tt-stage"); if (x && st && !st.hidden && document.body.classList.contains("is-live") && !st.dataset.liveGo) window.__tops.push(Math.round(x.getBoundingClientRect().top)); }, 40); });
+              await signIn(p, `road-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`);
+              if (opts.off) await roadOff(p);
+              await p.goto(BASE + "/race/", { waitUntil: "load" });
+              await p.waitForSelector("#race-now:not([disabled])", { timeout: 15000 });
+              await p.click("#race-now");
+              await p.waitForSelector("#tt-lr-track", { timeout: 40000 });
+              await p.waitForTimeout(900);
+              const before = await p.evaluate(() => { const t = document.getElementById("tt-lr-track"), vis = (q) => { const x = t.querySelector(q); return x && x.checkVisibility() ? x.innerText.replace(/\s+/g, " ").trim() : ""; }; return { road: t.classList.contains("race-track--road"), strip: t.classList.contains("race-track--strip"), hidden: t.getAttribute("aria-hidden"), over: vis(".race-track__names"), under: vis(".race-track__key"), you: (() => { const m = t.querySelector(".race-track__names li .racer-mark, .race-track__key li .racer-mark"); return m ? m.style.color : ""; })() }; });
+              await p.waitForSelector("#tt-stage[data-live-go]", { timeout: 40000 });
+              await typeIt(p, 70, 130);
+              await p.waitForTimeout(300);
+              const after = await p.evaluate(() => { const t = document.getElementById("tt-lr-track"); const vis = (q) => { const x = t && t.querySelector(q); return !!x && x.checkVisibility(); }; return { tops: [...new Set(window.__tops)], over: vis(".race-track__names"), parts: t ? t.querySelectorAll(".race-track__road > *").length : 0, rows: [...document.querySelectorAll("#tt-lr-places .place-list__row")].map((x) => x.getAttribute("aria-label") || ""), sideways: document.documentElement.scrollWidth > innerWidth + 1, strip: !!t && t.classList.contains("race-track--strip") }; });
+              const ended = await p.waitForSelector("#tt-lr-actions", { timeout: 60000 }).then(() => true, () => false);
+              await c.close();
+              return { before, after, ended };
+            };
+            const ph = await roadRace();
+            chk(ph.before.road && ph.before.hidden === "true" && /^You .+/.test(ph.before.over) && ph.before.over.split(" ").length >= 2 && ph.before.under === "" && ph.after.parts >= 10 && !ph.after.over && !ph.after.sideways && ph.ended, "on a phone a race is on the road: it is drawn, the racers are named over it until Go and not after, a screen reader is spared it, and the race runs to its finish", JSON.stringify(ph));
+            chk(ph.after.tops.length === 1, "and the text holds one place from the moment it shows until Go", JSON.stringify(ph.after.tops));
+            chk(ph.after.rows.length >= 2 && ph.after.rows.every((r) => /, .+ wpm$|no speed yet$/.test(r)), "the place list still says who is where, in words", JSON.stringify(ph.after.rows));
+            chk(/^(#c63a2c|rgb\(198, 58, 44\))$/i.test(ph.before.you), "You carries the red of your own car", ph.before.you);
+            const wd = await roadRace({ wide: true });
+            chk(wd.before.road && wd.before.over === "" && /^You .+/.test(wd.before.under) && wd.after.tops.length === 1 && wd.ended, "on a wide screen the racers are named beneath the road, and the text holds its place", JSON.stringify([wd.before, wd.after.tops]));
+            const off = await roadRace({ off: true });
+            chk(!off.before.road && off.before.strip && off.ended, "with The road in a race turned off, the strip stands as it did", JSON.stringify(off.before));
+            const sv = await roadRace({ save: true });
+            chk(!sv.before.road && sv.before.strip && sv.ended, "a device that saves data gets the strip", JSON.stringify(sv.before));
+            const fb = await roadRace({ block: true });
+            chk(fb.after.strip && fb.after.tops.length === 1 && fb.ended, "where the road cannot come the strip takes its place, in the same room, and the text does not move", JSON.stringify([fb.after.strip, fb.after.tops]));
+          }
           console.log("  The open track");
           {
             const ot = read("workers/api/src/live/open-track.ts"), mg = read("workers/api/migrations/0131_race_open_texts.sql");
@@ -2273,6 +2325,7 @@ async function browserHalf() {
           const pG = await ctxG.newPage();
           watchErrors("G", pG);
           await pG.goto(BASE + "/race/", { waitUntil: "load" });
+          await roadOff(pG);
           await pG.waitForSelector("#race-actions:not([hidden]) #race-now", { timeout: 15000 });
           const door = await pG.evaluate(() => { const vis = (id) => { const e = document.getElementById(id); return !!e && e.checkVisibility(); }; return { line: document.getElementById("race-now-line").checkVisibility() && document.getElementById("race-now-line").textContent, primaries: [...document.querySelectorAll("#race-root .btn--primary")].filter((b) => b.checkVisibility()).length, make: vis("race-make"), signin: vis("race-signin"), h: Math.round(document.getElementById("race-now").getBoundingClientRect().height) }; });
           chk(door.line === "No account needed. Race now is against recordings of real runs." && door.primaries === 1 && door.make && door.signin && door.h >= 44, "signed out, the Race page has Race now, the only filled button, with Make a race beside it, and says what Race now is", JSON.stringify(door));
