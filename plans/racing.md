@@ -156,7 +156,11 @@ Not yet built of section 5: a visitor's Race now on the open track.
 
 RC1's remainder is built: R is Race now, under the rule P keeps, and Live is said only of a race with a person in it. **The results card has no Race button: the key works on the card, and that is all** (the coordinating session in the owner's place, December 26, 2026). The card after ten words holds 32 words at 390 px and 33 at 1440, which are its ceilings exactly; it is full by design, a phone has Race one tab away on its bar, and a button that came on some cards and not others would be worse than none.
 
-Next, in order: Asking through its gates; the live gate split into two that run beside each other; a race in which one person ran only against recordings or pacers gives no place and is not a rated live race; the road's side of the site's pacers, when their session's change reaches the track; then RC5 to RC9.
+Built since, each on a branch of its own, waiting to be joined (December 26, 2026): Asking (`task/asking-2`), with a gate of its own, `npm run asking`; the live gate as two that run beside each other, `live` and `live-2` (`task/live-gate-split`), 473 and 88 checks where the one held 560; the countdown's numeral waiting for the road's frame in a race with no lobby (`task/road-count-waits`); and the service's half of a race alone, which gives no place and earns no race coins (`task/race-alone`), to be joined with the pacers' change.
+
+Open, for the coordinating session: whether a race alone should stop being rated (today its run is rated as any run, with no bonus for a place); and whether a person behind an earlier one on the open track, who is in a room of their own, counts as having raced alone.
+
+Next, in order: the road's side of the site's pacers (its own character at the wheel, its sign and name in the key), when their change reaches the track; a test of the room's rule for a race alone; then RC5 to RC9.
 
 ## 7. What a cheat or an attacker would try
 
