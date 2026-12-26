@@ -75,7 +75,7 @@ type Me = { who: string; user: string | null; handle: string; guest: GuestToken 
 
 const gone = () => new HttpError(404, "no_match", "That match is not there. It may have ended, or the link is not one the site made.");
 const ended = () => new HttpError(410, "match_over", "That match has ended.");
-const full = () => new HttpError(409, "match_full", "Four people have played this match. Make another.");
+const full = () => new HttpError(409, "match_full", "This match is full.");
 const badTicket = () => new HttpError(400, "bad_ticket", "This round was not accepted. Open the match again.");
 
 const findMatch = (env: Env, code: string) =>
@@ -149,7 +149,8 @@ async function guestOf(env: Env, token: unknown, code: string): Promise<Me | nul
 }
 
 /* POST /golf */
-async function make(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+export async function make(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  assertTrustedOrigin(request, env);
   const user = await asker(request, env, ctx);
   const body = await readJsonObject(request, 8192, "That is too much to send.");
   const now = Date.now(), at = new Date(now).toISOString(), ends = new Date(now + DAYS * DAY_MS).toISOString();
@@ -187,7 +188,7 @@ async function make(request: Request, env: Env, ctx: ExecutionContext): Promise<
 }
 
 /* GET /golf */
-async function mine(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+export async function mine(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const { user } = await requireUser(request, env, ctx);
   await limitUser(env, user.id);
   const list = await env.DB.prepare(
@@ -204,7 +205,8 @@ async function mine(request: Request, env: Env, ctx: ExecutionContext): Promise<
 }
 
 /* POST /golf/<code>/ask */
-async function ask(request: Request, env: Env, ctx: ExecutionContext, raw: string): Promise<Response> {
+export async function ask(request: Request, env: Env, ctx: ExecutionContext, raw: string): Promise<Response> {
+  assertTrustedOrigin(request, env);
   const { user } = await requireUser(request, env, ctx);
   await limitUser(env, user.id);
   const body = await readJsonObject(request, 1024, "That is too much to send.");
@@ -223,7 +225,8 @@ async function ask(request: Request, env: Env, ctx: ExecutionContext, raw: strin
 }
 
 /* POST /golf/<code>/start */
-async function start(request: Request, env: Env, ctx: ExecutionContext, raw: string): Promise<Response> {
+export async function start(request: Request, env: Env, ctx: ExecutionContext, raw: string): Promise<Response> {
+  assertTrustedOrigin(request, env);
   const user = await asker(request, env, ctx);
   const body = await readJsonObject(request, 8192, "That is too much to send.");
   const m = await matchFor(env, raw, user ? user.id : null);
@@ -268,7 +271,8 @@ async function start(request: Request, env: Env, ctx: ExecutionContext, raw: str
 }
 
 /* POST /golf/<code>/card */
-async function card(request: Request, env: Env, ctx: ExecutionContext, raw: string): Promise<Response> {
+export async function card(request: Request, env: Env, ctx: ExecutionContext, raw: string): Promise<Response> {
+  assertTrustedOrigin(request, env);
   const user = await asker(request, env, ctx);
   const body = await readJsonObject(request, MAX_BODY, "That round is too long to send.");
   const m = await matchFor(env, raw, user ? user.id : null);
@@ -325,7 +329,8 @@ async function tellPlayed(env: Env, m: Match, who: string, handle: string, userI
 }
 
 /* POST /golf/<code>/see */
-async function see(request: Request, env: Env, raw: string): Promise<Response> {
+export async function see(request: Request, env: Env, raw: string): Promise<Response> {
+  assertTrustedOrigin(request, env);
   await limitClient(env, request);
   const body = await readJsonObject(request, 8192, "That is too much to send.");
   const m = await matchFor(env, raw, null);
@@ -334,7 +339,8 @@ async function see(request: Request, env: Env, raw: string): Promise<Response> {
 }
 
 /* POST /golf/<code>/leave */
-async function leave(request: Request, env: Env, ctx: ExecutionContext, raw: string): Promise<Response> {
+export async function leave(request: Request, env: Env, ctx: ExecutionContext, raw: string): Promise<Response> {
+  assertTrustedOrigin(request, env);
   const user = await asker(request, env, ctx);
   const body = await readJsonObject(request, 8192, "That is too much to send.");
   const m = await matchFor(env, raw, user ? user.id : null);
@@ -351,24 +357,6 @@ KINDS.golf = async (env: Env, row: CodeRow, viewerId: string | null) => {
   const m = await matchFor(env, row.code, viewerId).catch(() => null);
   return m ? matchView(env, m, viewerId, viewerId) : null;
 };
-
-export async function route(request: Request, env: Env, ctx: ExecutionContext, pathname: string): Promise<Response | null> {
-  const parts = pathname.split("/").filter(Boolean);
-  if (parts[0] !== "golf" || parts.length > 3 || parts.length === 2) return null;
-  if (request.method === "GET" && parts.length === 1) return mine(request, env, ctx);
-  if (request.method !== "POST") return null;
-  assertTrustedOrigin(request, env);
-  if (parts.length === 1) return make(request, env, ctx);
-  const code = decodeURIComponent(parts[1]!);
-  switch (parts[2]) {
-    case "ask": return ask(request, env, ctx, code);
-    case "start": return start(request, env, ctx, code);
-    case "card": return card(request, env, ctx, code);
-    case "see": return see(request, env, code);
-    case "leave": return leave(request, env, ctx, code);
-    default: return null;
-  }
-}
 
 /* The hourly sweep: 30 days after a match ends it goes whole, with its
    rounds. Quiet before the migration. */

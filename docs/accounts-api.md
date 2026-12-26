@@ -261,6 +261,11 @@ To run the service on your own machine, read `workers/api/README.md`.
 | POST | `/comp/:code/guest-ticket` | Gives a guest a ticket and a text for one run in a competition. |
 | POST | `/comp/:code/leave` | Takes the person out of a competition. |
 | POST | `/comp/guest-make` | Makes a competition for a person who is not signed in, under a codename made for the visit, and returns its code. |
+
+### Golf matches
+
+| Method | Path | What it does |
+|---|---|---|
 | GET | `/golf` | Lists the golf matches a person made or has a round in. |
 | POST | `/golf` | Makes a golf match for seven days, with a code to send. |
 | POST | `/golf/:code/ask` | Tells a friend of a golf match. |

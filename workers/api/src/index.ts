@@ -759,10 +759,18 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   const compLeave = match(pathname, "/comp/:code/leave");
   if (m === "POST" && compLeave) return competitions.leave(request, env, ctx, compLeave.code!);
   // A golf match by a link. See src/play/golf.ts.
-  if (pathname === "/golf" || pathname.startsWith("/golf/")) {
-    const golfResponse = await golf.route(request, env, ctx, pathname);
-    if (golfResponse) return golfResponse;
-  }
+  if (m === "GET" && pathname === "/golf") return golf.mine(request, env, ctx);
+  if (m === "POST" && pathname === "/golf") return golf.make(request, env, ctx);
+  const golfAsk = match(pathname, "/golf/:code/ask");
+  if (m === "POST" && golfAsk) return golf.ask(request, env, ctx, golfAsk.code!);
+  const golfStart = match(pathname, "/golf/:code/start");
+  if (m === "POST" && golfStart) return golf.start(request, env, ctx, golfStart.code!);
+  const golfCard = match(pathname, "/golf/:code/card");
+  if (m === "POST" && golfCard) return golf.card(request, env, ctx, golfCard.code!);
+  const golfSee = match(pathname, "/golf/:code/see");
+  if (m === "POST" && golfSee) return golf.see(request, env, golfSee.code!);
+  const golfLeave = match(pathname, "/golf/:code/leave");
+  if (m === "POST" && golfLeave) return golf.leave(request, env, ctx, golfLeave.code!);
   // What a code is, for the page behind /d/<code>. See src/live/codes.ts.
   if (pathname.startsWith("/codes/")) {
     const codesResponse = await codes.route(request, env, ctx, pathname);

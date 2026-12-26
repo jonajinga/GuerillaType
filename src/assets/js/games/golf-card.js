@@ -12,7 +12,7 @@ const SHAPES = [
   ["you", '<circle cx="8" cy="8" r="6"/>'],
   ["a", '<rect x="2.6" y="2.6" width="10.8" height="10.8" rx="1.5"/>'],
   ["b", '<path d="M8 1.8 14.6 13.6H1.4Z"/>'],
-  ["c", '<path d="M8 1 15 8 8 15 1 8Z"/>'],
+  ["c", '<path d="M8 .4 12.6 8 8 15.6 3.4 8Z"/>'],
 ];
 export const markOf = (n) => `<svg class="gm-mark gm-mark--${SHAPES[n][0]}" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">${SHAPES[n][1]}</svg>`;
 /* The rows, each with its shape's number: yours is 0. */
@@ -32,7 +32,7 @@ export function standing(rows, over) {
 const capital = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export function cardHtml(rows) {
-  return `<table class="gm-card"><caption class="visually-hidden">Scorecard. E is even with par.</caption>
+  return `<table class="gm-card"><caption class="visually-hidden">${esc(`Scorecard, ${HOLES} of ${HOLES} holes. E is even with par.`)}</caption>
     <thead><tr><th scope="col">Hole</th>${Array.from({ length: HOLES }, (_, i) => `<th scope="col">${i + 1}</th>`).join("")}<th scope="col">Total</th></tr></thead>
     <tbody>${rows.map((r) => `<tr${r.you ? ' class="is-you"' : ""}><th scope="row"><span class="gm-card__who">${markOf(r.mark)}<span>${esc(nameOf(r))}${r.guest && !r.you ? ' <small>Guest</small>' : ""}</span></span></th>${
       r.holes ? r.holes.map((o) => `<td>${overShort(o)}</td>`).join("") : `<td class="gm-card__none" colspan="${HOLES}">Not finished</td>`

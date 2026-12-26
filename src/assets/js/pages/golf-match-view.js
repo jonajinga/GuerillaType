@@ -22,7 +22,7 @@ export async function golfMatchView(code, c, { show, status }) {
   if (visitor && k.token) { try { c = await (await import("../net/golf-api.js")).seeMatch(code, k.token); } catch { /* as anybody sees it */ } }
   const rows = Array.isArray(c.rows) ? c.rows : [], left = Date.parse(c.endsAt) - Date.now(), open = !!c.open && left > 0, done = rows.filter((r) => r.done);
   const a = $("od-join"), box = $("od-golf");
-  show("Typing Golf", open && c.full && c.shown ? "" : !open ? "It has closed." : `Nine holes. The fewest strokes win. Ends in ${leftShort(left).replace(/ /g, "\u00a0")}.`);
+  show("Typing Golf", open && c.full && c.shown ? "" : !open ? "It has closed." : `The fewest strokes win. Ends in ${leftShort(left).replace(/ /g, "\u00a0")}.`);
   if (c.shown && done.length) {
     box.hidden = false;
     showStanding(box, code, { ...c, open }, () => $("od-share-btn").click());
@@ -38,7 +38,7 @@ export async function golfMatchView(code, c, { show, status }) {
     else {
       a.href = "/practice/typing-golf/";
       a.textContent = "Make a match";
-      if (open) status("Four people have played this match.");
+      if (open) status("This match is full.");
       a.addEventListener("click", (e) => { e.preventDefault(); if (a.dataset.busy) return; a.dataset.busy = "1"; makeAndGo(status).then((went) => { if (!went) delete a.dataset.busy; }); });
     }
     a.removeAttribute("aria-label");

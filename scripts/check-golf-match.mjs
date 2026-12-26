@@ -162,7 +162,7 @@ try {
   /* G. */
   const H = await open();
   await page(H, code); v = await look(H);
-  chk(v.button === "Make a match" && v.status === "Four people have played this match.", "a fifth is told that it is full, and offered another", v);
+  chk(v.button === "Make a match" && v.status === "This match is full.", "a fifth is told that it is full, and offered another", v);
   await page(A, code);
   await Promise.all([A.waitForURL((u) => /\/d\//.test(u.pathname) && !u.pathname.includes(code), { timeout: 20000 }), A.click("[data-gm-go]")]);
   const next = decodeURIComponent(new URL(A.url()).pathname.split("/")[2]);

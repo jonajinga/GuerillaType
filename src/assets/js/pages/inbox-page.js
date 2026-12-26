@@ -722,7 +722,7 @@ export function mountInbox() {
     } else if (n.kind === "play_ask" && typeof n.playRoom === "string" && LIVE_CODE.test(n.playRoom)) {
       box.append(action("Join", "join", { href: `/games/together/?room=${encodeURIComponent(n.playRoom)}`, aria: n.from ? `Join ${n.from}'s room` : "Join the room" }));
     } else if ((n.kind === "golf_ask" || n.kind === "golf_in") && typeof n.golf === "string" && LIVE_CODE.test(n.golf)) {
-      box.append(action("Open", "open", { href: `/d/${encodeURIComponent(n.golf)}`, aria: "Open the golf match" }));
+      box.append(action("Open", "open", { href: `/d/${encodeURIComponent(n.golf)}`}));
     } else if (n.kind === "live_duel" && typeof n.liveDuel === "string" && LIVE_CODE.test(n.liveDuel)) {
       /* Join goes to the room's lobby, /practice/?live=<code>; a room that
          has closed since says so there and offers the recorded duel. */
