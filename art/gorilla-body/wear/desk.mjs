@@ -2,18 +2,18 @@
    garters and loose tie, the braces, the house slippers, and the fingerless
    gloves. */
 import { F, S, Z, WEAR3, WEAR_SIDE, capsule, blob, curve, f, pt, mix, rad, LINE, lo, hi } from "./shared.mjs";
-import { openShell, openBody, wearing } from "./evening.mjs";
+import { openShell, openBody, wearing, neckline, collarBand } from "./evening.mjs";
 import { onHands, fingers, flat, edged } from "./parade.mjs";
 
 export const IDS = Object.freeze(["cardigan", "deskshirt", "braces", "slippers", "fingerless"]);
 export const FAMILY = Object.freeze({ id: "desk", name: "Typist's desk", garments: IDS });
 
 const COLORS = {
-  cardigan: { c0: "#6d7d5a", c1: "#8b5230", c2: "#ead9b4", rim: { light: LINE, dark: "#a3b48c" } },
-  deskshirt: { c0: "#e4ebf1", c1: "#6688ae", c2: "#8c3b3f", rim: { light: LINE, dark: "#8796a8" } },
-  braces: { c0: "#a8403a", c1: "#7a4a28", c2: "#dcb04a", rim: { light: LINE, dark: "#d9867c" } },
-  slippers: { c0: "#8f4150", c1: "#e6d3b3", c2: "#4a2a22", rim: { light: LINE, dark: "#c98794" } },
-  fingerless: { c0: "#7c6b96", c1: "#4f4264", c2: "#d9cdea", rim: { light: LINE, dark: "#b3a4cd" } },
+  cardigan: { name: "Sage", c0: "#6d7d5a", c1: "#8b5230", c2: "#ead9b4", rim: { light: LINE, dark: "#a3b48c" } },
+  deskshirt: { name: "Blue", c0: "#e4ebf1", c1: "#6688ae", c2: "#8c3b3f", rim: { light: LINE, dark: "#8796a8" } },
+  braces: { name: "Red", c0: "#a8403a", c1: "#7a4a28", c2: "#dcb04a", rim: { light: LINE, dark: "#d9867c" } },
+  slippers: { name: "Wine", c0: "#8f4150", c1: "#e6d3b3", c2: "#4a2a22", rim: { light: LINE, dark: "#c98794" } },
+  fingerless: { name: "Heather", c0: "#7c6b96", c1: "#4f4264", c2: "#d9cdea", rim: { light: LINE, dark: "#b3a4cd" } },
 };
 const way = (name, c0, c1, c2) => ({ name, c0, c1, c2 });
 const unit = (a, b) => { const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / d, (b[1] - a[1]) / d]; };
@@ -37,21 +37,24 @@ function garter(ops, a, C, inked, stitch, ball) {
 }
 
 /* ---- The gloves. ---- */
-function mitt(arm, h, C, floor) {
-  const u = unit(arm.E, arm.W), F_ = fingers(h, arm), v = F_.u, low = (d) => (floor ? S.ground(d, 6) : d);
+function mitt(arm, h, C) {
+  const u = unit(arm.E, arm.W), F_ = fingers(h, arm), v = F_.u;
   const a = go(arm.W, u, -h.r * 1.5), b = go(arm.W, u, -h.r * 0.3), out = [];
   /* The long ribbed wrist. */
-  out.push(...edged(low(flat(a, arm.r + 3.5, b, arm.r + 2)), C.c0, C.rim));
-  out.push({ d: low([-0.6, -0.2, 0.2, 0.6].map((k) => `M${pt(go(a, u, 3, arm.r * k))}L${pt(go(a, u, h.r * 0.6, arm.r * k))}`).join("")), stroke: C.c1, w: 3, min: 96 });
-  out.push(...edged(low(h.d), C.c0, C.rim, 7.5));
+  out.push(...edged((flat(a, arm.r + 3.5, b, arm.r + 2)), C.c0, C.rim));
+  out.push({ d: ([-0.6, -0.2, 0.2, 0.6].map((k) => `M${pt(go(a, u, 3, arm.r * k))}L${pt(go(a, u, h.r * 0.6, arm.r * k))}`).join("")), stroke: C.c1, w: 3, min: 96 });
+  out.push(...edged((h.d), C.c0, C.rim, 7.5));
   /* A cable of two twisting strands up the back of the hand. */
   const m = go(h.c, v, -h.r * 0.3);
-  out.push({ d: low([-1, 1].map((s) => `M${pt(go(m, v, -h.r * 0.45, s * h.r * 0.14))}Q${pt(go(m, v, -h.r * 0.22, -s * h.r * 0.28))} ${pt(go(m, v, 0, s * h.r * 0.02))}Q${pt(go(m, v, h.r * 0.2, s * h.r * 0.26))} ${pt(go(m, v, h.r * 0.36, -s * h.r * 0.12))}`).join("")), stroke: C.c2, w: 2.8, min: 130 });
+  out.push({ d: ([-1, 1].map((s) => `M${pt(go(m, v, -h.r * 0.45, s * h.r * 0.14))}Q${pt(go(m, v, -h.r * 0.22, -s * h.r * 0.28))} ${pt(go(m, v, 0, s * h.r * 0.02))}Q${pt(go(m, v, h.r * 0.2, s * h.r * 0.26))} ${pt(go(m, v, h.r * 0.36, -s * h.r * 0.12))}`).join("")), stroke: C.c2, w: 2.8, min: 130 });
   /* Four bare fingers past the knitted edge, each in a short ribbed ring. */
-  const ks = [-0.6, -0.2, 0.2, 0.6], base = (k) => go(h.c, v, h.r * 0.34, h.r * k * 0.98), tip = (k) => go(h.c, v, h.r * (Math.abs(k) > 0.5 ? 0.92 : 1.04), h.r * k * 1.04);
-  for (const k of ks) { const d = low(capsule(base(k), h.r * 0.225, tip(k), h.r * 0.21));
-    out.push({ d, stroke: C.rim || LINE, w: 5, min: 48 }, { d, fill: "fur", part: "glove", gloved: true, ...(arm.far && floor ? { tone: "far" } : {}) }); }
-  const edge = low(ks.map((k) => `M${pt(go(base(k), v, 1, -h.r * 0.2))}Q${pt(go(base(k), v, h.r * 0.14))} ${pt(go(base(k), v, 1, h.r * 0.2))}`).join(""));
+  const ks = [-0.6, -0.2, 0.2, 0.6], at = (k, d, w) => go(h.c, v, h.r * d, h.r * k * w), reach = (k) => (Math.abs(k) > 0.5 ? 0.92 : 1.04);
+  /* Where the fingers would reach into the ground, they are drawn up: curled under. */
+  const lift = Math.max(0, ...ks.map((k) => at(k, reach(k), 1.04)[1] + h.r * 0.21 + 3)), raise = (p) => [p[0], p[1] - lift];
+  const base = (k) => raise(at(k, 0.34, 0.98)), tip = (k) => raise(at(k, reach(k), 1.04));
+  for (const k of ks) { const d = S.cap(base(k), h.r * 0.225, tip(k), h.r * 0.21);
+    out.push({ d, stroke: C.rim || LINE, w: 5, min: 48 }, { d, fill: "fur", part: "glove", gloved: true, ...(arm.far && arm.side ? { tone: "far" } : {}) }); }
+  const edge = (ks.map((k) => `M${pt(go(base(k), v, 1, -h.r * 0.2))}Q${pt(go(base(k), v, h.r * 0.14))} ${pt(go(base(k), v, 1, h.r * 0.2))}`).join(""));
   out.push({ d: edge, stroke: LINE, w: 8.5, min: 56 }, { d: edge, stroke: C.c0, w: 5, min: 56 });
   if (h.thumb) {
     const t = h.thumb, n = [...t.matchAll(/(?:[ML]|[01],[01] )(-?[\d.]+),(-?[\d.]+)/g)].map((q) => [+q[1], +q[2]]);
@@ -209,9 +212,10 @@ function mitt(arm, h, C, floor) {
         stitch(ops, curve(us.map((u) => at(u, R.fore(u) - 13))), LINE, 3.4, 90);
         inked(ops, `${curve(us.map((u) => at(u, R.fore(u) - 6)))}L${pt(at(us[3] - 16, R.fore(us[3] - 16) - 1))}${run([...us].reverse().map((u) => at(u, R.fore(u) + 7)))}Z`, C.c2, { min: 40, part: "bow" }, 5, C.rim);
         inked(ops, poly([at(tor * 0.86, R.fore(tor * 0.86) - 9), at(tor * 0.85, R.fore(tor * 0.85) + 10), at(tor * 0.74, R.fore(tor * 0.74) + 8), at(tor * 0.75, R.fore(tor * 0.75) - 7)]), C.c2, { min: 40, part: "bow" }, 5, C.rim);
-        /* The open collar and its point. */
-        inked(ops, `${curve(arc(T, 50, 140, 87))}${run([round(T, 140, 87), round(T, 128, 100), round(T, 100, 102), round(T, 76, 104), round(T, 50, 100)])}Z`, hi(C.c0), { min: 40, part: "bow" }, 5.5, C.rim);
-        inked(ops, poly([round(T, 88, 99), round(T, 60, 101), round(T, 66, 130)]), hi(C.c0), { min: 56, part: "bow" }, 5, C.rim);
+        /* The open collar, lying down round the neck, its point flat on the chest. */
+        const N = neckline(T), q = N.p;
+        inked(ops, `M${pt(q(-17, -4))}Q${pt(q(-7, -1))} ${pt(q(4, -4))}Q${pt(q(0, 8))} ${pt(q(-6, 22))}Q${pt(q(-11, 8))} ${pt(q(-17, -4))}Z`, hi(C.c0), { min: 56, part: "bow" }, 4.5, C.rim);
+        inked(ops, collarBand(N, 8), hi(C.c0), { min: 40, part: "bow" }, 4.5, C.rim);
       }); },
     },
     braces: { z: Z.vest, g: 5, colors: COLORS.braces,
@@ -273,8 +277,8 @@ function mitt(arm, h, C, floor) {
       }); },
     },
     fingerless: { z: 5, colors: COLORS.fingerless,
-      far(ops, J, C) { onHands(ops, [{ E: J.arm.E, W: J.arm.W, r: J.B.wr * 0.94, far: true }], C, (a, h, c) => mitt(a, h, c, true)); },
-      over(ops, T, limbs, C) { onHands(ops, [{ E: limbs.arms[0].E, W: limbs.arms[0].W, r: T.B.wr }], C, (a, h, c) => mitt(a, h, c, true)); },
+      far(ops, J, C) { onHands(ops, [{ E: J.arm.E, W: J.arm.W, r: J.B.wr * 0.94, far: true, side: true }], C, mitt); },
+      over(ops, T, limbs, C) { onHands(ops, [{ E: limbs.arms[0].E, W: limbs.arms[0].W, r: T.B.wr, side: true }], C, mitt); },
     },
   });
 }

@@ -8,11 +8,11 @@ export const FAMILY = Object.freeze({ id: "evening", name: "Evening", garments: 
 
 /* The front and the side wear the same colors. */
 const COLORS = {
-  waistcoat: { c0: "#62809c", c1: "#7b5ea7", c2: "#d1a93c", rim: { light: LINE, dark: "#9db9d2" } },
-  dinnerjacket: { c0: "#313a5c", c1: "#56628c", c2: "#f3f0e8", rim: { light: LINE, dark: "#8591bd" } },
-  dressshirt: { c0: "#f3f0e8", c1: "#2a2733", c2: "#b9b2a0", rim: { light: LINE, dark: "#8f887a" } },
-  eveningtrousers: { c0: "#313a5c", c1: "#1d2238", c2: "#6a76a3", rim: { light: LINE, dark: "#8591bd" } },
-  patentshoes: { c0: "#2c2a37", c1: "#121117", c2: "#e8eefc", rim: { light: LINE, dark: "#8d89a3" } },
+  waistcoat: { name: "Blue", c0: "#62809c", c1: "#7b5ea7", c2: "#d1a93c", rim: { light: LINE, dark: "#9db9d2" } },
+  dinnerjacket: { name: "Midnight", c0: "#313a5c", c1: "#56628c", c2: "#f3f0e8", rim: { light: LINE, dark: "#8591bd" } },
+  dressshirt: { name: "White", c0: "#f3f0e8", c1: "#2a2733", c2: "#b9b2a0", rim: { light: LINE, dark: "#8f887a" } },
+  eveningtrousers: { name: "Midnight", c0: "#313a5c", c1: "#1d2238", c2: "#6a76a3", rim: { light: LINE, dark: "#8591bd" } },
+  patentshoes: { name: "Black", c0: "#2c2a37", c1: "#121117", c2: "#e8eefc", rim: { light: LINE, dark: "#8d89a3" } },
 };
 const way = (name, c0, c1, c2) => ({ name, c0, c1, c2 });
 
@@ -146,6 +146,23 @@ export function openBody(T, g, h, vu, opts = {}) {
   const d = `${curve([...bl, at(crest[0] + g * 0.4, crest[1]), neckAt])}Q${pt(at((tor + vu) / 2, R.fore(vu) * 0.5 + cd * 0.2))} ${pt(v)}${run([v, ...low, at(h, fv)])}${run(hem)}Z`;
   return { d, R, bv, fv, v, neckAt, mid: at((tor + vu) / 2, R.fore(vu) * 0.5 + cd * 0.2) };
 }
+/* The base of the neck from the side, in the body's own places, so that what
+   is tied there turns with the body. throat is where the chest's edge comes
+   out from under the head; up and out are the body's ways there. */
+export function neckline(T) {
+  const { at, tor, cd, headC, hs } = T, { fore } = S.frame(T);
+  let u = tor * 0.98;
+  while (u > tor * 0.5 && Math.hypot(at(u, fore(u))[0] - headC[0], at(u, fore(u))[1] - headC[1]) < 84 * hs) u -= 3;
+  u -= 4;
+  const q = (du, dv) => at(u + du, fore(Math.min(u + du, tor * 0.98)) + dv), o = at(0, 0), a = at(1, 0), b = at(0, 1);
+  const up = [a[0] - o[0], a[1] - o[1]], out = [b[0] - o[0], b[1] - o[1]], throat = q(0, 3);
+  return { u, q, throat, back: mix(headC, at(tor * 0.96, cd * 0.2), 0.3), up, out, p: (x, y) => [throat[0] + out[0] * x - up[0] * y, throat[1] + out[1] * x - up[1] * y] };
+}
+/* The collar's band, from behind the neck down to the throat. */
+export function collarBand(N, w = 9) {
+  const { back, throat, up } = N, m = mix(back, throat, 0.55), sag = [m[0] - up[0] * 6, m[1] - up[1] * 6], by = (p, k) => [p[0] + up[0] * k, p[1] + up[1] * k];
+  return `M${pt(by(back, w))}Q${pt(by(sag, w))} ${pt(by(throat, w))}L${pt(by(throat, -w))}Q${pt(by(sag, -w))} ${pt(by(back, -w))}Z`;
+}
 /* Whether a garment's cloth of this part is on the figure already. */
 export const wearing = (ops, part) => ops.some((p) => p.part === part);
 /* ---- From the front. ---- */
@@ -188,7 +205,7 @@ export const wearing = (ops, part) => ops.some((p) => p.part === part);
   Object.assign(WEAR_SIDE, {
     waistcoat: { z: Z.vest, g: 4, colors: COLORS.waistcoat,
       leg(ops, J, T, C) { trunkCloth(ops, () => {
-        const h = -T.B.thigh * 0.02, { d, R, fv } = body(T, 4, h, { point: T.B.thigh * 0.36 }), { at, tor } = T, fur = "fur";
+        const h = -T.B.thigh * 0.02, { d, R, fv } = body(T, 4, h, { point: T.B.thigh * 0.36 }), { at, tor } = T, shirt = ops.find((p) => p.part === "shirt" && p.fill), fur = shirt ? shirt.fill : "fur", bow = shirt ? ops.filter((p) => p.part === "bow") : [];
         inked(ops, d, C.c0, { part: "coat" }, 7, C.rim);
         /* The back panel, in the lining's color, lies between the shoulder
            blades: from the side only its edge shows. */
@@ -199,6 +216,8 @@ export const wearing = (ops, part) => ops.some((p) => p.part === part);
         const vu = tor * 0.5, vee = [at(tor * 1.04, T.cd * 0.34), R.P(tor * 0.72, 0.74), at(vu, R.fore(vu) + 2)];
         ops.push({ d: `${curve(vee)}${run([vee[2], at(tor * 0.68, R.fore(tor * 0.68) + 1), at(tor * 0.84, R.fore(tor * 0.84) + 1), at(tor * 1.04, T.cd * 0.7)])}Z`, fill: fur });
         stitch(ops, curve(vee), LINE, 10, 90); stitch(ops, curve(vee), lo(C.c0), 5, 90);
+        /* The shirt's studs, and what is tied at its collar, over the V. */
+        if (shirt) { for (const u of [tor * 0.72, tor * 0.6]) ops.push({ d: ball(at(u, R.fore(u) - 4), 4.6), fill: LINE, min: 64 }); }
         /* Buttons down the front edge, and a welt pocket. */
         for (let i = 0; i < 4; i++) { const u = vu - 8 - ((vu - 8 - h - 14) * i) / 3; ops.push({ d: ball(at(u, R.fore(u) - 6), 5.4), fill: C.c2, stroke: LINE, w: 2.4, min: i % 2 ? 90 : 56 }); }
         const py = tor * 0.17; inked(ops, poly([R.P(py - 2, 0.44), R.P(py + 6, 0.76), R.P(py - 4, 0.77), R.P(py - 12, 0.45)]), lo(C.c0), { min: 90 }, 4.5);
@@ -206,15 +225,16 @@ export const wearing = (ops, part) => ops.some((p) => p.part === part);
         const from = at(vu - 10, R.fore(vu - 10) - 8), to = R.P(py - 1, 0.6), low = R.uv(R.P(py - 14, 0.86));
         const chain = `M${pt(from)}Q${pt(at(low[0], low[1]))} ${pt(to)}`;
         stitch(ops, chain, LINE, 7, 90); stitch(ops, chain, C.c2, 3.6, 90);
+        ops.push(...bow);
       }); },
       arm(ops, J, T, C) {
         /* The armhole: the shoulder and its fur come through it. The arm's
            paper edge is for fur on fur, so over the cloth it comes out. */
         const u = unit(J.S, J.E), r = T.B.ur;
         shear(ops, find(ops, "arm-near"), (p) => p.part === "armline");
-        const i = find(ops, "arm-near");
+        const i = find(ops, "arm-near"), shirt = ops.find((p) => p.part === "shirt" && p.fill);
         const hole = blob([go(J.S, u, -r - 4), go(J.S, u, -r * 0.4, -r - 5), go(J.S, u, r * 0.8, -r - 2), go(J.S, u, r * 1.35), go(J.S, u, r * 0.8, r + 2), go(J.S, u, -r * 0.4, r + 5)], 0.9);
-        ops.splice(i, 0, { d: ground(hole, 12), stroke: LINE, w: 12, clip: "trunk", min: 48 }, { d: ground(hole, 6), stroke: lo(C.c0), w: 6, clip: "trunk", min: 48 }, { d: ground(hole, 0), fill: "fur", clip: "trunk" });
+        ops.splice(i, 0, { d: ground(hole, 12), stroke: LINE, w: 12, clip: "trunk", min: 48 }, { d: ground(hole, 6), stroke: lo(C.c0), w: 6, clip: "trunk", min: 48 }, { d: ground(hole, 0), fill: shirt ? shirt.fill : "fur", clip: "trunk" });
       },
     },
   });
@@ -358,12 +378,12 @@ export const wearing = (ops, part) => ops.some((p) => p.part === part);
         const us = [tor * 0.9, tor * 0.7, tor * 0.52, Math.max(h + 16, tor * 0.34)], edge = (dx) => curve(us.map((u) => at(u, R.fore(u) + dx)));
         stitch(ops, edge(-24), C.c2, 3.2, 64); stitch(ops, edge(-17) + edge(-10), C.c2, 2.4, 130);
         for (let i = 0; i < 3; i++) { const u = tor * 0.74 - i * (tor * 0.74 - us[3]) / 2.4; ops.push({ d: ball(at(u, R.fore(u) - 2), 5), fill: C.c1, stroke: LINE, w: 1.8, min: 64 }); }
-        /* The collar's band, its tip, and the bow. */
-        inked(ops, `${curve(arc(T, 50, 140, 87))}${run([round(T, 140, 87), round(T, 128, 100), round(T, 100, 103), round(T, 76, 103), round(T, 50, 100)])}Z`, C.c0, { min: 40, part: "bow" }, 5.5, C.rim);
-        inked(ops, poly([round(T, 74, 98), round(T, 50, 103), round(T, 62, 124)]), C.c0, { min: 56, part: "bow" }, 5, C.rim);
-        const k = round(T, 68, 108), q = (x, y) => [k[0] + x, k[1] + y];
-        inked(ops, `M${pt(q(-3, -3))}Q${pt(q(-20, -18))} ${pt(q(-24, -10))}Q${pt(q(-18, 2))} ${pt(q(-21, 13))}Q${pt(q(-15, 17))} ${pt(q(-3, 6))}ZM${pt(q(3, -3))}Q${pt(q(18, -17))} ${pt(q(22, -10))}Q${pt(q(17, 1))} ${pt(q(21, 12))}Q${pt(q(15, 16))} ${pt(q(3, 6))}Z`, C.c1, { min: 40, part: "bow" }, 5, C.rim);
-        ops.push({ d: ball(k, 6.5), fill: C.c1, stroke: LINE, w: 2.6, min: 40, part: "bow" });
+        /* The collar's band round the neck, its wing, and the bow at the throat. */
+        const N = neckline(T), q = N.p;
+        inked(ops, collarBand(N), C.c0, { min: 40, part: "bow" }, 5, C.rim);
+        inked(ops, poly([q(-2, -6), q(13, -9), q(-3, 9)]), C.c0, { min: 56, part: "bow" }, 4.5, C.rim);
+        inked(ops, `M${pt(q(2, 6))}Q${pt(q(-9, -7))} ${pt(q(-15, -2))}Q${pt(q(-10, 8))} ${pt(q(-13, 19))}Q${pt(q(-7, 22))} ${pt(q(2, 13))}ZM${pt(q(7, 6))}Q${pt(q(17, -6))} ${pt(q(23, -1))}Q${pt(q(18, 9))} ${pt(q(22, 19))}Q${pt(q(16, 23))} ${pt(q(7, 13))}Z`, C.c1, { min: 40, part: "bow" }, 4.5, C.rim);
+        ops.push({ d: ball(q(5, 9.5), 6), fill: C.c1, stroke: LINE, w: 2.6, min: 40, part: "bow" });
       }); },
     },
     dinnerjacket: { z: Z.coat, g: 6, colors: COLORS.dinnerjacket,

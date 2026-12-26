@@ -8,11 +8,11 @@ export const IDS = Object.freeze(["tunic", "paradetrousers", "dressshoes", "whit
 export const FAMILY = Object.freeze({ id: "parade", name: "Parade", garments: IDS });
 
 const COLORS = {
-  tunic: { c0: "#1f6d74", c1: "#e3b440", c2: "#f4edd8", rim: { light: LINE, dark: "#6fb4b9" } },
-  paradetrousers: { c0: "#2e3452", c1: "#e3b440", c2: "#f4edd8", rim: { light: LINE, dark: "#8a93bd" } },
-  dressshoes: { c0: "#302c36", c1: "#141217", c2: "#aaa4b8", rim: { light: LINE, dark: "#8f8999" } },
-  whitegloves: { c0: "#f7f4ed", c1: "#aaa291", c2: "#e3b440", rim: { light: LINE, dark: "#8f887a" } },
-  sash2: { c0: "#c0405a", c1: "#8c2a40", c2: "#e3b440", rim: { light: LINE, dark: "#e88a9c" } },
+  tunic: { name: "Teal", c0: "#1f6d74", c1: "#e3b440", c2: "#f4edd8", rim: { light: LINE, dark: "#6fb4b9" } },
+  paradetrousers: { name: "Navy", c0: "#2e3452", c1: "#e3b440", c2: "#f4edd8", rim: { light: LINE, dark: "#8a93bd" } },
+  dressshoes: { name: "Black", c0: "#302c36", c1: "#141217", c2: "#aaa4b8", rim: { light: LINE, dark: "#8f8999" } },
+  whitegloves: { name: "White", c0: "#f7f4ed", c1: "#aaa291", c2: "#e3b440", rim: { light: LINE, dark: "#8f887a" } },
+  sash2: { name: "Crimson", c0: "#c0405a", c1: "#8c2a40", c2: "#e3b440", rim: { light: LINE, dark: "#e88a9c" } },
 };
 const way = (name, c0, c1, c2) => ({ name, c0, c1, c2 });
 
@@ -40,7 +40,11 @@ export function onHands(ops, arms, C, make) {
     const h = around(p.d), dist = (a) => Math.hypot(a.W[0] - h.c[0], a.W[1] - h.c[1]);
     const arm = arms.reduce((a, b) => (dist(b) < dist(a) ? b : a));
     if (dist(arm) > h.r * 2.6) continue;
-    ops.splice(i, end - i, ...make(arm, { d: p.d, thumb: thumb && thumb.d, lines: lines && lines.d, ...h }, arm.far ? { ...C, c0: lo(C.c0), c1: lo(C.c1), c2: lo(C.c2) } : C));
+    /* A round fist's arcs are redrawn in straight steps, which can be flattened. */
+    const d = /a/.test(p.d) && h.c[1] + h.r > -5 ? S.cap(h.c, h.r, h.c, h.r) : p.d;
+    const made = make(arm, { d, thumb: thumb && thumb.d, lines: lines && lines.d, ...h }, arm.far ? { ...C, c0: lo(C.c0), c1: lo(C.c1), c2: lo(C.c2) } : C);
+    /* Nothing worn goes under the ground: the glove's lower edge is flattened, as the bare fist's is. */
+    ops.splice(i, end - i, ...made.map((o) => (/[Aa]/.test(o.d) ? o : { ...o, d: S.ground(o.d, 8) })));
   }
 }
 const unit = (a, b) => { const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / d, (b[1] - a[1]) / d]; };
@@ -260,18 +264,25 @@ function cotton(arm, h, C) {
     },
     sash2: { z: 4.5, g: 7, colors: COLORS.sash2,
       leg(ops, J, T, C) {
-        const R = frame(T), { at, tor, cd } = T, g = wearing(ops, "coat") ? 7 : 2, k = R.P(tor * 0.14, 1, g - 5), w = 24 * Math.max(0.8, Math.min(1.1, T.B.cw / 100));
-        const top = [at(tor * 1.04, -cd * 0.2), at(tor * 1.0, cd * 0.2)], o = R.uv(k), q = (x, y) => [k[0] + x, Math.min(k[1] + y, -6)];
-        const under_ = [at(tor * 0.72, cd * 0.12), at(tor * 0.42, R.fore(tor * 0.42) * 0.4), at(o[0] - 9, o[1] - 10)], over_ = [at(o[0] + w, o[1] + 1), at(tor * 0.54, R.fore(tor * 0.54) * 0.7), at(tor * 0.82, cd * 0.5)];
+        const R = frame(T), { at, tor, cd } = T, L = T.legs[0], w = 24 * Math.max(0.8, Math.min(1.1, T.B.cw / 100));
+        /* The knot at the hip, where the thigh begins. */
+        const len = Math.hypot(L.K[0] - L.H[0], L.K[1] - L.H[1]), thigh = unit(L.H, L.K), k = [L.H[0] + thigh[0] * len * 0.14 + T.thick[0] * 0.3, Math.min(-16, L.H[1] + thigh[1] * len * 0.14 - 4)];
+        const o = R.uv(k), top = [at(tor * 1.04, -cd * 0.2), at(tor * 1.0, cd * 0.2)];
+        const under_ = [at(tor * 0.72, cd * 0.12), at(tor * 0.42, R.fore(tor * 0.42) * 0.4), at(o[0] + 4, o[1] - w * 0.6)], over_ = [at(o[0] + w * 0.8, o[1] + 6), at(tor * 0.54, R.fore(tor * 0.54) * 0.7), at(tor * 0.82, cd * 0.5)];
         const band = `${curve([top[0], ...under_])}${run([under_[2], k, over_[0]])}${run([over_[0], over_[1], over_[2], top[1]])}Z`;
         inked(ops, band, C.c0, { part: "sash" }, 7, C.rim);
-        stitch(ops, curve([at(tor * 0.96, -cd * 0.04), at(tor * 0.6, R.fore(tor * 0.6) * 0.4), at(o[0] + 2, o[1] - 10)]), C.c1, 5, 64);
-        stitch(ops, curve([at(tor * 0.98, cd * 0.1), at(tor * 0.62, R.fore(tor * 0.62) * 0.58), at(o[0] + 13, o[1] - 6)]), hi(C.c0), 4.5, 110);
-        for (const [dx, len, s] of [[-13, 62, -1], [10, 48, 1]]) { const e = q(dx * 1.7, len);
-          inked(ops, `M${pt(q(-8, 3))}C${pt(q(-10 + dx, len * 0.45))} ${pt([e[0] - 13, e[1] - 18])} ${pt([e[0] - 12, e[1] - 2])}L${pt([e[0] + 12, e[1] + s * 5 - 4])}C${pt([e[0] + 8, e[1] - 24])} ${pt(q(14 + dx * 0.4, len * 0.3))} ${pt(q(9, 3))}Z`, s < 0 ? C.c0 : C.c1, { part: "sash" }, 6.5, C.rim);
-          const fr = [-9, -2, 5, 11].map((x) => `M${pt([e[0] + x, e[1] - 2 + s * x * 0.2])}l${f(x * 0.08)},11`).join(""); stitch(ops, fr, LINE, 7, 64); stitch(ops, fr, C.c2, 3.6, 64); }
-        inked(ops, blob([q(-15, -10), q(4, -16), q(17, -5), q(10, 12), q(-10, 11)], 0.9), C.c0, { part: "sash" }, 6.5, C.rim);
-        stitch(ops, `M${pt(q(-8, -8))}Q${pt(q(3, -1))} ${pt(q(1, 10))}`, C.c1, 3.6, 80);
+        stitch(ops, curve([at(tor * 0.96, -cd * 0.04), at(tor * 0.6, R.fore(tor * 0.6) * 0.4), at(o[0] + 8, o[1] - 3)]), C.c1, 5, 64);
+        stitch(ops, curve([at(tor * 0.98, cd * 0.1), at(tor * 0.62, R.fore(tor * 0.62) * 0.58), at(o[0] + 12, o[1] + 4)]), hi(C.c0), 4.5, 110);
+        /* Two ends, a hand long, lying down the thigh and swung a little back
+           on the move. They stop well short of the knee. */
+        const hand = Math.min(T.B.hand * 1.5, len * 0.46), lie = Math.atan2(thigh[1], thigh[0]) + (T.gait ? 0.3 : 0);
+        for (const [turn_, long, s] of [[0.2, 1, 1], [-0.16, 0.78, -1]]) {
+          const v = [Math.cos(lie + turn_), Math.sin(lie + turn_)], n = [-v[1], v[0]], q = (a, c) => [k[0] + v[0] * a + n[0] * c, Math.min(-6, k[1] + v[1] * a + n[1] * c)], end = hand * long;
+          inked(ops, `M${pt(q(2, -6))}L${pt(q(end - 2, -10))}L${pt(q(end + s * 4, 10))}L${pt(q(2, 6))}Z`, s > 0 ? C.c0 : C.c1, { part: "sash" }, 5.5, C.rim);
+          const fr = [-7, -1, 5].map((x) => `M${pt(q(end + (x * s) / 5 - 1, x + 1))}L${pt(q(end + 9, x + 1))}`).join(""); stitch(ops, fr, LINE, 6.5, 64); stitch(ops, fr, C.c2, 3.2, 64); }
+        const c = (x, y) => [k[0] + x, Math.min(-6, k[1] + y)];
+        inked(ops, blob([c(-13, -8), c(3, -13), c(14, -4), c(8, 10), c(-9, 9)], 0.9), C.c0, { part: "sash" }, 6, C.rim);
+        stitch(ops, `M${pt(c(-7, -7))}Q${pt(c(3, -1))} ${pt(c(1, 8))}`, C.c1, 3.6, 80);
         S.lift(ops, true);
       },
     },
