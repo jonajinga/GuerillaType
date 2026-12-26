@@ -2353,7 +2353,7 @@ async function browserHalf() {
               chk(new URL(pGm.url()).pathname === game, `on ${game}, a game's page, R is the game's and goes nowhere`, pGm.url());
               await pGm.close();
             }
-            chk(/TYPING_INPUTS = new Set\(\["tt-input", "tt-ghost-input", "game-input"\]\)/.test(sc) && /if \(!\[\.\.\.TYPING_INPUTS\]\.some\(\(id\) => document\.getElementById\(id\)\)\) return false;\s+const card = document\.getElementById\("tt-results"\);\s+return !\(card && !card\.hidden\);/.test(sc), "and by the rule itself: a page with a game's input keeps its keys whatever card the game shows");
+            chk(/TYPING_INPUTS = new Set\(\["tt-input", "tt-ghost-input", "game-input"\]\)/.test(sc) && /if \((?:!document\.documentElement\.hasAttribute\("data-typing-page"\) && )?!\[\.\.\.TYPING_INPUTS\]\.some\(\(id\) => document\.getElementById\(id\)\)\) return false;\s+const card = document\.getElementById\("tt-results"\);\s+return !\(card && !card\.hidden\);/.test(sc), "and by the rule itself: a page with a game's input keeps its keys whatever card the game shows");
             /* While a person types, R is a letter. */
             await pR.keyboard.type("r");
             await pR.waitForTimeout(400);
