@@ -229,7 +229,9 @@ export default {
              a run, and a call nobody hears cannot be worked by somebody
              who listens. */
           run.callsDone++;
-          announce(fill(LINES.live.onLine, game.said(d.order).replaceAll(GONE, LINES.labels.blank)));
+          /* In the trial a call that rang the person's own machine is spoken
+             by its ring alone, which says what to do. */
+          if (!(PICK && d.order.holder === 0 && d.order.rang)) announce(fill(LINES.live.onLine, game.said(d.order).replaceAll(GONE, LINES.labels.blank)));
         }
       } else if (name === "gap") {
         if (d.seat === 0) sound("gap");
@@ -690,12 +692,22 @@ export default {
             made.clock = clock;
             made.bar = bar;
             tile.el.append(made.cap, clock);
-            tile.el.setAttribute("role", "button");
-            tile.el.tabIndex = -1;
+            /* The machine as a button, over its drawing: in the Tab order,
+               named by the machine, its key, and where it stands. Focus on it
+               does not pause the round (games/shell.js). */
+            made.hit = el("button", "gx-crew__hit");
+            made.hit.type = "button";
+            made.hit.setAttribute("data-gx-stay", "");
+            tile.el.setAttribute("aria-hidden", "true");
+            li.append(made.hit);
           }
           return made;
         });
+        /* A machine with focus keeps it where it stays on the panel. */
+        const focused = document.activeElement;
+        const had = PICK && ui.panel.contains(focused);
         ui.panel.replaceChildren(...tiles.map((t) => t.li));
+        if (had) (tiles.find((t) => t.hit === focused)?.hit || document.getElementById("game-input"))?.focus({ preventScroll: true });
         ui.panel.dataset.n = String(tiles.length);
       }
       const target = S.targets[0];
@@ -721,7 +733,8 @@ export default {
         t.tile.update({ at: c.at, wanted: c.rung, typed: c.typed, held, urgent, worked, setting });
         if (PICK) {
           setText(t.cap, cap);
-          t.tile.el.setAttribute("aria-label", `${t.tile.el.getAttribute("aria-label")}, ${cap}`);
+          const stands = t.tile.el.getAttribute("aria-label").slice(c.name.length + 2);
+          t.hit.setAttribute("aria-label", `${c.name[0].toUpperCase()}${c.name.slice(1)}, ${cap}, ${stands}`);
         }
         t.li.classList.toggle("is-new", fresh);
         if (teach && !t.note) { t.note = el("p", "gx-crew__hint", LINES.order.toWork); t.li.append(t.note); }
@@ -920,7 +933,33 @@ export default {
       game.letGo(0);
       paintPage();
     };
+    /* A key on a focused machine. Enter or Space picks it only while no
+       order is begun and nothing else is being typed; every other key, and
+       those two otherwise, goes to the typing field as if it had focus. Focus
+       goes back to that field either way: the typing is done there, and a
+       screen reader passes letters on from a text field. */
+    function onTile(e) {
+      const tile = tiles.find((t) => t.hit === e.target);
+      if (!tile || e.ctrlKey || e.metaKey || e.altKey || !(e.key.length === 1 || ["Enter", "Backspace", "Escape"].includes(e.key))) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const input = document.getElementById("game-input");
+      input.focus({ preventScroll: true });
+      const free = run.started && !S.over && !(S.rest > 0) && !S.hands && !(myOrder()?.typed > 0) && !(S.targets[0]?.typed > 0);
+      if ((e.key === "Enter" || e.key === " ") && free) choose(tile.name);
+      else input.dispatchEvent(new KeyboardEvent("keydown", { key: e.key, bubbles: true, cancelable: true }));
+    }
+    /* The first Tab in the typing field arms the restart, as in every game;
+       the second, which would leave the field, goes to the first machine. The
+       last machine's Tab comes back to the field, which follows the panel. */
+    function toPanel(e) {
+      if (e.key !== "Tab" || e.shiftKey || e.defaultPrevented || e.target.id !== "game-input" || S.over || !tiles[0]) return;
+      e.preventDefault();
+      tiles[0].hit.focus({ preventScroll: true });
+    }
     if (trial) {
+      ui.panel.addEventListener("keydown", onTile);
+      document.addEventListener("keydown", toPanel);
       tappable(ui.panel, (e) => tiles.find((t) => t.li.contains(e.target))?.name);
       tappable(trial.row, () => null);
       window.addEventListener("keydown", escape, true);
@@ -1033,6 +1072,7 @@ export default {
         sky.close();
         if (trial) {
           window.removeEventListener("keydown", escape, true);
+          document.removeEventListener("keydown", toPanel);
           for (const key of document.querySelectorAll(".vkbd .is-pick")) key.classList.remove("is-pick");
           stage.classList.remove("gx-crew--pick");
         }

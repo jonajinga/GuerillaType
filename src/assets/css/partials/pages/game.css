@@ -1037,10 +1037,15 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-crew__cap{display:inline-flex;flex:none;align-items:center;justify-content:center;box-sizing:border-box;min-width:18px;height:18px;padding:0 3px;border:1.5px solid var(--fg-0);border-radius:4px;box-shadow:0 2px 0 var(--rule);background:var(--bg-0);color:var(--fg-0);font:700 .75rem/1 var(--font-sans)}
 .gx-crew--pick .ctl>.gx-crew__cap{position:absolute;z-index:1;top:4px;left:4px}
 .gx-crew--pick .ctl::before{display:none}
-.gx-crew--pick .ctl{cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
+.gx-crew--pick .gx-crew__panel li{position:relative}
+.gx-crew--pick .gx-crew__hit{position:absolute;inset:0;z-index:2;width:100%;height:100%;min-height:0;margin:0;padding:0;border:0;border-radius:10px;background:transparent;box-shadow:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.gx-crew--pick .gx-crew__hit:hover,.gx-crew--pick .gx-crew__hit:active{background:transparent;box-shadow:none;transform:none}
+.gx-crew--pick .gx-crew__hit:focus-visible{outline:none}
+.gx-crew--pick .gx-crew__panel li:has(>.gx-crew__hit:focus-visible)>.ctl{outline:3px dashed var(--fg-0);outline-offset:3px}
+.gx-crew--pick .ctl{user-select:none}
 .gx-crew--pick .ctl-name{padding-inline:22px}
 .gx-crew--pick .ctl.rung>.gx-crew__cap{animation:gx-crew-cap 1s ease-in-out infinite}
-@keyframes gx-crew-cap{50%{transform:scale(1.35)}}
+@keyframes gx-crew-cap{50%{background:var(--fg-0);color:var(--bg-0)}}
 .gx-crew--pick .gx-crew__tileclock{position:absolute;left:8px;right:8px;bottom:2px;height:3px}
 .gx-crew--pick .gx-crew__order>.gx-crew__cap{float:left;margin:3px 8px 0 0}
 .gx-crew--pick .gx-crew__order.is-held{outline:3px solid var(--focus);outline-offset:1px}
@@ -1069,10 +1074,20 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
   /* The lowest stages have no room for faces. */
   .gx-arena[data-short] .gx-crew__flight[data-low] .gx-crew__face{display:none}
   .gx-arena[data-short] .gx-crew__flight[data-low] .gx-crew__pickrow{min-height:24px}
-  /* Little room under the stage: the cap stands at the top left of the
-     machine's drawing, under its name, and the name keeps the whole width. */
-  .gx-arena[data-short] .gx-crew--pick .ctl-name{padding-inline:2px}
-  .gx-arena[data-short] .gx-crew--pick .ctl>.gx-crew__cap{top:19px;left:2px;min-width:15px;height:15px;font-size:.6875rem}
+  /* Little room under the stage: a smaller cap in the tile's own corner,
+     beside the name, which is centered in the rest of the row and takes the
+     tile's side padding too, so that it keeps to the lines it had. A rung
+     machine's bell has the other corner. */
+  .gx-arena[data-short] .gx-crew--pick .ctl>.gx-crew__cap{top:0;left:0;min-width:12px;height:13px;padding:0 1px;border-width:1px;box-shadow:none;font-size:.625rem}
+  .gx-arena[data-short] .gx-crew--pick .gx-crew__panel .ctl-name{margin-inline:-4px;padding-inline:13px 1px}
+  .gx-arena[data-short] .gx-crew--pick .gx-crew__panel .ctl.rung .ctl-name{padding-inline:13px}
+  .gx-arena[data-short] .gx-crew--pick .gx-crew__panel[data-n="4"] .ctl .ctl-name{padding-inline:16px 4px}
+  .gx-arena[data-short] .gx-crew--pick .gx-crew__panel[data-n="4"] .ctl.rung .ctl-name{padding-inline:16px}
+  .gx-arena[data-short] .gx-crew--pick .gx-crew__panel:is([data-n="5"],[data-n="6"]) .ctl-bell{width:11px;height:11px}
+  /* Three in a row: the name's size follows the width, so that the widest
+     stays on one line between the cap and the tile's edge, or the bell. */
+  .gx-arena[data-short] .gx-crew--pick .gx-crew__panel:is([data-n="5"],[data-n="6"]) .ctl-name{font-size:min(.8125rem,calc((100cqw - 70px) / 22.2));line-height:14px;min-height:14px;letter-spacing:-.02em}
+  .gx-arena[data-short] .gx-crew--pick .gx-crew__panel:is([data-n="5"],[data-n="6"]) .ctl.rung .ctl-name{font-size:min(.8125rem,calc((100cqw - 94px) / 22.2));padding-inline:12px;letter-spacing:-.03em}
   .gx-arena[data-short] .gx-crew__away{left:8px;right:8px;bottom:0}
   .gx-arena[data-short] .gx-crew__away .gx-crew__clock{height:2px}
   .gx-arena[data-short] .gx-crew--pick .gx-crew__tileclock{left:5px;right:5px;bottom:0;height:2px}

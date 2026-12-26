@@ -79,7 +79,7 @@ const state = (p) => p.evaluate(() => {
     waits: [...document.querySelectorAll(".gx-crew__wait:not(.is-empty)")].map((e) => e.textContent),
     clocks: [...document.querySelectorAll(".gx-crew__tileclock")].filter((e) => !e.hidden && e.getClientRects().length).length,
     caps: [...document.querySelectorAll(".gx-crew__panel .gx-crew__cap")].map((e) => e.textContent).join(""),
-    labels: [...document.querySelectorAll(".gx-crew__panel .ctl")].map((e) => e.getAttribute("aria-label")),
+    labels: [...document.querySelectorAll(".gx-crew__panel .gx-crew__hit")].map((e) => e.getAttribute("aria-label")),
     live: document.getElementById("gx-live").textContent,
     hints: [...document.querySelectorAll(".gx-crew__hint")].filter((e) => e.getClientRects().length).length,
     lit: [...document.querySelectorAll(".vkbd .is-pick")].map((e) => e.dataset.k || e.dataset.action),
@@ -128,7 +128,7 @@ for (const pick of ["letters", "numbers"]) {
     let s = await state(p);
     const mine = s.box;
     chk(s.caps === (pick === "numbers" ? "1234" : deal[0].map((c) => c.name[0].toUpperCase()).join("")), `${tag}: each machine shows the key that picks it`, s.caps);
-    chk(s.labels.every((l, i) => l.endsWith(`, ${s.caps[i]}`)), `${tag}: and says it to a screen reader`, s.labels.join(" | "));
+    chk(deal[0].every((c, i) => s.labels[i] === `${c.name[0].toUpperCase()}${c.name.slice(1)}, ${s.caps[i]}, at ${c.settings[c.at]}`), `${tag}: each is a button named by the machine, its key, and where it stands`, s.labels.join(" | "));
     chk(!s.hints, `${tag}: no note under the order`);
     await shot("1-nothing");
 
@@ -216,9 +216,9 @@ for (const pick of ["letters", "numbers"]) {
     await type(p, (await state(p)).box); await paint(p);
     let b = await bars();
     chk(before.n === 0 && b.n === 1 && b.inside && b.hidden === "true" && !b.text && !(await state(p)).waits.length, `${tag}: a finished call that rang a mate's machine shows one bar`, JSON.stringify(b));
-    await p.evaluate(() => { const { run: S, hand } = window.__ttCrew, o = S.orders.find((x) => x.caller === 0 && x.called); for (const ch of `${o.control.name} ${o.control.settings[o.setting]}`) hand.key(o.holder, ch); });
+    await p.evaluate(() => { const { run: S, hand } = window.__ttCrew, o = S.orders.find((x) => x.caller === 0 && x.called); S.targets[o.holder] = null; for (const ch of `${o.control.name} ${o.control.settings[o.setting]}`) hand.key(o.holder, ch); });
     await paint(p);
-    chk((await bars()).n === 0, `${tag}: until the mate works it`);
+    chk((await bars()).n === 0, `${tag}: until the mate works it`, await p.evaluate(() => JSON.stringify({ orders: window.__ttCrew.run.orders.map((o) => [o.caller, o.holder, o.control.name, o.setting, o.control.at, o.called]), targets: window.__ttCrew.run.targets.map((t) => t && (t.control?.name || t.kind)) })));
     await set(p, { mine: { holder: 1 }, open: [{ holder: 1, at: 1, rang: true, left: 700 }, { holder: 2, at: 0, rang: true, left: 300 }] }); await paint(p);
     b = await bars();
     chk(b.n === 2 && b.inside && b.high === before.high, `${tag}: two stand side by side and the box is no taller`, JSON.stringify({ b, before }));
@@ -323,10 +323,140 @@ for (const pick of ["letters", "numbers"]) {
   }
 }
 
+/* The machines in the Tab order, and what Enter and Space do there. */
+for (const pick of ["letters", "numbers"]) {
+  const o = await open(pick, { width: 1440, height: 900, scheme: "dark", scale: SHOTS ? 2 : 1 }), { p, errors } = o;
+  const at = () => p.evaluate(() => {
+    const e = document.activeElement, all = [...document.querySelectorAll(".gx-crew__hit")];
+    return { tile: all.indexOf(e), id: e.id || e.className, state: window.__ttGame.state, same: window.__ttCrew.run === window.__run };
+  });
+  const scene = { mine: { holder: 1 } };
+  const fresh = async () => { await set(p, scene); await p.focus("#game-input"); await paint(p); };
+  await p.evaluate(() => { window.__run = window.__ttCrew.run; });
+  await fresh();
+  const names = await p.evaluate(() => window.__ttCrew.run.panels[0].map((c) => c.name));
+  const tabIn = async () => { await p.keyboard.press("Tab"); await p.keyboard.press("Tab"); };
+  await tabIn(); await paint(p);
+  let a = await at();
+  chk(a.tile === 0 && a.state === "play", `${pick}: Tab twice from the typing field reaches the first machine, and the round goes on`, JSON.stringify(a));
+  await p.keyboard.press("Tab"); await paint(p);
+  a = await at();
+  chk(a.tile === 1 && a.state === "play", `${pick}: and Tab the next`, JSON.stringify(a));
+  if (SHOTS) await p.screenshot({ path: `${SHOTS}/${pick}-1440-10-focused.png` });
+  await p.keyboard.press("Enter"); await paint(p);
+  let s = await state(p); a = await at();
+  chk(s.target === names[1] && s.typed === 0 && a.id === "game-input" && a.state === "play" && a.same, `${pick}: Enter picks the machine, and focus is back in the typing field`, JSON.stringify({ s: s.target, a }));
+  await fresh(); await tabIn(); await p.keyboard.press("Space"); await paint(p);
+  s = await state(p);
+  chk(s.target === names[0] && s.typed === 0, `${pick}: so does Space`, s.target);
+  /* A typist's Enter picks none: an order begun. */
+  await fresh(); await type(p, s.box && (await state(p)).box[0]); await tabIn(); await p.keyboard.press("Enter"); await paint(p);
+  s = await state(p); a = await at();
+  chk(s.target === "order" && s.order === 1 && a.id === "game-input" && a.state === "play" && a.same, `${pick}: with an order begun, Enter on a machine picks none and does what Enter does`, JSON.stringify({ s: s.target, order: s.order, a }));
+  /* A machine half typed. */
+  await fresh(); await press(o, tile(1)); await type(p, pick === "numbers" ? names[0].slice(0, 2) : names[0].slice(0, 2)); await tabIn(); await p.keyboard.press("Tab"); await p.keyboard.press("Enter"); await paint(p);
+  s = await state(p);
+  chk(s.target === "", `${pick}: with a machine half typed, Enter picks none and lets go as ever`, s.target);
+  /* A letter typed on a machine goes to the game. */
+  await fresh(); const first = (await state(p)).box[0]; await tabIn(); await type(p, first); await paint(p);
+  s = await state(p); a = await at();
+  chk(s.order === 1 && a.id === "game-input", `${pick}: a letter typed on a machine goes to the typing field and to the game`, JSON.stringify({ order: s.order, a }));
+  await fresh(); await tabIn();
+  for (let i = 0; i < 4; i++) await p.keyboard.press("Tab");
+  await paint(p); a = await at();
+  chk(a.id === "game-input" && a.state === "play", `${pick}: the last machine's Tab comes back to the typing field`, JSON.stringify(a));
+  /* Out of the machines any other way, the round pauses as before. */
+  await p.waitForTimeout(2100);
+  await fresh(); await tabIn(); await p.keyboard.press("Escape"); await paint(p);
+  chk((await at()).state === "pause", `${pick}: Escape on a machine pauses`, JSON.stringify(await at()));
+  await p.click("#gx-resume"); await p.waitForFunction(() => window.__ttGame.state === "play", null, { timeout: 8000 });
+  await fresh(); await tabIn(); await p.focus("#game-pause"); await paint(p);
+  chk((await at()).state === "pause", `${pick}: focus that leaves a machine for another thing pauses`);
+  await p.click("#gx-resume"); await p.waitForFunction(() => window.__ttGame.state === "play", null, { timeout: 8000 });
+
+  /* What a screen reader hears of a call for the person's own machine. */
+  await set(p, { calls: [{ caller: 2, holder: 0, at: 1 }] }); await p.waitForTimeout(500);
+  const heard = await p.evaluate(async () => {
+    const { run: S, hand } = window.__ttCrew, o = S.orders[0], said = [];
+    const watch = new MutationObserver((recs) => { for (const x of recs) for (const n of x.addedNodes) if (n.textContent.trim()) said.push(n.textContent.trim()); });
+    watch.observe(document.getElementById("gx-live"), { childList: true, subtree: true });
+    /* The mate's own hand may have been at it: whole again, one key short. */
+    o.lost.clear();
+    o.typed = o.text.length - 1;
+    S.targets[2] = { kind: "order" };
+    hand.key(2, o.text.at(-1));
+    await new Promise((r) => setTimeout(r, 1500));
+    watch.disconnect();
+    return { said, name: o.control.name, setting: o.control.settings[o.setting] };
+  });
+  /* A new order of the person's own may come in the same moment. */
+  const lines = heard.said.filter((t) => !t.startsWith("New order"));
+  chk(lines.join(" | ") === `The ${heard.name} rang. Set it to ${heard.setting}.`, `${pick}: a call that rings the person's machine is heard as one line, the ring`, heard.said.join(" | "));
+  chk(!errors.length, `${pick}: Tab and speech: no console errors`, errors.join(" | "));
+  await o.ctx.close();
+}
+
+/* The key's own corner: of every kind of machine, the cap covers no part of
+   the drawing and no word, and no name takes a line more than it did. */
+for (const [width, height, scheme] of [[390, 480, "light"], [320, 340, "dark"], [360, 389, "light"], [390, 844, "light"], [1440, 900, "dark"]]) {
+  const trial = await open("numbers", { width, height, scheme, scale: SHOTS ? 2 : 1 }), plain = await open("", { width, height, scheme });
+  const all = await trial.p.evaluate(async () => {
+    const { CONTROLS } = await import("/assets/js/games/crew-typed.js"), { KIND_NAMES } = await import("/assets/js/games/crew-controls.js");
+    const list = CONTROLS.filter((c) => !"sopt".includes(c.name[0]));
+    /* Of each kind, the longest name; then every name, for its lines. */
+    const kinds = KIND_NAMES.map((k) => list.filter((c) => c.kind === k).sort((a, b) => b.name.length - a.name.length)[0]).filter(Boolean);
+    return { kinds: kinds.map((c) => c.name), count: KIND_NAMES.length, names: list.map((c) => c.name) };
+  });
+  const measure = (p) => p.evaluate(() => [...document.querySelectorAll(".gx-crew__panel li")].map((li) => {
+    const t = li.querySelector(".ctl"), name = t.querySelector(".ctl-name"), cap = t.querySelector(".gx-crew__cap"), bell = t.querySelector(".ctl-bell");
+    /* The bell as it stands, not in mid swing. */
+    bell.style.animation = "none";
+    const boxes = (node) => { const r = document.createRange(); r.selectNodeContents(node); return [...r.getClientRects()]; };
+    const hit = (a, b) => a.left < b.right - 0.5 && a.right > b.left + 0.5 && a.top < b.bottom - 0.5 && a.bottom > b.top + 0.5;
+    const out = { name: name.textContent, kind: t.dataset.kind, lines: new Set(boxes(name).map((q) => Math.round(q.top))).size, over: [], bell: getComputedStyle(bell).display !== "none" && boxes(name).some((q) => hit(bell.getBoundingClientRect(), q)) };
+    if (!cap) return out;
+    const c = cap.getBoundingClientRect(), tr = t.getBoundingClientRect();
+    if (hit(c, t.querySelector(".ctl-art").getBoundingClientRect())) out.over.push("drawing");
+    for (const e of t.querySelectorAll(".ctl-art svg *:not(g):not(clipPath):not(clipPath *)")) if (hit(c, e.getBoundingClientRect())) { out.over.push("a part of the drawing"); break; }
+    for (const w of t.querySelectorAll(".ctl-name, .ctl-word")) if (boxes(w).some((q) => hit(c, q))) out.over.push(w.textContent);
+    if (c.left < tr.left - 0.5 || c.top < tr.top - 0.5 || c.left - tr.left > 8 || c.top - tr.top > 8) out.over.push("not in the corner");
+    return out;
+  }));
+  const bad = [], more = [], rang = [], kinds = new Set();
+  const show = async (names, n, rung) => {
+    for (const o of [trial, plain]) await set(o.p, { panel: names, open: rung ? names.slice(0, n).map((_, at) => ({ holder: 0, at, rang: true })) : [] });
+    await trial.p.waitForTimeout(220);
+    return [await measure(trial.p), await measure(plain.p)];
+  };
+  for (const n of [4, 6]) {
+    for (const [list, rung] of [[all.kinds, false], [all.kinds, true], [all.names, false], [all.names, true]]) {
+      for (let i = 0; i < list.length; i += n) {
+        const names = list.slice(i, i + n);
+        while (names.length < n) names.push(list.find((x) => !names.includes(x)));
+        const [mine, was] = await show(names, n, rung);
+        mine.forEach((m, k) => {
+          kinds.add(m.kind);
+          if (m.over.length) bad.push(`${n} ${m.name}: ${m.over.join()}`);
+          if (m.lines > was[k].lines) more.push(`${n} ${m.name}`);
+          if (m.bell && !was[k].bell) rang.push(`${n} ${m.name}`);
+        });
+        if (SHOTS && list === all.kinds && i === 0 && !rung) await trial.p.screenshot({ path: `${SHOTS}/numbers-${width}x${height}-caps${n}.png` });
+      }
+    }
+  }
+  const tag = `${width} by ${height}`;
+  chk(kinds.size === all.count && !bad.length, `${tag}: all ${all.count} kinds, four and six: the cap stands in the corner, over no drawing and no word`, `${kinds.size}; ${[...new Set(bad)].slice(0, 6).join(" | ")}`);
+  chk(!more.length, `${tag}: no name takes a line more than without the trial`, [...new Set(more)].slice(0, 8).join(" | "));
+  chk(!rang.length, `${tag}: no bell lies on a name that was clear of it`, [...new Set(rang)].slice(0, 8).join(" | "));
+  chk(!trial.errors.length && !plain.errors.length, `${tag}: caps: no console errors`, [...trial.errors, ...plain.errors].join(" | "));
+  await trial.ctx.close();
+  await plain.ctx.close();
+}
+
 /* Without the query nothing of the trial is on the page. */
 {
   const o = await open("", { width: 1440, height: 900 });
-  const n = await o.p.evaluate(() => document.querySelectorAll(".gx-crew__cap, .gx-crew__pickrow, .gx-crew__tileclock, .gx-crew__face, .gx-crew--pick, .gx-crew [role=button]").length);
+  const n = await o.p.evaluate(() => document.querySelectorAll(".gx-crew__cap, .gx-crew__pickrow, .gx-crew__tileclock, .gx-crew__face, .gx-crew--pick, .gx-crew [role=button], .gx-crew__hit, [data-gx-stay]").length);
   chk(n === 0, "with no query there is nothing of the trial", n);
   await o.ctx.close();
 }

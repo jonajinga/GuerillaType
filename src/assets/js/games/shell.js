@@ -1301,13 +1301,16 @@ export function runGame(game) {
   document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
   window.addEventListener("blur", () => pause());
   window.addEventListener("pagehide", () => pause());
-  el.input.addEventListener("blur", () => {
-    /* Closing a phone's keyboard, or tabbing away: pause, unless focus
-       went to the arena's own Pause, which pauses anyway. */
-    setTimeout(() => {
-      if ((state === "play" || state === "count") && document.activeElement !== el.input) pause();
-    }, 0);
-  });
+  /* A part of the arena a game lets focus rest on while it plays
+     (data-gx-stay): focus on it does not pause the round. */
+  const stays = (node) => !!node && el.arena.contains(node) && node.hasAttribute("data-gx-stay");
+  const pauseIfLeft = () => setTimeout(() => {
+    if ((state === "play" || state === "count") && document.activeElement !== el.input && !stays(document.activeElement)) pause();
+  }, 0);
+  /* Closing a phone's keyboard, or tabbing away: pause, unless focus
+     went to the arena's own Pause, which pauses anyway. */
+  el.input.addEventListener("blur", pauseIfLeft);
+  el.arena.addEventListener("focusout", (e) => { if (e.target.hasAttribute("data-gx-stay")) pauseIfLeft(); });
 
   /* ---- buttons ---- */
   el.startBtn.addEventListener("click", () => begin());
