@@ -165,7 +165,8 @@ function pacerMark() {
   m.innerHTML = `${icon("pacer")}<span>Pacer</span>`;
   return m;
 }
-const PACER_SAID = ", a pacer, run by the site";
+/* Said after its name, as ", recording" is said of a recording. */
+const PACER_SAID = ", pacer";
 
 const speed = (wpm) => speedText(Number(wpm) || 0, speedUnit());
 const wordsOfBoard = (board) => { const sp = boardSpec(board); return (sp && sp.words) || 25; };
