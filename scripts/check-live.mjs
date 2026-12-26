@@ -2292,8 +2292,8 @@ async function browserHalf() {
           const mid = await pG.evaluate(() => ({ marks: document.querySelectorAll("#tt-lr-track .race-track__mark").length, carets: document.querySelectorAll(".tt-pace-caret").length }));
           chk(mid.marks === 2 && mid.carets === 1, "the race starts by itself, with the recording on the track and in the text", JSON.stringify(mid));
           /* Live is said only of a race with a person in it (RC1). */
-          const said = await pG.evaluate(() => ({ bar: document.getElementById("tt-lr-bar").innerText.replace(/\s+/g, " ").trim(), page: document.body.innerText }));
-          chk(!/\bLive\b/.test(said.bar) && /\d+ words/.test(said.bar) && /Race: \d+ words, with 1 other\./.test(said.page) && !/Live race:/.test(said.page), "a race against a recording alone is not called Live, in its bar or its caption", JSON.stringify(said.bar));
+          const said = await pG.evaluate(() => ({ bar: document.getElementById("tt-lr-bar").innerText.replace(/\s+/g, " ").trim(), page: document.body.innerText, icon: [...document.querySelectorAll("#tt-lr-bar .live-mark svg")].some((x) => x.checkVisibility()) }));
+          chk(!/\bLive\b/.test(said.bar) && !said.icon && /\d+ words/.test(said.bar) && /Race: \d+ words, with 1 other\./.test(said.page) && !/Live race:/.test(said.page), "a race against a recording alone is not called Live, in its bar or its caption, and the bar has no broadcast mark", JSON.stringify([said.bar, said.icon]));
           await typeIt(pG, 60, 140);
           await pG.waitForFunction(() => /^You finished/.test((document.getElementById("tt-lr-verdict") || {}).textContent || ""), null, { timeout: 60000 });
           await pG.waitForSelector("#tt-lr-chart", { timeout: 20000 });
