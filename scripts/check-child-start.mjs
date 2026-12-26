@@ -370,6 +370,8 @@ else {
         const cdp = await c.newCDPSession(p);
         await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
         await p.tap('[data-stop="find-nirldh"]'); await until(p, "Find the N.");
+        /* A child presses once the hand has come to the key; before that the place is still being drawn for the first time. */
+        await p.waitForSelector(".fk__cap.is-lit .fk__hand"); await p.waitForTimeout(300);
         await p.evaluate(() => { window.__ms = []; addEventListener("keydown", () => { const t = performance.now(); requestAnimationFrame(() => requestAnimationFrame(() => window.__ms.push(performance.now() - t))); }, true); });
         for (let i = 0; i < 12; i++) { const k = await readUntil(() => p.textContent("#fk-small"), (t) => !!t); await p.keyboard.press(k); await p.waitForTimeout(900); }
         const all = await p.evaluate(() => window.__ms), ms = all.slice(0, 11).sort((a, b) => a - b);
