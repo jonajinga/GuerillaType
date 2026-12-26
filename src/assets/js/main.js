@@ -555,6 +555,7 @@ const map = {
   "practice-keep-the-fire": () => import("./pages/keep-the-fire-boot.js" + _v),
   "practice-star-by-star": () => import("./pages/star-by-star-boot.js" + _v),
   "practice-world-by-world": () => import("./pages/world-by-world-boot.js" + _v),
+  "practice-off-the-earth": () => import("./pages/off-the-earth-boot.js" + _v),
   "practice-all-hands": () => import("./pages/all-hands-boot.js" + _v),
   "practice-coming-to-light": () => import("./pages/coming-to-light-boot.js" + _v),
   "practice-fireworks": () => import("./pages/fireworks-boot.js" + _v),

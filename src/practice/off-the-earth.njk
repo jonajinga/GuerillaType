@@ -1,0 +1,13 @@
+---
+layout: layouts/base.njk
+permalink: /practice/off-the-earth/
+title: "Off the Earth: type the story of people in space"
+description: "Each line brings a scene: a bright ball that beeped, a dog in a window, a crew that saw the Earth rise. The first chapter goes from 1957 to 1969."
+hideBreadcrumbs: true
+hidePageHeader: true
+pageSlug: practice-off-the-earth
+gameId: offtheearth
+typed: true
+---
+{% for g in games %}{% if g.id == gameId %}{% include "partials/game-shell.njk" %}{% endif %}{% endfor %}
+<script type="module" src="/assets/js/pages/off-the-earth-boot.js?v={{ cssVersion }}"></script>
