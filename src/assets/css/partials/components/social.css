@@ -49,6 +49,7 @@
 .person-body{display:none}
 [data-body-alone] > .person-body{display:block;flex:none;--pic-ink:var(--fg-0);--pic-paper:var(--bg-0);height:var(--body-h,13rem);min-width:calc(var(--body-h,13rem)*.62);line-height:0}
 [data-body-alone] > .person-body svg{display:block;height:100%;width:auto;max-width:100%;margin-inline:auto;overflow:visible}
+[data-body-alone] > .person-body[data-turned] svg{transform:scaleX(-1)}
 [data-body-alone] > .person-body ~ .disc{display:none}
 /* A rank (plans/guerrilla-theme.md, items 1 and 2; social/rank-tag.js):
    its insignia and name before a codename, ink and paper the theme's and

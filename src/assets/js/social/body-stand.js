@@ -54,6 +54,8 @@ export function standBody(host, handle, pic, { worn, body, size = 208, turned = 
   const row = host.parentElement;
   if (row) row.toggleAttribute("data-body-alone", mark);
   host.setAttribute("aria-hidden", "true");
+  /* Turned to face left, the drawing is mirrored by the styles; a flag in it is mirrored back by the figure, so it never reads backwards. */
+  host.toggleAttribute("data-turned", !!turned && mark);
   if (!mark) { stood.delete(host); if (seen) seen.unobserve(host); host.textContent = ""; delete host.dataset.stood; return false; }
   stood.set(host, { m: p, worn: Array.isArray(worn) ? worn : wornBy(handle), body: typeof body === "string" ? body : bodyBy(handle), size, turned });
   if (typeof IntersectionObserver !== "function") { draw(host); return true; }
