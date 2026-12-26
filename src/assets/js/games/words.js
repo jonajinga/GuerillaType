@@ -115,6 +115,17 @@ export function chosenList() {
   return oneOfMix((p.settings && p.settings.language) || "en-1k", (id) => /^[a-z]{2}-/.test(id));
 }
 
+/* What loadWords last found for a game, for a page that cannot wait: a round's
+   keys are chosen in the tap that starts it. Null until it is known. */
+const got = new Map();
+export const wordsGot = (game) => { const src = got.get(game); return src && src.wanted === listLang(chosenList()) ? src : null; };
+/* The letters a round asks for: those of its words, and the game's own. */
+const lettersIn = new WeakMap();
+export function roundLetters(src, own = "") {
+  if (!lettersIn.has(src.words)) lettersIn.set(src.words, [...new Set(src.words.join(""))].join(""));
+  return [...new Set(lettersIn.get(src.words) + own)].join("");
+}
+
 /* The words for one game ("catch", "race", "boss" or "stars"): { words, lang,
    wanted, why }. `lang` is the language the words are in, `wanted` the
    language of the person's list, and `why` says why they differ:
@@ -122,6 +133,11 @@ export function chosenList() {
    for), "unread" (it could not be read) or "rtl" (it is written right
    to left). Never rejects. */
 export async function loadWords(game) {
+  const src = await findWords(game);
+  got.set(game, src);
+  return src;
+}
+async function findWords(game) {
   const wanted = listLang(chosenList());
   let why = null;
   /* The games draw their words left to right; a language written the
