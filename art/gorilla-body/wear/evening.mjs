@@ -2,6 +2,7 @@
 import { F, S, Z, WEAR3, WEAR_SIDE, blob, curve, pt, mix, LINE, lo } from "./shared.mjs";
 
 export const IDS = Object.freeze(["waistcoat"]);
+export const FAMILY = Object.freeze({ id: "evening", name: "Evening", garments: IDS });
 
 /* The front and the side wear the same colors. */
 const COLORS = {

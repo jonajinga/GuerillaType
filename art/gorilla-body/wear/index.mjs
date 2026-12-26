@@ -1,12 +1,23 @@
 /* Every family of garments. Import this before asking body(), side(), or
-   whole() for one of them. */
-import { IDS as camp } from "./camp.mjs";
-import { IDS as winter } from "./winter.mjs";
-import { IDS as rain } from "./rain.mjs";
-import { IDS as evening } from "./evening.mjs";
-import { WEAR_SIDE } from "./shared.mjs";
+   whole() for one of them. A family is a file of this folder that exports
+   FAMILY = { id, name, garments: [ids] }; one listed here whose file is not
+   written yet is skipped. */
+import { WEAR3, WEAR_SIDE } from "./shared.mjs";
 
-export const FAMILIES = Object.freeze({ camp, winter, rain, evening });
-/* The order garments are drawn over each other, lowest first, from each one's
-   z. side() draws in it; the front draws in the order the caller lists. */
-export const LAYER = Object.freeze(Object.values(FAMILIES).flat().sort((a, b) => (WEAR_SIDE[a]?.z ?? 0) - (WEAR_SIDE[b]?.z ?? 0)));
+const NAMES = ["camp", "field", "winter", "rain", "workshop", "sport", "parade", "evening", "desk"];
+const load = async (name) => {
+  try { return (await import(`./${name}.mjs`)).FAMILY; }
+  catch (e) {
+    /* Not written yet: say nothing. Anything else wrong with it is said, and the rest still load. */
+    if (!(e && e.code === "ERR_MODULE_NOT_FOUND" && String(e.message).includes(`/${name}.mjs`))) console.warn(`wear/${name}.mjs did not load:`, e);
+    return null;
+  }
+};
+const loaded = (await Promise.all(NAMES.map(load))).filter(Boolean);
+
+export const FAMILIES = Object.freeze(Object.fromEntries(loaded.map((f) => [f.id, f])));
+/* The order garments are drawn over each other, lowest first, from the z of
+   each one's side drawing. The front reads the same z from its own entry. */
+const ids = loaded.flatMap((f) => f.garments), z = (id) => WEAR_SIDE[id]?.z ?? WEAR3[id]?.z ?? 0;
+for (const id of ids) if (WEAR3[id] && WEAR_SIDE[id]) WEAR3[id].z = WEAR_SIDE[id].z;
+export const LAYER = Object.freeze([...ids].sort((a, b) => z(a) - z(b)));
