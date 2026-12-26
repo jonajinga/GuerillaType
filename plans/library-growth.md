@@ -168,3 +168,26 @@ So two limits come into sight, and they are not alike:
 - *Risk.* A page that is wrong for one book is wrong for all of them. The poems will have run this way for some weeks by then.
 
 **The repository is the other limit.** Every book's text stays in it, by decision. At 0.2 MB a book, 500 more books add about 100 MB to a copy that is 935 MB today. GitHub asks that a repository stay under 5 GB, so this is slow to matter, but every new copy of the site takes longer to fetch.
+
+## A book's page from a function: who gets what (December 26, 2026)
+
+Asked for by the coordinating session before anything is built. Measured on a build with accounts on and 2,058 books: 21,923 files, of which 12,299 are sent to the site's host. That is 701 short of our 13,000. The last 354 files sent were 51 books and 303 of other work, so at this pace the limit comes in two or three batches, and not at 2,300 books.
+
+**Two things in the design above are wrong.**
+
+- *A cached page still costs a call.* The host's own pages say that a function runs before its cache, so every view counts, and what the cache saves is the work and not the call.
+- *Four hundred built pages cannot be spared.* Once `/library/*` goes to a function, a built page under it does too, unless `src/_routes.json` leaves it out by name. That file takes 100 rules in all, and we use 19. About 80 books could be spared.
+
+**Who gets what.**
+
+- *A crawler* gets the whole page, as now: title, description, address, structured data, chapters, and text, with no script to run. A book that is not there is a true 404. Reading all 2,058 books is 2,058 calls, so ten crawlers in a day are some 20,000.
+- *A reader offline* sees no change. The service worker keeps each page a person has opened, whoever made it, until the next deploy, and the book's text beside it. One fault to avoid: a page sent out empty because the data host did not answer must not be the copy that is kept.
+- *A slow phone* downloads the same page: 160 KB, or 44 KB as sent. The first view in a region also waits for the data host, about a tenth of a second by estimate. Later views there wait only for the function.
+
+**The day's calls.** The free plan allows 100,000 a day, for the site's functions and the account service together, and starts again at midnight UTC. How many are used now I have not looked up. Past the limit the host serves the built files alone, so every book without one would be a 404 until midnight. A rule in `_redirects` might send the empty page in its place, but that must be tried on a preview first.
+
+**The work of one call.** Ten milliseconds are allowed. On this machine the page's sum takes 0.2 ms, and reading the largest outline (about 400 KB) 0.4 ms. Writing the parts into a page of 160 KB can only be measured on the host.
+
+**The cache.** The finished page is kept for a day, by its address and the build's sum, so a new build never sends an old page. It is kept in each data center apart. A browser asks again after five minutes, where today it asks every time.
+
+**What I recommend.** Do not build it yet. The host takes 20,000 files, and 13,000 is our own number. Raising it to 16,000 gives room for 3,701 more files, costs no calls, and leaves 4,000 free under the host's limit. A built page cannot run out of calls at noon. The function is then worth building near 15,000 files sent, and only with the day's use looked up first. The 13,000 was set on purpose ([poems.md](poems.md), the sixth of the decisions), so raising it is a decision to be made and not a repair.

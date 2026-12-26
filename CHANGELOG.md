@@ -8,6 +8,8 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Every book holds every word it was given (0 missing, 0 extra). Two second readers (coding agents, not people) read samples of all, and what they found was mended in the books' rows. Two more checked the notes on the authors, and one the descriptions and the years. The books were not read whole.
 - Left out, since the bar is whole texts only: Montaigne's _Essays_, whose page has lost its four Greek phrases; Schopenhauer's _Essays_, whose page says that its accents were lost; Mary Kingsley's _Travels in West Africa_, which is her own abridgment; the shorter _Granny's Wonderful Chair_ (the fuller page is used); Santayana's _The Sense of Beauty_, whose page marks no chapters; and three whose translation or parts were in doubt.
 - _Uncle Remus_ is among the short fiction and the myths, not on the children's shelf.
+- `child-start` counts Today's six picks without the daily picture, which stands beside them since release 938.
+- plans/library-growth.md says what a book's page from a function would cost, corrects two points of the older design, and recommends raising the limit of files sent instead.
 
 ## Release 997: colors for the bandana, the hat, and the scarf (2026-12-26)
 
