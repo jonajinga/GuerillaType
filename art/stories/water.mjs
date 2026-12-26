@@ -96,9 +96,9 @@ ${MORE(`${el("waterd", 640, 524, 66, 12, ' opacity=".5"')}${g("translate(640 524
 ${BEAD(752, 520, 13)}`);
 
 /* ---------- The thousand cups: 25 rows of 40 ---------- */
-const CUP = "M1.6 3H13.4L11.4 18H3.6Z", PAT = (id, c) => `<pattern id="~${id}" width="15" height="21" patternUnits="userSpaceOnUse" x="330" y="14"><path d="${CUP}" fill="${v(c)}" stroke="${v("cupl")}" stroke-width="1"/></pattern>`;
-const FILL = (id, x, y, n, rows = 1) => `<rect x="${330 + x * 15}" y="${14 + y * 21}" width="${n * 15}" height="${rows * 21}" fill="url(#~${id})"/>`;
-const CUPS = k("cups", `${FULL("page")}${k("cs9", `${FILL("cs", 0, 0, 40, 24)}${FILL("cs", 0, 25, 5)}`)}${k("cr3", `${FILL("ci", 5, 25, 17)}${FILL("cg", 22, 25, 17)}${FILL("cl", 39, 25, 1)}${p("mol", "M918.4 550.5H926.6L926 557H919Z")}`)}`);
+const CUP = "M1.6 3H13.4L11.4 18H3.6Z", PAT = (id, c, line = "cupl", w = 1) => `<pattern id="~${id}" width="15" height="21" patternUnits="userSpaceOnUse" x="330" y="6"><path d="${CUP}" fill="${v(c)}" stroke="${v(line)}" stroke-width="${w}"/></pattern>`;
+const FILL = (id, x, y, n, rows = 1) => `<rect x="${330 + x * 15}" y="${6 + y * 21}" width="${n * 15}" height="${rows * 21}" fill="url(#~${id})"/>`;
+const CUPS = k("cups", `${FULL("page")}${k("cs9", `${FILL("cs", 0, 0, 40, 24)}${FILL("cs", 0, 25, 5)}`)}${k("cr3", `${FILL("ci", 5, 25, 17)}${FILL("cg", 22, 25, 17)}${FILL("cl", 39, 25, 1)}${p("mol", "M918.4 542.5H926.6L926 549H919Z")}`)}`);
 
 /* ---------- The face of the sea, near ---------- */
 const NEAR = [...Array(12)].flatMap((_, r) => [...Array(52)].map((_, c) => [-30 + c * 26 + (r % 2) * 13 + ((c * 7 + r * 5) % 5) - 2, 352 + r * 24 + r0(6 * Math.sin(c * 0.55 + r * 0.2)) + ((c * 3 + r * 7) % 5) - 2]));
@@ -160,7 +160,7 @@ const VIEWS = { mouth: MOUTH, land: LANDV, cups: CUPS, face: FACE, dish: DISH, s
 const TG = (x, y, t, c = "ink0", a = "middle") => T(x, y, 27, t, c, a);
 const PLATE = (x, y, w, t) => rect("white", x - w / 2, y - 28, w, 38, 6) + TG(x, y, t);
 const NAMES = {
-  cups: `${LESS(TG(630, 606, "965 in the oceans", "ink"))}${MORE(`${TG(522, 606, "17 ice", "ink")}${TG(757, 606, "17 in the ground", "ink")}${TG(931, 606, "1", "ink", "end")}`)}`,
+  cups: `${LESS(TG(630, 592, "965 in the oceans", "ink"))}${MORE(`${TG(522, 580, "17 ice", "ink")}${TG(757, 580, "17 in the ground", "ink")}${l("ink", 3, "M922 556V592")}${TG(938, 616, "1 all the rest", "ink", "end")}`)}`,
   face: MORE(`${PLATE(742, 554, 76, "salt")}`),
   lens: `${TG(432, 498, "rain")}${PLATE(624, 498, 96, "cloud")}`,
   dish: `${TG(470, 130, "1,000 g", "ink")}${TG(780, 390, "35 g", "ink")}`,
@@ -170,7 +170,7 @@ const NAMES = {
 };
 const CLIP = (id, s) => `<clipPath id="~${id}">${s}</clipPath>`;
 export const svg = `<svg class="wt-pic" viewBox="0 0 1260 630" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-<defs>${CLIP("sd", `<path d="${TOPL}C850 420 880 452 960 492S1200 540 1400 556L2700 590V1700H-1500Z"/>`)}${CLIP("gb", '<path d="M-1500 186H92C140 260 200 330 300 330S460 260 508 186H2700V1700H-1500Z"/>')}${CLIP("ga", `<path d="${GL}V-100H-1500Z"/>`)}${PAT("cs", "sea")}${PAT("ci", "snow")}${PAT("cg", "wet")}${PAT("cl", "page")}</defs>
+<defs>${CLIP("sd", `<path d="${TOPL}C850 420 880 452 960 492S1200 540 1400 556L2700 590V1700H-1500Z"/>`)}${CLIP("gb", '<path d="M-1500 186H92C140 260 200 330 300 330S460 260 508 186H2700V1700H-1500Z"/>')}${CLIP("ga", `<path d="${GL}V-100H-1500Z"/>`)}${PAT("cs", "cups")}${PAT("ci", "white", "cupi", 1.8)}${PAT("cg", "wet")}${PAT("cl", "page", "ink", 1.4)}</defs>
 ${Object.values(VIEWS).join("\n")}
 ${k("names", Object.entries(NAMES).map(([n, s]) => k(`n${n}`, s)).join(""))}</svg>`;
 
@@ -178,7 +178,7 @@ ${k("names", Object.entries(NAMES).map(([n, s]) => k(`n${n}`, s)).join(""))}</sv
 const S = ".wt-pic", sel = (n, ...xs) => (xs.length > 1 ? `:is(${xs.map((x) => `[data-${n}="${x}"]`).join()})` : `[data-${n}="${xs[0]}"]`);
 const on = (n, xs, c, css) => `${S}${sel(n, ...xs)} ${c}{${css}}`, HIDE = "opacity:0", SHOW = "opacity:1", all = Object.keys(VIEWS);
 const AT = { sea: [846, 412], air: [880, 262], cloud: [420, 74], snow: [404, 172], end: [500, 288], stream: [604, 356], high: [600, 170], drop: [808, 262] };
-export const css = `${S}{${vars(LIGHT)};--wt-ink0:#1B1A2A;--wt-white:#FBFAF7;--wt-gold:#F5B01C;--wt-goldd:#8A5A00;--wt-cupl:#7C879C}[data-theme="dark"] ${S}{${vars(DARK)}}${S}[data-by="day"]{color-scheme:light;${vars(LIGHT)}}
+export const css = `${S}{${vars(LIGHT)};--wt-ink0:#1B1A2A;--wt-white:#FBFAF7;--wt-gold:#F5B01C;--wt-goldd:#8A5A00;--wt-cupl:#7C879C;--wt-cups:#3F92C8;--wt-cupi:#3D6480}[data-theme="dark"] ${S}{${vars(DARK)}}${S}[data-by="day"]{color-scheme:light;${vars(LIGHT)}}
 @supports (color:light-dark(#000,#fff)){${S}{${vars(Object.fromEntries(Object.entries(LIGHT).map(([n, c]) => [n, `light-dark(${c},${DARK[n]})`])))}}}
 ${S}{display:block;width:100%;height:100%;background:${v("page")}}
 ${S} text{font-family:ui-sans-serif,system-ui,sans-serif;font-weight:700}
@@ -190,7 +190,7 @@ ${on("age", [1], ":is(.wt-t1,.wt-h1)", SHOW)}${on("age", [1], ":is(.wt-t0,.wt-h0
 ${on("wet", ["cloud", "snow"], ".wt-cs", SHOW)}${on("wet", ["sea", "snow"], ".wt-cr", SHOW)}${on("wet", ["snow"], ":is(.wt-fl,.wt-lens)", SHOW)}${S}${sel("view", "land")}${sel("wet", "snow")} .wt-nlens{opacity:1}${on("wet", ["mouth"], ".wt-cm", SHOW)}${on("arr", ["two"], ".wt-two", SHOW)}${on("arr", ["all"], ".wt-all", SHOW)}
 ${S} .wt-bead{transform:translate(846px,412px);transition:transform 1.4s ease-in-out,opacity .4s}${Object.entries(AT).map(([n, [x, y]]) => on("bead", [n], ".wt-bead", `transform:translate(${x}px,${y}px)`)).join("")}
 ${S} .wt-sink{transform:translate(551px,328px);transition:transform 1.6s ease-in-out}${on("step", [1], ".wt-sink", "transform:translate(711px,396px)")}
-${S}${sel("view", "cups")}${sel("step", 0)} .wt-cr3{opacity:.25}${S}${sel("view", "cups")}${sel("step", 1)} .wt-cs9{opacity:.25}
+${S}${sel("view", "cups")}${sel("step", 0)} .wt-cr3{opacity:.45}${S}${sel("view", "cups")}${sel("step", 1)} .wt-cs9{opacity:.5}
 ${["cups", "face", "dish", "ice", "layer"].map((n) => on("view", [n], `.wt-n${n}`, SHOW)).join("")}${S}${sel("view", "land")}${sel("arr", "two")} .wt-ntwo{opacity:1}
 ${S}.is-live${sel("view", "face")}${sel("step", 0)} .wt-off{animation:wt-off 2.4s ease-out 1}@keyframes wt-off{0%{transform:translate(-60px,170px)}}
 ${S}.is-live${sel("view", "speck")} .wt-come{animation:wt-come 2.4s ease-out 1}@keyframes wt-come{0%{transform:translate(-30px,-24px)}}
