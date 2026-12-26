@@ -41,7 +41,7 @@ const LIST = [
   { id: "a-2027-03-08-speeches", start: "2027-03-08", end: "2027-03-14", text: "Type the great speeches, word for word, from Lincoln to Douglass.", href: "/speeches/", label: "Speeches" },
   { id: "a-2027-03-15-drills", start: "2027-03-15", end: "2027-03-21", text: "Short drills for the keys that slow you down.", href: "/drills/", label: "Drills" },
   { id: "a-2027-03-22-spring", start: "2027-03-22", end: "2027-03-28", text: "Spring is here. Try a new layout, or a new font for typing, in Settings.", href: "/settings/", label: "Settings" },
-  { id: "a-2027-03-29-leagues", start: "2027-03-29", end: "2027-04-04", text: "Weekly leagues start every Monday: type, rise, and move up a league.", href: "/leagues/", label: "Leagues", accounts: true },
+  { id: "a-2027-03-29-leagues", start: "2027-03-29", end: "2027-04-04", text: "Weekly leagues start every Monday: type, rise, and move up a league.", href: "/rating/#week", label: "Leagues", accounts: true },
   { id: "a-2027-04-05-poetry-month", start: "2027-04-05", end: "2027-04-11", text: "April is poetry month. Type a poem a day.", href: "/poetry/", label: "Poetry" },
   { id: "a-2027-04-12-games", start: "2027-04-12", end: "2027-04-18", text: "Take a break with a typing game. Your bests are kept for each one.", href: "/games/", label: "Games" },
   { id: "a-2027-04-19-books", start: "2027-04-19", end: "2027-04-25", text: "Type a whole book, a page at a time. The site keeps your place.", href: "/library/", label: "Books" },

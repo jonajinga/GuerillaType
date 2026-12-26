@@ -171,14 +171,20 @@ console.log("\n## D. The site's source");
      before the Library in the owner's order (release 188), from the
      ACCOUNTS spread that holds it. */
   const compete = nav.slice(nav.lastIndexOf("...(ACCOUNTS", nav.indexOf('id: "compete"')), nav.indexOf('id: "library"'));
-  chk(/label: "Most improved"[\s\S]{0,400}?label: "Weekly leagues", href: "\/leagues\/"/.test(compete), "Weekly leagues is a row under Compete's Leaderboards, beside Most improved");
+  chk(/label: "Most improved"[\s\S]{0,400}?label: "Weekly leagues", href: "\/rating\/#week"/.test(compete), "Weekly leagues is a row under Compete's Leaderboards, beside Most improved, and opens Rating's This week");
   chk(/\.\.\.\(ACCOUNTS \? \[[\s\S]*?id: "leaderboards"/.test(compete), "Compete's Leaderboards, with its rows, only with accounts");
-  chk(/permalink: on \? "\/leagues\/" : false/.test(read("src/leagues.11tydata.js")), "the page is built only with accounts");
-  const page = read("src/leagues.njk");
-  chk(/href="\/guide\/weekly-leagues\/" aria-label="How the leagues work"/.test(page), "the information button opens the guide's Weekly leagues");
+  /* The league is the rating's week (plans/competing.md, release 4): a
+     part of the Rating page, at /rating/#week, and the old address leads
+     there. */
+  chk(!existsSync(join(ROOT, "src", "leagues.njk")) && /^\/leagues\/ \/rating\/#week 301$/m.test(read("src/_redirects")) && /^\/leagues \/rating\/#week 301$/m.test(read("src/_redirects")), "the league has no page of its own, and its old address leads to Rating's This week");
+  chk(/permalink: on \? "\/rating\/" : false/.test(read("src/rating.11tydata.js")), "the page is built only with accounts");
+  const whole = read("src/rating.njk");
+  const page = whole.slice(whole.indexOf('id="wl"'), whole.indexOf('id="rating-season-view"'));
+  chk(/data-view="season" aria-pressed="true">This season</.test(whole) && /data-view="week" aria-pressed="false">This week</.test(whole) && page.length > 500, "Rating has two parts, This season and This week, and the league is the second");
+  chk(/<a class="glist__row" href="\/guide\/weekly-leagues\/"><span class="glist__label">How the leagues work</.test(page), "a row opens the guide's Weekly leagues");
   chk(/>Join weekly leagues</.test(page) && />Leave weekly leagues</.test(page), "Join and Leave, one press each");
   chk(GROUPS.every(([k, label]) => page.includes(`id="wl-${k}-h">${label}<`)), "the three groups' headings");
-  chk(!/<a [^>]*class="[^"]*glist__row/.test(page) && !/inlineSvg "(?!chevron-left|info)/.test(page), "no row opens anything, and the only icons are Back and the information button");
+  chk((page.match(/<a [^>]*class="[^"]*glist__row/g) || []).length === 1 && !/inlineSvg "(?!chevron-right)/.test(page), "no other row opens anything, and the only icon is that row's chevron");
   const guideSrc = competePart("weekly-leagues");
   const guide = squash(guideSrc);
   const missingG = GUIDE.filter((s) => !guide.includes(s));
@@ -213,13 +219,13 @@ if (!built) {
     .replace(/&#39;|&#x27;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/[‘’]/g, "'"));
   const guide = text(site(GUIDE_ALL_FILE));
   const priv = text(site("privacy/index.html"));
-  const page = join(SITE, "leagues", "index.html");
+  const page = join(SITE, "rating", "index.html");
   if (!API) {
-    chk(!existsSync(page), "no Weekly leagues page");
+    chk(!existsSync(page) && !existsSync(join(SITE, "leagues", "index.html")), "no Weekly leagues page");
     chk(!/\/leagues\//.test(site("index.html")) && !/\/leagues\//.test(site("privacy/index.html")), "no row or link to it");
     chk(!/Weekly leagues/i.test(guide) && !/Weekly leagues/i.test(priv), "the guide and the privacy page say nothing of it");
   } else {
-    chk(existsSync(page), "the page is built");
+    chk(existsSync(page) && !existsSync(join(SITE, "leagues", "index.html")) && /id="?wl"?/.test(site("rating/index.html")), "the Rating page is built with the week in it, and no page at the old address");
     const compete = existsSync(join(SITE, "menu", "compete", "index.html")) ? (site("menu/compete/index.html").match(/<main\b[\s\S]*?<\/main>/) || [""])[0] : "";
     /* One of Compete's large places since the Apple way (release 131).
        Since release 537 the owner's order puts Head to head first (the
@@ -228,7 +234,7 @@ if (!built) {
        Ranked runs, then Race, Duels and Weekly leagues, then Leaderboards. */
     /* Since the second part of release 3 of plans/competing.md Compete's page holds a handful of links, and Weekly leagues is on Everything in Compete. */
     const competeAll = existsSync(join(SITE, "menu", "compete", "all", "index.html")) ? (site("menu/compete/all/index.html").match(/<main\b[\s\S]*?<\/main>/) || [""])[0] : "";
-    chk(/href="?\/race\/"?[\s\S]*?href="?\/leaderboards\/"?/.test(compete) && /href="?\/leagues\/"?/.test(competeAll), "Compete's page has Race and then Leaderboards, and Everything in Compete holds Weekly leagues");
+    chk(/href="?\/race\/"?[\s\S]*?href="?\/leaderboards\/"?/.test(compete) && /href="?\/rating\/#week"?/.test(competeAll), "Compete's page has Race and then Leaderboards, and Everything in Compete holds Weekly leagues");
     /* The built page shows a link as its words alone. */
     chk(GUIDE.map((s) => s.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")).every((s) => guide.includes(s)), "the guide's section is there");
     chk(PRIVACY.every((s) => priv.includes(s)), "and the privacy paragraph");
@@ -285,7 +291,7 @@ if (B && built && API) {
       await p.goto(`${B}/privacy/`, { waitUntil: "load" });
       await p.evaluate((s) => localStorage.setItem("tt:session.v1", s), session());
     }
-    await p.goto(`${B}/leagues/`, { waitUntil: "load" });
+    await p.goto(`${B}/rating/#week`, { waitUntil: "load" });
     await p.waitForFunction(() => { const s = document.getElementById("wl-status"); return s && (s.hidden || !/^Loading/.test(s.textContent)); }, null, { timeout: 10000 }).catch(() => {});
     return { ctx, p, puts };
   }

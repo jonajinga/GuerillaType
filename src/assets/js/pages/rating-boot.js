@@ -214,4 +214,31 @@ async function boot() {
   paintBoard(lb);
 }
 
+/* This season and This week (plans/competing.md, release 4). The weekly
+   league is the rating's week, so it is this page's second part: the
+   switch shows one or the other, /rating/#week opens on the week, and
+   the week's own script (pages/leagues-boot.js) is loaded when the week
+   is first shown. The page's own inline script has already put the
+   right part in view, so nothing moves when this runs. */
+function views() {
+  const seg = $("rating-view"), week = $("wl"), season = $("rating-season-view");
+  if (!seg || !week || !season) return;
+  let loaded = false;
+  const show = (view, write = true) => {
+    const w = view === "week";
+    week.hidden = !w;
+    season.hidden = w;
+    for (const b of seg.querySelectorAll("[data-view]")) b.setAttribute("aria-pressed", String((b.dataset.view === "week") === w));
+    if (w && !loaded) { loaded = true; import("./leagues-boot.js"); }
+    if (write) { try { history.replaceState(history.state, "", location.pathname + location.search + (w ? "#week" : "")); } catch { /* the address stays */ } }
+  };
+  seg.addEventListener("click", (ev) => {
+    const b = ev.target instanceof Element ? ev.target.closest("[data-view]") : null;
+    if (b) show(b.dataset.view);
+  });
+  window.addEventListener("hashchange", () => show(location.hash === "#week" ? "week" : "season", false));
+  show(location.hash === "#week" ? "week" : "season", false);
+}
+
+views();
 boot();

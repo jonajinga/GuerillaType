@@ -538,8 +538,6 @@ const PAGE_CSS_RULES = [
   [/^\/most-improved\/$/, "leaderboards"],
   // The weekly hour (release 63): the boards' column, a card and a grouped list.
   [/^\/weekly-hour\/$/, "leaderboards"],
-  // Weekly leagues (release 55): the boards' head and grouped lists.
-  [/^\/leagues\/$/, "leaderboards"],
   [/^\/u\/$/, "public"],
   // A private progress link (release 73), as a teacher sees it.
   [/^\/p\/$/, "profile"],
