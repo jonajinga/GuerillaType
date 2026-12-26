@@ -134,8 +134,9 @@ svg.i.s{width:16px;height:16px;vertical-align:-3px}
 .f .who2 .gr{height:130px}.f .who2 img{height:122px}
 .f .meet{grid-template-columns:1fr 1fr;gap:10px}
 .f .who2{padding:12px}.f .who2 h4{font-size:18px}.f .strip{font-size:12px;min-height:0}
-.path{width:100%;height:auto;display:block}
-.path text{font:500 13px var(--sans);fill:var(--fg-0)}
+.path{width:100%;height:auto;display:block;border-radius:8px}
+.peak{max-width:460px}
+.path text{font:500 12px var(--sans)}
 @container (min-width:900px){.f .meet{grid-template-columns:repeat(3,1fr)}.f .who2 .gr{height:190px}.f .who2 img{height:180px}.f .stage{height:330px}}
 .f .stage{height:200px}
 @media (prefers-reduced-motion:reduce){.run{will-change:auto}}
@@ -312,19 +313,66 @@ $("meet").innerHTML = MEET.map((m, k) => whoCard(k, isDark())).join("");
 if (!reduced) setInterval(() => { if (document.hidden) return; const now = performance.now(); document.querySelectorAll(".strip[data-k]").forEach((el) => { const k = +el.dataset.k, span = lines[k].ms + 1800; el.innerHTML = strip(k, now % span); }); }, 60);
 else document.querySelectorAll(".strip[data-k]").forEach((el) => { el.innerHTML = strip(+el.dataset.k, 1e9); });
 
-/* ---------- The climb, drawn ---------- */
-function climb(cols, mine, d) {
-  const N = 29, gap = 66, up = 112, r = 19, rows = Math.ceil(N / cols), W = cols * gap + 30, H = rows * up + 30;
-  const xy = (i) => { const row = Math.floor(i / cols), c = i % cols; return [30 + (row % 2 ? cols - 1 - c : c) * gap + r - 4, H - 30 - row * up]; };
-  let pts = "", stones = "";
-  for (let i = 0; i < N; i++) {
-    const [x, y] = xy(i), v = 10 + i * 5, done = v < mine, me = v === mine;
-    pts += `${x},${y} `;
-    stones += `<circle cx="${x}" cy="${y}" r="${r}" fill="${done ? "var(--fg-0)" : "var(--bg-0)"}" stroke="var(--fg-0)" stroke-width="${me ? 4 : 1.5}"/><text x="${x}" y="${y + 4.5}" text-anchor="middle" style="fill:${done ? "var(--bg-0)" : "var(--fg-0)"}">${v}</text>`;
-    if (me) stones += `<image href="${pic("you", d)}" x="${x - 17}" y="${y - r - 52}" height="50" width="34"/>`;
-    if (v === mine + 5) stones += `<image href="${pic("moss", d)}" x="${x - 17}" y="${y - r - 52}" height="50" width="34"/>`;
-  }
-  return `<svg class="path" viewBox="0 0 ${W} ${H}" role="img" aria-label="Your climb: marks from 10 to 150 wpm. You are at ${mine}. Moss waits at ${mine + 5}."><polyline points="${pts}" fill="none" stroke="var(--fg-0)" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/>${stones}</svg>`;
+/* ---------- The climb, painted ---------- */
+/* A mountain, with the path going up it: a camp in the woods at 10, the snow and a flag at 150.
+   The marks passed are lit. The person stands at their own mark, and Moss waits at the next. */
+const LEGS = [[[70, 548], [250, 512], 5], [[250, 512], [96, 458], 4], [[96, 458], [246, 404], 4], [[246, 404], [120, 350], 4], [[120, 350], [232, 296], 4], [[232, 296], [160, 240], 3], [[160, 240], [210, 186], 3], [[210, 186], [188, 86], 2]];
+const STONES = (() => { const out = []; LEGS.forEach(([a, b, n], k) => { for (let m = 0; m < n; m++) { const f = k ? (m + 1) / n : m / (n - 1); out.push([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]); } }); return out; })();
+function climb(mine, d, id) {
+  const rnd = (() => { let a = 0x2f6e2b1; return () => { a = (Math.imul(a ^ (a >>> 15), 0x2c1b3c6d) + 0x9e3779b9) >>> 0; return (a >>> 8) / 16777216; }; })();
+  const C = d
+    ? { sky0: "#0b1330", sky1: "#2b2f5c", sky2: "#5a4a72", far: "#1c2748", far2: "#263257", rock: "#3d4668", rock2: "#2a3152", shade: "#1e2440", snow: "#d3dcf2", snowS: "#8fa2cc", wood: ["#0c2526", "#123233", "#18403d"], ground: "#0f2423", path: "#e6d39a", lamp: "#ffc266", haze: "#8ea0d8", plate: "#10131f", ink: "#f1f1f1" }
+    : { sky0: "#7fbbe6", sky1: "#bfe0f2", sky2: "#fbe6c6", far: "#a7c2d8", far2: "#8fb0cb", rock: "#9c9ba6", rock2: "#7f808f", shade: "#666b82", snow: "#ffffff", snowS: "#c8dbee", wood: ["#1f4a3b", "#2c5f49", "#3a7558"], ground: "#5d7d52", path: "#fff3cf", lamp: "#ffab2e", haze: "#ffffff", plate: "#ffffff", ink: "#111111" };
+  const P = (pts) => pts.map((p) => p.join(",")).join(" ");
+  const n1 = (v) => (+v).toFixed(1);
+  const tree = (x, y, h, c) => { x = +x; y = +y; h = +h; return `<path d="M${n1(x)},${n1(y - h)}L${n1(x + h * 0.3)},${n1(y - h * 0.42)}H${n1(x + h * 0.16)}L${n1(x + h * 0.38)},${n1(y)}H${n1(x - h * 0.38)}L${n1(x - h * 0.16)},${n1(y - h * 0.42)}H${n1(x - h * 0.3)}Z" fill="${c}"/>`; };
+  let o = `<svg class="path" viewBox="0 0 360 620" role="img" aria-label="Your climb, a mountain path from a camp at 10 wpm to a flag at 150. You are at ${mine}. Moss waits at ${mine + 5}."><defs>
+    <linearGradient id="sk${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.sky0}"/><stop offset=".55" stop-color="${C.sky1}"/><stop offset="1" stop-color="${C.sky2}"/></linearGradient>
+    <linearGradient id="rk${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C.rock}"/><stop offset="1" stop-color="${C.rock2}"/></linearGradient>
+    <linearGradient id="hz${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.haze}" stop-opacity="0"/><stop offset=".5" stop-color="${C.haze}" stop-opacity="${d ? 0.16 : 0.5}"/><stop offset="1" stop-color="${C.haze}" stop-opacity="0"/></linearGradient>
+    <radialGradient id="gl${id}"><stop offset="0" stop-color="${C.lamp}" stop-opacity=".95"/><stop offset=".35" stop-color="${C.lamp}" stop-opacity=".45"/><stop offset="1" stop-color="${C.lamp}" stop-opacity="0"/></radialGradient>
+    <clipPath id="mt${id}"><polygon points="${P([[-10, 566], [40, 470], [78, 420], [104, 352], [140, 270], [160, 180], [188, 66], [214, 150], [236, 215], [268, 300], [300, 390], [334, 470], [372, 544], [372, 620], [-10, 620]])}"/></clipPath></defs>
+    <rect width="360" height="620" fill="url(#sk${id})"/>`;
+  if (d) { for (let k = 0; k < 46; k++) o += `<circle cx="${(rnd() * 360).toFixed(1)}" cy="${(rnd() * 300).toFixed(1)}" r="${(0.5 + rnd() * 0.8).toFixed(2)}" fill="#fff" opacity="${(0.35 + rnd() * 0.6).toFixed(2)}"/>`; o += `<circle cx="296" cy="74" r="20" fill="#f3efdc"/><circle cx="288" cy="68" r="17" fill="${C.sky0}" opacity=".0"/><circle cx="296" cy="74" r="38" fill="#f3efdc" opacity=".08"/>`; }
+  else o += `<circle cx="300" cy="96" r="26" fill="#fff6d8"/><circle cx="300" cy="96" r="52" fill="#fff6d8" opacity=".25"/><g fill="#fff" opacity=".9"><ellipse cx="74" cy="118" rx="38" ry="9"/><ellipse cx="96" cy="110" rx="24" ry="9"/><ellipse cx="270" cy="168" rx="30" ry="7"/></g>`;
+  /* the ranges behind */
+  o += `<polygon points="${P([[-10, 430], [30, 360], [66, 392], [108, 300], [150, 372], [220, 330], [262, 262], [310, 340], [372, 290], [372, 620], [-10, 620]])}" fill="${C.far}"/><polygon points="${P([[-10, 480], [48, 410], [92, 446], [250, 430], [300, 372], [372, 436], [372, 620], [-10, 620]])}" fill="${C.far2}" opacity=".85"/>`;
+  /* the mountain: its lit face, its shaded face, the folds, the snow */
+  o += `<g clip-path="url(#mt${id})"><rect x="-10" y="60" width="390" height="570" fill="url(#rk${id})"/>
+    <polygon points="${P([[188, 66], [196, 150], [186, 232], [206, 320], [196, 420], [222, 520], [214, 620], [372, 620], [372, 544], [334, 470], [300, 390], [268, 300], [236, 215], [214, 150]])}" fill="${C.shade}"/>
+    <g stroke="${C.shade}" stroke-width="5" opacity=".35" fill="none" stroke-linecap="round"><path d="M150,250L122,340L92,420"/><path d="M168,300L150,400L120,500"/><path d="M176,150L164,230"/></g>
+    <g stroke="${C.rock}" stroke-width="4" opacity=".3" fill="none" stroke-linecap="round"><path d="M230,260L262,360L296,450"/><path d="M214,330L240,430L262,540"/></g>
+    <polygon points="${P([[188, 66], [214, 150], [228, 192], [216, 184], [208, 206], [196, 180], [186, 214], [176, 186], [166, 208], [160, 180]])}" fill="${C.snow}"/>
+    <polygon points="${P([[188, 66], [214, 150], [228, 192], [216, 184], [208, 206], [196, 180], [194, 130]])}" fill="${C.snowS}"/>
+    <g fill="${C.snow}" opacity=".9"><path d="M150,236l8,-22l6,26z"/><path d="M228,236l8,-18l8,30z" fill="${C.snowS}"/><path d="M140,292l6,-14l5,16z"/></g>
+    <rect x="-10" y="300" width="390" height="120" fill="url(#hz${id})"/>
+    <rect x="-10" y="520" width="390" height="110" fill="${C.ground}"/></g>`;
+  /* the woods, thinning as they climb; a clearing for the camp */
+  const trees = [];
+  for (let k = 0; k < 150; k++) { const y = 452 + rnd() * 168, t = (y - 452) / 168, half = 30 + (y - 400) * 1.0, x = 185 + (rnd() * 2 - 1) * Math.min(190, half + 60); if (rnd() > 0.25 + t * 0.9) continue; if (Math.hypot(x - 52, (y - 552) * 1.6) < 36) continue; trees.push([x, y, 13 + t * 20 + rnd() * 6, C.wood[Math.floor(rnd() * 3)]]); }
+  trees.sort((a, b) => a[1] - b[1]);
+  const woods = trees.map((t) => tree(t[0].toFixed(1), t[1].toFixed(1), t[2].toFixed(1), t[3])).join("");
+  /* the path */
+  const line = P([LEGS[0][0], ...LEGS.map((l) => l[1])]);
+  const pathArt = `<polyline points="${line}" fill="none" stroke="${d ? "#000" : "#3b3f52"}" stroke-opacity=".35" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><polyline points="${line}" fill="none" stroke="${C.path}" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="1 6.5"/>`;
+  o += woods.slice(0, Math.floor(woods.length * 0)) + pathArt;
+  /* the camp at 10: a tent and a fire */
+  o += `<circle cx="64" cy="556" r="26" fill="url(#gl${id})"/><path d="M22,566L40,534L58,566Z" fill="${d ? "#c9b48a" : "#f1e2bd"}"/><path d="M40,534L46,566H34Z" fill="${d ? "#5d4a2c" : "#8a6a3a"}"/><path d="M58,566q3,-9 6,-13q4,6 5,13z" fill="#ff8a1f"/><path d="M61,566q2,-5 3.4,-7q2,3 2.6,7z" fill="#ffe08a"/><path d="M54,567h20" stroke="#4a3520" stroke-width="2.4" stroke-linecap="round"/>`;
+  /* trees over the foot of the path, so that it runs through the woods */
+  o += trees.filter((t) => t[1] > 566).map((t) => tree(t[0].toFixed(1), t[1].toFixed(1), t[2].toFixed(1), t[3])).join("") + trees.filter((t) => t[1] <= 566).map((t) => { const near = STONES.some((s) => Math.hypot(s[0] - t[0], s[1] - t[1] + t[2] * 0.5) < 16); return near ? "" : tree(t[0].toFixed(1), t[1].toFixed(1), t[2].toFixed(1), t[3]); }).join("");
+  /* the flag at 150 */
+  o += `<path d="M188,84V46" stroke="${d ? "#e9e9e9" : "#2a2a2a"}" stroke-width="2.2" stroke-linecap="round"/><path d="M189,47q10,2 20,-1q-4,6 0,12q-10,3 -20,1z" fill="#C8372D"/>`;
+  /* the marks */
+  let figs = "";
+  STONES.forEach(([x, y], k) => {
+    const v = 10 + k * 5, done = v < mine, me = v === mine, ten = v % 10 === 0;
+    if (done || me) o += `<circle cx="${x}" cy="${y}" r="${me ? 17 : 12}" fill="url(#gl${id})"/>`;
+    o += `<circle cx="${x}" cy="${y}" r="${ten ? 5.2 : 3.8}" fill="${done || me ? C.lamp : C.plate}" stroke="${d ? "#0b0d16" : "#2b2f3d"}" stroke-width="1.6"/>`;
+    if (ten || me) { const left = k > 0 && k % 2 === 0, w = v < 100 ? 24 : 30, under = me && !ten, px = under ? x - w - 6 : Math.max(2, Math.min(358 - w, x + (left ? -w - 8 : 8))), py = under ? y + 4 : y - 8; o += `<rect x="${px}" y="${py}" width="${w}" height="17" rx="5" fill="${C.plate}" stroke="${C.ink}" stroke-opacity=".5"/><text x="${px + w / 2}" y="${py + 12.6}" text-anchor="middle" style="fill:${C.ink};font-weight:${me ? 700 : 500}">${v}</text>`; }
+    if (me) figs += `<image href="${pic("you", d)}" x="${x - 16}" y="${y - 50}" height="48" width="32"/>`;
+    if (v === mine + 5) figs += `<image href="${pic("moss", d)}" x="${x - 16}" y="${y - 50}" height="48" width="32"/>`;
+  });
+  return o + figs + `</svg>`;
 }
 
 /* ---------- The boards ---------- */
@@ -348,9 +396,10 @@ const BOARDS = [
       <li><span>Lichen ${tagPacer}</span><span>46 wpm, 20.9 s</span></li><li class="me"><span>You</span><span>44 wpm, 21.8 s</span></li><li><span>Moss ${tagPacer}</span><span>44 wpm, 22.0 s</span></li><li><span>CalmHeron52 ${tagRec("December 12")}</span><span>41 wpm, 23.4 s</span></li></ol>
     <div class="card"><h4>You passed Moss at 44.</h4><span class="sub">Next, 45.</span></div></div>
     <div><button class="btn p" type="button" tabindex="-1">Again</button> <button class="btn q" type="button" tabindex="-1">Watch</button></div></div>${keys("compete")}` },
-  { h: "The climb", note: "The reason to come back tomorrow. A mark at every five from 10 to 150, drawn as a path. A person stands on one, and Moss waits on the next. It is theirs alone: on no board, with no coins, and on no page that others see.", f: (d, w) => `${head}<div class="pg">${back("Race")}<h3>Your climb</h3><div class="sub">7 marks passed. Moss waits at 50.</div>
-    ${climb(w > 900 ? 10 : 5, 45, d)}
-    <p class="sub">Only you see this.</p><div><button class="btn p" type="button" tabindex="-1">Race Moss at 50</button></div></div>${keys("compete")}` },
+  { h: "The climb", note: "The reason to come back tomorrow. A mountain, with a mark at every five from a camp in the woods at 10 to the snow and a flag at 150. The marks passed are lit. A person stands on their own, and Moss waits on the next. It is theirs alone: on no board, with no coins, and on no page that others see.", f: (d, w) => `${head}<div class="pg">${back("Race")}<h3>Your climb</h3><div class="sub">7 marks passed. Moss waits at 50.</div>
+    <div class="two"><div class="peak">${climb(45, d, (w > 900 ? "w" : "p") + (d ? "d" : "l"))}</div>
+    <div class="card"><h4>45 wpm</h4><span class="sub">You passed Moss at 45 yesterday. Pass at 50 to light the next mark.</span><span class="sub">Only you see this.</span></div></div>
+    <div><button class="btn p" type="button" tabindex="-1">Race Moss at 50</button></div></div>${keys("compete")}` },
   { h: "A leaderboard with pace marks", note: "A mark is a line, not a row. It has no place and no name, and it is said so to a screen reader. Marks show on a board of fewer than 30 people and are gone after that, with nothing to switch off.", f: (d) => `${head}<div class="pg">${back("Boards")}<h3>50 words</h3><div class="sub">Today, 4 typists</div>
     <ol class="rows" style="margin:0">${row(1, "SwiftOtter214", "", 71)}${mark(60)}${row(2, "CalmHeron52", "", 55)}${row(3, "You", "", 44, 1)}${mark(40)}${row(4, "QuietFinch9", "", 31)}${mark(20)}</ol>
     <p class="sub">16 wpm to the mark at 60.</p><div><button class="btn p" type="button" tabindex="-1">Try again</button></div></div>${keys("compete")}` },
