@@ -81,7 +81,7 @@ Opening look: "A small town in the morning, seen from a hill. One road runs out 
       page: M, "the collection of laws passed by a local governing body"
     - Source: M, "As long as they do not conflict with the laws of the state in which the municipality is located"
 12. **So a road through a town is under the laws of three levels of government.** (15) [T, W]
-    - 5: "The levels are local, state, and federal. Local means of one place, such as a town or a county."
+    - 5: "The levels are federal, state, and local. Local means of one place, such as a town or a county."
       page: T, "from local, to state, to Federal"
     - 14: "The post in this town has three plates, one for each level."
       page: none. It says only what the picture shows.
@@ -217,3 +217,5 @@ None of the six is a term of another unit.
 | that the governor is the head of the branch, or signs bills | No page of ours says so. |
 | which powers are the states' | It is argued over, and the lesson says so. |
 | the District of Columbia, the territories, and the tribal nations | They have laws of their own, and there was no room. No line says that the three levels are all there are. |
+
+**The pictures were read as well,** all 25 at both widths and in both themes, and signed on December 26, 2026, after six changes. The one that matters most: the ordinance had no gold seal while the laws of a state and of the country had one, so the town's level read as less. Now all three have it. The line of gold that joins the two rings at 8, 6 says that it is one law in both states, and no more.
