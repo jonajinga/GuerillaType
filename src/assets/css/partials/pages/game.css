@@ -589,6 +589,11 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-fire__plates{position:absolute;inset:0;pointer-events:none}
 .gx-fire__plate{position:absolute;left:0;top:0;padding:1px 8px;border-radius:var(--radius-sm);background:var(--bg-0);color:var(--fg-0);font-family:var(--font-typing);font-size:1.25rem;line-height:1.4;white-space:pre;will-change:transform;box-shadow:0 0 0 1px color-mix(in srgb, var(--fire-3) 45%, transparent)}
 .gx-fire__plate.is-far{opacity:.86}
+/* One fire kept by several people (together/fire.js): a word on another side is dim until it is in the light, and carries its seat's mark. */
+.gx-fire__plate.is-theirs{opacity:.55}
+.gx-fire__plate .tg-mark{width:11px;height:11px;margin-right:5px;vertical-align:-1px}
+.gx-fire__side{position:absolute;left:0;top:0;display:flex;align-items:center;gap:4px;padding:1px 6px;border-radius:var(--radius-sm);background:rgba(8,10,24,.62);color:#f1ead8;font-size:.8125rem;line-height:1.4;pointer-events:none}
+.gx-fire__side .tg-mark{width:11px;height:11px}
 .gx-fire__plate.is-target{box-shadow:0 0 0 2px var(--fire-2)}
 .gx-fire__plate--elder{font-weight:var(--fw-semibold)}
 .gx-fire__plate--gnats{padding:0;background:none;box-shadow:none}

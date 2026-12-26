@@ -157,7 +157,7 @@ async function tug() {
   await Promise.all([A.waitForURL(/together/), A.click('[data-group-action="play"]')]);
   await must(A, () => document.getElementById("tg-make-text").textContent === "Invite the camp" && !document.getElementById("tg-make").hidden);
   chk(/^Everyone in .+ will see the room you open\.$/.test(await A.textContent("#tg-note")), "G. from a camp's page, the room is offered to the camp", await A.textContent("#tg-note"));
-  await A.click('[data-tg-game="tug"]'); await look(A, "8-camp"); await A.click("#tg-make"); await A.waitForSelector("#tg-invite:not([hidden])");
+  await A.click("#tg-game"); await A.click('[data-tg-game="tug"]'); await look(A, "8-camp"); await A.click("#tg-make"); await A.waitForSelector("#tg-invite:not([hidden])");
   await F.goto(`${B}/camps/`);
   const open = await wait(F, () => { const v = document.querySelector('[data-group-action="play"] .glist__value'); return v && v.textContent === "A room is open"; });
   await look(F, "8-camp"); await Promise.all([F.waitForURL(/together/), F.click('[data-group-action="play"]')]);

@@ -125,8 +125,11 @@ export default {
   startSay: (mode) => (mode === "calm" ? "One creature at a time, and it waits for you. Type its word. Between waves, type the word of the card you want."
     : mode === "tonight" ? `Tonight's night, the same for everyone. ${BASE_SAY}` : mode === "watch" ? `There is no dawn. Keep the fire as long as you can. ${BASE_SAY}` : BASE_SAY),
 
-  async create(api, mode) {
-    const calm = mode === "calm", { stage, line } = api;
+  /* `seat`, when given, is a seat at one fire kept by several people
+     (together/fire.js): it brings the night, in the place of the rules of
+     the game alone, and the page of Play together holds the round. */
+  async create(api, mode, seat = null) {
+    const calm = mode === "calm", { stage } = api, line = api.line || document.getElementById("gx-line");
     stage.classList.add("gx-fire");
     stage.innerHTML = `<canvas class="gx-fire__wood"></canvas><div class="gx-fire__plates"></div>
       <p class="gx-fire__title" data-fire="title"></p>
@@ -141,7 +144,7 @@ export default {
     const dressing = Promise.resolve().then(() => loadDepotItems(worn)).catch(() => { /* the plain gorilla will do */ });
     const keeperOf = (o) => { try { return figureSvgWith(outfitSvgLoaded, { who: mark.who, band: mark.band, worn, ink: "#0b0f0e", paper: "#f1ead8", seed: "fire", ...o }); } catch { return null; } };
     const fire = fireNow(), own = (name) => (fire === "wood" ? name : `${name}-${fire}`);
-    const place = mode === "tonight" ? "clearing" : placeNow();
+    const place = mode === "tonight" || seat ? "clearing" : placeNow();
     const wood = createWood(stage.querySelector("canvas"), { reduced: api.reduced, keeperOf, fire, place });
     /* The clearing's kept picture is painted now, a piece at a time, while the
        words and the creatures load; it is ready when the round is shown. */
@@ -189,13 +192,16 @@ export default {
     }
     function paintPlate(c) {
       const p = plateFor(c);
-      const now = c.gnats ? c.gnats.join("") : `${c.done}|${c === s.target}|${c.text}`;
+      const now = c.gnats ? c.gnats.join("") : `${c.done}|${c === s.target}|${c.text}|${c.mark || ""}`;
       if (p.shown === now) return p;
       p.shown = now;
       if (c.gnats) p.el.innerHTML = c.gnats.map((g) => `<span class="gx-fire__gnat">${esc(g)}</span>`).join("");
       else {
         const text = [...c.text];
-        p.el.innerHTML = `<span class="gx-fire__done">${esc(text.slice(0, c.done).join(""))}</span>${esc(text.slice(c.done).join(""))}`;
+        /* At a fire kept by several people, a word of another side, or one someone has begun, carries that seat's mark. */
+        p.el.innerHTML = `${c.mark || ""}<span class="gx-fire__done">${esc(text.slice(0, c.done).join(""))}</span>${esc(text.slice(c.done).join(""))}`;
+        p.el.classList.toggle("is-theirs", !!c.dim);
+        if (p.mark !== (c.mark || "")) { p.mark = c.mark || ""; p.w = 0; }
         p.el.classList.toggle("is-target", c === s.target);
         if (!p.w || p.text !== c.text) { p.text = c.text; p.w = p.el.offsetWidth; p.h = p.el.offsetHeight; }
       }
@@ -295,7 +301,7 @@ export default {
       dawn() { if (!(api.score && api.score.tones)) sound("dawn"); title("Dawn", 4000); api.say("Dawn. The fire is still burning."); },
       out() { title("The fire is out", 4000); api.say("The fire is out."); },
     };
-    const game = night({
+    const game = seat ? seat.night({ same, on: (what, detail) => on[what](detail) }) : night({
       pace: api.pace || PACE.start, long: mode === "long", phone: api.width < 640, calm, plan, rand: drawn || api.rand || Math.random, elders: ELDERS, same,
       word: (kind, taken) => { const [min, max] = bySize ? bySize[SIZE_OF[kind] ?? 1] : kindOf(kind).letters; return pick({ min, max, avoid: taken }); },
       on: (what, detail) => on[what](detail),
@@ -361,6 +367,8 @@ export default {
       enter() { game.letGo(); paint(); return "handled"; },
       paintLine() {},
       resize() { wood.resize(...sizeNow()); flareBox = null; for (const p of plates.values()) p.x = null; },
+      /* Where a place in the wood is on the stage, for a seat's mark on its side. */
+      place: (c) => wood.place(c),
       summary(out) {
         const dawn = s.phase === "dawn";
         const kept = dawn ? s.waves : Math.max(0, s.wave - (s.phase === "rest" || s.phase === "go" ? 0 : 1));
@@ -394,7 +402,7 @@ export default {
       snapshot() {
         return {
           baked: wood.baked, held: wood.held, fireKind: fire, place, phase: s.phase, wave: s.wave, waves: s.endless ? 0 : s.waves, endless: s.endless, day: plan && plan.day ? plan.day : "", list: listed ? listNow() : "", bySize, kinds: plan && plan.kinds ? plan.kinds : null, logs: s.logs, points: s.score, flares: s.flares, flareAt: s.flareAt, combo: s.combo, light: game.light(), cards: s.cards.slice(), card: s.card, cardAt: s.cardAt, took: s.took.slice(), scattered: s.scattered, sparks: wood.sparks, fire: { ...wood.fire }, keeper: wood.keeper,
-          target: s.target ? s.target.id : null, creatures: s.creatures.map((c) => ({ id: c.id, kind: c.kind, text: c.text, done: c.done, p: c.p, gnats: c.gnats ? c.gnats.slice() : null })), consts: { LOGS, MOST_LOGS },
+          target: s.target ? s.target.id : null, creatures: s.creatures.map((c) => ({ id: c.id, kind: c.kind, text: c.text, done: c.done, p: c.p, gnats: c.gnats ? c.gnats.slice() : null, ...(seat ? { seat: c.seat, dim: !!c.dim, held: !!c.held } : {}) })), consts: { LOGS, MOST_LOGS },
         };
       },
     };

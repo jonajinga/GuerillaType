@@ -1,0 +1,297 @@
+/* Keep the Fire with several people: one fire, side by side (plans/
+   games-together.md, F1; plans/keep-the-fire.md, section 6, shape A).
+   Pure: the room (workers/api/src/play) runs this and decides, each
+   browser lays the same night out and draws from what the room says, and
+   scripts/check-balance.mjs plays it.
+
+   THE NIGHT IS LAID OUT FROM THE SEED before the first key: each
+   creature's wave, side, kind, angle and moments. The wood is shared out
+   in sides, one for each seat, and each side is sent creatures at its own
+   seat's pace, so everyone has a full job of their own size. What people
+   do decides only what is scattered.
+
+   WHOSE WORD. A creature outside the ring of light is its own side's.
+   Inside the ring any word is anyone's: this is where a quick hand helps
+   a slow one, at a cost to its own side. A word someone has begun is
+   theirs for a moment (CLAIM_MS), so two people do not spend themselves
+   on one word.
+
+   WHAT IS SHARED. One stack of logs, and one flare. A creature that
+   reaches the fire takes a log, a boar two. A wave that costs no log
+   mends one. With no logs the fire is out; after the last wave it is
+   dawn.
+
+   THE CLOCK HAS NO TICK. A creature's place is worked out from its
+   wave's start and the time. A wave's start is set when the wave before
+   it has ended, which is when its last creature is scattered or home, so
+   nobody waits on an empty wood. The room settles what fell due when a
+   message comes, and wakes by itself on a slow, even beat (WAKE_MS), so
+   that hearing a word never moves its alarm.
+
+   SEATS THE GAME PLAYS scatter their own creatures at moments drawn from
+   the seed, a few of them late, in the light, where a person may be
+   quicker. They are always named for what they are.
+
+   The room knows no words: a creature's word is drawn in the browser
+   from the common English words, the same for everyone (wordsFor). The
+   room bounds a word by its kind's fewest letters and the clock. */
+import { KINDS, LOGS, PACES, crossOf } from "./fire-rules.js";
+import { clampPace } from "./pace.js";
+import { draw } from "./raid-rules.js";
+
+export const SEATS = [2, 4];
+export const LEVELS = Object.freeze([1, 2.5, 4, 5.5, 7]);
+export const WAVE_MS = 40000;        // creatures come for this long
+export const REST_MS = 5000;         // between the last of a wave and the first of the next
+export const LEAD_MS = 1500;         // before the first creature of the night
+export const LIGHT = 0.45, IN_LIGHT = 0.75;
+export const CLAIM_MS = 2500;
+/* A creature at the fire waits this long for a word already on its way. */
+export const SETTLE_MS = 1500;
+export const WAKE_MS = 4000;
+export const FLARE = "flare";
+export const logsFor = (seats) => LOGS + 2 * (seats - 1);
+/* The logs a rest brings back: after a wave that cost some, and after one that cost none. */
+export const MEND = Object.freeze([0, 1]);
+/* How much of a seat's pace a wave asks of it: by the pace, and more with
+   each level. Measured with the scripted party of scripts/check-keep-the-
+   fire.mjs, so that two people at their own paces see dawn in nearly nine
+   nights of ten: kinder than the game alone, since a night among friends
+   should mostly end at dawn. Between two paces it follows the line between
+   them on a scale of doublings, as crossOf does. More is harder. */
+export const LOAD = Object.freeze([1.286, 1.175, 1.05, 1.015, 0.916, 0.855, 0.786, 0.73]);
+const RISE = 0.05;
+function loadOf(pace, level) {
+  const p = clampPace(pace);
+  let i = 0;
+  while (i < PACES.length - 2 && p > PACES[i + 1]) i++;
+  return LOAD[i] + (LOAD[i + 1] - LOAD[i]) * (Math.log(p / PACES[i]) / Math.log(PACES[i + 1] / PACES[i])) + RISE * (level - 1);
+}
+const COST = { moth: 5, beetle: 7.8, boar: 10.8 };
+/* What `by` holds for a creature: nobody yet, a seat's number, the fire, or the flare. */
+export const ALIVE = -1, HOME = 8, FLARED = 9;
+
+/* A seat's side of the wood, as angles: seat 0 has the left, and the
+   rest follow round by way of the top. */
+export function sideOf(seat, seats) {
+  const span = (Math.PI * 2) / seats, from = Math.PI - span / 2 + seat * span;
+  return { from, span, mid: from + span / 2 };
+}
+
+/* The night for these paces: { list, waves }. A creature is
+   { i, wave, seat, kind, at, born, ring, home, takes, min, max, seed },
+   its three moments in ms from its wave's start: when it comes out of
+   the dark, when it enters the light, and when it is at the fire. */
+export function layOut(seed, paces) {
+  const seats = paces.length, list = [];
+  LEVELS.forEach((level, wave) => {
+    const row = [];
+    paces.forEach((raw, seat) => {
+      const pace = clampPace(raw), keys = (pace * 5) / 60, cross = crossOf(pace), side = sideOf(seat, seats);
+      const r = (n, k) => draw(seed, 31, wave, seat, n, k);
+      let u = 400 * r(0, 9), n = 0;
+      while (u < WAVE_MS) {
+        const roll = r(n, 1), boar = level < 2 ? 0 : Math.min(0.3, 0.1 + level * 0.025);
+        const kind = n < 2 && wave === 0 ? "moth" : roll < boar ? "boar" : roll < boar + 0.42 - level * 0.012 ? "moth" : "beetle";
+        const whole = (KINDS[kind].cross * cross * 1000) / ((1 + 0.12 * (level - 1)) * (0.92 + 0.16 * r(n, 2)));
+        const ring = whole * (1 - LIGHT), home = ring + (whole * LIGHT) / IN_LIGHT;
+        row.push({ wave, seat, kind, at: side.from + side.span * (0.1 + 0.8 * r(n, 3)), born: Math.round(u), ring: Math.round(u + ring), home: Math.round(u + home), takes: KINDS[kind].takes, min: KINDS[kind].letters[0], max: KINDS[kind].letters[1], seed: 100 * r(n, 4) });
+        u += ((COST[kind] * 1000) / (keys * loadOf(pace, level))) * (0.7 + 0.6 * r(n, 5));
+        n++;
+      }
+    });
+    row.sort((a, b) => a.born - b.born || a.seat - b.seat);
+    for (const c of row) { c.i = list.length; list.push(c); }
+  });
+  const waves = LEVELS.map((_, w) => { const own = list.filter((c) => c.wave === w); return { lo: own[0].i, hi: own[own.length - 1].i + 1 }; });
+  return { list, waves };
+}
+
+/* How far out a creature is at `ms` from its wave's start: 1 at the edge
+   of the dark, LIGHT at the ring, 0 at the fire. */
+export function placeOf(c, ms) {
+  if (ms <= c.born) return 1;
+  if (ms < c.ring) return 1 - ((ms - c.born) / (c.ring - c.born)) * (1 - LIGHT);
+  return Math.max(0, LIGHT * (1 - (ms - c.ring) / (c.home - c.ring)));
+}
+
+/* When the game scatters a creature of a seat it plays, in ms from the
+   wave's start. Most go among the trees and a few in the light, where a
+   person may be quicker and take it for them. The game loses no log of
+   its own, so a seat it plays is never a burden on the people. */
+export function gameAt(seed, c) {
+  const a = draw(seed, 47, c.i, 1), b = draw(seed, 47, c.i, 2);
+  return a < 0.92 ? Math.round(c.born + (c.ring - c.born) * (0.3 + 0.6 * b)) : Math.round(c.ring + (c.home - c.ring) * (0.25 + 0.5 * b));
+}
+
+/* A seat the game plays helps as a friend would: some of a person's
+   creatures that are far into the light, it takes. */
+export const HELPS = 0.3;
+export const helpAt = (c) => Math.round(c.ring + (c.home - c.ring) * 0.8);
+/* What the game does with a creature by itself, and when, in the room's
+   ms: { at, by }, or null when it is left to its person. `seats` is
+   [{ game, since }], `from` the wave's start, and `held(i, t)` the seat
+   that has begun the word at `t`, or -1. The room settles by this, and a
+   browser draws by it between the room's words, so the two agree. */
+export function gameDoes(seed, c, seats, from, held) {
+  const x = seats[c.seat];
+  if (x.game) return { at: Math.max(from + gameAt(seed, c), x.since + 400 + 300 * draw(seed, 59, c.i)), by: c.seat };
+  const helpers = [];
+  seats.forEach((y, n) => { if (y.game) helpers.push(n); });
+  if (!helpers.length || draw(seed, 61, c.i) >= HELPS) return null;
+  const at = from + helpAt(c);
+  return held(c.i, at) >= 0 ? null : { at, by: helpers[c.i % helpers.length] };
+}
+
+/* Whether one person could have both creatures to type at one moment:
+   two on one side while both are out, or one on any side while the other
+   is in the light. */
+export function shares(a, b) {
+  if (a.wave !== b.wave) return false;
+  const over = (a0, a1, b0, b1) => a0 < b1 && b0 < a1, end = (c) => c.home + SETTLE_MS;
+  return a.seat === b.seat ? over(a.born, end(a), b.born, end(b)) : over(a.ring - 300, end(a), b.born, end(b)) || over(b.ring - 300, end(b), a.born, end(a));
+}
+/* A word for every creature, the same in every browser: `words` is the
+   common English list. No two creatures that one person could have to
+   type at one moment begin with the same letter, where the letters allow
+   it, and none begins with the flare's. Where they do not, the key takes
+   the one nearer the fire. */
+export function wordsFor(seed, night, words) {
+  const pools = new Map(), out = [];
+  const pool = (min, max) => { const k = `${min}-${max}`; if (!pools.has(k)) pools.set(k, words.filter((w) => /^[a-z]+$/.test(w) && w.length >= min && w.length <= max)); return pools.get(k); };
+  for (const c of night.list) {
+    const near = night.list.filter((o) => o.i < c.i && shares(o, c)).map((o) => out[o.i][0]), list = pool(c.min, c.max);
+    const recent = out.slice(Math.max(0, c.i - 30));
+    const fits = (w) => w[0] !== FLARE[0] && !near.includes(w[0]) && !recent.includes(w);
+    let word = "";
+    /* Drawn; then, in a crowded wood, the first that fits from a drawn place on; and at the worst, any that is not the flare's. */
+    for (let n = 0; n < 40 && list.length && !word; n++) { const w = list[Math.floor(draw(seed, 53, c.i, n) * list.length)]; if (fits(w)) word = w; }
+    for (let n = 0, at = Math.floor(draw(seed, 53, c.i, 99) * list.length); n < list.length && !word; n++) { const w = list[(at + n) % list.length]; if (fits(w)) word = w; }
+    if (!word) word = list.find((w) => w[0] !== FLARE[0]) || "";
+    out.push(word || "ember");
+  }
+  return out;
+}
+
+/* What everyone in the room is told: small, whole, and the same for all.
+   `by` is one character for each creature of the wave under way. */
+const CH = "01234567hf";
+export function fireState({ s, night }) {
+  const w = night.waves[s.wave];
+  let by = "";
+  for (let i = w.lo; i < w.hi; i++) by += s.by[i] === ALIVE ? "." : CH[s.by[i]];
+  return {
+    v: s.version, over: s.over, wave: s.wave, from: Math.round(s.from), logs: s.logs, flares: s.flares, by,
+    held: s.held.filter((h) => h[2] > s.now && s.by[h[0]] === ALIVE),
+    /* Each seat: the game's or not, what it scattered, how many of those for others, the logs its side cost, since when it is as it is, and the pace its side was laid out for. */
+    seats: s.seats.map((x) => [x.game ? 1 : 0, x.got, x.helped, x.lost, Math.round(x.since), x.pace]),
+  };
+}
+export const readBy = (text) => [...text].map((ch) => (ch === "." ? ALIVE : CH.indexOf(ch)));
+
+/* A night together. `seats` is [{ pace, game }], `start` the room's ms at
+   which the count ends. Times given to it only ever go on. */
+export function makeFireRoom({ seed, seats, start = 0, keysPerSec = 25, saved = null }) {
+  const night = layOut(seed, seats.map((x) => x.pace));
+  const s = {
+    version: 0, over: "", now: start, wave: 0, from: start + LEAD_MS, logs: logsFor(seats.length), flares: 1, lostIn: 0,
+    by: night.list.map(() => ALIVE), held: [],
+    seats: seats.map((x) => ({ pace: x.pace, game: !!x.game, since: start, got: 0, helped: 0, lost: 0, last: start })),
+  };
+  if (saved) Object.assign(s, structuredClone(saved));
+  const wave = () => night.waves[s.wave];
+  /* The next thing that falls due by itself in the wave under way: the
+     game scattering one of its own, or a creature at the fire. */
+  function next() {
+    const w = wave();
+    let at = Infinity, who = -1, home = false, taker = -1;
+    for (let i = w.lo; i < w.hi; i++) {
+      if (s.by[i] !== ALIVE) continue;
+      const c = night.list[i], lost = s.from + c.home + SETTLE_MS, g = gameDoes(seed, c, s.seats, s.from, holder);
+      const t = g ? Math.min(g.at, lost) : lost;
+      if (t < at) { at = t; who = i; home = !g || lost <= g.at; taker = g ? g.by : -1; }
+    }
+    return { at, who, home, by: taker };
+  }
+  function endWave(t) {
+    if (s.wave === night.waves.length - 1) { s.over = "dawn"; s.version++; return; }
+    s.logs = Math.min(logsFor(seats.length), s.logs + (s.lostIn ? MEND[0] : MEND[1]));
+    s.wave++; s.from = t + REST_MS; s.lostIn = 0; s.held = []; s.version++;
+  }
+  const done = () => { const w = wave(); for (let i = w.lo; i < w.hi; i++) if (s.by[i] === ALIVE) return false; return true; };
+  function to(t) {
+    for (let guard = 0; guard < 4000 && !s.over; guard++) {
+      const e = next();
+      if (e.who < 0 || e.at > t) break;
+      const c = night.list[e.who];
+      if (e.home) {
+        s.by[e.who] = HOME; s.logs = Math.max(0, s.logs - c.takes); s.lostIn += c.takes; s.seats[c.seat].lost += c.takes; s.version++;
+        if (s.logs <= 0) { s.over = "out"; break; }
+      } else { s.by[e.who] = e.by; s.seats[e.by].got++; if (e.by !== c.seat) s.seats[e.by].helped++; s.version++; }
+      if (done()) endWave(e.at);
+    }
+    s.now = Math.max(s.now, t);
+  }
+  function holder(i, t) { const h = s.held.find((x) => x[0] === i && x[2] > t); return h ? h[1] : -1; }
+  /* Whether seat `n` may type creature `i` at `t`: it is out, it is not
+     yet settled, and it is on the seat's own side or in the light. */
+  function open(n, i, t) {
+    const c = night.list[i], w = wave();
+    if (!c || i < w.lo || i >= w.hi || s.by[i] !== ALIVE) return false;
+    const ms = t - s.from;
+    if (ms < c.born - 300 || ms > c.home + SETTLE_MS) return false;
+    return c.seat === n || ms >= c.ring - 300;
+  }
+
+  return {
+    s, night, to,
+    save: () => structuredClone(s),
+    /* The room wakes on an even beat, so that a word heard never moves
+       its alarm; what fell due meanwhile is settled at its own moment. */
+    wake() { return s.over ? null : start + (Math.floor((s.now - start) / WAKE_MS) + 1) * WAKE_MS; },
+    soon: () => null,
+    /* Taken up from an older copy: what everyone is told next is newer
+       than anything they have. Nothing is forgiven, since a creature's
+       moment does not depend on who was listening. */
+    woke() { s.version += 1000; },
+    /* A word begun, so that it is this seat's for a moment. */
+    mine(n, { i }, t) {
+      to(t);
+      const x = s.seats[n];
+      if (s.over || !x || x.game || !open(n, i, t)) return false;
+      const h = holder(i, t);
+      if (h >= 0 && h !== n) return false;
+      s.held = s.held.filter((y) => y[2] > t && y[0] !== i && y[1] !== n);
+      s.held.push([i, n, Math.round(t + CLAIM_MS)]);
+      s.version++;
+      return true;
+    },
+    /* A word typed to its end. Refused when another seat holds it, or when
+       it follows the seat's last sooner than hands could type it. */
+    word(n, { i }, t) {
+      to(t);
+      const x = s.seats[n];
+      if (s.over || !x || x.game || !open(n, i, t)) return false;
+      const h = holder(i, t), c = night.list[i];
+      if (h >= 0 && h !== n) return false;
+      if (t - x.last < (c.min / keysPerSec) * 600) return false;
+      x.last = t; s.by[i] = n; x.got++; if (c.seat !== n) x.helped++;
+      s.version++;
+      if (done()) endWave(t);
+      return true;
+    },
+    /* The flare: everything in the light, for everyone. */
+    flare(n, _m, t) {
+      to(t);
+      const x = s.seats[n], w = wave();
+      if (s.over || !x || x.game || s.flares <= 0) return false;
+      s.flares--;
+      for (let i = w.lo; i < w.hi; i++) { const c = night.list[i]; if (s.by[i] === ALIVE && t - s.from >= c.ring && t - s.from <= c.home + SETTLE_MS) s.by[i] = FLARED; }
+      x.last = t; s.version++;
+      if (done()) endWave(t);
+      return true;
+    },
+    /* A person who left, or whose connection dropped, and one who is back. */
+    give(i, game, t, pace) { to(t); const x = s.seats[i]; if (!x || x.game === game) return; void pace; x.game = game; x.since = t; x.last = t; s.version++; },
+  };
+}
