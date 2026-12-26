@@ -2,6 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: one red blood cell, and one bite of a sandwich (2026-12-26)
+
+- An eighth subject, The body, after The Earth, and the first unit written for it, The heart and the blood, for age 11 and up (art/stories/heart.mjs, art/subjects/body-heart.mjs). Twelve lines, six terms, and six questions, from four pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-heart.md). One red blood cell with a white ring is followed twice through the heart. By the rule of plans/the-body.md every sentence and caption stands on a page of the National Library of Medicine, and the notes name the words that carry it. Each unit of the subject ends with a line on whom to ask, which the page takes from the subject (close), and check-courses holds it.
+- The second unit of The body, Eating, for age 11 and up (art/stories/eat.mjs, art/subjects/body-eating.mjs). Twelve lines, six terms, and six questions, all twelve lines from one page of a public body, read against it by somebody who had not written them, and signed (notes/boards/stories/unit-eating.md). One bite of a sandwich is followed from the mouth to the end. Its starch is a chain of beads, its protein a chain of blocks, and its fat one piece, and each comes apart only where a page says so.
+
 ## Release tba: the tune is handed on (2026-12-26)
 
 - The sixth unit of Music, The instruments, for age 11 and up, and the last (art/stories/band.mjs, art/subjects/music-instruments.mjs). Twelve lines, six terms, and six questions, from an old book and a page of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-band.md). The tune is handed from tone to tone with the families of the orchestra (`tones` in story/tune.js): a plucked string, and four that last, each made in the browser. No word says that they are those instruments. The instruments are drawn in art/stories/music-band.mjs, a family at one scale, by the lengths in the book.
