@@ -124,6 +124,12 @@ export const PAGES = [
   { slug: "shelves", url: "/shelves/", builds: BOTH },
   { slug: "shelf", url: "/shelves/mysteries/", builds: BOTH },
   { slug: "library", url: "/library/", builds: BOTH },
+  /* The same with two books begun: Continue reading above the ways in. */
+  { slug: "library-begun", url: "/library/", builds: BOTH, seed: "books", wait: '#library-rec[data-personal="true"]' },
+  /* Its ways in, and a page of all books. */
+  { slug: "library-kinds", url: "/library/kinds/", builds: BOTH },
+  { slug: "library-lengths", url: "/library/lengths/", builds: BOTH },
+  { slug: "library-all", url: "/library/page/1/", builds: BOTH },
   { slug: "book", url: "/library/pinocchio/", builds: BOTH },
   { slug: "stories", url: "/stories/", builds: BOTH },
   { slug: "story", url: "/stories/a-case-of-identity/", builds: BOTH },
@@ -420,8 +426,10 @@ export const PAGES = [
   { slug: "contact-thanks", url: "/contact-thanks/", builds: BOTH },
   /* What's new (release 42, plans/board.md): the public changelog, a
      list page with the shared list bar. Its entries are rows (.lc-row),
-     so their words are content; the build with accounts lists more. */
-  { slug: "changelog", url: "/changelog/", builds: BOTH, grows: true },
+     so their words are content. It holds one day since December 26, 2026,
+     nine titles at most, so its height no longer grows with the releases
+     and is held as any page's is. */
+  { slug: "changelog", url: "/changelog/", builds: BOTH },
   { slug: "search", url: "/search/", builds: BOTH },
   { slug: "sitemap", url: "/sitemap/", builds: BOTH },
   { slug: "why-contribute", url: "/why-contribute/", builds: BOTH },
@@ -669,6 +677,7 @@ export const CONTENT = [
   ".corpus-page__meaning",         //    what an idiom means
   ".corpus-page__moral",           //    a parable's moral
   ".lc-row",                       // 3. a row of a list
+  ".month__grid",                  //    the days of a calendar, each a number
   ".search-result",                //    a row of the search page's results
   ".wordlist-detail__list",        //    the words of a word list
   ".bg-card",                      //    a picture in the backgrounds gallery, with its title and maker

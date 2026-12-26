@@ -25,7 +25,7 @@ async function draw() {
   for (const b of cells) {
     const id = b.dataset.world, c = b.firstElementChild, size = c.clientWidth; if (!size) continue; const key = `${size},${dpr},${!!found[id]}`; if (drawn.get(id) === key) continue;
     if (found[id] && !await fetchWorld(id)) continue; if (mine !== turn) return;
-    await drawWorld(c, { size, dpr, ringed: id === "saturn", world: found[id] ? worldOf(id) : null, still: () => mine !== turn }); if (mine !== turn) return; drawn.set(id, key);
+    await drawWorld(c, { size, dpr, ringed: id === "saturn", way: id === "outward", world: found[id] ? worldOf(id) : null, still: () => mine !== turn }); if (mine !== turn) return; drawn.set(id, key);
   }
 }
 function fresh(told) {

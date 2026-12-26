@@ -1,0 +1,11 @@
+{#- One entry of What's new, for the page and for a month's page: a fold
+    whose title opens its lines. o: { lead, open, hidden }. -#}
+{% macro entry(e, o) -%}
+<li class="changelog__entry{% if o.lead %} changelog__entry--lead{% endif %} lc-row" id="{{ e.fileSlug }}" data-id="{{ e.fileSlug }}"{% if e.data.release %} data-release="{{ e.data.release }}"{% endif %} data-date="{{ e.date | htmlDateString }}" data-f-label="{{ e.data.labels | join(' ') }}" data-f-kind="{{ e.content | whatsNewKinds }}" data-s-oldest="{{ e.data.order }}"{% if o.hidden %} hidden{% endif %}>
+  <details class="lib-item__main"{% if o.open %} open{% endif %}>
+    <summary><h3 class="changelog__title">{{ e.data.title }}</h3></summary>
+    <p class="changelog__date"><span class="changelog__day"><time datetime="{{ e.date | htmlDateString }}">{{ e.date | readableDate }}</time> <span class="changelog__labels"><span class="visually-hidden">Labels: </span>{% for l in e.data.labels %}<span class="changelog__tag">{{ l | labelName }}</span>{% endfor %}</span></span>{#- The release's number, as the footer names it: a plate on the newest entry. An entry with none says nothing. -#}{% if e.data.release and e.data.release != "tba" %}<span class="changelog__no{% if o.lead %} changelog__no--plate{% endif %}"><span>Release</span> <b>{{ e.data.release }}</b></span>{% endif %}</p>
+    {{ e.content | whatsNewLines | safe }}
+  </details>
+</li>
+{%- endmacro %}

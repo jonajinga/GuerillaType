@@ -40,6 +40,7 @@ alongside, and the LGPL dependency is build-time only.
 | Space pictures: pictures from the James Webb and Hubble space telescopes released by ESA/Webb and ESA/Hubble (CC BY 4.0), and NASA's own pictures from the NASA Image and Video Library (not under copyright in the US) | CC BY 4.0 / public domain | `src/assets/img/space/`; see "Space pictures" below |
 | Picture library: photographs by the National Park Service and NASA, color prints and maps from the Library of Congress, and works from the Cleveland Museum of Art (CC0) | CC0 / public domain in the United States | on the data host, `assets/img/pictures/`; see "Picture library" below |
 | Cover pictures: the covers of the Standard Ebooks editions the books and short stories are typed from, Arthur Rackham's drawings for Aesop's Fables (1912) and Milo Winter's pictures for The Aesop for Children (1919) | CC0 / public domain | `src/assets/img/covers/`; see "Cover pictures" below |
+| The heights of the Moon's ground: NASA's Lunar Orbiter Laser Altimeter, from the CGI Moon Kit; the pictures made from them are the project's own | Public domain in the United States | `src/assets/img/moon/`; see "The Moon's ground" below |
 | Myth pictures: 136 paintings, prints, and drawings, one for each story of the myths, from Wikimedia Commons | Public domain (some also marked CC0) | `src/assets/img/myths/`; see "Myth pictures" below |
 
 ## Build-time only (never distributed)
@@ -2681,6 +2682,12 @@ Every picture, by the key its files are named with:
 - `aesop-winter-i110`: "The Fisherman and the Little Fish", an illustration by Milo Winter, 1919, in The Aesop for Children, with pictures by Milo Winter (Chicago: Rand McNally, 1919). From https://www.gutenberg.org/ebooks/19994 (images/i110_th.jpg). From Milo Winter's pictures for The Aesop for Children, published in 1919, and scanned by Project Gutenberg. The book has been in the public domain in the United States since January 1, 2015. Winter died in 1956, so where the term is the artist's life plus 70 years it ends on January 1, 2027. The scan adds no copyright.
 - `aesop-winter-i111`: "The Fighting Cocks and the Eagle", an illustration by Milo Winter, 1919, in The Aesop for Children, with pictures by Milo Winter (Chicago: Rand McNally, 1919). From https://www.gutenberg.org/ebooks/19994 (images/i111_th.jpg). From Milo Winter's pictures for The Aesop for Children, published in 1919, and scanned by Project Gutenberg. The book has been in the public domain in the United States since January 1, 2015. Winter died in 1956, so where the term is the artist's life plus 70 years it ends on January 1, 2027. The scan adds no copyright.
 <!-- covers:end -->
+
+## The Moon's ground
+
+Added on 2026-12-26 for the walks on the Moon in World by World (the owner, December 24, 2026: the game may use NASA's own map of the Moon). The heights are the grids `ldem_16_uint.tif` and `ldem_64_uint.tif` of the CGI Moon Kit (https://science.nasa.gov/svs/cgi-moon-kit/, read 2026-12-26), made from the measures of the Lunar Orbiter Laser Altimeter. NASA's guidelines (https://www.nasa.gov/nasa-brand-center/images-and-media/) say its content is generally not subject to copyright in the United States, and the kit's page marks no part of the heights as another's. NASA does not endorse this site. The files are not kept here.
+
+`art/moon/make.mjs` paints the pictures from those heights. The light, the shadows, the tones, and the rays are the project's own work, CC0. The kit's photographic map was looked at to learn where the tones lie, and no part of it is used.
 
 ## Myth pictures
 

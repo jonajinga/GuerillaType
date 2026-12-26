@@ -1,7 +1,7 @@
 ---
 release: 1013
 date: 2026-12-26
-order: 1054
+order: 1055
 title: "A donkey, a washing line, and one red sock"
 labels: [lessons]
 ---

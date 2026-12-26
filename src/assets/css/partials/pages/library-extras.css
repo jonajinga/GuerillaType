@@ -20,10 +20,10 @@
 
 /* ── The front of /library/, the Apple way (plans/apple-sitewide.md,
    phase 5; src/library.njk, partials/shelf.njk) ─────────────────────
-   The first page is the wide column of a book's page and an author's
-   (--col-book): the title, the search, the shelves, the Library's other
-   parts and the list of every book share its two edges. A page past
-   the first keeps the narrow list. */
+   The front is the wide column of a book's page and an author's
+   (--col-book): the title, the search, the ways in, the shelf and the
+   list a search leaves share its two edges. A page of all books keeps
+   the narrow list. */
 .lib-page--front .lc-head,.lib-page--front .lc,.lib-page--front .lc-results,
 .lib-page--front .lib-tools,.lib-page--front .lib-summary,.lib-page--front #library-list{max-width:var(--col-book)}
 .lib-front{max-width:var(--col-book);margin:var(--space-5) auto 0}
@@ -36,8 +36,23 @@
 .rec:not([data-personal="true"]) .shelf__card::after{content:"";display:block;height:calc(var(--fs-200) * 1.4)}
 .shelf--reading .shelf__row{min-height:calc(var(--shelf-card) * 1.5 + 2.6em + var(--fs-200) * 1.4 + var(--space-1) * 3 + 6px + var(--space-3))}
 
-.lib-front__all{margin:0 0 var(--space-3);max-width:none;font-family:var(--font-sans);font-size:var(--fs-600);font-weight:var(--fw-semibold);line-height:1.2;letter-spacing:-.012em}
-@media (max-width:767.98px){.lib-front__all{font-size:var(--fs-500)}}
+/* The ways into the library: tiles, two to a row on a phone, the last
+   of an odd number the row's width, and one row from 768 px. */
+.lib-ways{margin:0 0 var(--space-7)}
+.lib-ways .glist__rows{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2);overflow:visible;border-radius:0;background:none}
+.lib-ways .glist__row{height:100%;min-height:3.25rem;border-radius:var(--radius);background:var(--bg-1)}
+.lib-ways .glist__rows > li > .glist__row::before{display:none}
+.lib-ways li:last-child:nth-child(odd){grid-column:1 / -1}
+.lib-ways .glist__value{flex:none;white-space:nowrap}
+@media (max-width:767.98px){.lib-ways .glist__row{padding-inline:var(--space-3);gap:var(--space-2)}}
+@media (hover:hover){.lib-ways a.glist__row:hover{background:var(--bg-2)}}
+@media (min-width:768px){
+  .lib-ways .glist__rows{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr;gap:var(--space-3)}
+  .lib-ways li:last-child:nth-child(odd){grid-column:auto}
+}
+/* The count and the list stand here only while a search, a filter or a
+   sort is on (data-list), or to say the list did not come. */
+.lib-page--front:not([data-list],[data-list-failed]) .lc-summary,.lib-page--front:not([data-list]) .lc-results{display:none}
 
 /* ── A picture, larger (only the library's lists and item pages have
    covers and pictures to open) (util/picture-viewer.js) ───────────────────── */

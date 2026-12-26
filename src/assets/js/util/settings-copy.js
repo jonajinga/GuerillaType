@@ -821,6 +821,7 @@ const WHILE_YOU_TYPE = {
         "pref-focusBlur": { label: "Blur the text until it has focus", hint: null, guide: "while-you-type-settings", oldNames: [] },
         "pref-showKeyTips": { label: "Key tips", hint: null, guide: "while-you-type-settings", oldNames: [] },
         "pref-showTicker": { label: "Ticker of your last keys", hint: null, guide: "while-you-type-settings", oldNames: ["Show ticker"] },
+        "pref-raceRoad": { label: "The road in a race", hint: null, guide: "while-you-type-settings", oldNames: [], accountsOnly: true },
         "pref-raceTrack": {
           label: "Race track", hint: null, guide: "while-you-type-settings", oldNames: [], accountsOnly: true,
           choices: [
@@ -1722,19 +1723,19 @@ const KEYBOARD = {
       controls: {
         "pref-physicalKeyboard": {
           label: "This device has a physical keyboard",
-          hint: "A phone or tablet waits for a tap on the text, to bring up its keyboard. Turn this on if you type on a physical one here.",
+          hint: "A phone or tablet then shows no keys to tap.",
           guide: "keyboard-settings",
           oldNames: [],
         },
         "pref-mobileKeyboard": {
           label: "Typing keyboard",
-          hint: "Where a phone or tablet has the site's own keys to tap, in the layout above, in place of its keyboard.",
+          hint: "The keys a phone or tablet shows. The site's follow the layout above.",
           guide: "keyboard-settings",
           oldNames: [],
           choices: [
-            { value: "auto", label: "In games" },
-            { value: "on", label: "Everywhere" },
-            { value: "off", label: "Never" },
+            { value: "auto", label: "The site's" },
+            { value: "on", label: "Always the site's" },
+            { value: "off", label: "Your device's" },
           ],
         },
       },

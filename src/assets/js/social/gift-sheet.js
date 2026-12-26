@@ -12,6 +12,7 @@ import { GET_DAY, GIFT_NOTES, GIVE_DAY, noteText } from "../engine/gifts.js";
 import { keptPurse } from "./purse-kept.js";
 import { buyRows } from "./ledger.js";
 import { discNode } from "./person.js";
+import { bodyBeside } from "./body-stand.js";
 import { openPresent, presentHtml } from "./present.js";
 import { thingPic, thingWide } from "./thing-pics.js";
 import { isKeyboardId } from "../keyboards/draw.js";
@@ -36,7 +37,7 @@ const words = (e) => (e && e.status && e.message ? e.message : "The service coul
 const between = (id, friend, wrapped) => ({
   swap: true, wide: false, ring: false,
   pic: async () => `<span class="item-sheet__swap"><span>${wrapped ? presentHtml() : await thingPic(id, 110)()}</span>${icon("chevron-right")}<span class="gift-to" data-gift-to></span></span>`,
-  onPic: (host) => { const at = host.querySelector("[data-gift-to]"); if (at) at.append(discNode(friend.handle, "disc--gift", friend.pic, null, { patch: false })); },
+  onPic: (host) => { const at = host.querySelector("[data-gift-to]"); if (at) { const d = discNode(friend.handle, "disc--gift", friend.pic, null, { patch: false }); at.append(d); bodyBeside(d, friend.handle, friend.pic); } },
 });
 
 /* `from` is "mine" (a thing you own) or "shop"; `to` skips the choosing,
@@ -188,7 +189,7 @@ export async function showGift(core, gift, { changed = () => {} } = {}) {
           for (const x of ul.querySelectorAll("button")) x.disabled = true;
           try { g = (await api.guessGift(g.id, f.handle)).gift; changed(g); } catch (e) { core.set({ extra: null, line: words(e) }); return; }
           if (g.guessed !== 1) { paint(false); return; }
-          core.show({ name: "You guessed it", swap: true, pic: `<span class="item-sheet__swap"><span class="gift-to gift-to--big" data-gift-to></span></span>`, onPic: (host) => { const at = host.querySelector("[data-gift-to]"); if (at) at.append(discNode(f.handle, "disc--gift", f.pic, null, { patch: false })); }, state: f.handle, line: "", buttons: [g.thanked ? null : { label: "Say thank you", act: "thanks", icon: "heart" }, { label: "Close", act: "close" }].filter(Boolean), onAct: act });
+          core.show({ name: "You guessed it", swap: true, pic: `<span class="item-sheet__swap"><span class="gift-to gift-to--big" data-gift-to></span></span>`, onPic: (host) => { const at = host.querySelector("[data-gift-to]"); if (at) { const d = discNode(f.handle, "disc--gift", f.pic, null, { patch: false }); at.append(d); bodyBeside(d, f.handle, f.pic); } }, state: f.handle, line: "", buttons: [g.thanked ? null : { label: "Say thank you", act: "thanks", icon: "heart" }, { label: "Close", act: "close" }].filter(Boolean), onAct: act });
         });
         li.append(b);
         ul.append(li);

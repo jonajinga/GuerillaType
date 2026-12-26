@@ -23,10 +23,10 @@ hidePageHeader: true
   {{ apple.title("Workbench", {
     back: "You", backHref: "/menu/you/", id: "wb-title",
     info: { label: "About the workbench", guide: "the-workbench" },
-    lede: "Build the keyboard under your typing text. The site's own choices are free, and every change to your build is saved at once.",
+    lede: "Build the keyboard under your typing text. The site's own choices are free. Every change is saved at once.",
     more: [
-      "You can try anything, yours or not. What you try shows here only, until you buy it or put it back.",
-      "Any key can be given a job, such as the volume or a new test, under Single keys. Hold the Fn key to use them. The lights you see during a test are set under Lights while you type, in <a href=\"/settings/keyboard/\">Settings, Keyboard</a>."
+      "Try anything. It shows here only, until you buy it or put it back.",
+      "Under Single keys, give any key a job, such as the volume or a new test, and hold Fn to use it. The lights during a test are in <a href=\"/settings/keyboard/\">Settings, Keyboard</a>."
     ]
   }) }}
 
@@ -140,7 +140,7 @@ hidePageHeader: true
     <input type="file" id="wb-real-file" accept=".json,.txt,application/json" aria-label="A file of key positions" hidden>
     <div class="wb-field"><label class="wb-field__name" for="wb-real-wide">Keycap width</label>
       <select id="wb-real-wide" class="wb-select">{% for w in ["1", "1.25", "1.5", "1.75", "2", "2.25", "2.75", "6.25"] %}<option value="{{ w }}">{{ w }} {{ "key" if w == "1" else "keys" }}</option>{% endfor %}</select></div>
-    <p class="wb-note">The files fit switches with a cross-shaped stem, 19.05 mm apart. Print one keycap and try it before you make the rest.</p>
+    <p class="wb-note">The files fit switches with a cross-shaped stem, 19.05 mm apart. Print one keycap and try it first.</p>
   {% endcall %}
 
   {#- The keyboard in depth (keyboards/depth.js). -#}

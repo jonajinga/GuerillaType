@@ -108,8 +108,10 @@ function measureRoom(el) {
   const worn = roomOf.get(el);
   if (!worn) return null;
   const box = el.getBoundingClientRect();
-  const w = box.width;
-  if (!w) return null;
+  if (!box.width) return null;
+  /* Its width as laid out: a picture may be springing in when it is measured,
+     and is drawn smaller or larger for that moment. */
+  const w = el.offsetWidth || box.width, grown = box.width / w;
   /* A picture under LARGE_PX keeps its column in a list: its gear leans
      into the space around it, and only a frame takes room. */
   const large = w >= LARGE;
@@ -121,8 +123,8 @@ function measureRoom(el) {
   const pole = el.querySelector(":scope > .disc__pole");
   if (pole && getComputedStyle(pole).display !== "none") {
     const r = pole.getBoundingClientRect();
-    room[0] = Math.max(room[0], Math.ceil(box.top - r.top));
-    room[3] = Math.max(room[3], Math.ceil(box.left - r.left) + 2);
+    room[0] = Math.max(room[0], Math.ceil((box.top - r.top) / grown));
+    room[3] = Math.max(room[3], Math.ceil((box.left - r.left) / grown) + 2);
   }
   return () => {
     const host = hostOf(el);

@@ -119,7 +119,8 @@ else {
     p.on("pageerror", (e) => errors.push(String(e)));
     /* No account service runs here; the round's typing has nowhere to go. */
     await p.route("**/totals/run", (r) => r.fulfill({ status: 204, body: "" }));
-    await p.addInitScript(() => { window.__ttGameRate = 2; });
+    /* A night is the longest round here, so it is played quicker. */
+    await p.addInitScript((rate) => { window.__ttGameRate = rate; }, game === "fire" ? 4 : 2);
     await p.goto(`${B}/games/together/?game=${game}`);
     await p.waitForFunction(() => window.__ttRaid);
     await p.click(`[data-tg-seats="${size}"]`);
@@ -133,13 +134,21 @@ else {
     }, root);
     (await cut("#tg-start")).forEach((x) => faults.add(x));
     await p.click("#tg-go");
-    const t0 = Date.now(), lairs = new Set(); let s = {}, n = 0;
-    while (Date.now() - t0 < 100000) {
+    const t0 = Date.now(), lairs = new Set(), fire = { dim: false, lit: false, logs: 99, waves: 0 }; let s = {}, n = 0;
+    while (Date.now() - t0 < (game === "fire" ? 150000 : 100000)) {
       s = await p.evaluate(() => window.__ttRaid.snapshot());
       if (s.state === "end") break;
       if (game === "tug" && s.room) lairs.add(s.art ? s.art.place : "none");
       if (game === "raid" && s.phase === "fight") lairs.add(s.art && s.art.lair === s.bossId ? "" : `${s.bossId} in ${s.art ? s.art.lair : "no lair"}`);
       let key = null;
+      if (game === "fire") {
+        if (s.phase === "wave") lairs.add(s.baked > 0 && s.keeper > 0 ? "" : "the wood or its keeper is not drawn");
+        /* The word in hand; else the nearest the fire that is this seat's to type. */
+        const all = s.creatures || [], held = all.find((c) => c.id === s.target), next = held || all.filter((c) => !c.dim && !c.held).sort((a, b) => a.p - b.p)[0];
+        if (s.phase === "wave" && next) key = [...next.text][next.done];
+        if (all.some((c) => c.dim)) fire.dim = true; if (all.some((c) => c.seat !== 0 && !c.dim)) fire.lit = true;
+        if (s.room) { fire.logs = Math.min(fire.logs, s.room.logs); fire.waves = Math.max(fire.waves, s.room.wave + 1); }
+      }
       if (game === "tug" && s.pair) { const i = s.mine ? s.mine - 1 : 1100 + s.pair[1].length * 260 < s.left ? 1 : 0; key = [...s.pair[i]][s.typed]; }
       if (game === "raid" && s.phase === "fight" && s.word && s.hearts > 0) key = s.rally && !s.wind && (s.rally.typed || !s.typed) ? s.rally.word[s.rally.typed] : s.target === "guard" || (s.wind && [...s.word].length - s.typed > 3) ? [...s.guard][s.guarded] : [...s.word][s.typed];
       if (!key) { await p.waitForTimeout(25); continue; }
@@ -148,16 +157,21 @@ else {
         if (reduced) (await p.evaluate(() => document.getAnimations().filter((a) => a.playState === "running" && a.effect.target.closest("#gx-stage, #gx-line")).map((a) => a.effect.target.className.baseVal || a.effect.target.className))).forEach((x) => moving.add(x));
       }
       await p.keyboard.press(key === " " ? "Space" : key);
-      await p.waitForTimeout(80);
+      await p.waitForTimeout(game === "fire" ? 45 : 80);
     }
     await p.waitForTimeout(300);
     (await cut("#tg-end")).forEach((x) => faults.add(x));
     const end = await p.evaluate(() => ({ title: document.getElementById("tg-end-title").textContent, played: document.querySelectorAll(".tg-played").length, costs: window.__ttRaid.frameCosts().sort((a, b) => a - b), kept: localStorage.getItem("tt:profiles") || "", day: null }));
     end.day = await p.evaluate(async () => Object.values((await import("/assets/js/profiles.js")).getActive().daily || {}).find((d) => d.games) || null);
-    const seats = game === "raid" ? size : size * 2;
-    if (game === "raid") chk([...lairs].join() === "", `D. ${name}: each boss is in its own painted lair (games/bout/)`, [...lairs].join("; "));
+    const seats = game === "tug" ? size * 2 : size;
+    if (game === "fire") {
+      chk([...lairs].join() === "", `D. ${name}: the wood is painted and the keeper sits by the fire (games/fire-stage.js)`, [...lairs].join("; "));
+      chk(fire.dim && fire.lit && fire.waves === 5, `D. ${name}: another side's creatures are dim among the trees and plain in the light, through five waves`, JSON.stringify(fire));
+      const card = await p.evaluate(() => ({ head: [...document.querySelectorAll("#tg-end-card thead th")].map((e) => e.textContent).join(), mine: Number((document.querySelector("#tg-end-card tbody td") || {}).textContent), big: document.getElementById("tg-end-big").textContent }));
+      chk(card.head === "Seat,Scattered,For others,Logs lost" && card.mine > 20 && /logs? left|Wave \d of 5/.test(card.big), `D. ${name}: the end card says what each seat scattered, how many for others, and the logs its side cost`, JSON.stringify(card));
+    } else if (game === "raid") chk([...lairs].join() === "", `D. ${name}: each boss is in its own painted lair (games/bout/)`, [...lairs].join("; "));
     else chk(/^(ford|bridge|snow)$/.test([...lairs].join()), `D. ${name}: it is pulled in one painted place (games/bout/pull.js)`, [...lairs].join() || "none");
-    chk(s.state === "end" && /won|down|side wins/.test(end.title) && end.kept.includes(`"${game}":{`) && !errors.length, `D. ${name}: played to its end and kept, with no page error`, `${s.state}, ${end.title}, ${errors[0] || ""}`);
+    chk(s.state === "end" && /won|down|side wins|till dawn|fire is out/.test(end.title) && end.kept.includes(`"${game === "fire" ? "fire-together" : game}":{`) && !errors.length, `D. ${name}: played to its end and kept, with no page error`, `${s.state}, ${end.title}, ${errors[0] || ""}`);
     chk(end.day && end.day.games === 1 && end.day.gameMs > 1000 && end.day.gameChars > 10 && end.day.sessions === 0, `D. ${name}: the round counts toward the day, and as no typing test`, JSON.stringify(end.day));
     if (name === "tug, computer") {
       await p.goto(`${B}/stats/`); await p.waitForSelector("#game-stats-names", { state: "attached" });
@@ -178,7 +192,7 @@ else {
     await p.waitForFunction(() => window.__ttRaid);
     await p.waitForSelector("#tg-go:not([hidden])");
     const start = await p.locator("#tg").ariaSnapshot(), unnamed = (t) => t.split("\n").filter((l) => /^\s*- (button|link|slider|textbox|dialog)(:| \[|$)/.test(l));
-    chk((await p.locator("h1").count()) === 1 && /heading "Play together" \[level=1\]/.test(start) && !unnamed(start).length && /group "Game"/.test(start) && /button "Boss raid" \[pressed\]/.test(start) && /list "Seats"/.test(start) && /slider "Pace"/.test(start) && (await p.getAttribute("#tg-pace-in", "aria-valuetext")) === "40 wpm", "H. the start: one heading, every control named, the pace says its value", start.slice(0, 900));
+    chk((await p.locator("h1").count()) === 1 && /heading "Play together" \[level=1\]/.test(start) && !unnamed(start).length && /button "Boss raid" \[expanded=false\]|button "Boss raid"(?! \[pressed)/.test(start) && /list "Seats"/.test(start) && /slider "Pace"/.test(start) && (await p.getAttribute("#tg-pace-in", "aria-valuetext")) === "40 wpm", "H. the start: one heading, every control named, the pace says its value", start.slice(0, 900));
     await p.click("#tg-go");
     await p.waitForFunction(() => window.__ttRaid.snapshot().phase === "fight");
     const inField = await p.evaluate(() => document.activeElement.id), round = await p.locator("#tg-arena").ariaSnapshot();
@@ -205,6 +219,9 @@ else {
     play("raid, phone", "raid", 4, phone, { reduced: true, theme: "dark" }), play("raid, computer", "raid", 2, desk),
     play("tug, phone", "tug", 4, { width: 360, height: 500 }, { theme: "dark", reduced: true }), play("tug, computer", "tug", 1, desk), heard(),
   ]);
+  /* A night of the fire, after the rest and one at a time: a wood for four holds four woods' creatures, and its frame time is measured alone. */
+  await play("fire, phone", "fire", 2, phone, { reduced: true, theme: "dark" });
+  await play("fire, computer", "fire", 4, desk);
   await browser.close();
 }
 console.log(`${passed} passed, ${failed} failed`);

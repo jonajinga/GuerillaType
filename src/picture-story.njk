@@ -1,6 +1,7 @@
 ---
 layout: layouts/base.njk
 typed: true
+preloadModules: "story"
 title: "A picture story"
 description: "Type a short story, and watch the picture answer each word. Nothing counts down, and a wrong key only waits for the right one."
 permalink: /picture-stories/play/
@@ -13,6 +14,17 @@ hidePageHeader: true
     picture stays where it is from the first page to the last, and only
     what stands under it changes: the start, the line to type, the end.
     The gorilla is on the first page and the last, and nowhere between. -#}
+{#- The data is asked for with the page's modules (preloadModules), and
+    not after them. -#}
+<script>
+(function () {
+  var q = new URLSearchParams(location.search), id = q.get("s") || "crow";
+  if (!/^[a-z0-9-]+$/.test(id)) return;
+  var l = document.createElement("link");
+  l.rel = "preload"; l.as = "fetch"; l.crossOrigin = "anonymous"; l.href = "/data/picture-stories/" + id + ".json";
+  document.head.appendChild(l);
+})();
+</script>
 {% import "partials/apple.njk" as apple %}
 {% set s = pictureStories[0] %}
 <div class="story" id="story" data-state="start" data-view="picture">

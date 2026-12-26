@@ -9,7 +9,7 @@ import { lessonPassed } from "./course.js";
 import { updateActive, noteRun, takePendingRuns } from "../profiles.js";
 import { modelChanges } from "./model-seen.js";
 import { inChildRoom } from "../room.js";
-import { todayIso, localHourKey } from "../util/format.js";
+import { localDayIso, localHourKey } from "../util/format.js";
 import { evaluate as evaluateAchievements, passing as achievementsPassing, ALIASES as ACHIEVEMENT_ALIASES } from "./achievements.js";
 import { SESSIONS_CAP, LESSON_RESULTS_CAP, SESSIONS_BY_LESSON_CAP, MISSED_WORDS_CAP, TRIGRAM_CAP, SESSIONS_SHRINK_STEPS, SLOW_WORDS_CAP } from "./limits.js";
 import { addTyped, addDays, dayNumber } from "./typed-instead.js";
@@ -22,14 +22,17 @@ import { addTextRun, ensureTextStats, missesOf, addTextMisses } from "./text-sta
 import { feedRun, skipReason, newTrack, reading, curOf, runReport, reasonLine, regions, levelBand, trackId, cleanSkill, capSkill, emptySkill, parseTrackId, textScript, trackLang, SCRIPTS, PARAMS } from "./skill.js";
 import { referenceFor } from "./skill-ref.js";
 import { keptStep } from "./rank.js";
-import { countsAsRun as countsForMissions, WHOLE_TEXT_MODES, tallyRun } from "./run-counts.js";
+import { countsAsRun as countsForMissions, isLine, WHOLE_TEXT_MODES, tallyRun } from "./run-counts.js";
 import { keyCellFor } from "./layouts.js";
 import { bucket as quoteBucket } from "./quotes.js";
 import { runWpm } from "../util/speed-unit.js";
 import { cleanTags } from "./social.js";
 import { PREF_MASK_MAX, linesUp } from "../share/codec.js";
-/* The kinds of word practice a run may be marked as (entry.pk). */
-export const PRACTICE_KINDS = ["missed", "slow", "mixups", "review"];
+/* The kinds of word practice a run may be marked as (entry.pk). "line" is a
+   line of the welcome (pages/welcome-keep.js): marked, it ticks no step of
+   the Coach's plan, which counts an unmarked one, and it is a run too short
+   to count (engine/run-counts.js, isLine). */
+export const PRACTICE_KINDS = ["missed", "slow", "mixups", "review", "line"];
 import { noBestReason, TEST_MODES, RULE_WORDS, testKey, parseTestKey, setupOfRun, quoteBestKey, countsForQuoteBest, quoteOpening } from "./test-rules.js";
 
 /* How many of each list a profile keeps is in limits.js, because the
@@ -211,7 +214,7 @@ function skillStep(p, entry, result, now) {
       /* The kept rank (engine/rank.js): this run is a qualifying run,
          at the level its reading shows. */
       p.skill.kept = keptStep(p.skill.kept, t.cur.l);
-      const day = todayIso();
+      const day = localDayIso(now);
       p.skill.days[day] = { ...(p.skill.days[day] || {}), [tid]: [t.cur.x, t.cur.w, t.cur.l, t.cur.at, regions(t, ref, cellFor)] };
     }
   }
@@ -230,7 +233,11 @@ function skillStep(p, entry, result, now) {
    `opts.profileId`: the profile the run was begun in, which it is saved
    to whichever profile is active by the end; `opts.modelOwner`: the
    profile the key model in memory was built from, which alone receives
-   it (release 245). */
+   it (release 245).
+   `opts.at` and `opts.id`: when the run ended and its id, for a run kept
+   after its moment (a line of the welcome whose page was closed first,
+   pages/welcome-keep.js): it counts on its own day. `opts.offer`: false
+   where a finished run must not raise the offer to install (pwa.js). */
 /* A best keeps the characters and time of the run that set it, as the
    run's own record does (release 241), so Stats, the card and Personal
    bests all show its exact speed, rounded once (release 257). A run
@@ -247,10 +254,12 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
      typed against. The practice page does not call this for one; the
      guard is here so no other caller can record one by accident. */
   if (result && result.failed) return { meta: {}, id: null, profile: null };
-  const id = "s_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const id = opts.id || "s_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const late = opts.at instanceof Date && opts.at < new Date();
+  const now = late ? opts.at : new Date();
   const entry = {
     id,
-    at: new Date().toISOString(),
+    at: now.toISOString(),
     mode: result.mode,
     duration: result.duration,
     /* The speeds to two decimals (release 346: the card shows 82.16, and
@@ -441,7 +450,6 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
   if (typedMs !== (Number(result.ms) || 0)) entry.am = typedMs;
 
   const meta = { newBest: false, bestKey: null, prevBest: null, noBest, quoteBestKey: null, quoteBest: null, newQuoteBest: false, achievementsEarned: [], achievementsQuiet: [], xp: null };
-  const now = new Date();
 
   const profile = updateActive((p) => {
     /* What the profile proved before this run: those achievements were
@@ -462,7 +470,9 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
        can be the one that sets a new one. */
     ensureZenBests(p);
     p.sessions = p.sessions || [];
-    p.sessions.unshift(entry);
+    /* Newest first, a run kept late among those of its time. */
+    const newer = late ? p.sessions.findIndex((s) => !(s && s.at > entry.at)) : 0;
+    p.sessions.splice(newer < 0 ? p.sessions.length : newer, 0, entry);
     if (p.sessions.length > SESSIONS_CAP) p.sessions.length = SESSIONS_CAP;
 
     p.lifetime = p.lifetime || { sessions: 0, chars: 0, correctChars: 0, totalMs: 0, bestTestWpm: 0, bestTestAcc: 0, streakDays: 0, lastDay: null };
@@ -583,7 +593,7 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
        nothing (owner's decision, 15 October): no XP, as above, and no
        day of activity, so no streak, since the streak is worked out from
        the days with runs in them (here, and in sync/merge.js). */
-    const today = todayIso();
+    const today = localDayIso(now);
     if (!entry.suspect) {
       // Daily bucket
       p.daily = p.daily || {};
@@ -598,7 +608,7 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
          speed and an accuracy). Stats' summary and Progress read a day's
          average from these once its runs are no longer kept
          (stats/kept-range.js). Only on a day with such a run. */
-      if (entry.chars > 0 && Number.isFinite(Number(entry.wpm)) && Number.isFinite(Number(entry.acc))) {
+      if (!isLine(entry) && entry.chars > 0 && Number.isFinite(Number(entry.wpm)) && Number.isFinite(Number(entry.acc))) {
         day.ws = (Number(day.ws) || 0) + Math.round(Number(entry.wpm) * 10);
         day.as = (Number(day.as) || 0) + Math.round(Number(entry.acc) * 10);
         day.wn = (Number(day.wn) || 0) + 1;
@@ -684,7 +694,7 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
       }
       // When this device last recorded keystrokes. Sync uses it to
       // decide which device's model is the fresher one.
-      p.modelAt = entry.at;
+      p.modelAt = late && p.modelAt > entry.at ? p.modelAt : entry.at;
     }
 
     // Per-word miss tracking. Prefer the engine's erroredCursors set
@@ -917,7 +927,7 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
       /* `best` and `earned` are for the friends feed (social/feed-share.js,
          release 39): the speed of a new personal best, and the ids of
          the achievements this run earned. */
-      window.dispatchEvent(new CustomEvent("gt:run-recorded", { detail: { id, mode: entry.mode, best: meta.newBest ? entry.wpm : null, earned: meta.achievementsEarned || [] } }));
+      window.dispatchEvent(new CustomEvent("gt:run-recorded", { detail: { id, mode: entry.mode, best: meta.newBest ? entry.wpm : null, earned: meta.achievementsEarned || [], offer: opts.offer !== false } }));
     }
   } catch { /* an announcement must never cost the run */ }
   return { profile, meta, id, saved: true };

@@ -44,7 +44,7 @@ import { HttpError } from "../http.js";
    taken out of memory in mid-round may have lost part of what it took;
    its seats are then never marked, which claims nothing. */
 
-export type GameId = "raid" | "tug";
+export type GameId = "raid" | "tug" | "fire";
 type Info = { code: string; game: GameId; size: number; maker: string; state: "lobby" | "play" | "finished"; seed: number; at: number; order: number[]; round: number; won: boolean };
 type Rules = {
   s: { version: number; over: string }; to(t: number): void; wake(): number | null; soon(): number | null; woke(t: number): void; save(): unknown; round?(): unknown;

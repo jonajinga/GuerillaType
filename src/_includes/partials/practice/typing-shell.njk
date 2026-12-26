@@ -105,6 +105,9 @@
          it away, and the text moved up by its height. */
       try{
         var ft = JSON.parse(localStorage.getItem("tt:first-test") || "{}") || {};
+        /* The site's keys are up from the first paint (tk, below), and what
+           stands over them keeps to their room before it is drawn. */
+        if (ft.tk === 1 || (ft.tk === undefined && touch)) document.body.classList.add("has-vkbd");
         if (ft.h) document.body.classList.add("is-hide-ui", "is-hide-toolbar");
         else if (ft.b) document.body.classList.add("is-hide-toolbar");
       }catch(e3){}
@@ -690,6 +693,8 @@
        it never moves the text. practice-boot.js (renderCaption) fills it
        after each test, and the early script below fills it first. #}
     <p id="tt-caption" class="tt-caption" hidden></p>
+    {#- The way back to the site's keys, on a phone whose own were chosen. -#}
+    <button type="button" class="btn btn--quiet tt-use-keys" id="tt-use-keys" hidden>{% inlineSvg "keyboard" %}Use the site's keyboard</button>
     {#- A library book's page, opened before in this browser, on tape: its
         caption as the early script under the stage last drew it
         (tt:book-first), now, so its room is right from the first paint.
@@ -898,11 +903,12 @@
      waits for the page's script, in a box of the same height. On a
      computer the text takes the keyboard; on a phone a tap on it opens
      the keyboard. #}
+  {% include "partials/practice/early-keys.njk" %}
   <script>{% minscript %}
     (function(){
       try{
         var d = document, q = new URLSearchParams(location.search), st = d.getElementById("tt-stage"), tx = d.getElementById("tt-text"), inp = d.getElementById("tt-input"), cap = d.getElementById("tt-caption");
-        var touch = d.documentElement.getAttribute("data-touch") === "true";
+        var touch = d.documentElement.getAttribute("data-touch") === "true", tk = false;
         if (touch) {
           var tap = function (e) {
             var t = e.target;
@@ -917,12 +923,21 @@
            bottom of a phone gives way to it at once
            (engine/virtual-keyboard.js does the same once it loads). */
         try {
-          if ((JSON.parse(localStorage.getItem("tt:first-test") || "{}") || {}).tk) {
+          var ft = JSON.parse(localStorage.getItem("tt:first-test") || "{}") || {};
+          tk = ft.tk === 1 || (ft.tk === undefined && touch);
+          if (tk) {
             inp.setAttribute("inputmode", "none");
             inp.setAttribute("readonly", "");
-            d.body.classList.add("has-vkbd");
+            if (window.__ttEarlyKeys) window.__ttEarlyKeys(ft.kd, inp);
+          } else if (touch && ft.tk === 0) {
+            /* The way back to them, for who closed them: its room from the first.
+               A long text pushes it down as it comes, so it is seen when it is
+               where it will stay (paintUseKeys, pages/practice-boot.js). */
+            var back = d.getElementById("tt-use-keys");
+            if (back) { back.style.visibility = "hidden"; back.hidden = false; }
           }
         } catch (e0) {}
+        d.documentElement.removeAttribute("data-foot-wait");
         var set = window.__ttSetup;
         if (!set) return;
         var saved = {};
@@ -944,7 +959,7 @@
           for (var i = 0; i < R.length; i++) if (id >= R[i][0] && id <= R[i][1]) return true;
           return false;
         })(parseInt(q.get("lesson"), 10));
-        var kb = saved.k || (keysLesson && hg !== "off" && !saved.tk) ? d.getElementById("tt-live-keyboard") : null;
+        var kb = saved.k || (keysLesson && hg !== "off" && !tk) ? d.getElementById("tt-live-keyboard") : null;
         var fixedBox = /^(time|zen|tape|tape-zen|adaptive|letters)$/.test(set.mode) || (set.mode === "words" && !saved.a);
         var showKb = function () { if (kb) kb.hidden = false; };
         /* The hand guide (viz/hand-guide.js), when this test shows it:
@@ -952,7 +967,7 @@
            ranges are engine/course.js HAND_GUIDE_RANGES), never beside
            the typing keyboard. Its room is kept as the keyboard's is. */
         var hands = d.getElementById("tt-hands");
-        var handsWanted = !!hands && !saved.tk && (hg === "on" || (hg === "lessons" && keysLesson));
+        var handsWanted = !!hands && !tk && (hg === "on" || (hg === "lessons" && keysLesson));
         var showHands = function () { if (handsWanted) hands.hidden = false; };
         if (fixedBox) showHands();
         if (kb) {

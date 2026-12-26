@@ -232,7 +232,7 @@ if (!fs.existsSync(site("index.html"))) {
   const drawn = [];
   const sheetsNamed = new Map();
   const libPages = [];
-  for (let n = 1; ; n++) { const u = n === 1 ? "/library/" : `/library/page/${n}/`; if (!fs.existsSync(site(u + "index.html"))) break; libPages.push(u); }
+  for (let n = 1; ; n++) { const u = `/library/page/${n}/`; if (!fs.existsSync(site(u + "index.html"))) break; libPages.push(u); }
   const lists = [...libPages.map((u) => [u, bySlug, "book"]), ["/stories/", storyBy, "book"], ["/parables/", parBy, "art"]];
   let libRows = 0, libCells = 0;
   const libJsonWant = new Map();
@@ -260,13 +260,13 @@ if (!fs.existsSync(site("index.html"))) {
     const covered = rows.filter((r) => by.get(r.slug) && keyOf(by.get(r.slug), covers)).length;
     if (url.startsWith("/library/")) { libRows += rows.length; libCells += cells; }
     const oneSheet = url.startsWith("/library/") ? sheetsHere.size <= 1 : sheetsHere.size <= Math.ceil(covered / PER_SHEET);
-    if (!url.startsWith("/library/page/") || faults.length || !oneSheet) {
+    if (!/^\/library\/page\/(?!1\/)/.test(url) || faults.length || !oneSheet) {
       chk(faults.length === 0 && cells + empties === rows.length && cells === covered && rows.length > 0 && oneSheet,
         `${url}: ${cells} rows draw a cell of ${sheetsHere.size} sheet${sheetsHere.size === 1 ? "" : "s"}, ${empties} keep the space empty, of ${rows.length}`, faults.slice(0, 5).join("; "));
     }
   }
   chk(libRows === books.length && libCells === withCover(books), `the ${libPages.length} library pages: ${libCells} of ${libRows} rows draw a cell, each page from its one sheet`, `${books.length} books, ${withCover(books)} with a cover`);
-  console.log(`        /library/ is ${(Buffer.byteLength(html("/library/")) / 1024).toFixed(0)} KB of HTML`);
+  console.log(`        /library/page/1/ is ${(Buffer.byteLength(html("/library/page/1/")) / 1024).toFixed(0)} KB of HTML`);
 
   /* The library's whole list (the rows drawn past a page's own hundred)
      says the same as its pages. */
@@ -397,7 +397,7 @@ if (!BASE) {
     }
     /* The lists: one sheet a page, no file per cover, no shift, nothing
        from another host; and the weight of the thumbnails. */
-    for (const url of ["/library/", "/library/page/2/", "/stories/", "/parables/"]) {
+    for (const url of ["/library/page/1/", "/library/page/2/", "/stories/", "/parables/"]) {
       const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 }, deviceScaleFactor: 2, serviceWorkers: "block" });
       const page = await ctx.newPage();
       const pics = [], other = [];
@@ -431,17 +431,16 @@ if (!BASE) {
          an author's do, lazily; the list's thumbnails are still sheets. */
       const shelfPics = new Set(await page.evaluate(() => [...document.querySelectorAll("#library-front .shelf img, .ap-shelf img, .kind-front .shelf img")].map((i) => new URL(i.currentSrc || i.src).pathname)));
       const perCover = pics.filter((p) => !p.includes("/sheets/") && !shelfPics.has(p));
-      /* A library page shows a hundred books a sheet: /library/ the first
-         200 of every book, a page past it its own hundred. */
+      /* A library page shows its own hundred books, from one sheet. */
       const want = url.startsWith("/library/") ? Math.ceil(r.rows / 100) : Math.ceil(r.thumbs / 1);
       chk(sheets.size >= 1 && (url.startsWith("/library/") ? sheets.size === want : sheets.size <= 2) && perCover.length === 0 && r.drawn === r.thumbs && r.cls < 0.01 && other.length === 0,
         `${url}: ${r.thumbs} thumbnails from ${sheets.size} sheet${sheets.size === 1 ? "" : "s"} (${(r.bytes / 1024).toFixed(0)} KB), no file per cover, layout shift ${r.cls.toFixed(4)}`,
         `${perCover.length} single files, ${other.length} from other hosts, want ${want}`);
-      if (url === "/library/") {
+      if (url === "/library/page/1/") {
         /* Before: a WebP of 64 by 96 for each cover, 1.27 KB on average
            (wave 7's 282 covers), each its own request. */
         const before = r.thumbs * 1.27 * 1024;
-        console.log(`        weight of /library/'s thumbnails: ${(r.bytes / 1024).toFixed(0)} KB in ${sheets.size} request where a file per cover would be about ${(before / 1024).toFixed(0)} KB in ${r.thumbs} requests; the whole page ${(r.page / 1024).toFixed(0)} KB compressed`);
+        console.log(`        weight of /library/page/1/'s thumbnails: ${(r.bytes / 1024).toFixed(0)} KB in ${sheets.size} request where a file per cover would be about ${(before / 1024).toFixed(0)} KB in ${r.thumbs} requests; the whole page ${(r.page / 1024).toFixed(0)} KB compressed`);
       }
       await ctx.close();
     }
@@ -455,6 +454,8 @@ if (!BASE) {
       await page.goto(BASE + "/library/", { waitUntil: "load" });
       await page.waitForTimeout(300);
       const before = sheets.size;
+      /* The front asks for the list at a touch of the search. */
+      await page.focus("#library-search");
       await page.waitForFunction(() => document.querySelector("[data-lc][data-lc-ready]"), null, { timeout: 15000 }).catch(() => {});
       await page.waitForTimeout(300);
       const before2 = sheets.size;

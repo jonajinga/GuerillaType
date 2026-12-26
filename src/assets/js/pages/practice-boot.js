@@ -99,7 +99,7 @@ import { knowDeskPartner } from "../keyboards/desk-partner.js";
 import { mountHandGuide, showHandGuide, handGuideNext, handGuideWanted, handGuideShown, lessonKeyboardWanted } from "../viz/hand-guide.js";
 import { boxKey, drawnLayout } from "../viz/keyboard-geometry.js";
 import { mountLiveTicker, showLiveTicker, recordKeystroke, resetTicker, updateWpm as updateTickerWpm, setTickerUnit } from "../viz/live-ticker.js";
-import { siteKeyboard, layoutToTap, usePhones, touchLook, keepLook, putKeys, dropKeys, lightKey } from "../keyboards/touch-choice.js";
+import { siteKeyboard, layoutToTap, usePhones, useSites, onPhones, touchLook, keepLook, firstKeys, putKeys, dropKeys, lightKey } from "../keyboards/touch-choice.js";
 import { Analytics } from "../analytics.js";
 import { prefsMask, prefsFromMask, storedMask, MARK_BACKSPACE, MARK_WORD_BACKSPACE } from "../share/codec.js";
 import { noBestText, ruleWord, extrasCode, lengthWords, setupWords, testKey, quoteBestKey, TEST_MODES, scopeRules, failRulesApply, ruleGroupNoun, wordCount, RULE_LEVELS, levelRules, setupOfRun, ASSISTS } from "../engine/test-rules.js";
@@ -1328,7 +1328,7 @@ function quizTest() {
 function seqFocus() {
   const own = endlessRun && endlessRun.active ? endlessRun : quizRun && quizRun.active ? quizRun : null;
   if (!own) return false;
-  if (!isMobileLike()) own.focus();
+  if (!needsTap()) own.focus();
   return true;
 }
 const hintKey = (ch) => ((dictation && dictation.hiding) || (puzzle && puzzle.hiding) ? null : ch);
@@ -1478,7 +1478,13 @@ async function loadRanked() {
     else if (dailyDuelParam) ranked = (await import("./duel-run.js")).createDailyDuelRun({ id: dailyDuelParam, stage, hintEl });
     else if (liveParam) ranked = (await import("./live-run.js")).createLiveRun({ id: liveParam, stage, hintEl });
     else if (soloParam) ranked = (await import("./live-run.js")).createLiveRun({ solo: true, stage, hintEl });
-    else ranked = (await import("./ranked-run.js")).createRankedRun({ board: rankedParam, stage, hintEl });
+    else {
+      const rr = await import("./ranked-run.js");
+      /* A quote's own board (a text of a competition): its id is known
+         only once the frozen quotes are in. */
+      if (/^q-/.test(rankedParam)) await rr.readyQuoteBoards();
+      ranked = rr.createRankedRun({ board: rankedParam, stage, hintEl });
+    }
     if (ranked) ranked.applyState(state);
   } catch (err) {
     console.warn("[ranked]", err);
@@ -3849,6 +3855,10 @@ function dropLeadSlashes(target) {
   }
   return cut.target;
 }
+let tapNeeds = "", tapping = "";
+/* The same for the test the front page draws first, a list's words: null until one
+   has been made on this visit (writeFirstTest). */
+let listTaps = null;
 function startEngine(target) {
   /* Retire the previous engine completely, not just its clock. It
      shares #tt-input, the stage and the text element with the one
@@ -4071,6 +4081,12 @@ function startEngine(target) {
   /* How a key is read under this person's layout and modifiers: by the
      engine, and for the keys kept from before it came (below). */
   const keyOptions = heldKeys(modKeys(layoutInputOptions(), modIds));
+  /* The keys to tap for this text, or none: its letters, and those of the list
+     where it is made of one, since a timed test draws more words. Known before
+     the engine is, which then waits for no tap to raise a keyboard. */
+  tapNeeds = (Array.isArray(target) ? target.join(" ") : String(target || "")) + (listRun() ? mixLists(state.language).map(listChars).join("") : "");
+  tapping = siteKeyboard("text", (getActive() || profile).preferences || {}) ? layoutToTap(runLayout(), tapNeeds, listRun() && /^[a-z]{2}-/.test(state.language) ? state.language.slice(0, 2) : "") : "";
+  if (tapping) inputEl.setAttribute("inputmode", "none"), inputEl.setAttribute("readonly", "");
   engine = new TypingEngine({
     /* A Wikipedia article's signs no key types: passed over. */
     autoSkip: runAutoSkip(modIds),
@@ -4168,7 +4184,7 @@ function startEngine(target) {
     /* A function, not a boolean: the engine outlives a trip to
        Settings in another tab, and the preference decides whether it
        may take focus on every start(). */
-    physicalKeyboard: () => physicalKeyboardOn(),
+    physicalKeyboard: () => physicalKeyboardOn() || !!tapping,
     /* As the run is configured (runConfig): a challenge turns both off. */
     ignoreCapitalization: rc.ignoreCapitalization,
     skipPunctuation: rc.skipPunctuation,
@@ -4429,8 +4445,7 @@ function startEngine(target) {
   // useful for quick testing without going through Settings.
   const freshProfile = getActive();
   const prefs = (freshProfile && freshProfile.preferences) || profile.preferences || {};
-  const tapNeeds = (Array.isArray(target) ? target.join(" ") : String(target || "")) + mixLists(state.language).map(listChars).join("");
-  const typingKb = siteKeyboard("text", prefs) && !!layoutToTap(runLayout(), tapNeeds);
+  const typingKb = !!tapping;
   // target may be a string or paragraph array — derive first char.
   const firstCh = hintKey(keyFor(Array.isArray(target) ? (target[0] && target[0][0]) : (target && target[0]), LIBRARY_MODES.has(state.mode) || !!ownWay()));
   /* The finger colors: over the caps, or resting on a build with colors of its
@@ -4470,7 +4485,9 @@ function startEngine(target) {
   } else {
     showHandGuide(false);
   }
-  offerKeyCard(typingKb);
+  paintUseKeys();
+  if (listRun() && listTaps !== tapping) { listTaps = tapping; if (isTouchFirstDevice() || tapping) writeFirstTest(); }
+  offerKeyCard();
   if (prefs.showTicker) {
     mountLiveTicker();
     showLiveTicker(true);
@@ -4492,17 +4509,22 @@ function startEngine(target) {
       onLayout: (id) => { writeSetting("layout", id); dispatchEvent(new CustomEvent("gt:settings-changed", { detail: { key: "layout" } })); },
       locked: typingRun,
       /* The next key is marked where that is the build's light. */
-      lights: resolveBuild(prefs, undefined, wornFor(freshProfile || profile)).light.mode === "next" ? "next" : "static",
+      /* A lesson that teaches keys always marks it, in the color of the finger
+         for it, as the drawing under the text does (release 922). */
+      lights: lessonKeys || resolveBuild(prefs, undefined, wornFor(freshProfile || profile)).light.mode === "next" ? "next" : "static",
+      fingers: lessonKeys && fingers !== "off",
       onClose: () => {
         typingKbOpts = null;
+        tapping = "";
+        listTaps = null;
         usePhones();
         Object.assign(prefs, { mobileKeyboard: "off" });
         writeFirstTest();
-        toast("Typing with your own keyboard. Settings, Keyboard brings this one back.");
+        paintUseKeys();
       },
     };
     /* In the run's layout, which layout cycling moves on (cycleStep). */
-    putKeys({ ...typingKbOpts, layout: layoutToTap(runLayout(), tapNeeds) });
+    putKeys({ ...typingKbOpts, layout: tapping });
     if (firstCh) lightKey(firstCh);
   } else {
     typingKbOpts = null;
@@ -5485,6 +5507,23 @@ function autoAdvanceKey() {
 function isMobileLike() {
   return isTouchFirstDevice() && !physicalKeyboardOn();
 }
+/* Must the text be tapped before it can be typed? Not with the site's own keys up,
+   which need no keyboard raised. */
+const needsTap = () => isMobileLike() && !tapping;
+/* The way back to them, for who chose the phone's own (keyboards/touch-choice.js):
+   under the text, before a run. */
+const useKeysBtn = document.getElementById("tt-use-keys");
+function paintUseKeys() {
+  if (!useKeysBtn) return;
+  useKeysBtn.hidden = !onPhones();
+  /* Its room was kept from the first paint, and the text is in its place now. */
+  if (useKeysBtn.style.visibility) requestAnimationFrame(() => requestAnimationFrame(() => { useKeysBtn.style.visibility = ""; }));
+}
+if (useKeysBtn) useKeysBtn.addEventListener("click", () => {
+  useSites();
+  paintUseKeys();
+  dispatchEvent(new CustomEvent("gt:settings-changed", { detail: { key: "mobileKeyboard" } }));
+});
 function readAutoAdvanceMap() {
   const p = getActive();
   const map = p && p.preferences && p.preferences.autoAdvance;
@@ -5531,7 +5570,7 @@ window.ttToggleAutoAdvance = () => {
   const what = key === "book" && (isStory() || isSpeech() || isPlay()) ? `this ${bookNoun()}` : (AUTO_ADVANCE_LABELS[key] || key);
   toast(next ? `Auto-advance on for ${what}. Esc or End test still shows your results.` : `Auto-advance off for ${what}.`);
   // Keep the keyboard on the typing surface; the click just took it.
-  if (!seqFocus() && engine && engine.capture && !isMobileLike()) engine.capture.focus();
+  if (!seqFocus() && engine && engine.capture && !needsTap()) engine.capture.focus();
 };
 
 /* Resolve what "next" means for the run that just ended. Returns a
@@ -6374,11 +6413,13 @@ function testLabelPlain() {
   return "Practice";
 }
 
+/* Is the run made of a list's words? */
+function listRun() { return ["time", "words", "tape", "tape-zen", "zen", "adaptive", "letters"].includes(state.mode); }
 /* The language of the run's words when they come from a non-English
    list ("es" for es-1k), so they can be marked for a screen reader;
    "" otherwise. */
 function listLang() {
-  if (!["time", "words", "tape", "tape-zen", "zen", "adaptive", "letters"].includes(state.mode)) return "";
+  if (!listRun()) return "";
   const id = (state.mode === "letters" ? lettersListId() : state.language) || "";
   /* A mix is marked only when its lists are all in one language. */
   const tags = new Set(mixLists(id).map((x) => { const m = /^([a-z]{2})-\d+k$/.exec(x); return m ? m[1] : themedTag(x); }));
@@ -9156,15 +9197,27 @@ function writeFirstTest() {
   const set = p.settings || {};
   const pr = p.preferences || {};
   const r = remembered || { m: "time", d: 30 };
+  /* The site's keys for that test: "" for none, null where this visit has not made
+     one yet, and the record keeps what it said of the same list. */
+  const taps = siteKeyboard("text", pr) ? listTaps : "";
   /* t: tape, so the first paint draws the words on one line; k: the
      on-screen keyboard, so its room is kept from the first paint. */
-  const out = { m: r.m, d: r.d, w: r.w, q: r.q, dl: r.dl, xl: r.xl, l: set.language || "en-1k", p: set.punctuation ? 1 : 0, n: set.numbers ? 1 : 0, c: set.caret || "line", t: pr.tapeDisplay === true ? 1 : 0, k: pr.showVirtualKeyboard && !siteKeyboard("text", pr) ? 1 : 0 };
+  const out = { m: r.m, d: r.d, w: r.w, q: r.q, dl: r.dl, xl: r.xl, l: set.language || "en-1k", p: set.punctuation ? 1 : 0, n: set.numbers ? 1 : 0, c: set.caret || "line", t: pr.tapeDisplay === true ? 1 : 0, k: pr.showVirtualKeyboard && !(taps || taps === null) ? 1 : 0 };
   /* ln: a themed list's name, or a mix's, which the menu does not carry until the
      page's script adds it, so the first paint can name it. */
   if (themedName(out.l) || mixName(out.l)) out.ln = themedName(out.l) || mixName(out.l);
   /* tk: the typing keyboard is on, so the first paint keeps the
      device's own keyboard closed from the first tap. */
-  if (siteKeyboard("text", pr)) out.tk = 1;
+  if (taps === null) {
+    let was = {};
+    try { was = JSON.parse(localStorage.getItem(FIRST_TEST_KEY) || "{}") || {}; } catch { /* none kept */ }
+    if (was.l === out.l) { if (was.tk !== undefined) out.tk = was.tk; if (was.kd) out.kd = was.kd; }
+  }
+  if (taps !== "" && !isTouchFirstDevice()) out.tk = 1;
+  else if (taps === "" && isMobileLike()) out.tk = onPhones(pr) ? 0 : -1;
+  /* kd: its keys, where they are not the ones it comes with, so the first paint
+     can draw them and keep what is tapped. */
+  if (taps) { const kd = firstKeys(taps); if (kd) out.kd = kd; }
   /* v, a, z, r, h, b, lc, lo: how the text, the readouts, the keyboard
      and the bar look (util/text-look.js), only when chosen, so the record of
      someone who chose none is the one it always was. */
@@ -9204,7 +9257,7 @@ function writeFirstTest() {
   try {
     const had = localStorage.getItem(FIRST_TEST_KEY);
     if (had === json) return;
-    const plain = !remembered && out.l === "en-1k" && !out.p && !out.n && out.c === "line" && !out.t && !out.k && !out.tk && !out.v && !out.a && !out.z && !out.f && !out.nf && !out.r && !out.h && !out.b && !out.u && !out.uz && !out.x && !out.xc && !out.tm && !out.mo && !out.lc && !out.lo && !out.g && !out.hg && !out.nm;
+    const plain = !remembered && out.l === "en-1k" && !out.p && !out.n && out.c === "line" && !out.t && !out.k && out.tk === undefined && !out.kd && !out.v && !out.a && !out.z && !out.f && !out.nf && !out.r && !out.h && !out.b && !out.u && !out.uz && !out.x && !out.xc && !out.tm && !out.mo && !out.lc && !out.lo && !out.g && !out.hg && !out.nm;
     if (plain && had == null) return;
     localStorage.setItem(FIRST_TEST_KEY, json);
   } catch {}
@@ -9212,8 +9265,9 @@ function writeFirstTest() {
 
 /* The card before a lesson that brings in new keys (viz/key-card.js):
    where the hands rest, the finger for each new key, and a keyboard. For
-   a lesson not passed yet, once a visit, where the hand guide shows, and
-   never over a run that has begun. Its code is asked for only then. */
+   a lesson not passed yet, once a visit, where the hand guide shows (or would,
+   but for the keys tapped on a phone, which wait below the screen till it is put
+   away), and never over a run that has begun. Its code is asked for only then. */
 const cardsShown = new Set();
 /* The keys a lesson's own keyboard labels: those taught so far. Null, for
    every label, with On-screen keyboard on, where the person has asked for
@@ -9222,10 +9276,10 @@ function taughtKeys(prefs) {
   const lesson = state.mode === "lesson" && !prefs.showVirtualKeyboard ? state._lesson : null;
   return lesson && lesson.tk && Letters.courseTypes(state.layout) ? lesson.tk : null;
 }
-function offerKeyCard(typingKb) {
+function offerKeyCard() {
   const lesson = state.mode === "lesson" ? state._lesson : null;
   const id = state.lessonId;
-  if (!lesson || !lesson.nk || typingKb || cardsShown.has(id) || getLessonBest(id)) return;
+  if (!lesson || !lesson.nk || cardsShown.has(id) || getLessonBest(id)) return;
   if (!lessonKeyboardWanted(((getActive() || profile).preferences || {}).handGuide, { mode: "lesson", lessonId: id }) || !Letters.courseTypes(state.layout)) return;
   const mine = engine;
   const untyped = () => engine === mine && stage.dataset.state === "ready" && !mine.totalKeystrokes;
@@ -10694,7 +10748,7 @@ if (rulesDialog && rulesForm) {
     }
     if (document.documentElement.hasAttribute("data-panel-open")) return;
     if (rulesByKeyboard && back) back.focus({ preventScroll: true });
-    else if (!seqFocus() && engine && engine.capture && !isMobileLike()) engine.capture.focus();
+    else if (!seqFocus() && engine && engine.capture && !needsTap()) engine.capture.focus();
   });
 }
 
@@ -10722,7 +10776,7 @@ const modsUi = mountModsDialog({
       await boot();
     }
     if (back) back.focus({ preventScroll: true });
-    else if (!seqFocus() && engine && engine.capture && !isMobileLike()) engine.capture.focus();
+    else if (!seqFocus() && engine && engine.capture && !needsTap()) engine.capture.focus();
   },
 });
 /* ── Tags and Save results (pages/practice-tags.js) ─────────────────
@@ -10733,7 +10787,7 @@ const tagsUi = mountPracticeTags({
   counted: () => !!(ranked || rankedParam),
   onClose: ({ back }) => {
     if (back) back.focus({ preventScroll: true });
-    else if (!seqFocus() && engine && engine.capture && !isMobileLike()) engine.capture.focus();
+    else if (!seqFocus() && engine && engine.capture && !needsTap()) engine.capture.focus();
   },
 });
 async function openTags(opener, viaKeyboard = false) {
@@ -10785,7 +10839,7 @@ function setTextAside(gone = false) {
   saySlow();
   /* A press on the bar leaves the keyboard with the page, where Space
      would scroll it. */
-  if (!isMobileLike() && !document.querySelector("dialog[open]") && document.activeElement === document.body) inputEl.focus({ preventScroll: true });
+  if (!needsTap() && !document.querySelector("dialog[open]") && document.activeElement === document.body) inputEl.focus({ preventScroll: true });
 }
 /* A text a few seconds late says so, in the line under it, rather than
    leave the place blank with no word. */
@@ -11680,7 +11734,7 @@ function closeRead({ focus } = {}) {
   if (focus) focusText();
 }
 function focusText() {
-  if (!seqFocus() && engine && engine.capture && !isMobileLike()) engine.capture.focus();
+  if (!seqFocus() && engine && engine.capture && !needsTap()) engine.capture.focus();
   else if (readBtn && readBtn.offsetParent) readBtn.focus({ preventScroll: true });
 }
 if (readBtn) {

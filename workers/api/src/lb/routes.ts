@@ -5,6 +5,7 @@ import { deletePrefix } from "../sweep.js";
 import { HANDLE_RE, NO_STORE, boardHeaders, cacheHeaders, servedPicture, isDay, limitClient, limitUser, readJsonObject, round2, userIdByHandle } from "../social/common.js";
 import { issueTicket, readTicket, ticketTtlMs } from "./ticket.js";
 import { deleteRatingRows, recordRated } from "./rating.js";
+import { enter as enterCompetition, score as scoreCompetition } from "../comp/competitions.js";
 import { deletePlaceDays, openPeriod } from "./history.js";
 import { recordRivalRun } from "../social/rival.js";
 import { recordTeamRun } from "../social/teams.js";
@@ -123,8 +124,12 @@ export async function ticket(request: Request, env: Env, ctx: ExecutionContext):
   /* The weekly hour (release 63; lb/hour.ts): only inside the hour, and
      one start a week, written before the ticket so a second is refused. */
   if (isHourBoard(board)) await startHour(env, user.id, now);
-  const { response } = await issueTicket(env, user.id, board, now);
-  return json({ ...response, posting: !off }, request, env);
+  /* A run in a competition (comp/competitions.ts): the ticket is asked
+     for with its code, which puts the person in, and carries the code so
+     that the run is scored there when it stands. */
+  const comp = body.comp === undefined ? null : await enterCompetition(env, user.id, body.comp, board, now);
+  const { response } = await issueTicket(env, user.id, board, now, comp ? comp.code : undefined);
+  return json({ ...response, posting: !off, ...(comp ? { comp } : {}) }, request, env);
 }
 
 /* The reason a refused run is given: the bot checks share one name, so
@@ -307,7 +312,10 @@ export async function submit(request: Request, env: Env, ctx: ExecutionContext):
   }
 
   const out = await applyRun(env, user.id, run, { bytes }, now);
-  return json({ accepted: true, ...out, computed, board, layout }, request, env);
+  /* In a competition, the run's points count there too. Never throws: a
+     run's result does not wait on it. */
+  const comp = t.c && out.rating ? await scoreCompetition(env, user.id, t.c, board, out.rating.runPoints, now).catch(() => null) : null;
+  return json({ accepted: true, ...out, ...(comp ? { comp } : {}), computed, board, layout }, request, env);
 }
 
 /* An accepted run, as applyRun and the review queue keep it. */

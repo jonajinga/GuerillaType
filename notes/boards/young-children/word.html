@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First keys: Word and picture</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+/* Colors this place adds to the kit's, by day and by night. */
+.scene{--cool:#6F7FB8;--dawn:#FFDDAE;--sun1:#FFB62E;--sun2:#FFDA5C;--owl:#A36C42;--owld:#7C4E2D;--owll:#EDD6AC;--beak:#F0932B;
+  --bee:#F8C02F;--beed:#D8930F;--wing:#FFFFFF;--wingd:#8FC3D6;--hill:#A9CBC8;--hilld:#93B9B9}
+:root[data-theme="dark"] .scene{--cool:#070C24;--dawn:#C98576;--up:#40609F;--sun1:#F7AE35;--sun2:#FFDB70;--owl:#B5845A;--owld:#8C603F;--owll:#E6D0A8;--beak:#F0932B;
+  --bee:#F2BC38;--beed:#CC8E18;--wing:#DCE9F7;--wingd:#7C9CC4;--hill:#2C3F70;--hilld:#243463}
+
+/* The picture is one function of data-state, 0 to 9: each part shows from its own number on. */
+.scene .part{opacity:0;transform:scale(.3);transform-box:fill-box;transform-origin:center;transition:opacity .5s,transform .5s cubic-bezier(.3,1.5,.5,1)}
+.scene:not([data-state="0"]) .p1,
+.scene[data-state="2"] .p2,
+.scene:is([data-state="3"],[data-state="4"],[data-state="5"],[data-state="6"],[data-state="7"],[data-state="8"],[data-state="9"]) .p3,
+.scene:is([data-state="4"],[data-state="5"],[data-state="6"],[data-state="7"],[data-state="8"],[data-state="9"]) .p4,
+.scene:is([data-state="5"],[data-state="6"],[data-state="7"],[data-state="8"],[data-state="9"]) .p5,
+.scene:is([data-state="6"],[data-state="7"],[data-state="8"],[data-state="9"]) .p6,
+.scene:is([data-state="7"],[data-state="8"],[data-state="9"]) .p7,
+.scene:is([data-state="8"],[data-state="9"]) .p8{opacity:1;transform:none}
+
+/* The morning comes with the sun. */
+.scene .cool,.scene .dim,.scene .dawn{transition:opacity 1s}
+.scene .cool{opacity:.42}.scene .dim{opacity:.34}.scene .dawn{opacity:0}
+.scene[data-state="1"] .cool{opacity:.3}.scene[data-state="1"] .dim{opacity:.26}.scene[data-state="1"] .dawn{opacity:.35}
+.scene[data-state="2"] .cool{opacity:.16}.scene[data-state="2"] .dim{opacity:.16}.scene[data-state="2"] .dawn{opacity:.7}
+.scene:not([data-state="0"],[data-state="1"],[data-state="2"]) .cool,
+.scene:not([data-state="0"],[data-state="1"],[data-state="2"]) .dim{opacity:0}
+.scene:not([data-state="0"],[data-state="1"],[data-state="2"]) .dawn{opacity:.8}
+/* At night the sky itself has to lighten, or the sun would rise into the dark. */
+.scene .daysky{display:none}
+:root[data-theme="dark"] .scene .daysky{display:inline}
+/* Once the sun has left the hill, only a soft light stays where it rose. */
+.scene:not([data-state="0"],[data-state="1"],[data-state="2"]) .p1{opacity:.45}
+.scene .p3{transform:translateY(150px) scale(.8);transition:opacity .4s,transform .8s ease-out}
+
+/* The owl blinks once when it gets its eyes. */
+.lid{transform:scaleY(0);transform-box:fill-box;transform-origin:center top}
+.scene[data-state="6"] .lid{animation:wp-blink .45s .7s 1}
+@keyframes wp-blink{0%,100%{transform:scaleY(0)}40%,60%{transform:scaleY(1)}}
+
+/* The bee waits by the flower, then loops once and lands on it. */
+.beepos{transform:translate(706px,238px)}
+.scene[data-state="9"] .beepos{transform:translate(800px,314px);animation:wp-loop 1.2s ease-in-out 1}
+@keyframes wp-loop{0%{transform:translate(706px,238px)}22%{transform:translate(778px,228px)}40%{transform:translate(790px,180px)}58%{transform:translate(742px,166px)}76%{transform:translate(742px,230px)}100%{transform:translate(800px,314px)}}
+.flutter{transform-box:fill-box;transform-origin:center bottom}
+.scene[data-state="8"] .flutter{animation:wp-flap .22s ease-in-out .4s 3}
+@keyframes wp-flap{50%{transform:scaleY(.6)}}
+.scene[data-state="9"] .bud{display:none}
+/* The flower opens as the bee arrives, not before. */
+.scene[data-state="9"] .flower .head{transition-delay:.7s}
+
+/* The three letters of a word: done, wanted now (the big brass key), and to come. */
+.ask{min-height:88px;gap:12px}
+.tile{display:inline-flex;align-items:baseline;justify-content:center;gap:6px;min-width:76px;border-radius:12px;padding:4px 10px 6px;font-weight:800;font-size:1.8rem;line-height:1.1}
+.tile small{font-size:.65em;font-weight:700}
+.tile.is-done{background:var(--key);color:var(--key-ink);box-shadow:0 4px 0 var(--key-edge)}
+.tile.is-next{background:var(--soft);color:var(--dim);box-shadow:0 4px 0 var(--soft-edge)}
+@media (min-width:700px){.ask{gap:18px}.tile{min-width:100px;font-size:2.3rem}}
+@media (min-width:1000px){.scene.is-wide{width:min(100%,calc((100vh - 492px)*2.4))}}
+</style>
+</head>
+<body>
+<!-- A lesson of the kind Word and picture (plans/young-children.md): a child who
+     is learning to read types three letters, and a thing appears part by part.
+     Sun, owl, bee. The first word is shown key by key; the other two wait on the
+     letter. With #mistake in the address it opens on a wrong key. -->
+<div class="fk" id="fk">
+  <header class="bar">
+    <a class="btn btn--quiet" id="leave" href="path.html" aria-label="Leave"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+    <span class="room"></span>
+    <button class="btn" id="hear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg><span>Again</span></button>
+  </header>
+  <div class="scene is-wide" id="scene" data-state="0"></div>
+  <div class="ask" id="ask" aria-hidden="true"></div>
+  <h1 class="sr" id="line" aria-live="polite"></h1>
+  <div id="board"></div>
+  <div class="acts" id="end" hidden>
+    <p class="line" id="done">You made them all!</p>
+    <a class="btn btn--primary" id="next" href="path.html">Next</a>
+    <button class="btn" id="again">Again</button>
+  </div>
+</div>
+<script src="kit.js"></script>
+<script>
+"use strict";
+const { $, art, note, say, NOTES, flyTo, flyHide, still } = FK;
+const WORDS = ["sun", "owl", "bee"];
+/* What has appeared, by the number of right keys, for the live line. */
+const TOLD = ["", "A glow on the hill.", "The sun is rising.", "The sun is up.", "An owl sits on the branch.", "The owl has wings.", "The owl opens its eyes.", "A bee.", "The bee has wings.", "The bee is on the flower."];
+const scene = $("scene"), v = art.v;
+let state = 0, resting = false, wait = 0, then = 0, kb = null;
+
+/* ---- the place ---- */
+function sun(x, y, r) {
+  const rays = [0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<path transform="rotate(${a})" fill="${v("sun1")}" d="M-7 ${-r - 10}Q0 ${-r - 36} 7 ${-r - 10}Q0 ${-r - 6} -7 ${-r - 10}Z"/>`).join("");
+  return `<g transform="translate(${x} ${y})">${rays}<circle r="${r}" fill="${v("sun1")}"/><circle r="${r * .74}" cx="${-r * .12}" cy="${-r * .12}" fill="${v("sun2")}"/></g>`;
+}
+function owl() {
+  const eye = (x) => `<circle cx="${x}" cy="-86" r="20" fill="${v("owll")}"/><circle cx="${x}" cy="-86" r="14" fill="#FFF7E2"/><circle cx="${x + 1}" cy="-85" r="8" fill="#1B2340"/><circle cx="${x - 2}" cy="-89" r="3" fill="#fff"/><rect class="lid" x="${x - 15}" y="-101" width="30" height="30" rx="15" fill="${v("owld")}"/>`;
+  return `<g transform="translate(482 308)">
+    <g class="part p4">
+      <path fill="${v("owld")}" d="M0-120C36-120 52-92 52-56C52-20 32 2 0 2S-52-20-52-56C-52-92-36-120 0-120Z"/>
+      <path fill="${v("owl")}" d="M-3-120C30-120 44-92 44-58C44-24 26-4-3-4S-52-22-52-58C-52-94-34-120-3-120Z"/>
+      <ellipse cy="-36" rx="30" ry="34" fill="${v("owll")}"/>
+      <path fill="${v("owl")}" d="M-16-46q6 9 12 0zM4-46q6 9 12 0zM-6-29q6 9 12 0zM-18-18q6 8 11 0zM8-18q6 8 11 0z"/>
+      <path fill="${v("beak")}" d="M-24-3h18l-2 12l-5-6l-4 8l-4-8l-5 6zM6-3h18l2 12l-5-6l-4 8l-4-8l-5 6z"/>
+    </g>
+    <g class="part p5">
+      <path fill="${v("owld")}" d="M-44-112L-46-148L-12-117Z"/><path fill="${v("owld")}" d="M44-112L46-148L12-117Z"/>
+      <path fill="${v("owld")}" d="M-44-74C-70-58-68-20-42-2C-32-22-30-52-44-74Z"/><path fill="${v("owld")}" d="M44-74C70-58 68-20 42-2C32-22 30-52 44-74Z"/>
+      <path fill="${v("owl")}" d="M-46-66C-60-52-60-32-49-18C-40-32-38-50-46-66Z"/>
+    </g>
+    <g class="part p6">${eye(-20)}${eye(20)}<path fill="${v("beak")}" d="M-10-72Q0-78 10-72L0-52Z"/></g>
+  </g>`;
+}
+/* The bee about its own middle, facing the flower; 86 long. */
+function bee() {
+  const wing = (x, a) => `<g transform="translate(${x} -20) rotate(${a})"><ellipse cy="-21" rx="17" ry="27" fill="${v("wingd")}"/><ellipse cx="-2" cy="-22" rx="14" ry="23" fill="${v("wing")}"/></g>`;
+  return `<g class="beepos">
+    <g class="part p8"><g class="flutter">${wing(-14, -30)}${wing(8, 14)}</g></g>
+    <g class="part p7">
+      <path fill="#1B2340" d="M-34-7L-49 2L-34 9Z"/>
+      <ellipse cx="-4" rx="36" ry="27" fill="${v("beed")}"/><ellipse cx="-5" cy="-3" rx="33" ry="23" fill="${v("bee")}"/>
+      <path fill="#1B2340" d="M-24-21q10-5 10-4q-6 25 0 51q-6-1-11-4q-7-22 1-43zM1-27q9 0 12 2q-6 25 0 50q-5 2-11 2q-7-27-1-54z"/>
+      <path d="M32-16Q34-34 44-36M38-12Q47-27 56-24" fill="none" stroke="#1B2340" stroke-width="3.5" stroke-linecap="round"/><circle cx="44" cy="-36" r="4" fill="#1B2340"/><circle cx="56" cy="-24" r="4" fill="#1B2340"/>
+      <circle cx="31" cy="0" r="18" fill="${v("bee")}"/><circle cx="36" cy="-4" r="6.5" fill="#FFF7E2"/><circle cx="37.5" cy="-3.5" r="3.8" fill="#1B2340"/>
+      <path d="M32 8q6 5 11 0" fill="none" stroke="#1B2340" stroke-width="2.6" stroke-linecap="round"/>
+    </g>
+  </g>`;
+}
+function stalk(x, y, bend) {
+  const at = y + (470 - y) * .48;
+  return `<path d="M${x} 470Q${x + bend} ${(470 + y) / 2} ${x} ${y}" fill="none" stroke="${v("stem")}" stroke-width="10" stroke-linecap="round"/><path fill="${v("stem")}" d="M${x + bend / 2} ${at}c20-24 40-22 50-10c-16 14-34 18-50 10zM${x + bend / 2} ${at + 20}c-18-20-36-18-44-8c14 12 30 14 44 8z"/>`;
+}
+function place() {
+  const W = 1200, H = 500;
+  const tufts = [40, 170, 305, 420, 520, 585, 690, 730, 880, 960, 1080].map((x, i) => `<path fill="${v("neard")}" d="M${x} ${470 + (i % 3) * 8}l-7-18l6 10l2-20l4 20l6-12l-5 20z"/>`).join("");
+  /* The dip between the two hills, where the sun comes up, is flat from 556 to 664. */
+  const hills = "M0 292L120 230L230 276L350 224C400 204 430 208 470 226C520 250 530 306 566 308H654C690 306 710 236 760 222C800 210 830 224 870 244L970 278L1080 214L1200 270V500H0Z";
+  /* Where the light goes after each right key: beside the new part, not over it. */
+  const marks = [[678, 292], [668, 262], [684, 96], [546, 262], [552, 204], [548, 172], [676, 202], [722, 168], [852, 276]]
+    .map(([x, y], i) => `<circle class="mark" data-m="${i + 1}" cx="${x}" cy="${y}" r="1" fill="none"/>`).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="sc-t"><title id="sc-t">A meadow early in the morning: hills, a tree with a long branch, and tall flowers.</title>${art.defs()}
+    <defs><radialGradient id="m-hole"><stop offset=".45" stop-color="#000"/><stop offset="1" stop-color="#fff"/></radialGradient>
+    <linearGradient id="wp-day" x1="0" y1="0" x2="0" y2="1"><stop offset=".1" style="stop-color:var(--up)"/><stop offset=".9" style="stop-color:var(--dawn)"/></linearGradient>
+    <mask id="m-dim"><rect width="${W}" height="${H}" fill="#fff"/><circle cx="610" cy="300" r="140" fill="url(#m-hole)"/></mask></defs>
+    ${art.sky(W, H, { sun: [-400, -400] })}
+    <rect class="cool" width="${W}" height="${H}" fill="${v("cool")}"/>
+    <g class="dawn"><rect class="daysky" width="${W}" height="${H * .7}" fill="url(#wp-day)"/><ellipse class="ff" cx="610" cy="312" rx="330" ry="105" fill="${v("dawn")}" opacity=".55"/><ellipse class="ff" cx="610" cy="312" rx="220" ry="66" fill="${v("dawn")}"/><ellipse class="pf" cx="610" cy="300" rx="420" ry="180" fill="url(#g-glow)" opacity=".6"/></g>
+    <g class="part p1"><ellipse class="ff" cx="610" cy="308" rx="108" ry="66" fill="${v("sun2")}" opacity=".5"/><ellipse class="ff" cx="610" cy="308" rx="70" ry="38" fill="${v("sun2")}"/><ellipse class="pf" cx="610" cy="304" rx="170" ry="110" fill="url(#g-glow)"/></g>
+    <g class="part p2"><path fill="${v("sun1")}" d="M552 310a58 58 0 01116 0z"/><path fill="${v("sun2")}" d="M564 310a43 43 0 0186 0z"/></g>
+    <g class="part p3"><circle class="pf" cx="610" cy="136" r="130" fill="url(#g-glow)"/><circle class="ff" cx="610" cy="136" r="94" fill="${v("halo")}"/>${sun(610, 136, 50)}</g>
+    <path fill="${v("hill")}" d="${hills}"/><path fill="${v("hilld")}" d="M350 224L392 250L374 256L430 290L500 306L370 290L320 300L330 250ZM1080 214L1122 240L1102 246L1160 290L1050 262Z" opacity=".75"/>
+    <rect class="pf" y="190" width="${W}" height="180" fill="url(#g-haze)"/>
+    <path fill="${v("far")}" d="M0 346Q220 296 440 340T820 330T1200 334V500H0Z"/>
+    ${art.pine(392, 330, .8)}${art.pine(424, 336, 1)}${art.pine(456, 340, .65)}${art.pine(716, 326, .9)}${art.pine(746, 330, .65)}${art.pine(890, 326, .85)}${art.pine(206, 326, .8)}
+    <path fill="${v("mid")}" d="M0 396Q250 346 520 390T1000 378T1200 390V500H0Z"/><path fill="${v("midd")}" d="M0 414Q260 368 520 410T1000 400T1200 408V500H0Z" opacity=".6"/>
+    <path class="ff" fill="${v("near")}" d="M0 446Q300 418 600 444T1200 436V500H0Z"/><path class="pf" fill="url(#g-ground)" d="M0 446Q300 418 600 444T1200 436V500H0Z"/>
+    ${tufts}
+    ${art.tree(338, 46)}
+    <path fill="${v("trunk")}" d="M350 292C400 312 480 306 574 300q10 2 0 10C500 322 410 336 350 340Z"/><path fill="${v("trunkd")}" d="M350 326C420 322 500 314 576 308q-2 3-4 4C500 324 410 338 350 342Z"/>
+    <path d="M540 304q18-6 26-22" fill="none" stroke="${v("trunk")}" stroke-width="6" stroke-linecap="round"/>
+    <path fill="${v("leaf")}" d="M564 284c0-18 14-26 28-24c-2 16-12 26-28 24z"/><path fill="${v("leafl")}" d="M572 302c12-12 28-10 34 0c-10 10-24 12-34 0z"/>
+    ${stalk(746, 392, -12)}<g transform="translate(746 392) scale(1.25)">${art.flower(0, 0, 0).replace('"flower"', '"flower is-open"')}</g>
+    ${stalk(862, 380, 14)}<g transform="translate(862 380) scale(1.3)">${art.flower(0, 0, 0).replace('"flower"', '"flower is-open"')}</g>
+    ${stalk(800, 344, 10)}<g transform="translate(800 344) scale(2.1)">${art.flower(1, 0, 0)}</g>
+    <g class="bud" transform="translate(800 340)"><path fill="${v("red")}" d="M0-34C20-22 24-2 14 8H-14C-24-2-20-22 0-34Z"/><path fill="${v("redd")}" d="M0-34C20-22 24-2 14 8H4C12-6 10-22 0-34Z"/><path fill="${v("stem")}" d="M-20-6Q-8 0 0-12Q8 0 20-6Q18 18 0 18T-20-6Z"/></g>
+    <rect class="pf dim" width="${W}" height="${H}" fill="#141B36" mask="url(#m-dim)"/>
+    ${owl()}${bee()}
+    <g opacity=".3"><ellipse class="pf warms" cx="600" cy="280" rx="520" ry="300" fill="url(#g-glow)"/></g><rect class="pf" width="${W}" height="${H}" fill="url(#g-vig)"/>
+    ${art.sparks([[380, 380], [470, 420], [560, 370], [640, 430], [700, 380], [850, 420], [430, 300], [690, 260], [890, 290], [320, 400]])}${marks}</svg>`;
+}
+
+/* ---- the lesson. state is the number of right keys; all else follows from it ---- */
+const word = () => WORDS[Math.min(2, Math.floor(state / 3))];
+const wanted = () => (state < 9 ? word()[state % 3] : null);
+const Cap = (s) => s[0].toUpperCase() + s.slice(1);
+const quiet = () => clearTimeout(wait);
+
+function render() {
+  scene.dataset.state = state;
+  scene.style.setProperty("--lit", state / 9);
+  scene.querySelector('.flower[data-at="1"]').classList.toggle("is-open", state >= 9);
+}
+/* The word's three letters; pos 3 means the word is whole. */
+function tiles(w, pos) {
+  $("ask").innerHTML = [...w].map((ch, i) => `<span class="${i === pos ? "big" : "tile " + (i < pos ? "is-done" : "is-next")}">${ch.toUpperCase()}<small>${ch}</small></span>`).join("");
+}
+function onTile() { const t = $("ask").querySelector(".big"); if (t) flyTo(t, t.offsetWidth / 2, -t.offsetHeight / 2); }
+/* Point at what is wanted: the key in the first word, the letter in the others. */
+function point() { if (state < 3) kb.light(wanted()); else { kb.light(null); onTile(); } }
+function ask() {
+  const ch = wanted();
+  tiles(word(), state % 3);
+  $("fk").classList.remove("is-right");
+  $("line").textContent = `${TOLD[state]} Find the ${ch.toUpperCase()}.`.trim();
+  point();
+  quiet();
+  if (state >= 3) wait = setTimeout(() => kb.light(ch), 7000);
+}
+function press(ch) {
+  if (!$("end").hidden || resting || state >= 9) return;
+  const want = wanted();
+  if (ch !== want) {
+    /* No word and no sound for the mistake: the key pressed dips, and the light goes from it to the right one. */
+    kb.near(ch); quiet();
+    wait = setTimeout(() => kb.light(want), still() ? 0 : 450);
+    $("line").textContent = `Here is the ${want.toUpperCase()}.`;
+    return;
+  }
+  resting = true; quiet();
+  const w = word();
+  state++;
+  render();
+  kb.light(null);
+  tiles(w, ((state - 1) % 3) + 1);
+  $("line").textContent = TOLD[state];
+  note(NOTES[state - 1], .09);
+  flyTo(scene.querySelector(`.mark[data-m="${state}"]`));
+  const whole = state % 3 === 0;
+  if (whole) say(`${Cap(w)}.`);
+  then = setTimeout(() => {
+    resting = false;
+    if (state >= 9) return finish();
+    ask();
+    if (whole) say(`${Cap(word())}.`);
+  }, state === 9 ? 1500 : whole ? 900 : 700);
+}
+function begin() {
+  quiet(); clearTimeout(then);
+  state = 0; resting = false;
+  scene.innerHTML = place(); scene.classList.remove("is-done"); render();
+  FK.fit(scene.querySelector("svg"), ["300 0 600 500", "200 0 800 500", "0 0 1200 500"]);
+  $("end").hidden = true; $("ask").hidden = $("board").hidden = $("hear").hidden = false;
+  kb = FK.board($("board"), { onPress: press });
+  tiles(word(), 0);
+  requestAnimationFrame(ask);
+  say("Three keys make a picture. Sun.");
+  if (location.hash.includes("mistake")) then = setTimeout(() => press("x"), 900);
+}
+function finish() {
+  quiet(); kb.light(null); flyHide();
+  scene.classList.add("is-done");
+  $("end").hidden = false; $("ask").hidden = $("board").hidden = $("hear").hidden = true;
+  [0, 2, 4].forEach((n, i) => setTimeout(() => note(NOTES[n] * 2, .05, 1.4), i * 130));
+  say("You made them all!");
+  $("next").focus({ preventScroll: true });
+}
+$("again").addEventListener("click", begin);
+$("hear").addEventListener("click", () => { if (resting || state >= 9) return; quiet(); say(`${Cap(word())}.`); kb.light(wanted()); });
+FK.keys(press);
+addEventListener("resize", () => { if ($("end").hidden && !resting && state < 9) point(); });
+begin();
+</script>
+</body>
+</html>

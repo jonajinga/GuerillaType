@@ -32,7 +32,7 @@ import { paintRow } from "./story-line.js";
 import { telling, fold, tells, cleanFound, withRound, nextFigure } from "./constellations-rules.js";
 import { STORIES } from "./light-stories.js";
 import { nameOf, storyOfDay } from "./light-day.js";
-import { createSheet, sourcesOf } from "./light-sheet.js";
+import { createSheet, large, smallOf } from "./light-sheet.js";
 import { utcDay } from "./ciphers-rules.js";
 import { getActive } from "../profiles.js";
 import { writePreference } from "../util/pref-write.js";
@@ -67,6 +67,7 @@ function full(story, src) {
   const shut = () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); d.close(); };
   d.querySelector("button").addEventListener("click", shut); d.addEventListener("close", () => d.remove());
   d.addEventListener("keydown", (e) => e.stopPropagation());
+  large(story).then((b) => { if (!b || !d.isConnected) return; const u = URL.createObjectURL(b); d.querySelector("img").src = u; d.addEventListener("close", () => URL.revokeObjectURL(u)); });
   document.body.append(d); d.showModal(); if (d.requestFullscreen) d.requestFullscreen().catch(() => {});
 }
 const credit = (s) => `<cite>${esc(s.title)}</cite>${[s.by, s.date].filter(Boolean).map((t) => `, ${esc(t)}`).join("")}. <a href="${esc(s.page)}" target="_blank" rel="noopener">${esc(s.holder)}</a>`;
@@ -97,7 +98,7 @@ export default {
     tale.innerHTML = `<p class="gx-ctl__left" hidden></p><p class="gx-ctl__credit">${credit(story)}</p><div class="gx-ctl__acts"><button type="button" class="btn btn--primary" data-ctl="fix" hidden></button><button type="button" class="btn" data-ctl="see" hidden>See it clear</button><button type="button" class="btn btn--primary" data-ctl="on">Go on</button><button type="button" class="btn" data-ctl="full">Full screen</button>${dataBase().origin ? `<button type="button" class="btn" data-ctl="use">Use as my background</button>` : ""}</div>`;
     const act = (k, f) => { const b = tale.querySelector(`[data-ctl=${k}]`); if (b) b.addEventListener("click", () => f(b)); };
     act("fix", () => correct()); act("see", () => clearAll());
-    act("on", () => leave()); act("full", () => full(story, sheet.src || sourcesOf(story, true)[0]));
+    act("on", () => leave()); act("full", () => full(story, sheet.src || smallOf(story.id)));
     act("use", (b) => { writePreference("background", LIBRARY_PREFIX + story.pic, { quiet: true }); b.textContent = "It is your background"; b.disabled = true; api.say(b.textContent); });
     line.append(tale);
     typed.addEventListener("click", () => { if (fix) { try { document.getElementById("game-input").focus({ preventScroll: true }); } catch {} } });
@@ -170,7 +171,7 @@ export default {
       resting: () => s.done,
       want: () => game.want(),
       key(ch) {
-        if (s.done) { mendKey(ch); return "ignore"; }
+        sheet.touch(); if (s.done) { mendKey(ch); return "ignore"; }
         const from = s.line, res = game.key(ch), i = s.line, at = s.slipped;
         if (res === "ignore") return "ignore";
         if (s.re) api.amend(s.re);
@@ -194,6 +195,7 @@ export default {
       afterKey() { if (!s.done) api.nextKey(game.want()); },
       ownSlips: true,
       backspace(wide) {
+        sheet.touch();
         if (fix) { if (fix.bad) { fix.bad = false; mend(); } return; }
         if (game.back(wide)) { paint(); api.nextKey(game.want()); }
       },

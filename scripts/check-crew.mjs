@@ -163,10 +163,9 @@ if (!B) { console.log(`\n(no BASE_URL: the browser half is skipped)\n${pass} pas
 const browser = await chromium.launch();
 const WIDE = { width: 1440, height: 900 }, PHONE = { width: 390, height: 844 }, KEYS = { width: 390, height: 480 };
 const snap = (p) => p.evaluate(() => (window.__ttGame ? window.__ttGame.snapshot() : null));
-async function open({ view = WIDE, reduced = false, scheme = "light", rate = 1, start = true, prefs = null } = {}) {
+async function open({ view = WIDE, reduced = false, scheme = "light", rate = 1, start = true, prefs = null, mobile = view.width < 640 } = {}) {
   /* A short window stands for a phone whose own keyboard has taken its room, so
      the site's is closed there; the site's comes up in the whole of the screen. */
-  const mobile = view.width < 640;
   if (mobile && view.height < 560) prefs = { mobileKeyboard: "off", ...prefs };
   const ctx = await browser.newContext({ viewport: view, isMobile: mobile, hasTouch: mobile, serviceWorkers: "block", reducedMotion: reduced ? "reduce" : "no-preference", colorScheme: scheme });
   const p = await ctx.newPage(), errors = [];
@@ -450,9 +449,9 @@ console.log("\n## 9c. Small phones with a keyboard up: every machine in sight");
    machines a leg has is looked at, with a waiting call and with a note
    over the machines, and once on the site's own keys in the whole of 320 by
    568. Nothing scrolls there. */
-for (const [width, tall, scheme] of [[360, 389, "light"], [320, 340, "dark"], [320, 568, "light"]]) {
-  const tag = `${width} by ${tall}`, { ctx, p, errors } = await open({ view: { width, height: tall }, scheme, rate: 4 });
-  p.taps = tall >= 560;
+for (const [width, tall, scheme, sites = tall >= 560] of [[360, 389, "light"], [320, 340, "dark"], [320, 568, "light"], [844, 390, "light", true], [667, 375, "dark", true], [768, 1024, "light"]]) {
+  const tag = `${width} by ${tall}${sites ? ", on the site's keys" : ""}`, { ctx, p, errors } = await open({ view: { width, height: tall }, scheme, rate: 4, ...(sites ? { mobile: true, prefs: { mobileKeyboard: "auto" } } : {}) });
+  p.taps = sites;
   const seen = [], counts = new Set(), withWait = new Set(), withNote = new Set();
   let looks = 0, scrolls = 0, stageMin = 1e9, stageMax = 0;
   const worst = {};

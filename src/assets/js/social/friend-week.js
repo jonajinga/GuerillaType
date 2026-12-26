@@ -11,6 +11,7 @@
      "Typed today", "Typed yesterday"  the day of their newest item
      "Last typed 4 days ago"         an older one, up to 14 days */
 
+import { isLine } from "../engine/run-counts.js";
 import { speedText } from "../util/speed-unit.js";
 
 const DAY = 86_400_000;
@@ -48,7 +49,7 @@ export function weekFacts(events, now = Date.now()) {
 export function weekBest(profile, now = Date.now()) {
   let best = 0;
   for (const s of (profile && profile.sessions) || []) {
-    const ago = s && !s.suspect ? daysAgo(s.at, now) : null;
+    const ago = s && !s.suspect && !isLine(s) ? daysAgo(s.at, now) : null;
     if (ago !== null && ago < 7 && Number(s.wpm) > best) best = Number(s.wpm);
   }
   return best;

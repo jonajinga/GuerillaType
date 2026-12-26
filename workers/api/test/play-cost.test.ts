@@ -33,6 +33,27 @@ const PLAYERS: Record<string, (x: Turn) => Promise<void>> = {
     if (Math.floor(t / 100 + n) % every === 0) await say(n, { t: "hit", b: s.at, p: 5.5, h: 0 });
     if (done[n] !== k && t > rules.soon() - 1500 + n * 100) { done[n] = k; await say(n, { t: "safe", b: s.at, n: s.strike, c: false }); }
   },
+  /* Keep the Fire: each person types the creature nearest the fire that is theirs to type, at their pace, and says so first when it is in the light. */
+  async fire({ rules, s, t, n, every, done, say }) {
+    const night = rules.night, w = night.waves[s.wave], ms = t - s.from, doing = done["i" + n] as number | undefined;
+    if (doing !== undefined) {
+      if (t < (done["t" + n] as number)) return;
+      done["i" + n] = undefined;
+      if (s.by[doing] === -1) await say(n, { t: "word", i: doing });
+      return;
+    }
+    let best = -1, left = Infinity;
+    for (let i = w.lo; i < w.hi; i++) {
+      const c = night.list[i];
+      if (s.by[i] !== -1 || ms < c.born + 250 || Object.values(done).includes(i)) continue;
+      if (c.seat !== n && ms < c.ring) continue;
+      if (c.home - ms < left) { left = c.home - ms; best = i; }
+    }
+    if (best < 0) return;
+    const c = night.list[best];
+    done["i" + n] = best; done["t" + n] = t + 180 + ((c.min + c.max) / 2) * every * (100 / 6);
+    if (c.seat !== n || ms >= c.ring) await say(n, { t: "mine", i: best });
+  },
   async tug({ rules, s, t, n, done, say }) {
     if (s.phase !== "pull") return;
     const k = `${s.pull}.${s.heave}`;

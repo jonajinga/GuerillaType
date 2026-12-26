@@ -1,7 +1,7 @@
 ---
 release: 1012
 date: 2026-12-26
-order: 1053
+order: 1054
 title: "One gold molecule goes around with the water"
 labels: [lessons]
 ---

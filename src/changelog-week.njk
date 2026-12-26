@@ -1,0 +1,35 @@
+---
+layout: layouts/base.njk
+eleventyImport:
+  collections: ["whatsNewWeeks"]
+pagination:
+  data: collections.whatsNewWeeks
+  size: 1
+  alias: week
+permalink: "/changelog/{{ week.key }}/"
+eleventyComputed:
+  title: "What's new, {{ week.name }}"
+  description: "Every change to GuerillaType that you would notice, {{ week.name }}, by day, newest first."
+---
+{# One week of What's new, whole: the page a day of the calendar leads to
+   with scripts off, and the file What's new reads for its days
+   (pages/changelog-page.js). It has no script of its own. #}
+{% import "partials/changelog-entry.njk" as cl with context %}
+<header class="page-title ap-title">
+  <a class="page-title__back" href="/changelog/">{% inlineSvg "chevron-left" %}<span>What's new</span></a>
+  <h1 class="page-title__heading">{{ week.name }}</h1>
+</header>
+{% for d in week.entries | whatsNewDays %}
+<section class="changelog__oneday" aria-labelledby="day-{{ d.day }}">
+<h2 class="changelog__dayhead" id="day-{{ d.day }}"><time datetime="{{ d.day }}">{{ d.date | readableDate }}</time> <span>{{ d.entries.length }} {{ "change" if d.entries.length == 1 else "changes" }}</span></h2>
+<ol class="changelog">
+  {%- for e in d.entries %}
+  {{ cl.entry(e, {}) }}
+  {%- endfor %}
+</ol>
+</section>
+{% endfor %}
+<nav class="changelog__months" aria-label="Weeks">
+  {%- if week.newer %}<a href="/changelog/{{ week.newer.key }}/">{{ week.newer.name }}</a>{% endif %}
+  {%- if week.older %}<a href="/changelog/{{ week.older.key }}/">{{ week.older.name }}</a>{% endif %}
+</nav>

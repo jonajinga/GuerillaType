@@ -60,6 +60,7 @@ import {
 import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
 import { duelRecording, recordsAfterRefusal } from "./lib/duel-recording.mjs";
 import { competePart } from "./lib/guide-compete.mjs";
+import { whatsNew } from "./lib/whats-new.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -203,7 +204,7 @@ if (!built) {
     .replace(/&#39;|&#x27;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/[‘’]/g, "'"));
   const guide = text(site(GUIDE_ALL_FILE));
   const priv = text(site("privacy/index.html"));
-  const changes = existsSync(join(SITE, "changelog", "index.html")) ? text(site("changelog/index.html")) : "";
+  const changes = text(whatsNew(SITE));
   const page = join(SITE, "teams", "index.html");
   if (!API) {
     chk(!existsSync(page), "no Teams page");

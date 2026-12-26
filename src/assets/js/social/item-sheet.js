@@ -101,12 +101,12 @@ const WHERE = {
   nameplate: "What your name sits on, under your picture on the You page.",
   effect: "Plays once on the results card when you set a new personal best.",
   /* site.quarters.shown (put away on December 20, 2026): with the room away, the keyboard's line names where it shows now. */
-  keyboard: quartersShown() ? "A whole keyboard, for the desk of your room." : "A whole keyboard. It dresses the keyboard under your typing text and the key map in Stats.",
+  keyboard: quartersShown() ? "A whole keyboard, for the desk of your room." : "A whole keyboard, under your typing text and in Stats.",
 };
 
 /* Where a kind of gear goes, for the pages that show gear outside the
    gear's own sheet (the Trading Post). */
-export const whereOfGear = (it) => (it.slot === "keyboard" && it.group !== "boards" && !it.partner ? "A part for your keyboard. You fit it on the workbench." : WHERE[it.slot] || "");
+export const whereOfGear = (it) => (it.slot === "keyboard" && it.group !== "boards" && !it.partner ? "A part to fit on the workbench." : WHERE[it.slot] || "");
 
 /* The button that shows a thing before it is yours: on you, or what it
    does when a picture cannot wear it. Null for one with nothing to show. */

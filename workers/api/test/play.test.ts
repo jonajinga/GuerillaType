@@ -19,6 +19,7 @@ import { NO_MORE, isClientMessage, isServerMessage } from "../../../src/assets/j
 import { strikeAt } from "../../../src/assets/js/games/raid-rules.js";
 import { ARRIVE_MS } from "../../../src/assets/js/games/boss-rules.js";
 import { BEAT_MS } from "../../../src/assets/js/games/tug-rules.js";
+import { makeFireRoom, fireState, layOut, wordsFor, shares, together, inReach, readBy, sideOf, logsFor, LEVELS, SETTLE_MS, CLAIM_MS, WAKE_MS, HOME, ALIVE, FLARED, BURNED, AWAY_MS, mostLost, LEAD_MS as LEAD_FIRE } from "../../../src/assets/js/games/fire-room-rules.js";
 
 /* Untyped: the room's own type is too deep for the checker to follow. */
 const runInDurableObject = inObject as unknown as (stub: any, fn: (room: any, st: any) => any) => Promise<any>;
@@ -384,6 +385,223 @@ describe("a Tug of War", () => {
     /* And a match left to itself comes to an end. */
     await until(code, now() + 400_000);
     expect(A.last("room").state).toBe("finished");
+  });
+});
+
+/* Keep the Fire, one fire side by side (plans/games-together.md, F1): the
+   rules by themselves, with the clock in hand, and then in the room. */
+describe("Keep the Fire, one fire side by side", () => {
+  const two = (seed = 7, paces = [40, 40], game = [false, false]) => makeFireRoom({ seed, start: 0, seats: paces.map((pace, i) => ({ pace, game: game[i] })), keysPerSec: 25 });
+  /* The first creature of the first wave on a seat's side, and that wave's start. */
+  const firstOf = (r: any, seat: number) => r.night.list.find((c: any) => c.seat === seat);
+  it("lays the same night out from one seed, each side in its own part of the wood and sized to its own pace", () => {
+    const a = layOut(11, [25, 90]), b = layOut(11, [25, 90]);
+    expect(a).toEqual(b);
+    expect(layOut(12, [25, 90]).list).not.toEqual(a.list);
+    const mine = (seat: number) => a.list.filter((c: any) => c.seat === seat);
+    /* The quicker side is sent more, in about the measure of its pace beside what each is asked for. */
+    expect(mine(1).length).toBeGreaterThan(mine(0).length * 2);
+    for (const c of a.list) {
+      const side = sideOf(c.seat, 2), turn = (((c.at - side.from) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+      expect(turn).toBeLessThan(side.span);
+      expect(c.born).toBeLessThan(c.ring); expect(c.ring).toBeLessThan(c.home);
+    }
+    expect(a.waves.length).toBe(LEVELS.length);
+    expect(a.waves[0]!.lo).toBe(0); expect(a.waves.at(-1)!.hi).toBe(a.list.length);
+  });
+  it("gives every creature a word, and no two that one person could have at once the same first letter, nor the flare's", () => {
+    /* A made-up list with several words for each first letter and length, as the common words have. */
+    const words = [..."abcdefghijklmnopqrstuvwxyz"].flatMap((l) => [..."aeiou"].flatMap((v) => Array.from({ length: 9 }, (_, k) => l + v.repeat(k + 1))));
+    const clashes = (seed: number, paces: number[]) => {
+      const night = layOut(seed, paces), texts = wordsFor(seed, night, words);
+      expect(texts.length).toBe(night.list.length);
+      let clash = 0;
+      night.list.forEach((c: any, i: number) => {
+        expect(texts[i]!.length).toBeGreaterThanOrEqual(c.min); expect(texts[i]!.length).toBeLessThanOrEqual(c.max);
+        expect(texts[i]![0]).not.toBe("f");
+        for (const o of night.list) if (o.i < c.i && shares(o, c) && texts[o.i]![0] === texts[i]![0]) clash++;
+      });
+      return clash / night.list.length;
+    };
+    expect(clashes(5, [40, 70])).toBe(0);
+    expect(clashes(8, [15, 130])).toBe(0);
+    /* With three or four, more pass through the light in one creature's time than there are letters, so
+       some begin alike; a key then takes the seat's own first, and the nearer the fire (together/fire.js).
+       Every creature still has a word of its kind's length that is not the flare's. */
+    expect(clashes(7, [110, 110, 110, 110])).toBeGreaterThan(0);
+    expect(wordsFor(5, layOut(5, [40, 70]), words)).toEqual(wordsFor(5, layOut(5, [40, 70]), words));
+  });
+  it("with four quick seats, puts no word in the wood twice at once, and none that begins another the same hand could be sent to", () => {
+    /* A list in which every word begins a longer one ("ba", "baa", "baaa"), which is the hard case. */
+    const words = [..."abcdefghijklmnopqrstuvwxyz"].flatMap((l) => [..."aeiou"].flatMap((v) => Array.from({ length: 9 }, (_, k) => l + v.repeat(k + 1))));
+    for (const [seed, paces] of [[7, [60, 80, 100, 120]], [8, [130, 130, 130, 130]], [9, [25, 40, 110]]] as [number, number[]][]) {
+      const night = layOut(seed, paces), texts = wordsFor(seed, night, words);
+      let twice = 0, begins = 0;
+      night.list.forEach((c: any) => {
+        for (const o of night.list) {
+          if (o.i >= c.i) break;
+          if (together(o, c) && texts[o.i] === texts[c.i]) twice++;
+          if (shares(o, c) && texts[o.i] !== texts[c.i] && (texts[o.i]!.startsWith(texts[c.i]!) || texts[c.i]!.startsWith(texts[o.i]!))) begins++;
+        }
+      });
+      expect([twice, begins], paces.join()).toEqual([0, 0]);
+    }
+  });
+  it("makes another side's creature anyone's at the ring and a little before it, by one measure for the room and the page", () => {
+    const r = two(), theirs = firstOf(r, 1), from = r.s.from;
+    let at = theirs.born;
+    while (!inReach(theirs, at)) at += 10;
+    expect(at).toBeLessThan(theirs.ring);
+    expect(r.word(0, { i: theirs.i }, from + at - 20)).toBe(false);
+    expect(r.word(0, { i: theirs.i }, from + at)).toBe(true);
+  });
+  it("takes a word on a seat's own side, and another side's only once it is in the light, where it counts as one for others", () => {
+    const r = two(), mine = firstOf(r, 0), theirs = firstOf(r, 1), from = r.s.from;
+    expect(r.word(0, { i: mine.i }, from + mine.born - 2000)).toBe(false);          // not yet out of the dark
+    expect(r.word(0, { i: theirs.i }, from + theirs.born + 400)).toBe(false);        // on another side, among the trees
+    expect(r.word(0, { i: mine.i }, from + mine.born + 600)).toBe(true);
+    expect(r.word(0, { i: mine.i }, from + mine.born + 2600)).toBe(false);           // gone already
+    expect(r.word(0, { i: theirs.i }, from + theirs.ring + 100)).toBe(true);         // in the light it is anyone's
+    expect(fireState(r).seats.map((x: any) => x.slice(0, 4))).toEqual([[0, 2, 1, 0], [0, 0, 0, 0]]);
+    expect(readBy(fireState(r).by).filter((x: number) => x === 0).length).toBe(2);
+  });
+  it("keeps a word begun for the seat that began it, for a moment, and refuses a word hands could not have typed", () => {
+    const r = two(), theirs = firstOf(r, 1), t = r.s.from + theirs.ring + 100;
+    expect(r.mine(0, { i: theirs.i }, t)).toBe(true);
+    expect(fireState(r).held).toEqual([[theirs.i, 0, t + CLAIM_MS]]);
+    expect(r.word(1, { i: theirs.i }, t + 500)).toBe(false);
+    expect(r.mine(1, { i: theirs.i }, t + 500)).toBe(false);
+    expect(r.word(1, { i: theirs.i }, t + CLAIM_MS + 1)).toBe(true);
+    /* Two words from one seat, closer together than the second's letters allow. */
+    const q = two(9), a = q.night.list.filter((c: any) => c.seat === 0), at = q.s.from + a[1].born + 400;
+    expect(q.word(0, { i: a[0].i }, at)).toBe(true);
+    expect(q.word(0, { i: a[1].i }, at + 20)).toBe(false);
+    expect(q.word(0, { i: a[1].i }, at + 400)).toBe(true);
+  });
+  it("loses a log to a creature that reaches the fire, two to a boar, and is out with none", () => {
+    const r = two(), first = r.night.list[0], logs = logsFor(2);
+    expect(r.s.logs).toBe(logs);
+    r.to(r.s.from + first.home + SETTLE_MS - 1);
+    expect(r.s.logs).toBe(logs);
+    r.to(r.s.from + first.home + SETTLE_MS);
+    expect([r.s.logs, r.s.by[first.i], r.s.seats[first.seat].lost]).toEqual([logs - first.takes, HOME, first.takes]);
+    expect(layOut(3, [70, 70]).list.some((c: any) => c.kind === "boar" && c.takes === 2)).toBe(true);
+    /* Two people who are there and scatter nothing: each side costs its half, and the fire is out. */
+    for (let t = r.s.now; !r.s.over && t < 1e6; t += 5000) { for (const x of r.s.seats) x.last = t; r.to(t); }
+    expect([r.s.over, r.s.logs, r.s.seats.map((x: any) => x.lost <= mostLost(2))]).toEqual(["out", 0, [true, true]]);
+    r.to(1e7);
+    expect(r.wake()).toBeNull();
+    expect(r.word(0, { i: 3 }, 1e7 + 1)).toBe(false);
+  });
+  it("lets no one side cost more than half the logs, so the fire is never out by one side's fault alone", () => {
+    /* A person who never types, beside a seat the game plays. */
+    const r = two(15, [40, 40], [false, true]);
+    r.to(1e7);
+    expect(mostLost(2)).toBe(Math.ceil(logsFor(2) / 2));
+    expect([r.s.over, r.s.seats[0].lost <= mostLost(2), r.s.logs >= logsFor(2) - mostLost(2)]).toEqual(["dawn", true, true]);
+    /* The half holds by itself too, for a side whose person types now and then and so is never away. */
+    const q = two(15, [40, 40], [false, true]);
+    for (let t = 0; !q.s.over && t < 1e6; t += 5000) { q.s.seats[0].last = t; q.to(t); }
+    expect([q.s.over, q.s.seats[0].lost]).toEqual(["dawn", mostLost(2)]);
+    expect(r.s.by.filter((x: number) => x === BURNED).length).toBeGreaterThan(0);
+    expect(readBy(fireState(r).by).every((x: number) => x !== ALIVE)).toBe(true);
+    for (const n of [2, 3, 4]) expect(mostLost(n)).toBeLessThan(logsFor(n));
+  });
+  it("counts a person as away after twenty seconds with nothing begun or done and a word of theirs in the light: nothing more is lost to their side, nothing new starts from it, and a word typed brings them back", () => {
+    const r = two(15, [40, 40], [false, true]), from = r.s.from, mine = r.night.list.filter((c: any) => c.seat === 0 && c.wave === 0);
+    r.to(from + AWAY_MS - 1500 - 1);
+    expect(r.s.seats[0].away).toBe(0);
+    r.to(from + 60_000);
+    const since = r.s.seats[0].away, lost = r.s.seats[0].lost;
+    expect(since).toBeGreaterThanOrEqual(r.s.seats[0].last + AWAY_MS);
+    expect(fireState(r).seats[0][6]).toBe(Math.round(since));
+    /* What would have started after that did not, and is neither lost nor anyone's. */
+    const late = mine.filter((c: any) => from + c.born >= since && from + c.born < from + 60_000);
+    expect(late.length).toBeGreaterThan(0);
+    expect(late.every((c: any) => r.s.by[c.i] === BURNED)).toBe(true);
+    /* Through the rest of the night their side costs nothing more, and the fire sees dawn. */
+    const q = two(15, [40, 40], [false, true]); q.to(1e7);
+    expect([q.s.over, q.s.seats[0].lost]).toEqual(["dawn", lost]);
+    /* A word begun brings them back: the next of theirs starts as it would have. Beside a person who is
+       there and lets theirs walk into the light, the one who was away begins one of those. */
+    const b = two(15, [40, 40]);
+    const awake = (t: number) => { b.s.seats[1].last = t; b.to(t); };
+    for (let t = 0; t <= 30_000; t += 1000) awake(t);
+    expect(b.s.seats[0].away).toBeGreaterThan(0);
+    const lit = b.night.list.find((c: any) => c.seat === 1 && b.s.by[c.i] === ALIVE && inReach(c, 30_000 - b.s.from) && b.s.from + c.home > 30_500);
+    expect(lit).toBeTruthy();
+    expect(b.mine(0, { i: lit.i }, 30_100)).toBe(true);
+    expect(b.s.seats[0].away).toBe(0);
+    const next = b.night.list.find((c: any) => c.seat === 0 && c.wave === b.s.wave && b.s.from + c.born > 30_200);
+    awake(b.s.from + next.born + 300);
+    expect(b.s.by[next.i]).toBe(ALIVE);
+    /* A seat the game plays is never away. */
+    expect(q.s.seats[1].away).toBe(0);
+  });
+  it("clears the light with the one flare, for everyone, and only once", () => {
+    const r = two(), from = r.s.from, lit = (t: number) => r.night.list.filter((c: any) => c.wave === 0 && r.s.by[c.i] === ALIVE && t - from >= c.ring && t - from <= c.home + SETTLE_MS);
+    const t = from + r.night.list[2].ring + 50, n = lit(t).length;
+    expect(n).toBeGreaterThan(0);
+    expect(r.flare(1, {}, t)).toBe(true);
+    expect([lit(t).length, r.s.flares, r.s.by.filter((x: number) => x === FLARED).length]).toEqual([0, 0, n]);
+    expect(r.flare(0, {}, t + 3000)).toBe(false);
+  });
+  it("the game keeps its own seats without losing a log, helps a person now and then, and sees dawn; a wave that cost nothing mends a log", () => {
+    const all = two(21, [40, 40], [true, true]);
+    all.to(1e7);
+    expect([all.s.over, all.s.logs, all.s.seats.map((x: any) => x.lost)]).toEqual(["dawn", logsFor(2), [0, 0]]);
+    expect(all.s.wave).toBe(LEVELS.length - 1);
+    /* A person who never types beside the game: the game takes some of theirs in the light, and no more. */
+    const one = two(21, [40, 40], [false, true]);
+    one.to(1e7);
+    expect(one.s.seats[1].helped).toBeGreaterThan(0);
+    expect(one.s.over).toBe("dawn");
+    /* Mending: a log lost in the first wave comes back after a second wave that costs none. */
+    const r = two(33, [40, 40], [true, true]);
+    r.s.logs = logsFor(2) - 1;
+    r.to(1e7);
+    expect(r.s.logs).toBe(logsFor(2));
+  });
+  it("starts a wave when the one before it has ended, and wakes on an even beat that a word does not move", () => {
+    const r = two(4, [40, 40], [true, false]), w0 = r.night.waves[0]!, from = r.s.from;
+    const wake = r.wake();
+    /* Seat 1 types every one of its own as it comes; the game does the rest. */
+    let last = 0;
+    for (const c of r.night.list.slice(w0.lo, w0.hi)) if (c.seat === 1) { last = Math.max(last, from + c.born + 900); expect(r.word(1, { i: c.i }, Math.max(last, from + c.born + 900))).toBe(true); last += 900; }
+    expect(r.wake()! % WAKE_MS).toBe(wake! % WAKE_MS);
+    r.to(last + 60_000);
+    expect(r.s.wave).toBeGreaterThanOrEqual(1);
+    /* The next wave began a rest after the last creature of the first was gone, not at a set time. */
+    const second = two(4, [40, 40], [true, true]); second.to(1e7);
+    expect(r.s.from).not.toBe(second.s.from);
+  });
+  it("a person who leaves is played from that moment, and one who comes back takes the side again", () => {
+    const r = two(), mine = r.night.list.filter((c: any) => c.seat === 0), from = r.s.from;
+    r.give(0, true, from + mine[0].born + 100);
+    expect(r.word(0, { i: mine[0].i }, from + mine[0].born + 300)).toBe(false);     // the game's now
+    r.to(from + mine[0].home);
+    expect(r.s.by[mine[0].i]).toBe(0);                                                // and the game scattered it
+    r.give(0, false, from + mine[0].home + 10);
+    const next = mine.find((c: any) => r.s.by[c.i] === ALIVE && from + c.born > r.s.now);
+    expect(r.word(0, { i: next.i }, from + next.born + 700)).toBe(true);
+  });
+  it("in the room: a night counts as two rounds, a word is taken by its message, and everyone is told the same", async () => {
+    const a = await signIn(), b = await signIn(), code = await make(a, "fire", 2);
+    const A = await sit(code, a.h, { pace: 40 }), B = await sit(code, b.h, { pace: 70 });
+    await B.say({ t: "ready", on: true });
+    await A.say({ t: "start" });
+    expect((await env.DB.prepare("SELECT n FROM help_counts WHERE who = 'all' AND kind = 'play_round'").first<{ n: number }>())!.n).toBe(2);
+    const room = A.last("room"), night = layOut(room.seed, [40, 70]), first = night.list.find((c: any) => c.seat === 1)!;
+    await until(code, room.at + LEAD_FIRE + first.born + 700);
+    await B.say({ t: "word", i: first.i });
+    const st = A.last("st").s;
+    expect(st.seats.map((x: any) => [x[0], x[1], x[5]])).toEqual([[0, 0, 40], [0, 1, 70]]);
+    expect(readBy(st.by)[first.i]).toBe(1);
+    expect(B.last("st").s).toEqual(st);
+    /* A word for another game's room is not this room's. */
+    await A.say({ t: "heave", p: 0, h: 0, g: 1, k: 4, w: 100, ms: 900 });
+    expect(A.closed).toBe(0);
+    expect(A.last("st").s.seats[0][1]).toBe(0);
   });
 });
 
