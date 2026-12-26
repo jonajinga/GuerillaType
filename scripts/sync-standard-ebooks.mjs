@@ -44,6 +44,7 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import map, { retired } from "./lib/standard-ebooks-map.mjs";
 import { importChecked, writeBook } from "./import-standard-ebooks.mjs";
+import { freeSlug } from "./lib/text-slugs.mjs";
 import { bookFacts } from "./lib/book-facts.mjs";
 import bookMeta from "../src/_data/bookMeta.js";
 
@@ -176,7 +177,7 @@ if (cmd === "check") {
     }
     if (!fs.existsSync(path.join(dir, "src/epub/content.opf"))) { refused.push(`${slug}: no clone of ${m.se} in ${sources}`); continue; }
     let r;
-    try { r = importChecked(dir, { slug, only: m.only, title: m.title }); } catch (e) { refused.push(`${slug}: ${e.message}`); continue; }
+    try { freeSlug(slug, "books"); r = importChecked(dir, { slug, only: m.only, title: m.title }); } catch (e) { refused.push(`${slug}: ${e.message}`); continue; }
     finally {
       // A clone another slug still needs (a collection we also took a work from) waits for it.
       if (cleanEach && !only.slice(only.indexOf(slug) + 1).some((x) => map[x].se === m.se)) fs.rmSync(dir, { recursive: true, force: true });
