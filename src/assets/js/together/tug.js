@@ -194,7 +194,7 @@ export default {
     return {
       title: quit ? "You let go" : won ? "Your side wins" : "Their side wins", big: st ? `${st.won[0]} to ${st.won[1]}` : "", count: st ? st.won[0] : 0,
       caption: `Best of ${PULLS} pulls`, head: ["Seat", "Pulled", "Long", "Short", "Missed"],
-      rows: st ? st.seats.map((x, k) => ({ name: who(view.order[k]), side: x[0], group: SIDES[x[0]], game: !!x[1], cells: [x[2], x[3], x[4], x[5]] })) : [],
+      rows: st ? st.seats.map((x, k) => ({ n: view.order[k], name: who(view.order[k]), side: x[0], group: SIDES[x[0]], game: !!x[1], cells: [x[2], x[3], x[4], x[5]] })) : [],
     };
   },
 };

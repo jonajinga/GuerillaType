@@ -2,6 +2,22 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## The round's proof, for games made on the base (2026-12-26)
+
+- T1 of `plans/games-together.md`. When a round ends, a browser posts its seat's keys (`together/keylog.js`) to `POST /play/room/<code>/proof`, by the seat's token, once a seat a round. The room plays them again on the game's rules, `replay(round, seat, log)`, and compares the result with what it took from the seat's messages. The seats' marks go to everyone in a `marks` message, and the end card says "Typed by a person" for a seat that replayed.
+- A game gives `proof` in `together/acts.js` and its rules a `round()`. Boss raid and Tug of War give none (the coordinating session's decision, in the plan), so nothing changes in either, and the first user is a made-up game in `workers/api/test/play.test.ts`.
+- An `act` may answer with a small object, which the room sends to every seat with its own time (`did`): for a game whose seats apply each other's keys in one order.
+- A round the room did not hold whole in memory is not proved, and its seats say nothing.
+- Nothing a visitor sees yet. No migration and no table.
+
+## Release 1004: one end card for every game in the room (2026-12-26)
+
+- T4 of `plans/games-together.md`. The end card's table was written out in the page for the two games it had. It is now one frame, `together/end-card.js`, which every game in the room uses: a game's `result` gives its caption, its columns, and a row for each seat with the seat's number, and the frame adds the seat's mark, its pace where the game has one, and who typed it, each on its own line under the name, so eight seats and a long codename wrap.
+- A seat with nobody in it shows the pace the room played it at: the middle of the party's paces.
+- "Who typed it" has four values (`TYPED`). Today only "Played by the game" is said. A seat a person held says nothing until the round's proof (T1) can say "Typed by a person".
+- The card ends with "A round played here is on no board.", and the button reads "Again, together" when someone else is in the room.
+- Gate: `together`, section H, holds the frame: each seat's mark and pace, the game's seat named, your own claiming nothing, and the line about boards.
+
 ## Release 1003: an anteater cuts an Earth of clay (2026-12-26)
 
 - The second unit of The Earth, Inside the Earth, for age 11 and up (art/stories/inside.mjs, art/subjects/earth-inside.mjs). Twelve lines, six terms, and six questions, from eleven pages of three public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-inside.md). The layers of the ball are to scale. The coasts and the edges of the plates are points in degrees, put on the ball as it is seen from above 10 south and 20 west, and South America closes on Africa by one turn.
