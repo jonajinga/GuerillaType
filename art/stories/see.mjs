@@ -72,22 +72,22 @@ ${o("scld", 668, CY, 206)}${o("scl", 668, CY, 200)}
 ${o("gel", 668, CY, 170)}
 ${p("gel", `M532 ${CY - 128}C452 ${CY - 96} 426 ${CY - 44} 426 ${CY}S452 ${CY + 96} 532 ${CY + 128}Z`)}${l("cord", 22, `M524 ${CY - 124}C452 ${CY - 96} 432 ${CY - 44} 432 ${CY}S452 ${CY + 96} 524 ${CY + 124}`)}${l("cor", 14, `M524 ${CY - 124}C452 ${CY - 96} 432 ${CY - 44} 432 ${CY}S452 ${CY + 96} 524 ${CY + 124}`)}
 ${k("lensl", ps("ray", "rayd", 12, `M564 ${CY - 70}C596 ${CY - 40} 596 ${CY + 40} 564 ${CY + 70}C536 ${CY + 40} 536 ${CY - 40} 564 ${CY - 70}Z`, ' opacity=".55"'))}${ps("lens", "lensd", 5, `M564 ${CY - 70}C596 ${CY - 40} 596 ${CY + 40} 564 ${CY + 70}C536 ${CY + 40} 536 ${CY - 40} 564 ${CY - 70}Z`)}
-${k("ra", p("ray", BAND([[372, 4], [430, 40]]), ' opacity=".85"'))}
-${k("rb", p("ray", BAND([[430, 40], [510, 24]]), ' opacity=".85"') + HALF((m) => l("ray", 5, `M374 ${CY + m * 4}L442 ${CY + m * 64}L508 ${CY + m * 40}`)))}
+${k("ra", p("ray", BAND([[372, 4], [430, 40]]), ' opacity=".85"') + l("rayd", 5, `M402 ${CY - 9}L411 ${CY}L402 ${CY + 9}`))}
+${k("rb", p("ray", BAND([[430, 40], [510, 24]]), ' opacity=".85"') + l("rayd", 5, `M464 ${CY - 11}L475 ${CY}L464 ${CY + 11}`) + HALF((m) => l("ray", 5, `M374 ${CY + m * 4}L442 ${CY + m * 64}L508 ${CY + m * 40}`)))}
 ${k("rc", p("ray", BAND([[508, 24], [552, 20]]), ' opacity=".85"'))}${k("rd", `${p("ray", BAND([[552, 20], [576, 20], [842, 0]]), ' opacity=".85"')}${o("rayd", 844, CY, 13)}${o("ray", 844, CY, 9)}`)}
 ${k("bends", `${l("rayd", 4, `M374 ${CY - 5}L430 ${CY - 40}L510 ${CY - 24}M374 ${CY + 5}L430 ${CY + 40}L510 ${CY + 24}`)}${l("ink0", 3, `M430 ${CY - 40}L500 ${CY - 67}M430 ${CY + 40}L500 ${CY + 67}`, ' stroke-dasharray="3 9"')}`)}
 ${k("small", IRISB(26))}${k("wide", IRISB(54) + HALF((m) => l("ray", 5, `M506 ${CY + m * 40}L548 ${CY + m * 30}`)))}
 </g>${k("ebell", at(354, 326, 0.42, BELL))}`);
 
 /* ---------- A small piece of the retina, near ---------- */
-const ROD = (y) => `${ps("cell", "celld", 5, `M470 ${y - 22}H640C664 ${y - 22} 664 ${y - 34} 700 ${y - 34}C736 ${y - 34} 744 ${y - 14} 744 ${y}S736 ${y + 34} 700 ${y + 34}C664 ${y + 34} 664 ${y + 22} 640 ${y + 22}H470C454 ${y + 22} 454 ${y - 22} 470 ${y - 22}Z`)}${[500, 526, 552, 578, 604].map((x) => l("celld", 3, `M${x} ${y - 16}V${y + 16}`)).join("")}${el("nuc", 702, y, 15, 17)}${l("celld", 9, `M746 ${y}H800`)}`;
+const ROD = (y) => `${ps("cell", "celld", 5, `M486 ${y - 30}H718C752 ${y - 30} 752 ${y + 30} 718 ${y + 30}H486C452 ${y + 30} 452 ${y - 30} 486 ${y - 30}Z`)}${el("nuc", 602, y, 17, 15)}${l("celld", 9, `M746 ${y}H800`)}`;
 const ROWS = [54, 146, 238, 330, 422, 514, 606];
-const CELLS = k("cells", `${FULL("ret")}${rect("gel", -1500, -900, 1930, 2600)}${rect("nerve", 812, -900, 1800, 2600)}${rect("nerved", 808, -900, 6, 2600)}${ROWS.map(ROD).join("")}${ROWS.map((y, i) => rect("ray", -1500, y - 11, 1950 + (i % 2) * 8, 22, 6, ' opacity=".9"')).join("")}
+const CELLS = k("cells", `${FULL("ret")}${rect("gel", -1500, -900, 1930, 2600)}${ROWS.map(ROD).join("")}${ROWS.map((y, i) => rect("ray", -1500, y - 11, 1950 + (i % 2) * 8, 22, 6, ' opacity=".9"')).join("")}
 ${k("sigs", ROWS.map((y, i) => MARK(790 + (i % 2) * 18, y, 1.05) + MARK(868 + (i % 3) * 14, y + (i % 2 ? 6 : -6), 1.05)).join(""))}`);
 
 /* ---------- The ear, large, from its outside at the left ---------- */
 const ARCS = (xs, y, h, c = "snd", w = 7) => xs.map((x, i) => l(c, w, `M${x} ${y - h - i * 6}Q${x + 18 + i * 3} ${y} ${x} ${y + h + i * 6}`)).join("");
-const SPIRAL = (cx, cy, a, turns, from = 0, way = 1) => { const n = Math.round(turns * 48); return [...Array(n + 1)].map((_, i) => { const t = from + way * (i / 48) * 2 * Math.PI, r = a * (1 - (i / n) ** 1.18 / 1.12); return [cx + r * Math.cos(t), cy + r * Math.sin(t)]; }); };
+const SPIRAL = (cx, cy, a, turns, from = 0, way = 1, round = 48) => { const n = Math.round(turns * round); return [...Array(n + 1)].map((_, i) => { const t = from + way * (i / round) * 2 * Math.PI, r = a * (1 - (i / n) ** 1.18 / 1.12); return [cx + r * Math.cos(t), cy + r * Math.sin(t)]; }); };
 const BONES = `${ps("bone", "boned", 4, "M668 272C660 258 668 244 682 246C696 248 698 264 690 274C684 292 676 312 662 326C656 326 654 320 656 314C664 300 668 286 668 272Z")}${ps("bone", "boned", 4, "M694 256C704 246 722 250 722 264C720 276 714 282 716 300C716 308 708 308 706 302C704 286 694 282 690 272Z")}${ps("bone", "boned", 4, "M716 298C728 290 752 292 756 300V316C752 322 728 324 716 312C710 308 710 302 716 298ZM728 302V311H746V302Z", ' fill-rule="evenodd"')}`;
 const EAR = k("ear", `${FULL("page")}${rect("skin", 476, -900, 2400, 2600)}${l("skind", 7, "M476 -900V130M476 452V1500")}
 ${ps("skin", "skind", 7, "M486 420C470 470 440 500 404 486C372 470 384 420 372 376C356 318 338 240 366 176C396 116 470 108 500 168C512 200 506 236 494 262Z")}${l("skind", 6, "M470 246C478 196 452 160 420 172C388 188 384 244 396 300C404 340 404 380 412 414C420 440 444 440 452 414")}${rect("skin", 476, 170, 60, 250)}
@@ -102,7 +102,7 @@ ${k("shake", `${l("drumd", 4, "M630 272C626 288 626 310 632 326")}${l("drumd", 4
 ${k("onward", `${[[676, 232, -30], [716, 236, 0], [754, 276, 40]].map(([x, y, a], i) => at(x, y, 1 + i * 0.22, l("drumd", 4, "M-12 0C-8-9 8-9 12 0M-7 7C-4 2 4 2 7 7"), a)).join("")}`)}`);
 
 /* ---------- The cochlea by itself, and a piece of it laid straight ---------- */
-const SP = `M-300 552H${line(SPIRAL(636, 314, 238, 2.6, Math.PI / 2, -1)).slice(1)}`;
+const SP = `M-300 552H${line(SPIRAL(636, 314, 238, 2.6, Math.PI / 2, -1, 110)).slice(1)}`;
 const SNAIL = k("snail", `${FULL("skin")}${[["cochd", 80], ["coch", 70], ["flu", 50], ["part", 7]].map(([c, w]) => l(c, w, SP)).join("")}`);
 const WV = (y, a, len = 210, from = -300, to = 1560, ph = 0) => { const q = []; for (let x = from; x <= to; x += 15) { const e = Math.exp(-(((x - 640) / 210) ** 2)); q.push([x, y + a * e * Math.sin(((x + ph) / len) * 2 * Math.PI)]); } return q; };
 const STRIPV = k("strip", `${FULL("cochd")}${rect("coch", -1500, 60, 4200, 510)}${rect("flu", -1500, 92, 4200, 446)}${[136, 186, 430, 480].map((y, i) => l("flud", 6, line(WV(y, 22, 210, -300, 1560, i * 20)))).join("")}
@@ -113,8 +113,8 @@ const HAIRC = (lean) => `${ps("cell", "celld", 5, "M-34-86C-34-100 34-100 34-86L
 const PARTW = WV(446, 40, 420, -600, 1860, 60), hAt = (x) => 446 + 40 * Math.exp(-(((x - 640) / 210) ** 2)) * Math.sin(((x + 60) / 420) * 2 * Math.PI);
 const HAIR = k("hair", `${FULL("flu")}
 ${k("row", `${l("cochd", 28, "M-300 188H1560")}${l("coch", 18, "M-300 188H1560")}${l("part", 44, line(PARTW))}${[-40, 70, 180, 290, 400, 510, 620, 730, 840, 950, 1060, 1170, 1280].map((x) => at(x, hAt(x) - 34, 0.92, HAIRC(0))).join("")}`)}
-${k("one", `${FULL("flu")}${l("cochd", 40, "M-300 96H1560")}${l("coch", 26, "M-300 96H1560")}${rect("part", -1500, 520, 4200, 60)}${at(630, 480, 2.35, HAIRC(26))}${at(270, 500, 2.2, HAIRC(24), -2)}${at(990, 500, 2.2, HAIRC(24), 2)}
-${[[606, 150], [640, 138], [676, 140], [716, 156], [590, 186], [748, 196]].map(([x, y]) => o("chem", x, y, 8, ` stroke="${v("ink0")}" stroke-width="2"`)).join("")}${[[618, 286], [652, 312], [604, 338], [640, 360]].map(([x, y]) => o("chem", x, y, 8, ` stroke="${v("ink0")}" stroke-width="2"`)).join("")}
+${k("one", `${FULL("flu")}${l("cochd", 40, "M-300 148H1560")}${l("coch", 26, "M-300 148H1560")}${rect("part", -1500, 520, 4200, 60)}${at(630, 480, 2.35, HAIRC(26))}${at(270, 500, 2.2, HAIRC(24), -2)}${at(990, 500, 2.2, HAIRC(24), 2)}
+${[[552, 196], [530, 226], [566, 232], [752, 192], [774, 222], [738, 234]].map(([x, y]) => o("chem", x, y, 8, ` stroke="${v("ink0")}" stroke-width="2"`)).join("")}${[[618, 286], [652, 312], [604, 338], [640, 360]].map(([x, y]) => o("chem", x, y, 8, ` stroke="${v("ink0")}" stroke-width="2"`)).join("")}
 ${l("nerved", 26, "M630 548V1400")}${l("nerve", 17, "M630 548V1400")}${MARK(630, 516, 1.5)}${MARK(630, 566, 1.5)}${MARK(630, 612, 1.5)}`)}`);
 
 const VIEWS = { fig: FIG, eye: EYE, cells: CELLS, ear: EAR, snail: SNAIL, strip: STRIPV, hair: HAIR };
@@ -172,7 +172,7 @@ export const story = {
       b(0, 11, { ray: 1 }, "The cornea covers the front of the eye. It is clear, and the light goes through it.", "", "pop")] },
     { lines: ["The cornea is shaped like a dome, and it bends the light."], beats: [
       b(0, 6, { near: 1 }, "Seen from its side, the dome is a curve.", "", "turn"),
-      b(0, 11, { bend: 1 }, "This helps the eye to focus the light.", "", "pop")] },
+      b(0, 11, { bend: 1 }, "The dotted lines show where the light was heading. The bend helps the eye to focus it.", "", "pop")] },
     { lines: ["Some of the light enters the eye through the pupil, an opening in the iris."], beats: [
       b(0, 9, { near: 0, bend: 0, ray: 2, pupil: 1 }, "The pupil is not a spot on the eye. It is an opening, at the center of the iris.", "", "turn"),
       b(0, 14, { pupil: 0 }, "The iris is the colored part of the eye. It makes the pupil larger or smaller, and so it controls how much light gets in.", "", "low")] },
@@ -196,7 +196,7 @@ export const story = {
       b(0, 10, { coch: 1 }, "The cochlea is in the inner ear.", "", "pop")] },
     { lines: ["The cochlea is shaped like a snail, and the fluid inside it ripples."], beats: [
       b(0, 6, { view: "snail" }, "A partition that can stretch runs through the cochlea, from its beginning to its end. It splits it into an upper part and a lower part.", "", "turn"),
-      b(0, 12, { view: "strip" }, "The vibrations make the fluid ripple, and a wave travels along the partition.", "", "low")] },
+      b(0, 12, { view: "strip" }, "Here a piece of the cochlea is drawn straight. The vibrations make the fluid ripple, and a wave travels along the partition.", "", "low")] },
     { lines: ["Cells called hair cells ride the wave, and make an electrical signal."], beats: [
       b(0, 3, { view: "hair" }, "Hair cells are not hairs. They are cells that sit on the partition, and each has tiny parts like hairs on its top.", "", "turn"),
       b(0, 11, { step: 1 }, "As a cell goes up and down, these tiny parts bend. The bending opens channels at their tips. Chemicals rush in, and that makes the signal.", "", "bright")] },

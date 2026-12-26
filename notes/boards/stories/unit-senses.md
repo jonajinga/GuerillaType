@@ -25,7 +25,7 @@ Opening look: "A hand bell stands on a table. On a large sheet of paper on the w
 2. **The cornea is shaped like a dome, and it bends the light.** (12) [N]
    - 6: "Seen from its side, the dome is a curve."
      page: N, "The cornea is shaped like a dome"
-   - 11: "This helps the eye to focus the light."
+   - 11: "The dotted lines show where the light was heading. The bend helps the eye to focus it."
      page: N, "bends light to help the eye focus"; K, "It helps your eye focus light"
    - Source: N, "The cornea is shaped like a dome and bends light"
 3. **Some of the light enters the eye through the pupil, an opening in the iris.** (15) [N, K]
@@ -73,7 +73,7 @@ Opening look: "A hand bell stands on a table. On a large sheet of paper on the w
 10. **The cochlea is shaped like a snail, and the fluid inside it ripples.** (13) [H]
     - 6: "A partition that can stretch runs through the cochlea, from its beginning to its end. It splits it into an upper part and a lower part."
       page: H, "An elastic partition runs from the beginning to the end of the cochlea, splitting it into an upper and lower part"
-    - 12: "The vibrations make the fluid ripple, and a wave travels along the partition."
+    - 12: "Here a piece of the cochlea is drawn straight. The vibrations make the fluid ripple, and a wave travels along the partition."
       page: H, "Once the vibrations cause the fluid inside the cochlea to ripple, a traveling wave forms along the basilar membrane"
     - Source: H, "a snail-shaped structure filled with fluid" and "cause the fluid inside the cochlea to ripple"
 11. **Cells called hair cells ride the wave, and make an electrical signal.** (12) [H]
