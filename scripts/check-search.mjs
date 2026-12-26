@@ -343,6 +343,9 @@ console.log("\nB. fast to open and type into");
   await p.keyboard.press("Escape");
   await p.evaluate(() => window.ttFinish ? window.ttFinish() : document.querySelector("[data-tt-stop]")?.click());
   await p.waitForFunction(() => document.getElementById("tt-stage").dataset.state === "done", null, { timeout: 8000 }).catch(() => {});
+  /* A key within a second of the last one typed is typing past the end, and
+     no shortcut (shortcuts.js, TYPING_ON_MS). */
+  await p.waitForTimeout(1100);
   await p.keyboard.press("Slash");
   await p.waitForTimeout(150);
   chk(await isOpen(p), "and on the results card", await p.evaluate(() => document.getElementById("tt-stage").dataset.state));
