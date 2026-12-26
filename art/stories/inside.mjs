@@ -20,13 +20,13 @@
 const r1 = (n) => Math.round(n * 10) / 10, r0 = Math.round, D = Math.PI / 180;
 const v = (n) => `var(--ie-${n})`;
 const LIGHT = { page: "#EEF2F8", ink: "#2A3148", dim: "#7C879C", paper: "#FFFDF4", paperd: "#D5CDB8", lit: "#FFE08A",
-  sky: "#BFE2F1", skyl: "#E1F1F7", hill: "#9CC981", grass: "#86BA68", grassd: "#6A9D50", wood: "#A5744B", woodd: "#7B5334", woodl: "#C69468", fence: "#E9DCC3", fenced: "#CDBB98",
+  sky: "#BFE2F1", skyl: "#E1F1F7", eve: "#F3BE8E", evel: "#FBE0BC", hill: "#9CC981", grass: "#86BA68", grassd: "#6A9D50", wood: "#A5744B", woodd: "#7B5334", woodl: "#C69468", fence: "#E9DCC3", fenced: "#CDBB98",
   sea: "#4F9FD0", seal: "#74B8E0", sead: "#3C84B4", land: "#8DBB62", landd: "#719D4A", ice: "#EEF5F9", crust: "#6E4A30", man: "#C9986B", manl: "#D8AE85", mand: "#A97A50", out: "#F0A63C", outl: "#F7C065", inn: "#FFF0B0", innd: "#E9CF74",
   soft: "#DDB58C", stiff: "#A8876B", stiffd: "#8E7059", rock: "#9A8E84", rockl: "#B6AAA0", rockd: "#7D7269", bas: "#5A5E6B", basl: "#7B8090", mag: "#F07A2C", water: "#8CCBE6", waterd: "#5FA9CB",
   pa: "#FF8A5C", pb: "#FFD95A", pc: "#F58BB4", pd: "#B98CF0", pe: "#FFB45E", pf: "#F4F1FF", w1: "#1F63C4", w2: "#C2351F",
   an: "#8D8078", and: "#6B5F59", anl: "#B3A69D", band: "#2E2A2C", cream: "#F2EADF", claw: "#EADCC2", skin: "#B47B55", skinl: "#E8BFA0", apple: "#CE3F36", appl: "#FBF1D2", stem: "#6B4A2C" };
 const DARK = { page: "#1D2740", ink: "#EDF1F8", dim: "#93A0B8", paper: "#EFEBDD", paperd: "#B3AB95", lit: "#FFD36A",
-  sky: "#4A7D9B", skyl: "#6C99B2", hill: "#5F8B54", grass: "#527E47", grassd: "#426A39", wood: "#83593B", woodd: "#5C3D29", woodl: "#A1754F", fence: "#B9AB90", fenced: "#978A70",
+  sky: "#4A7D9B", skyl: "#6C99B2", eve: "#8E5B52", evel: "#B47C5C", hill: "#5F8B54", grass: "#527E47", grassd: "#426A39", wood: "#83593B", woodd: "#5C3D29", woodl: "#A1754F", fence: "#B9AB90", fenced: "#978A70",
   sea: "#3B80AC", seal: "#5B9CC4", sead: "#2C678D", land: "#739C50", landd: "#5B803C", ice: "#D3DEE6", crust: "#553822", man: "#AB7F57", manl: "#BD946D", mand: "#8A6340", out: "#D98F2B", outl: "#E6AA52", inn: "#F3E19A", innd: "#CDB25C",
   soft: "#BC9670", stiff: "#8B6E57", stiffd: "#725A47", rock: "#7D7269", rockl: "#978C82", rockd: "#625950", bas: "#4A4E5A", basl: "#6B7080", mag: "#E26C22", water: "#4F93B1", waterd: "#397590",
   pa: "#FF8A5C", pb: "#FFD95A", pc: "#F58BB4", pd: "#B98CF0", pe: "#FFB45E", pf: "#F4F1FF", w1: "#2B6FD0", w2: "#B93220",
@@ -95,7 +95,8 @@ const REACH = `${l("anl", 22, "M10-88C34-76 58-70 78-70")}${PAW(86, -70)}`, REST
 const WIRE = (x, y, w) => `${l("dim", 2.6, `M${x} ${y}C${x + w * 0.3} ${y + 12} ${x + w * 0.7} ${y + 12} ${x + w} ${y}`)}${rect("woodd", x - 8, y - 15, 11, 30, 4)}${rect("woodd", x + w - 3, y - 15, 11, 30, 4)}`;
 
 /* ---------- The yard ---------- */
-const YARD = `${FULL("sky")}${rect("skyl", -1500, 130, 4200, 180)}${p("hill", "M-1500 300C-500 230 200 300 520 262S1100 230 1400 270S2300 240 2700 280V1700H-1500Z")}${list(30, (i) => rect("fence", -40 + i * 46, 286, 26, 96, 4) + p("fence", `M${-40 + i * 46} 290L${-27 + i * 46} 274L${-14 + i * 46} 290Z`))}${rect("fenced", -1500, 306, 4200, 12)}${rect("fenced", -1500, 348, 4200, 12)}${p("grass", "M-1500 376C-400 364 400 380 800 370S2000 380 2700 372V1700H-1500Z")}${l("grassd", 4, list(30, (i) => `M${10 + ((i * 197) % 1240)} ${400 + ((i * 83) % 220)}l4-12l5 12`))}`;
+const GROUND = `${p("hill", "M-1500 300C-500 230 200 300 520 262S1100 230 1400 270S2300 240 2700 280V1700H-1500Z")}${list(30, (i) => rect("fence", -40 + i * 46, 286, 26, 96, 4) + p("fence", `M${-40 + i * 46} 290L${-27 + i * 46} 274L${-14 + i * 46} 290Z`))}${rect("fenced", -1500, 306, 4200, 12)}${rect("fenced", -1500, 348, 4200, 12)}${p("grass", "M-1500 376C-400 364 400 380 800 370S2000 380 2700 372V1700H-1500Z")}${l("grassd", 4, list(30, (i) => `M${10 + ((i * 197) % 1240)} ${400 + ((i * 83) % 220)}l4-12l5 12`))}`;
+const YARD = `${FULL("sky")}${rect("skyl", -1500, 130, 4200, 180)}${use("gd")}`;
 const TABLE = `${rect("woodd", 372, 470, 26, 200)}${rect("woodd", 890, 470, 26, 200)}${rect("wood", 330, 440, 620, 36, 6)}${rect("woodl", 330, 438, 620, 11, 5)}`;
 const STAND = (x) => `${p("woodd", `M${x - 42} 440L${x - 26} 424H${x + 26}L${x + 42} 440Z`)}`;
 const BX = 684, BS = 130 / R, BY = 300;
@@ -113,7 +114,7 @@ const LAY = {
   crust: `${VEIL(0, 0)}${l("lit", 3, `M0-${R - 1.5}A${R - 1.5} ${R - 1.5} 0 0 1 0 ${R - 1.5}`)}`,
   mantle: `${VEIL(ROUT, RMAN)}${GLOW(RING(ROUT, RMAN))}${MORE(l("cream", 5, "M143-76L170-90Q182-97 173-112A206 206 0 0 0 100-180Q84-188 78-175L66-148Q60-135 76-127A148 148 0 0 1 121-85Q131-69 143-76ZM158-34L188-40Q201-43 204-25A206 206 0 0 1 192 74Q185 90 173 84L146 71Q133 65 140 48A148 148 0 0 0 147-13Q145-31 158-34ZM28 160L33 189Q36 203 53 199A206 206 0 0 0 140 151Q153 138 143 128L120 108Q110 99 97 112A148 148 0 0 1 43 142Q26 146 28 160Z") + ["translate(159 -85) rotate(-28)", "translate(72 -161) rotate(114)", "translate(176 -37) rotate(-12)", "translate(158 77) rotate(206)", "translate(31 177) rotate(80)", "translate(131 118) rotate(222)"].map((t) => g(t, p("cream", "M-6-13L15 0L-6 13Z"))).join(""))}`,
   outer: `${VEIL(RIN, ROUT)}${GLOW(RING(RIN, ROUT))}`,
-  inner: `${VEIL(0, RIN)}${p("inn", HALF(RIN))}${MORE(`<path d="${HALF(RIN)}" fill="url(#~gw)"/>`)}${GLOW(HALF(RIN))}${l("ink0", 4, `M0 0L${r1(RIN * 0.94)} ${r1(RIN * 0.34)}`)}${o("ink0", 0, 0, 4.4)}`,
+  inner: `${VEIL(0, RIN)}${p("inn", HALF(RIN))}${MORE(`<path d="${HALF(RIN)}" fill="url(#~gw)"/>`)}${GLOW(HALF(RIN))}${l("w2", 5, `M0 0L${r1(RIN * 0.92)} ${r1(RIN * 0.33)}`)}${o("w2", 0, 0, 5)}${o("w2", r1(RIN * 0.92), r1(RIN * 0.33), 5)}`,
 };
 const APPLE = g("translate(868 500)", `${l("stem", 7, "M4-46C4-62 10-70 18-76")}${p("apple", "M0-44C-34-64-66-36-60 6C-54 46-24 62 0 50C24 62 54 46 60 6C66-36 34-64 0-44Z")}<path fill="${v("appl")}" stroke="${v("apple")}" stroke-width="2.4" d="M0-44C-34-64-66-36-60 6C-54 46-24 62 0 50C24 62 54 46 60 6C66-36 34-64 0-44Z"/>${p("innd", "M0-20C-16-14-18 16 0 28C18 16 16-14 0-20Z", ' opacity=".6"')}${el("stem", -5, 4, 3.4, 7)}${el("stem", 5, 4, 3.4, 7)}`);
 const COMPASS = g("translate(868 496)", `${o("woodd", 0, 0, 62)}${o("innd", 0, 0, 56)}${o("paper", 0, 0, 49)}${l("ink0", 3, "M0-45V-38M0 45V38M-45 0H-38M45 0H38")}${T(0, -20, 24, "N", "ink0")}${p("w2", "M-9 4L0-20L9 4Z", ' transform="translate(0 6)"')}${p("dim", "M-9 10L0 34L9 10Z")}${o("ink0", 0, 10, 4)}`);
@@ -165,13 +166,13 @@ ${rect("fenced", 618, -900, 24, 2600)}${l("rock", 4, list(24, (i) => `M${622 + (
 const TURNS = [0, 14, 28.5, 43, 57], RIFT = from(MID, 15);
 const JOIN = k("ie-join", `${FULL("page")}${g("translate(630 315) scale(1.2)", `${use("se")}${use("af")}${use("s4")}${SHADE}`)}`);
 const SLOW = TURNS.map((_, i) => k(`ie-f${i}`, `${use(`s${i}`)}${i < 4 ? use(`m${i}`) : ""}`)).join("");
-const EVE = k("ie-eve", `${use("yd")}${rect("dusk", -1500, -900, 4200, 2600, 0, ' opacity=".3"')}${o("lit", 880, 96, 34)}${o("lit", 880, 96, 52, ' opacity=".35"')}${g("translate(398 446) scale(.86)", EATER(REST2))}${use("tb")}${STAND(712)}${g(`translate(712 252) scale(${r1((178 / R) * 1000) / 1000})`, `${use("se")}${use("re")}${use("af")}${SLOW}${k("ie-now", use("ed"))}${SHADE}`)}${WIRE(850, 424, 70)}`);
+const EVE = k("ie-eve", `${FULL("eve")}${rect("evel", -1500, 130, 4200, 180)}${use("gd")}${rect("dusk", -1500, 226, 4200, 1500, 0, ' opacity=".2"')}${o("lit", 880, 96, 34)}${o("lit", 880, 96, 52, ' opacity=".35"')}${g("translate(398 446) scale(.86)", EATER(REST2))}${use("tb")}${STAND(712)}${g(`translate(712 252) scale(${r1((178 / R) * 1000) / 1000})`, `${use("se")}${use("re")}${use("af")}${SLOW}${k("ie-now", use("ed"))}${SHADE}`)}${WIRE(850, 424, 70)}`);
 
 const VIEWS = { yard: YARDV, cut: CUTV, big: BIG, rind: RIND, waves: WAVES, press: PRESS, plates: PLATES, side: SIDE, ridge: RIDGE, under: UNDER, crumple: CRUMPLE, slide: SLIDE, join: JOIN, eve: EVE };
 const TAGN = (x, y, t, c = "ink", a = "middle") => T(x, y, 26, t, c, a), LEAD = (d) => l("ink", 3.4, d);
 const NAMES = {
   crust: `${LEAD(`M${CX + 150} ${CY - 178}L800 112`)}${TAGN(806, 118, "crust", "ink", "start")}`, mantle: `${LEAD(`M${CX + 176} ${CY - 70}L800 210`)}${TAGN(806, 216, "mantle", "ink", "start")}`,
-  outer: `${LEAD(`M${CX + 84} ${CY - 24}H798`)}${TAGN(804, 288, "outer", "ink", "start")}${TAGN(804, 318, "core", "ink", "start")}`, inner: `${LEAD(`M${CX + 28} ${CY - 18}L798 ${CY + 2}`)}${TAGN(804, 312, "inner", "ink", "start")}${TAGN(804, 342, "core", "ink", "start")}`,
+  outer: `${LEAD(`M${CX + 84} ${CY - 24}H798`)}${TAGN(804, 288, "outer", "ink", "start")}${TAGN(804, 318, "core", "ink", "start")}`, inner: `${LEAD(`M${CX + 28} ${CY - 18}L798 ${CY + 2}`)}${TAGN(804, 312, "inner", "ink", "start")}${TAGN(804, 342, "core", "ink", "start")}${LEAD(`M${CX + 21} ${CY + 9}L${CX + 60} ${CY + 130}H798`)}${TAGN(804, 454, "1,221 km", "ink", "start")}`,
   rind: `${TAGN(480, 332, "crust", "ink0")}${TAGN(630, 560, "mantle", "ink0")}${TAGN(780, 178, "sea", "ink0")}${TAGN(480, 164, "land", "ink0")}${T(383, 500, 22, "km", "ink0")}${MORE(T(878, 318, 22, "km", "ink0"))}`,
   side: `${TAGN(470, 312, "plate", "ink0")}${LESS(TAGN(630, 400, "softer rock", "ink0"))}`,
 };
@@ -180,7 +181,7 @@ const CLIP = (id, s) => `<clipPath id="~${id}">${s}</clipPath>`;
 const stop = (n, c, q) => `<stop offset="${n}" stop-color="${v(c)}" stop-opacity="${q}"/>`;
 export const svg = `<svg class="ie-pic" viewBox="0 0 1260 630" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
 <defs>${CLIP("lh", `<path d="M0-${R}A${R} ${R} 0 0 0 0 ${R}Z"/>`)}${CLIP("rh", `<path d="${HALF(R)}"/>`)}${CLIP("ba", `<circle r="${R}"/>`)}<radialGradient id="~sh" cx=".36" cy=".32" r=".72">${stop(0.5, "ink0", 0)}${stop(1, "ink0", 0.3)}</radialGradient><radialGradient id="~gw" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="${RIN}">${stop(0.3, "white", 1)}${stop(1, "white", 0)}</radialGradient>
-<g id="~se">${SEA}</g><g id="~re">${REST}</g><g id="~af">${COAST(line(AF))}</g>${TURNS.map((t, i) => `<g id="~s${i}">${COAST(line(SA, t))}</g>${i < 4 ? `<g id="~m${i}">${l("lit", 4, line(RIFT, t / 2, false))}</g>` : ""}`).join("")}<g id="~wo">${WORLD}</g><g id="~ed">${l("ink0", 7, EDGES, ' opacity=".55"')}${l("lit", 4, EDGES)}</g><g id="~fa">${FACE}</g><g id="~cu">${CUT}</g><g id="~yd">${YARD}</g><g id="~tb">${TABLE}</g></defs>
+<g id="~se">${SEA}</g><g id="~re">${REST}</g><g id="~af">${COAST(line(AF))}</g>${TURNS.map((t, i) => `<g id="~s${i}">${COAST(line(SA, t))}</g>${i < 4 ? `<g id="~m${i}">${l("lit", 4, line(RIFT, t / 2, false))}</g>` : ""}`).join("")}<g id="~wo">${WORLD}</g><g id="~ed">${l("ink0", 7, EDGES, ' opacity=".55"')}${l("lit", 4, EDGES)}</g><g id="~fa">${FACE}</g><g id="~cu">${CUT}</g><g id="~gd">${GROUND}</g><g id="~yd">${YARD}</g><g id="~tb">${TABLE}</g></defs>
 ${Object.values(VIEWS).join("\n")}
 ${k("ie-names", Object.entries(NAMES).map(([n, s]) => k(`ie-n${n}`, s)).join(""))}</svg>`;
 
@@ -236,9 +237,9 @@ export const story = {
     { lines: ["Plates creep over softer rock below, a few centimeters in a year."], beats: [
       b(0, 5, { view: "side" }, "This is a plate seen from the side. The softer rock under it is solid too, but it can flow a little. The plate does not float on magma.", "", "turn"),
       b(0, 11, { step: 1 }, "A fingernail grows about as fast. Some plates hardly move, and the quickest go more than 7 centimeters in a year. Stations on the ground measure it.", "", "pop")] },
-    { lines: ["Where two plates move apart, new sea floor forms between them."], beats: [
+    { lines: ["Where two plates move apart under the sea, new sea floor forms between them."], beats: [
       b(0, 4, { view: "ridge", step: 0 }, "This is the middle of an ocean, seen from the side. A long line of mountains runs along the sea floor here.", "", "turn"),
-      b(0, 10, { step: 1 }, "Hot rock rises from below, and a little of it melts. The magma fills the gap as it opens, and cools into basalt. So no deep crack stands open.", "", "low")] },
+      b(0, 13, { step: 1 }, "Hot rock rises from below, and a little of it melts. The magma fills the gap as it opens, and cools into basalt. So no deep crack stands open.", "", "low")] },
     { lines: ["Where two plates meet, one slides under the other, or both crumple into mountains."], beats: [
       b(0, 8, { view: "under", step: 0 }, "Here sea floor meets land. The sea floor is thinner, and heavier for its size, so it is the one that goes down.", "", "turn"),
       b(0, 13, { view: "crumple" }, "Here land meets land, and neither goes far down. The highest mountains on Earth are still rising in this way, where India pushes into Asia.", "", "low")] },
