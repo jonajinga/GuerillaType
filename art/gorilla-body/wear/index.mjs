@@ -2,7 +2,7 @@
    whole() for one of them. A family is a file of this folder that exports
    FAMILY = { id, name, garments: [ids] }; one listed here whose file is not
    written yet is skipped. */
-import { WEAR3, WEAR_SIDE, DRESSER } from "./shared.mjs";
+import { WEAR3, WEAR_SIDE, DRESSER, Z } from "./shared.mjs";
 
 const NAMES = ["camp", "field", "winter", "rain", "workshop", "sport", "parade", "evening", "desk"];
 const load = async (name) => {
@@ -16,15 +16,6 @@ const load = async (name) => {
 const loaded = (await Promise.all(NAMES.map(load))).filter(Boolean);
 
 export const FAMILIES = Object.freeze(Object.fromEntries(loaded.map((f) => [f.id, f])));
-/* The order garments are drawn over each other, lowest first, from the z of
-   each one's side drawing. The front reads the same z from its own entry. */
-const ids = loaded.flatMap((f) => f.garments), z = (id) => WEAR_SIDE[id]?.z ?? WEAR3[id]?.z ?? 0;
-for (const id of ids) if (WEAR3[id] && WEAR_SIDE[id]) WEAR3[id].z = WEAR_SIDE[id].z;
-export const LAYER = Object.freeze([...ids].sort((a, b) => z(a) - z(b)));
-
-/* A person wears at most one garment in each slot. */
-export const SLOTS = Object.freeze(["top", "over", "legs", "shin", "feet", "hands", "waist", "across"]);
-
 /* What a garment's family does not say yet. A family that declares slot, tall,
    bib, or drape on a garment is believed; these lines only stand in until it does. */
 const LATER = {
@@ -34,6 +25,19 @@ const LATER = {
   /* A poncho hangs over whatever lies across the chest. */
   poncho: { drape: true },
 };
+const says = (id, key) => WEAR3[id]?.[key] ?? LATER[id]?.[key];
+export const slotOf = (id) => says(id, "slot");
+/* The order garments are drawn over each other, lowest first, from the z of
+   each one's side drawing. The front reads the same z from its own entry.
+   A garment in the vest slot lies over every top and under every coat,
+   whatever z it names. */
+const ids = loaded.flatMap((f) => f.garments), z = (id) => (slotOf(id) === "vest" ? Z.vest : WEAR_SIDE[id]?.z ?? WEAR3[id]?.z ?? 0);
+for (const id of Object.keys(WEAR3)) if (WEAR_SIDE[id] && (ids.includes(id) || slotOf(id) === "vest")) WEAR3[id].z = WEAR_SIDE[id].z = z(id);
+export const LAYER = Object.freeze([...ids].sort((a, b) => z(a) - z(b)));
+
+/* A person wears at most one garment in each slot. */
+export const SLOTS = Object.freeze(["top", "vest", "over", "legs", "shin", "feet", "hands", "waist", "across"]);
+
 /* A closed coat (closed: true) hides the top under it: what the top drew is
    taken out before the coat draws, so no collar, cuff, or thick edge of it
    stands out past the coat. The hooks of the tops are wrapped to know which
@@ -42,12 +46,10 @@ const TOPPED = new WeakSet(), HOOKS = ["far", "leg", "trunk", "farfore", "arm", 
 const bare = (p) => p.slot || p.fill === "fur" || /^(trunk|nape|leg|arm|hand|thumb|foot|toe|board|keys|strap|forearm)/.test(p.part || "");
 const wrap = (def, around) => { for (const h of HOOKS) if (def?.[h]) { const draw = def[h]; def[h] = (ops, ...rest) => around(draw, ops, rest); } };
 for (const id of Object.keys(WEAR3)) for (const def of [WEAR3[id], WEAR_SIDE[id]]) {
-  if ((WEAR3[id]?.slot ?? LATER[id]?.slot) === "top") wrap(def, (draw, ops, rest) => { const had = new Set(ops); draw(ops, ...rest); for (const p of ops) if (!had.has(p) && !bare(p)) TOPPED.add(p); });
+  if (slotOf(id) === "top" || slotOf(id) === "vest") wrap(def, (draw, ops, rest) => { const had = new Set(ops); draw(ops, ...rest); for (const p of ops) if (!had.has(p) && !bare(p)) TOPPED.add(p); });
   if (WEAR3[id]?.closed) wrap(def, (draw, ops, rest) => { for (let i = ops.length - 1; i >= 0; i--) if (TOPPED.has(ops[i])) ops.splice(i, 1); draw(ops, ...rest); });
 }
 
-const says = (id, key) => WEAR3[id]?.[key] ?? LATER[id]?.[key];
-export const slotOf = (id) => says(id, "slot");
 /* The pairs that cannot be worn together though their slots differ, built from
    what each garment says of itself. */
 const ALL = Object.keys(WEAR3);
@@ -70,10 +72,11 @@ export function dress(list = []) {
     if (kept.some((k) => idOf(k) === id || (slot && slotOf(idOf(k)) === slot) || clash.has(`${id}+${idOf(k)}`))) continue;
     kept.push(w);
   }
-  const at = kept.map((w, i) => (LAYER.includes(idOf(w)) ? i : -1)).filter((i) => i >= 0), out = [...kept];
+  const at = kept.map((w, i) => (LAYER.includes(idOf(w)) || slotOf(idOf(w)) === "vest" ? i : -1)).filter((i) => i >= 0), out = [...kept];
   at.map((i) => kept[i]).sort((a, b) => z(idOf(a)) - z(idOf(b))).forEach((w, k) => { out[at[k]] = w; });
   return out;
 }
 DRESSER.dress = dress;
+DRESSER.slot = slotOf;
 /* Whether something worn falls over the back and the hips, as a poncho does. */
 DRESSER.draped = (list) => list.some((w) => says(typeof w === "string" ? w : w.id, "drape"));

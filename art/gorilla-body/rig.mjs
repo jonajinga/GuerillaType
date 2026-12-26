@@ -386,7 +386,14 @@ export function strap(ops, a, via, b, color, clip = true) {
 }
 /* What a list of garments comes to on a person: wear/index.mjs puts its
    dress() here, which leaves out what cannot be worn with the rest. */
-export const DRESSER = { dress: null, draped: null };
+export const DRESSER = { dress: null, draped: null, slot: null };
+/* What a hook is told of the rest of the outfit, on the colors object it is
+   handed: worn, the ids on the figure in layer order, and has(slot), whether
+   something is worn in that slot. */
+export function outfit(wear) {
+  const worn = Object.freeze(wear.map((w) => (typeof w === "string" ? w : w.id)));
+  return { worn, has: (slot) => worn.some((id) => (DRESSER.slot?.(id) ?? WEAR3[id]?.slot) === slot) };
+}
 /* The order garments are drawn in, lowest first, from each one's z (which
    wear/index.mjs copies from its side drawing), so that both views agree. A
    garment with no z, as the seven old ones, keeps its place in the list. */
@@ -432,7 +439,8 @@ export function body(build = "oak", stance = "ready", o = {}) {
   const headC = [sc[0] + 26 + (G.headX || 0) + (ST.headX || 0), sc[1] - (G.headUp ?? 30) - (ST.headUp || 0)], hs = B.hs || 1;
   /* Whether a top is worn: trousers then keep to the line it draws the body in to. */
   const topped = wear.some((w) => WEAR3[typeof w === "string" ? w : w.id]?.covers?.includes("trunk"));
-  const cloth = (hook, J) => { for (const w of wear) { const id = typeof w === "string" ? w : w.id, def = WEAR3[id]; if (def && def[hook]) def[hook](ops, { headC, hs, topped, ...J }, grounds({ c0: "#5f6f3a", c1: "#d1a93c", ...(def.colors || {}), ...(typeof w === "object" ? w : {}) })); } };
+  const told = outfit(wear);
+  const cloth = (hook, J) => { for (const w of wear) { const id = typeof w === "string" ? w : w.id, def = WEAR3[id]; if (def && def[hook]) def[hook](ops, { headC, hs, topped, ...J }, Object.assign(grounds({ c0: "#5f6f3a", c1: "#d1a93c", ...(def.colors || {}), ...(typeof w === "object" ? w : {}) }), told)); } };
   if (held === "back") gboard(ops, [Sn[0] + 14, sc[1] - B.trap * 0.2 + 6], 60, bk * 0.92);
   /* The far arm's upper part lies behind the trunk. */
   ops.push({ d: capsule(Sf, B.ur * 0.92, Ef, B.er * 0.92), fill: "fur", tone: "far", part: "arm-far" });

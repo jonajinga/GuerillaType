@@ -50,12 +50,15 @@ const WAYS = {
         ops.push({ d: `M${pt(top)}Q${pt(hollow)} ${pt(pit)}`, stroke: LINE, w: 4, min: 80 });
         stitch(ops, `M${pt(off(J.Sn, v, 2, ra * 0.25))}L${pt(off(e, v, -20, rb * 0.25))}`, lo(C.c0), 3, 110);
         roll(ops, e, v, rb, C, true); },
-      trunk(ops, T, C) { under(ops, T); const F = frame(T), { P } = F, y1 = T.hc[1] - 6, dark = lo(C.c0), n = neck(T), w = girth(T), v = T.yc + 24;
+      trunk(ops, T, C) { under(ops, T); const F = frame(T), { P } = F, y1 = T.hc[1] - 6, dark = lo(C.c0), n = neck(T), w = girth(T);
+        /* The throat's small V ends just under the chin, above the first button. */
+        const chin = T.headC[1] + 74 * T.hs, v = Math.max(n[1] + 20, chin + 24), cx = F.mid(v);
         inked(ops, F.shell(4, y1, 9), C.c0, { part: "coat" }, 7, C.rim);
         ops.push({ d: `M${pt(P(1, T.yc + 30, 2))}${run([P(1, T.yc + 30, 2), P(1, T.yw, 2), P(1, y1 - 12, 2)])}L${pt(P(0.58, y1 + 3))}${run([P(0.58, y1 + 3), P(0.72, T.yw), P(1, T.yc + 30, 2)])}Z`, fill: dark, min: 96 });
         /* The open collar: the chest's fur, and a point of the collar to each side. */
-        ops.push({ d: `M${pt([n[0] - 46 * w, n[1] - 26])}L${pt([n[0] + 46 * w, n[1] - 26])}L${pt([F.mid(v) + 1, v])}Z`, fill: "fur" });
-        stitch(ops, `M${pt([n[0] - 46 * w, n[1] - 26])}L${pt([F.mid(v), v])}L${pt([n[0] + 46 * w, n[1] - 26])}`, LINE, 4, 40);
+        const gap = 20 * w, lip = v - 30;
+        ops.push({ d: `M${pt([cx - gap, lip])}L${pt([cx + gap, lip])}L${pt([cx, v])}Z`, fill: "fur" });
+        stitch(ops, `M${pt([cx - gap, lip])}L${pt([cx, v])}L${pt([cx + gap, lip])}`, LINE, 4, 40);
         /* The placket and its buttons. */
         stitch(ops, curve([[F.mid(v), v], [F.mid((v + y1) / 2), (v + y1) / 2], [F.mid(y1), y1 + 7]]), LINE, 3.4, 80);
         stitch(ops, curve([[F.mid(v) + 11, v - 6], [F.mid((v + y1) / 2) + 11, (v + y1) / 2], [F.mid(y1) + 11, y1 + 6]]), dark, 2.4, 140);
@@ -67,7 +70,7 @@ const WAYS = {
           inked(ops, poly([P(u0 * 1.02, a), P(u1 * 1.02, a), P(u1, a + 13), P(um, a + 20), P(u0, a + 13)]), C.c0, { min: 64 }, 6);
           ops.push({ d: ball(P(um, a + 12), 3.8), fill: C.c1, min: 110 }); }
         /* The collar's two points, over the pockets. */
-        for (const s of [-1, 1]) inked(ops, `M${pt([n[0] + s * 46 * w, n[1] - 30])}Q${pt([n[0] + s * 70 * w, n[1] - 26])} ${pt([n[0] + s * 76 * w, n[1] - 10])}L${pt([n[0] + s * 52 * w, n[1] + 34])}L${pt([n[0] + s * 20 * w, n[1] + 10])}Z`, C.c0, { min: 40 }, 7);
+        for (const s of [-1, 1]) inked(ops, `M${pt([cx + s * gap, lip - 8])}Q${pt([cx + s * 48 * w, lip - 8])} ${pt([cx + s * 62 * w, lip + 4])}L${pt([cx + s * 40 * w, v + 12])}L${pt([cx + s * 4, v])}Z`, C.c0, { min: 40 }, 7);
       },
     },
     cargoshorts: { name: "Cargo shorts", slot: "legs", ways: WAYS.cargoshorts, colors: COLORS.cargoshorts,
@@ -174,8 +177,8 @@ const WAYS = {
         const { d, R, bv, fv } = body(T, 4, -T.B.thigh * 0.04), { at, tor } = T, dark = lo(C.c0), h = -T.B.thigh * 0.04;
         inked(ops, d + nape(T, 3), C.c0, { part: "coat" }, 8, C.rim);
         stitch(ops, curve([at(h + 10, bv + 3), at(h + 5, (bv + fv) / 2), at(h + 10, fv - 3)]), dark, 3, 130);
-        /* The open neck, the placket, and its buttons. */
-        ops.push({ d: `M${pt(at(tor * 1.02, T.cd * 0.44))}L${pt(at(tor * 0.64, R.fore(tor * 0.64) - 2))}L${pt(at(tor * 0.82, R.fore(tor * 0.82) + 2))}L${pt(at(tor * 1.02, T.cd * 0.72))}Z`, fill: "fur" });
+        /* The placket and its buttons. From the side the collar hides the throat,
+           and nothing of the body shows between the shirt's front and the arm. */
         stitch(ops, curve([tor * 0.62, tor * 0.42, tor * 0.2, h + 3].map((u) => at(u, R.fore(u) - 11))), LINE, 3.2, 90);
         for (let i = 0; i < 3; i++) { const u = tor * 0.56 - ((tor * 0.56 - h - 18) * i) / 2; ops.push({ d: ball(at(u, R.fore(u) - 4), 4), fill: C.c1, stroke: LINE, w: 1.6, min: 110 }); }
         /* A chest pocket with its box pleat and flap. */

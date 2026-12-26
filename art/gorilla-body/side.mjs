@@ -23,7 +23,7 @@
 
    side() returns what body() in rig.mjs returns, and paint() draws it. It
    takes o.shape and o.own as body() does. */
-import { BUILDS, KINDS, ofKind, shaped, rad, f, pt, mix, capsule, blob, curve, tufts, drape, grounds, LINE, DRESSER, PACKS, strap } from "./rig.mjs";
+import { BUILDS, KINDS, ofKind, shaped, rad, f, pt, mix, capsule, blob, curve, tufts, drape, grounds, LINE, DRESSER, PACKS, strap, outfit } from "./rig.mjs";
 import { extent as reachOf } from "../../lib/og/body.js";
 
 const TAU = Math.PI * 2;
@@ -302,7 +302,8 @@ export function side(build = "oak", pose = "stand", o = {}) {
   const carried = o.back || [], onTop = carried.length > 0 && !DRESSER.draped?.(o.wear || []), packed = onTop && carried.some((id) => PACKS[id]);
   const ops = [], wear = DRESSER.dress ? DRESSER.dress(o.wear || []) : o.wear || [], tk = (K.tuft ?? 1) * ({ short: 0.35, shaggy: 1.7 }[own.shag] || 1), hs = B.hs || 1;
   const worn = wear.map((w) => (typeof w === "string" ? { id: w } : w)).filter((w) => WEAR_SIDE[w.id]).sort((a, b) => WEAR_SIDE[a.id].z - WEAR_SIDE[b.id].z);
-  const dress = (hook, ...args) => { for (const w of worn) { const def = WEAR_SIDE[w.id]; if (def[hook]) def[hook](ops, ...args, grounds({ ...def.colors, ...w })); } };
+  const told = outfit(wear);
+  const dress = (hook, ...args) => { for (const w of worn) { const def = WEAR_SIDE[w.id]; if (def[hook]) def[hook](ops, ...args, Object.assign(grounds({ ...def.colors, ...w }), told)); } };
   /* From the side the legs show their whole length, a little more than the
      front view's; a sitter keeps the rig's own, so a seat can be built for it. */
   const tor = B.torso, leg = (G.hip || B.hipY * 0.74) * (P.seat ? 1 : 1.18), deep = plain.cw / raw.cw * (B.cw / plain.cw), cd = B.cd * deep, hump = B.hump * deep;

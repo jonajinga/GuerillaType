@@ -248,12 +248,15 @@ const WAYS = {
     stitch(ops, seg(go(e, u, -5, -rc), go(e, u, -5, rc)), C.c1, 2.4, 160);
   }
   /* A gaiter in profile: from below the knee over the boot, its flap forward. */
+  /* A canvas gaiter: a plain face from below the knee to the instep, held by
+     two straps. The far leg's is darker, so that two legs in a walk part. Over
+     trousers it is cut a little wider, to take them in. */
   function gaiter(ops, B, L, C, far) {
-    const u = unit(L.F, L.K), len = Math.hypot(L.K[0] - L.F[0], L.K[1] - L.F[1]), top = Math.min(len * 0.82, 54), w = B.shin * 0.64 + 7, c0 = far ? lo(C.c0) : C.c0;
+    const u = unit(L.F, L.K), len = Math.hypot(L.K[0] - L.F[0], L.K[1] - L.F[1]), top = Math.min(len * 0.82, 54), w = B.shin * 0.64 + 7 + (C.has?.("legs") ? 3 : 0), c0 = far ? lo(lo(C.c0)) : C.c0;
     const q = (x, y) => { const v = turn(x * B.foot, y, L.tip); return add(L.F, v[0], v[1]); };
     inked(ops, `M${pt(go(L.F, u, top, -w))}Q${pt(go(L.F, u, top - 6, 0))} ${pt(go(L.F, u, top, w))}L${pt(go(L.F, u, 3, w + 1))}L${pt(q(0.1, 8))}L${pt(q(1.02, 2))}Q${pt(q(0.95, -9))} ${pt(go(L.F, u, 8, -w - 1))}Z`, c0, { part: "gaiter" }, 8, C.rim);
-    for (const t of [0.22, 0.52, 0.82]) { const a = top * (1 - t) + 4, band = `M${pt(go(L.F, u, a + 1, w))}Q${pt(go(L.F, u, a - 5, 0))} ${pt(go(L.F, u, a + 1, -w))}`;
-      stitch(ops, band, LINE, 8, 56); stitch(ops, band, C.c1, 4.2, 56);
+    for (const t of [0.14, 0.74]) { const a = top * (1 - t) + 2, band = `M${pt(go(L.F, u, a + 1, w))}Q${pt(go(L.F, u, a - 5, 0))} ${pt(go(L.F, u, a + 1, -w))}`;
+      stitch(ops, band, LINE, 8, 56); stitch(ops, band, far ? lo(C.c1) : C.c1, 4.2, 56);
       if (!far) { const m = go(L.F, u, a - 2, w * 0.35); ops.push({ d: `M${pt([m[0] - 4.5, Math.min(m[1] - 4.5, -11)])}h9v9h-9Z`, fill: C.c2, stroke: LINE, w: 2.2, min: 90 }); } }
   }
   Object.assign(WEAR_SIDE, {
