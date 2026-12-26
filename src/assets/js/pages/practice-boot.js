@@ -4504,7 +4504,7 @@ function startEngine(target) {
         usePhones();
         Object.assign(prefs, { mobileKeyboard: "off" });
         writeFirstTest();
-        toast("Typing with your own keyboard. Settings, Keyboard brings this one back.");
+        toast("Typing with your own keyboard. This one is in Settings, Keyboard.");
       },
     };
     /* In the run's layout, which layout cycling moves on (cycleStep). */

@@ -2,6 +2,10 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release TBA (fewer words, keyboards): shorter notes on the workbench (2026-12-26)
+
+- The notes on the workbench, Your hands, the shelf and the keyboards for sale are cut to what a person needs. Nothing about coins, privacy, errors, or deleting is cut. The notes of the catalog are changed at their source, in `art/keyboards/` and `scripts/keyboards-art.mjs`.
+
 ## Release 1038: Keep the Fire with friends, one fire side by side (2026-12-26)
 
 - F1 of `plans/games-together.md`, shape A of `plans/keep-the-fire.md`, section 6. Two to four people keep one fire in Play together. The rules are `games/fire-room-rules.js`, shared by the room, the browser and the tests; the wood, the fire, the keeper, the plates and the sounds are the game alone's (`games/fire.js` takes a seat, as `games/boss.js` does for the raid; `together/fire.js` brings the night).

@@ -61,7 +61,7 @@ export function patchKeyboardBox() {
 
 /* An aid that rests on the build says so: its control shows what is drawn, with
    a line under it, and choosing it there puts it over the build at once. */
-const RESTS = { keyboardFingerColors: ["Your build keeps its own colors, so this rests. Turn it on to have it there too."], keyboardLabels: ["Your build shows every key's name, so Fading rests. Choose it to have it there too."] };
+const RESTS = { keyboardFingerColors: ["Your build keeps its own colors. Turn this on to have it there too."], keyboardLabels: ["Your build shows every key's name. Choose Fading to have it there too."] };
 function showRests() {
   const who = getActive() || {};
   for (const [key, [words]] of Object.entries(RESTS)) {
