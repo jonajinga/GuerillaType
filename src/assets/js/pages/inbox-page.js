@@ -560,6 +560,9 @@ export function mountInbox() {
     phrasesBox.append(b);
   });
 
+  /* An ask to race older than this has no race to join (Asking). */
+  const ASK_OLD_MS = 10 * 60_000;
+  const hereNow = new Map();
   function action(label, name, { href, onClick, iconName, aria, main } = {}) {
     const el = document.createElement(href ? "a" : "button");
     if (href) el.href = href; else el.type = "button";
@@ -722,7 +725,23 @@ export function mountInbox() {
     } else if (n.kind === "live_duel" && typeof n.liveDuel === "string" && LIVE_CODE.test(n.liveDuel)) {
       /* Join goes to the room's lobby, /practice/?live=<code>; a room that
          has closed since says so there and offers the recorded duel. */
-      box.append(action("Join", "join", { href: `/practice/?live=${encodeURIComponent(n.liveDuel)}`, aria: n.from ? `Join the race with ${n.from}` : "Join the race" }));
+      /* An ask from more than ten minutes ago (Asking): its race has gone,
+         so Join would lead nowhere. Race asks them in turn, while the
+         service says they are online and may be asked; otherwise the row
+         has no button. The service is asked once for a person, and for no
+         more than three people. */
+      const old = Date.now() - Date.parse(n.at) > ASK_OLD_MS;
+      if (!old) {
+        box.append(action("Join", "join", { href: `/practice/?live=${encodeURIComponent(n.liveDuel)}`, aria: n.from ? `Join the race with ${n.from}` : "Join the race" }));
+      } else if (typeof n.from === "string" && n.from && (hereNow.has(n.from) || hereNow.size < 3)) {
+        const who = n.from;
+        if (!hereNow.has(who)) hereNow.set(who, import("../net/live-api.js").then((lv) => lv.getOnlineOne(who)).catch(() => null));
+        hereNow.get(who).then((r) => {
+          if (!r || !r.online || !r.race || !box.isConnected) return;
+          const race = action("Race", "race", { aria: `Race ${who}`, onClick: () => import("../social/online-now.js").then((m) => m.raceWith(who, say, race)).catch(() => {}) });
+          box.append(race);
+        }).catch(() => {});
+      }
     } else if (n.kind === "open_duel_taken" && typeof n.openDuel === "string" && n.data && TAKER.test(String(n.data.handle || ""))) {
       /* Someone took your open duel (D2): Rematch, a plain duel between
          the two on a fresh text, friends or not, and Add friend, which a
