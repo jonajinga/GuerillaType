@@ -455,6 +455,8 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
 /* GET /inbox/count -> { unseen, groups }: the dot on the You tab and
    button, and how many groups you are in, which shows or hides the
    Group race row (release 41e, social/in-group.js on the site). */
+/* How long an ask to race stands before a person (Asking). */
+const ASK_STANDS_MS = 90_000;
 export async function count(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const { user } = await requireUser(request, env, ctx);
   await limitUser(env, user.id);
@@ -477,7 +479,22 @@ export async function count(request: Request, env: Env, ctx: ExecutionContext): 
      (release 77), for the Desk row under You; anyone else gets no `desk`
      at all, so the answer says nothing of the desk to them. */
   const desk = isOwner(env, user.id) ? { desk: await unreadCount(env) } : {};
-  return json({ unseen: r?.n ?? 0, groups: g?.n ?? 0, ...desk }, request, env);
+  /* With ?ask=1 (Asking; social/ask-line.js on the site): the newest ask
+     to race that is unread and no more than 90 seconds old, so that the
+     page can show it as a line without reading the whole inbox, and can
+     tell a second ask from the same person, which changes no count. */
+  let ask = {};
+  if (new URL(request.url).searchParams.get("ask") === "1") {
+    const a = await env.DB.prepare(
+      `SELECT n.ref AS code, n.at AS at, u.handle AS who FROM notices n JOIN users u ON u.id = n.from_id
+        WHERE n.user_id = ? AND n.kind = 'live_duel' AND n.seen = 0 AND n.at >= ?
+          AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.user_id = n.user_id AND b.blocked_id = n.from_id)
+                                                    OR (b.user_id = n.from_id AND b.blocked_id = n.user_id))
+        ORDER BY n.at DESC LIMIT 1`,
+    ).bind(user.id, new Date(Date.now() - ASK_STANDS_MS).toISOString()).first<{ code: string; at: string; who: string }>();
+    if (a) ask = { ask: { from: a.who, liveDuel: a.code, at: a.at } };
+  }
+  return json({ unseen: r?.n ?? 0, groups: g?.n ?? 0, ...desk, ...ask }, request, env);
 }
 
 /* POST /inbox/seen -> { ok }: everything in the inbox has been seen. */

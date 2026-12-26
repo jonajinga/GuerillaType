@@ -19,7 +19,8 @@
    two minutes) once a minute, and only in a tab in view where a key or
    a pointer has moved in the last five minutes; at once when the tab
    comes back into view; and once when a run ends, if a minute has
-   passed. It reads the Inbox only when the count has risen. Nothing is
+   passed. The count's answer carries the newest fresh ask with it
+   (?ask=1), so the Inbox itself is never read for this. Nothing is
    asked during a run, in a tab out of view, on a page that holds a
    socket for a room or a race, or signed out. An ask stands for 90
    seconds, so that a person who is there sees it in time.
@@ -80,7 +81,7 @@ export async function bootAskLine() {
   main.prepend(box);
 
   const running = () => document.body.hasAttribute("data-running");
-  let waiting = null, shown = null, gone = 0, last = -1;
+  let waiting = null, shown = null, gone = 0;
   const clear = () => { clearTimeout(gone); shown = null; box.replaceChildren(); box.hidden = true; };
   function show(ask) {
     if (shown || quiet(ask.from)) return;
@@ -116,18 +117,14 @@ export async function bootAskLine() {
     const now = Date.now();
     if (document.hidden || running() || shown || now - touched > HERE_MS || now - asked < (back ? FLOOR_MS : EVERY_MS - 2000)) return;
     asked = now;
-    let n = -1;
     try {
       const api = await import("../net/inbox-api.js");
-      const c = await api.getNoticeCount();
-      n = Number(c && c.unseen);
-      if (!Number.isFinite(n)) return;
-      import("./notice-dot.js").then((m) => m.setNoticeCount(n, uid, c && Number.isInteger(c.desk) ? c.desk : undefined)).catch(() => {});
-      const rose = last >= 0 ? n > last : n > 0;
-      last = n;
-      if (!rose) return;
-      const r = await api.getInbox();
-      const ask = freshAsk(r && r.notices);
+      const c = await api.getNoticeCountAndAsk();
+      const n = Number(c && c.unseen);
+      if (Number.isFinite(n)) import("./notice-dot.js").then((m) => m.setNoticeCount(n, uid, c && Number.isInteger(c.desk) ? c.desk : undefined)).catch(() => {});
+      /* The count's own answer carries the newest fresh ask, so the inbox
+         is not read, and a second ask from one person is not missed. */
+      const ask = freshAsk(c && c.ask ? [{ kind: "live_duel", seen: false, ...c.ask }] : []);
       if (ask) show(ask);
     } catch { /* nothing shows */ }
   }

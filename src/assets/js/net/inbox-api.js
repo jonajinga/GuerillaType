@@ -21,6 +21,8 @@ export const getInbox = () => apiFetch("/inbox", { quiet: true });
    here now (workers/api/src/live/online.ts); with ?here=0, from a profile
    that does not speak for it, it does not. */
 export const getNoticeCount = () => apiFetch(speaks() === "yes" ? "/inbox/count" : "/inbox/count?here=0", { quiet: true });
+/* The same, with the newest fresh ask to race in its answer (social/ask-line.js). */
+export const getNoticeCountAndAsk = () => apiFetch(speaks() === "yes" ? "/inbox/count?ask=1" : "/inbox/count?here=0&ask=1", { quiet: true });
 /* POST /inbox/seen -> { ok } */
 export const markSeen = () => apiFetch("/inbox/seen", { method: "POST", quiet: true });
 /* DELETE /inbox/:id -> { ok } */
