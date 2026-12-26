@@ -36,7 +36,7 @@ console.log("A. What the fingers mean");
 const letter = (c, alts = []) => ({ action: "", base: c, shift: c.toUpperCase(), alts });
 const rig = ({ next = () => null, free = false } = {}) => {
   const keys = [..."abcdefgh"].map((c) => letter(c, c === "e" ? ["é", "è"] : []));
-  keys.push({ action: "shift" }, { action: "Backspace" }, { action: "layer", to: 0 }, { ...letter("1"), shift: "1" });
+  keys.push({ action: "shift" }, { action: "Backspace" }, { action: "layer", to: 0 }, { ...letter("1"), shift: "1" }, { ...letter("'"), shift: "'" }, { ...letter(" "), shift: " " });
   const at = Object.fromEntries(keys.map((k, i) => [k.action || k.base, i * 20]));
   let now = 0, n = 0; const due = new Map(), out = [], held = [], row = { list: null, at: null };
   const T = createTouchKeys({
@@ -75,7 +75,10 @@ const rig = ({ next = () => null, free = false } = {}) => {
   const h = rig(); h.down("shift", 1); h.tap("a", 2); h.tap("b", 2); h.up("shift", 1); h.tap("c", 2); chk(h.text() === "ABc", "held, it lasts as long as the finger", h.text());
   const s = rig(); s.down("shift"); s.move("c"); s.up("c"); s.tap("d"); chk(s.text() === "Cd", "a finger may land on Shift, slide to a letter, and lift", s.text());
   const p = rig(); p.down("layer"); const was = p.T.state.layer; p.move("1"); p.up("1"); chk(was === 0 && p.text() === "1" && p.T.state.layer === "letters", "and the same from 123, which goes back to the letters", [p.out, p.T.state.layer]);
-  const q = rig(); q.tap("layer"); chk(q.T.state.layer === 0, "123 tapped stays on the numbers");
+  const q = rig(); q.tap("layer"); q.tap("1"); chk(q.T.state.layer === 0, "123 tapped stays on the numbers");
+  const back = ["'", " "].map((c) => { const x = rig(); x.tap("layer"); x.tap("1"); x.tap(c); return x.T.state.layer; }), n = rig(); n.T.reset(0); n.tap("1"); n.tap(" ");
+  const w = rig(); w.down("layer", 1); w.tap("'", 2); const during = w.T.state.layer; w.tap("1", 2); w.up("layer", 1);
+  chk(back.join() === "letters,letters" && n.T.state.layer === 0 && during === 0 && w.text() === "'1" && w.T.state.layer === "letters", "the letters come back after an apostrophe or a space, but not in a text of figures alone, nor while 123 is held", [back, n.T.state.layer, during, w.out, w.T.state.layer]);
 }
 {
   const e = rig({ next: () => "x" }); e.down("e"); const at = e.text(); e.wait(HOLD_MS + 50); e.up("e");

@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba (letters-return): the letters come back after an apostrophe (2026-12-26)
+
+- On the site's keyboard an apostrophe is on the 123 page, and the page stayed up, so "don't" took 123, the apostrophe, ABC, and t. The letters now come back by themselves after an apostrophe, and after a space, on any page but the letters (`engine/touch-keys.js`). It is always so and reads nothing of the text ahead, as decided by the coordinating session.
+- A text of figures alone (Number pad, the digits of pi) starts on the figures and stays there, spaces and all. While 123 is held, the page lasts as long as the finger, as before.
+- Found by the check of the Ukrainian words, a few of which have an apostrophe.
+- Gate: `touch-keyboard`, section A.
+
 ## Release tba (text-first): the text before the keys (2026-12-26)
 
 - Release 1039 drew the site's keys in the first paint with the text, and the text waited for them. On a phone slowed four times, on a line of 3.2 Mbit/s with 100 ms of delay, pages compressed as the site sends them, the middle of 15 rounds by turns: the text of a test came at 781 ms, from 728 before that release. It now comes at 748, a lesson's at 774 (from 810, and 754 before), and a book page's at 862 (from 912, and 840 before).
