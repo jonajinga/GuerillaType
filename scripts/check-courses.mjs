@@ -234,8 +234,8 @@ else {
       out.push([!J(k).includes("the moon") && !sent.some((x) => /moon|courseTerms/.test(x)), "D. what was typed is kept nowhere and sent nowhere"]);
       const says = await p.evaluate(() => { const e = document.getElementById("unit-close"); return e.hidden ? "" : e.textContent; });
       out.push([says === (s.close || ""), "D. the line that its subject ends with is there, and none where there is none", says]);
-      const src = await p.evaluate(() => ({ line: document.getElementById("unit-read").textContent, n: document.querySelectorAll("#unit-sources a").length }));
-      out.push([src.n === Object.keys(u.sources).length && src.line === `Checked against ${src.n} sources on ${new Date(`${u.read.day}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}`, "D. the sources stand at the end, with the day", J(src)]);
+      const src = await p.evaluate(() => ({ line: document.getElementById("unit-read").textContent, n: document.querySelectorAll("#unit-sources li").length, a: document.querySelectorAll("#unit-sources a").length }));
+      out.push([src.n === Object.keys(u.sources).length && src.a === Object.values(u.sources).filter((x) => !x.credit).length && src.line === `Checked against ${src.n} sources on ${new Date(`${u.read.day}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}`, "D. the sources stand at the end, with the day", J(src)]);
 
       await p.goto(`${B}/courses/`, { waitUntil: "load" });
       const row = () => p.locator(`[data-unit="${u.id}"] [data-unit-state]`).textContent();

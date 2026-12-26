@@ -7,10 +7,10 @@
    those who stand and those who sit too, and no group is red or blue.
 
    The state, on the root:
-     data-view    world, parch, paper, cal, count     what is seen
+     data-view    world, parch, paper, count     what is seen
      data-cam     all, halls, house, room, door, senate, desk     how near the house is seen
      data-at      table, room, door, passed, senate, desk, back, shelf     where the bill is
-     data-sheet   bill, slip, two, signed, veto, over, law     what lies on the table when it is seen near
+     data-sheet   bill, slip, two, sign, signed, veto, over, law     what lies on the table when it is seen near
      data-lit     0, congress, halls     what is pointed out in the house
      data-act     0, bring, talk, hear, vote, ways     what the people do
      data-names   off              the check takes the names away */
@@ -78,6 +78,8 @@ ${k("lhalls", `${rect("ink0", 170, 170, 300, 300, 2, ` fill-opacity="0"${line("g
 ${Object.entries(BILLS).map(([n, s]) => k(`b${n}`, s)).join("")}
 ${k("bring", `${g("translate(262 368)", WHOLE(6))}${l("c0", 6, "M272 392L296 420")}`)}${k("talk", `${g("translate(388 366)", WHOLE(9))}${l("c1", 6, "M378 388L364 378")}${SAY(372, 362, -1)}`)}
 ${k("lens", `${l("woodd", 5, "M400 372L392 468M452 372L460 468")}${rect("paper", 382, 358, 88, 86, 3, line("ink0", 2.4))}${at(426, 402, 0.62, TOWER(1))}`)}
+${k("ring", `<ellipse cx="320" cy="428" rx="40" ry="30" fill="none" stroke="${v("gold")}" stroke-width="6"/>`)}
+${Object.entries({ table: [320, 458, 400, PAPER(0), 0.86], back: [902, 460, 860, PAPER(1, at(50, -76, 0.644, LETTER, 5)), 0.86], shelf: [1180, 380, 1040, SLIPP(1.14), 1] }).map(([n, [x, y, gx, art, z]]) => k(`g${n}`, `${l("gold", 9, `M${x} ${y}L${gx} 560`)}${o("sea", gx, 716, 164, line("gold", 12))}${at(gx, 714, z, art)}`)).join("")}
 ${k("ways", `${ARROW(1062, 344, -14, 72, 13)}${ARROW(986, 344, 194, 72, 13)}`)}
 ${k("bshelf", `${rect("gold", 1127, 300, 106, 78, 3, ` fill-opacity="0"${line("gold", 6)}`)}${BOUND}${g("translate(1160 340)", SLIPP(0.33))}`)}</g>`);
 
@@ -86,12 +88,13 @@ const DESKTOP = `${FULL("woodl")}${[-60, 60, 190, 330, 460, 590].map((y, i) => l
 const PARCH = k("parch", `${DESKTOP}${p("ink0", "M424 50H852V602H424Z", ' opacity=".14"')}${ps("old", "oldd", 5, "M414 44C480 34 560 50 640 42S790 40 842 46C852 140 838 240 846 330S852 520 842 588C760 598 690 584 620 592S470 596 416 586C406 480 420 400 412 300S404 130 414 44Z")}${l("oldd", 12, "M480 104H640", ' opacity=".9"')}${l("oldd", 6, [...Array(15)].map((_, i) => `M470 ${146 + i * 27}H${784 - ((i * 37) % 5) * 14}`).join(""))}`);
 const LAWMARK = `<g transform="translate(6 -176)">${o("gold", 64, 82, 25, line("goldd", 4))}${o("gold", 64, 82, 16, line("goldd", 3))}</g>`;
 const PEN = (x, y, a, z = 1) => at(x, y, z, `${p("ink0", "M0 0L12-26H26L20 0Z", "")}${ps("c4", "ink0", 3, "M10-24C40-90 74-150 112-188C122-190 128-184 126-174C104-122 70-66 28-20Z")}`, a);
-const HAND = (x, i, h, c) => `${l(CL[i], 48, `M${x} 760V${h + 92}`)}${l(SK[c], 26, `M${x} ${h + 72}V${h + 44}`)}${l(SK[c], 12, `M${x - 17} ${h + 30}L${x - 21} ${h - 8}M${x - 6} ${h + 24}L${x - 8} ${h - 24}M${x + 6} ${h + 24}L${x + 7} ${h - 23}M${x + 17} ${h + 30}L${x + 21} ${h - 10}M${x - 16} ${h + 48}L${x - 36} ${h + 22}`)}${rect(SK[c], x - 23, h + 18, 46, 44, 15)}`;
+const HAND = (x, i, h, c, e = 0) => `${l(e ? "ink0" : CL[i], 48 + e, `M${x} 760V${h + 92}`)}${l(e ? "ink0" : SK[c], 26 + e, `M${x} ${h + 72}V${h + 44}`)}${l(e ? "ink0" : SK[c], 12 + e, `M${x - 17} ${h + 30}L${x - 21} ${h - 8}M${x - 6} ${h + 24}L${x - 8} ${h - 24}M${x + 6} ${h + 24}L${x + 7} ${h - 23}M${x + 17} ${h + 30}L${x + 21} ${h - 10}M${x - 16} ${h + 48}L${x - 36} ${h + 22}`)}${rect(e ? "ink0" : SK[c], x - 23 - e / 2, h + 18 - e / 2, 46 + e, 44 + e, 15)}`;
 const CLIP = l("ink0", 5, "M-8 24V-16C-8-28 12-28 12-16V30C12 46-18 46-18 30V-6");
 const SHEETS = {
   bill: at(630, 312, 1.85, PAPER(0)),
-  slip: `${at(520, 262, 1.4, PAPER(0))}${at(796, 214, 1.22, `${rect("ink0", -76, -56, 160, 124, 3, ' opacity=".14"')}${rect("paper", -80, -60, 160, 124, 3, line("ink0", 3))}${at(0, 4, 0.92, TOWER(1))}`, 5)}${rect("wall", -1500, 474, 4200, 900)}${rect("woodd", -1500, 466, 4200, 12)}${[[400, 5, 520, 0], [530, 1, 496, 0], [680, 2, 524, 1], [820, 4, 504, 3]].map((a) => HAND(...a)).join("")}`,
+  slip: `${at(520, 262, 1.4, PAPER(0))}${at(796, 214, 1.22, `${rect("ink0", -76, -56, 160, 124, 3, ' opacity=".14"')}${rect("paper", -80, -60, 160, 124, 3, line("ink0", 3))}${at(0, 4, 0.92, TOWER(1))}`, 5)}${rect("wall", -1500, 474, 4200, 900)}${rect("woodd", -1500, 466, 4200, 12)}${[[400, 5, 520, 0], [530, 1, 496, 0], [680, 2, 524, 1], [820, 4, 504, 3]].map((a) => HAND(...a, 5) + HAND(...a)).join("")}`,
   two: `${at(478, 306, 1.36, PAPER(1))}${at(782, 306, 1.36, PAPER(1))}`,
+  sign: `${at(600, 312, 1.8, PAPER(1, `${l("ink0", 5, "M-78 108C-66 92-58 118-46 104S-28 96-20 108S0 100 14 104")}`))}${PEN(636, 510, 0, 1.3)}`,
   signed: `${at(600, 312, 1.8, PAPER(1, `${LAWMARK}${l("ink0", 5, "M-78 108C-66 92-58 118-46 104S-28 96-20 108S0 100 14 104")}`))}${PEN(636, 510, 0, 1.3)}${ARROW(796, 440, 0, 64, 16)}`,
   veto: `${at(572, 312, 1.8, PAPER(1))}${at(662, 176, 1.16, LETTER, 5)}${at(736, 112, 1.3, CLIP, 8)}${PEN(790, 566, 0, 1.1)}${ARROW(386, 440, 180, 64, 16)}`,
   over: at(630, 312, 1.85, PAPER(1, LAWMARK)),
@@ -99,16 +102,11 @@ const SHEETS = {
 };
 const PAPERS = k("paper", `${DESKTOP}${Object.entries(SHEETS).map(([n, s]) => k(`s${n}`, s)).join("")}`);
 
-/* ---------- Ten days, with the Sundays left out ---------- */
-const CAL = k("cal", `${FULL("sky")}${rect("ink0", 356, 96, 560, 470, 10, ' opacity=".12"')}${rect("paper", 350, 88, 560, 470, 10, line("paperd", 4))}${p("c0", "M350 98C350 92 354 88 360 88H900C906 88 910 92 910 98V160H350Z")}${[...Array(6)].map((_, i) => l("ink0", 7, `M${430 + i * 80} 74V104`)).join("")}
-${["S", "M", "T", "W", "T", "F", "S"].map((d, i) => T(394 + i * 78.6, 196, 24, d)).join("")}
-${[...Array(28)].map((_, i) => { const c = i % 7, r = Math.floor(i / 7), x = 360 + c * 78.6, y = 212 + r * 82, n = i - 8 - (i > 14 ? 1 : 0), sun = c === 0, on = i >= 9 && i <= 19 && !sun; return `${rect(on ? "gold" : "paper", x, y, 68, 72, 6, line(on ? "goldd" : "paperd", 3) + (sun ? ' opacity=".45"' : ""))}${on ? T(x + 34, y + 47, 32, String(n)) : ""}`; }).join("")}`);
-
 /* ---------- Two thirds: four of every six ---------- */
 const STANDS = [[1, 0, 1, 1, 0, 1], [0, 1, 1, 1, 1, 0]];
 const COUNT = k("count", `${FULL("wall")}${[0, 1].map((r) => { const y = 36 + r * 304; return `${rect("walld", 318, y, 624, 262, 6, ' opacity=".55"')}${[...Array(6)].map((_, i) => at(384 + i * 98.4, y + (STANDS[r][i] ? 95 : 131), 2.3, BUST(i * 5 + r * 3 + 1))).join("")}${rect("wood", 318, y + 212, 624, 50, 4)}${rect("woodl", 312, y + 204, 636, 14, 5)}`; }).join("")}`);
 
-const VIEWS = { world: WORLD, parch: PARCH, paper: PAPERS, cal: CAL, count: COUNT };
+const VIEWS = { world: WORLD, parch: PARCH, paper: PAPERS, count: COUNT };
 const TAG = (x, y, t, z = 25) => { const w = t.length * z * 0.58 + z * 0.9; return rect("white", x - w / 2, y - z * 0.98, w, z * 1.38, 6) + T(x, y, z, t); };
 const LEAD = (d) => l("white", 7, d) + l("ink0", 3, d);
 const NAMES = {
@@ -130,7 +128,7 @@ const two = (a, x, b2, y, c, css = SHOW) => `${S}${sel(a, ...[x].flat())}${sel(b
 /* Where the house is looked at: its middle, and how near, on a wide frame and on a narrow one. */
 const CAMS = { all: [630, 316, 1, 0.49], halls: [475, 296, 1.4, 1], house: [320, 318, 2.06, 2.06], room: [90, 340, 2.5, 2.5, 226], door: [214, 372, 2.6, 2.6, 240], senate: [630, 318, 2.06, 2.06], desk: [1025, 330, 2.5, 2.5] };
 const CAM = ([x, y, w, n, wx = x], narrow) => { const z = narrow ? n : w; return `transform:translate(${r1(630 - (narrow ? x : wx) * z)}px,${r1(315 - y * z)}px) scale(${z})`; };
-const HID = ["lhalls", "bring", "talk", "hear", "lens", "ways", ...Object.keys(BILLS).map((n) => `b${n}`), "bshelf", ...Object.keys(SHEETS).map((n) => `s${n}`)];
+const HID = ["ring", "gtable", "gback", "gshelf", "lhalls", "bring", "talk", "hear", "lens", "ways", ...Object.keys(BILLS).map((n) => `b${n}`), "bshelf", ...Object.keys(SHEETS).map((n) => `s${n}`)];
 const named = [...Object.keys(NAMES), ...Object.keys(INHOUSE)];
 export const css = `${S}{${vars(LIGHT)};--bl-ink0:#1B1A2A;--bl-white:#FBFAF7}[data-theme="dark"] ${S}{${vars(DARK)}}${S}[data-by="day"]{color-scheme:light;${vars(LIGHT)}}
 @supports (color:light-dark(#000,#fff)){${S}{${vars(Object.fromEntries(Object.entries(LIGHT).map(([n, c]) => [n, `light-dark(${c},${DARK[n]})`])))}}}
@@ -143,7 +141,7 @@ ${all.map((n) => on("view", [n], `.bl-${n}`, SHOW)).join("")}
 ${S} g.bl-cam{transition:transform 1.2s ease-in-out}${Object.entries(CAMS).map(([n, c]) => on("cam", [n], ".bl-cam", CAM(c))).join("")}${Object.entries(CAMS).map(([n, c]) => `${S}[data-box="narrow"]${sel("cam", n)} .bl-cam{${CAM(c, 1)}}`).join("")}
 ${S} g.bl-up{transition:transform .6s ease-in-out}${on("act", ["vote"], ".bl-up", "transform:translateY(-22px)")}
 ${[...Object.keys(BILLS), "shelf"].map((n) => on("at", [n], `.bl-b${n}`, SHOW)).join("")}
-${on("lit", ["halls"], ".bl-lhalls", SHOW)}${on("act", ["bring"], ".bl-bring", SHOW)}${on("act", ["talk"], ".bl-talk", SHOW)}${on("act", ["hear"], ".bl-hear", SHOW)}${on("act", ["vote"], ".bl-lens", SHOW)}${on("act", ["ways"], ".bl-ways", SHOW)}
+${two("cam", "all", "at", "table", ".bl-ring")}${["table", "back", "shelf"].map((n) => `${S}[data-box="narrow"]${sel("cam", "all")}${sel("at", n)} .bl-g${n}{${SHOW}}`).join("")}${on("lit", ["halls"], ".bl-lhalls", SHOW)}${on("act", ["bring"], ".bl-bring", SHOW)}${on("act", ["talk"], ".bl-talk", SHOW)}${on("act", ["hear"], ".bl-hear", SHOW)}${on("act", ["vote"], ".bl-lens", SHOW)}${on("act", ["ways"], ".bl-ways", SHOW)}
 ${Object.keys(SHEETS).map((n) => on("sheet", [n], `.bl-s${n}`, SHOW)).join("")}
 ${on("view", ["parch"], ".bl-nparch", SHOW)}${two("view", "world", "lit", "congress", ".bl-ncongress")}${two("view", "world", "cam", "halls", ".bl-nhalls")}${two("view", "world", "cam", ["house", "door"], ".bl-nhouse")}${two("view", "world", "cam", "senate", ".bl-nsenate")}${two("view", "world", "cam", "desk", ".bl-npres")}
 ${S}[data-view="world"][data-cam="room"]:not([data-act="hear"]) .bl-ncomm{${SHOW}}${two("view", "world", "act", "hear", ".bl-nhearing")}
@@ -185,8 +183,8 @@ export const story = {
       b(0, 5, { view: "world", cam: "desk", at: "desk" }, "Every bill that both houses have passed must go to the President before it becomes a law.", "", "turn"),
       b(0, 12, { act: "ways" }, "To veto a bill is to refuse to sign it, and to send it back.", "", "pop")] },
     { lines: ["If the President signs it, the bill becomes a law."], beats: [
-      b(0, 4, { view: "paper", sheet: "signed", act: 0 }, "Here is one way that the story can end. By signing, the President approves the bill.", "", "bright"),
-      b(0, 9, { view: "cal" }, "A bill can also become a law unsigned, if the President does not send it back within ten days, not counting Sundays. That is not so if Congress has adjourned, or ended its meetings, and the bill cannot be sent back.", "", "turn")] },
+      b(0, 4, { view: "paper", sheet: "sign", act: 0 }, "Here is one way that the story can end. By signing, the President approves the bill.", "", "pop"),
+      b(0, 9, { sheet: "signed" }, "The bill is now a law. The gold seal is this drawing's own mark for a law.", "", "bright")] },
     { lines: ["If the President vetoes it, it goes back to the house where it began."], beats: [
       b(0, 4, { view: "paper", sheet: "veto" }, "Here is another way. A message goes with the bill, and tells the President's objections.", "", "low"),
       b(0, 13, { view: "world", cam: "all", at: "back" }, "This bill began in the House, so it goes back there. A veto does not have to be the end of a bill.", "", "turn")] },

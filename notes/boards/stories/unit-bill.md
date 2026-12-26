@@ -65,8 +65,8 @@ Opening look: "Two large halls stand side by side on one floor, seen from the fr
 9. **If the President signs it, the bill becomes a law.** (10) [R]
    - 4: "Here is one way that the story can end. By signing, the President approves the bill."
      page: C, "If he approve he shall sign it"
-   - 9: "A bill can also become a law unsigned, if the President does not send it back within ten days, not counting Sundays. That is not so if Congress has adjourned, or ended its meetings, and the bill cannot be sent back."
-     page: C, "If any Bill shall not be returned by the President within ten Days (Sundays excepted) after it shall have been presented to him, the Same shall be a Law, in like Manner as if he had signed it, unless the Congress by their Adjournment prevent its Return"
+   - 9: "The bill is now a law. The gold seal is this drawing's own mark for a law."
+     page: R, "who can sign a bill into law". The seal is only how the picture is drawn.
    - Source: R, "who can sign a bill into law"
 10. **If the President vetoes it, it goes back to the house where it began.** (14) [C]
     - 4: "Here is another way. A message goes with the bill, and tells the President's objections."
@@ -94,7 +94,7 @@ Opening look: "Two large halls stand side by side on one floor, seen from the fr
 | --- | --- | --- |
 | who brings a bill in | R "any member"; B "either the House or the Senate" | A member. |
 | the two parts of Congress | W "Houses"; R "chambers"; C "that House" | Houses, the Constitution's word. |
-| the end of a bill with the President | R sign or veto; C a third way, after ten days | Both: R in line 8, and C in a caption of line 9. |
+| the end of a bill with the President | R sign or veto; C a third way, after ten days | R's two, in line 8. |
 
 ## The pictures, one by one
 
@@ -117,13 +117,12 @@ Opening look: "Two large halls stand side by side on one floor, seen from the fr
 | 6, 4 and 6, 10 | a figure who speaks and others who listen; then most of them on their feet, and the stripe on the lighthouse | anybody angry; two equal halves of a vote |
 | 7, 5 and 7, 13 | the sheet in the Senate; then two sheets side by side, the same in every line | the Senate as a higher step |
 | 8, 5 and 8, 12 | the sheet on the desk; then two ways that lead from it | a crown, or a throne |
-| 9, 4 and 9, 9 | a pen that has signed, and the sheet with a mark for a law; then a calendar with ten days marked, and the Sundays left out | a real signature |
+| 9, 4 and 9, 9 | a pen that has signed; then the sheet with a mark for a law | a real signature |
 | 10, 4 and 10, 13 | the sheet with a letter clipped to it; then both on their way back to the House | a large red stamp, a torn sheet, or a wastebasket |
 | 11, 5 and 11, 14 | six figures in each hall, four of whom stand; then the sheet with the mark for a law, and no signature | the four in one color |
 | 12, 6 and 12, 13 | the pamphlet, near; then the shelf, with a bound book beside it | a number of a law, or the seal of the government |
 
 - **At 10, 4 the sheet must be seen on the desk again, unsigned.** The story ends once at 9, and starts again from the desk at 10. Let the first way fade before the second one is lit.
-- **The calendar of 9, 9:** draw enough squares for ten that are not Sundays, with each Sunday pale.
 - **Tags that are safe:** Congress, House, Senate, committee, hearing, markup, amendment, President, bill, law, slip law.
 
 ## Terms
@@ -190,7 +189,7 @@ None of the six is a term of another unit.
 - **R: yes.** It is written for a teacher of grades 7 and 8, and its first paragraph is most of this unit in four sentences. The rest is about a board game to print.
 - **C: yes, for an older child.** It is the thing itself. Its Article I also counts some people as three fifths, and nothing on the page explains that. The unit uses Sections 2, 3, and 7.
 - **B and S: yes, for an older child,** for their first paragraphs. The rest is for people who do research.
-- **M, H, and D: they do no harm, but a child will get little from them.** They are for research. A caption under a photograph on M, of 1990, names three senators, and H tells of a quarrel at a hearing of 1947. Whether those two are linked, or credited here without a link, is asked of the coordinating session.
+- **M, H, and D: they do no harm, but a child will get little from them.** They are for research. A caption under a photograph on M, of 1990, names three senators, and H tells of a quarrel at a hearing of 1947. So those two are named in the unit's list and not linked (the coordinating session, December 26, 2026).
 
 **Read, named here, and not in the list.** Only captions use them:
 
@@ -203,7 +202,7 @@ None of the six is a term of another unit.
 
 **Pages that I opened:** eleven, none twice. Four are the Archives' lessons: R, V, The Legislative Process, and What Congress Does and Why it Matters. Seven are guides of the Library: G, the calendars of committees, session laws, the rules of agencies, the lawmakers of Ohio, municipal codes, and the journals of the states. No page of www.loc.gov was opened.
 
-**What is my own knowledge:** nothing in the lines. In the captions, two small steps are mine. That the House has to agree if the Senate changes the words follows from "in identical form". That to adjourn is to end the meetings explains C's word. Outside the words: that two thirds is taken to be of those present and voting.
+**What is my own knowledge:** nothing in the lines. In the captions, one small step is mine. That the House has to agree if the Senate changes the words follows from "in identical form". Outside the words: that two thirds is taken to be of those present and voting.
 
 ## Left out, for want of a page
 
@@ -214,6 +213,6 @@ None of the six is a term of another unit.
 | that a bill dies when a Congress ends | Nothing. |
 | that other countries do it in other ways | Nothing. |
 
-**Left out by choice, though a page has them:** the share of bills that become laws; bills to raise revenue; the kinds of resolutions; how many members a house needs to do business; the names that are written down in a vote on a veto; and why there is a veto at all, which is praise or blame as soon as it is told.
+**Left out by choice, though a page has them:** the bill that is neither signed nor sent back within ten days, which no line speaks of, so that its picture puzzled; the share of bills that become laws; bills to raise revenue; the kinds of resolutions; how many members a house needs to do business; the names that are written down in a vote on a veto; and why there is a veto at all, which is praise or blame as soon as it is told.
 
-**The pictures were read as well,** all 25 states and the movements in a browser, and signed on December 26, 2026, after seven mends: the vote mixed again; the seal in place of a ribbon; as many hands as the committee has members; an arrow for each end of the story; a bracket that takes in Congress's small rooms; the stripe on the sheet that has passed; and the letter that goes back with the bill.
+**The pictures were read as well,** all 25 states and the movements in a browser, and signed on December 26, 2026, after seven mends: the vote mixed again; the seal in place of a ribbon; as many hands as the committee has members; an arrow for each end of the story; a bracket that takes in Congress's small rooms; the stripe on the sheet that has passed; and the letter that goes back with the bill. The signing in place of a calendar, the glass that shows the sheet large on a phone, and the edge round each hand were read and signed the same day.

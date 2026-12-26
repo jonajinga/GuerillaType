@@ -1,6 +1,7 @@
 /* How laws are made, unit 2: How a bill becomes a law. Its words and its drawing are in art/stories/bill.mjs; here
    are its terms, its check, and its sources. It tells how it works in the United States, and never who is right: no
-   person, no party, and no matter in dispute is named. The bill in it is made up. */
+   person, no party, and no matter in dispute is named. The bill in it is made up.
+   Two of its sources are named and not linked ("credit"): notes/boards/stories/unit-bill.md says why. */
 import { story, scene } from "../stories/bill.mjs";
 
 const read = "2026-12-26";
@@ -30,8 +31,8 @@ export const unit = {
     RACE: S("The Legislative Race", NA, "https://www.archives.gov/legislative/resources/education/legislative-race"),
     CONST: S("The Constitution of the United States: A Transcription", NA, "https://www.archives.gov/founding-docs/constitution-transcript"),
     BILLS: S("Federal Statutes: Bills and Resolutions", LC, "https://guides.loc.gov/federal-statutes/bills-resolutions"),
-    HEAR: S("Compiling a Federal Legislative History: Published Congressional Hearings", LC, "https://guides.loc.gov/legislative-history/published-congressional-hearings"),
-    MARK: S("Compiling a Federal Legislative History: Markup Sessions", LC, "https://guides.loc.gov/legislative-history/markup-sessions"),
+    HEAR: { ...S("Compiling a Federal Legislative History: Published Congressional Hearings", LC, "https://guides.loc.gov/legislative-history/published-congressional-hearings"), credit: true },
+    MARK: { ...S("Compiling a Federal Legislative History: Markup Sessions", LC, "https://guides.loc.gov/legislative-history/markup-sessions"), credit: true },
     DEBATE: S("Compiling a Federal Legislative History: Debates of Congress", LC, "https://guides.loc.gov/legislative-history/debates-of-congress"),
     SLIP: S("Federal Statutes: Slip Laws", LC, "https://guides.loc.gov/federal-statutes/slip-laws"),
   },

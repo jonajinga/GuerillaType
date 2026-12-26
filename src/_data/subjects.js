@@ -5,7 +5,8 @@ import { SUBJECTS } from "../../art/subjects/index.mjs";
 import { countWords, linesOf } from "../../art/stories/shape.mjs";
 import { pictureOf } from "../../lib/drawings.js";
 
-/* The sources a unit names, each once, in the order they are first used. */
+/* The sources a unit names, each once, in the order they are first used. One marked "credit" is named and not
+   linked: it was read, and its page is not one to send a child to. */
 const usedBy = (u) => [...new Set([...u.lines.flat(), ...u.terms.flatMap((t) => t.from), ...u.check.flatMap((q) => q.from)])];
 
 export default SUBJECTS.map((s) => ({
@@ -18,7 +19,7 @@ export default SUBJECTS.map((s) => ({
      its subject has other groups, so that it is not read as part of the one above it. */
   groups: s.groups.map((g) => ({ title: g.units.length > 1 || s.groups.length > 1 ? g.title : "", at: g.units.map((u) => s.units.indexOf(u)) })),
   units: s.units.map((u, i) => {
-    const sources = usedBy(u).map((id) => ({ id, ...u.sources[id] }));
+    const sources = usedBy(u).map((id) => { const { url, credit, ...x } = u.sources[id]; return { id, ...x, ...(credit ? {} : { url }) }; });
     return {
       id: u.id,
       n: i + 1,
