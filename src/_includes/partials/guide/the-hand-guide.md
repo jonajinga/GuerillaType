@@ -6,14 +6,9 @@ The hand guide draws two hands under the text and lights the finger that types t
 
 Two hands are drawn from above, palms down. The finger for the next key is lit, and it moves from where it rests on the home row toward the key. When you type the key, the next finger starts again from its rest. The finger for each key follows the keyboard layout you chose. On Dvorak the letters sit in other places, and the hands rest on the same home keys.
 
-{% guideTabs "Device" %}
-{% guideTab "On a phone" %}
-{% guideShot "hand-guide", "phone", "Two hands drawn side by side, the left index finger lit and the letter f above it.", "The hand guide in the first lesson, on a phone." %}
-{% endguideTab %}
-{% guideTab "On a computer" %}
 {% guideShot "hand-guide", "computer", "Two hands drawn side by side, the left index finger lit and the letter f above it.", "The hand guide in the first lesson, on a computer." %}
-{% endguideTab %}
-{% endguideTabs %}
+
+On [the site's keyboard](/guide/mobile/) you tap the keys, so the hands step aside. The next key takes its finger's color instead.
 
 ### Where the hand guide shows
 

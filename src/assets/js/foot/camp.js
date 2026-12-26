@@ -171,11 +171,11 @@ async function boot() {
     /* The picture is the one shown, not only one chosen: a person who
        never chose is the character their profile's id draws (release 977),
        and he is theirs to see at the fire too. */
-    const prefs = (p && p.preferences) || {}, shown = shownNow(p), held = [prefs.outfit, ((prefs.quarters || {}).places || {}).keyboard, prefs.codenameFlag, matesKept(), prefs.keyboard, prefs.picture, p && p.id, shown], as = JSON.stringify(held);
+    const prefs = (p && p.preferences) || {}, shown = shownNow(p), dark = !!prefs.body && getComputedStyle(root).colorScheme.includes("dark"), held = [prefs.outfit, ((prefs.quarters || {}).places || {}).keyboard, prefs.codenameFlag, matesKept(), prefs.keyboard, prefs.picture, p && p.id, shown, prefs.body, dark], as = JSON.stringify(held);
     if (as === mineOf) return;
     mineOf = as;
-    const any = (Array.isArray(held[0]) && held[0].length) || held[1] || held[3].length || held[4] || held[5] || !campsOwn(shown);
-    try { const next = any ? await (await import("./mine.js")).drawMine(p) : null; if (as !== mineOf) return; mine = next && { ...next, as }; } catch { mine = null; }
+    const any = (Array.isArray(held[0]) && held[0].length) || held[1] || held[3].length || held[4] || held[5] || held[8] || !campsOwn(shown);
+    try { const next = any ? await (await import("./mine.js")).drawMine(p, dark) : null; if (as !== mineOf) return; mine = next && { ...next, as }; } catch { mine = null; }
     paint();
   }
 
@@ -199,7 +199,7 @@ async function boot() {
   /* The hour goes on, and so does the theme. */
   let inView = false;
   setInterval(() => { if (inView && !document.hidden) paint(); }, 60000);
-  new MutationObserver(paint).observe(root, { attributes: true, attributeFilter: ["data-theme", "style"] });
+  new MutationObserver(() => { paint(); own(); }).observe(root, { attributes: true, attributeFilter: ["data-theme", "style"] });
   let turned = 0;
   addEventListener("resize", () => { size(); clearTimeout(turned); turned = setTimeout(paint, 200); }, { passive: true });
   await drawn;

@@ -19,6 +19,27 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - An older page in a room with a newer one draws a wave after `wider` or `steady` a little wrong until it reloads. The result cannot differ: the room alone decides the ring, the logs, who scattered what, and dawn, and a page's own count decides none of them. The protocol number is left as it was.
 - A round costs two more messages for each card taken; the cost test's players take them.
 - Left for later, as planned: the gnats and the Elder, and with them `sweep` and `split`; `focus`, which needs the room to stop a creature the moment a word is begun; and the proof.
+## Release 1077: your own body at the camp (2026-12-26)
+
+- The owner took the recommendation of two that were drawn: a person who has made a body stands at the camp in their own build, coat, and stance (`figure` in `foot/mine.js`, from og/body-figure.js). Anybody else is the mark's walking gorilla, as before, and loads none of it.
+- Every body has one scale, so a big build is bigger, and stands on one spot, a wide one a little further from the fire. The tallest settings would have stood twice as high as the tripod, so there is a cap.
+- He breathes, blinks, and winks, and the bandana's ends turn about their knot wherever a build and a stance put the head. The coat is drawn again when the theme changes sides.
+- The paper rim round what a body wears is a filter in og/body-figure.js. Under a breath the browser worked it out again at every step: on a phone slowed four times 36 to 45 frames in 5 seconds came late, and none for the mark in the same things. The camp strokes the same shapes instead, and 0 to 2 come late.
+
+## Release 1076: the letters come back after an apostrophe (2026-12-26)
+
+- On the site's keyboard an apostrophe is on the 123 page, and the page stayed up, so "don't" took 123, the apostrophe, ABC, and t. The letters now come back by themselves after an apostrophe, and after a space, on any page but the letters (`engine/touch-keys.js`). It is always so and reads nothing of the text ahead, as decided by the coordinating session.
+- A text of figures alone (Number pad, the digits of pi) starts on the figures and stays there, spaces and all. While 123 is held, the page lasts as long as the finger, as before.
+- Found by the check of the Ukrainian words, a few of which have an apostrophe.
+- Gate: `touch-keyboard`, section A.
+
+## Release 1075: a friend's own body in a Boss raid (2026-12-26)
+
+- In a raid every seat but the player's own turned to face us in the plain body of its kind (release 1036), because a room carried no body. The room now tells each page how every seat looks (release 1055's look message), and the page's `seatArt` gives a seat's `worn` and `body`. `figureFor` in `games/bout/battle.js` takes both: a friend's seat stands in the body they chose, wearing what their picture wears. A seat the game plays, a guest, and a person who chose no body stand in the plain body of their kind, as before.
+- What the other seats wear is loaded before the figures are made (`loadDepotItems`), since the loaded drawer leaves out, without a word, anything whose drawing has not arrived. Everything is read once as the round's figures are made, so nothing changes in the middle of a round.
+- The figure gate failed on the train's head since release 1055, by a rule of this session's own: every game file that names a frame must itself read how much taller to draw the figure. Keep the Fire names the option in `games/fire.js` and makes the figure in `games/fire-stage.js`, which reads it. The rule now accepts a file whose own stage file reads the size.
+- The word-games session, whose file it is, asked that this session make the change. Tug of War makes its seats in `bout/pull.js` from the side and waits for the side body.
+
 ## Release 1074: the oldest long facts read again at their sources (2026-12-26)
 
 - Fifty of the 762 long facts live before release 1051, drawn by a seed written down first, and then the other 422 of the nine rated sets, were read whole at their pages by fresh readers (notes/fifty-live-facts.md). None was false in its main point. Twenty were false in a detail and 90 loosely said, and those are mended; two were cut.

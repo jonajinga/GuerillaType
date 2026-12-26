@@ -6,7 +6,8 @@
      at      this page's place among them, from 0
    A long list shows its first page, its last, and two on each side of this
    one, so that it does not grow with every batch of books; Previous and
-   Next still reach them all. #}
+   Next still reach them all, and the site map links each. Where one page
+   alone would be left out, its number stands and not the three dots. #}
 {% macro pager(id, pages, at, label = "Pages", own = true) %}
 {% if pages.length > 1 %}
 <nav class="lib-pager" id="{{ id }}" aria-label="{{ label }}"{% if own %} data-list-pager{% endif %}>
@@ -14,10 +15,10 @@
   <ol class="lib-pager__list">
     {% for href in pages %}
     {% set i = loop.index0 %}
-    {% if pages.length <= 9 or i == 0 or loop.last or (i - at) | abs <= 2 %}
+    {% if pages.length <= 9 or i == 0 or loop.last or (i - at) | abs <= 2 or ((i - at) | abs == 3 and (i == 1 or i == pages.length - 2)) %}
     <li>{% if i == at %}<span class="lib-pager__here" aria-current="page">{{ loop.index }}</span>{% else %}<a href="{{ href }}">{{ loop.index }}</a>{% endif %}</li>
     {% elif (i - at) | abs == 3 %}
-    <li aria-hidden="true">…</li>
+    <li class="lib-pager__gap" aria-hidden="true">…</li>
     {% endif %}
     {% endfor %}
   </ol>

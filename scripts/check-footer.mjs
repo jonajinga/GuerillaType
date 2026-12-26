@@ -411,12 +411,35 @@ console.log("\nI. what is a person's own");
     if (!(at.him === 1 && at.gear === "head-cap" && at.eyes > 0 && at.ends && skin[0] === fur && skin[1])) who.push([w, at, skin]);
   }
   chk(!who.length, "every character sits there in its own fur, with a hat, a patterned bandana, and no frame", who);
-  const looks = () => none.p.evaluate(() => document.querySelector(".him .face").innerHTML), rested = await looks();
+  /* Somebody who has made a body stands there in it: every build and stance, on one spot, no taller than the
+     cap, with what the picture wears, the bandana's ends at its knot, and the coat's fur for this theme. */
+  const stood = [];
+  for (const [id, body, worn] of [["m:head:grin:teal", "b1:oak:kkkkk:moss:-:-:ready", "head-cap"], ["m:head:grin:teal:chimpanzee", "b1:cedar:uuuuu:chestnut:-:-:proud", "neck-medal-star"], ["m:head:calm:red:orangutan", "b1:boulder:ukkau:ink:-:-:typing", "head-straw"], ["m:head:original:pink:female", "b1:sapling:aaaaa:sand:-:-:relaxed", "band-hearts"], ["m:head:proud:gold", "b2:ridge:kuuuk:slate:-:shaggy:-:ready", "back-rucksack"]]) {
+    await give(none, { picture: id, body, outfit: [worn] }, "");
+    const at = await has(none.p), m = await none.p.evaluate(() => {
+      const him = document.querySelector(".foot-him"), box = him.getBoundingClientRect(), z = box.width / him.offsetWidth, face = him.querySelector(".face"), r = [...face.querySelectorAll(":scope > path, [data-part='head'] path[data-part]")].map((e) => e.getBoundingClientRect()).filter((e) => e.width);
+      const end = him.querySelector('.end1 [data-part="tail-upper"]').getBoundingClientRect(), [kx, ky] = getComputedStyle(him.querySelector(".end1")).transformOrigin.split(" ").map(parseFloat), band = face.querySelector('[data-part="band"]').getBoundingClientRect();
+      return { feet: (Math.max(...r.map((e) => e.bottom)) - box.top) / z, high: (box.top - Math.min(...r.map((e) => e.top))) / z, gap: Math.hypot(end.right - box.left - kx * z, (end.top + end.bottom) / 2 - box.top - ky * z) / z, tied: end.right - band.left, whole: [...him.querySelectorAll("[clip-path],[mask],[filter]")].every((e) => ["clip-path", "mask", "filter"].every((k) => !e.getAttribute(k) || document.getElementById(e.getAttribute(k).slice(5, -1)))) };
+    });
+    if (!(at.him === 1 && at.eyes > 0 && at.ends && (worn.startsWith("band-") || at.gear === worn) && m.feet > 176 && m.feet < 192 && m.high < 125 && m.gap < 16 && m.whole)) stood.push([body, at, m]);
+  }
+  chk(!stood.length, "somebody who has made a body stands there in it, on the ground, with what the picture wears", stood);
+  {
+    const fur = () => none.p.evaluate(() => document.querySelector(".foot-him .face").innerHTML), day = await fur(), was = await none.p.evaluate(() => document.documentElement.dataset.theme || "");
+    await none.p.evaluate(() => { document.documentElement.dataset.theme = "dark"; }); await none.p.waitForTimeout(700); const night = await fur();
+    chk(night !== day, "their coat is the fur for a dark theme when the theme is dark"); await none.p.evaluate((t) => { document.documentElement.dataset.theme = t; }, was); await none.p.waitForTimeout(700);
+    /* A filter within him would be worked out again at every step of a breath, and a slow phone would fall behind. */
+    chk(await none.p.evaluate(() => document.querySelectorAll(".foot-him .rim").length > 0 && ![...document.querySelectorAll(".foot-him g[filter]")].length), "the rim round what a body wears is drawn, and is no filter");
+  }
+  const looks = () => none.p.evaluate(() => document.querySelector(".him .face").innerHTML);
+  /* A coat is drawn again a moment after the theme changes: his face at rest is the one that holds. */
+  let rested = await looks(); for (let k = 0; k < 12; k++) { await none.p.waitForTimeout(400); const now = await looks(); if (now === rested) break; rested = now; }
+  const turns = (same) => none.p.waitForFunction(([was, same]) => (document.querySelector(".him .face").innerHTML === was) === same, [rested, same], { timeout: 6000 }).then(() => true, () => false);
   await none.p.evaluate(() => document.querySelector(".foot-log").scrollIntoView({ block: "center" })); await none.p.click(".foot-log");
   await none.p.keyboard.type(await none.p.evaluate(() => [...document.querySelectorAll(".foot-log__line i")].map((e) => e.textContent).join("").replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"')));
-  await none.p.waitForTimeout(400); const winks = await looks(); await none.p.waitForTimeout(1900);
-  chk(winks !== rested && (await looks()) === rested, "it winks when the line is typed, and has its own face again after");
-  await give(none, { picture: "", outfit: ["head-cap"] }, ""); const no = await has(none.p);
+  const winks = await turns(false), again = await turns(true);
+  chk(winks && again, "it winks when the line is typed, and has its own face again after", [winks, again]);
+  await give(none, { picture: "", body: "", outfit: ["head-cap"] }, ""); const no = await has(none.p);
   chk(!no.him && no.eyes > 0 && !no.gear, "somebody who chose no picture has the plain gorilla", no);
   await give(none, { picture: "m:head:grin:teal", outfit: ["head-beret-owner"] }, "");
   await give(none, {}, "SomebodyElse2"); chk((await has(none.p)).mates === 0, "friends kept for another account do not show", await has(none.p));
@@ -442,8 +465,8 @@ if (accounts) {
   if (/\/privacy\//.test(x.p.url())) {
     const seen = await x.p.$$eval(".site-footer__links a", (els) => els.filter((e) => e.getClientRects().length && e.getBoundingClientRect().height).map((e) => e.getAttribute("href")));
     const away = (await import("../src/_data/childAway.js")).default.away.map((a) => `/${a.replace(/\$$/, "")}/`);
-    chk(seen.length > 8 && !seen.some((h) => away.includes(h)), "no sign leads where a child may not go", seen);
-    const all = (await import("../src/_data/navigation.js")).default.directory.flatMap((g) => g.items.map((i) => i.href)), left = all.filter((h) => !away.includes(h));
+    chk(seen.length > 8 && !seen.some((h) => away.includes(h.split("#")[0])), "no sign leads where a child may not go", seen);
+    const all = (await import("../src/_data/navigation.js")).default.directory.flatMap((g) => g.items.map((i) => i.href)), left = all.filter((h) => !away.includes(h.split("#")[0]));
     chk(JSON.stringify(seen) === JSON.stringify(left) && !seen.includes("/support/"), "every other sign is there, and none for giving", left.filter((h) => !seen.includes(h)));
     const names = await x.p.$$eval(".site-footer__name", (els) => els.map((e) => [e.innerText.trim(), Math.round(e.getBoundingClientRect().height)]));
     chk(names.length === 5 && names[1][0] === "Play" && names.every(([, h]) => h > 30 && h < 60), "and the second group is Play there", names);
