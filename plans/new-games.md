@@ -177,7 +177,36 @@ Two readers who did not write the ideas read all forty-eight. One read as a desi
 
 Both readers were asked what kind of practice has no game here. Their answers, kept for a second round if the owner wants one: Shift with the other hand, and capitals in plain prose; quick recovery from a slip; whole sentences from dictation; a game where going too fast is the only fault; editing with the keys; guessing a hidden word from what each typed guess shows; and a duel by turns over a day, for friends who are never on at once. Back and Forth could be played that last way.
 
-## 4. The thirteen that go to boards
+## 4. The games we have, played
+
+Every game was played on a built site (the tree of `task/train-24`), at 1440 by 900 and at 390 by 844 with the site's own keyboard up, by a scripted typist pressing real keys at 25, 60, and 120 wpm with one wrong key in thirty, for the first 50 seconds of a round. I looked at each in play at both sizes. Boss raid and Tug of War need a room and were read, not played. A script measures whether speed and care are rewarded and whether a round can be lost; it does not tell whether a person enjoys it, and no hands played these. The figures are points after 50 seconds unless said.
+
+| Game | What it does best | What it does not do | Where a person stops, and why |
+| --- | --- | --- | --- |
+| Catch the Word | The plainest rule on the site: a first key picks. A good first game. | Speed is not paid in Classic: 2,115 points at 60 wpm and 2,150 at 120, since words come by the clock. No decision but which word first. | When the words stop coming faster than they can type. A quick typist waits. |
+| Star Shooter | A big word that splits is the one moment of planning. | The same hand as Catch the Word: 1,665 at 60 wpm, 1,540 at 120. At 25 wpm the round was lost in 47 seconds. | After the third game of first-key-picks in a row, it is the third. |
+| Skyline Guard | Damage that can be seen, and waves with a shape. | 1,090, 1,365, and 1,170 at 25, 60, and 120: speed hardly counts. | When the waves are learned. Nothing is kept from one night to the next. |
+| Keep the Fire | The best of the target games: kinds of creature that ask different things, a ring of light, cards, a flare. Speed is paid: 1,035, 2,875, and 5,135. | Still first-key-picks; its choices are between rounds more than within them. | After the Elder is beaten a few times; the long night is the same night. |
+| Punctuation Storm | The only game of marks and code, and they are hard in a good way. 530, 1,150, and 1,774. | Reads what is shown and types it: no thought about what a mark is for. On a phone the marks are behind a layer. | When the fragments are familiar. A person who does not code stops sooner. |
+| Boss Battle | A true choice under a clock: finish my word or take the guard. Each boss has a rule. | The bosses are the same for everyone. At 25 wpm the round was lost in 46 seconds. | When each boss's trick is known. Nothing in it knows the player. |
+| Typing Race | Clear, short, and honest: a car at an exact speed. | It asks only for speed on common words. At 120 wpm the 40 wpm race is over in 21 seconds. | When the next car up is out of reach, which may be for months. |
+| Typing Golf | The one game where care is the score, and every key costs. | A clean typist makes par every hole, and then there is nothing more to win. | At the first card of nine pars. |
+| Ciphers | The one game of thought: the hands wait for the head. | A dispatch is alone; nothing joins one to the next. | When the method is learned. A daily dispatch brings some back. |
+| Fireworks | The best feeling on the site. Hold or set off is a real gamble, and it cannot be lost. 279, 868, and 1,928. | Its sentences are only carried. | Late: people stop when the places are seen. |
+| Star by Star, World by World, Coming to Light, Off the Earth | Beautiful, calm, and true; a reason to type whole sentences with care. | No decision. They are a test with a picture, on purpose. | When the stories run out. They are read once. |
+| All Hands | The most original: typing is speech, and one must read while typing. 360, 570, and 750. | Alone with a played crew it is half of itself. Much to learn before the first good minute. | In the first two minutes, if the rule is not caught; or never. |
+| Boss raid, Tug of War | The only games with other people in them. | They need friends on at the same hour. | When no friend is on. |
+
+What the whole shelf lacks, and what section 5 tries to supply:
+
+- **Five games share one hand:** a first key picks a falling thing. Nothing new should be a sixth.
+- **The eyes are never asked for more than the next word.** No game hides, withholds, or falsifies what is to be typed.
+- **Nothing remembers the player** but a best score. No game is made from the player's own weak letters.
+- **Only two games hold a decision inside the round** that a player would feel: Boss Battle and Fireworks.
+- **Nothing for two at one keyboard, nothing between two people that is not a race or a rope, and nothing shared by everyone.**
+- **A slow typist loses three games inside a minute** at the first setting. Each new game sizes its words to the player.
+
+## 5. The thirteen that go to boards
 
 Each is given as mended by the readers.
 
