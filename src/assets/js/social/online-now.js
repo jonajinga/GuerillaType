@@ -63,7 +63,14 @@ export async function raceWith(handle, say, button) {
       await lv.askLiveRace(made.code, handle);
       try { sessionStorage.removeItem("gt-live-note"); sessionStorage.setItem("gt-live-asked", JSON.stringify({ code: made.code, handle, at: Date.now() })); } catch { /* the lobby still opens */ }
     } catch (e) {
-      try { sessionStorage.setItem("gt-live-note", `${handle} could not be asked: ${lv.liveErrorText(e)} Share the link instead.`); } catch { /* the lobby still opens */ }
+      /* A person who has blocked you, or has asking off, is never told
+         and never named as such: to the one who asks it looks the same as
+         no answer, and the lobby says in time that they cannot race now. */
+      const silent = !!e && (e.code === "not_friend" || e.code === "off");
+      try {
+        if (silent) { sessionStorage.removeItem("gt-live-note"); sessionStorage.setItem("gt-live-asked", JSON.stringify({ code: made.code, handle, at: Date.now() })); }
+        else sessionStorage.setItem("gt-live-note", `${handle} could not be asked: ${lv.liveErrorText(e)} Share the link instead.`);
+      } catch { /* the lobby still opens */ }
     }
     location.assign(`/practice/?live=${encodeURIComponent(made.code)}`);
   } catch (e) {
