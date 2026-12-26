@@ -37,7 +37,9 @@ export function whole(o = {}) {
   const cut = fig.ops.findIndex((p) => p.slot === "trunk"), sk = `${typeof o.build === "string" ? o.build : "x"}-${o.shared}`;
   const body = o.shared ? `<use href="#b-${sk}-a"/>${onTrunk}<use href="#b-${sk}-b"/>` : paint(fig.ops, { cloth: o.cloth, id, size, unit: bh / size, slots: { trunk: onTrunk }, vars: true, planes: o.planes });
   if (o.parts) return { a: paint(fig.ops.slice(0, cut), { id: "b-" + sk, size, unit: bh / size, vars: true }), b: paint(fig.ops.slice(cut + 1), { id: "b-" + sk + "x", size, unit: bh / size, vars: true }), sk };
-  const styleAttr = `${ct || c2 ? ` style="${ct ? `--f:${ct.base};--f-far:${ct.far};--f-shade:${ct.shade};--f-lit:${ct.lit};--f-nl:${ct.nl};--f-ns:${ct.ns};` : ""}${ct && !fig.fur ? `--ink-c:${ct.base};` : ""}${c2 ? `--f2:${c2}` : ""}"` : ""}`, inner = `${behind}${body}<g transform="rotate(${H.rot} ${H.x} ${H.y + 60})">${onHead}</g>`;
+  /* A theme named by the caller also picks the outline of dark cloth (paint()'s --wd); with none named, the panel's own --wd stands. */
+  const wd = o.theme ? `--wd:${th === "dark" ? 1 : 0};` : "";
+  const styleAttr = `${ct || c2 || wd ? ` style="${wd}${ct ? `--f:${ct.base};--f-far:${ct.far};--f-shade:${ct.shade};--f-lit:${ct.lit};--f-nl:${ct.nl};--f-ns:${ct.ns};` : ""}${ct && !fig.fur ? `--ink-c:${ct.base};` : ""}${c2 ? `--f2:${c2}` : ""}"` : ""}`, inner = `${behind}${body}<g transform="rotate(${H.rot} ${H.x} ${H.y + 60})">${onHead}</g>`;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg"${styleAttr} viewBox="${bx} ${by} ${bw} ${bh}" width="${Math.round((size * bw) / bh)}" height="${size}" ${o.label ? `role="img" aria-label="${o.label}"` : 'aria-hidden="true"'}>${inner}</svg>`;
   /* inner and styleAttr let a moving scene lay the same figure into a <g> of its own. */
   return { svg, fig, inner, styleAttr, box: fig.box };
