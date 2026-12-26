@@ -202,6 +202,8 @@ What is read again is charged at a lower rate, so the two rows cannot be added a
 
 What was read again came to less a fact than in the first hundred, by about a third, since the later work went to fresh helpers in larger tasks. What was new came to more than twice as much a fact. Two second looks and two last readings took about 720,000 of it, and the planning session, whose long conversation was summed up and loaded again on the way, took 930,000. A batch under the new rule from the start needs no second look: a writer, a reader, and a last reader.
 
+**The small word that says more than the page.** On December 26, 2026 the facts live longest were read again at their sources (`notes/fifty-live-facts.md`). In the first 328 of the rated sets none was false in its main point, 15 were false in a detail, and 58 were loosely said, nearly all by one or two words. Whoever writes the next facts keeps three rules: a limit on the page stays in the fact ("often", "up to", "for its class"); a memory, a claim, or an estimate is told as one, and not as an event or a count; and a figure of speech may not say more than the page. Each has its examples in `notes/facts-helper.md`.
+
 **What to watch.** A page's "now" is its writer's, not the reader's. A drawn-out ending that adds color and no fact is a fault.
 
 ## The Facts page and the data host
