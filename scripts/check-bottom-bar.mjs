@@ -103,6 +103,7 @@ import { pathToFileURL } from "node:url";
 import { chromium } from "./lib/gate-browser.mjs";
 import { settled, engineReady } from "./lib/settled.mjs";
 import { GUIDE_ALL } from "./lib/guide/addresses.mjs";
+import { blankScript } from "./lib/hold-script.mjs";
 
 const B = process.env.BASE_URL || "http://localhost:8765";
 let pass = 0, fail = 0;
@@ -661,7 +662,8 @@ console.log("\nH. no tab opens a sheet");
   /* Before the page's script has run, a tab is the same link. */
   const noJs = await phoneCtx();
   const q = await noJs.newPage();
-  await q.route(/\/assets\/js\/main\.js/, (r) => r.abort());
+  /* Sent empty, not failed: a script of ours that fails sets the page's recovery off, which loads the page again (lib/hold-script.mjs). */
+  await blankScript(q, /\/assets\/js\/main\.js/);
   await q.goto(B + "/privacy/", { waitUntil: "load" });
   await Promise.all([q.waitForURL(/\/menu\/learn\/$/, { timeout: 8000 }).catch(() => {}), q.tap('#tab-bar [data-tab="learn"]')]);
   chk(/\/menu\/learn\/$/.test(q.url()), "without the page's script a press on Learn opens the Learn page", q.url());

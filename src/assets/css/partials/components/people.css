@@ -112,6 +112,8 @@ html[data-touch="true"] .quote-marks__collect{min-height:44px}
    pages/you-head.js): the background behind your picture and name, the
    nameplate in your name's place. Both quiet, and drawn in the theme. */
 .you-head{position:relative;isolation:isolate}
+/* No box until the head's own inline script has run (partials/you/header.njk), so the head is never painted empty a frame before it is filled. */
+.you-head[data-wait]{display:none}
 .you-head__bg{position:absolute;z-index:-1;inset:calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) auto;height:12.5rem;border-radius:var(--radius);overflow:hidden;line-height:0;--paper-c:var(--bg-0);--ink-c:var(--fg-0)}
 .you-head__bg[hidden],.you-head__plate[hidden]{display:none}
 .you-head__bg svg{width:100%;height:100%}
