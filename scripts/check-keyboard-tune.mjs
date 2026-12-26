@@ -51,7 +51,7 @@ chk(JSON.stringify((await prefs()).pad) === '{"knobs":{"0:21":"volume"},"pads":{
 chk((await p.evaluate(() => [...document.querySelectorAll("#wb-pad-field button, #wb-pad-field select")].every((b) => { const r = b.getBoundingClientRect(); return r.height >= 44 && b.scrollWidth <= b.clientWidth + 1; }))), "its choices are 44 px tall and whole on a phone");
 await p.evaluate(() => { localStorage.__midiOk = "1"; });
 await p.goto(`${BASE}/about/`, { waitUntil: "load" }); await p.waitForFunction(() => !!window.__midi.onmidimessage, null, { timeout: 10000 });
-for (const v of [10, 60, 127]) await say(0xb0, 21, v); await p.waitForTimeout(700);
+for (const v of [10, 60, 127]) await say(0xb0, 21, v); for (let i = 0; i < 50 && (await prefs()).soundVolume !== 1; i++) await p.waitForTimeout(200);
 chk((await prefs()).soundVolume === 1, "on another page the knob turns the volume", String((await prefs()).soundVolume));
 await p.evaluate(() => { localStorage.removeItem("__midiOk"); }); await p.reload({ waitUntil: "load" }); await p.waitForTimeout(900); chk((await p.evaluate(() => window.__asked)) === 0, "no page asks by itself");
 /* The tune plays by letter, and a slip is silent. */

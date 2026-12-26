@@ -6,7 +6,7 @@
 /* ---- first keys ---- */
 /* The path that is its home (firstkeys/places.js). It fills the height there is; on a phone it is tall, and is scrolled. */
 .fk__home{display:grid;justify-items:center;gap:var(--space-3);text-align:center}
-.fk__path{width:min(100%,calc((100svh - 15rem) * 1.6));min-width:min(100%,20rem);border-radius:1.125rem;overflow:hidden}
+.fk__path{width:min(100%,calc((100svh - 15rem) * var(--ratio,1.6)));min-width:min(100%,20rem);border-radius:1.125rem;overflow:hidden}
 .fk__path[data-tall="true"]{width:100%;height:var(--tall,calc(100svh - 19rem));min-height:16rem;overflow-y:auto;overscroll-behavior:contain}
 .fk__switches{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-4);max-width:none;margin:0}
 /* A lesson's place. It has the larger share of the height, since a child looks to it for what a key did. */
@@ -17,6 +17,11 @@
 .fk--place.is-right .fk__key{transform:translateY(.6rem)}
 .fk--place .fk__board{--cap:min(calc((100vw - 2rem) / var(--wide,10)),calc(40rem / var(--wide,10)),5.6svh)}
 .fk--place .fk__end{padding-block:var(--space-4)}
+/* In a lesson of words the tiles are small, beside the key, so that the place keeps its height. In Play there is no key asked for. */
+/* In a lesson of words the tiles are the keys asked for: the one wanted now is brass, as the large key is elsewhere, so the large key is left out and the place keeps its height. */
+.fk--place .fk__tiles > span{min-width:3rem;padding:.5rem .65rem;font-size:1.6rem}
+.fk--free .fk__key,.fk--word .fk__key{display:none}
+.fk--word .fk__tiles .is-now{box-shadow:0 .35rem 0 var(--key-edge);margin-bottom:.35rem}
 .fk--place .fk__gorilla{display:none}
 .fk__cap.is-near{transform:translateY(6%)}
 /* A letter in the shape a school teaches (firstkeys/letters.js): its drawing stands where the face's letter would. */
@@ -34,9 +39,9 @@
 .fk__fly::after{right:-.19rem;transform:scaleX(-1) rotate(-24deg)}
 
 /* ---- the places: their colors by day and by night, and what moves ---- */
-.fkp{--p-key:#E2A52B;--p-key-edge:#B47D18;--p-gold:#F2B632;--p-sky:#BFE3EA;--p-sky2:#FBE3B8;--p-sun:#FFF1C9;--p-halo:rgb(255 241 201 / .6);--p-star:transparent;--p-cloud:#F3F8F1;--p-cloudd:#DCEBE3;--p-mtn:#B9D6D2;--p-mtnd:#A3C6C6;--p-far:#CFE3C4;--p-mid:#B4D09E;--p-midd:#9DBF8A;--p-near:#8DB878;--p-neard:#6F9E62;--p-nearl:#A6CC8C;--p-water:#6FBFD0;--p-waterl:#BDE6EA;--p-waterd:#4FA3BA;--p-stone:#D9D2C2;--p-stoned:#B9AF9B;--p-path:#EAD9A6;--p-trunk:#9A6F4A;--p-trunkd:#7C573A;--p-trunkl:#B58A62;--p-leaf:#6E9F68;--p-leafd:#4F7F55;--p-leafl:#8DBB78;--p-pine:#4F8A62;--p-pined:#3B6E52;--p-rope:#7A5A3C;--p-paper:#F6EEDD;--p-paperd:#DDCFB5;--p-cap:#8A4B32;--p-capd:#6E3923;--p-petal:#FBF6E8;--p-red:#E0553D;--p-redd:#B83E2A;--p-stem:#4F7F55;--p-glow:rgb(255 205 96 / .5);--p-tent:#F6EEDD;--p-tentd:#DDCFB5;--p-post:#7A5A3C;--p-plate:#FBF6E8;--p-dot:#C9C2B0;--p-frog:#6FA24F;--p-frogd:#4C7C38;--p-frogl:#A6CF7A;--p-shade:rgb(27 35 64 / 0);--p-warm:#FFC76A;--lit:0;
+.fkp{--p-key:#E2A52B;--p-key-edge:#B47D18;--p-gold:#F2B632;--p-sky:#BFE3EA;--p-sky2:#FBE3B8;--p-sun:#FFF1C9;--p-halo:rgb(255 241 201 / .6);--p-star:transparent;--p-cloud:#F3F8F1;--p-cloudd:#DCEBE3;--p-mtn:#B9D6D2;--p-mtnd:#A3C6C6;--p-far:#CFE3C4;--p-mid:#B4D09E;--p-midd:#9DBF8A;--p-near:#8DB878;--p-neard:#6F9E62;--p-nearl:#A6CC8C;--p-water:#6FBFD0;--p-waterl:#BDE6EA;--p-waterd:#4FA3BA;--p-stone:#D9D2C2;--p-stoned:#B9AF9B;--p-path:#EAD9A6;--p-trunk:#9A6F4A;--p-trunkd:#7C573A;--p-trunkl:#B58A62;--p-leaf:#6E9F68;--p-leafd:#4F7F55;--p-leafl:#8DBB78;--p-pine:#4F8A62;--p-pined:#3B6E52;--p-rope:#7A5A3C;--p-paper:#F6EEDD;--p-paperd:#DDCFB5;--p-cap:#8A4B32;--p-capd:#6E3923;--p-petal:#FBF6E8;--p-red:#E0553D;--p-redd:#B83E2A;--p-stem:#4F7F55;--p-glow:rgb(255 205 96 / .5);--p-tent:#F6EEDD;--p-tentd:#DDCFB5;--p-post:#7A5A3C;--p-plate:#FBF6E8;--p-dot:#C9C2B0;--p-frog:#6FA24F;--p-frogd:#4C7C38;--p-frogl:#A6CF7A;--p-shade:rgb(27 35 64 / 0);--p-warm:#FFC76A;--p-dawn:transparent;--p-dawn2:transparent;--lit:0;
   display:block;width:100%;height:auto;background:var(--p-sky)}
-[data-theme="dark"] .fkp{--p-sky:#1B2850;--p-sky2:#34407A;--p-sun:#EFE6C4;--p-halo:rgb(239 230 196 / .16);--p-star:#F6E7BC;--p-cloud:#34467C;--p-cloudd:#2A3A6C;--p-mtn:#27386A;--p-mtnd:#223160;--p-far:#2A3F66;--p-mid:#27495A;--p-midd:#21404F;--p-near:#2C5A55;--p-neard:#224845;--p-nearl:#356A60;--p-water:#2F7F9F;--p-waterl:#7CC3D6;--p-waterd:#25647F;--p-stone:#75819B;--p-stoned:#5A6682;--p-path:#5F7383;--p-trunk:#5E4B45;--p-trunkd:#4A3A36;--p-trunkl:#77625A;--p-leaf:#2F6257;--p-leafd:#244C47;--p-leafl:#3C7868;--p-pine:#28574F;--p-pined:#1F4541;--p-rope:#8C7358;--p-paper:#8D97B0;--p-paperd:#6F7A96;--p-cap:#6B3A2C;--p-capd:#522A20;--p-petal:#D9D5C6;--p-red:#C94A36;--p-redd:#9C3324;--p-stem:#3C7061;--p-glow:rgb(255 200 96 / .4);--p-tent:#AEB8CC;--p-tentd:#8490AB;--p-post:#8C7358;--p-plate:#C9D0DE;--p-dot:#8690A6;--p-frog:#5C9460;--p-frogd:#3F6F4A;--p-frogl:#8DC187;--p-shade:rgb(8 12 30 / .34);--p-warm:#FFB95A}
+[data-theme="dark"] .fkp{--p-sky:#1B2850;--p-sky2:#34407A;--p-sun:#EFE6C4;--p-halo:rgb(239 230 196 / .16);--p-star:#F6E7BC;--p-cloud:#34467C;--p-cloudd:#2A3A6C;--p-mtn:#27386A;--p-mtnd:#223160;--p-far:#2A3F66;--p-mid:#27495A;--p-midd:#21404F;--p-near:#2C5A55;--p-neard:#224845;--p-nearl:#356A60;--p-water:#2F7F9F;--p-waterl:#7CC3D6;--p-waterd:#25647F;--p-stone:#75819B;--p-stoned:#5A6682;--p-path:#5F7383;--p-trunk:#5E4B45;--p-trunkd:#4A3A36;--p-trunkl:#77625A;--p-leaf:#2F6257;--p-leafd:#244C47;--p-leafl:#3C7868;--p-pine:#28574F;--p-pined:#1F4541;--p-rope:#8C7358;--p-paper:#8D97B0;--p-paperd:#6F7A96;--p-cap:#6B3A2C;--p-capd:#522A20;--p-petal:#D9D5C6;--p-red:#C94A36;--p-redd:#9C3324;--p-stem:#3C7061;--p-glow:rgb(255 200 96 / .4);--p-tent:#AEB8CC;--p-tentd:#8490AB;--p-post:#8C7358;--p-plate:#C9D0DE;--p-dot:#8690A6;--p-frog:#5C9460;--p-frogd:#3F6F4A;--p-frogl:#8DC187;--p-shade:rgb(8 12 30 / .34);--p-warm:#FFB95A;--p-dawn:#3F4C8C;--p-dawn2:rgb(214 132 138 / .5)}
 .fkp text{font-family:var(--font-sans);font-weight:800;text-anchor:middle}
 /* Painted in full light, or flat: pf shows only painted, ff only flat. Print is flat. */
 .fk[data-paint="full"] .fkp .ff,.fk[data-paint="flat"] .fkp .pf{display:none}
@@ -60,6 +65,9 @@
 .fkp-pet.is-glad .fkp-lid{transform:scaleY(1)}
 .fkp-hop{transform-box:fill-box;transform-origin:center bottom}
 .fkp-pet.is-glad .fkp-hop{transform:translateY(-10px) scale(1.06,.96)}
+/* Word and picture: a part of a thing shows once its key is right (firstkeys/words.js). */
+.fkw{opacity:0;transform:scale(.5);transform-box:fill-box;transform-origin:center bottom}
+.fkw.is-on{opacity:1;transform:none}
 .fkp-way{fill:none;stroke:var(--p-path);stroke-linecap:round;stroke-dasharray:2 30}
 .fkp-stop{cursor:pointer}
 /* On the path a lantern hangs still: a stop is a button, and a button keeps its size. */
@@ -76,6 +84,7 @@
   .fkp-warms,.fkp-cools{transition:opacity .8s}
   .fkp-body,.fkp-rib{transition:fill .4s}
   .fkp-on{transition:opacity .5s}
+  .fkw{transition:opacity .45s,transform .5s cubic-bezier(.3,1.4,.5,1)}
   .fkp-tentlit{transition:opacity 1s}
   .fkp-hang{transition:transform .35s}
   .fkp-head{transition:transform .6s cubic-bezier(.3,1.5,.5,1)}

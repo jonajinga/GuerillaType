@@ -1257,19 +1257,72 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
   trackHost.setAttribute("aria-hidden", "true");
   let trackKit = null, trackPrefs = {};
   async function openTrack() {
-    dropTrack();
+    dropTrack(true);
     const seq = S.startSeq;
-    try { [trackKit, trackPrefs] = await Promise.all([import("../live/track.js"), import("../profiles.js").then((m) => (m.getActive() || {}).preferences || {})]); } catch { return; }
+    /* The person's choices first: that file is in the page already, so
+       this is answered before anything is drawn, and the road's place can
+       be made before the text is seen. The track's own code may take a
+       moment more. */
+    try { trackPrefs = await import("../profiles.js").then((m) => (m.getActive() || {}).preferences || {}); } catch { trackPrefs = {}; }
     if (seq !== S.startSeq || (S.phase !== "countdown" && S.phase !== "racing")) return;
     const m = meSeat();
-    const racers = [{ n: S.me, name: m ? m.handle : "You", mark: markOf(S.me), you: true }, ...others().map((t) => ({ n: t.n, name: t.handle, mark: markOf(t.n), rec: !!track(t.n).rec && !track(t.n).ahead }))];
+    const racers = [{ n: S.me, name: m ? m.handle : "You", mark: markOf(S.me), you: true }, ...others().map((t) => ({ n: t.n, name: t.handle, mark: markOf(t.n), rec: !!track(t.n).rec && !track(t.n).ahead, pic: t.pic || null, handle: t.guest || t.handle === "A racer" ? "" : t.handle }))];
     const choice = trackPrefs.raceTrack;
+    /* Not for a person who asked their device to save data: the road is
+       drawings and code that the strip does without. */
+    const lean = !!(navigator.connection && navigator.connection.saveData);
+    let road = trackPrefs.raceRoad !== false && !lean && choice !== "off" && racers.length >= 2;
+    /* The road's place, made at once and of its full height, so that the
+       text does not move when the drawing arrives a moment later: the
+       stage, the names beneath it on a wide screen, and the names over it
+       until Go, which is where a phone learns who is racing. */
+    const roadShell = () => {
+      const root = el("div", "race-track race-track--road");
+      root.id = `${P}-track`;
+      root.setAttribute("aria-hidden", "true");
+      const stageBox = el("div", "race-track__road");
+      const who = (cls) => { const ul = el("ul", cls); for (const r of racers) { const li = el("li"); const mk = markNode(r.mark); if (r.you) mk.style.color = "#c63a2c"; li.append(mk, el("span", "", r.you ? "You" : r.name)); ul.append(li); } return ul; };
+      const over = who("race-track__names");
+      root.append(stageBox, over, who("race-track__key"));
+      return root;
+    };
+    let first = road ? roadShell() : null;
+    if (first) trackHost.replaceChildren(first);
+    /* The room kept for the road is given up where there is to be none. */
+    else delete trackHost.dataset.road;
+    try { trackKit = await import("../live/track.js"); } catch { return; }
+    if (seq !== S.startSeq || (S.phase !== "countdown" && S.phase !== "racing")) return;
+    /* The car drawn in full beside yours is one racer from Go to the end:
+       the first of the others, a person before a recording; and where
+       every other is a recording, the one whose speed is nearest your own
+       average, which is known for them. */
+    let onRoad = racers;
+    if (road && racers.length > 2 && racers.slice(1).every((r) => r.rec)) {
+      let avg = 0;
+      try { avg = Number(await (await import("../social/my-average.js")).browserAverage()) || 0; } catch { avg = 0; }
+      if (seq !== S.startSeq) return;
+      const speedOf = (r) => { const t = others().find((x) => x.n === r.n); return t && Number(t.wpm) > 0 ? Number(t.wpm) : 0; };
+      if (avg > 0) { const rest = racers.slice(1).sort((a, b) => Math.abs(speedOf(a) - avg) - Math.abs(speedOf(b) - avg)); onRoad = [racers[0], ...rest]; }
+    }
     const build = () => {
-      const form = trackKit.trackForm(choice, racers.length, wide.matches);
+      const form = road ? "road" : trackKit.trackForm(choice, racers.length, wide.matches);
       if (trk && trk.form === form) return;
       if (trk) trk.destroy();
-      trk = form ? trackKit.createTrack({ id: `${P}-track`, racers, form, reduced: reducedMotion() }) : null;
+      trk = null;
       trkAt = 0;
+      if (form === "road") {
+        const at = S.startSeq, shell = first || roadShell();
+        first = null;
+        if (!shell.isConnected) trackHost.replaceChildren(shell);
+        /* If the road cannot come, or falls behind, the strip takes its
+           place in the same room, so the text stays where it is. */
+        const giveWay = () => { if (!road) return; road = false; trackHost.style.minHeight = `${trackHost.offsetHeight}px`; if (trackBuild === build) build(); };
+        import("../live/road-track.js").then((k) => k.createRoadTrack({ shell, racers: onRoad, chars: Math.max(1, (S.text || "").length), seed: [...String(S.code || "")].reduce((a, c) => a + c.charCodeAt(0), 0), reduced: reducedMotion(), onSlow: giveWay }))
+          .then((t) => { if (at !== S.startSeq || trackBuild !== build || !road) { t.destroy(); return; } trk = t; t.measure(); moveTrack(); })
+          .catch(giveWay);
+        return;
+      }
+      trk = form ? trackKit.createTrack({ id: `${P}-track`, racers, form, reduced: reducedMotion() }) : null;
       if (trk) { trackHost.replaceChildren(trk.el); trk.measure(); moveTrack(); if (form === "lanes") laneBoards(trk, racers); }
     };
     trackBuild = build;
@@ -1281,7 +1334,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     for (const r of racers) if (!r.rec) (r.you ? m.myKeys() : m.keysOf(r.name)).then((k) => { if (k && trk === t) t.keys(r.n, k); });
   }
   let trackBuild = null;
-  function dropTrack() { if (trk) trk.destroy(); trk = null; trackBuild = null; trackHost.replaceChildren(); }
+  function dropTrack(keep = false) { if (trk) trk.destroy(); trk = null; trackBuild = null; trackHost.replaceChildren(); trackHost.style.minHeight = ""; if (!keep) delete trackHost.dataset.road; }
   if (wide.addEventListener) wide.addEventListener("change", () => { if (trackBuild) trackBuild(); });
   /* Everyone on your own run's clock, as their cursors are. A rival takes
      the flag when the room has said they finished, and not before. */
@@ -1303,6 +1356,9 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
       trk.move(t.n, i / total); trk.typed(t.n, i, S.text);
       if (tell) trk.figure(t.n, tag(tr.rec ? (ms > 0 ? (i / 5) / (ms / 60000) : 0) : theirWpm(tr)));
     }
+    /* The road is stepped and drawn here, once a frame, never from a key:
+       in the race and after your own finish. Until Go it paints itself. */
+    if (trk.tick && (S.phase === "racing" || S.own)) trk.tick();
   }
   /* After your last key the others keep moving, until the result comes. */
   function trackOn() {
@@ -2395,6 +2451,15 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     }
     document.body.classList.add("is-ranked");
     document.body.classList.add("is-live");
+    /* The road's room is kept from the moment the text shows, a little
+       before the countdown that draws it, so the text is never pushed
+       down while a person reads it. Kept at once, since the road starts on;
+       and given up as soon as the person's own choices are read, where
+       they turned it off. A device that saves data never keeps it. */
+    if (!(navigator.connection && navigator.connection.saveData) && !trackHost.firstChild && !S.result) {
+      trackHost.dataset.road = "";
+      import("../profiles.js").then((m) => { const pr = (m.getActive() || {}).preferences || {}; if ((pr.raceRoad === false || pr.raceTrack === "off") && !trackHost.querySelector(".race-track--road")) delete trackHost.dataset.road; }).catch(() => {});
+    }
     barTitle.textContent = `${S.words} words`;
     /* By style, not the hidden property: the mark's icon is an SVG
        element, which has no such property, and it stayed when the word

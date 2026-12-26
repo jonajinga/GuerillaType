@@ -64,6 +64,6 @@ export function openMeasure({ h, dialog, onDone }) {
   glass.addEventListener("pointerdown", on, o); glass.addEventListener("pointermove", moved, o);
   for (const t of ["pointerup", "pointercancel"]) glass.addEventListener(t, off, o);
   dialog.addEventListener("close", () => { clearTimeout(timer); c.abort(); glass.replaceChildren(); }, { once: true });
-  say("Lay one hand on the space below, all five fingertips down and your fingers pointing up. Hold still.");
+  say("Lay one hand below, five fingertips down and pointing up. Hold still.");
   dialog.showModal();
 }

@@ -24,6 +24,6 @@ async function card(k) {
   const all = Array.isArray(got && got.keyboards) ? got.keyboards : [];
   if (all.some((k) => k.build && (k.build.parts || []).length)) await knowPartnerKeyboards().catch(() => {});
   const cards = (await Promise.all(all.map((k) => card(k).catch(() => null)))).filter(Boolean);
-  line.textContent = cards.length ? "" : "There are none here yet. When there are, each can be tried on your own workbench.";
+  line.textContent = cards.length ? "" : "There are none here yet. Each can be tried on your workbench.";
   list.replaceChildren(...cards); list.hidden = !cards.length;
 })();

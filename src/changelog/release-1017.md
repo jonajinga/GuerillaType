@@ -1,7 +1,7 @@
 ---
 release: 1017
 date: 2026-12-26
-order: 1058
+order: 1059
 title: "A pelican, a float, and a very long line"
 labels: [lessons]
 ---

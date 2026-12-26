@@ -239,7 +239,7 @@ export function openKeyboard(e, ctx, said = "") {
       if (ctx.changed) await ctx.changed();
       core.show({
         ...spec, ledger: null, state: "Bought", lead: "You have", price: ctx.balanceNow(), priceText: "", line: "",
-        about: [isBoard(e.id) ? "It is in Your items. Use it now or leave it for later." : "It is in Your items. Fit it to your keyboard on the workbench now or leave it for later."],
+        about: [isBoard(e.id) ? "It is in Your items." : "It is in Your items, to fit on the workbench when you like."],
         buttons: [isBoard(e.id) ? { label: quartersShown() ? "Put on your desk" : "Use it", act: "use" } : { label: "Workbench", href: "/keyboard/" }, { label: "Done", act: "done" }], focus: "[data-item-buttons] .btn",
       });
       return;

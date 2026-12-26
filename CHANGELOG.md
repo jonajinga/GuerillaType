@@ -11,6 +11,45 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The coats' cards are named only where the build says they are on the data host: `HEAD_COATS_ON` in `lib/data-origin.js`, carried to a page as `data-coats="1"` beside `data-heads`. It was added false in one commit and turned on in the next, with the public line, so that the first could ship before the files were up (`npm run head-pictures-draw`, then `npm run r2-sync`) and the second after.
 - A preview made in the person's browser and sent up is refused for good: it would put any picture at an address with the site's name on it. `plans/avatar-engine.md`, section 9, says what each of the two shows and why.
 - Gates: `share-local-png`, section F2, which reads the picture out of the card and looks for the fur and the color; `head-pictures`, section 6. Each holds its drawing to the one call.
+## Release 1046: the road in a race (2026-12-26)
+
+- RC3 of plans/racing.md. A live race takes the painted road of Typing Race, above the text: your car, the land going by at your own speed, and every other racer on the same road in their own character, in a car the color of their mark. It is silent; sounds are the next release.
+- The road knew one other car. `games/course/road.js` takes `others` now, in lines read and adjusted by the session that owns it before they went in: the rival is one person from Go to the end, on film as ever; each of the rest is a still picture in its true place with a pip on the line, standing back in a row at the start and along the road past the gate at the end; each is painted once, one a frame, never in a frame that answers a key. With none given, every new line is a loop over nothing, and Typing Race, the race of two and the welcome's room are as they were.
+- `live/road-track.js` is a third form of the race's track, with the calls the lanes and the strip have. It loads when a race starts, is painted in the countdown, and is stepped once a frame from the page's own loop (`moveTrack` in `pages/live-run.js`); a key is never answered there. The car in full beside yours is the first of the others, a person before a recording; where every other is a recording, the one nearest your own average. The land is chosen by the race's code, so everyone in a race has the same one.
+- The cars' paints are the marks' hues in shades chosen so that every pair of the eight stands apart to a person who does not tell red from green: the rust stood beside your own red, and the blue beside the purple. Measured in CIE Lab, plainly and with either kind of red-green blindness, the nearest two of the eight are now about 20 apart in every sight, where they were 1.
+- In words: the list of places says who is where to a screen reader, as it did; on a wide screen the racers are named beneath the road with their marks, where the lanes gave the names; on a phone they are named over the road until Go. "You" carries the red of your car.
+- The text never moves for it. The road's room is kept from the moment the text shows, half a second before the countdown that draws it; before, the track came in at the countdown and pushed the text down (48 px for the strip). Where the road gives way to the strip, the strip stands in the same room.
+- It gives way to the strip on a device that asks to save data, where its code cannot be had, and where frames fall behind (over 42 ms on average across 90). The road in a race, in Settings under While you type, starts on; off, Race track stands as it did.
+- What it costs, measured on a page 390 wide at four times slowdown, 140 keys a run: the first key 20.9 to 24.7 ms with two cars, 21.8 to 23.3 with eight, 22.0 to 22.6 with the strip; a key 2.1 to 2.8 ms, and the slowest in a hundred 4.2 to 6.5, in all three; a frame 16.7 ms in all three. The spread between runs is wider than any difference between them.
+- Not in this release: sounds; the road for a person who watches a race; a sky on a phone, where the low stage shows the road and the land beside it and not what is above (to show more the cars must be smaller or the stage taller, and it takes no height from the text).
+- `race-road` 56, `typing-perf` 61, `race-first-frame` 21, `race-chart` 59 and `race-record` 90 pass with the road's new lines. `live` holds the road on a phone and wide, the names, the text's one place, the strip where it is off, where data is saved, and where the road cannot come.
+
+## Release 1045: First keys: a field to play in, and words that make pictures (2026-12-26)
+
+- Release Y2 of `plans/young-children.md`. The path has twelve stops: Play, the name, the five groups of letters, four stops of words, and the two bumps.
+- Play (`firstkeys/places/play.js`): a field at night with a firefly for every letter of the layout, set out as the keys are. Any key wakes its own for a moment, with its letter and its note. Nothing is asked and it has no end; the stop is done from the first key.
+- Word and picture (`firstkeys/words.js`, `firstkeys/words/`): three words of three letters in one place, and each right key draws one more part of the thing its word names, so the picture after any number of keys is those parts and no more. The words: sun, owl, bee; hen, egg, pig; cat, hat, cup; fox, log, bug. Each passes the word filter. The voice says a word once as it begins. They are English, and stand where the layout has their letters.
+- The log lost its toadstools, which a child might have named in place of the log. If it still reads as wood or tree, the word ready in its place is "web".
+- Decided by the coordinating session in the owner's place: 20 controls on the first screen of /first-keys/ at 1440, since each is a place on the path (`plans/quiet.md`); past twelve stops the path becomes a second hill.
+- `child-start` runs in both builds now, since its checks of a child's page need accounts and most children come to that build. It holds Play, a lesson of words to its end, the words through the word filter, and one screen at four sizes.
+- Not tried yet: no child has played it, no real slow tablet has drawn it, and nobody has listened to its voice or its notes.
+
+## Three mends from the look at releases 995 to 1008 (2026-12-26)
+
+- Surprise me, on a phone, no longer drops the head onto the name when a scarf is worn. The room a picture needs was measured while the picture sprang in, a little small, and so it was given none (src/assets/js/social/person.js).
+- On the page behind a race's link, Join the race stands clear of the list of racers. It lay two pixels over it since release 995.
+- In Everything in Compete, and in every menu with quick choices, a line that has wrapped no longer begins with the rule between two choices.
+
+## Release 1044: Subjects opens at once (2026-12-26)
+
+- `/courses/` held every unit's whole drawing, one for each card, and had grown to 3.1 MB; Lighthouse gave it 63 on a phone. A drawing holds every part it will ever show, so each cover is a small picture of its own now, one in each theme (`src/assets/img/drawings/`, `lib/drawings.js`), which the browser asks for when it is about to be seen. The page is under 150 KB, and `courses` holds it there. `/picture-stories/` had the same fault on a smaller scale and has the same mend.
+- `npm run drawings` makes the pictures from the drawings, and `scripts/lib/drawings.json` says which drawing each came from. The build stops where a unit has none, and `courses` and `picture-story` fail where one is old.
+- A folded subject's pictures are asked for as somebody reaches for it. Where the site is already kept in the browser, the rest are put by once the page is quiet, so that Subjects still opens with its pictures and no connection (`story/drawings.js`).
+- A unit's own page was at 90 on a phone, since its name waited for every level of its scripts and then for its data. The name comes with the page now, and the scripts and the data are asked for together (`preloadModules`), on a picture story's page too.
+
+## Release 1043: shorter notes on the workbench (2026-12-26)
+
+- The notes on the workbench, Your hands, the shelf and the keyboards for sale are cut to what a person needs. Nothing about coins, privacy, errors, or deleting is cut. The notes of the catalog are changed at their source, in `art/keyboards/` and `scripts/keyboards-art.mjs`.
 
 ## Release 1042: sharper pictures in Coming to Light (2026-12-26)
 
@@ -301,6 +340,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - _Uncle Remus_ is among the short fiction and the myths, not on the children's shelf.
 - `child-start` counts Today's six picks without the daily picture, which stands beside them since release 938.
 - plans/library-growth.md says what a book's page from a function would cost, corrects two points of the older design, and recommends raising the limit of files sent instead.
+
+## Release 1008a: a page that uses a key keeps it (2026-12-26)
+
+- With accounts, a plain P goes to Play (release 991). Two pages hear their keys on the window, after the shortcut has had them, so a P in a lesson of First keys, or in a race of two, took the person to Play. A one-key shortcut now waits until every listener has had the key, and gives way to a page that used it (src/assets/js/shortcuts.js).
+- Gate: `play`, two new lines under D.
 
 ## Release 1008: Subjects, two to a row (2026-12-26)
 
