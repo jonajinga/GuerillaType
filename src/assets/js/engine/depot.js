@@ -142,10 +142,14 @@ export const SLOTS = Object.freeze([
   { id: "nameplate", name: "Nameplate" },
   { id: "effect", name: "Personal best effect" },
   { id: "keyboard", name: "Keyboard" },
+  { id: "color", name: "Color" },
 ]);
 /* Owned but never worn in the picture: a keyboard sits on the desk of
    your quarters (engine/quarters.js, the Keyboard place). */
-export const NOT_WORN = Object.freeze(["keyboard"]);
+/* A color is held and never worn either: each part that takes color
+   names one (og/dye.js; the coordinating session in the owner's place,
+   December 25, 2026). */
+export const NOT_WORN = Object.freeze(["keyboard", "color"]);
 const wearable = (it) => !!it && !NOT_WORN.includes(it.slot);
 /* One of each is worn, and none counts as gear: the frame, the bandana,
    and the four that are not drawn in the picture (release 195). */

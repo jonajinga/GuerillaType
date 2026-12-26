@@ -38,8 +38,25 @@ export function buildShards(M = readManifest()) {
   return shards;
 }
 
-export function buildSources(M = readManifest()) {
-  return M.sources.map((s) => ({ title: s.title, publisher: s.publisher, url: s.url, checked: s.checked, facts: M.facts.filter((f) => f.source === s.id).map((f) => f.id) }));
+/* The long facts as they are built (scripts/import-long-facts.mjs, which
+   runs first), in the order of their ids. */
+export const LONG = "src/data/long-facts";
+export const readLong = () => (fs.existsSync(LONG) ? fs.readdirSync(LONG).filter((f) => /^\d+\.json$/.test(f)) : [])
+  .flatMap((f) => Object.values(JSON.parse(fs.readFileSync(path.join(LONG, f), "utf8")))).sort((a, b) => (a.id < b.id ? -1 : 1));
+
+/* Every source behind a fact, short or long: the short facts' in the
+   manifest's order, then the long facts' in the order they come. One
+   address is one source, with the day it was last checked. */
+export function buildSources(M = readManifest(), long = readLong()) {
+  const out = M.sources.map((s) => ({ title: s.title, publisher: s.publisher, url: s.url, checked: s.checked, facts: M.facts.filter((f) => f.source === s.id).map((f) => f.id) }));
+  const at = new Map(out.map((s) => [s.url, s]));
+  for (const f of long) {
+    let s = at.get(f.source.url);
+    if (!s) { s = { title: f.source.title, publisher: f.source.publisher, url: f.source.url, checked: f.source.checked, facts: [] }; at.set(s.url, s); out.push(s); }
+    if (f.source.checked > s.checked) s.checked = f.source.checked;
+    s.facts.push(f.id);
+  }
+  return out;
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -51,5 +68,5 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   fs.writeFileSync(SOURCES_OUT, JSON.stringify(buildSources(M), null, 1) + "\n");
   const bad = shards.flatMap((o) => Object.values(o)).filter((r) => !typedOk(r.text)).map((r) => r.id);
   if (bad.length) console.warn(`not typeable: ${bad.join(", ")}`);
-  console.log(`${M.facts.length} facts in ${SHARDS} files, ${M.sources.length} sources`);
+  console.log(`${M.facts.length} facts in ${SHARDS} files, ${buildSources(M).length} sources, the long facts' among them`);
 }

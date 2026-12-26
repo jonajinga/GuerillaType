@@ -30,14 +30,18 @@ const NIGHT = 3, LIT_AT_DUSK = 2;
 /* Where the village's chalets stand (places/village.js): x, y, width, height. */
 const CHALETS = [[-250, -34, 104, 78], [-420, -44, 92, 70], [-590, -42, 108, 82], [84, -14, 98, 78], [204, -10, 84, 66], [342, -14, 110, 84], [500, -16, 92, 74], [760, -22, 108, 80], [-830, -44, 96, 76], [920, -24, 92, 72], [-1160, -42, 104, 80]];
 const ground = (x) => -58 - 8 * Math.sin(x / 170 + 1);
+/* How far down its slope the sled stands in a still picture: a third of the
+   way, where no pine and no chalet is in front of it. It goes 0.085 of the
+   slope in a second (sled, in places/village.js). */
+const SLED = 0.34;
 const TAU = Math.PI * 2;
 
 export function createPlace({ out, fx, canvas, ready }) {
   let w = 0, h = 0, ratio = 1, z = 1, vw = 0, vh = 0, sig = "", lands = [], groups = [];
   let share = 0, step = 0, words = 0, total = 13, done = false, night = false;
   let dark = false, still = false, paused = false, seen = true, told = false;
-  /* The clock begins with the sled halfway down its slope, as it is in the still pictures. */
-  let t = 5.9, last = 0, timer = 0, dirty = true, glows = [], fading = [], cross = null, lastKey = -1e9, gen = 0, slow = false, cost = 6, frames = 0;
+  /* The clock begins with the sled where it is in the still pictures. */
+  let t = SLED / 0.085, last = 0, timer = 0, dirty = true, glows = [], fading = [], cross = null, lastKey = -1e9, gen = 0, slow = false, cost = 6, frames = 0;
   const comp = out.getContext("2d"), fg = fx.getContext("2d"), ground2 = canvas(), snap = canvas(), tmp = canvas();
   const now = () => performance.now();
   const raf = (f) => (self.requestAnimationFrame ? self.requestAnimationFrame(f) : setTimeout(() => f(now()), 16));
@@ -87,7 +91,7 @@ export function createPlace({ out, fx, canvas, ready }) {
       ...village, moon: H.moon, hours: { [H.name]: { ...H, lamps: on ? (i ? 1 : 0.85) : 0 } },
       /* The planes do not drift, so that a light stays on its window. Only
          the last picture takes the rocket's light. */
-      planes: village.planes.map((p) => ({ ...p, drift: 0, dark: i === NIGHT && on ? p.dark : true })),
+      planes: village.planes.map((p) => ({ ...p, live: p.live && ((g, e) => { e.sled = SLED; p.live(g, e); }), drift: 0, dark: i === NIGHT && on ? p.dark : true })),
       crowd: { ...village.crowd, deep: 26 },
     }, { w: vw, h: vh, dpr: Math.min(2, out.width / vw), hour: H.name, season: "winter", reduced: still, people: w < 700 ? 6 : 16 });
     land.applied = 0;

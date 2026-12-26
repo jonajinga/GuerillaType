@@ -536,6 +536,172 @@ if (ON) {
   }
 }
 
+console.log("\nC. A color on a part (lib/og/dye.js)");
+{
+  /* A profile that holds two colors and a solid bandana, and wears a
+     field cap in Cobalt and a scarf in Cherry. A cap must be the same
+     blue wherever its wearer is drawn (the coordinating session in the
+     owner's place, December 26, 2026). */
+  const COBALT = "#2050DF", CHERRY = "#E02957", CAP = "#5F6B3A";
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+  const p = await ctx.newPage();
+  p.on("pageerror", (e) => errors.push(`colors: ${String(e).slice(0, 200)}`));
+  await p.goto(`${B}/privacy/`, { waitUntil: "load" });
+  await p.evaluate(async () => {
+    const m = await import("/assets/js/profiles.js");
+    const own = ["head-cap", "neck-scarf", "band-plum", "color-cobalt", "color-cherry"];
+    m.updateActive((x) => {
+      x.depot = { bought: Object.fromEntries(own.map((id) => [id, { at: new Date(Date.now() - 3e8).toISOString(), price: 50 }])), banked: {}, drops: {} };
+      x.preferences = { ...(x.preferences || {}), picture: "m:head:grin:teal:chimpanzee", outfit: ["head-cap", "neck-scarf", "dye-head-cobalt", "dye-neck-cherry"] };
+      return x;
+    });
+  });
+  const stored = () => p.evaluate(async () => (await import("/assets/js/profiles.js")).getActive().preferences.outfit);
+  const has = (sel, hex) => p.evaluate(([sel, hex]) => { const el = document.querySelector(sel); return !!el && el.innerHTML.toUpperCase().includes(hex); }, [sel, hex]);
+  await p.goto(`${B}/you/picture/#bandana`, { waitUntil: "load" });
+  await p.waitForFunction((hex) => { const a = document.querySelector("[data-picture-preview]"), b = document.querySelector("[data-picture-body]"); return a && b && a.innerHTML.includes(hex) && b.innerHTML.includes(hex); }, COBALT, { timeout: 15000 }).catch(() => {});
+  chk(await has("[data-picture-preview]", COBALT) && await has("[data-picture-preview]", CHERRY) && !(await has("[data-picture-preview]", CAP)), "Your picture: the round picture wears the cap in its color and the scarf in its color");
+  chk(await has("[data-picture-body]", COBALT) && await has("[data-picture-body]", CHERRY) && !(await has("[data-picture-body]", CAP)), "and the standing body beside it wears the same cap and the same scarf");
+  const tab = await p.evaluate(() => ({ names: [...document.querySelectorAll("[data-picture-tab]")].map((t) => t.textContent.trim()), on: document.querySelector('[data-picture-tab][aria-selected="true"]').textContent.trim(), fits: [...document.querySelectorAll("[data-picture-tab]")].every((t) => { const r = t.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; }) }));
+  chk(tab.names.join() === "Character,Face,Colors,More" && tab.on === "Colors" && tab.fits, "four tabs, each whole at 390 wide, and the old address of the bandana opens Colors", JSON.stringify(tab));
+  const partsNow = () => p.evaluate(() => { const g = document.querySelector("[data-dye-parts]"); return { shown: !g.hidden, names: [...g.querySelectorAll("label")].filter((l) => !l.hidden).map((l) => l.textContent.trim()), sets: [...document.querySelectorAll("[data-dye-part]")].filter((x) => !x.hidden).map((x) => x.dataset.dyePart) }; });
+  const parts3 = await partsNow();
+  chk(parts3.shown && parts3.names.join() === "Bandana,Hat,Scarf" && parts3.sets.join() === "band", "wearing a hat and a scarf that take color: a choice of Bandana, Hat, and Scarf stands first, on the bandana", JSON.stringify(parts3));
+  const lines = (part) => p.evaluate((part) => { const set = document.querySelector(`[data-dye-part="${part}"]`); return [...set.querySelectorAll(".picture-page__tiles")].map((box) => ({ hidden: box.hidden, names: [...box.querySelectorAll("input")].map((i) => i.getAttribute("aria-label")), titled: [...box.querySelectorAll("label")].every((l) => l.title && l.title === l.querySelector("input").getAttribute("aria-label")), on: [...box.querySelectorAll("input")].filter((i) => i.checked).map((i) => i.getAttribute("aria-label")) })); }, part);
+  const band = await lines("band");
+  chk(band.length === 2 && band[0].names.length === 9 && !band[1].hidden && band[1].names.slice().sort().join() === "Cherry,Cobalt,Plum bandana" && band.every((b) => b.titled), "the bandana: its nine as before, and the colors held on a line of their own, each with its name for a screen reader and on hover", JSON.stringify(band));
+  await p.locator('input[name="picture-part"][value="head"]').check({ force: true });
+  const head = await lines("head");
+  chk(head.length === 2 && head[0].names[0] === "Field cap" && head[0].names.length === 9 && head[1].names.length === 3 && head[1].on.join() === "Cobalt" && head.every((b) => b.titled) && (await partsNow()).sets.join() === "head", "the hat: its own color first, then the free eight in the same place, then the colors held on their own line, with the one worn marked", JSON.stringify(head));
+  const row = await p.evaluate(() => { const a = document.querySelector('#picture-panel-bandana a[href="/you/shop/#depot-sec-bandana"]'); return a ? { text: a.textContent.replace(/\s+/g, " ").trim(), shown: a.getClientRects().length > 0, n: document.querySelectorAll('#picture-panel-bandana a[href^="/you/shop/"]').length } : null; });
+  chk(!!row && row.text === "More colors Shop" && row.shown && row.n === 1, "one row under every part leads to the Shop's shelf", JSON.stringify(row));
+  const cap = await p.locator("#picture-name").textContent();
+  chk(cap.trim() === "Chimpanzee, grin, teal", "the caption under the picture names the picture alone", cap);
+  /* Choosing: the hat in Cherry, the bandana in the plum of a bandana held, then a free color again. */
+  await p.locator('input[name="picture-dye-head"][value="cherry"]').check({ force: true });
+  await p.waitForFunction((hex) => !document.querySelector("[data-picture-preview]").innerHTML.includes(hex), COBALT, { timeout: 8000 }).catch(() => {});
+  chk((await stored()).join() === "head-cap,neck-scarf,dye-head-cherry,dye-neck-cherry" && !(await has("[data-picture-preview]", COBALT)) && !(await has("[data-picture-body]", COBALT)), "a color chosen for the hat is kept, and the picture and the body change together");
+  await p.locator('input[name="picture-part"][value="band"]').check({ force: true });
+  await p.locator('input[name="picture-dye-band"][value="plum"]').check({ force: true });
+  await p.waitForFunction(() => document.querySelector("[data-picture-preview]").innerHTML.includes("#7D4A9A"), null, { timeout: 8000 }).catch(() => {});
+  chk((await stored()).includes("dye-band-plum") && await has("[data-picture-preview]", "#7D4A9A") && await p.evaluate(() => ![...document.querySelectorAll('input[name="picture-band"]')].some((r) => r.checked)), "the color of a solid bandana held goes on the picture's own bandana, in place of its free eight");
+  await p.locator("#picture-band-red").check({ force: true });
+  await p.waitForFunction(() => !document.querySelector("[data-picture-preview]").innerHTML.includes("#7D4A9A"), null, { timeout: 8000 }).catch(() => {});
+  chk(!(await stored()).some((id) => id.startsWith("dye-band-")) && await p.locator("#picture-band-red").isChecked(), "and a free color chosen takes its place again");
+  /* The bandana in a color held, for the camp: its knot and its tails are one fill there. */
+  await p.evaluate(async () => { const m = await import("/assets/js/social/my-outfit.js"); m.setDye("band", "plum"); });
+  /* The You page and the camp at the foot of the page. */
+  await p.goto(`${B}/menu/you/`, { waitUntil: "load" });
+  await p.waitForFunction((hex) => { const b = document.querySelector("[data-you-body]"); return b && b.innerHTML.includes(hex); }, CHERRY, { timeout: 15000 }).catch(() => {});
+  chk(await has("[data-you-body]", CHERRY) && !(await has("[data-you-body]", CAP)), "the You page: the body wears the cap in the color chosen");
+  await p.evaluate(() => document.querySelector(".site-footer").scrollIntoView({ block: "end" }));
+  await p.waitForFunction((hex) => { const c = document.querySelector(".site-footer .foot-camp"); return c && c.innerHTML.toUpperCase().includes(hex); }, CHERRY, { timeout: 15000 }).catch(() => {});
+  chk(await has(".site-footer .foot-camp", CHERRY) && !(await has(".site-footer .foot-camp", CAP)), "the camp at the foot of the page: the gorilla there wears the same cap");
+  const tails = await p.evaluate(() => { const c = document.querySelector(".site-footer .foot-camp"), s = c ? c.innerHTML.toUpperCase() : ""; return { plum: s.split("#7D4A9A").length - 1, red: s.split("#C8372D").length - 1 }; });
+  chk(tails.plum >= 2 && tails.red === 0, "and its bandana is one color, knot and tails: the color held, with none of the picture's own left", JSON.stringify(tails));
+  chk(await has("[data-you-button]", CHERRY) && await has("[data-you-disc]", CHERRY), "the header's picture and the You page's own wear it too");
+  /* The hat taken off: the choice of parts leaves with it, and the color is kept for when it is back. */
+  await p.evaluate(async () => { const m = await import("/assets/js/social/my-outfit.js"); m.setWorn([]); });
+  await p.goto(`${B}/you/picture/#hat`, { waitUntil: "load" });
+  await p.waitForFunction(() => document.querySelector('[data-picture-tab][aria-selected="true"]'), null, { timeout: 8000 }).catch(() => {});
+  const bare = await partsNow();
+  chk(!bare.shown && bare.sets.join() === "band" && (await stored()).join() === "dye-band-plum,dye-head-cherry,dye-neck-cherry", "with nothing worn that takes color there is no choice of parts, as before, and the colors chosen are kept for when the hat is back", JSON.stringify([bare, await stored()]));
+  /* A color sold back leaves every part at once. */
+  await p.evaluate(async () => { const m = await import("/assets/js/social/my-outfit.js"); m.setWorn(["head-cap", "neck-scarf"]); const p0 = (await import("/assets/js/profiles.js")).getActive(); const d = (await import("/assets/js/engine/depot.js")); (await import("/assets/js/profiles.js")).updateActive((x) => { m.takeOffEverywhere(x, "color-cherry"); delete x.depot.bought["color-cherry"]; return x; }); });
+  chk((await stored()).join() === "head-cap,neck-scarf,dye-band-plum", "a color that is yours no longer leaves every part it was on, that same moment, and a color still held stays", (await stored()).join());
+  await ctx.close();
+}
+
+console.log("\nU. A way back after a shuffle, and a set that keeps the whole look");
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+  const p = await ctx.newPage();
+  p.on("pageerror", (e) => errors.push(`looks: ${String(e).slice(0, 200)}`));
+  await p.goto(`${B}/privacy/`, { waitUntil: "load" });
+  await p.evaluate(async () => {
+    const m = await import("/assets/js/profiles.js");
+    const own = ["head-cap", "color-cobalt", "frame-rope", "band-plum"];
+    m.updateActive((x) => {
+      x.depot = { bought: Object.fromEntries(own.map((id) => [id, { at: new Date(Date.now() - 3e8).toISOString(), price: 50 }])), banked: {}, drops: {} };
+      x.preferences = { ...(x.preferences || {}), picture: "m:head:grin:teal:chimpanzee", outfit: ["head-cap", "dye-head-cobalt"] };
+      return x;
+    });
+  });
+  const prefs = () => p.evaluate(async () => { const x = (await import("/assets/js/profiles.js")).getActive().preferences; return { pic: x.picture, outfit: x.outfit, kits: x.kits, looks: x.kitLooks }; });
+  const pic = async () => (await prefs()).pic;
+  await p.goto(`${B}/you/picture/`, { waitUntil: "load" });
+  await p.waitForFunction(() => document.querySelector("[data-picture-preview] svg"), null, { timeout: 15000 }).catch(() => {});
+  const undo = p.locator("#picture-undo"), shuffle = p.locator("#picture-surprise");
+  const at = () => p.evaluate(() => { const r = (sel) => { const b = document.querySelector(sel).getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)].join(); }; return [r(".picture-tabs"), r("#picture-surprise"), r(".picture-page__figure, .picture-page figure")].join(" | "); });
+  const before = await at();
+  chk(await undo.isHidden() && await undo.getAttribute("aria-label") === "Undo", "before the first shuffle there is no way back to show");
+  const seen = [await pic()];
+  for (let i = 0; i < 3; i++) { await shuffle.click(); await p.waitForFunction((was) => window.__gtPic !== was, null).catch(() => {}); await p.waitForTimeout(200); seen.push(await pic()); }
+  chk(new Set(seen).size === 4 && await undo.isVisible(), "after a shuffle the way back is there");
+  chk(await at() === before, "and nothing moved when it came: the tabs, the shuffle button, and the picture's box stand where they stood", `${before} -> ${await at()}`);
+  /* A face chosen by hand after the shuffles is a picture too. */
+  await p.locator("#picture-tab-face").click();
+  const face = seen[3].split(":")[2] === "sleepy" ? "proud" : "sleepy";
+  await p.locator(`#picture-face-${face}`).check({ force: true });
+  await p.waitForTimeout(200);
+  seen.push(await pic());
+  chk(seen[4].split(":")[2] === face && seen[4] !== seen[3], "a face chosen by hand after a shuffle is kept as a picture of its own");
+  const back = [], focus = [];
+  for (let i = 0; i < 4; i++) { await undo.focus(); await p.keyboard.press("Enter"); await p.waitForTimeout(200); back.push(await pic()); focus.push(await p.evaluate(() => document.activeElement.id)); }
+  chk(JSON.stringify(back) === JSON.stringify(seen.slice(0, 4).reverse()), "each press goes one picture further back, the hand-made one among them, to the picture the page opened with", `${seen.join(" ")} -> ${back.join(" ")}`);
+  chk(focus.slice(0, 3).every((f) => f === "picture-undo") && focus[3] === "picture-surprise" && await undo.isHidden(), "focus stays on it while there is more behind; with nothing behind it goes away, and focus goes to the shuffle");
+  /* Ten are kept. */
+  for (let i = 0; i < 12; i++) { await shuffle.click(); await p.waitForTimeout(120); }
+  let n = 0;
+  while (await undo.isVisible() && n < 20) { await undo.click(); await p.waitForTimeout(120); n++; }
+  chk(n === 10, "ten pictures are kept behind, and no more", String(n));
+  /* A color held on the bandana leaves it for a shuffle's own bandana, and Undo brings it back. */
+  await p.evaluate(async () => { const o = await import("/assets/js/social/my-outfit.js"); o.setDye("band", "plum"); });
+  await p.reload({ waitUntil: "load" });
+  await p.waitForFunction(() => document.querySelector("[data-picture-preview] svg"), null, { timeout: 15000 }).catch(() => {});
+  await shuffle.click(); await p.waitForTimeout(250);
+  const mid = (await prefs()).outfit;
+  await undo.click(); await p.waitForTimeout(250);
+  chk(!mid.includes("dye-band-plum") && (await prefs()).outfit.includes("dye-band-plum"), "a shuffle shows its own bandana, and the way back returns the color held that was on it", JSON.stringify([mid, (await prefs()).outfit]));
+
+  /* A set keeps the whole look (social/my-sets.js). */
+  await p.goto(`${B}/you/items/`, { waitUntil: "load" });
+  await p.waitForSelector("[data-cache-kit-name], #cache-kit-name, input[name=kit]", { timeout: 15000 }).catch(() => {});
+  const start = await prefs();
+  const sets = await p.evaluate(async () => {
+    const S = await import("/assets/js/social/my-sets.js"), O = await import("/assets/js/social/my-outfit.js"), P = await import("/assets/js/social/my-picture.js"), M = await import("/assets/js/profiles.js");
+    const state = () => { const x = M.getActive().preferences; return { pic: x.picture, outfit: (x.outfit || []).slice(), body: x.body || "" }; };
+    const out = { saved: S.saveSet("Field"), was: state() };
+    P.setMyPicture("m:head:wink:red:orangutan"); O.setWorn(["frame-rope"]); O.setDyes([]);
+    out.other = { ...state(), wearing: S.wearingSet("Field", O.myWorn()) };
+    out.wore = S.wearSet("Field"); out.now = { ...state(), wearing: S.wearingSet("Field", O.myWorn()) };
+    /* A set from before: a name and its things, with no look. */
+    M.updateActive((x) => { x.preferences = { ...x.preferences, kits: [...x.preferences.kits, { name: "Old", worn: ["frame-rope"] }] }; return x; });
+    P.setMyPicture("m:head:calm:gold:female");
+    out.oldWore = S.wearSet("Old"); out.old = state();
+    /* An older page saves "Field" again with other things: its old look no longer answers to it. */
+    M.updateActive((x) => { x.preferences = { ...x.preferences, kits: x.preferences.kits.map((k) => (k.name === "Field" ? { name: "Field", worn: ["frame-rope"] } : { name: k.name, worn: k.worn })) }; return x; });
+    out.stale = S.setLook("Field"); out.staleWore = S.wearSet("Field"); out.afterStale = state();
+    /* A set with its look, for the card's own buttons below; then another picture, so that wearing it shows. */
+    S.saveSet("Parade");
+    P.setMyPicture("m:head:proud:blue:chimpanzee");
+    return out;
+  });
+  chk(sets.saved && sets.wore && !sets.other.wearing && sets.now.wearing && sets.now.pic === sets.was.pic && JSON.stringify(sets.now.outfit) === JSON.stringify(sets.was.outfit) && sets.now.outfit.some((id) => id.startsWith("dye-")), "a set brings back the whole look: the things, the character, the face, the bandana, and the colors on the parts", JSON.stringify(sets).slice(0, 380));
+  chk(sets.oldWore && sets.old.pic === "m:head:calm:gold:female" && sets.old.outfit.filter((id) => !id.startsWith("dye-")).join() === "frame-rope", "a set from before wears as it always did: the things alone, and the picture as it is");
+  chk(sets.stale === null && sets.staleWore && sets.afterStale.pic === "m:head:calm:gold:female", "a set saved again on an older page, with other things, no longer answers to its old look");
+  const cards = await p.evaluate(() => [...document.querySelectorAll(".cache-kit")].map((li) => ({ name: li.querySelector(".cache-kit__name").textContent, drawn: !!li.querySelector(".cache-kit__pic svg") })));
+  chk(cards.length >= 2 && cards.every((c) => c.drawn), "each set is drawn on Your items", JSON.stringify(cards));
+  /* On the card: Wear it brings the set's picture back, and Put it back undoes the whole of it. */
+  await p.locator('[data-kit="Parade"]').click();
+  await p.waitForTimeout(300);
+  const worePic = await pic(), pressed = await p.locator('[data-kit="Parade"]').getAttribute("aria-pressed");
+  await p.locator("[data-cache-back]:not([hidden])").first().click();
+  await p.waitForTimeout(300);
+  chk(worePic === "m:head:calm:gold:female" && pressed === "true" && await pic() === "m:head:proud:blue:chimpanzee", "a set's own button wears the whole look, and Put it back undoes the whole of it", JSON.stringify([worePic, pressed, await pic()]));
+  await ctx.close();
+}
+
 chk(!errors.length, "no page errors", errors.join(" | "));
 await browser.close();
 console.log(`\n${pass} passed, ${fail} failed${ON ? "" : "   (accounts OFF build)"}`);
