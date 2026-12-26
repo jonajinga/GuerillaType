@@ -2,6 +2,10 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba-earth-volcanoes: a gecko, a small cone, and a block on a spring (2026-12-26)
+
+- The third unit of The Earth, Volcanoes and earthquakes, for age 11 and up (art/stories/volcano.mjs, art/subjects/earth-volcanoes.mjs). Twelve lines, six terms, and six questions, from ten pages of three public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-volcano.md). The cone keeps to 32 degrees at each of its four heights, the three kinds of volcano stand at one scale, and of the sixty dots on the ball 57 lie on the edges of the plates. It takes its ball, and two of its views, from Inside the Earth.
+
 ## Release tba-earth-inside: an anteater cuts an Earth of clay (2026-12-26)
 
 - The second unit of The Earth, Inside the Earth, for age 11 and up (art/stories/inside.mjs, art/subjects/earth-inside.mjs). Twelve lines, six terms, and six questions, from eleven pages of three public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-inside.md). The layers of the ball are to scale. The coasts and the edges of the plates are points in degrees, put on the ball as it is seen from above 10 south and 20 west, and South America closes on Africa by one turn.
@@ -897,7 +901,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 ## Release 903: a cat on a roof, and light that left its star years ago (2026-12-24)
 
-- Astronomy's sixth and last unit, Stars and galaxies, for age 11 and up (art/stories/stars.mjs, art/subjects/astronomy-stars.mjs). Twelve lines, six terms, and six questions, from ten pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-stars.md). The sky over the roof is the true one for the middle of August at 43 degrees north; the four stars, the nearest star's distance, the line of the Sun's life, and the galaxy's width with the Sun in it are drawn to scale; and nothing in it can frighten a child.
+- Astronomy's sixth and last unit, Stars and galaxies, for age 11 and up (art/stories/stars.mjs, art/subjects/astronomy-stars.mjs). Twelve lines, six terms, and six questions, from ten pages of three public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-stars.md). The sky over the roof is the true one for the middle of August at 43 degrees north; the four stars, the nearest star's distance, the line of the Sun's life, and the galaxy's width with the Sun in it are drawn to scale; and nothing in it can frighten a child.
 
 ## Release 902: a goat, a marmot, and a ball that never lands (2026-12-24)
 
@@ -918,7 +922,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 ## Release 899: a yellow ball, and a walnut 3 kilometers away (2026-12-24)
 
-- Astronomy's fourth unit, The Sun and its planets, for age 11 and up (art/stories/planets.mjs, art/subjects/astronomy-planets.mjs). Twelve lines, six terms, and six questions, from ten pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-planets.md). Its model is true to one scale in sizes and in distances: with the Sun a ball 1 meter wide, the Earth is a pea 108 meters off. Every picture says what in it is to scale.
+- Astronomy's fourth unit, The Sun and its planets, for age 11 and up (art/stories/planets.mjs, art/subjects/astronomy-planets.mjs). Twelve lines, six terms, and six questions, from ten pages of three public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-planets.md). Its model is true to one scale in sizes and in distances: with the Sun a ball 1 meter wide, the Earth is a pea 108 meters off. Every picture says what in it is to scale.
 
 ## Release 898: an otter, a tortoise, and two shadows (2026-12-24)
 
