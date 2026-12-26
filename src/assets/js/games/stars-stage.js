@@ -41,7 +41,7 @@ export const SHIPS = {
 export function createStarsStage(box, { ship: shipId = "dart", reduced = false, lives: most = 0, figureOf = null, came = null, look = {} } = {}) {
   const all = document.createElement("div"); all.className = "gx-place"; all.setAttribute("aria-hidden", "true"); box.append(all);
   const sheet = (z, mark) => { const c = document.createElement("canvas"); c.style.zIndex = z; c.dataset.sharp = mark; all.append(c); return c; }, ground = sheet(0, "ground"), under = sheet(1, "wide"), cv = sheet(3, "wide"), solo = sheet(3, "wide"), cuts = createCutouts(all), mid = cuts.layer(), top = cuts.layer(); mid.box.style.zIndex = 2; top.box.style.zIndex = 4; all.append(mid.box, top.box);
-  const sharp = createSharp(), held = window.__ttSlowShow || 0; if (held) sharp.begin(held); else if (!quick()) sharp.begin(2); const lite = () => sharp.level > 1;
+  const sharp = createSharp(), held = window.__ttSlowShow || 0; const slow = !held && !window.__ttFullShow && !quick(); if (held) sharp.begin(held); else if (slow) sharp.begin(2); const lite = () => sharp.level > 1;
   let g = cv.getContext("2d"); const main = g, low = under.getContext("2d"), whole = solo.getContext("2d", { alpha: false }), /* one with nothing to see through costs the browser less */ rand = mulberry32(Math.floor(Math.random() * 2 ** 31)), bits = createPieces({ gravity: 0, most: 340 }), who = createKeeper(figureOf, { crop: "bust", came }), rocks = new Map(), PAD = 14;
   let w = 0, h = 0, dpr = 1, res = 1, wide = 1, first = 0, tick = 0, painted = false, busy = false, wash = "", back = null, L = null, moons = [], hauler = null, convoy = null, t = 0, S = 1, R = 30, spec = SHIPS[shipId];
   let turn = 0, spin = 0, want = 0, ox = 0, oy = 0, vx = 0, vy = 0, bolts = [], rings = [], waves = [], shield = most, shards = 0, charge = 0, kick = 0, mood = "calm", moodFor = 0, cough = 0, level = 0, hurt = 0, joy = 0, ended = null, glints = [], muzzle = 0, side = 1, leanX = 0, leanY = 0, fired = -9, shots = 0;
@@ -68,37 +68,40 @@ export function createStarsStage(box, { ship: shipId = "dart", reduced = false, 
     setShip(id) { shipId = id; spec = SHIPS[id] || SHIPS.dart; },
     aim(x, y) { want = Math.atan2(y - h / 2, x - w / 2) + Math.PI / 2; want -= Math.round((want - turn) / TAU) * TAU; if (reduced) turn = want; },
     /* A right key: a bolt, the ship thrown back by it, a chip off the stone. */
-    shot(o, x, y, done, of) {
+    shot(o, x, y, done, of) { asked = true;
       const f = rockOf(o); mood = "determined"; moodFor = 1.5; charge = done / of; const a = Math.atan2(y - h / 2, x - w / 2); f.pa = a; if (f.kind !== "stone" || f.cracks.length < 5) f.cracks.push(crack(rand, a + Math.PI - f.rot + (rand() - 0.5) * 0.9)); f.hurt = 1; if (reduced) return;
       const last = done === of; side = -side; /* Fast typing is one long push, not a shake: each shot throws the ship less, and shines less, the sooner it follows the last. */ const apart = (t - fired) / 0.22, shine = clamp((apart - 0.25) * 1.2, last ? 0.4 : 0.14, 1), push = clamp(apart, 0.12, 1) * (last ? 110 : 60), guns = level >= 3 ? 3 : level >= 2 ? 2 : 1, turnOf = apart < 2 ? shots++ % guns : -1; /* the guns fire together only when the typing is slow, and take turns otherwise, so that no line is lit again and again */ fired = t; vx -= Math.cos(a) * push; vy -= Math.sin(a) * push; muzzle = Math.max(muzzle, shine); f.push = Math.min(1.6, f.push + (last ? 0 : 0.7 * shine)); f.spin += (rand() - 0.5) * 1.2 * shine;
       for (let i = 0; i < guns; i++) { if (turnOf >= 0 && i !== turnOf) continue; const off = (guns === 1 ? side * 0.22 : (i - (guns - 1) / 2) * 0.55) * R; bolts.push({ a, off, x, y, age: 0, life: 0.11, last, shine }); }
       for (let i = 0; i < 4; i++) { const q = a + Math.PI + (rand() - 0.5) * 1.5, v = (70 + rand() * 120) * clamp(S, 0.6, 1.2); bits.spark({ x: x - Math.cos(a) * o.r * 0.8, y: y - Math.sin(a) * o.r * 0.8, vx: Math.cos(q) * v, vy: Math.sin(q) * v, c: f.k.chip, w: 2.2, life: 0.4 + rand() * 0.3, drag: 1 }); }
     },
     broke(o, x, y, fs) { const f = rockOf(o); free(f); rocks.delete(o.id); charge = 0; breakUp(f, x, y, o.r, o.text, fs, Math.atan2(y - h / 2, x - w / 2)); if (o.p > 0.7) { joy = 1.2; mood = "grin"; moodFor = 1.4; } },
-    wrong() { cough = 1; charge = 0; mood = "surprised"; moodFor = 0.7; if (reduced) return; const a = turn - Math.PI / 2; for (let i = 0; i < 4; i++) bits.puff({ x: cx() + Math.cos(a) * R, y: cy() + Math.sin(a) * R, vx: Math.cos(a) * 40 + (rand() - 0.5) * 30, vy: Math.sin(a) * 40 + (rand() - 0.5) * 30, r: 3, grow: 15, a: 0.36, life: 0.7, c: [170, 166, 186] }); },
+    wrong() { asked = true; cough = 1; charge = 0; mood = "surprised"; moodFor = 0.7; if (reduced) return; const a = turn - Math.PI / 2; for (let i = 0; i < 4; i++) bits.puff({ x: cx() + Math.cos(a) * R, y: cy() + Math.sin(a) * R, vx: Math.cos(a) * 40 + (rand() - 0.5) * 30, vy: Math.sin(a) * 40 + (rand() - 0.5) * 30, r: 3, grow: 15, a: 0.36, life: 0.7, c: [170, 166, 186] }); },
     calm() { charge = 0; },
     hit(o, x, y, left) { const f = rockOf(o), a = Math.atan2(y - h / 2, x - w / 2); free(f); rocks.delete(o.id); charge = 0; hurt = 1; mood = "surprised"; moodFor = 1.6; shield = left; waves.push({ x: w / 2, y: h / 2, r: R * 1.1, to: R * 3, age: 0, life: 0.8, c: "#ff9a8a", w: 4, arc: a }); if (reduced) return; vx -= Math.cos(a) * 190; vy -= Math.sin(a) * 190; spin += (rand() < 0.5 ? -1 : 1) * 1.8; f.stone.faces.forEach((q) => { const d = a + (rand() - 0.5) * 2.2, v = 50 + rand() * 150; bits.shard({ x, y, vx: Math.cos(d) * v, vy: Math.sin(d) * v, rot: rand() * 6, vr: (rand() - 0.5) * 9, pts: q.p.map(([m, n]) => [(m - q.cx) * o.r, (n - q.cy) * o.r]), c: css(mix(f.k.c, "#2a2038", 0.3 + rand() * 0.4)), life: 1.1, drag: 0.6, g: 0 }); }); for (let i = 0; i < 26; i++) { const d = a + (rand() - 0.5) * 2, v = 60 + rand() * 210; bits.spark({ x, y, vx: Math.cos(d) * v, vy: Math.sin(d) * v, c: rand() < 0.5 ? "#a8dcff" : "#ffd0a0", w: 2.4, life: 0.5 + rand() * 0.5, drag: 1.4 }); } },
     streak(c) { level = c >= 20 ? 3 : c >= 10 ? 2 : c >= 5 ? 1 : 0; },
     /* The end: the stones broken become new bright grains of the rings, and the
        ship flies on, or drifts until a light comes for it. */
     end({ won, count }) { ended = { won, t: 0, count: Math.min(90, count) }; for (const f of rocks.values()) free(f); rocks.clear(); charge = 0; mood = won ? "proud" : "tired"; moodFor = 99; for (let i = 0; i < ended.count; i++) { const a = 0.02 + rand() * 1.8, k = 0.08 + rand() * 0.88; glints.push({ x: w / 2 + (rand() - 0.5) * w * 0.7, y: h / 2 + (rand() - 0.5) * h * 0.7, a, k, wait: reduced ? 0 : 0.2 + i * (2 / Math.max(14, ended.count)), age: reduced ? 9 : 0 }); } if (won) want = turn + (((0.95 - turn) % TAU) + TAU * 1.5) % TAU - Math.PI; },
-    get ended() { return ended; }, get spare() { return sharp.level; }, draw(dt, view) { t += dt; if (!held && dt) pace(dt); dt = Math.min(dt, 0.25); step(dt); tick++; if (!lite()) layers(dt, view); else { owed += dt; if (dt && sharp.level > 3 && tick % 2) return; paint(owed, view); owed = 0; } }, remove() { all.remove(); },
+    get ended() { return ended; }, get spare() { return sharp.level; }, draw(dt, view) { t += dt; if (!held && dt) pace(dt); dt = Math.min(dt, 0.25); step(dt); tick++; if (!lite()) layers(dt, view); else { owed += dt; if (dt && sharp.level > 3 && tick % 2 && !asked) return; asked = false; /* a key is answered in the next frame */ paint(owed, view); owed = 0; } }, remove() { all.remove(); },
   };
   function paintHauler() { const s = clamp(S, 0.6, 1.3) * 1.2, k = s * res; hauler = canvas(30 * k, 6 * k); const c = hauler.getContext("2d"); c.scale(k, k); c.translate(1, 1); c.fillStyle = "#3b3a5e"; c.beginPath(); c.roundRect(0, 0, 13, 3.6, 1.4); c.fill(); c.fillStyle = "#9d9ac4"; c.fillRect(1, 0, 11, 1); c.fillStyle = "#ffd98a"; c.fillRect(1.4, 1.6, 1.4, 1.2); const gr = c.createLinearGradient(13, 0, 27, 0); gr.addColorStop(0, "rgba(140,200,255,.75)"); gr.addColorStop(1, "rgba(140,200,255,0)"); c.fillStyle = gr; c.fillRect(13, 1.1, 14, 1.4); }
   /* Each sheet's pixels, and every kept picture with them, by how quick the
      device has shown itself. The place is painted once in full; a slow device
      has it made smaller from that, or painted small if it never had it. */
-  let owed = 0, mean = 0.016, late = 0, fell = -99, falls = 0; const backs = new Map(), PLACE = () => [w + PAD * 2, h + PAD * 2];
+  let owed = 0, mean = 0.016, late = 0, fell = -99, falls = 0, drawn = 0, asked = false; const backs = new Map(), PLACE = () => [w + PAD * 2, h + PAD * 2];
   function place(c, k) { const [W, H] = PLACE(); c.width = Math.round(W * k); c.height = Math.round(H * k); const q = c.getContext("2d", { alpha: false }); q.setTransform(k, 0, 0, k, 0, 0); L = paintPlace(q, W, H, k); L = { ...L, x: L.x - PAD, y: L.y - PAD }; }
   /* The one sheet goes to 1.5 sooner than sharp.js would have it: under 51
      frames a second for a second, by a running mean. It is not tried at 2 again
-     for a while, and longer each time. */
+     for a while, and longer each time. The first seconds do not count, when much
+     is painted for the first time. A round that began on a slow device stays on
+     the one sheet: a device on the edge would go to and fro. */
   function pace(dt) {
-    const was = sharp.level; let changed = sharp.pace(dt); if (changed && sharp.level === 2 && was === 3 && t - fell < 15 * falls) { sharp.begin(3); changed = false; }
-    mean += (dt - mean) * 0.06; late = mean > 0.0195 ? late + dt : Math.max(0, late - dt); if (late > 1 && sharp.level === 2 && !window.__ttFullShow) { late = 0; fell = t; falls++; sharp.begin(3); changed = true; } if (changed) fine();
+    const was = sharp.level; let changed = sharp.pace(dt); if (changed && slow && sharp.level < 2) { sharp.begin(2); return; } if (changed && sharp.level === 2 && was === 3 && t - fell < 15 * falls) { sharp.begin(3); changed = false; }
+    dt = Math.min(dt, 0.1); if ((drawn += dt) < 3) return void (changed && fine()); mean += (dt - mean) * 0.06; late = mean > 0.0195 ? late + dt : Math.max(0, late - dt); if (late > 1 && sharp.level === 2 && !window.__ttFullShow) { late = 0; fell = t; falls++; sharp.begin(3); changed = true; } if (changed) fine();
   }
   function fine() {
     if (!w) return; const one = lite(), [W, H] = PLACE(), k = wide = Math.min(dpr, sharp.level === 2 ? 2 : LEAST, Math.sqrt(3.4e6 / (W * H))), size = (c, a, b) => { a = Math.round(a); b = Math.round(b); if (c.width !== a || c.height !== b) { c.width = a; c.height = b; } };
+    if (one && back && back === backs.get(k) && solo.width === Math.round(w * k)) return; // the same sheet, drawn more or less often
     if (one) { back = backs.get(k); if (!back) { const from = painted ? ground : [...backs.values()][0]; back = canvas(W * k, H * k); if (from && from.width > back.width) back.getContext("2d", { alpha: false }).drawImage(from, 0, 0, back.width, back.height); else place(back, k); backs.set(k, back); } }
     else if (!painted) { place(ground, sharp.of("ground", W, H)); painted = true; ground.style.cssText += `;inset:auto;left:0;top:0;width:${W}px;height:${H}px`; }
     res = one ? k : dpr; size(cv, one ? 1 : w * wide, one ? 1 : h * wide); size(solo, one ? w * wide : 1, one ? h * wide : 1); g = one ? whole : main; size(under, one ? 1 : w * wide, one ? 1 : h * wide);
