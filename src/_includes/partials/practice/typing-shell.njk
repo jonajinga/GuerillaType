@@ -609,7 +609,7 @@
     document.getElementById("tt-flags").hidden=false;
   }catch(e){}})();
   {% endminscript %}</script>
-  <div id="tt-stage" class="tt-stage" data-mode="time" data-state="idle" data-focused="false">
+  <div id="tt-stage" class="tt-stage"{% if turnstile.siteKey %} data-turnstile="{{ turnstile.siteKey }}"{% endif %} data-mode="time" data-state="idle" data-focused="false">
     {# Aggressive autofill suppression. iOS Safari ignores plain
        autocomplete="off" on text inputs; pile on every known signal
        so password managers (1Password, LastPass, Bitwarden, Dashlane)

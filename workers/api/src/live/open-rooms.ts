@@ -1,6 +1,7 @@
 import { HttpError, assertTrustedOrigin, json } from "../http.js";
 import { requireUser } from "../auth/session.js";
-import { NO_STORE, limitUser, readJsonObject } from "../social/common.js";
+import { NO_STORE, limitClient, limitUser, readJsonObject } from "../social/common.js";
+import { guestMade } from "./guest-make.js";
 import { ensureDefaults, optedOut, setOptOut } from "../social/defaults.js";
 import { ensureOpenDuels } from "../social/open-duels.js";
 import { picturesFor } from "../social/pictures.js";
@@ -146,13 +147,23 @@ export async function getRoomOpen(request: Request, env: Env, ctx: ExecutionCont
 const ROOM_BOARDS = ["words-10", "words-25", "words-50", "words-100"];
 export async function setRoomBoard(request: Request, env: Env, ctx: ExecutionContext, rawCode: string): Promise<Response> {
   assertTrustedOrigin(request, env);
+  const body = await readJsonObject(request, 1024, "Too much to save.");
+  if (Object.keys(body).some((k) => k !== "board" && k !== "g") || typeof body.board !== "string" || !ROOM_BOARDS.includes(body.board)) throw new HttpError(400, "bad_board", "A race is 10, 25, 50 or 100 words.");
+  const started = () => new HttpError(409, "not_open", "This race has started, so its length stays as it is.");
+  /* A race a visitor made (guest-make.ts): the token that made it sets
+     its length, and there is no open duel to take the board. */
+  if (body.g !== undefined) {
+    await limitClient(env, request);
+    const code = normalizeInvite(String(rawCode || ""));
+    if (!code || !(await guestMade(env, code, body.g))) throw new HttpError(404, "not_open", "This race is not open.");
+    if (!(await roomOf(env, code).setBoard(body.board)).ok) throw started();
+    return json({ board: body.board }, request, env, { headers: NO_STORE });
+  }
   const { user } = await requireUser(request, env, ctx);
   await limitUser(env, user.id);
   const code = await makerOf(env, rawCode, user.id);
-  const body = await readJsonObject(request, 256, "Too much to save.");
-  if (Object.keys(body).some((k) => k !== "board") || typeof body.board !== "string" || !ROOM_BOARDS.includes(body.board)) throw new HttpError(400, "bad_board", "A race is 10, 25, 50 or 100 words.");
   const done = await roomOf(env, code).setBoard(body.board);
-  if (!done.ok) throw new HttpError(409, "not_open", "This race has started, so its length stays as it is.");
+  if (!done.ok) throw started();
   await env.DB.prepare(`UPDATE open_duels SET board = ? WHERE code = ? AND maker_id = ?`).bind(body.board, code, user.id).run();
   return json({ board: body.board }, request, env, { headers: NO_STORE });
 }

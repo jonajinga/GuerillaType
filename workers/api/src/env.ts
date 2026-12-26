@@ -192,6 +192,9 @@ export interface Env {
   LIVE_ROOMS_DAILY?: string;
   LIVE_RACES_DAILY?: string;
   LIVE_GUEST_DAILY?: string;
+  /* Seats a signed-out network may take in live races in a day before
+     each asks for the contact form's check (live/routes.ts, POST /live/guest). */
+  LIVE_JOIN_DAILY?: string;
   /* Races a visitor may start in a day across the site before each is asked
      to pass the challenge first (live/guest-race.ts). */
   GUEST_RACE_DAILY?: string;

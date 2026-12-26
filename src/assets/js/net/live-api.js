@@ -62,7 +62,11 @@ export const getOpenRaces = () => apiFetch("/live/open", { quiet: true });
 export const getRoomOpen = (code) => apiFetch(`/live/race/${enc(code)}/open`, { quiet: true });
 /* PUT /live/race/<code>/board { board } -> { board } (release 990): the
    maker sets the race's length in its room, before the first start. */
-export const setRoomBoard = (code, board) => apiFetch(`/live/race/${enc(code)}/board`, { method: "PUT", body: JSON.stringify({ board }) });
+export const setRoomBoard = (code, board, g) => apiFetch(`/live/race/${enc(code)}/board`, { method: "PUT", body: JSON.stringify(g ? { board, g } : { board }) });
+/* POST /live/guest-make { token? } -> { code, token, handle, expiresAt }:
+   a race made with no account, and the token of the visit that made it.
+   `token` is the contact form's check, sent when the service asks. */
+export const makeGuestRace = (token = "") => apiFetch("/live/guest-make", { method: "POST", quiet: true, anonymous: true, body: JSON.stringify(token ? { token } : {}) });
 export const setRoomOpen = (code, on) => apiFetch(`/live/race/${enc(code)}/open`, { method: "PUT", body: JSON.stringify({ on: !!on }) });
 export const getOpenSwitch = () => apiFetch("/live/open-switch", { quiet: true });
 export const setOpenSwitch = (on) => apiFetch("/live/open-switch", { method: "PUT", body: JSON.stringify({ on: !!on }) });
@@ -76,6 +80,11 @@ export const makeLiveGroup = (code) => apiFetch("/live/race", { method: "POST", 
 /* POST /live/race/<code>/ask { to } -> { ok }: one inbox notice to a friend. */
 export const askLiveRace = (code, to) => apiFetch(`/live/race/${enc(code)}/ask`, { method: "POST", body: JSON.stringify({ to }) });
 /* GET /live/race/<code> -> { open, kind, state, seats, cap, here, watching, watch } */
+/* GET /codes/<code> -> { kind, maker, board, state, cap, seats } or
+   { kind: null } (release 995): what a code is and who is in it, for the
+   page behind its link. The asker's own session is sent, so that nobody
+   they have a block with is listed. */
+export const getCode = (code) => apiFetch(`/codes/${enc(code)}`, { quiet: true });
 export const getLiveFacts = (code, { mine = false } = {}) => apiFetch(`/live/race/${enc(code)}`, { quiet: true, anonymous: !mine });
 /* POST /live/race/<code>/run { log, g? } -> { ok, wpm, acc, ms }; `g` is a
    guest's token (L3), for a signed-out visit. */
@@ -84,7 +93,7 @@ export const sendLiveRun = (code, log, g) => apiFetch(`/live/race/${enc(code)}/r
    the service makes for a signed-out visit, and a token good for two hours
    for that room. 404 when the room is not open; 429 daily_limit past the
    day's joins for a signed-out browser. */
-export const joinLiveAsGuest = (code) => apiFetch("/live/guest", { method: "POST", quiet: true, anonymous: true, body: JSON.stringify({ code }) });
+export const joinLiveAsGuest = (code, token = "") => apiFetch("/live/guest", { method: "POST", quiet: true, anonymous: true, body: JSON.stringify(token ? { code, token } : { code }) });
 
 /* GET and PUT /live/watch -> { on } (L5, release 482): Let others watch my
    races, on from the start; off, every room the person makes starts closed

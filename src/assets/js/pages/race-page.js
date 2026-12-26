@@ -259,6 +259,42 @@ function setUpSolo() {
   if (location.hash === "#now") { history.replaceState(null, "", location.pathname); go(); }
   /* The last race's Race again met the check: carry on here. */
   if (new URLSearchParams(location.search).get("check") === "1") go(true);
+  /* Make a race with no account (plans/racing.md, section 3): one press,
+     as it is signed in. The service makes the race and a codename for
+     this visit; the token that says so is kept in this tab alone, where
+     the room looks for it (pages/live-run.js), and the link is copied in
+     the press. Past ten a day from one network the service asks for the
+     contact form's check, drawn where Race now draws it. */
+  const mk = $("race-make");
+  mk.hidden = false;
+  const make = async (checked = false) => {
+    mk.disabled = true;
+    status.textContent = "";
+    try {
+      const [lv, od] = await Promise.all([import("../net/live-api.js"), import("../social/open-duels.js")]);
+      let token = "";
+      if (checked) {
+        status.textContent = "There is one quick check first.";
+        if (!check) check = (await import("../util/person-check.js")).personCheck($("race-check"), $("race-actions").dataset.turnstile || "");
+        token = await check.token();
+        if (!token && check.asking) { mk.disabled = false; status.textContent = "Answer the check, then press Make a race again."; return; }
+        check.reset();
+      }
+      const made = await lv.makeGuestRace(token);
+      try { sessionStorage.setItem(`gt-live-guest:${made.code}`, JSON.stringify({ token: made.token, handle: made.handle, expiresAt: made.expiresAt })); } catch { throw new Error("no tab storage"); }
+      let copied = false;
+      try { await navigator.clipboard.writeText(od.duelUrl(made.code, location.origin)); copied = true; } catch { /* the room has Copy link */ }
+      try { if (copied) sessionStorage.setItem("gt-live-copied", made.code); } catch { /* the room says nothing of it */ }
+      location.assign(`/practice/?live=${encodeURIComponent(made.code)}`);
+    } catch (e) {
+      if (e && e.code === "challenge" && !checked) { make(true); return; }
+      mk.disabled = false;
+      const lv = await import("../net/live-api.js").catch(() => null);
+      status.textContent = e && e.code === "challenge" ? "The check that you are a person did not finish. Press Make a race again."
+        : e && e.status === 404 ? "Races are not open just now. Try again later." : lv && e && e.status ? lv.liveErrorText(e) : "That did not work. Try again.";
+    }
+  };
+  mk.addEventListener("click", () => make());
 }
 
 function setUpMake() {

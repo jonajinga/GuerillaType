@@ -10,6 +10,7 @@ import { kindOf, perRunAverage, seasonOf, textKey } from "../../../../src/assets
 import { boardSpec, rankedText } from "../../../../src/assets/js/engine/ranked.js";
 import { toBase64Url } from "../../../../src/assets/js/share/codec.js";
 import { spendDaily } from "./limits.js";
+import { noteRaceCode } from "./codes.js";
 import { ensureRacePast, pastOf } from "./past.js";
 import type { Env } from "../env.js";
 
@@ -248,6 +249,7 @@ export async function makeNowRoom(env: Env, makerId: string, pick: { board: stri
         ...extra, ...(codeOut ? codeOut(code) : []),
       ]);
       await roomOf(env, code).open({ code, kind: "group", cap: seats, board: pick.board, maker: "u:" + makerId, watch, now: { seed: pick.seed, startsAt, ...(onHour ? { onHour } : {}) } });
+      await noteRaceCode(env, code, makerId, ends);
       return code;
     } catch (e) {
       if (!/UNIQUE/i.test(String((e as Error)?.message || e))) throw e;
