@@ -117,8 +117,8 @@ export async function bootAskLine() {
     } catch { /* nothing shows */ }
   }
 
-  /* A run ends: an ask that came during it shows now, if it is fresh. */
-  new MutationObserver(() => { if (!running() && waiting) { const a = waiting; waiting = null; show(a); } }).observe(document.body, { attributes: true, attributeFilter: ["data-running"] });
+  /* A run ends: an ask that came during it shows now, if it is fresh; the count is asked for once, since none was asked during the run. */
+  new MutationObserver(() => { if (running()) return; if (waiting) { const a = waiting; waiting = null; show(a); } else look(); }).observe(document.body, { attributes: true, attributeFilter: ["data-running"] });
   let timer = 0;
   const start = () => { clearInterval(timer); look(); timer = setInterval(look, EVERY_MS); };
   document.addEventListener("visibilitychange", () => (document.hidden ? clearInterval(timer) : start()));
