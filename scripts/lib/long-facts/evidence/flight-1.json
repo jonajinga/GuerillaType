@@ -190,7 +190,7 @@
    ]
   },
   "lf-flight-0009": {
-   "text": "fa4ed122e6cd44450f16358bc83615b47434a2040a3fb6f1b7d36d3a643011ab",
+   "text": "f42e951272ceea9aca72d0df8da1799c0b9675232b58ea363fb9642d183bbea9",
    "revision": "1391487802",
    "article": "7701f2a1a4bfebcea0bc857f641a2fc15d69bfb5e7d54be02fa56254a66fa3f2",
    "source": "5a04ac22102c8472fc5a1da9010d66b6b54821a9712bab9b2f27b2cd5ba943f7",
@@ -232,7 +232,7 @@
    ]
   },
   "lf-flight-0011": {
-   "text": "c32cfbf9634591eadaacfe9e5a7b8f5565c094a80decce65382cc98bc4bc3189",
+   "text": "49a6da37df1f39d186eedbe0fa2204a8a7adfc887ffe0f6b5a654d004772f5e2",
    "revision": "1391789042",
    "article": "260900e8dbeb2f7f8df08669cfbc7d541a6809d114173113ddbd1741569b7d31",
    "source": "609aefc0a31ecc07ed9dd03d9d5b2aff1c785cefecb73aa1a85a093e6d437b6b",
@@ -261,7 +261,7 @@
    ]
   },
   "lf-flight-0012": {
-   "text": "ef8f713cc906c190f0b84133d69173798578454ae077a3a4e554dd2b9657ae9a",
+   "text": "07e37a8d227eb91ab9d5a823518f07cfdf1ea147da76430449303b871291114f",
    "revision": "1382969327",
    "article": "89834f1faf97cbe10d6e7f1d4908b50ee161bf35019592f9cd150dc43f322b98",
    "source": "54d612d634758c85a5acb499289e8d474156bd021bd5202e7969a3aa2b76d49b",
@@ -346,7 +346,7 @@
    ]
   },
   "lf-flight-0017": {
-   "text": "5f0a6d7f1ee1f93c2166db4eeabde61b7e48f85658696925bf40a59d787b5329",
+   "text": "0267f39dc3a1c5f9690ae06bdbf792f3c9d9e84e55121d452d8f5b4519ed45ab",
    "revision": "1391060688",
    "article": "913624d57987bfb8390f47711e7019d8f9e7094d169c3ee141c05e879797e3e1",
    "source": "e152e20fa9e8a22eb9ffa40e67bbee736ef2f63e3a433d3c406fe961fb5ee3a5",
@@ -414,7 +414,7 @@
    ]
   },
   "lf-flight-0021": {
-   "text": "a29dbc182ec65769a5de1504961b9117ea8b679f52a30962d9ebd5885ff8fb84",
+   "text": "4e10fac4114e02216f9449befc29d58a15480a5e0688b1aca1bc3b84f192fd93",
    "revision": "1387317106",
    "article": "47b4621044b605973c14e4f7a4f9f06fae6dd355dca3c39341c5089101afa10f",
    "source": "ed45e3aeeba2a51131e735a7e07c780827b746f4c9d673edf05be9942a5192bf",
@@ -515,7 +515,7 @@
    ]
   },
   "lf-flight-0027": {
-   "text": "339080d7743796f427c1321a83df878dd08af5607dd6065e8dd7e3e21cc1ec48",
+   "text": "0d6e4a95861806c7668b97e8ab8ee7cf138b0aed0c3041b4a99ecb3ffcef33cb",
    "revision": "1389721499",
    "article": "a12cd0c6fe035de522e12b37866c3ba89eb20a730fd86583c8a49851caa3a23a",
    "source": "a7ea6679b761ccc8f0a247dfe9b64842c1bb93596ff594aa76f483d7b3d635d9",
@@ -553,7 +553,7 @@
    ]
   },
   "lf-flight-0030": {
-   "text": "7d75763bc995d99bb43130da53f8b9341becb126378ad82e51a1fbe0910352aa",
+   "text": "689708995988b2c52effef3de057f22924e8e49aa9d1a568ab048e2a366561b7",
    "revision": "1367494471",
    "article": "927cfe1d994966e2172d54fbf905d162e39a6920d6c24556a8c6ef895b7f955f",
    "source": "ca1372108cc04def7a0afb950fdfa18c77be5a5eb02de858fff4bc2e3cc2769b",
@@ -570,7 +570,7 @@
    ]
   },
   "lf-flight-0031": {
-   "text": "ebdcbda0824790ad056cdc26e88515bd69fcc3df595dec95d8cdc8ba1d59759b",
+   "text": "e21fbad732253f962ed0d51df498edc34e7b43004132dc59abda798c26880dae",
    "revision": "1383103794",
    "article": "9200131137d07148acda3f0f678b25952a81d15a62b7c01e6276593c79c89b18",
    "source": "10f93e5186dbd4dc4a4fe777f232b8c820615bfb302df126afed2b3aba057915",
@@ -612,7 +612,7 @@
    ]
   },
   "lf-flight-0034": {
-   "text": "4a805eac2a7d05df37fdb9a68fe8bc40679977b481d5f35d7dc92fb540d0bbf8",
+   "text": "0b6878f9804cb2dd4b58825bac311ceb627524c907f12420990d4499d8d7b8f1",
    "revision": "1391164827",
    "article": "8dcf6c4f875926a3d9d877f8115452e6c62f41a97804641f55f1a67a501f7f22",
    "source": "5e7440a6696c3b88491ec2df931ff331b9b86887f76790cd68651ca9047f2eb0",
@@ -658,7 +658,7 @@
    ]
   },
   "lf-flight-0036": {
-   "text": "123de7d6698a4e439437686e2eefc5ee1ea3fc261cb9e36f73ac1af3ba30fcca",
+   "text": "bc6177fe3bb3ce66589cc9d3e16ba4fdbb97a06689bf0050faaf2767dc670dce",
    "revision": "1386086086",
    "article": "c7fdab7b65cabdde0b153204ae717bd0d56fd39e7c7bf5ef656b9d6450ea1313",
    "source": "2ab1a225a92309e3fb2f3b36a9fd348b708cae4764d251242c81cf542119180e",
@@ -741,7 +741,7 @@
    "numbers": []
   },
   "lf-flight-0041": {
-   "text": "66a4574e01ec9792950ba6ef0dc8b3787ebf0fe7112cf49bd85a3e2014def261",
+   "text": "63a2c8f366d7ca0dfdecb965a5f82e474989672ff01d07b1bbe881bc769f0be0",
    "revision": "1392628241",
    "article": "ba00a8d91509da5e332ee0afcba9669e773c5a451706d63e1ba7d0b5d7dc2196",
    "source": "9ddc3bfe78b40bec7aed1ca7d7a4745f503784108a67f8531a34ac4344dbb58a",
@@ -754,7 +754,7 @@
    ]
   },
   "lf-flight-0042": {
-   "text": "8551c120bff88e2dcc2d8fc0b1dac5f999cf82b53f7576475ccf3e7742ab76fe",
+   "text": "bd7c88f73de49dbde1a40e2627ec848a098f33197592c5d2c521453715ea9f36",
    "revision": "1392628241",
    "article": "ba00a8d91509da5e332ee0afcba9669e773c5a451706d63e1ba7d0b5d7dc2196",
    "source": "9f9048c1b45dc958929b38da685516d41c3de0583da80d563d5952678a1cf6f1",
@@ -870,7 +870,7 @@
    ]
   },
   "lf-flight-0046": {
-   "text": "e146725dc5b9cedfa5d6645ee473b224802da2fe5de11ffb1bcf39fc7af7f16a",
+   "text": "73c81cfb44313905e9bd4425848f4bf6da93899a574f90c344521a2084607b9b",
    "revision": "1391585807",
    "article": "57f0b4dfbe336eba9c59aa9ad93c6dacfa9a740723638e9dbea48c1ec34ae47d",
    "source": "e8f24fec18a296779f6f862b23dea6c06440040bfca5e426fe43f6d6cb808d85",

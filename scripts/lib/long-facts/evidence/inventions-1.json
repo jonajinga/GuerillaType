@@ -298,7 +298,7 @@
    ]
   },
   "lf-inventions-0014": {
-   "text": "76f12c6a26518fc4c8c9fb633121d6414f335adbf668eace378ab73a0501c310",
+   "text": "e251ca52787eef5916ea174c98a6fdd29ccf104e0836d1919ea3ddc52c2fc21a",
    "revision": "1392209700",
    "article": "36c7396ce245a186780fb74c64268d002613dfa3e8efe8a41ae39ada5674e9a4",
    "source": "a2fef38c8bdfd4c9c17a712445e8702f407cde81f4003f67ea86690fbd947b26",
@@ -494,7 +494,7 @@
    ]
   },
   "lf-inventions-0022": {
-   "text": "62c9f785ad7d54574d11b8c70cc7c9de45aec20d5dfd91d7d0643e329ada5e00",
+   "text": "63f617ff6d2baedc1a4d1440c24d573350d0790c9e81f13be4de3c17a71c0994",
    "revision": "1294362412",
    "article": "ada1db2ae0ecc346bf5438b85d0cd9c431688260e96c1d6980754f4db2345ac9",
    "source": "da28e2612e828fa26b583b2609fe59dc3829627a6f8f4a639deef2d73b3e72d0",
@@ -732,7 +732,7 @@
    ]
   },
   "lf-inventions-0033": {
-   "text": "40ec1edc9ed2ddc1dfea50a1bd019a005d781ade1a9f4b03f0cedcb71426e773",
+   "text": "4f4ce05abadba195119e9a93e831369df64cd60e54a354b124a4d409f582f1ca",
    "revision": "1391729612",
    "article": "f731ab04708c7d730f418e0a4b353fc318b141affe4c34cda782818009c04d30",
    "source": "7f2763f1522c75096fe88c0597da4a0495eafb484b4435491e8b481bd803fa40",
@@ -745,6 +745,10 @@
     {
      "in": "1971",
      "quote": "open. Quincy closed the smelter in 1971. Fortunately, rather than scrap the facility,"
+    },
+    {
+     "in": "2022",
+     "quote": "to Ingot.\" Last updated: June 26, 2022 Park footer Contact Info Mailing Address:"
     }
    ]
   },
@@ -808,7 +812,7 @@
    ]
   },
   "lf-inventions-0037": {
-   "text": "9d8771c9c5747679061b94157e071a6c90f070dc4c9d389f3d9ebac50417ff2d",
+   "text": "aac67832c677ff863fd9c02f3568439c534944258547f94e60a4d4483f76405e",
    "revision": "1392768672",
    "article": "5323df5958c691201749765c224e213340f2a94b51761f9461ee854fcfa92a1e",
    "source": "9b5db9b9a5d49971591196632c130f9e224e64ef08e64c6bb1ba39d31c1d5c55",
@@ -819,12 +823,12 @@
      "quote": "last two Mercury one-man missions in 1962 and 1963. The Hasselblads proved the"
     },
     {
-     "in": "1968",
-     "quote": "(EVA). NASA The Meaning From December 1968 to December 1972, twenty-seven astronauts traveled"
-    },
-    {
      "in": "8",
      "quote": "filtered photographs returned from the Apollo 8 mission. In addition to the Hasselblad"
+    },
+    {
+     "in": "1968",
+     "quote": "(EVA). NASA The Meaning From December 1968 to December 1972, twenty-seven astronauts traveled"
     }
    ]
   },
@@ -972,7 +976,7 @@
    ]
   },
   "lf-inventions-0045": {
-   "text": "0baad771f390fb43721b4e268bd6b3e807e46ac0b8b5d4e0ec38c470bdbee4d7",
+   "text": "7ee406e72ef659a8cbbb798dd34e929f34fc8b3ec6c55a11c42a28fe707e5952",
    "revision": "1392672136",
    "article": "e0d3b747d5cf3a5d89cc2e9692bf97b177bdce9dbf60b81ea9c3cddc5bd72020",
    "source": "48848bd3abd23e8fdb688e3d7ac16261ea34a83acd62c4e61ad9229d98efebd9",
@@ -1026,7 +1030,7 @@
    ]
   },
   "lf-inventions-0047": {
-   "text": "5c59724ad8904f13fba7c0c1e2e0b543a428bce79527e4a2f217df1b19ea94ae",
+   "text": "4e835e5476944ee2b9f050c240ff82d85e4ae3d77dfed8812f397bc18328756d",
    "revision": "1391591654",
    "article": "6c62f3878f9c6f0d3e07cc1cda452bf909b784f7f737fbf5a648c6bd97689988",
    "source": "603b06b1ee191cd52f3d318958eb036e603c036af396c91022476aeab15a7843",
@@ -1076,7 +1080,7 @@
    ]
   },
   "lf-inventions-0049": {
-   "text": "a4115d9455b1a6b7aa997b4a30e652bd0717f76788608780d3e351e17943fa42",
+   "text": "9f467f65686cb8b92e17f78da2a2724566c3f5eeab860c35b9b97be83e6d39aa",
    "revision": "1378137033",
    "article": "0fa37dff9faea22687dc20da9d30dbd6839fffc4169098e10cf1e572a9f9846e",
    "source": "abee43bc09d2fd6d592601f72577d743d70742a1b33b9cd36121941199c710a4",

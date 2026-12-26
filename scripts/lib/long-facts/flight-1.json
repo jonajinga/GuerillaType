@@ -131,7 +131,7 @@
     "id": "lf-flight-0009",
     "topic": "flight",
     "band": "short",
-    "text": "A plane steers by pushing against the air, so its rudder and flaps are no use where there is almost none. The X-15 rocket plane flew that high. It had small jets of gas in its nose and wings for just this purpose, and the pilot turned the plane by firing them.",
+    "text": "A plane steers by pushing against the air, so its rudder and tail surfaces are no use where there is almost none. The X-15 rocket plane flew that high. It had small jets of gas in its nose and wings for just this purpose, and the pilot turned the plane by firing them.",
     "article": {
       "title": "North American X-15",
       "revision": "1391487802"
@@ -163,7 +163,7 @@
     "id": "lf-flight-0011",
     "topic": "flight",
     "band": "medium",
-    "text": "When NASA retired its old B-52 in 2004, it was the oldest plane of its kind still flying, and yet it had spent less time in the air than any other. For nearly 50 years its one job had been to carry other craft up and drop them. It launched the X-15 rocket plane 140 times, and most of the flights of the wingless planes that came before the space shuttle.",
+    "text": "When NASA retired its old B-52 in 2004, it was the oldest plane of its kind still flying, and yet it had spent less time in the air than any other still in use. For nearly 50 years it had served only for research and for launching other craft. It launched the X-15 rocket plane 140 times, and most of the flights of the wingless planes that came before the space shuttle.",
     "article": {
       "title": "Drop test",
       "revision": "1391789042"
@@ -180,7 +180,7 @@
     "id": "lf-flight-0012",
     "topic": "flight",
     "band": "short",
-    "text": "By 1933, engineers in Virginia had tested 78 shapes for a wing and given each one a number of four digits. The digits were a code. They told a designer how much the wing curved and how thick it was, so that anyone could pick a shape from the list and know how it would perform.",
+    "text": "By 1933, engineers in Virginia had tested 78 shapes for a wing and given each one a number of four digits. The digits were a code. They told a designer how much the wing curved and how thick it was, so that engineers could pick from the list a shape that would perform as they wished.",
     "article": {
       "title": "NACA airfoil",
       "revision": "1382969327"
@@ -260,7 +260,7 @@
     "id": "lf-flight-0017",
     "topic": "flight",
     "band": "long",
-    "text": "On the last of its three flights, a small NASA craft with no pilot flew at nearly 7,000 miles per hour, high over the Pacific Ocean. Its engine, which is called a scramjet, has no moving parts. It takes its oxygen from the air that rushes in, so it need not carry a heavy tank of it, as a rocket must. But it cannot start from a standstill, and a rocket or another engine must first bring it to about four times the speed of sound.",
+    "text": "On the last of three test flights, a small NASA craft with no pilot flew at nearly 7,000 miles per hour, high over the Pacific Ocean. Its engine, which is called a scramjet, has no moving parts. It takes its oxygen from the air that rushes in, so it need not carry a heavy tank of it, as a rocket must. But it cannot start from a standstill, and a rocket or another engine must first bring it to about four times the speed of sound.",
     "article": {
       "title": "Scramjet",
       "revision": "1391060688"
@@ -324,7 +324,7 @@
     "id": "lf-flight-0021",
     "topic": "flight",
     "band": "medium",
-    "text": "When NASA planned its first flights with people aboard, it had to know when to launch so that the capsule would come down in the right place. Katherine Johnson offered to do it backward. Tell me when and where you want it to land, she said, and I will tell you when to take off. There was no textbook about space for her group to follow, so they wrote their own.",
+    "text": "When NASA planned its first flights with people aboard, it had to know when to launch so that the capsule would come down in the right place. Katherine Johnson recalled offering to do it backward. Tell me when and where you want it to land, she said, and I will tell you when to take off. There was no textbook about space for her group to follow, she said, so they wrote their own.",
     "article": {
       "title": "Katherine Johnson",
       "revision": "1387317106"
@@ -419,8 +419,8 @@
   {
     "id": "lf-flight-0027",
     "topic": "flight",
-    "band": "short",
-    "text": "Women at the laboratory in Cleveland where Annie Easley worked did not wear trousers to the office. One day she and her supervisor agreed that they would both come in pantsuits the next morning. It caused a stir. One woman told them that she had only been waiting for somebody else to go first.",
+    "band": "medium",
+    "text": "Women at the laboratory in Cleveland where Annie Easley worked did not wear trousers to the office. One day she and her supervisor agreed that they would both come in pantsuits the next morning. As Easley remembered it, this caused a stir, and one woman told them that she had only been waiting for somebody else to go first.",
     "article": {
       "title": "Annie Easley",
       "revision": "1389721499"
@@ -468,7 +468,7 @@
     "id": "lf-flight-0030",
     "topic": "flight",
     "band": "medium",
-    "text": "A lifting body is a craft that flies with no wings at all. Its belly is shaped so that the air pushes harder on the bottom than on the top, and that holds it up. NASA flew one called the HL-10 on 37 flights, and it went higher and faster than any of the others of its kind. It landed with no power, like a glider.",
+    "text": "A lifting body is a craft that flies with no wings at all. Its belly is shaped so that the air pushes harder on the bottom than on the top, and that holds it up. NASA flew one called the HL-10 on 37 flights, and it went higher and faster than the others in NASA's lifting body program. It landed with no power, like a glider.",
     "article": {
       "title": "Northrop HL-10",
       "revision": "1367494471"
@@ -484,7 +484,7 @@
     "id": "lf-flight-0031",
     "topic": "flight",
     "band": "medium",
-    "text": "The space shuttle could not fly home by itself from a distant runway, so NASA carried it on the back of a jumbo jet. Two old airliners were bought for the work, one from American Airlines and one from Japan Air Lines. Workers took out the seats, added three struts to hold the shuttle, and put an extra fin on each end of the tail to keep the plane steady.",
+    "text": "The space shuttle could not fly home by itself from a distant runway, so NASA carried it on the back of a jumbo jet. Two used airliners were bought for the work, one from American Airlines and one from Japan Air Lines. Workers took out the seats, added three struts to hold the shuttle, and put an extra fin on each end of the tail to keep the plane steady.",
     "article": {
       "title": "Shuttle Carrier Aircraft",
       "revision": "1383103794"
@@ -531,8 +531,8 @@
   {
     "id": "lf-flight-0034",
     "topic": "flight",
-    "band": "medium",
-    "text": "NASA has two planes, called ER-2s, that fly high enough to study the air far above the weather. On November 19, 1998, one of them flew higher than any plane of its weight had done before. They have worked over six continents. They have sampled the thin air high above summer storms, looked down on the bands of snow in winter ones, and tried out new instruments before the same kind were sent into space on satellites.",
+    "band": "long",
+    "text": "NASA has two planes, called ER-2s, that fly high enough to study the air far above the weather. On November 19, 1998, one of them set a world record for height in level flight for planes of its weight. They have worked over six continents. They have sampled the thin air high above summer storms, looked down on the bands of snow in winter ones, and tried out new instruments before the same kind were sent into space on satellites.",
     "article": {
       "title": "Lockheed U-2",
       "revision": "1391164827"
@@ -564,7 +564,7 @@
     "id": "lf-flight-0036",
     "topic": "flight",
     "band": "short",
-    "text": "In 1924, John Stack went to college to study architectural engineering, or so his family thought. When he came home the next summer, his father was surprised to learn that he had been studying airplanes. He went on to help plan the X-1, the first plane to fly faster than sound.",
+    "text": "In 1924, John Stack went to college to study architectural engineering, or so his family thought. When he came home the next summer, his father was surprised to learn that he had been studying airplanes. He went on to help plan the X-1, the first plane to fly faster than sound in level flight.",
     "article": {
       "title": "National Advisory Committee for Aeronautics",
       "revision": "1386086086"
@@ -644,7 +644,7 @@
     "id": "lf-flight-0041",
     "topic": "flight",
     "band": "short",
-    "text": "If you look up when you hear a sonic boom, you will probably not see the plane that made it. From a height of 55,000 feet, the sound takes almost a minute to come down. By then the plane is miles away.",
+    "text": "If you look up when you hear a sonic boom, you may not be able to see the plane that made it. From a height of 55,000 feet, the sound takes almost a minute to come down. By then the plane is miles away.",
     "article": {
       "title": "Sonic boom",
       "revision": "1392628241"
@@ -660,7 +660,7 @@
     "id": "lf-flight-0042",
     "topic": "flight",
     "band": "short",
-    "text": "The Concorde was an airliner that flew at more than twice the speed of sound. It could carry people from London to New York in less than 3 1/2 hours, about half the time that other planes take. It made its last flight in 2003.",
+    "text": "The Concorde was an airliner that flew at over twice the speed of sound. It could carry people from London to New York in under 3 1/2 hours, about half the time that most airliners take. It made its last flight in 2003.",
     "article": {
       "title": "Sonic boom",
       "revision": "1392628241"
@@ -725,7 +725,7 @@
     "id": "lf-flight-0046",
     "topic": "flight",
     "band": "short",
-    "text": "In 1953, Harvey Allen and Alfred Eggers showed that a craft falling back from space should have a blunt front and not a sharp one. It was a surprising idea, and it still guides the design of spacecraft. After he retired, Allen studied the feathers of owls to learn how the birds fly so silently.",
+    "text": "In 1953, Harvey Allen and Alfred Eggers showed that a craft falling back from space should have a blunt front and not a sharp one. The idea still guides the design of spacecraft. After he retired, Allen studied the feathers of owls to learn how the birds fly so silently.",
     "article": {
       "title": "Ames Research Center",
       "revision": "1391585807"

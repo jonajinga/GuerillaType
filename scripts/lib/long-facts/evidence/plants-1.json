@@ -81,7 +81,7 @@
    ]
   },
   "lf-plants-0004": {
-   "text": "a8e5b004e99e5da09f4205992bbd6a6b8c57ccb1df5da5eb3142511f8754451b",
+   "text": "4f85560b97e0df88431db56c8fe8b43babc4e9d3537127997a6b46055c86e3b9",
    "revision": "1360223822",
    "article": "865ae012fd74a4e722783b046fe754e75c4d32e4b7ad9c9e80ec2303cacc6167",
    "source": "1fe192996d325cbbca6fbddf5fe81722e46f4fbcdf5163831654df32af30b867",
@@ -89,7 +89,7 @@
    "numbers": []
   },
   "lf-plants-0005": {
-   "text": "c762962eb4992a2d25fd377163bb34715f08b981ef0d12c35d1e081db9b38c92",
+   "text": "76f4d024bf06c308c4362d3231067588e61eeb81e8306d651b5ccdb6e587f322",
    "revision": "1389144199",
    "article": "694071719f4bb0fb6cfd99251ab6eb72b3c28e495f7f2470d7b947a3aa3bdf56",
    "source": "549c68bf0a0816bbcb97c18c74f41730d16d86a3fe6dbde9304a5912845d3999",
@@ -210,7 +210,7 @@
    ]
   },
   "lf-plants-0013": {
-   "text": "8c7ac33382d813d7260a7ac5f4c61e69327c940a915c559551ef0880a348fb0e",
+   "text": "f2b3bffea3ded33c9ed1dab84e974ea642178eacb4815499b7928cd11e9b61cf",
    "revision": "1392109218",
    "article": "7de8d6b9b6d35ba88f147080f31f6b87069931ebd6eeabec7fc6bb8f56f34911",
    "source": "d378d1900927747fa9f5dcb62f98a732f4f56b3c2fbf5621410005c3d33f7057",
@@ -247,7 +247,7 @@
    "numbers": []
   },
   "lf-plants-0017": {
-   "text": "30d37100ef8539cc162dd3b1851f67cf1cbdc6517b7f4f2a74e43f75607a0421",
+   "text": "cbe4023dcdb4536094ae90f6a6617caf59160dd78c18f74dff408f16beaab495",
    "revision": "1370761538",
    "article": "fa642293948af2435a7dca1f2ee5fafb4845030d1589e45e19f2246ae8c49de2",
    "source": "e793119c7d31b27bbba5d95e71e43a69069acffe6e0f3f5b25ade22b1db48331",
@@ -260,7 +260,7 @@
    ]
   },
   "lf-plants-0018": {
-   "text": "d20baf95b33367d0d44b4b3ab56b85893ec52b6e0acae62d4b33d2c9fc763593",
+   "text": "8ba4c9d35799c67b895c440a353e9065e66947bb13d52817e2419df9fefd49cd",
    "revision": "1379223507",
    "article": "963fa2d068432c402ecbc38b0dadb643b6ff757b856f03210d462380929be8ab",
    "source": "4fa5a71a128603b32a83108fc4fb815a7401e136b0a4598f0160575b47b61a4c",
@@ -269,6 +269,10 @@
     {
      "in": "138 degrees Fahrenheit",
      "quote": "can endure air temperatures up to 138°F. Even more astonishing, its tissues can"
+    },
+    {
+     "in": "60",
+     "quote": "astonishing, its tissues can become nearly 60°F hotter than the surrounding air without"
     }
    ]
   },
@@ -328,7 +332,7 @@
    ]
   },
   "lf-plants-0024": {
-   "text": "51ca266b192599cdafd40277e77de429cd1de1a1d55df8adea6d95dcb7187d8b",
+   "text": "e596f9dff0f8db96541543940e930aa494c0a39d227477b737987c81ba5b0e46",
    "revision": "1389075766",
    "article": "e549c48163125342560acc163cd539150880a14016ba8da4ffc7075f99f15790",
    "source": "1b16be2b14269d26fe666e21f6369550f03524f4bdda0da721ea98709f752192",
@@ -387,7 +391,7 @@
    ]
   },
   "lf-plants-0028": {
-   "text": "682f747e5c27234885e31b5f19718a36ac25c611e1a1198c7021ace8625225fc",
+   "text": "eaa0ef8be3ba87f17ce08dd0f9de982c5a40e706aa6161f5e789784ee979efea",
    "revision": "1390089869",
    "article": "a204261ba56e1b0665a15d8a780217211c101dc26882840223f7cc77858f8d7f",
    "source": "5335fbd42356907c33b6f5dc3d11f9c002aa58f4daec8fa76a0faef3f0750998",
@@ -412,7 +416,7 @@
    ]
   },
   "lf-plants-0029": {
-   "text": "396c7b6ec011f49e3460e5d303df47ba76176b9a5b29ef6fece832d3bc3695a9",
+   "text": "899d503aa5ad4c1e5ed700e57772e122fae0989db6d23857902f63dfad290c7f",
    "revision": "1387425847",
    "article": "edfbab655e80d7a958b156aa389a16e5e8502521b76bf969968da6f38fec957a",
    "source": "d200710d24711edc05f445ec0b4453cf17c5110be497547b4af56cccf02d40e8",
@@ -433,7 +437,7 @@
    ]
   },
   "lf-plants-0030": {
-   "text": "e34dab9fe5df5f1d9aa0d1929ce486f9673ceae66d9d1531504a54a295f628d7",
+   "text": "bcc021c482af25207602ad781ff144fce07639590c56caa0f8b8dae10c0d221e",
    "revision": "1388046984",
    "article": "616f0a55cbdb0684ab82310a7942010cc74313b51214753533077ea14bf3eef5",
    "source": "c0211ec2fa1ec38f80aa574e68db9859954996f1bf3aff2d5f209b34429429ea",
@@ -475,7 +479,7 @@
    ]
   },
   "lf-plants-0032": {
-   "text": "82e20645d3039b93c94535e814b1ed7803f3aafaeded3be0b3b0851d2f04b715",
+   "text": "65bcf1ff8e390851886b05323a3b5eb92c4ceacfc85fa06ea652b9c46cab288e",
    "revision": "1388816582",
    "article": "b2247a55c97fcd42c43132fc80b7694012b18af68bd6b8440d37b1da2a62d4cf",
    "source": "4c6790bc72e41b469546a565154b5a7ac71c35b54e205b5c8007cd45bae11a76",
@@ -517,7 +521,7 @@
    ]
   },
   "lf-plants-0034": {
-   "text": "080abc2741c35198e31bb11139138ded7de6d5c144ecea50c56d5b494bb3852c",
+   "text": "da01ecb48a57c3715e9ee684661e1e5f41f1b0813344ca849b0071df82e2b063",
    "revision": "1388816582",
    "article": "b2247a55c97fcd42c43132fc80b7694012b18af68bd6b8440d37b1da2a62d4cf",
    "source": "650fb2678587c51948cd39e137468eddbc65cbbd85375288953755fbbaab022d",
@@ -538,7 +542,7 @@
    ]
   },
   "lf-plants-0035": {
-   "text": "0db96bf6e990ac6306f0ceb05cda208a728329e720732956cb9142d25ed9d7fa",
+   "text": "fdfc31db5a8a788d2894f69be1a161b14ba19bdb6a65fe799cacdfeb5cbdf730",
    "revision": "1391471785",
    "article": "15e8ea91681e3dbe05cdf79268e98c1637714f528204e327a1534356aa3304d9",
    "source": "1bfe94cbd27a3f170cd9f6913559c9a15b35db40f6ab0a14396048e3d7e1f7d6",
@@ -551,7 +555,7 @@
    ]
   },
   "lf-plants-0036": {
-   "text": "bc05d79dc85876dfd6dcc8af7005fac251ee7eee3f273f54eb2b630530c4d00a",
+   "text": "4f21fe439096e1a99238c045e3ed00626540aa3fbc1d81142ac8575fa6b0f719",
    "revision": "1388297030",
    "article": "4686ec7f27821b34de5269953eb0bf7c0b92edb6fc9333e578895272e1c31f8a",
    "source": "3c1521af7c20147a4d64c5b0676ea3eade0c9cabddb101dceea445ef83f1f4f2",
@@ -580,7 +584,7 @@
    "numbers": []
   },
   "lf-plants-0039": {
-   "text": "8b4c4545e94707345e5792bea79766d55c8f0255993bf6ef145f953b15e134ca",
+   "text": "f029a6d0d2c90104e3b0df8540ba5a9c4c2d6da2197ae60634e03fd880d1ee56",
    "revision": "1387976787",
    "article": "ae6790467fec9ee698e9d99c5e5eb1feea5590bf2bbe082fa5a545536b3b3b5e",
    "source": "e6cee71dd3fdb02718325972c3213d99d5952d4d170f79df871c4177afe78bac",
@@ -605,7 +609,7 @@
    "numbers": []
   },
   "lf-plants-0041": {
-   "text": "959946d836b5c33562227a5816958288cc544bbb8e223ca8f0b4b0f13ed1e19e",
+   "text": "ce6985bdd0b1fb35bd04d08f9c4a891945aad35dcc1632d0f1df0309d05348fb",
    "revision": "1388518736",
    "article": "1f645affa88b65fcc78a136511c54f71b4ce5b1441ca628c2c136b7ccb9d69fc",
    "source": "78d25c84f6736cac641efb0947bf10820c8bb53895f6ca9f7bd266c190ec6c63",
@@ -613,7 +617,7 @@
    "numbers": []
   },
   "lf-plants-0042": {
-   "text": "079cacac06e22a33520cd9925db8949e5f41d214e85d1e572a11561659857c23",
+   "text": "8d2398fae44d5fa9e88615c2a396e59b6c088c604b2b82ef6e6d7177a0364508",
    "revision": "1386928652",
    "article": "eb584a2129384035d61d695bccf4ee2ac31c19432093e758580ec3f693aa1a7f",
    "source": "5119a06118bf15ace23d586d7f0f5af7b5688dd5ffab768b1da0d1673eee2cb7",
@@ -676,7 +680,7 @@
    ]
   },
   "lf-plants-0047": {
-   "text": "e76364a2441605dc93d5eb2b04ef2dedb46ff44f767d68e307543b86033f268e",
+   "text": "78e0c6c4b9dd59d98ed55a39d7371cb50dccfac38bc34c12b957c81055a7eeab",
    "revision": "1388281152",
    "article": "0944f4400d4a6491f24271c19029231588df3c90416dc75dc0a267bd7524f18e",
    "source": "a65de16715789208c623fca4d257e8dd4c2234d6e6c73d0c2b17380883769b4d",
@@ -718,7 +722,7 @@
    ]
   },
   "lf-plants-0049": {
-   "text": "d2f350721e4489af6bd2b3517eb60c5393ce75f612eebca1f754c65d3a34efc4",
+   "text": "eaffa9e7b090747dad158f0626f043de04bfb370a99cd553b43266ffdf0cf425",
    "revision": "1387115472",
    "article": "8a868e10b15cde8cebfadaddcfcb3bf01580057184cab522baae317096979ec1",
    "source": "2b8a45ad4b93a98cd9bb296096ab57fcf0e3ee3dcf63eb7a88199f423c74a067",
@@ -735,7 +739,7 @@
    ]
   },
   "lf-plants-0050": {
-   "text": "8fa2dd2fdf901fd46d4b260d176598c69fc412f135fafb4e4697d92716cc05ff",
+   "text": "e59353c46951eb0f4519f5e05bae4918cd5cc59a18dd4424e686b0c74526cc06",
    "revision": "1370231113",
    "article": "99176ac3bcd19497980936a5ae84eae3d18756152c3aa4e9e0c3db4414f0945c",
    "source": "55b7e06b310b80a63cb64d9831e8ea48be5e1c1c7027c7b4576aba0a526b3547",

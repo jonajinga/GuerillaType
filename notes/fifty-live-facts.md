@@ -54,9 +54,16 @@ The coordinating session, deciding for the owner, asked for the other 422 facts 
 | 1 | history-1 | 47 | 38 | 5 | 4 | 0 |
 | 2 | arts-1 | 47 | 37 | 8 | 2 | 0 |
 | 2 | animals-1 | 46 | 36 | 9 | 0 | 0 |
+| 3 | inventions-1 | 47 | 40 | 6 | 1 | 0 |
+| 3 | flight-1 | 47 | 34 | 11 | 2 | 0 |
+| 3 | plants-1 | 47 | 28 | 17 | 2 | 0 |
 
 **Stage 1.** False in a detail: lf-space-0016 (every flyby "added speed"), 0031 (the astronauts "called" the device the mailbox, a name the engineers gave it), 0033 (Rosetta "struck a field of pits", where the page has it near one), and 0045 (the Sun's pole seen "straight on", from 17 degrees); lf-history-0011 (the clerks "were told" the building was safe, where their chief was), 0014 (36 hours of walking, where the page has 36 hours without sleep), 0015 (nine patents for wire fences, where the encyclopedia has six more in 1867), and 0044 (Congress passed "it", the plan for 500,000 men, where it passed a smaller one). lf-history-0008 is true by its page, and lost the number of air holes, on which the encyclopedia differs.
 
 The reader of history-1 marked four more, 0012, 0016, 0028, and 0049, and was wrong through no fault of its own: the program that trimmed the pages had dropped short lines, and one page is drawn by a script and came empty. The whole page, or for 0012 the encyclopedia, bears each of them out. The program now keeps every line. Four pages of the Library of Congress are not open to programs, so lf-history-0004, 0005, 0010, and 0027 were judged on the encyclopedia. Where it was silent, the claim was taken out, so that each rests on what was read; 0004 had nothing left, and was cut, and history-1 holds 49. The page of 0003 opened later: "many families tell of an ancestor" is now told of the survivors, as the page has it.
 
 **Stage 2.** False in a detail: lf-arts-0008 (the clerks at Ford's Theatre "were told that it was safe", the same fault as in history-0011) and 0023 (a "head" of Julius Caesar, where the page has a relief). In animals-1 the one fact not in the table is lf-animals-0009: its page did not open, so the tales of condors and the likeness of their feet to a chicken's were taken out, and it rests on the encyclopedia. The reader marked lf-animals-0025 false while its page was shut; the page opened afterward and bears it out.
+
+lf-arts-0008 was cut afterward, since history-0011 tells the same event, and arts-1 holds 49.
+
+**Stage 3.** False in a detail: lf-inventions-0049 (a mill's rule against books that came "later", of which the page says nothing); lf-flight-0017 ("the last of its three flights", where three craft flew once each) and 0046 (a "surprising idea", which nothing bears out); lf-plants-0018 (a cactus "much hotter" than 138 degrees, where the page has it nearly 60 degrees hotter than the air about it) and 0049 (seeds that woke in August, where the page has them awake after wet months and in bloom by then, and colors the page does not name). The loose ones in plants-1 are the most of any set: a limit dropped ("often", "in northern Colorado", "on the station"), or a figure of speech that says too much ("get no sun", "far below the reach of any swimmer").
