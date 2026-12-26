@@ -46,7 +46,7 @@ import { offerKeys } from "../keyboards/touch-choice.js";
 let host = null, area = null, bar = null, mounted = false, opts = {};
 let L = null;               // the layers for the layout and text
 let sides = [], side = 0, byHand = false;   // a text in two alphabets: the layers of each, the one shown, and whether a finger chose it
-let nextCh = null, free = false;
+let nextCh = null, nextNear = null, free = false;
 let keys = [], boxes = null, old = [];
 let lastPointerAt = -1e9, ro = null, off = null;
 let dress = null;           // the build on it (keyboards/tapped.js), once loaded
@@ -83,7 +83,7 @@ const T = createTouchKeys({
   changed(s) { if (host.dataset.layer !== String(s.layer)) draw(); else label(); },
   lit(k, on) { if (!k.el) return; k.el.classList.toggle("is-down", on); if (on && dress) dress.press(k.el); },
   peek,
-  turn() { turnTo(1 - side); byHand = side !== 0; },
+  turn() { byHand = side === 0; turnTo(1 - side); },
   open: openRow,
   close() { const p = pop(); if (p) { p.hidden = true; p.textContent = ""; } },
   next: () => nextCh,
@@ -371,7 +371,7 @@ function draw() {
     old.push(was); area.prepend(set);
   } else area.replaceChildren(set);
   boxes = null;
-  highlightNextKey(nextCh);
+  highlightNextKey(nextCh, nextNear);
   if (dress) dress.drawn();
 }
 const nameOf = (ch) => ({ " ": "Space", ",": "Comma", ".": "Period" })[ch] || ch;
@@ -388,7 +388,7 @@ function label() {
     if (k.el.dataset.k === ch) continue;
     k.el.dataset.k = ch; k.el.setAttribute("aria-label", nameOf(ch)); letterOf(k.el).data = ch;
   }
-  highlightNextKey(nextCh);
+  highlightNextKey(nextCh, nextNear);
 }
 function measure() {
   const of = host.getBoundingClientRect();
@@ -422,7 +422,7 @@ function peek(k, id) {
    alphabets the keys turn to the one it is in; `near`, where no letter is
    asked for yet, is one of those the person may choose from. */
 export function highlightNextKey(ch, near = null) {
-  nextCh = ch == null ? null : ch;
+  nextCh = ch == null ? null : ch; nextNear = near;
   if (!mounted || !host) return;
   if (sides.length && nextCh !== " ") {
     if (nextCh != null) { byHand = false; turnTo(sideOf(nextCh)); } else if (!byHand) turnTo(near ? sideOf(near) : 0);
