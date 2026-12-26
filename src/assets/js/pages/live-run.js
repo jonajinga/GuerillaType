@@ -2724,7 +2724,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
      person finished ahead of, or only that they finished. */
   function unplaced(rows, mine) {
     const p = rows.filter((r) => r.pacer && r.ms > mine.ms).sort((a, b) => a.ms - b.ms)[0];
-    return p ? `You passed ${p.handle} at ${speed(p.at)}.` : "You finished.";
+    return p ? `You passed ${p.handle} at ${speedFigure(p.at, 0)} ${speedUnit()}.` : "You finished.";
   }
   function renderFinish() {
     if (!box) return;
