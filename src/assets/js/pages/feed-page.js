@@ -189,6 +189,20 @@ export function mountFeed() {
 
   let feedEvents = [];
   let friendsBox = null;
+  /* Who of them is on the site now and may be asked to race (GET
+     /live/online, as the Race page's list): asked once the friends are
+     known, and a friend who is here gets Race beside Duel. A friend who
+     is away is asked by a duel, which waits for them. */
+  let hereNow = new Set(), hereAsked = false;
+  async function loadHere() {
+    if (hereAsked) return;
+    hereAsked = true;
+    try {
+      const r = await (await import("../net/live-api.js")).getOnline();
+      hereNow = new Set((r && Array.isArray(r.people) ? r.people : []).filter((p) => p && p.race && p.friend && typeof p.handle === "string").map((p) => p.handle));
+    } catch { hereNow = new Set(); }
+    if (hereNow.size) drawFriends();
+  }
   let seq = 0;
   async function load(session) {
     const mine = ++seq;
@@ -252,6 +266,9 @@ export function mountFeed() {
       const best = (facts.get(f.handle) || {}).best || 0;
       if (best > 0) line.insertAdjacentHTML("afterend", `<span class="fig-bar fig-bar--track plist__bar" aria-hidden="true">${barHtml(best, top, { usual: mine || null })}</span>`);
       const ask = (name) => document.dispatchEvent(new CustomEvent(name, { detail: { handle: f.handle, mutual: true, pic: f.pic, rankNo: f.rankNo } }));
+      if (hereNow.has(f.handle)) {
+        acts.append(actionButton("Race", "race", (b) => import("../social/online-now.js").then((m) => m.raceWith(f.handle, sayPeople, b)).catch(() => {}), { aria: `Race ${f.handle}` }));
+      }
       acts.append(
         actionButton("Duel", "duel", () => ask("gt:friend-duel"), { aria: `Duel ${f.handle}` }),
         actionButton("Send a phrase", "phrase", () => ask("gt:friend-phrase"), { wideOnly: true, aria: `Send a phrase to ${f.handle}` }),
@@ -299,6 +316,7 @@ export function mountFeed() {
     if (mine !== reqSeq) return;
     sayPeople("");
     friendsBox = f || { following: [], followers: [] };
+    loadHere();
     drawFriends();
     const asks = Array.isArray(f && f.followers) ? f.followers : [];
     for (const p of asks) {
