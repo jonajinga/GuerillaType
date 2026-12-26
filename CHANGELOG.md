@@ -2,6 +2,12 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 1005: 117 long facts from good pages (2026-12-26)
+
+- The set pages-1, signed by the coordinating session (notes/long-facts/pages-1.md), is built into src/data/long-facts/. It is not rated and has no board. No migration.
+- /data/fact-sources.json lists the sources of the long facts too. The reader's line "Every fact's source" stands under a long fact as well, and the list had only the short facts'. The count on the license page is taken from the list, and the page counts the long facts beside the short.
+- The guide says that a fact about something that changes gives its year, and names the sources used most.
+
 ## The round's proof, for games made on the base (2026-12-26)
 
 - T1 of `plans/games-together.md`. When a round ends, a browser posts its seat's keys (`together/keylog.js`) to `POST /play/room/<code>/proof`, by the seat's token, once a seat a round. The room plays them again on the game's rules, `replay(round, seat, log)`, and compares the result with what it took from the seat's messages. The seats' marks go to everyone in a `marks` message, and the end card says "Typed by a person" for a seat that replayed.
