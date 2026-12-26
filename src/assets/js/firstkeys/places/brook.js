@@ -117,7 +117,7 @@ export default function brook(letters) {
   const bank = "M0 402Q190 392 310 422Q420 448 600 438T900 436Q1050 418 1200 420V500H0Z";
   const beams = [[520, 40, 400, 110], [650, 60, 590, 150], [790, 40, 800, 100]].map(([x, w, to, wide]) => `<path class="pf" fill="${v("sun")}" opacity=".13" d="M${x} 0h${w}L${to + wide} 420H${to}Z"/>`).join("");
 
-  return { says: "A clear brook runs through a wood at noon, with stepping stones across it. An otter sits at the water's edge. Far off, a camp.", body: `${sky(1200, 500, { sun: [668, 72] })}
+  return { says: "Stepping stones across a brook.", body: `${sky(1200, 500, { sun: [668, 72] })}
     <path fill="${v("far")}" d="M0 120Q60 70 130 112Q190 66 270 118Q330 84 400 140Q450 108 510 160Q570 150 620 190Q690 176 730 146Q790 96 850 130Q920 76 1000 116Q1080 70 1200 108V320H0Z"/>
     <path fill="${v("mid")}" d="M0 210Q70 160 150 204Q230 164 320 214Q390 190 450 232Q540 208 610 248Q690 214 760 236Q850 176 930 212Q1030 158 1200 196V320H0Z"/>
     <rect class="pf" y="140" width="1200" height="160" fill="url(#fkp-haze)" opacity=".6"/>

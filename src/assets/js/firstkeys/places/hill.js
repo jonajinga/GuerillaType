@@ -79,7 +79,7 @@ export default function hill(letters) {
   const grass = [[40, 440], [120, 412], [205, 392], [262, 420], [318, 436], [372, 372], [455, 366], [532, 368], [668, 364], [742, 372], [826, 378], [884, 430], [950, 388], [1032, 414], [1110, 428], [1170, 452]]
     .map(([x, y], i) => tuft(x, y, .6 + (i % 3) * .14, i % 2 ? v("neard") : v("midd"))).join("");
   const front = Array.from({ length: 27 }, (_, i) => tuft(i * 46 + (i % 3) * 9, 502, .78 + (i % 4) * .13, i % 3 ? v("neard") : v("pine"))).join("");
-  return { says: "Kites fly on long strings over a windy green hill, with pine trees and tall grass. A rabbit sits in the grass. Far off are mountains and a camp.", body: `${sky(1200, 500, { sun: [214, 112] })}
+  return { says: "Kites over a windy hill.", body: `${sky(1200, 500, { sun: [214, 112] })}
     ${wisp(236, 52, 230, 24)}${wisp(700, 66, 320, 30)}${wisp(30, 214, 300, 26)}${wisp(878, 224, 290, 24)}${wisp(455, 262, 260, 18)}
     <path fill="${v("mtnd")}" d="M0 318L96 262L170 292L286 214L388 296L470 270L548 306L680 236L760 284L872 206L986 290L1082 248L1200 304V500H0Z"/>
     <path fill="${v("mtn")}" d="M286 214L388 296L330 290L300 262ZM872 206L986 290L924 284L890 252ZM680 236L760 284L716 280ZM96 262L170 292L126 290Z"/>

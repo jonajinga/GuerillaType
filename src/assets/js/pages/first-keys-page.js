@@ -298,7 +298,7 @@ $("fk-voice").addEventListener("change", (e) => { writePreference("firstKeysVoic
 const emulator = prefs().layoutEmulate ? createEmulator({ getLayoutId: () => layout, isEnabled: () => true }) : null;
 /* On the path, Enter or any letter begins the stop that is next: a child need not read or aim. */
 addEventListener("keydown", (e) => {
-  if (root.dataset.state !== "home" || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || e.target.closest("a,button,input,select,textarea,[role=dialog],[role=button]")) return;
+  if (root.dataset.state !== "home" || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || e.target.closest("a,button,input,select,textarea,dialog,[role=dialog],[role=button]") || document.querySelector("dialog[open]")) return;
   if (e.key !== "Enter" && !/^\p{L}$/u.test(e.key)) return;
   e.preventDefault();
   open(nextStop());

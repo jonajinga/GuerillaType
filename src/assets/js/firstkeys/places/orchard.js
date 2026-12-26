@@ -57,7 +57,7 @@ function crown() {
   }).join("")).join("");
   const under = Array.from({ length: 30 }, (_, i) => leafAt(312 + i * 20, (192 + rnd(i) * 20).toFixed(0), (45 + rnd(i + 40) * 90).toFixed(0), i % 3 ? v("leafd") : v("leaf"), 1)).join("");
   return `${circles(mass, v("leafd"))}${under}${circles(mass, v("leaf"), -4, -8, -14)}${clumps.map(clump).join("")}${leaves}
-    <g class="pf fkp-warms">${circles([[420, 176, 30], [560, 188, 34], [700, 182, 30], [820, 174, 28]], "url(#fkp-glow)", 0, 0, 26)}</g>`;
+    <g class="pf fkp-warms">${circles([[420, 176, 30], [560, 188, 34], [700, 182, 30], [820, 174, 28]], GLOW, 0, 0, 26)}</g>`;
 }
 
 /* A small apple tree far off. */
@@ -89,6 +89,8 @@ const bird = (x, y) => `<g class="fkp-pet" transform="translate(${x} ${y})"><g c
   <circle cx="-10" cy="-37" r="5.5" fill="#FFF7E2"/><circle cx="-11" cy="-37" r="3" fill="#1B2340"/>
   <rect class="fkp-lid" x="-17" y="-43.5" width="14" height="13" rx="6" fill="#4F8FC4"/></g></g>`;
 
+/* The painted glow, by its name in the picture. */
+const GLOW = `url(#${"fkp-glow"})`;
 export default function orchard(letters) {
   const n = letters.length, step = Math.min(130, 500 / Math.max(1, n - 1));
   const at = (i) => 600 + (i - (n - 1) / 2) * step;
@@ -98,7 +100,7 @@ export default function orchard(letters) {
   const dapples = [[402, 424, 40, 7], [486, 412, 26, 5], [548, 440, 34, 7], [668, 416, 30, 6], [792, 430, 44, 8], [850, 408, 22, 5], [340, 452, 26, 6], [610, 468, 40, 7], [736, 466, 24, 5], [466, 470, 22, 5]];
   const tufts = [70, 190, 292, 405, 505, 800, 902, 1015, 1128].map((x, i) => `<path fill="${v("neard")}" d="M${x} ${466 + (i % 3) * 7}l-7-18l6 10l2-20l4 20l6-12l-5 20z"/>`).join("");
   const daisies = [[120, 444], [236, 470], [322, 428], [548, 484], [884, 456], [958, 432], [1076, 472]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="${v("petal")}"/><circle cx="${x}" cy="${y}" r="2" fill="${v("key")}"/>`).join("");
-  return { says: "A great old apple tree in the morning, with apples hanging from its crown over a row of baskets. A small bird sits on a ladder that leans on the trunk. A stone wall, hills, and a far camp lie behind.", body: `${sky(1200, 500, { sun: [150, 214] })}
+  return { says: "Apples on an old tree.", body: `${sky(1200, 500, { sun: [150, 214] })}
     <path fill="${v("mtnd")}" d="M0 310Q110 206 240 276Q340 214 470 288Q600 234 730 282Q860 208 990 272Q1090 226 1200 262V500H0Z"/>
     <rect class="pf" y="170" width="1200" height="180" fill="url(#fkp-haze)"/>
     <path fill="${v("far")}" d="M0 334Q190 272 400 320T800 312T1200 306V500H0Z"/>

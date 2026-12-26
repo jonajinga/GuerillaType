@@ -91,7 +91,7 @@ function meadow(letters) {
   const lans = letters.map((ch, i) => { const [x, y] = rope(first + i * span); return `<g class="fkp-h" data-at="${i}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${lantern(ch, { pool: 446 - y })}</g>`; }).join("");
   const flowers = letters.map((_, i) => flower(i, 600 + (i - (n - 1) / 2) * 99 + (i % 2 ? 8 : -6), 452 + (i % 3) * 9)).join("");
   const tufts = [60, 180, 300, 455, 520, 700, 760, 905, 1010, 1130].map((x, i) => `<path fill="${v("neard")}" d="M${x} ${448 + (i % 3) * 8}l-7-18l6 10l2-20l4 20l6-12l-5 20z"/>`).join("");
-  return { says: "Paper lanterns on a rope between two trees, over a brook in a meadow. A frog sits on a stone. Far off, a camp.", body: `${sky(W, H)}
+  return { says: "Lanterns on a rope over a meadow.", body: `${sky(W, H)}
     <path fill="${v("mtnd")}" d="M0 300L120 214L210 262L330 176L450 268L560 220L690 290L820 206L930 262L1050 190L1200 280V500H0Z"/><path fill="${v("mtn")}" d="M330 176L372 208L352 214L400 250L450 268L330 240L290 250L310 212Z" opacity=".7"/>
     <rect class="pf" y="160" width="${W}" height="190" fill="url(#fkp-haze)"/>
     <path fill="${v("far")}" d="M0 330Q200 262 420 320T820 304T1200 310V500H0Z"/>

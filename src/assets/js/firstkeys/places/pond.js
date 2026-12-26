@@ -64,7 +64,7 @@ export default function pond(letters) {
   /* The frog sits in a gap between two cattails. */
   const fx = 600 + (n % 2 ? step / 2 : 0);
   const water = "M0 206Q300 200 600 205T1200 202V500H0Z";
-  return { says: "A still pond toward evening, with lily pads, reeds, and cattails, under far hills and pines. A frog sits on a stone. Far off, a camp.", body: `<defs><linearGradient id="fkp-pondlight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--p-sky2)"/><stop offset=".3" style="stop-color:var(--p-water)"/><stop offset="1" style="stop-color:var(--p-waterd)"/></linearGradient></defs>
+  return { says: "Lily pads on a pond.", body: `<defs><linearGradient id="fkp-pondlight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--p-sky2)"/><stop offset=".3" style="stop-color:var(--p-water)"/><stop offset="1" style="stop-color:var(--p-waterd)"/></linearGradient></defs>
     ${sky(1200, 500, { sun: [752, 132] })}
     <ellipse class="pf" cx="640" cy="196" rx="520" ry="96" fill="url(#fkp-glow)" opacity=".75"/>
     <path fill="${v("mtnd")}" d="M0 160L110 108L220 156L350 82L470 162L560 138L660 174L850 104L960 156L1080 96L1200 146V215H0Z"/>

@@ -34,7 +34,7 @@ On a tablet or a phone with no keyboard of its own, the child presses the drawn 
 
 The voice is the device's own, and no voice that runs on a server is used. It says a key the first time that key is asked for, and then it is quiet. **Again**, the button with the speaker, calls it back and lights the key. When a child waits, the hand goes to the key first, and the voice speaks only after that.
 
-Turn off **Voice** to go without. Where a device has no voice, the button has a hand, and is **Show me**. Turn off **Sound** to go without the notes; no sound is the only sign of anything. [Spoken words](/settings/accessibility/#pref-speech) in Settings holds which voice it is and how loud.
+**Voice** and **Sound** are on the sheet behind the i on the page. Turn off **Voice** to go without. Where a device has no voice, the button has a hand, and is **Show me**. Turn off **Sound** to go without the notes; no sound is the only sign of anything. [Spoken words](/settings/accessibility/#pref-speech) in Settings holds which voice it is and how loud.
 
 ### What First keys keeps
 

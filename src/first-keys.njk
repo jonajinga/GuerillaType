@@ -23,12 +23,11 @@ hidePageHeader: true
     <button type="button" class="btn btn--big" id="fk-hear" hidden><span class="fk__speaker">{% inlineSvg "volume-2" %}</span><span class="fk__point" id="fk-point" aria-hidden="true"></span><span class="fk__word" id="fk-hear-label">Again</span></button>
     <a class="info-btn" href="{{ 'first-keys' | guideHref }}" aria-label="About First keys" aria-haspopup="dialog" data-opens="page-about">{% inlineSvg "info" %}</a>
   </header>
-  {% infoSheet "page-about", "About First keys", "first-keys" %}<p class="info-sheet__lede">For a child who is new to a keyboard, with a grown-up beside them the first time.</p><p class="info-sheet__lede" id="fk-voice-note" role="status"></p>{% endinfoSheet %}
+  {% infoSheet "page-about", "About First keys", "first-keys" %}<p class="info-sheet__lede">For a child who is new to a keyboard, with a grown-up beside them the first time.</p><p class="fk__switches"><label class="fk__voice"><input type="checkbox" id="fk-voice" checked> <span>Voice</span></label><label class="fk__voice"><input type="checkbox" id="fk-sound" checked> <span>Sound</span></label></p><p class="info-sheet__lede" id="fk-voice-note" role="status"></p>{% endinfoSheet %}
 
   <section class="fk__home" id="fk-home" aria-labelledby="fk-title">
     <h1 class="fk__title" id="fk-title" tabindex="-1">First keys</h1>
     <div class="fk__pathbox"><div class="fk__path" id="fk-path"></div><span class="fk__more" id="fk-more" aria-hidden="true" hidden></span></div>
-    <p class="fk__switches"><label class="fk__voice"><input type="checkbox" id="fk-voice" checked> <span>Voice</span></label><label class="fk__voice"><input type="checkbox" id="fk-sound" checked> <span>Sound</span></label></p>
   </section>
 
   <div class="fk__scene" id="fk-scene" hidden></div>
