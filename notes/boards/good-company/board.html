@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Good company boards</title>
-<meta name="claude:search" content="Design boards for GuerillaType's plan called Good company. A person can race three pacers on the page by typing a short text, and look at boards of a race, a finish, a leaderboard with pace marks, the cast of pacers, a game with crew, and the Compete page, each at phone and desktop width in light and dark. Black and white, with drawn gorillas.">
+<meta name="claude:search" content="Design boards for GuerillaType's plan called Good company. A person can race four pacers on a painted road by typing a short text, and look at boards of a race, a finish, a leaderboard with pace marks, the cast of pacers, a game with crew, and the Compete page, each at phone and desktop width in light and dark. Black and white, with drawn gorillas.">
 <style>
 /*FONTS*/
 /* The site's own tokens (src/assets/css/partials/tokens.css), light then dark.
@@ -108,6 +108,36 @@ svg.i.s{width:16px;height:16px;vertical-align:-3px}
   .f .text{font-size:22px}
   .f .lane{grid-template-columns:150px 1fr}
 }
+
+/* v2 */
+.btn,.num,.tag{white-space:nowrap}.btn{flex:none}
+.stage{position:relative;height:230px;border-radius:8px;overflow:hidden;background:var(--bg-2)}
+.stage canvas,.stage img{display:block;width:100%;height:100%}
+@media (min-width:700px){.stage{height:300px}}
+.hands{display:grid;grid-template-columns:auto auto 1fr;gap:6px 12px;align-items:baseline;margin:12px 0 0;padding:0;list-style:none;font-size:15px}
+.hands li{display:contents}
+.hands .nm{font-weight:500}.hands .nm>span:first-child{white-space:nowrap}
+.f .hands{grid-template-columns:1fr auto}.f .hands .nm{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center}.f .hands .tag{font-weight:400}
+.hands .ty{font:400 13px/1.4 var(--mono);color:var(--fg-2);white-space:pre;overflow:hidden;min-width:0}
+.hands .ty b,.strip b{font-weight:400;color:var(--bad);text-decoration:underline}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.rows li>span:first-child{min-width:0}.rows li>span:last-child{white-space:nowrap}
+.meet{display:grid;grid-template-columns:1fr;gap:12px;margin-top:16px}
+@media (min-width:560px){.meet{grid-template-columns:1fr 1fr}}
+@media (min-width:900px){.meet{grid-template-columns:repeat(3,1fr)}}
+.who2{background:var(--bg-1);border-radius:8px;padding:16px 16px 14px;display:grid;gap:6px}
+.who2 .gr{height:170px;display:flex;align-items:flex-end;border-bottom:2px solid var(--fg-0);padding-left:8px}
+.who2 img{height:160px;width:auto}
+.who2 h4{font-size:22px;margin:6px 0 0;letter-spacing:-.3px}
+.strip{font:400 14px/1.5 var(--mono);min-height:3em;margin:0;word-break:break-word}
+.strip i{font-style:normal;opacity:.4}
+.f .who2 .gr{height:130px}.f .who2 img{height:122px}
+.f .meet{grid-template-columns:1fr 1fr;gap:10px}
+.f .who2{padding:12px}.f .who2 h4{font-size:18px}.f .strip{font-size:12px;min-height:0}
+.path{width:100%;height:auto;display:block}
+.path text{font:500 13px var(--sans);fill:var(--fg-0)}
+@container (min-width:900px){.f .meet{grid-template-columns:repeat(3,1fr)}.f .who2 .gr{height:190px}.f .who2 img{height:180px}.f .stage{height:330px}}
+.f .stage{height:200px}
 @media (prefers-reduced-motion:reduce){.run{will-change:auto}}
 </style>
 </head>
@@ -119,53 +149,68 @@ svg.i.s{width:16px;height:16px;vertical-align:-3px}
 <ul class="legend" id="legend"></ul>
 
 <h2>Race the pacers</h2>
-<p class="note">Type the text. The clock starts with your first key, and theirs with it. Lichen runs a little ahead of the speed you set, Moss holds it exactly, and Thistle starts fast. Watch a hand: each one types in uneven gaps, makes a mistake now and then, and mends it.</p>
-<section class="race" aria-label="A race against pacers">
+<p class="note">Press any key and type the text. The road is the site's own, from Typing Race. Lichen runs a little ahead of the speed you set, Moss holds it exactly, Thistle goes off fast and pays for it, and Bramble starts late.</p>
+<section class="race" id="race" aria-label="A race against pacers">
   <div class="bar">
     <div class="step"><span id="spl">Your speed</span>
       <button type="button" id="dn" aria-label="Slower">&minus;</button><output id="spd" aria-labelledby="spl">40 wpm</output><button type="button" id="up" aria-label="Faster">+</button></div>
     <button type="button" class="btn" id="new">New text</button>
   </div>
-  <ol class="lanes" id="lanes"></ol>
+  <div class="stage" id="stage"></div>
   <div class="pad" id="pad"><p class="text" id="text" aria-hidden="true"></p>
     <input id="in" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Type the text here"></div>
-  <p class="say" id="say" role="status">Press a key to start.</p>
+  <ol class="hands" id="hands"></ol>
+  <p class="say" id="say" role="status">Press any key to start.</p>
   <div class="fin" id="fin">
     <div class="big" id="fbig"></div>
     <ol class="rows" id="frows"></ol>
     <p id="fline"></p>
-    <p class="note">Counts for your stats, your best, and your goal for the day. A pacer gives no place, no rating, and no win.</p>
     <button type="button" class="btn p" id="again">Again</button>
   </div>
 </section>
 
+<h2>Meet the cast</h2>
+<p class="note">Six of the camp. Each types in one manner, and the manner is the lesson. Watch a line of each.</p>
+<div class="meet" id="meet"></div>
+
 <div id="boards"></div>
 </main>
-<script>
-/*ASSETS*/
-/*TYPIST*/
-"use strict";
+<script>/*ASSETS*/</script>
+<script type="module">
+import { createRoad } from "./js/games/course/road.js";
+import { figureSvgWith } from "./js/og/figure.js";
+import { outfitSvg } from "./js/og/outfit.js";
+import { pace, where, seedOf } from "./typist.mjs";
+
 const $ = (id) => document.getElementById(id);
 const ic = (n, s) => `<svg class="i${s ? " s" : ""}" viewBox="0 0 ${s ? 16 : 20} ${s ? 16 : 20}" aria-hidden="true"><path fill-rule="evenodd" d="${A.icons[n][s ? 16 : 20]}"/></svg>`;
 /* The pacer's sign: a stand-in drawn for these boards, until the family's pen draws it. */
 const PACER = `<svg class="i s" viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M5.2 1.5h5.6l3 13H2.2l3-13Zm1.2 1.5L4.1 13h3.15V8.3L5.1 5.2l1.2-.85 1.7 2.4 2.5-3.75H6.4Zm2.35 6.1V13h3.15L9.75 3.6 8.75 5.1v4Z"/></svg>`;
 const blobs = {};
-const pic = (who, dark) => {
-  const k = who + (dark ? "-d" : "-l");
-  if (!blobs[k]) blobs[k] = URL.createObjectURL(new Blob([A.bodies[k]], { type: "image/svg+xml" }));
-  return blobs[k];
-};
+const pic = (who, dark) => { const k = who + (dark ? "-d" : "-l"); if (!blobs[k]) blobs[k] = URL.createObjectURL(new Blob([A.bodies[k]], { type: "image/svg+xml" })); return blobs[k]; };
 const isDark = () => { const t = document.documentElement.getAttribute("data-theme"); return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; };
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const tagPacer = `<span class="tag">${PACER}Pacer</span>`;
 const tagCrew = `<span class="tag">${PACER}Crew</span>`;
 const tagRec = (d) => `<span class="tag">${ic("replay", 1)}Recording, ${d}</span>`;
 const tagHere = `<span class="tag">${ic("live", 1)}Here now</span>`;
 $("legend").innerHTML = `<li>${ic("live", 1)}Here now: a person typing at this moment</li><li>${ic("replay", 1)}Recording: a person's true run, with its date</li><li>${PACER}Pacer or Crew: played by the site</li><li>${ic("clock", 1)}You, with a date: your own earlier run</li>`;
 
+/* ---------- The road, as a live race draws it (live/road-track.js) ---------- */
+const PAINT = ["#c63a2c", "#1F6FB2", "#E9A21B", "#2E9E6B", "#3A2470"];
+const figOf = (c) => (o) => { try { const how = { ...o }; if (how.frame === true) { how.frame = c.body; how.dark = false; } return figureSvgWith(outfitSvg, { who: c.who, band: c.band, worn: [], ink: "#0c0f13", paper: "#f4ead6", seed: "sky", ...how }); } catch { return null; } };
+function makeRoad(host, chars, dark, ids, still) {
+  host.textContent = "";
+  const car = (id, i) => ({ own: { id: "seat-" + i, who: A.cast[id].who, figureOf: figOf(A.cast[id]) }, paint: PAINT[i + 1] });
+  const road = createRoad(host, { rival: car(ids[0], 0), others: ids.slice(1).map((id, i) => car(id, i + 1)), place: "coast", chars, dark, own: { id: "own", who: "gorilla", figureOf: figOf(A.cast.you) }, reduced: reduced || !!still, low: true });
+  road.resize(host.clientWidth, host.clientHeight, Math.min(2, devicePixelRatio || 1));
+  return road;
+}
+
 /* ---------- The race ---------- */
 const WORDS = "the of and to in is it you that was for on are with as they be at one have this from or had by but what all were we when your can said there use each which do how their if will up other about out many then them so some would make like into time has look two more go see no way could my than first been who its now find long down day did get come made may water river morning garden quiet yellow window letter branch thunder question journey bright simple between because through another picture mountain remember together children".split(" ");
-const CAST = [{ id: "lichen", name: "Lichen", manner: "lead", rate: 1.04 }, { id: "moss", name: "Moss", manner: "steady", rate: 1 }, { id: "thistle", name: "Thistle", manner: "quick", rate: 1.02 }];
-let speed = 40, seedNo = 1, R = null, earlier = null;
+const CAST = [{ id: "lichen", name: "Lichen", manner: "lead", rate: 1.04 }, { id: "moss", name: "Moss", manner: "steady", rate: 1 }, { id: "thistle", name: "Thistle", manner: "quick", rate: 1.02 }, { id: "bramble", name: "Bramble", manner: "late", rate: 1 }];
+let speed = 40, seedNo = 1, R = null, road = null, lastT = 0, inView = true, idleAt = 0;
 try { const d = self.claude && self.claude.hot && self.claude.hot.data; if (d && d.speed) speed = d.speed; } catch (e) {}
 function makeText(seed) {
   let h = seedOf("page" + seed); const out = [];
@@ -174,23 +219,20 @@ function makeText(seed) {
 }
 function setup() {
   const text = makeText(seedNo);
-  const racers = CAST.map((c) => {
-    const wpm = Math.max(8, Math.round(speed * c.rate));
-    return { ...c, wpm, tl: type(text, { wpm, manner: c.manner, seed: seedNo }) };
-  });
-  if (earlier && earlier.text === text) racers.push({ id: "you", name: "You", past: true, wpm: earlier.wpm, tl: earlier.tl });
-  R = { text, racers, i: 0, bad: false, wrong: 0, keys: 0, t0: 0, done: false, mine: [] };
+  const racers = CAST.map((c) => { const wpm = Math.max(8, Math.round(speed * c.rate)); return { ...c, wpm, tl: pace(text, { wpm, manner: c.manner, seed: seedNo }) }; });
+  R = { text, racers, i: 0, bad: false, wrong: 0, keys: 0, t0: 0, done: false, home: false };
   $("spd").textContent = speed + " wpm";
-  const dark = isDark();
-  $("lanes").innerHTML = `<li class="lane"><div class="who">You</div><div class="road"><div class="run" id="r-me"><img alt="" src="${pic("you", dark)}"></div></div></li>` +
-    racers.map((c, n) => `<li class="lane"><div class="who">${c.name} ${c.past ? `<span class="tag">${ic("clock", 1)}Earlier, ${c.wpm} wpm</span>` : `<span class="tag">${PACER}Pacer, ${c.wpm} wpm</span>`}</div><div class="road"><div class="hand" id="h-${n}"></div><div class="run" id="r-${n}"><img alt="" src="${pic(c.id, dark)}"></div></div></li>`).join("");
+  $("hands").innerHTML = racers.map((c, n) => `<li><span class="nm"><span class="dot" style="background:${PAINT[n + 1]}"></span>${c.name}</span><span class="tag">${PACER}Pacer, ${c.wpm} wpm</span><span class="ty" id="h-${n}"></span></li>`).join("");
   $("fin").classList.remove("on");
-  $("say").textContent = "Press a key to start.";
-  paint(); place(0);
+  $("say").textContent = "Press any key to start.";
+  try { road = makeRoad($("stage"), text.length, isDark(), racers.map((c) => c.id)); } catch (e) { road = null; $("stage").textContent = ""; }
+  lastT = 0; idleAt = performance.now() + 6000;
+  paint(); requestAnimationFrame(frame);
 }
+let lastLead = -2;
 function paint() {
   const t = R.text, i = R.i;
-  const lead = R.t0 && !R.done ? at(R.racers[0].tl.events, performance.now() - R.t0).good : -1;
+  const lead = R.t0 && !R.done ? Math.floor(where(R.racers[0].tl.samples, performance.now() - R.t0).good) : -1;
   let h = `<span class="d">${t.slice(0, i)}</span>`;
   for (let k = i; k < t.length; k++) {
     const cls = k === i ? (R.bad ? "c x" : "c") : k === lead ? "pc" : "";
@@ -198,45 +240,38 @@ function paint() {
   }
   $("text").innerHTML = h;
 }
-function place(now) {
-  const n = R.text.length;
-  const span = (el) => el.parentNode.clientWidth - 36;
-  const me = $("r-me"); me.style.transform = `translateX(${span(me) * R.i / n}px)`;
-  R.racers.forEach((c, k) => {
-    const s = at(c.tl.events, now);
-    const el = $("r-" + k); el.style.transform = `translateX(${span(el) * s.good / n}px)`;
-    const hand = $("h-" + k);
-    if (hand && !c.past) {
-      const from = Math.max(0, s.good - 10);
-      hand.innerHTML = R.text.slice(from, s.good).replace(/ /g, "\u00b7") + (s.pos > s.good ? `<b>${"x".repeat(s.pos - s.good)}</b>` : "");
-    }
-  });
-}
-let lastLead = -2;
-function frame() {
-  if (!R || !R.t0 || R.done) return;
-  const now = performance.now() - R.t0;
-  place(now);
-  const lead = at(R.racers[0].tl.events, now).good;
-  if (lead !== lastLead) { lastLead = lead; paint(); }
-  requestAnimationFrame(frame);
+let running = false;
+function frame(now) {
+  if (running) return; running = true;
+  const loop = (now) => {
+    const live = R.t0 && !R.done, t = R.t0 ? (R.done ? R.doneMs + (now - R.doneAt) : now - R.t0) : 0;
+    const dt = lastT ? Math.min(100, now - lastT) : 16; lastT = now;
+    const n = R.text.length, pos = R.racers.map((c) => where(c.tl.samples, t));
+    if (road) { try { road.step(dt / 1000, { you: R.i, rival: pos[0].good, others: pos.slice(1).map((p) => p.good) }); road.draw(); } catch (e) { road = null; } }
+    if (R.t0) R.racers.forEach((c, k) => { const s = pos[k], el = $("h-" + k); const g = Math.floor(s.good); if (el) el.innerHTML = R.text.slice(Math.max(0, g - 16), g).replace(/ /g, "\u00b7") + (s.slip ? `<b>${(R.text[g] || "").replace(" ", "\u00b7")}</b>` : ""); });
+    if (live && Math.floor(pos[0].good) !== lastLead) { lastLead = Math.floor(pos[0].good); paint(); }
+    if (road && !R.home && pos[0].good >= n) { R.home = true; if (!R.done) try { road.rivalHome(); } catch (e) {} }
+    if (live || now < idleAt) requestAnimationFrame(loop); else running = false;
+  };
+  requestAnimationFrame(loop);
 }
 function key(ch) {
   if (!R || R.done) return;
-  if (!R.t0) { R.t0 = performance.now(); $("say").textContent = ""; requestAnimationFrame(frame); }
+  if (!R.t0) { R.t0 = performance.now(); $("say").textContent = ""; idleAt = Infinity; requestAnimationFrame(frame); }
   const now = performance.now() - R.t0;
   R.keys++;
-  if (ch === R.text[R.i]) { R.i++; R.bad = false; R.mine.push([Math.round(now), 0, R.i, R.i]); }
-  else { R.bad = true; R.wrong++; }
+  if (ch === R.text[R.i]) { R.i++; R.bad = false; if (road) try { road.key(R.i); } catch (e) {} }
+  else { R.bad = true; R.wrong++; if (road) try { road.wrong(); } catch (e) {} }
   paint();
   if (R.i >= R.text.length) finish(now);
 }
 function finish(ms) {
-  R.done = true; place(ms);
+  R.done = true; R.doneMs = ms; R.doneAt = performance.now(); idleAt = R.doneAt + 9000;
   const n = R.text.length, wpm = Math.round((n / 5) / (ms / 60000)), acc = Math.round(100 * (R.keys - R.wrong) / R.keys);
-  const all = [{ name: "You", ms, me: true, wpm }, ...R.racers.map((c) => ({ name: c.name, ms: c.tl.ms, wpm: Math.round((n / 5) / (c.tl.ms / 60000)), past: c.past }))].sort((a, b) => a.ms - b.ms);
+  const all = [{ name: "You", ms, me: true, wpm }, ...R.racers.map((c) => ({ name: c.name, ms: c.tl.ms, wpm: Math.round((n / 5) / (c.tl.ms / 60000)) }))].sort((a, b) => a.ms - b.ms);
+  if (road) try { if (all[0].me) road.win(true); else if (R.home) road.arrive(); else road.win(false); } catch (e) {}
   $("fbig").textContent = wpm + " wpm";
-  $("frows").innerHTML = all.map((r) => `<li class="${r.me ? "me" : ""}"><span>${r.name} ${r.me ? "" : r.past ? `<span class="tag">${ic("clock", 1)}Earlier</span>` : tagPacer}</span><span>${r.wpm} wpm, ${(r.ms / 1000).toFixed(1)} s</span></li>`).join("");
+  $("frows").innerHTML = all.map((r) => `<li class="${r.me ? "me" : ""}"><span>${r.name} ${r.me ? "" : tagPacer}</span><span>${r.wpm} wpm, ${(r.ms / 1000).toFixed(1)} s</span></li>`).join("");
   const moss = R.racers[1], ahead = ms < moss.tl.ms;
   let line = `${acc}% right. `;
   if (ahead && acc >= 95) { speed = Math.min(150, speed + 5); line += `You passed Moss at ${moss.wpm}. Next, ${speed}.`; }
@@ -244,53 +279,89 @@ function finish(ms) {
   else if (ms > moss.tl.ms * 1.15) { speed = Math.max(10, speed - 5); line += `Moss finished well ahead. Next, ${speed}.`; }
   else line += `Moss finished ${((ms - moss.tl.ms) / 1000).toFixed(1)} s ahead. Again at ${speed}.`;
   $("fline").textContent = line;
-  earlier = { text: R.text, wpm, tl: { ms: Math.round(ms), events: R.mine } };
   $("fin").classList.add("on");
   try { self.claude && self.claude.hot && self.claude.hot.snapshot(() => ({ speed })); } catch (e) {}
 }
+/* Any key begins it, and a tap anywhere in the card raises a phone's keyboard. Space never scrolls the page away. */
+new IntersectionObserver((es) => { inView = es[0].isIntersecting; }).observe($("race"));
+document.addEventListener("keydown", (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey || !inView) return;
+  const onControl = e.target.closest && e.target.closest("button, a");
+  if (e.key === "Enter" && R && R.done && !onControl) { e.preventDefault(); setup(); return; }
+  if (onControl && (e.key === " " || e.key === "Enter")) return;
+  if (e.key.length === 1) { e.preventDefault(); key(e.key); }
+});
 $("in").addEventListener("input", (e) => { const v = e.target.value; e.target.value = ""; for (const ch of v) key(ch); });
-$("in").addEventListener("keydown", (e) => { if (e.key === "Enter" && R && R.done) { e.preventDefault(); setup(); } });
-$("pad").addEventListener("click", () => $("in").focus());
-$("again").addEventListener("click", () => { setup(); $("in").focus(); });
-$("new").addEventListener("click", () => { seedNo++; earlier = null; setup(); $("in").focus(); });
+$("race").addEventListener("click", (e) => { if (!e.target.closest("button")) $("in").focus({ preventScroll: true }); });
+$("again").addEventListener("click", () => { setup(); $("in").focus({ preventScroll: true }); });
+$("new").addEventListener("click", () => { seedNo++; setup(); });
 $("up").addEventListener("click", () => { speed = Math.min(150, speed + 5); setup(); });
 $("dn").addEventListener("click", () => { speed = Math.max(10, speed - 5); setup(); });
-addEventListener("resize", () => R && place(R.t0 && !R.done ? performance.now() - R.t0 : 0));
+addEventListener("resize", () => { if (road) try { road.resize($("stage").clientWidth, $("stage").clientHeight, Math.min(2, devicePixelRatio || 1)); road.draw(); } catch (e) {} });
+
+/* ---------- The cast, typing ---------- */
+const LINE = "the quiet river runs down from the mountain";
+const MEET = [["moss", "Moss", "steady", 45, "Even from first key to last."], ["lichen", "Lichen", "lead", 47, "Runs a little ahead of you."], ["pebble", "Pebble", "careful", 42, "Slow to start. Seldom wrong."], ["thistle", "Thistle", "quick", 48, "Fast away, and pays for it."], ["bramble", "Bramble", "late", 45, "Starts late. Finishes strong."], ["acorn", "Acorn", "new", 16, "New to the keys."]];
+const lines = MEET.map(([id, , manner, wpm], k) => pace(LINE, { wpm, manner, seed: 7 + k }));
+const strip = (k, t) => { const s = where(lines[k].samples, t), g = Math.floor(s.good), e = g + (s.slip && g < LINE.length ? 1 : 0); return `${LINE.slice(0, g)}${e > g ? `<b>${LINE[g] === " " ? "\u00b7" : LINE[g]}</b>` : ""}<i>${LINE.slice(e)}</i>`; };
+const whoCard = (k, d, t) => { const [id, name, , wpm, says] = MEET[k]; return `<div class="who2"><div class="gr"><img alt="" src="${pic(id, d)}"></div><h4>${name}</h4><span class="tag">${PACER}Pacer, ${id === "acorn" ? "10 to 30" : "10 to 150"} wpm</span><span class="sub">${says}</span><p class="strip" ${t == null ? `data-k="${k}"` : ""}>${strip(k, t == null ? 0 : t)}</p></div>`; };
+$("meet").innerHTML = MEET.map((m, k) => whoCard(k, isDark())).join("");
+if (!reduced) setInterval(() => { if (document.hidden) return; const now = performance.now(); document.querySelectorAll(".strip[data-k]").forEach((el) => { const k = +el.dataset.k, span = lines[k].ms + 1800; el.innerHTML = strip(k, now % span); }); }, 60);
+else document.querySelectorAll(".strip[data-k]").forEach((el) => { el.innerHTML = strip(+el.dataset.k, 1e9); });
+
+/* ---------- The climb, drawn ---------- */
+function climb(cols, mine, d) {
+  const N = 29, gap = 66, up = 112, r = 19, rows = Math.ceil(N / cols), W = cols * gap + 30, H = rows * up + 30;
+  const xy = (i) => { const row = Math.floor(i / cols), c = i % cols; return [30 + (row % 2 ? cols - 1 - c : c) * gap + r - 4, H - 30 - row * up]; };
+  let pts = "", stones = "";
+  for (let i = 0; i < N; i++) {
+    const [x, y] = xy(i), v = 10 + i * 5, done = v < mine, me = v === mine;
+    pts += `${x},${y} `;
+    stones += `<circle cx="${x}" cy="${y}" r="${r}" fill="${done ? "var(--fg-0)" : "var(--bg-0)"}" stroke="var(--fg-0)" stroke-width="${me ? 4 : 1.5}"/><text x="${x}" y="${y + 4.5}" text-anchor="middle" style="fill:${done ? "var(--bg-0)" : "var(--fg-0)"}">${v}</text>`;
+    if (me) stones += `<image href="${pic("you", d)}" x="${x - 17}" y="${y - r - 52}" height="50" width="34"/>`;
+    if (v === mine + 5) stones += `<image href="${pic("moss", d)}" x="${x - 17}" y="${y - r - 52}" height="50" width="34"/>`;
+  }
+  return `<svg class="path" viewBox="0 0 ${W} ${H}" role="img" aria-label="Your climb: marks from 10 to 150 wpm. You are at ${mine}. Moss waits at ${mine + 5}."><polyline points="${pts}" fill="none" stroke="var(--fg-0)" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/>${stones}</svg>`;
+}
 
 /* ---------- The boards ---------- */
 const head = `<div class="top"><span>GuerillaType</span><nav><span>Practice</span><span>Compete</span><span>Library</span><span>Learn</span><span>You</span></nav>${ic("search")}</div>`;
 const keys = (on) => `<div class="keys">${["practice", "compete", "library", "learn", "you"].map((n) => `<span class="${n === on ? "on" : ""}">${ic(n)}</span>`).join("")}</div>`;
 const back = (to) => `<div class="back">${ic("chevron-left", 1)}${to}</div>`;
-const lane = (d, who, name, tag, share, fig) => `<li class="lane"><div class="who">${name} ${tag}</div><div class="road"><div class="run" style="transform:translateX(calc(${share} * (100cqw - 190px)))"><img alt="" src="${pic(who, d)}"></div>${fig ? `<span class="hand num" >${fig}</span>` : ""}</div></li>`;
 const SAMPLE = "the quiet river runs down from the mountain and the morning light is on the water";
 const sample = (i) => `<p class="text"><span class="d">${SAMPLE.slice(0, i)}</span><span class="c">${SAMPLE[i]}</span>${SAMPLE.slice(i + 1)}</p>`;
 const mark = (w) => `<li class="mark" aria-label="Pace mark, ${w} wpm. It holds no place.">${PACER}${w} wpm</li>`;
 const row = (place, name, extra, wpm, me) => `<li class="line" style="${me ? "font-weight:700" : ""}"><span><span class="num" style="display:inline-block;min-width:2.2ch">${place}</span> ${name} ${extra || ""}</span><span class="num">${wpm} wpm</span></li>`;
 const seat = (d, who, name, tag) => `<div class="seat"><img alt="" src="${pic(who, d)}"><span>${name}</span>${tag}</div>`;
+const hand = (n, name, tag, fig) => `<li><span class="nm"><span><span class="dot" style="background:${PAINT[n]}"></span>${name}</span>${tag}</span><span class="num" style="text-align:right">${fig}</span></li>`;
 
 const BOARDS = [
-  { h: "Race now, with nobody there", note: "Today a visitor with no recording to race meets a dead end, and a slow typist finds none near their speed. A recording still comes first. Pacers take only the seats left over.", f: (d) => `${head}<div class="pg">${back("Compete")}<h3>Race</h3>
-    <ol class="lanes">${lane(d, "you", "You", "", .42, "44 wpm")}${lane(d, "pebble", "CalmHeron52", tagRec("December 12"), .38, "41 wpm")}${lane(d, "lichen", "Lichen", tagPacer, .45, "46 wpm")}${lane(d, "moss", "Moss", tagPacer, .4, "44 wpm")}</ol>
-    ${sample(34)}<p class="sub">Nobody else is racing now.</p></div>${keys("compete")}` },
-  { h: "The finish", note: "No place is given, since no person was in the race. The list is in order of time. The one black button is Again.", f: (d) => `${head}<div class="pg">${back("Race")}<div><div class="big">44 wpm</div><div class="sub num">96% right, 21.8 s</div></div>
+  { h: "Race now, with nobody there", note: "The race is on the road the site already paints for a live race, with each pacer in its own body and car. Today a visitor with no recording to race meets a dead end, and a slow typist finds none near their speed. A recording still comes first. Pacers take only the seats left over.", f: (d) => `${head}<div class="pg">${back("Compete")}<h3>Race</h3>
+    <div class="stage" data-road="race"></div>${sample(34)}
+    <ol class="hands">${hand(0, "You", "", "44 wpm")}${hand(1, "Lichen", tagPacer, "46 wpm")}${hand(2, "CalmHeron52", tagRec("December 12"), "41 wpm")}${hand(3, "Moss", tagPacer, "44 wpm")}</ol>
+    <p class="sub">Nobody else is racing now.</p></div>${keys("compete")}` },
+  { h: "The finish", note: "No place is given, since no person was in the race. The list is in order of time. The one black button is Again. What a pacer counts for is said once, in the guide.", f: (d) => `${head}<div class="pg">${back("Race")}<div><div class="big">44 wpm</div><div class="sub num">96% right, 21.8 s</div></div>
     <div class="two"><ol class="rows" style="margin:0">
       <li><span>Lichen ${tagPacer}</span><span>46 wpm, 20.9 s</span></li><li class="me"><span>You</span><span>44 wpm, 21.8 s</span></li><li><span>Moss ${tagPacer}</span><span>44 wpm, 22.0 s</span></li><li><span>CalmHeron52 ${tagRec("December 12")}</span><span>41 wpm, 23.4 s</span></li></ol>
-    <div class="card"><h4>You passed Moss at 44.</h4><span class="sub">Next, 45. Counts for your stats and your best. A pacer gives no place, no rating, and no win.</span></div></div>
+    <div class="card"><h4>You passed Moss at 44.</h4><span class="sub">Next, 45.</span></div></div>
     <div><button class="btn p" type="button" tabindex="-1">Again</button> <button class="btn q" type="button" tabindex="-1">Watch</button></div></div>${keys("compete")}` },
+  { h: "The climb", note: "The reason to come back tomorrow. A mark at every five from 10 to 150, drawn as a path. A person stands on one, and Moss waits on the next. It is theirs alone: on no board, with no coins, and on no page that others see.", f: (d, w) => `${head}<div class="pg">${back("Race")}<h3>Your climb</h3><div class="sub">7 marks passed. Moss waits at 50.</div>
+    ${climb(w > 900 ? 10 : 5, 45, d)}
+    <p class="sub">Only you see this.</p><div><button class="btn p" type="button" tabindex="-1">Race Moss at 50</button></div></div>${keys("compete")}` },
   { h: "A leaderboard with pace marks", note: "A mark is a line, not a row. It has no place and no name, and it is said so to a screen reader. Marks show on a board of fewer than 30 people and are gone after that, with nothing to switch off.", f: (d) => `${head}<div class="pg">${back("Boards")}<h3>50 words</h3><div class="sub">Today, 4 typists</div>
     <ol class="rows" style="margin:0">${row(1, "SwiftOtter214", "", 71)}${mark(60)}${row(2, "CalmHeron52", "", 55)}${row(3, "You", "", 44, 1)}${mark(40)}${row(4, "QuietFinch9", "", 31)}${mark(20)}</ol>
     <p class="sub">16 wpm to the mark at 60.</p><div><button class="btn p" type="button" tabindex="-1">Try again</button></div></div>${keys("compete")}` },
-  { h: "The cast", note: "Six of the camp, drawn by the body system. Moss, Thistle, and Pebble are the crew of All Hands already; Bramble, Acorn, and Lichen were drawn up for it. Each types in one manner, and that manner is the lesson.", f: (d) => `${head}<div class="pg">${back("Race")}<h3>Pacers</h3>
-    <div class="cast">${[["moss", "Moss", "Even from first key to last."], ["lichen", "Lichen", "Runs a little ahead of you."], ["pebble", "Pebble", "Slow to start. Seldom wrong."], ["thistle", "Thistle", "Fast away, and pays for it."], ["bramble", "Bramble", "Starts late. Finishes strong."], ["acorn", "Acorn", "New to the keys."]].map(([w, n, t]) => `<div class="card"><img alt="" src="${pic(w, d)}"><h4>${n}</h4><span class="sub">${t}</span></div>`).join("")}</div>
-    <div class="card"><div class="line"><span>Your speed</span><span class="num">45 wpm</span></div><div class="line"><span>Your own best, December 20</span><span class="num">47 wpm</span></div></div>
+  { h: "The cast", note: "The Pacers page. Each has a stage and a stance of its own, and a line of its typing that runs while the page is watched, as it does above. Moss, Thistle, and Pebble are the crew of All Hands already; Bramble, Acorn, and Lichen were drawn up for it.", f: (d) => `${head}<div class="pg">${back("Race")}<h3>Pacers</h3>
+    <div class="meet">${MEET.map((m, k) => whoCard(k, d, [1900, 2600, 3100, 2300, 3600, 5200][k])).join("")}</div>
+    <div class="card"><div class="line"><span>Your speed</span><span class="num">45 wpm</span></div><div class="line"><span>You, December 20</span><span class="num">47 wpm</span></div></div>
     <div><button class="btn p" type="button" tabindex="-1">Race</button></div></div>${keys("compete")}` },
   { h: "A game with crew", note: "Today an empty seat reads Seat 2, Played by the game, with no picture. The same seat gets a face and one word. A friend who comes before the start takes the seat, and the crew gives it up.", f: (d) => `${head}<div class="pg">${back("Games together")}<h3>Keep the Fire</h3>
     <div class="seats">${seat(d, "you", "You", `<span class="tag">Starts the round</span>`)}${seat(d, "moss", "Moss", tagCrew)}${seat(d, "pebble", "Pebble", tagCrew)}<div class="seat open"><span>${ic("plus")}</span><span>Ask a friend</span></div></div>
     <p class="sub">Crew take the seats nobody fills. A round with crew is on no board.</p><div><button class="btn p" type="button" tabindex="-1">Start</button> <button class="btn q" type="button" tabindex="-1">${ic("link", 1)}Copy link</button></div></div>${keys("practice")}` },
   { h: "Compete on a quiet day", note: "Nothing is counted that is not there. The day's mark and the week's climb give the page something to join, each said to be the site's.", f: (d) => `${head}<div class="pg"><h3>Compete</h3>
     <div class="two"><div class="card"><div class="line"><span><b class="num">1,149</b> rating</span><button class="btn p" type="button" tabindex="-1">Play</button></div></div>
-    <div class="card"><h4>Today</h4><div class="line"><span>The day's mark<br><span class="sub">Lichen ${tagPacer} 46 wpm on today's text</span></span><button class="btn" type="button" tabindex="-1">Type it</button></div>
-      <div class="line"><span>The week's climb<br><span class="sub">5 texts. Marks at 30, 45, and 60. 2 typed.</span></span>${ic("chevron-right")}</div>
+    <div class="card"><h4>Today</h4><div class="line"><span>The day's mark<br><span class="sub">Lichen ${tagPacer} 46 wpm</span></span><button class="btn" type="button" tabindex="-1">Type it</button></div>
+      <div class="line"><span>This week<br><span class="sub">5 texts, 2 typed. Marks at 40 and 60.</span></span>${ic("chevron-right")}</div>
       <div class="line"><span>Race<br><span class="sub">Nobody else is racing now.</span></span>${ic("chevron-right")}</div></div></div>
     <div class="line"><span>Boards</span>${ic("chevron-right")}</div></div>${keys("compete")}` },
   { h: "Compete on a full day", note: "The same page with people on it. The marks step aside by the rule, and the pacers are one row, there for whoever wants them.", f: (d) => `${head}<div class="pg"><h3>Compete</h3>
@@ -304,7 +375,7 @@ const BOARDS = [
     <div class="card"><div class="line"><span>Acorn's speed</span><span class="num">12 wpm</span></div><div class="line"><span>Moss's speed</span><span class="num">Yours, 18 wpm</span></div></div>
     <p class="sub">Only your family and the pacers race here.</p><div><button class="btn p" type="button" tabindex="-1">Start</button></div></div>${keys("learn")}` },
 ];
-const frameOf = (b, w, t) => `<div><p class="cap">${w}, ${t}</p><div class="f" data-w="${w}" data-t="${t}">${b.f(t === "dark")}</div></div>`;
+const frameOf = (b, w, t) => `<div><p class="cap">${w}, ${t}</p><div class="f" data-w="${w}" data-t="${t}">${b.f(t === "dark", w)}</div></div>`;
 $("boards").innerHTML = BOARDS.map((b) => `<section><h2>${b.h}</h2><p class="note">${b.note}</p><div class="pair">${frameOf(b, 390, "light")}${frameOf(b, 390, "dark")}</div><div class="wide">${frameOf(b, 1440, "light")}</div><div class="wide">${frameOf(b, 1440, "dark")}</div></section>`).join("");
 function fit() {
   document.querySelectorAll('.f[data-w="1440"]').forEach((f) => {
@@ -314,6 +385,19 @@ function fit() {
 }
 addEventListener("resize", fit);
 setup(); fit(); setTimeout(fit, 300);
+
+/* The road in the boards: painted once for each frame, the race part way through, then left still. */
+const tick = () => new Promise((r) => requestAnimationFrame(r));
+(async () => {
+  for (const host of document.querySelectorAll(".stage[data-road]")) {
+    try {
+      const dark = host.closest(".f").dataset.t === "dark";
+      const rd = makeRoad(host, 82, dark, ["lichen", "pebble", "moss"], true);
+      const where = { you: 34, rival: 37, others: [31, 33] };
+      for (let i = 0; i < 36; i++) { rd.step(i < 30 ? 1 / 30 : 0, where); rd.draw(); if (i % 6 === 0) await tick(); }
+    } catch (e) { host.textContent = ""; }
+  }
+})();
 </script>
 </body>
 </html>

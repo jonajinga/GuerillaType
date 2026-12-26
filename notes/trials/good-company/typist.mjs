@@ -6,15 +6,18 @@
  * and plain arithmetic for its times, and no function whose last digit
  * may differ between engines.
  *
- * It makes a timeline and nothing else. It makes no keystroke log, it
- * imports nothing, and nothing here can reach the account service.
- * Every time it gives is a whole multiple of GRID milliseconds: the
- * mark of a timeline the site made.
+ * What it gives out is `pace`: where the hand stands five times a
+ * second, which is what a lane or a car needs and what a room passes on
+ * about a person. It gives out no key and no time of a key, so nothing
+ * it gives can be made into a keystroke log. It imports nothing.
+ *
+ * `type`, the keys themselves, is opened here for the trial to measure.
+ * The site's module would keep it inside and give out `pace`, `where`,
+ * and `finishMs` alone.
  *
  * A trial, kept out of the build. Written fresh for this plan. */
 
 export const MODEL = 1;
-export const GRID = 8;
 
 /* Draws. A string becomes a number; a number becomes a stream. */
 export function seedOf(text) {
@@ -82,7 +85,7 @@ export const MANNERS = {
   lead: { shape: [1.03, 1, 0.98], care: 0.975, wander: 0.8, pause: 0.6, form: 0.01 },
   careful: { shape: [1.08, 1, 0.94], care: 0.995, wander: 0.7, pause: 0.8, form: 0.015 },
   quick: { shape: [0.86, 1.02, 1.14], care: 0.94, wander: 1.3, pause: 1.2, form: 0.03 },
-  bursts: { shape: [1, 1, 1], care: 0.965, wander: 1.6, pause: 1.6, form: 0.025, burst: 1.8 },
+  late: { shape: [1.2, 0.98, 0.84], care: 0.965, wander: 1.4, pause: 1.6, form: 0.025, burst: 1.6, wait: 9 },
   new: { shape: [1.1, 1, 0.97], care: 0.95, wander: 1.2, pause: 1.6, form: 0.03 },
 };
 
@@ -95,7 +98,7 @@ export function finishMs(chars, wpm, manner, seed) {
   const m = MANNERS[manner] || MANNERS.steady;
   const swing = m.form ? (stream(seed ^ 0x51ed).u() * 2 - 1) * m.form : 0;
   const ms = (12000 * chars / wpm) * (1 + swing);
-  return Math.max(GRID, Math.round(ms / GRID) * GRID);
+  return Math.max(1, Math.round(ms));
 }
 
 /* The timeline. Returns { ms, events, keys, wrong, acc }.
@@ -162,11 +165,13 @@ export function type(text, { wpm = 40, manner = "steady", seed = 1, board = plai
     const ch = text[i];
     const first = i === wordStart;
     if (first) word = wordAt(i);
-    const { g, fast } = gapFor(i, ch, first);
+    const before = prev;
+    let { g, fast } = gapFor(i, ch, first);
+    if (i === 1 && m.wait) g += m.wait; // a late start
     const k = board(ch);
     let risk = 1 - (m.care + (1 - m.care) * 0.5 * e);
     if (fast) risk *= 1.5;
-    if (k && prev && k.finger === prev.finger) risk *= 1.3;
+    if (k && before && k.finger === before.finger) risk *= 1.3;
     const slip = i > 0 && ch !== " " && NEAR(ch, board) && r.u() < risk;
     if (!slip) {
       gaps.push([g, 0, i + 1, i + 1]);
@@ -193,7 +198,7 @@ export function type(text, { wpm = 40, manner = "steady", seed = 1, board = plai
     if (ch === " ") wordStart = i + 1;
     i++;
   }
-  /* Scale to the promised time, and set every moment on the grid. The
+  /* Scale to the promised time, in whole milliseconds. The
      first key falls at 0: a pacer's clock starts with its first key,
      as a person's does. */
   const total = finishMs(n, wpm, manner, seedOf(text) ^ seed);
@@ -201,11 +206,11 @@ export function type(text, { wpm = 40, manner = "steady", seed = 1, board = plai
   for (let j = 1; j < gaps.length; j++) sum += gaps[j][0];
   const events = [];
   let acc = 0;
-  let last = -GRID;
+  let last = -1;
   for (let j = 0; j < gaps.length; j++) {
     if (j > 0) acc += gaps[j][0];
-    let t = sum ? Math.round((acc / sum) * total / GRID) * GRID : 0;
-    if (t <= last) t = last + GRID;
+    let t = sum ? Math.round((acc / sum) * total) : 0;
+    if (t <= last) t = last + 1;
     last = t;
     events.push([t, gaps[j][1], gaps[j][2], gaps[j][3]]);
   }
@@ -213,8 +218,35 @@ export function type(text, { wpm = 40, manner = "steady", seed = 1, board = plai
   return { ms: last, promised: total, events, keys, wrong, acc: keys ? (keys - events.filter((ev) => ev[1] === 1).length) / keys : 1 };
 }
 
-/* Where a timeline stands at a moment: letters right so far, and
-   letters in the field. This is all a lane or a car needs. */
+/* What the site's module gives out: where the hand stands every EVERY
+   milliseconds, as [ms, letters right, letters in the field], and at
+   its last moment. */
+export const EVERY = 200;
+export function pace(text, opts = {}) {
+  const run = type(text, opts);
+  const samples = [];
+  let k = 0;
+  for (let t = 0; t < run.ms; t += EVERY) {
+    while (k < run.events.length && run.events[k][0] <= t) k++;
+    samples.push(k ? [t, run.events[k - 1][3], run.events[k - 1][2]] : [t, 0, 0]);
+  }
+  samples.push([run.ms, text.length, text.length]);
+  return { ms: run.ms, samples };
+}
+/* Where a pace stands at a moment, between two of its samples: `good`
+   letters right, as a lane draws it, and `slip`, whether a wrong letter
+   stands in the field. */
+export function where(samples, t) {
+  let lo = 0, hi = samples.length;
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (samples[mid][0] <= t) lo = mid + 1; else hi = mid; }
+  if (!lo) return { good: 0, slip: false };
+  const a = samples[lo - 1], b = samples[lo];
+  if (!b) return { good: a[1], slip: false };
+  const f = (t - a[0]) / (b[0] - a[0]);
+  return { good: a[1] + Math.max(0, b[1] - a[1]) * f, slip: a[2] > a[1] };
+}
+
+/* For the trial: where the keys themselves stand at a moment. */
 export function at(events, t) {
   let lo = 0, hi = events.length;
   while (lo < hi) { const mid = (lo + hi) >> 1; if (events[mid][0] <= t) lo = mid + 1; else hi = mid; }

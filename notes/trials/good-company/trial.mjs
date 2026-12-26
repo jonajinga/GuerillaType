@@ -9,7 +9,7 @@
  *
  * It prints a table and ends with a failure if a check does not hold. */
 
-import { type, at, finishMs, plainBoard, MANNERS, GRID, seedOf } from "./typist.mjs";
+import { type, at, pace, where, finishMs, plainBoard, MANNERS, seedOf } from "./typist.mjs";
 
 const WORDS = "the of and to a in is it you that was for on are with as they be at one have this from or had by but what all were we when your can said there use each which do how their if will up other about out many then them so some would make like into time has look two more go see no way could my than first been who its now find long down day did get come made may water river morning garden quiet yellow window letter branch thunder question journey bright simple between because through another picture mountain remember together children important beautiful".split(" ");
 
@@ -29,13 +29,13 @@ const sd = (a) => { const m = mean(a); return Math.sqrt(mean(a.map((x) => (x - m
 const fails = [];
 const check = (name, ok, said) => { if (!ok) fails.push(name + ": " + said); return ok ? "yes" : "NO"; };
 
-/* 1. The promised time is kept, and every moment is on the grid. */
+/* 1. The promised time is kept. */
 const SPEEDS = [10, 15, 20, 30, 40, 52, 60, 80, 100, 120, 150];
 const rows = [];
 for (const wpm of SPEEDS) {
   const gapsAll = [];
   const cls = { other: [], same: [], finger: [] };
-  let off = 0, grid = true, accs = [], wrongs = 0, keys = 0, lag = [], firsts = [], inner = [], worst = 0;
+  let off = 0, accs = [], wrongs = 0, keys = 0, lag = [], firsts = [], inner = [], worst = 0;
   for (let s = 0; s < 60; s++) {
     const text = textOf(s, 50);
     const manner = Object.keys(MANNERS)[s % 6];
@@ -48,7 +48,6 @@ for (const wpm of SPEEDS) {
     let prevT = 0, prevKey = null;
     const g = [];
     for (const [t, kind, pos, good] of run.events) {
-      if (t % GRID) grid = false;
       if (kind === 0 && pos === good && pos > 1) {
         const gap = t - prevT;
         g.push(gap);
@@ -77,14 +76,13 @@ for (const wpm of SPEEDS) {
     wpm, gap: Math.round(mean(gapsAll)), med: Math.round(median(gapsAll)), cv: +(sd(gapsAll) / mean(gapsAll)).toFixed(2),
     other: Math.round(mean(cls.other)), same: Math.round(mean(cls.same)), finger: Math.round(mean(cls.finger)),
     first: +(mean(firsts) / mean(inner)).toFixed(2), acc: +(mean(accs) * 100).toFixed(1), lag: +mean(lag).toFixed(2),
-    off, worst: +(worst * 100).toFixed(1), grid,
+    off, worst: +(worst * 100).toFixed(1),
   });
 }
 console.table(rows);
 
 const fast = rows.filter((r) => r.wpm >= 60), slow = rows.filter((r) => r.wpm <= 20);
-console.log("The time promised is the time taken, to one step of the grid:", check("time", rows.every((r) => r.off <= GRID), "off by more than a step"));
-console.log("Every moment is on the grid:", check("grid", rows.every((r) => r.grid), "a moment off the grid"));
+console.log("The time promised is the time taken, to the millisecond:", check("time", rows.every((r) => r.off <= 1), "off by more than one"));
 console.log("The speed on the label is the speed typed, within 3.5 percent:", check("label", rows.every((r) => r.worst <= 3.5), "a label off"));
 console.log("Gaps lean right, the middle below the mean, at every speed:", check("skew", rows.every((r) => r.med < r.gap), "not skewed"));
 console.log("A practiced hand: the other hand is quickest, then another finger, then the same finger:", check("pairs", fast.every((r) => r.other < r.same && r.same < r.finger), "order broken"));
@@ -101,7 +99,7 @@ const b = JSON.stringify(type(t1, { wpm: 47, manner: "quick", seed: 3 }).events)
 const c = JSON.stringify(type(t1, { wpm: 47, manner: "quick", seed: 4 }).events);
 console.log("The same text and seed, the same timeline:", check("same", a === b, "differs"));
 console.log("Another seed, another timeline:", check("other", a !== c, "the same"));
-console.log("Its mark, to hold against another machine:", seedOf(a).toString(16));
+console.log("A sum of it, to hold against another machine:", seedOf(a).toString(16));
 
 /* 3. A mended mistake never leaves a wrong letter standing at the end,
       and the cursor never runs backward past what is right. */
@@ -117,7 +115,23 @@ for (let s = 0; s < 200; s++) {
 }
 console.log("Every run ends with the whole text right, in order of time:", check("sound", sound, "a run ended wrong"));
 
-/* 4. What it costs. */
+/* 4. What is given out: a place five times a second, never a key. It
+      ends where the keys end, never runs backward, and holds too few
+      moments to be a log of the keys. */
+let coarse = true;
+for (let s = 0; s < 100; s++) {
+  const text = textOf(s + 900, 30);
+  const o = { wpm: 30 + (s % 12) * 10, manner: Object.keys(MANNERS)[s % 6], seed: s };
+  const p = pace(text, o), keys = type(text, o);
+  if (p.ms !== keys.ms || where(p.samples, p.ms).good !== text.length) coarse = false;
+  let g = -1;
+  for (let t = 0; t <= p.ms; t += 37) { const w = where(p.samples, t).good; if (w < g - 1e-9) coarse = false; g = w; }
+  if (o.wpm >= 70 && p.samples.length >= keys.keys) coarse = false;
+  if (p.samples.some((x) => x.length !== 3)) coarse = false;
+}
+console.log("What is given out is a place five times a second, in order, ending right:", check("coarse", coarse, "a pace went wrong"));
+
+/* 5. What it costs. */
 const long = textOf(99, 100);
 const t0 = performance.now();
 let bytes = 0;
