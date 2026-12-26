@@ -2,6 +2,14 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: a show in Fireworks swells toward its finale (2026-12-26)
+
+- The theme SHOW is in G major, which the booms are tuned to, and its chords use five notes, so any rocket that joins agrees with any of them. While the music plays, `join` rises by those five and not by semitones.
+- The first act is silent but for its bursts: a show's first word on a slow phone is held to 60 ms, and nothing is added to it. mood() says `hush` there. The player now obeys a hush that stands at the first key, and a theme's `rise` says how slowly it then comes in.
+- `progress` under 0 means no drum yet. The end is played three seconds before the last fireworks are over, as the sky goes dark. Endless has no music.
+- The Settings guide no longer says that game music begins with the first key.
+- `game-music` watches a show act by act, and `game-music-keys` measures its third act and finale.
+
 ## Release 1016: All Hands has music (2026-12-26)
 
 - The theme VOYAGE is in C major, the key of the game's bells, at the gait of an engine. Its chords keep off the notes that the bells and the chord for a leg made would rub against.

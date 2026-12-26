@@ -32,13 +32,14 @@ import { SETS, OWN, LOW, LINE_PIECES, OUR_FIGURES, shellFor, lineFor } from "./f
 import { shellSvg } from "./fireworks-shapes.js";
 import { PLACES, FINALE_WORDS } from "./fireworks-lines.js";
 import { howNow } from "./how-now.js";
-import { show, SHELLS, SHELL_ROWS, FUSES, shellFeat, multOf, cleanCareer, afterShow, called } from "./fireworks-rules.js";
+import { show, ACTS, ACT_S, SHELLS, SHELL_ROWS, FUSES, shellFeat, multOf, cleanCareer, afterShow, called } from "./fireworks-rules.js";
 import { PACE } from "./pace.js";
 import { keptOf } from "./kept.js";
 import { lastedText } from "./lasted.js";
 import { ruleText } from "../util/speed-unit.js";
 import { getActive } from "../profiles.js";
 import { reducedMotion } from "../util/motion.js";
+import { SHOW } from "./score/themes.js";
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const fmt = (n) => Math.round(n).toLocaleString("en-US");
@@ -62,6 +63,8 @@ const staged = (id) => ON_STAGE[id] || id;
 /* Endless goes on through the evening, the night, and the year. */
 const PASSES = [{ hour: "dusk", season: "summer" }, { hour: "night", season: "summer" }, { hour: "night", season: "fall" }, { hour: "dawn", season: "fall" }, { hour: "dusk", season: "winter" }, { hour: "night", season: "winter", weather: "snow" }, { hour: "dawn", season: "spring" }, { hour: "night", season: "spring" }];
 const passOf = (part) => ({ weather: "clear", ...PASSES[(part - 1) % PASSES.length] });
+/* The notes of rockets that join, while the music plays: the five its chords use. */
+const JOINS = [0, 2, 4, 7, 9, 12], ENDS_S = 3;
 const REPLAY_ACTS_S = 13, REPLAY_FINALE_S = 5;
 
 /* A show with an end, and the modes it took the place of (src/_data/games.js). */
@@ -71,6 +74,9 @@ let last = null;                 // the show just ended, for its end card
 export default {
   id: "fireworks",
   sounds,
+  /* The bursts are the music of the first act. An endless show has no finale to
+     swell toward, and has none (plans/games-score.md). */
+  score: (mode) => (mode === "endless" ? null : SHOW),
   ownsLine: true,
   needed: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ .",
   hud: (mode) => [...(mode === "endless" ? [{ id: "time", label: "Time" }, { id: "crowd", label: "Crowd" }] : [{ id: "act", label: "Act" }]), { id: "score", label: "Score" }],
@@ -87,6 +93,7 @@ export default {
     const art = await drawing(place.id), pace = api.pace || PACE.start;
     const rand = api.rand || Math.random;
     const sound = (name, how) => api.sound(name, how);
+    const tuned = () => api.score.chord() !== null;
     const between = (a, b) => a + rand() * (b - a);
     const { stage, line } = api;
     const typed = document.getElementById("gx-typed");
@@ -171,7 +178,7 @@ export default {
         seen.add(pick.id);
         typedWords.push({ id: pick.id, word: plain, colors, letter: pick.letter || plain.slice(-1) || "g" }); if (typedWords.length > 60) typedWords.shift();
         tell("throw", { id: pick.id, x, y: tall + between(-0.03, 0.05), from, size: Math.min(1.25, 0.72 + 0.045 * letters), colors, letter: pick.letter || plain.slice(-1) || "g", word: plain, held: true, lead });
-        if (volley > 1) sky.after(lead, () => sound("join", { combo: volley - 1 }));
+        if (volley > 1) sky.after(lead, () => sound("join", tuned() ? { combo: JOINS[Math.min(volley - 1, 5)], shift: 0 } : { combo: volley - 1 }));
       },
       /* A line finished: a piece on the ground, by how much of it was clean. */
       salute() {
@@ -190,7 +197,7 @@ export default {
       },
       off({ volley, mult, points }) {
         tell("off");
-        sound("setOff");
+        sound("setOff", tuned() ? { shift: 0 } : {});
         sky.cheer(2);
         const grand = owned.filter((id) => id !== "comet"), great = volley >= 10 ? OUR_FIGURES[figures++ % OUR_FIGURES.length] : volley >= 6 && grand.length ? staged(grand[Math.floor(rand() * grand.length)]) : ["brocade", "silver-willow", "chrysanthemum"][Math.floor(rand() * 3)];
         /* The great one stands on the other side of the sky from the words to
@@ -323,6 +330,18 @@ export default {
         api.streak(s.chain);
         paint();
         return res;
+      },
+      /* Soft chords in the second act, the drums one by one in the third, a pulse
+         as the finale is named, and all of it from there. It ends with the last
+         light. */
+      mood() {
+        const third = s.act === ACTS - 1, after = s.phase !== "acts";
+        return {
+          hush: !after && s.act === 0,
+          progress: after ? 1 : third ? Math.min(0.99, Math.max(0, s.typed / ACT_S - s.act)) : -1,
+          danger: after ? 0.9 : 0, last: s.phase === "finale" || s.phase === "close",
+          over: s.phase === "close" && s.closeAt - s.t < ENDS_S ? true : undefined,
+        };
       },
       afterKey() { nextKey(); },
       ownSlips: true,

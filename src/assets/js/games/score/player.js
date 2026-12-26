@@ -3,7 +3,8 @@
    (score/notes.js) in and out:
 
      danger    0 to 1   the pulse, and how loud it is
-     progress  0 to 1   one drum more at each third, in a theme with drums
+     progress  0 to 1   one drum more at each third, in a theme with drums;
+                        under 0, no drum yet
      last      yes, no  the quicker beat and the bright line
 
    ONE BEAT. All layers of a theme are of one length and keep to one count from
@@ -32,7 +33,7 @@ const TICK = 120, SOON = 0.06, IN = 0.03, REST = 0.42;
 const NEAR = [0.45, 0.28], STAYS = 8, SETTLES = 30, SINKS = 24, EASED = 0.4;
 
 export function createPlayer({ bus, compose, quiet = () => false, steps = [0, 1 / 3, 2 / 3] }) {
-  let c = null, out = null, deck = null, on = true, held = false, typed = false, timer = 0, first = 0, silent = false;
+  let c = null, out = null, deck = null, on = true, held = false, typed = false, timer = 0, first = 0, silent = false, rests = false;
   let now = { danger: 0, progress: 0, last: false };
   const kept = new Map(), coming = new Map(), log = [];
   let lastAt = 0, falls = 0;
@@ -55,7 +56,7 @@ export function createPlayer({ bus, compose, quiet = () => false, steps = [0, 1 
   }
   function load(name, music) {
     if (!lay()) return null;
-    const d = { name, beat: music.beat, beats: music.beats, layers: {}, start: 0, shut: 0, level: music.level, win: buffer(music.win, music.rate), loss: buffer(music.loss, music.rate), all: null };
+    const d = { name, beat: music.beat, beats: music.beats, layers: {}, start: 0, shut: 0, level: music.level, rise: music.rise || 0.3, win: buffer(music.win, music.rate), loss: buffer(music.loss, music.rate), all: null };
     d.all = fader(out);
     for (const [k, v] of Object.entries(music.layers)) d.layers[k] = { buf: buffer(v, music.rate), f: fader(d.all.g), src: null, since: -99, on: false };
     return d;
@@ -71,7 +72,7 @@ export function createPlayer({ bus, compose, quiet = () => false, steps = [0, 1 
     if (!deck || deck.name !== want) deck = load(want, kept.get(want));
     if (!deck) return;
     const d = deck, t = c.currentTime + 0.1;
-    d.start = t; setBy(d); silent = false; d.open = false; wake(d, t, 1.6);
+    d.start = t; setBy(d); silent = rests; d.open = false; wake(d, t, 1.6);
     if (!timer) timer = setInterval(tick, TICK);
   }
   /* The whole of it, heard and not: silenced, its loops are stopped, and the
@@ -86,7 +87,7 @@ export function createPlayer({ bus, compose, quiet = () => false, steps = [0, 1 
   function tick() {
     const d = deck; if (!d || !d.start) return;
     if (!open()) { sleep(d); return; }
-    if (!d.open) { if (c.currentTime > d.shut) { setBy(d); wake(d, next()[0], 0.3); } return; }
+    if (!d.open) { if (c.currentTime > d.shut) { setBy(d); wake(d, next()[0], log.length ? 0.3 : d.rise); } return; }
     const [t, n] = next(), L = d.layers;
     const turn = (k, yes, much = 1, bar = false) => {
       const l = L[k]; if (!l) return;
@@ -123,7 +124,7 @@ export function createPlayer({ bus, compose, quiet = () => false, steps = [0, 1 
       return coming.get(name);
     },
     /* Loads the way out and the loops for the round's first theme. */
-    ready() { typed = false; falls = 0; now = { danger: 0, progress: 0, last: false }; silent = false; if (ending) { try { ending.stop(); } catch { /* it had ended */ } ending = null; } if (deck) { drop(deck, 0.1); deck = null; } log.length = 0; if (lay() && kept.get(want)) deck = load(want, kept.get(want)); ready = true; },
+    ready() { typed = false; rests = false; falls = 0; now = { danger: 0, progress: 0, last: false }; silent = false; if (ending) { try { ending.stop(); } catch { /* it had ended */ } ending = null; } if (deck) { drop(deck, 0.1); deck = null; } log.length = 0; if (lay() && kept.get(want)) deck = load(want, kept.get(want)); ready = true; },
     key() { if (typed || !ready) return; typed = true; if (first) return; const mine = first = {}; requestAnimationFrame(() => setTimeout(() => { if (first === mine) begin(); }, 30)); },
     /* Another place in the same round. */
     async move(t) {
@@ -139,7 +140,7 @@ export function createPlayer({ bus, compose, quiet = () => false, steps = [0, 1 
     chord() { return playing() && c.currentTime >= deck.start ? Math.floor((c.currentTime - deck.start) / deck.beat / 8) % 4 : null; },
     get tones() { const i = this.chord(); return i === null ? null : kept.get(deck.name).chords[i]; },
     /* Heard again, where the same theme goes on. */
-    rest(v) { if (v) this.hush(); else if (deck) silent = false; },
+    rest(v) { rests = v; if (v) this.hush(); else if (deck) silent = false; },
     hush() { if (!deck || !deck.start || silent) return; silent = true; sleep(deck, 0.09); log.push([c.currentTime, "hush", true]); },
     /* True if the score plays the end, so that the game's own stays quiet. */
     end(won) { first = 0; ready = false; clearInterval(timer); timer = 0; if (!deck || !deck.start || !on || held || quiet() || !bus()) { if (deck) drop(deck, 0.1); return false; } if (!silent) this.hush(); const t = c.currentTime + REST; ending = shot(won ? deck.win : deck.loss, t, deck.level); log.push([t, won ? "win" : "loss", true]); drop(deck, 0.12); deck = null; return true; },
