@@ -26,6 +26,7 @@
      BASE_URL=http://localhost:8765 npm run rooms
      SHOTS=<folder> also keeps pictures. */
 import { existsSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import { chromium } from "./lib/gate-browser.mjs";
@@ -73,6 +74,10 @@ async function raid() {
   const [a, f] = [await signIn(A, B, service.api, "room-a@example.com"), await signIn(F, B, service.api, "room-b@example.com")];
   for (const [p, h] of [[A, f.handle], [F, a.handle]]) await p.evaluate(async ([u]) => { await fetch(u, { method: "POST", credentials: "include" }); }, [`${service.api}/friends/${h}`]);
 
+  /* The friend chooses a body, as a person does on their picture's page: the room is to carry it to the maker's page. */
+  const BODY = "b1:oak:kkkkk:moss:-:-:ready";
+  await F.evaluate(async ([u, body]) => { await fetch(u, { method: "PUT", credentials: "include", headers: { "content-type": "application/json" }, body: JSON.stringify({ body }) }); }, [`${service.api}/me/body`, BODY]);
+
   await G.goto(`${B}/games/together/?room=ZZZZ-ZZZ2`);
   chk(await wait(G, () => document.getElementById("tg-note").textContent === "This room is not open."), "A. a link to no room says so");
   await A.goto(`${B}/games/together/`);
@@ -110,6 +115,9 @@ async function raid() {
   chk(offered[0] === "Join as a guest" && /or sign in/.test(offered[1]), "B. a link offers nothing to press until the page knows who opened it", offered);
   await look(G, "2-asked");
   await must(A, () => document.querySelectorAll(".tg-seat__note").length === 3 && [...document.querySelectorAll(".tg-seat__note")].filter((e) => e.textContent !== "Played by the game").length === 2);
+  /* How a seat looks comes in a message of its own before the room (workers/api/src/play/seats.ts), and the page remembers it where every place reads a person's look. */
+  const bodies = await A.evaluate(async ([h, mine]) => { const v = new URL(document.querySelector('script[src*="/assets/js/main.js"]').src).search, w = await import(`/assets/js/social/worn.js${v}`); return [w.bodyBy(h), w.bodyBy(mine)]; }, [f.handle, a.handle]);
+  chk(bodies[0] === BODY && bodies[1] === "", "A. the room tells the maker's page the body its friend chose, and names no body for a person who chose none", bodies);
   const before = (await seats(A)).filter((x) => x[1] !== "Played by the game").length;
   await G.click("#tg-go");
   const all = await wait(A, () => ![...document.querySelectorAll(".tg-seat__note")].some((e) => e.textContent === "Played by the game"));
@@ -198,9 +206,22 @@ async function tug() {
 /* The raid was started twice and the rope once: three, all this service
    allows in a day. */
 /* Keep the Fire, one fire side by side: two people by a link, a whole night. */
+/* An orangutan in a teal bandana (og/picture.js, pictureId). */
+const PIC = "m:head:original:teal:orangutan";
 async function fire() {
   const A = await person("keeper", { viewport: { width: 1440, height: 900 }, colorScheme: "dark" }), F = await person("other");
-  await signIn(A, B, service.api, "room-f@example.com"); await signIn(F, B, service.api, "room-g@example.com");
+  await signIn(A, B, service.api, "room-f@example.com");
+  const friend = await signIn(F, B, service.api, "room-g@example.com");
+  /* The friend is an orangutan in a teal bandana and a cap, with a copper coat: as themselves at the fire. The
+     cap is held by the account, as it is once it is bought. */
+  const LOOK = { pic: PIC, worn: ["head-cap"], body: "b1:oak:kkkkk:russet:-:-:ready" };
+  const held = spawnSync(process.execPath, [join(ROOT, "workers", "api", "node_modules", "wrangler", "bin", "wrangler.js"), "d1", "execute", "guerillatype", "--local", "--persist-to", service.state, "--command",
+    `INSERT OR IGNORE INTO trade_holdings (user_id, item, serial, got_at, how) VALUES ('${friend.id}', 'head-cap', NULL, '2026-11-01T00:00:00.000Z', 'buy')`], { cwd: join(ROOT, "workers", "api"), encoding: "utf8", env: { ...process.env, CI: "1", WRANGLER_SEND_METRICS: "false" } });
+  const put = (path, body) => F.evaluate(async ([u, b]) => (await fetch(u, { method: "PUT", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) })).status, [service.api + path, body]);
+  const dressed = [held.status, await put("/me/picture", { pic: LOOK.pic }), await put("/me/worn", { worn: LOOK.worn }), await put("/me/body", { body: LOOK.body })];
+  /* The keeper has a walnut coat of their own, and the plain picture. */
+  await A.evaluate(async ([u, b]) => { await fetch(u, { method: "PUT", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }); }, [service.api + "/me/body", { body: "b1:oak:kkkkk:chestnut:-:-:ready" }]);
+  chk(dressed.join() === "0,200,200,200", "J. the friend has a picture, a cap the account holds, and a body of their own", dressed.join() + " " + (held.stderr || "").slice(-200));
   await A.goto(`${B}/games/together/?game=fire`);
   await A.click("#tg-make"); await A.waitForSelector("#tg-invite:not([hidden])", { timeout: 15000 });
   const code = new URL(A.url()).searchParams.get("room");
@@ -216,6 +237,8 @@ async function fire() {
   chk(sa.side === "the left" && sf.side === "the right" && sa.creatures.some((c) => c.seat === 1) && sf.creatures.some((c) => c.seat === 0), "J. each has a side of the wood, and sees the other's creatures", [sa.side, sf.side]);
   chk(sa.creatures.filter((c) => c.seat === 1 && c.p > 0.5).every((c) => c.dim) && sa.creatures.filter((c) => c.seat === 0).every((c) => !c.dim), "J. another side's creatures are dim among the trees, and one's own are plain");
   const same = (x, y) => { const mine = new Map(x.creatures.map((c) => [c.id, c.text])); return y.creatures.filter((c) => mine.has(c.id)).every((c) => mine.get(c.id) === c.text); };
+  /* The friends themselves at the fire: the keeper's page draws the friend from their picture, in what it wears and in their own body. */
+  chk(sa.people && sa.people[1] && sa.people[1].pic === LOOK.pic && sa.people[1].worn.join() === LOOK.worn.join() && sa.people[1].body === LOOK.body && sa.people[0].me && !sf.people[0].me && sa.sitters.length === 2, "J. each sits by the fire as themselves: the friend's picture, what it wears, and their own body reach the other's page", JSON.stringify(sa.people && sa.people[1]));
   chk(same(sa, sf) && sa.room.from === sf.room.from, "J. both browsers lay out the same night: the same words on the same creatures, from the same moment");
   await Promise.all([look(A, "11-fire"), look(F, "11-fire")]);
   /* The keeper types one of its own: the other sees it gone, and counted. */
@@ -236,16 +259,19 @@ async function fire() {
   await Promise.all([look(A, "11b-fire-held"), look(F, "11b-fire-held")]);
   for (const ch of half.text.slice(2)) await A.keyboard.type(ch, { delay: 40 });
   /* Both type to the end of the night: the nearest the fire that is theirs to type. */
-  const play = async (p) => {
+  /* With SHOTS, a picture of each page at a moment when the other sits facing out of the picture, which is where a person's own body is drawn. */
+  const shot = new Set();
+  const play = async (p, other) => {
     for (const t0 = Date.now(); Date.now() - t0 < 330000;) {
       const s = await snap(p);
       if (s.state === "end") return true;
+      if (process.env.SHOTS && !shot.has(p) && s.phase === "wave" && s.sitters && s.sitters[other] && /^front/.test(s.sitters[other].way)) { await p.screenshot({ path: join(process.env.SHOTS, `13-fire-front-${p.name}.png`) }); const q = ((await snap(p)).sitters || [])[other]; if (q && /^front/.test(q.way)) shot.add(p); /* else it turned as the picture was taken: the next time it faces out is tried */ }
       const all = s.creatures || [], held = all.find((c) => c.id === s.target), next = held || all.filter((c) => !c.dim && !c.held).sort((x, y) => x.p - y.p)[0];
       if (s.phase === "wave" && next) { await p.keyboard.press([...next.text][next.done]); await p.waitForTimeout(40); } else await p.waitForTimeout(60);
     }
     return false;
   };
-  const ended = await Promise.all([play(A), play(F)]);
+  const ended = await Promise.all([play(A, 1), play(F, 0)]);
   await Promise.all([A, F].map((p) => p.waitForSelector("#tg-end-card tbody tr", { timeout: 10000 }).catch(() => {})));
   const cards = await Promise.all([A, F].map((p) => p.evaluate(() => ({ title: document.getElementById("tg-end-title").textContent, big: document.getElementById("tg-end-big").textContent, cells: [...document.querySelectorAll("#tg-end-card tbody td")].map((c) => c.textContent).join(), again: document.getElementById("tg-again-text").textContent, played: document.querySelectorAll("#tg-end-card .tg-played").length }))));
   chk(ended.every(Boolean) && /till dawn|fire is out/.test(cards[0].title) && cards[0].title === cards[1].title && cards[0].big === cards[1].big, "J. the night ends for both at once, and both are told the same end", cards.map((c) => `${c.title}, ${c.big}`));

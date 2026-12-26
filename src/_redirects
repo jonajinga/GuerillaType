@@ -1256,3 +1256,6 @@
 # four). A splat, the tenth of the 100 dynamic rules Cloudflare Pages allows,
 # placed last because the town's pages above come first.
 /town/* /you/room/ 302
+# Weekly leagues are Rating's This week (plans/competing.md, release 4).
+/leagues /rating/#week 301
+/leagues/ /rating/#week 301

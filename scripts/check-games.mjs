@@ -90,6 +90,7 @@
           (and games-words, games-sky, games-more, games-frames;
           GAMES=catch,race on any of them runs those games only) */
 import { fastest, inTime, lateness, sharpLines } from "./lib/stage-flash.mjs";
+import { judging, leave } from "./lib/yardstick.mjs";
 import { readFileSync, readdirSync } from "node:fs";
 import { chromium, THIRD_PARTY_HOSTS } from "./lib/gate-browser.mjs";
 import sharp from "sharp";
@@ -109,6 +110,7 @@ const guideIds = new Set([...(await (await fetch(B + GUIDE_ALL)).text()).matchAl
 process.env.GAMES_PARTS ||= "catch, boss";
 let pass = 0, fail = 0;
 const chk = (ok, name, detail = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${detail !== "" ? "  " + String(detail).slice(0, 260) : ""}`); ok ? pass++ : fail++; };
+const timed = judging(chk);
 
 const ALL_GAMES = [
   { id: "catch", url: "/practice/game/", modes: [["classic", "catch-classic-90"], ["sprint", "catch-sprint"], ["defuse", "catch-defuse-90"], ["classic-endless", "catch-classic"], ["defuse-endless", "catch-defuse"]] },
@@ -1112,14 +1114,14 @@ if (has("catch")) {
    since they are measured alone. */
 if (has("frames")) {
   const r = await lateness(browser, B + "/practice/game/");
-  chk(r.keys > 15 && inTime(r, 50), "I. catch: at 390 by 500, slowed four times, a key is seen in time", JSON.stringify(r));
+  timed(r.keys > 15 && inTime(r, 50), "I. catch: at 390 by 500, slowed four times, a key is seen in time", JSON.stringify(r), r.reads);
   /* The same on a screen with three pixels to the point, and how sharp the
      stage is there: the cart and its rider were once drawn at 1.2. */
   const s3 = await lateness(browser, B + "/practice/game/", { dots: 3 });
-  chk(s3.keys > 15 && inTime(s3, 50), "I. catch: and at three pixels to the point", JSON.stringify(s3));
+  timed(s3.keys > 15 && inTime(s3, 50), "I. catch: and at three pixels to the point", JSON.stringify(s3), s3.reads);
   for (const [ok, what, r2] of await sharpLines(browser, B + "/practice/game/")) chk(ok, `I. catch: ${what}`, JSON.stringify(r2));
 }
 
 await browser.close();
 console.log(`\n${pass} passed, ${fail} failed`);
-process.exit(fail ? 1 : 0);
+leave(fail, timed.owed);

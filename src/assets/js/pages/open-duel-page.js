@@ -507,7 +507,7 @@ async function offerReplay(d) {
 
 function takerView(d) {
   const them = d.maker.handle;
-  try { import("../social/person.js").then((m) => { m.fillDisc($("od-disc"), them, d.maker.pic, d.maker.rankNo, undefined, PROVEN); $("od-disc").hidden = false; }); } catch {}
+  try { import("../social/person.js").then((m) => { m.fillDisc($("od-disc"), them, d.maker.pic, d.maker.rankNo, undefined, PROVEN); $("od-disc").hidden = false; }); import("../social/body-stand.js").then((m) => m.standBody(document.querySelector("[data-od-body]"), them, d.maker.pic)); } catch {}
   fromLine(d);
   if (d.me) {
     const a = Number(d.me.wpm) || 0, b = Number(d.maker.wpm) || 0;

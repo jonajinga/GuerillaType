@@ -43,6 +43,7 @@
 
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-punctuation-storm.mjs */
 import { fastest, inTime, lateness, sharpLines } from "./lib/stage-flash.mjs";
+import { judging, leave } from "./lib/yardstick.mjs";
 import { chromium } from "./lib/gate-browser.mjs";
 import { pathToFileURL, fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
@@ -51,6 +52,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const B = (process.env.BASE_URL || "http://127.0.0.1:8765").replace(/\/$/, "");
 let pass = 0, fail = 0;
 const chk = (ok, name, extra = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${extra !== "" ? "  " + String(extra).slice(0, 300) : ""}`); ok ? pass++ : fail++; };
+const timed = judging(chk);
 
 /* The scoring rule as the page states it, written out again. */
 const puncts = (s) => (String(s).match(/[^A-Za-z0-9 ]/g) || []).length;
@@ -451,10 +453,10 @@ console.log("\n## 13. Flashes");
    40 ms, and the slowest twentieth in under 100. */
 {
   const r = await lateness(browser, B + "/practice/storm/");
-  chk(r.keys > 15 && inTime(r), "at 390 by 500, slowed four times, a key is seen in time", JSON.stringify(r));
+  timed(r.keys > 15 && inTime(r), "at 390 by 500, slowed four times, a key is seen in time", JSON.stringify(r), r.reads);
   for (const [ok, what, r2] of await sharpLines(browser, B + "/practice/storm/", { far: 2, wide: true })) chk(ok, what, JSON.stringify(r2));
 }
 
 await browser.close();
 console.log(`\n${pass} passed, ${fail} failed`);
-process.exit(fail ? 1 : 0);
+leave(fail, timed.owed);

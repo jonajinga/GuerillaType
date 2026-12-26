@@ -25,7 +25,8 @@
      H. A tune: every word has its note, the last word has the last one, and
         each string is in tune, by the one table of pitches; typed, each word
         sounds its own note once, a wrong key sounds nothing, and with the
-        sounds off nothing of it is even loaded.
+        sounds off nothing of it is even loaded. A round is heard again from
+        the last page in even time, and can be stopped.
 
    A to C are node only; the rest needs a served build. It cannot read the
    sources: that a sentence is true is the second reader's signature.
@@ -38,7 +39,7 @@ import { beatsOf, countWords, linesOf, stateAt } from "../src/assets/js/story/sh
 import { momentOf } from "../src/assets/js/story/last-run.js";
 import { heard, labelOf, lineAt, mendsOf, named } from "../src/assets/js/story/mend.js";
 import { afterAnswers, afterCheck, dueUnits, mark, questionsFor, tidy, SHORT, TERM_DAYS, UNIT_DAYS } from "../src/assets/js/story/check.js";
-import { PITCH, isPitch, pluck, tuneOf } from "../src/assets/js/story/tune.js";
+import { PITCH, isPitch, render, strikes, tuneOf } from "../src/assets/js/story/tune.js";
 import { isBlocked } from "../src/assets/js/engine/wordfilter.js";
 
 const B = process.env.BASE_URL || "", DAY = 864e5, J = JSON.stringify;
@@ -51,9 +52,9 @@ const PUBLIC = /^https:\/\/([\w-]+\.)*(gov|nih\.gov|nasa\.gov|nps\.gov|who\.int|
    for the rule that true is 1 and false is 0: no public body's page was found that says so. And it has the
    standards of the Internet, pages of the body that keeps the web's, and a short history of the web, each
    by its own address. Music has a book of 1914 on how music is written down, and a French songbook of the
-   nineteenth century, for its tune. No point about how sound behaves stands on the first alone (plans/music.md). */
+   nineteenth century, for its tune, and a dictionary of music of the 1880s on the round. No point about how sound behaves stands on the first alone (plans/music.md). */
 const RFC = "https://www.rfc-editor.org/rfc/rfc";
-const BOOKS = { music: ["https://www.gutenberg.org/ebooks/19499", "https://www.gutenberg.org/ebooks/42711"], computers: ["https://www.gutenberg.org/ebooks/15114", `${RFC}1983`, `${RFC}791`, `${RFC}9293`, `${RFC}1034`, `${RFC}9110`, `${RFC}3986`, `${RFC}8446`, "https://www.w3.org/help/", "https://www.w3.org/MarkUp/Guide/", "https://www.w3.org/TR/webarch/", "https://home.cern/science/computing/the-birth-of-the-web/short-history-web/"], writing: ["https://en.wikisource.org/wiki/The_Elements_of_Style", "https://archive.org/details/123457_1928", "https://archive.org/details/123457_1973"] };
+const BOOKS = { music: ["https://www.gutenberg.org/ebooks/19499", "https://www.gutenberg.org/ebooks/42711", "https://en.wikisource.org/wiki/A_Dictionary_of_Music_and_Musicians/Round"], computers: ["https://www.gutenberg.org/ebooks/15114", `${RFC}1983`, `${RFC}791`, `${RFC}9293`, `${RFC}1034`, `${RFC}9110`, `${RFC}3986`, `${RFC}8446`, "https://www.w3.org/help/", "https://www.w3.org/MarkUp/Guide/", "https://www.w3.org/TR/webarch/", "https://home.cern/science/computing/the-birth-of-the-web/short-history-web/"], writing: ["https://en.wikisource.org/wiki/The_Elements_of_Style", "https://archive.org/details/123457_1928", "https://archive.org/details/123457_1973"] };
 const MOST_WORDS = 16, MOST_KB = 25;
 /* A word spoken of as a word stands in quotation marks, so that "They" comes right after a sentence is no
    mistake to the eye. In the subject about writing, a few shapes show one that is bare: a small word that opens
@@ -113,21 +114,23 @@ for (const { s, u } of UNITS) {
   chk(!badMend.length, "a sentence at fault is never right, each answer listed is, and one that is not known is not called wrong", badMend.map((q) => q.seen).join(" | "));
   chk(u.check.every((q) => !q.part || (q.seen || "").length > 20), "a numbered part is told in words as well");
   if (story.tune) {
-    const { notes, words } = story.tune, all = tuneOf(story), counted = all.filter((x) => x && x.at !== undefined);
+    const { notes, words, round } = story.tune, all = tuneOf(story), counted = all.filter((x) => x && x.at !== undefined);
     const lost = Object.keys(words).filter((w) => { const [l, i] = w.split("."); return !lines[l - 1] || (i !== "*" && !lines[l - 1].split(" ")[i - 1]); });
-    chk(all.length === countWords(story) && !lost.length && notes.every(([n, d]) => isPitch(n) && d > 0) && Object.values(words).every((x) => isPitch(x) || ["loud", "soft", "long", "short", "knock", "drum", "rest"].includes(x)), "H. every word has its note, or its reason for having none", lost.join());
+    chk(all.length === countWords(story) && !lost.length && notes.every(([n, d]) => isPitch(n) && d > 0) && Object.values(words).every((x) => x.split("+").every(isPitch) || ["loud", "soft", "long", "short", "knock", "drum", "rest"].includes(x)), "H. every word has its note, or its reason for having none", lost.join());
     /* A letter that stands alone is the name of a tone, but for an A that begins a sentence. */
     let at = 0;
-    const mute = lines.flatMap((l) => l.split(" ").map((w, i) => [w.replace(/\W/g, ""), i, all[at++]])).filter(([w, i, x]) => /^[A-G]$/.test(w) && (i ? !(x && x.how === "bare" && x.note[0] === w) : x && x.how === "bare"));
+    const mute = lines.flatMap((l) => l.split(" ").map((w, i) => [w.replace(/\W/g, ""), i, all[at++]])).filter(([w, i, x]) => /^[A-G]$/.test(w) && (i || w !== "A" ? !(x && x.how === "bare" && x.note[0] === w) : x && x.how === "bare"));
     chk(!mute.length, "H. a letter that names a tone sounds it", mute.map(([w]) => w).join());
-    chk(counted.length % notes.length === 0 && counted.at(-1) === all.at(-1), "H. the last word sounds the last note of the tune", `${counted.length} notes of a tune of ${notes.length}`);
+    /* A round goes by beats, and its first voice ends the tune with the last word. */
+    const beats = all.filter((x) => x && x.how === "round"), long = notes.reduce((n, x) => n + x[1], 0);
+    chk(counted.length % notes.length === 0 && (round ? beats.length % long === 0 && beats.length === linesOf(story).slice(round.line - 1).join(" ").split(" ").length && beats.at(-1) === all.at(-1) : counted.at(-1) === all.at(-1)), "H. the last word sounds the last note of the tune", `${counted.length} notes of a tune of ${notes.length}`);
     /* The pitch of a string as it is heard: how long the wave takes to come round twenty times. */
-    const off = [...new Set(all.filter((x) => x && x.note).map((x) => x.note))].map((n) => {
-      const x = pluck(PITCH(n)), at = (k) => { let sum = 0; for (let i = 8820; i < 26460; i++) sum += x[i] * x[i + k]; return sum; }, turn = (44100 * 20) / PITCH(n);
+    const off = [...new Set(all.filter(Boolean).flatMap((x) => strikes(x).map((y) => y.id)).filter((id) => isPitch(id.split(" ").at(-1))))].map((id) => {
+      const n = id.split(" ").at(-1), x = render(id), at = (k) => { let sum = 0; for (let i = 8820; i < 26460; i++) sum += x[i] * x[i + k]; return sum; }, turn = (44100 * 20) / PITCH(n);
       let best = 0, k = 0;
       for (let j = Math.floor(turn * 0.97); j <= turn * 1.03; j++) { const a = at(j); if (a > best) { best = a; k = j; } }
       const [a, b, c] = [at(k - 1), best, at(k + 1)];
-      return [n, 1200 * Math.log2(turn / (k + (a - c) / (2 * (a - 2 * b + c))))];
+      return [id, 1200 * Math.log2(turn / (k + (a - c) / (2 * (a - 2 * b + c))))];
     });
     chk(off.every(([, cents]) => Math.abs(cents) < 3), "H. each string is in tune", off.map(([n, c]) => `${n} ${c.toFixed(1)}`).join());
   }
@@ -135,11 +138,11 @@ for (const { s, u } of UNITS) {
      words sound is on the staff they are typed under. */
   const drawn = [...scene.svg.matchAll(/data-tone="(\S+) (\S+) (\S+) (\S+)"/g)].map((m) => [m[1], ...m.slice(2).map(Number)]);
   if (drawn.length) {
-    const step = (n) => "CDEFGAB".indexOf(n[0]) + 7 * n[1] - 30, red = [...scene.css.matchAll(/\[data-at="([A-G]\d)"\] \.\w+-red\{opacity:1;transform:translate\([\d.]+px,([\d.]+)px\)/g)].map((m) => [m[1], Number(m[2]), drawn[0][2], drawn[0][3]]);
+    const step = (n) => "CDEFGAB".indexOf(n[0]) + 7 * n.at(-1) - 30, red = [...scene.css.matchAll(/\[data-at="([A-G]\d)"\] \.\w+-red\{opacity:1;transform:translate\([\d.]+px,([\d.]+)px\)/g)].map((m) => [m[1], Number(m[2]), drawn[0][2], drawn[0][3]]);
     const alone = [...new Set(tuneOf(story).filter((x) => x && x.how === "bare").map((x) => x.note))], up = [...new Set(red.map((x) => x[0]))].sort((a, b) => step(a) - step(b));
     const off = [...drawn, ...red].filter(([n, y, base, h]) => Math.abs(y - (base - step(n) * h)) > 0.11);
-    chk((!alone.length || red.length > 0) && !off.length, "H. every note stands where its letter does", off.join(" | "));
-    chk(alone.every((n) => up.includes(n)) && up.every((n, i) => !i || PITCH(n) > PITCH(up[i - 1])), "H. a letter that sounds is shown on the staff, and a higher note is a higher pitch", J([alone, up]));
+    chk(!off.length, "H. every note stands where its letter does", off.join(" | "));
+    chk(alone.every((n) => (up.length ? up : drawn.map((x) => x[0])).includes(n)) && up.every((n, i) => !i || PITCH(n) > PITCH(up[i - 1])), "H. a letter that sounds is shown on the staff, and a higher note is a higher pitch", J([alone, up]));
   }
   chk(u.check.every((q) => !lines.some((l) => tidy(l) === tidy(q.ask)) && q.why && q.term), "no question repeats a sentence, and each says why");
 }
@@ -355,7 +358,7 @@ else {
       });
       await p.goto(`${B}/courses/unit/?c=${s4.id}&u=${n4}`, { waitUntil: "load" });
       await p.waitForSelector("#story[data-ready]");
-      const all = tuneOf(u4.story), text = linesOf(u4.story).join(" "), want = all.filter(Boolean).map((x) => x.note || x.how);
+      const all = tuneOf(u4.story), text = linesOf(u4.story).join(" "), want = all.filter(Boolean).flatMap((x) => strikes(x).map((y) => y.id));
       if (on) await readUntil(() => p.evaluate(() => performance.getEntriesByType("resource").some((r) => /story\/tune\.js/.test(r.name))), Boolean);
       await p.click("#story-go");
       await p.waitForTimeout(600);
@@ -373,7 +376,7 @@ else {
       await readUntil(() => read(p), (r) => r.state === "study" && r.ask);
       const loads = asked.length;
       const got = await p.evaluate(async (ids) => {
-        const m = await import("/assets/js/story/tune.js"), of = new Map(ids.map((id) => [(id === "knock" || id === "drum" ? m[id]() : m.pluck(m.PITCH(id))).slice(300, 340).join(), id]));
+        const m = await import("/assets/js/story/tune.js"), of = new Map(ids.map((id) => [m.render(id).slice(300, 340).join(), id]));
         return window.__heard.map((h) => [of.get(h.print) || "?", h.wait]);
       }, [...new Set(want)]);
       await c.close();
@@ -385,6 +388,45 @@ else {
         [half < 40, `H. ${name}: a note comes with the word's last key, in the frame after it`, `half of them within ${half && half.toFixed(1)} ms`],
       ];
     })),
+    ...UNITS.filter((x) => x.u.story.tune && x.u.story.tune.round).map(({ s: s5, u: u5, n: n5 }) => async () => {
+      /* The round once more, in even time, from the last page (story/hear-round.js). */
+      const c = await browser.newContext({ serviceWorkers: "block" }), p = await c.newPage(), name = u5.story.title;
+      await p.goto(`${B}/courses/`, { waitUntil: "load" });
+      await edit(p, { courseUnits: { [u5.id]: { typed: "2026-12-01T00:00:00.000Z" } } });
+      await p.addInitScript(() => {
+        window.__heard = [];
+        const start = AudioBufferSourceNode.prototype.start;
+        AudioBufferSourceNode.prototype.start = function (at) { window.__heard.push([this.buffer.getChannelData(0).slice(300, 340).join(), at]); return start.call(this, at); };
+      });
+      await p.goto(`${B}/courses/unit/?c=${s5.id}&u=${n5}`, { waitUntil: "load" });
+      await p.waitForSelector("#story[data-ready]");
+      await p.click("#unit-again");
+      for (let r = await read(p); r.state === "study"; r = await read(p)) await answer(p, u5.check.find((x) => x.ask === r.ask).answer);
+      const button = p.locator("#unit-hear"), beat = () => p.evaluate(() => Number(document.querySelector("#story-picture svg").dataset.beat));
+      const there = await readUntil(() => button.isVisible(), Boolean), all = tuneOf(u5.story).filter((x) => x && x.how === "round"), last5 = await beat();
+      await button.click();
+      const says = await button.textContent(), begun = await readUntil(beat, (v) => v === 1);
+      await readUntil(() => button.textContent(), (v) => v !== "Stop", { timeout: (all.length + 12) * 500 });
+      const after = [await button.textContent(), await beat()], want = all.flatMap((x) => strikes(x).map((y) => [y.id, (x.beat + y.late) * 0.5]));
+      const got = await p.evaluate(async (ids) => {
+        const m = await import("/assets/js/story/tune.js"), of = new Map(ids.map((id) => [m.render(id).slice(300, 340).join(), id]));
+        return window.__heard.map(([print, at]) => [of.get(print) || "?", at - window.__heard[0][1]]);
+      }, [...new Set(want.map((x) => x[0]))]);
+      await button.click();
+      await readUntil(beat, (v) => v === 2);
+      await button.click();
+      const stopped = [await button.textContent(), await readUntil(beat, (v) => v === last5), await p.evaluate(() => window.__heard.length)];
+      await p.waitForTimeout(900);
+      const quiet = await p.evaluate(() => window.__heard.length);
+      await p.click("#story-sound");
+      const off = await button.isVisible();
+      await c.close();
+      return [
+        [there && says === "Stop" && begun === 1 && J(after) === J(["Hear the round", last5]), `H. ${name}: the round is heard again from the last page, and the picture follows and comes back`, J([there, says, begun, after, last5])],
+        [got.length === want.length && got.every(([id, at], i) => id === want[i][0] && Math.abs(at - want[i][1]) < 0.002), `H. ${name}: each voice in even time, half a second to a beat`, J(got.filter(([id, at], i) => !want[i] || id !== want[i][0] || Math.abs(at - want[i][1]) >= 0.002).slice(0, 4))],
+        [stopped[0] === "Hear the round" && stopped[1] === last5 && quiet === stopped[2] && !off, `H. ${name}: it can be stopped, and with the sounds off it is not offered`, J([stopped, quiet, off])],
+      ];
+    }),
     (async () => {
       const out = [];
       for (const theme of ["light", "dark"]) {

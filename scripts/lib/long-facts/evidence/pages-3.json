@@ -1,0 +1,498 @@
+{
+ "batch": "pages-3",
+ "facts": {
+  "lf-animals-0125": {
+   "text": "1400e5506e0b66c5ee753f346a09ae8774cd095b135a3ad7dec1f45e1005cb1a",
+   "revision": "1391113309",
+   "article": "001dd5622a62918f09f8073049a1c97ee2b8a79c79cc5866113d0199fbd5287d",
+   "source": "5a82bd9dce7da3fa93457360d31f12a7c9c66152a7278ead94b70c1aa2789d34",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0126": {
+   "text": "a68147b843ae1bae34a5a7da701a07b726af48ff1f24c2a104eb2861239fda76",
+   "revision": "1391781431",
+   "article": "53c60007521d5673f5b91fe83e46b4969905bc335232fb06935207e0c09ca3d9",
+   "source": "5a82bd9dce7da3fa93457360d31f12a7c9c66152a7278ead94b70c1aa2789d34",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1810",
+     "quote": "impacts, commencing on Macquarie Island in 1810, have resulted in major changes to"
+    }
+   ]
+  },
+  "lf-animals-0127": {
+   "text": "4ab02da623da1f08280a4e63e86fcb2fe587fa103836eb3cab5b36c1510f9976",
+   "revision": "1392424453",
+   "article": "827bdb322c511418ccf7b3cdea49cbbeff123787168caf03b4f780c14dde733b",
+   "source": "bc67a50771c643f9683c20241e6d138318204d13d2ea6fde9b74a5a6cfadf456",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "96",
+     "quote": "species, 90% endemism) and land snails (96 species, 95% endemism). The marine life"
+    },
+    {
+     "in": "95",
+     "quote": "endemism) and land snails (96 species, 95% endemism). The marine life of Socotra"
+    }
+   ]
+  },
+  "lf-animals-0128": {
+   "text": "ec102e4de70972f30ddc28ff3eb1a53718ed254f69376a84be656f5f3caf4339",
+   "revision": "1392550052",
+   "article": "ac8d7e818155443d305cc52962cf574cb7f709c2bc2c44d9b5036b7575f6e409",
+   "source": "bc67a50771c643f9683c20241e6d138318204d13d2ea6fde9b74a5a6cfadf456",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "192",
+     "quote": "populations of land and sea birds (192 bird species, 44 of which breed"
+    },
+    {
+     "in": "44",
+     "quote": "and sea birds (192 bird species, 44 of which breed on the islands"
+    },
+    {
+     "in": "85",
+     "quote": "which breed on the islands while 85 are regular migrants), including a number"
+    },
+    {
+     "in": "22",
+     "quote": "the identification by Birdlife International of 22 Important Bird Areas on Socotra. Socotra"
+    }
+   ]
+  },
+  "lf-animals-0129": {
+   "text": "209dbb23ab1b142ee392400145f156699434e12bcce9e368e4253ba2c9db2caf",
+   "revision": "1391295370",
+   "article": "5debb827fd42f2001e5b8d4f0132b7db362a86ab8ec0d2e8cefdf1dec26b70b2",
+   "source": "560411395e90060c51f4f3d2976b00dade978b8beadd324f3d80833fbfead7c9",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "9.8 kilometers",
+     "quote": "the property is connected via a 9.8 km elephant corridor to the Lewa Wildlife"
+    }
+   ]
+  },
+  "lf-earth-0078": {
+   "text": "6bcbd2c57460b4aaa754cfa4d686f48af9f7a3466c8205148412ebb5f23cb048",
+   "revision": "1391781431",
+   "article": "53c60007521d5673f5b91fe83e46b4969905bc335232fb06935207e0c09ca3d9",
+   "source": "5a82bd9dce7da3fa93457360d31f12a7c9c66152a7278ead94b70c1aa2789d34",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "two",
+     "quote": "Island has outstanding universal value for two reasons. First, it provides a unique"
+    }
+   ]
+  },
+  "lf-earth-0079": {
+   "text": "d974ff7d4469d80c8fe4e2efc66d673d856482400e93a284ba6204c897503f22",
+   "revision": "1388511857",
+   "article": "768d56cecd5ca722ffa50eb0d330fbc1fd4fc37e11aa097b3b92aa642f21a1a1",
+   "source": "5a82bd9dce7da3fa93457360d31f12a7c9c66152a7278ead94b70c1aa2789d34",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-earth-0080": {
+   "text": "9033332a0a68af7919f7c6077449f2e91e83910cfb372a2bdce067085f284fdd",
+   "revision": "1371992913",
+   "article": "483f2c92b280e1d92e5d35b871bd30af016ed593193cafeae5c4ff90a7307b70",
+   "source": "e3963772f17d4e8a1a582b59705031486ab2c63bcc4b163d572ce951f0f6633b",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "155",
+     "quote": "Lut Desert some are up to 155 m high and their ridges can"
+    },
+    {
+     "in": "40 kilometers",
+     "quote": "can be followed for more than 40 km. The wind also strips hard rocky"
+    }
+   ]
+  },
+  "lf-earth-0081": {
+   "text": "5bfb7bbd07ef44dae9ae55067eb9af44615c89da9ac9dc281c73b178a0866883",
+   "revision": "1390458797",
+   "article": "3397a58e5b3253fa31ee5b374e270f9c6493faeac58405e9bdfb229a613b2146",
+   "source": "e3963772f17d4e8a1a582b59705031486ab2c63bcc4b163d572ce951f0f6633b",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "475",
+     "quote": "active dunes some reaching heights of 475 m and are amongst the largest"
+    }
+   ]
+  },
+  "lf-earth-0082": {
+   "text": "413264b7a04bbd6088f2461e428621a0b717dde9b4f0d626619cbc6779ff83ea",
+   "revision": "1379244391",
+   "article": "b4b30e4cd08db3ad4a8a5e52edb85eac119e609901a0992056e181b284d19fa8",
+   "source": "e3963772f17d4e8a1a582b59705031486ab2c63bcc4b163d572ce951f0f6633b",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "12",
+     "quote": "of the basin, nebkhas form to 12 m or more in height, arguably"
+    }
+   ]
+  },
+  "lf-earth-0083": {
+   "text": "80a3e476d4fc54c2167c0a157c16dae100cd6e6ea482072d4b80ce000f38eb00",
+   "revision": "1389884217",
+   "article": "23721236d84615a196bbd6c065ec0a36312851c70784a8bceb3d7cb9a6a239ea",
+   "source": "e3963772f17d4e8a1a582b59705031486ab2c63bcc4b163d572ce951f0f6633b",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-earth-0084": {
+   "text": "923f0f7c75060916250da7bc3bcfcbbe6f7b9722f332ae022583e7d127781ace",
+   "revision": "1392776742",
+   "article": "891c3373fb9e40ec8eeaef6f92243467f8c4dd181207a2e838dc265416118bf2",
+   "source": "560411395e90060c51f4f3d2976b00dade978b8beadd324f3d80833fbfead7c9",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "3.1",
+     "quote": "which during its period of activity (3.1-2.6 million years ago) is thought to"
+    },
+    {
+     "in": "2.6 million",
+     "quote": "which during its period of activity (3.1-2.6 million years ago) is thought to have"
+    },
+    {
+     "in": "6,500",
+     "quote": "is thought to have risen to 6,500 m. There are 12 remnant glaciers"
+    },
+    {
+     "in": "5,199",
+     "quote": "km from the Kenyan coast. At 5,199 m, Mount Kenya is the second"
+    }
+   ]
+  },
+  "lf-earth-0085": {
+   "text": "5ad4925ce32d4a5c58d274b5a66ec022b150a90e9fd996e2f239478910a517d8",
+   "revision": "1392776742",
+   "article": "891c3373fb9e40ec8eeaef6f92243467f8c4dd181207a2e838dc265416118bf2",
+   "source": "560411395e90060c51f4f3d2976b00dade978b8beadd324f3d80833fbfead7c9",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-earth-0086": {
+   "text": "0ee428f3bd007aa24985d6744dc35ac6554513d13b4e04dd224d3ff7d4b183a2",
+   "revision": "1366154909",
+   "article": "4d5d377cd877a264e9efe8094605bfeaa1203c2de7a8583bc0127e340beb4693",
+   "source": "10fbf7fe24a4e3c57c04824a29a93d56209e410f47526acac5a3bd21044bd7e6",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-earth-0087": {
+   "text": "b7e0749772bcf0a4a80e7b0113f94ec29b1f187cf896d624a2f944c76c0cb47f",
+   "revision": "1366154909",
+   "article": "4d5d377cd877a264e9efe8094605bfeaa1203c2de7a8583bc0127e340beb4693",
+   "source": "10fbf7fe24a4e3c57c04824a29a93d56209e410f47526acac5a3bd21044bd7e6",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "60 degrees Celsius",
+     "quote": "of almost 100 degrees Celsius (from –60 °C in winter to +40 °C in"
+    }
+   ]
+  },
+  "lf-fossils-0033": {
+   "text": "9f1f110d05ace0dd9b2ec4506eb10e12dc1f11695bfb7d2039c59637bb6a7f32",
+   "revision": "1391245522",
+   "article": "c9b8a912e7e7a63be749cd1dded258e059bb5e4f6f365b8e30d2199b72ca64f5",
+   "source": "10fbf7fe24a4e3c57c04824a29a93d56209e410f47526acac5a3bd21044bd7e6",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-geography-0010": {
+   "text": "e6b7f8cb1268ada1091563770b9c976c21b9344d2ec0ef5380f4f302be8991ef",
+   "revision": "1393158703",
+   "article": "6dc048ce0684efb1a7995876ce7f8c486b1b581e9d3d459210c84a03f69d98c4",
+   "source": "e3963772f17d4e8a1a582b59705031486ab2c63bcc4b163d572ce951f0f6633b",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-geography-0011": {
+   "text": "40b2f47cc4b9e90bd2228a213d46d6476273a4f5fd7e0009f6ba5e1f4053da2c",
+   "revision": "1338143000",
+   "article": "cd0efd3a18860a45fd9456126179101b197dbcfde864bc1d1105da68cce1711b",
+   "source": "560411395e90060c51f4f3d2976b00dade978b8beadd324f3d80833fbfead7c9",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-history-0103": {
+   "text": "fd8e84b4fcda08960adbf7b6d920ed57d14bd527d93b084e202cf63d594ddfda",
+   "revision": "1391424286",
+   "article": "429f4502eedc00b0416cac6b5621974990fabe10e5c0aebb745afef88563034e",
+   "source": "41b1285eb2fa5197cf0ac4c1faaefdf63aeb354b72dd05235d3b80050d3f5672",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1893",
+     "quote": "Alberto de Palacio and completed in 1893. The 45-m-high bridge with its span"
+    },
+    {
+     "in": "1937",
+     "quote": "during the Spanish Civil War from 1937 to 1941, a period when the"
+    },
+    {
+     "in": "1941",
+     "quote": "Spanish Civil War from 1937 to 1941, a period when the damage suffered"
+    }
+   ]
+  },
+  "lf-history-0104": {
+   "text": "e71dadd04920944864b947a5532f984591ad6275122204bb1fc5a6019b5994b1",
+   "revision": "1377941384",
+   "article": "55b4dd24a4ccd6a52c2b2b455360f1ac2d57814913492a3a32a966f1aa774394",
+   "source": "a8319a0239ad6891db388d388aa898c48a42dc69a9dbd430505ab4e6b559766d",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1854",
+     "quote": "of high mountains between 1848 and 1854, is one of the greatest feats"
+    }
+   ]
+  },
+  "lf-history-0105": {
+   "text": "300cb9f2ece14f4965c3b473793bb818444447f76a36ff6641c5ef24055cde23",
+   "revision": "1365860384",
+   "article": "cceb2da41a61a2429cd70c4ed0bc3c41e8ce7d9a8ded3f9a54356fbf8f272826",
+   "source": "96112be61cb93fd53f3fab08c57ff43435af5fa2b23d686cbf787d818740cc53",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-inventions-0064": {
+   "text": "b6bda1e459295e672921bb4cf40b000796b4de9ee24c6be23f3651dd51dd1f91",
+   "revision": "1392983110",
+   "article": "3afdade5f00b94d5a9654133a5b345ba1ef9bfb264dc13377a6615466696ce36",
+   "source": "cd53b234295e60836ff3c7e065a09334d7da4ce3d15f1afb72eaea5340b66850",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1667",
+     "quote": "engineering in modern times. Built between 1667 and 1694, it paved the way"
+    },
+    {
+     "in": "1694",
+     "quote": "modern times. Built between 1667 and 1694, it paved the way for the"
+    }
+   ]
+  },
+  "lf-inventions-0065": {
+   "text": "ebc5bb0e7ea050ff796e4a8930b2ea1d9b5c773417188f0b0685e9d0085a29cc",
+   "revision": "1356773229",
+   "article": "893d2c76c56e6004518248a4aee74377a007d9b51ef7cdd3cbf8945241e39fe1",
+   "source": "cd53b234295e60836ff3c7e065a09334d7da4ce3d15f1afb72eaea5340b66850",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-inventions-0066": {
+   "text": "db7cf4de7013e858a5ec3014e023f7dafbd0f98d4f91f239651aedffc89fffd9",
+   "revision": "1391424286",
+   "article": "429f4502eedc00b0416cac6b5621974990fabe10e5c0aebb745afef88563034e",
+   "source": "41b1285eb2fa5197cf0ac4c1faaefdf63aeb354b72dd05235d3b80050d3f5672",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-inventions-0067": {
+   "text": "1bca5f0710474410457568418a2cb7e75e70a33938155e36fbbc0f6db466b613",
+   "revision": "1384949640",
+   "article": "3e79a33cea142865c1d52a08cdcbba7762634b0d3bfe0433e35135dfede24889",
+   "source": "41b1285eb2fa5197cf0ac4c1faaefdf63aeb354b72dd05235d3b80050d3f5672",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1893",
+     "quote": "Alberto de Palacio and completed in 1893. The 45-m-high bridge with its span"
+    }
+   ]
+  },
+  "lf-inventions-0068": {
+   "text": "76f61c9e8aa073a3c7549988387f45a8a14c9604a05f43154f7f91e7a057e83b",
+   "revision": "1391424286",
+   "article": "429f4502eedc00b0416cac6b5621974990fabe10e5c0aebb745afef88563034e",
+   "source": "41b1285eb2fa5197cf0ac4c1faaefdf63aeb354b72dd05235d3b80050d3f5672",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "2011",
+     "quote": "tourism and the new port. In 2011, important engineering work was carried out"
+    }
+   ]
+  },
+  "lf-inventions-0069": {
+   "text": "da851d434eaf9610446a43566ea7ba15862a00c54bfcab8ba5c80d2f5157d90f",
+   "revision": "1381352800",
+   "article": "77bd41ffda4db1f9596fc78be1b57f143cd697d74f7dc99c8243f1434ef638df",
+   "source": "a8319a0239ad6891db388d388aa898c48a42dc69a9dbd430505ab4e6b559766d",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1848",
+     "quote": "41 km of high mountains between 1848 and 1854, is one of the"
+    },
+    {
+     "in": "1854",
+     "quote": "of high mountains between 1848 and 1854, is one of the greatest feats"
+    },
+    {
+     "in": "41 kilometers",
+     "quote": "Railway The Semmering Railway, built over 41 km of high mountains between 1848 and"
+    },
+    {
+     "in": "895",
+     "quote": "29 km over the pass at 895 m above sea level, and ends"
+    }
+   ]
+  },
+  "lf-inventions-0070": {
+   "text": "51115a433fbf94f873993031db1e4b2e926ade784e5168ad00fb02106da8b05b",
+   "revision": "1381735229",
+   "article": "0e7da69dfd680809d5acee9ba1975d840704e2b482a16aaba3a2ef360643679d",
+   "source": "a8319a0239ad6891db388d388aa898c48a42dc69a9dbd430505ab4e6b559766d",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1854",
+     "quote": "Semmering Railway, constructed between 1848 and 1854 over 41 km of high mountains,"
+    },
+    {
+     "in": "two",
+     "quote": "section of the whole route, the two-storey curving viaduct goes over the Kalte"
+    }
+   ]
+  },
+  "lf-inventions-0071": {
+   "text": "f6ceff22683717305f074d438bfe3f40941582c6b373969889ab54b226a8e1fd",
+   "revision": "1381352800",
+   "article": "77bd41ffda4db1f9596fc78be1b57f143cd697d74f7dc99c8243f1434ef638df",
+   "source": "a8319a0239ad6891db388d388aa898c48a42dc69a9dbd430505ab4e6b559766d",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1854",
+     "quote": "Semmering Railway, constructed between 1848 and 1854 over 41 km of high mountains,"
+    },
+    {
+     "in": "57",
+     "quote": "the viaducts and tunnel facings. The 57 two-storey attendants' houses, located at approximately"
+    },
+    {
+     "in": "700",
+     "quote": "two-storey attendants' houses, located at approximately 700 m intervals, are a very characteristic"
+    },
+    {
+     "in": "two",
+     "quote": "viaducts and tunnel facings. The 57 two-storey attendants' houses, located at approximately 700"
+    }
+   ]
+  },
+  "lf-inventions-0072": {
+   "text": "22a58604ff6d674b31d875c51627790edaac482a33b7659ce9106c765445819f",
+   "revision": "1379605454",
+   "article": "b249a03337204d69b44a888a7637ba9c4853130744cd0fd84de64b5535a8456d",
+   "source": "4a4ee3c83515dd9213db0ee9aa29ca2169baedbcd1f4006cf5f2c0232199ddff",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-inventions-0073": {
+   "text": "9fb6e6b41c3f8daa74fa83520d15485b42b0a9df05731f03d1eaf7d3cf744c6a",
+   "revision": "1376990395",
+   "article": "f139f6729319657b2295af53be29615f7f81dc738156c5082d2713b83a8b0e07",
+   "source": "4a4ee3c83515dd9213db0ee9aa29ca2169baedbcd1f4006cf5f2c0232199ddff",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-inventions-0074": {
+   "text": "c27c366dc6fd3252a04a2d6157cbba699975b77ae64431c99623a3a84aa8c835",
+   "revision": "1379605454",
+   "article": "b249a03337204d69b44a888a7637ba9c4853130744cd0fd84de64b5535a8456d",
+   "source": "4a4ee3c83515dd9213db0ee9aa29ca2169baedbcd1f4006cf5f2c0232199ddff",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-inventions-0075": {
+   "text": "fbfeb3ee66c45f9a7efd6d6c3ba34596d6cfd9b69dbf3a5fbf29e85842d6adff",
+   "revision": "1365739001",
+   "article": "29f322d47ce2fa27a09d77b4aae4e3330d97409458b3b02db1b8c1a83382f249",
+   "source": "96112be61cb93fd53f3fab08c57ff43435af5fa2b23d686cbf787d818740cc53",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-inventions-0076": {
+   "text": "4cc7b626e573cf5e67f2d53e9cdd2a7e218b4350903c19b90846f5628fc1fd54",
+   "revision": "1363314882",
+   "article": "8a9f06e33d996d86a36ec9a800fa354097ea7dd6083d06a9e74a1627b602d9f8",
+   "source": "96112be61cb93fd53f3fab08c57ff43435af5fa2b23d686cbf787d818740cc53",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "18 kilometers",
+     "quote": "Canal Situated in north-eastern Wales, the 18 kilometre long Pontcysyllte Aqueduct and Canal is"
+    }
+   ]
+  },
+  "lf-inventions-0077": {
+   "text": "76b8dd00af22c4d2f1cecd8496a46a017364373d6ad3ba9753e67fa0e7b93bd0",
+   "revision": "1390393924",
+   "article": "c6210fa91eabaea2d166278dc4b2ad31ceec76ff7bdae9f1870a9e2b569f104b",
+   "source": "96112be61cb93fd53f3fab08c57ff43435af5fa2b23d686cbf787d818740cc53",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-inventions-0078": {
+   "text": "933e8b78748031e0e85b7d9f53a4def6828674ba798dc050652d2c3431844f7e",
+   "revision": "1387936268",
+   "article": "d4bbf60cfbd3d4e9ef6730b1f9234d30c3de6bba439ea56a5e42e19632377ddd",
+   "source": "96112be61cb93fd53f3fab08c57ff43435af5fa2b23d686cbf787d818740cc53",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-plants-0072": {
+   "text": "f0005d73ed069fc7b9a0181a91455be71fa332920edb175f7ffc0cedf1712bbf",
+   "revision": "1392550052",
+   "article": "ac8d7e818155443d305cc52962cf574cb7f709c2bc2c44d9b5036b7575f6e409",
+   "source": "bc67a50771c643f9683c20241e6d138318204d13d2ea6fde9b74a5a6cfadf456",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "90",
+     "quote": "37% of Socotra’s 825 plant species, 90% of its reptile species and 95%"
+    }
+   ]
+  },
+  "lf-plants-0073": {
+   "text": "1dee8893749107832e9c02a875da18f52caabbc250e640f934d591e52a69ddf6",
+   "revision": "1392776742",
+   "article": "891c3373fb9e40ec8eeaef6f92243467f8c4dd181207a2e838dc265416118bf2",
+   "source": "560411395e90060c51f4f3d2976b00dade978b8beadd324f3d80833fbfead7c9",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "3,000",
+     "quote": "the south-west and north-east. Higher altitudes (2,500-3,000 m) are dominated by bamboo and"
+    },
+    {
+     "in": "4,500",
+     "quote": "sedges. Continuous vegetation stops at about 4,500 m although isolated vascular plants have"
+    }
+   ]
+  },
+  "lf-plants-0074": {
+   "text": "a8e69709fd9e0c853f16592858fa1a619d4d79427cb08129976a403df1fdaeca",
+   "revision": "1275503568",
+   "article": "d7b5ee6f141ffb07f3118acfbc67d046115842234a02804e16c810afe2256cfa",
+   "source": "cd53b234295e60836ff3c7e065a09334d7da4ce3d15f1afb72eaea5340b66850",
+   "shared8": 0,
+   "numbers": []
+  }
+ }
+}

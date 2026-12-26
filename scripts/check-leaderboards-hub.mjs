@@ -228,7 +228,7 @@ console.log("\n## G. Find a codename: the pure helpers (lb/find-field.js)");
     "service-board": ["mountFindField", "svc-find"], "game-boards-page": ["mountFindField", "lbg-find"], "endless-boards-page": ["mountFindField", "lbs-find"],
     "leagues-boot": ["local:", "wl-find"], "weekly-hour-boot": ["local:", "wh-find"], "most-improved-boot": ["local:", "mi-find"],
   };
-  const njkOf = { "leaderboards-boot": "leaderboards", "leaderboards-time-skill": "leaderboards", "rating-boot": "rating", "service-board": "leaderboards-service", "game-boards-page": "leaderboards-games", "endless-boards-page": "leaderboards-endless", "leagues-boot": "leagues", "weekly-hour-boot": "weekly-hour", "most-improved-boot": "most-improved" };
+  const njkOf = { "leaderboards-boot": "leaderboards", "leaderboards-time-skill": "leaderboards", "rating-boot": "rating", "service-board": "leaderboards-service", "game-boards-page": "leaderboards-games", "endless-boards-page": "leaderboards-endless", "leagues-boot": "rating", "weekly-hour-boot": "weekly-hour", "most-improved-boot": "most-improved" };
   const bad = Object.entries(pages).filter(([f, [a, id]]) => !read(`src/assets/js/pages/${f}.js`).includes(a) || !read(`src/assets/js/pages/${f}.js`).includes(id) || !read(`src/${njkOf[f]}.njk`).includes(`id="${id}"`)).map(([f]) => f);
   chk(!bad.length, "every board page mounts the field, in a host its template draws", bad.join(", "));
   const lb = read("src/leaderboards.njk");

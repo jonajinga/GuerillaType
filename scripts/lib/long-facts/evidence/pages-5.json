@@ -1,0 +1,456 @@
+{
+ "batch": "pages-5",
+ "facts": {
+  "lf-animals-0136": {
+   "text": "de0ca1c9008cbd104f7a4615c07be26651667d2d14293c52f2dd9ba39bbb9226",
+   "revision": "1390479109",
+   "article": "64347d3f3cc94d7d89d8674f765bfe1d1baf9fb486c21d558d3ae84a6bcd7f42",
+   "source": "b2c165ea0b6296eb76c0c2a37ca5cc35d9de29ca218908e27432374100eeaf10",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0137": {
+   "text": "6829c1736be12572ecb045bd3ff9b5c1e36910a97dfd223abc0285a4bd1d1984",
+   "revision": "1371006285",
+   "article": "82795006344b4e4b286fd3883f9ff1a0f24ca87de53187c3c8cb1562fabac5f6",
+   "source": "b2c165ea0b6296eb76c0c2a37ca5cc35d9de29ca218908e27432374100eeaf10",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-arts-0066": {
+   "text": "d330aee95940f701212ccc40797aec9b4fac1f38db2aa053ff079418992e20d6",
+   "revision": "1391548958",
+   "article": "e594ef37a10a95e134da5cac35df109a77e31d7a07f52b866ffe0312e831c619",
+   "source": "e97af75c964d8c5a074aa7f187b7d09b4db102742f377fd9ca879d1f694ef000",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-arts-0067": {
+   "text": "e5bc0552cdfaaff2c902223589dbd7b3d4861bfb17aeffb4aa9cd7d772b49689",
+   "revision": "1391421932",
+   "article": "06dac25ad2a50b7decaec77458cde268191e0249feb8b4cb4e412feb5b4781f1",
+   "source": "ffa171c55daeea324847f6c67d6b4a62e313df9a2b574a5f14969f8793dbd321",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-arts-0068": {
+   "text": "0031ce0fc82e6505a47b5048c99c6148854bbb60d466fb38f4ee9d1d8d841088",
+   "revision": "1391421932",
+   "article": "06dac25ad2a50b7decaec77458cde268191e0249feb8b4cb4e412feb5b4781f1",
+   "source": "ffa171c55daeea324847f6c67d6b4a62e313df9a2b574a5f14969f8793dbd321",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-chemistry-0016": {
+   "text": "cc720835f65ed58168a167d8afc181c85a188a7779394b9675068d1a657a9551",
+   "revision": "1383855930",
+   "article": "17f02351e7f41e047c640567f16c363aa91164baf7f0a97617f5844dba08af3b",
+   "source": "95a435cdd5a8d161354a3e3bd59d1a87efa7a6e4bdbdf21a3cfe556c4f5fcf3a",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "ten",
+     "quote": "amount of oxygen, up to about ten molecules of oxygen per million of"
+    }
+   ]
+  },
+  "lf-chemistry-0017": {
+   "text": "5fe097bd3870fd06dc7c6bc73fea257aad1a57905558e2f8269e90c0f561227e",
+   "revision": "1390659823",
+   "article": "3e798d68e3f4b9ce5955fd156916bc776c794aa61b4f24dce04a2437f9042242",
+   "source": "9fa0123af8bf67a2cb53f06ef2ed5eb4821946054beb70ab5981be997dd4e140",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "10,000",
+     "quote": "of dissolved salts, then one percent (10,000 divided by 1,000,000) of the weight"
+    },
+    {
+     "in": "35,000",
+     "quote": "the way, ocean water contains about 35,000 ppm of salt. Saline water is"
+    }
+   ]
+  },
+  "lf-earth-0094": {
+   "text": "b4244215c9757cd451e26a8a169ecfefddf785bf06dba93f9416ea61adc5ded3",
+   "revision": "1392476326",
+   "article": "1ab6bceb97a6843637d7fe53fbfb41907369ca78bd022ed07bb1b2d32b3d6db1",
+   "source": "c3c1fc9d1e42ab118fff3a7f359e202927af52aca5d3664b08a8bc5a31eb125e",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-earth-0095": {
+   "text": "2f60c816f22dad40c31ad42a8650fd2594bf68f3b430454d79ec6bbd862e2734",
+   "revision": "1390645429",
+   "article": "bd2c1f6b746f45d5e61233d73d8250e626f93f86c1b9b9a330c4f3797bd5b1fc",
+   "source": "95a435cdd5a8d161354a3e3bd59d1a87efa7a6e4bdbdf21a3cfe556c4f5fcf3a",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-earth-0096": {
+   "text": "4530b9abe8fa71dba5d958df751957e49c28aa07bed94d219b53f7bc26be8a1a",
+   "revision": "1384924420",
+   "article": "8666a0b5ec7c1fb229c5e58bce72bead7c6e7d315a76c856f6d1fb39646fcf35",
+   "source": "9fa0123af8bf67a2cb53f06ef2ed5eb4821946054beb70ab5981be997dd4e140",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "75",
+     "quote": "United States. In New Mexico, approximately 75 percent of groundwater is too saline"
+    },
+    {
+     "in": "1962",
+     "quote": "for most uses without treatment (Reynolds, 1962). Water in this area may have"
+    }
+   ]
+  },
+  "lf-earth-0097": {
+   "text": "552908aef6247cdc4710b41cabe5d4211eea84e1e18d567370e946203b28eaa2",
+   "revision": "1384924420",
+   "article": "8666a0b5ec7c1fb229c5e58bce72bead7c6e7d315a76c856f6d1fb39646fcf35",
+   "source": "9fa0123af8bf67a2cb53f06ef2ed5eb4821946054beb70ab5981be997dd4e140",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-earth-0098": {
+   "text": "7bf34212e91cf600ba9bdfddcefe9762cff83f86e9fe8f6870b20665c242dacb",
+   "revision": "1386586880",
+   "article": "c9a2dd8fb4b94d3fda888a7c3a096c6acbf08343905907f57c02521c88ef1978",
+   "source": "9fa0123af8bf67a2cb53f06ef2ed5eb4821946054beb70ab5981be997dd4e140",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-earth-0099": {
+   "text": "37202a0bf76c93c795d937641dff273d216fa12a0bd4a8233b211b29474f7f28",
+   "revision": "1391163289",
+   "article": "14095d429689f5a349e3656f887850c96db68eb84f426e76a42d26d31d996e9b",
+   "source": "9fa0123af8bf67a2cb53f06ef2ed5eb4821946054beb70ab5981be997dd4e140",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "2,500",
+     "quote": "in Colorado, water having up to 2,500 ppm of salt is used for"
+    }
+   ]
+  },
+  "lf-earth-0100": {
+   "text": "f7c7e09c8f87ef7c73ee44f5a6c39be29100e83426df2259aeb2bf1054a3ff58",
+   "revision": "1391477969",
+   "article": "1555396f7f55ea89cbca6ca68dee14943cce3b0cd622b2a9aae8992a5620798f",
+   "source": "b2c165ea0b6296eb76c0c2a37ca5cc35d9de29ca218908e27432374100eeaf10",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "125,000",
+     "quote": "land surface comprises ancient coral reef (~125,000 years old) which has been repeatedly"
+    }
+   ]
+  },
+  "lf-geography-0015": {
+   "text": "f8e71854754241d9ed0cfac9de2fc2d2a9c20c9c02a218eb03b4e87a894bd975",
+   "revision": "1391421932",
+   "article": "06dac25ad2a50b7decaec77458cde268191e0249feb8b4cb4e412feb5b4781f1",
+   "source": "ffa171c55daeea324847f6c67d6b4a62e313df9a2b574a5f14969f8793dbd321",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-geography-0016": {
+   "text": "0aafea262b2e804dd395a85fe88ed2fa1065cb15ce8acef42ee3617c789da13d",
+   "revision": "1386116025",
+   "article": "05a193b1d1733b2cf6fefc79c16a56aa3af556ea79076e52535891274c59c288",
+   "source": "7dfd37f25561e8042f44491173e8b6dd63e96c481d626d339dfcf6f4f62d8526",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-geography-0017": {
+   "text": "6ab5f379d5dcfa437f83cf681f15a6abf50308499cf8d4523732ad2e178cf0aa",
+   "revision": "1386116025",
+   "article": "05a193b1d1733b2cf6fefc79c16a56aa3af556ea79076e52535891274c59c288",
+   "source": "7dfd37f25561e8042f44491173e8b6dd63e96c481d626d339dfcf6f4f62d8526",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-geography-0018": {
+   "text": "3e1d0405f6f424aeb5d959cff8058caae5791904aa15a9836183eb011c3da5ef",
+   "revision": "1380747369",
+   "article": "0aee65d4099925703116b616269cc9f78b49ebf263a0f5172de8de550099059e",
+   "source": "2de533c79bdbc7d66a027d201c276e9b50fa6751500ccd16c33da252f5e2f2f0",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "7,000",
+     "quote": "peaks other than Mount Sagarmatha over 7,000 m the park is home to"
+    },
+    {
+     "in": "6,000",
+     "quote": "m) and an elevation range of 6,000 m Sagarmatha National Park (SNP) covers"
+    },
+    {
+     "in": "seven",
+     "quote": "dramatic mountains, glaciers, deep valleys and seven peaks other than Mount Sagarmatha over"
+    }
+   ]
+  },
+  "lf-geography-0019": {
+   "text": "c955c11c2578e4b52ea4236fee2c84661df8bfd77f49c3add74cebe87ee78434",
+   "revision": "1391161536",
+   "article": "1d253c2a2c2247209784e75a422fbf53fbf308e91dd5ab62063b6fd4611cb645",
+   "source": "2de533c79bdbc7d66a027d201c276e9b50fa6751500ccd16c33da252f5e2f2f0",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-geography-0020": {
+   "text": "587f2ef87fb84cc67eca361e6cd474d533ba59b4c3e72bd7cc7d59b27234e065",
+   "revision": "1380747369",
+   "article": "0aee65d4099925703116b616269cc9f78b49ebf263a0f5172de8de550099059e",
+   "source": "2de533c79bdbc7d66a027d201c276e9b50fa6751500ccd16c33da252f5e2f2f0",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "3,600",
+     "quote": "numbers of tourists visiting the property, 3,600 visitors in 1979 to over 25000"
+    },
+    {
+     "in": "1979",
+     "quote": "visiting the property, 3,600 visitors in 1979 to over 25000 in 2010, has"
+    },
+    {
+     "in": "25,000",
+     "quote": "3,600 visitors in 1979 to over 25000 in 2010, has immensely boosted the"
+    },
+    {
+     "in": "2010",
+     "quote": "in 1979 to over 25000 in 2010, has immensely boosted the local economy"
+    }
+   ]
+  },
+  "lf-geography-0021": {
+   "text": "1ec2a0704dad49e33bcce808db6ded0612d1deea22cace5e64c68d2b4b74c8e0",
+   "revision": "1391477969",
+   "article": "1555396f7f55ea89cbca6ca68dee14943cce3b0cd622b2a9aae8992a5620798f",
+   "source": "b2c165ea0b6296eb76c0c2a37ca5cc35d9de29ca218908e27432374100eeaf10",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "Four",
+     "quote": "Atoll The atoll is comprised of four large coral islands which enclose a"
+    }
+   ]
+  },
+  "lf-history-0107": {
+   "text": "471471e2a0a2bab8ecccb960ff00ddac92650427ec62fd1d8631f5a8d29bbc90",
+   "revision": "1390690567",
+   "article": "b4c0c53c3de255205a2be03727bc7d2e9609364911f7d4e9232aa85b5d38c891",
+   "source": "a7f9d1ee05399eaa2bc842f0981f4a8ab3385966a63432d3c546503d56966ef1",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1867",
+     "quote": "for three centuries, from 1576 to 1867. Ten years later, the Complex was"
+    },
+    {
+     "in": "1576",
+     "quote": "same location for three centuries, from 1576 to 1867. Ten years later, the"
+    },
+    {
+     "in": "three",
+     "quote": "continued in the same location for three centuries, from 1576 to 1867. Ten"
+    }
+   ]
+  },
+  "lf-history-0108": {
+   "text": "0c95c5c227d67e6ba84573aeb4ef81bc1b99e7107839cf96c12f9b85954e0fb5",
+   "revision": "1390689808",
+   "article": "5c314efd846c25ca7d6ac54d553e748a8e3eb9bacd706cb3a18e795c89e15e36",
+   "source": "a7f9d1ee05399eaa2bc842f0981f4a8ab3385966a63432d3c546503d56966ef1",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-history-0109": {
+   "text": "46d3bf1814e516396452f1e3be371953423c6af5269fd65355f6f7137e24e3d4",
+   "revision": "1390689808",
+   "article": "5c314efd846c25ca7d6ac54d553e748a8e3eb9bacd706cb3a18e795c89e15e36",
+   "source": "a7f9d1ee05399eaa2bc842f0981f4a8ab3385966a63432d3c546503d56966ef1",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-history-0110": {
+   "text": "e18f092fe6454762d5406249a9cbfd953628277c8da29150951392b5707e19ef",
+   "revision": "1390689808",
+   "article": "5c314efd846c25ca7d6ac54d553e748a8e3eb9bacd706cb3a18e795c89e15e36",
+   "source": "a7f9d1ee05399eaa2bc842f0981f4a8ab3385966a63432d3c546503d56966ef1",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1945",
+     "quote": "were damaged by a missile in 1945. The property does not suffer from"
+    },
+    {
+     "in": "1947",
+     "quote": "and the Complex was restored in 1947 after the 1576-1580 core and the"
+    }
+   ]
+  },
+  "lf-history-0111": {
+   "text": "a740adc8a4e35992aea7784fe2137887c65836d0401fa7708c732d12977d25e9",
+   "revision": "1391548958",
+   "article": "e594ef37a10a95e134da5cac35df109a77e31d7a07f52b866ffe0312e831c619",
+   "source": "e97af75c964d8c5a074aa7f187b7d09b4db102742f377fd9ca879d1f694ef000",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "two",
+     "quote": "stelae, Quirigua was one of only two cities to regularly erect monuments marking"
+    }
+   ]
+  },
+  "lf-history-0112": {
+   "text": "a1c7ea6b970824e2fe58a6e281fe9a7d21c89fb6c461b90fcdabf3061533d06e",
+   "revision": "1391548958",
+   "article": "e594ef37a10a95e134da5cac35df109a77e31d7a07f52b866ffe0312e831c619",
+   "source": "e97af75c964d8c5a074aa7f187b7d09b4db102742f377fd9ca879d1f694ef000",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-history-0113": {
+   "text": "975d3bb731a002bbb59c9dada632d4bc7f5b52c7bfdec22f9a6191cff4f636a8",
+   "revision": "1390746860",
+   "article": "b016adb2e32fe51bab89533bf7a8dfe8d281a8473ad2fd316155928da682e6d5",
+   "source": "ffa171c55daeea324847f6c67d6b4a62e313df9a2b574a5f14969f8793dbd321",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "2,000",
+     "quote": "the harsh climate. For at least 2,000 years, the city has played an"
+    }
+   ]
+  },
+  "lf-history-0114": {
+   "text": "1641c90772545cdd0a6264e91ab1779c1ce3210f833b00d1cbc45598f7589c71",
+   "revision": "1386116025",
+   "article": "05a193b1d1733b2cf6fefc79c16a56aa3af556ea79076e52535891274c59c288",
+   "source": "7dfd37f25561e8042f44491173e8b6dd63e96c481d626d339dfcf6f4f62d8526",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "four",
+     "quote": "Andes. The network is based on four main routes, which originate from the"
+    }
+   ]
+  },
+  "lf-history-0115": {
+   "text": "ebb5e44003d0f114068ba08c054d29441c615608c88acea57202caf8331c5bef",
+   "revision": "1386116025",
+   "article": "05a193b1d1733b2cf6fefc79c16a56aa3af556ea79076e52535891274c59c288",
+   "source": "7dfd37f25561e8042f44491173e8b6dd63e96c481d626d339dfcf6f4f62d8526",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-history-0116": {
+   "text": "f2b6a7bb7fbf1263b7b4a360e4ddfc372fbe55bf216a42f1ce5610d0c9d9c591",
+   "revision": "1386116025",
+   "article": "05a193b1d1733b2cf6fefc79c16a56aa3af556ea79076e52535891274c59c288",
+   "source": "7dfd37f25561e8042f44491173e8b6dd63e96c481d626d339dfcf6f4f62d8526",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-language-0006": {
+   "text": "6376dba0de6b583c043226be0bec1dfc77732a42e67ca32af3c452aefd493c14",
+   "revision": "1391312013",
+   "article": "74c547302c39d42cb4c61859dca1c6976b84343ddaeb275047e8bc7e6d570da8",
+   "source": "e97af75c964d8c5a074aa7f187b7d09b4db102742f377fd9ca879d1f694ef000",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-oceans-0074": {
+   "text": "a8dee85d11959065f69b37f0fae780fcd2fc71ed70f06a3ca48d0339e93b9b50",
+   "revision": "1390427665",
+   "article": "54902ab582d7bf9e6414751bbb57766a24ffd5bdab8435af8c0db9f406c71ef9",
+   "source": "c3c1fc9d1e42ab118fff3a7f359e202927af52aca5d3664b08a8bc5a31eb125e",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-oceans-0075": {
+   "text": "7a05549f1a21287a18df619049cc7f4f54c48624fe28f2e9681140378603febe",
+   "revision": "1391976521",
+   "article": "240b5afe1f54600be78ef096054039f0dc59ea9911f6f9d685a3053d4d20c315",
+   "source": "95a435cdd5a8d161354a3e3bd59d1a87efa7a6e4bdbdf21a3cfe556c4f5fcf3a",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-physics-0021": {
+   "text": "b6dcf5b325c746056fefa8646666cf3680794761e7f65357b426e80da2c087b3",
+   "revision": "1391145610",
+   "article": "8baf532174d2192c6575a83b471a82f76049a1b8f88ca14d26dac5ea4f2738bd",
+   "source": "3d9838b0f9f17c299797a4ee3242ee6e493099f3c22b8e62f015bb2b6be9f2a0",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-physics-0022": {
+   "text": "8e52f30ef541a242c8cfc6c6479006a19934592a328b59ed5862950ef4f62656",
+   "revision": "1387330469",
+   "article": "8c727809b2b0db03da254a10574ee7c95c99523bcde7ecfc9dd644133cb498fa",
+   "source": "3d9838b0f9f17c299797a4ee3242ee6e493099f3c22b8e62f015bb2b6be9f2a0",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-physics-0023": {
+   "text": "9addddf98e3250187b47610d04eb984c1e98301cc2206fc5cb4b7da7992fe4cd",
+   "revision": "1392332642",
+   "article": "c914e3a4c9f61732fb803b6f71247d1a87da00c7438942e2acea12b5a0c43615",
+   "source": "c3c1fc9d1e42ab118fff3a7f359e202927af52aca5d3664b08a8bc5a31eb125e",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "12",
+     "quote": "ovens work by using microwave about 12 centimeters in length to force water"
+    }
+   ]
+  },
+  "lf-physics-0024": {
+   "text": "e5d2fad9a87b0734118ffb09bb3a5445bfbd5470ed9bb46580b7d60b6636cb6f",
+   "revision": "1391958183",
+   "article": "c2cb8a475ddf916d7d08fd4f5f563d69786f8ee42a1890b406e927e6566eb2de",
+   "source": "c3c1fc9d1e42ab118fff3a7f359e202927af52aca5d3664b08a8bc5a31eb125e",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-space-0097": {
+   "text": "7a1deb738b8b58cb89d3a21dd0d8bb86ce78190a9d68dab15def66907fa7187a",
+   "revision": "1384268407",
+   "article": "a2ee054bacae8bb9c092237c5e2b5176cc35a63974d1c8e5f71c8851f7c47fac",
+   "source": "3d9838b0f9f17c299797a4ee3242ee6e493099f3c22b8e62f015bb2b6be9f2a0",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-space-0098": {
+   "text": "4c865d42b5b422975f55a8ba83a0561149980b24029647de9762aedffcea8de9",
+   "revision": "1383907974",
+   "article": "a3b2a7354293e4bd0840b58fc4303f9b7352922b3ed2ae15a7c40570ff1125be",
+   "source": "3d9838b0f9f17c299797a4ee3242ee6e493099f3c22b8e62f015bb2b6be9f2a0",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-space-0099": {
+   "text": "4524c62691ac14e00fbd2e1bb84e530284a7148b028a0e1a5238782602f39aaa",
+   "revision": "1393233717",
+   "article": "13818ed2ea415731623cc1c1eca8280f9aebc339b3c6ad3d0ba34d6ba9ff9e80",
+   "source": "3d9838b0f9f17c299797a4ee3242ee6e493099f3c22b8e62f015bb2b6be9f2a0",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1,000",
+     "quote": "are very energetic, with some emitting 1,000 times as much energy as the"
+    }
+   ]
+  },
+  "lf-space-0100": {
+   "text": "946efee1edc7f96e31422a80eb7e17c01736f0fd144992ee91367ed1e2b71c54",
+   "revision": "1390010918",
+   "article": "9684aecba5cdce1e82c2788b90d91ebc3d9c98f7d22608cc38ebaef614f0c68b",
+   "source": "c3c1fc9d1e42ab118fff3a7f359e202927af52aca5d3664b08a8bc5a31eb125e",
+   "shared8": 0,
+   "numbers": []
+  }
+ }
+}

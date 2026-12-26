@@ -663,14 +663,19 @@
   "title": "Visible Light",
   "publisher": "NASA",
   "url": "https://science.nasa.gov/ems/09_visiblelight/",
-  "checked": "2026-11-08",
+  "checked": "2026-12-26",
   "facts": [
    "physics-10",
    "physics-7",
    "physics-12",
    "physics-13",
    "physics-11",
-   "space-124"
+   "space-124",
+   "lf-earth-0077",
+   "lf-physics-0006",
+   "lf-physics-0007",
+   "lf-physics-0008",
+   "lf-physics-0009"
   ]
  },
  {
@@ -1886,6 +1891,152 @@
   ]
  },
  {
+  "title": "Namib Sand Sea",
+  "publisher": "UNESCO World Heritage Centre",
+  "url": "https://whc.unesco.org/en/list/1430/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-animals-0123",
+   "lf-earth-0074",
+   "lf-earth-0075",
+   "lf-geography-0007"
+  ]
+ },
+ {
+  "title": "Okavango Delta",
+  "publisher": "UNESCO World Heritage Centre",
+  "url": "https://whc.unesco.org/en/list/1432/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-animals-0124",
+   "lf-earth-0076",
+   "lf-geography-0008",
+   "lf-geography-0009"
+  ]
+ },
+ {
+  "title": "Macquarie Island",
+  "publisher": "UNESCO World Heritage Centre",
+  "url": "https://whc.unesco.org/en/list/629/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-animals-0125",
+   "lf-animals-0126",
+   "lf-earth-0078",
+   "lf-earth-0079"
+  ]
+ },
+ {
+  "title": "Socotra Archipelago",
+  "publisher": "UNESCO World Heritage Centre",
+  "url": "https://whc.unesco.org/en/list/1263/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-animals-0127",
+   "lf-animals-0128",
+   "lf-plants-0072"
+  ]
+ },
+ {
+  "title": "Mount Kenya National Park/Natural Forest",
+  "publisher": "UNESCO World Heritage Centre",
+  "url": "https://whc.unesco.org/en/list/800/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-animals-0129",
+   "lf-earth-0084",
+   "lf-earth-0085",
+   "lf-geography-0011",
+   "lf-plants-0073"
+  ]
+ },
+ {
+  "title": "Australian Fossil Mammal Sites (Riversleigh / Naracoorte)",
+  "publisher": "UNESCO World Heritage Centre",
+  "url": "https://whc.unesco.org/en/list/698/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-animals-0130",
+   "lf-fossils-0038",
+   "lf-fossils-0039",
+   "lf-fossils-0040",
+   "lf-fossils-0041"
+  ]
+ },
+ {
+  "title": "Lake Turkana National Parks",
+  "publisher": "UNESCO World Heritage Centre",
+  "url": "https://whc.unesco.org/en/list/801/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-animals-0131",
+   "lf-animals-0132",
+   "lf-fossils-0048",
+   "lf-geography-0012"
+  ]
+ },
+ {
+  "title": "Plitvice Lakes National Park",
+  "publisher": "UNESCO World Heritage Centre",
+  "url": "https://whc.unesco.org/en/list/98/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-animals-0133",
+   "lf-chemistry-0014",
+   "lf-earth-0090",
+   "lf-geography-0013",
+   "lf-plants-0075"
+  ]
+ },
+ {
+  "title": "Surface Tension and Water",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://www.usgs.gov/special-topics/water-science-school/science/surface-tension-and-water",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-animals-0134",
+   "lf-chemistry-0015",
+   "lf-physics-0014",
+   "lf-physics-0015",
+   "lf-physics-0016"
+  ]
+ },
+ {
+  "title": "Ultraviolet Waves",
+  "publisher": "NASA",
+  "url": "https://science.nasa.gov/ems/10_ultravioletwaves/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-animals-0135",
+   "lf-physics-0020",
+   "lf-space-0095",
+   "lf-space-0096"
+  ]
+ },
+ {
+  "title": "Aldabra Atoll",
+  "publisher": "UNESCO World Heritage Centre",
+  "url": "https://whc.unesco.org/en/list/185/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-animals-0136",
+   "lf-animals-0137",
+   "lf-earth-0100",
+   "lf-geography-0021"
+  ]
+ },
+ {
+  "title": "Wadden Sea",
+  "publisher": "UNESCO World Heritage Centre",
+  "url": "https://whc.unesco.org/en/list/1314/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-animals-0138",
+   "lf-earth-0112",
+   "lf-oceans-0076"
+  ]
+ },
+ {
   "title": "Abraham Lincoln in Cornish: Saint-Gaudens National Historical Park",
   "publisher": "National Park Service",
   "url": "https://www.nps.gov/saga/learn/news/lincoln.htm",
@@ -2361,6 +2512,42 @@
   ]
  },
  {
+  "title": "Archaeological Park and Ruins of Quirigua",
+  "publisher": "UNESCO World Heritage Centre",
+  "url": "https://whc.unesco.org/en/list/149/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-arts-0066",
+   "lf-history-0111",
+   "lf-history-0112",
+   "lf-language-0006"
+  ]
+ },
+ {
+  "title": "Old Town of Ghadames",
+  "publisher": "UNESCO World Heritage Centre",
+  "url": "https://whc.unesco.org/en/list/362/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-arts-0067",
+   "lf-arts-0068",
+   "lf-geography-0015",
+   "lf-history-0113"
+  ]
+ },
+ {
+  "title": "Harar Jugol, the Fortified Historic Town",
+  "publisher": "UNESCO World Heritage Centre",
+  "url": "https://whc.unesco.org/en/list/1189/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-arts-0069",
+   "lf-geography-0025",
+   "lf-history-0121",
+   "lf-history-0122"
+  ]
+ },
+ {
   "title": "Tick bite-induced alpha-gal syndrome and immunologic responses in an alpha-gal deficient murine model",
   "publisher": "Frontiers in Immunology",
   "url": "https://pubmed.ncbi.nlm.nih.gov/38390396/",
@@ -2519,6 +2706,68 @@
   "checked": "2026-12-23",
   "facts": [
    "lf-chemistry-0002"
+  ]
+ },
+ {
+  "title": "Water Density",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://www.usgs.gov/water-science-school/science/water-density",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-chemistry-0003",
+   "lf-physics-0010",
+   "lf-physics-0011",
+   "lf-physics-0012",
+   "lf-physics-0013"
+  ]
+ },
+ {
+  "title": "pH and Water",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://www.usgs.gov/water-science-school/science/ph-and-water",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-chemistry-0004",
+   "lf-chemistry-0006",
+   "lf-chemistry-0007",
+   "lf-chemistry-0008"
+  ]
+ },
+ {
+  "title": "Hardness of Water",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://www.usgs.gov/water-science-school/science/hardness-water",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-chemistry-0009",
+   "lf-chemistry-0010",
+   "lf-chemistry-0011",
+   "lf-chemistry-0012",
+   "lf-chemistry-0013"
+  ]
+ },
+ {
+  "title": "Dissolved Oxygen and Water",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://www.usgs.gov/water-science-school/science/dissolved-oxygen-and-water",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-chemistry-0016",
+   "lf-earth-0095",
+   "lf-oceans-0075"
+  ]
+ },
+ {
+  "title": "Saline Water and Salinity",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://www.usgs.gov/water-science-school/science/saline-water-and-salinity",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-chemistry-0017",
+   "lf-earth-0096",
+   "lf-earth-0097",
+   "lf-earth-0098",
+   "lf-earth-0099"
   ]
  },
  {
@@ -3039,6 +3288,149 @@
    "lf-earth-0071",
    "lf-earth-0072",
    "lf-earth-0073"
+  ]
+ },
+ {
+  "title": "Lut Desert",
+  "publisher": "UNESCO World Heritage Centre",
+  "url": "https://whc.unesco.org/en/list/1505/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-earth-0080",
+   "lf-earth-0081",
+   "lf-earth-0082",
+   "lf-earth-0083",
+   "lf-geography-0010"
+  ]
+ },
+ {
+  "title": "Lena Pillars Nature Park",
+  "publisher": "UNESCO World Heritage Centre",
+  "url": "https://whc.unesco.org/en/list/1299/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-earth-0086",
+   "lf-earth-0087",
+   "lf-fossils-0033"
+  ]
+ },
+ {
+  "title": "Mistaken Point",
+  "publisher": "UNESCO World Heritage Centre",
+  "url": "https://whc.unesco.org/en/list/1497/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-earth-0088",
+   "lf-fossils-0034",
+   "lf-fossils-0035",
+   "lf-fossils-0036",
+   "lf-fossils-0037"
+  ]
+ },
+ {
+  "title": "Ischigualasto / Talampaya Natural Parks",
+  "publisher": "UNESCO World Heritage Centre",
+  "url": "https://whc.unesco.org/en/list/966/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-earth-0089",
+   "lf-fossils-0046",
+   "lf-fossils-0047",
+   "lf-history-0106"
+  ]
+ },
+ {
+  "title": "Ha Long Bay - Cat Ba Archipelago",
+  "publisher": "UNESCO World Heritage Centre",
+  "url": "https://whc.unesco.org/en/list/672/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-earth-0091",
+   "lf-earth-0092",
+   "lf-earth-0093",
+   "lf-geography-0014"
+  ]
+ },
+ {
+  "title": "Microwaves",
+  "publisher": "NASA Science",
+  "url": "https://science.nasa.gov/ems/06_microwaves/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-earth-0094",
+   "lf-oceans-0074",
+   "lf-physics-0023",
+   "lf-physics-0024",
+   "lf-space-0100"
+  ]
+ },
+ {
+  "title": "Introduction to Geomagnetism",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://www.usgs.gov/natural-hazards/geomagnetism/science/introduction-geomagnetism",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-earth-0101",
+   "lf-earth-0102",
+   "lf-earth-0103",
+   "lf-earth-0104",
+   "lf-history-0120"
+  ]
+ },
+ {
+  "title": "Jeju Volcanic Island and Lava Tubes",
+  "publisher": "UNESCO World Heritage Centre",
+  "url": "https://whc.unesco.org/en/list/1264/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-earth-0105",
+   "lf-earth-0106",
+   "lf-geography-0022"
+  ]
+ },
+ {
+  "title": "Lençóis Maranhenses National Park",
+  "publisher": "UNESCO World Heritage Centre",
+  "url": "https://whc.unesco.org/en/list/1611/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-earth-0107",
+   "lf-earth-0108",
+   "lf-geography-0023",
+   "lf-geography-0024"
+  ]
+ },
+ {
+  "title": "Škocjan Caves",
+  "publisher": "UNESCO World Heritage Centre",
+  "url": "https://whc.unesco.org/en/list/390/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-earth-0109",
+   "lf-earth-0110",
+   "lf-earth-0111"
+  ]
+ },
+ {
+  "title": "Ilulissat Icefjord",
+  "publisher": "UNESCO World Heritage Centre",
+  "url": "https://whc.unesco.org/en/list/1149/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-earth-0113",
+   "lf-earth-0114"
+  ]
+ },
+ {
+  "title": "Condensation and the Water Cycle",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://www.usgs.gov/water-science-school/science/condensation-and-water-cycle",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-earth-0115",
+   "lf-earth-0116",
+   "lf-physics-0027",
+   "lf-physics-0028"
   ]
  },
  {
@@ -3676,6 +4068,55 @@
   ]
  },
  {
+  "title": "Chengjiang Fossil Site",
+  "publisher": "UNESCO World Heritage Centre",
+  "url": "https://whc.unesco.org/en/list/1388/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-fossils-0042",
+   "lf-fossils-0043",
+   "lf-fossils-0044",
+   "lf-fossils-0045"
+  ]
+ },
+ {
+  "title": "How Scientists Study the White Sands National Monument Fossil Tracks",
+  "publisher": "U.S. National Park Service",
+  "url": "https://www.nps.gov/articles/fossiltracks.htm",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-fossils-0049",
+   "lf-fossils-0050",
+   "lf-fossils-0051",
+   "lf-fossils-0052",
+   "lf-fossils-0053"
+  ]
+ },
+ {
+  "title": "Agate Bonebed",
+  "publisher": "U.S. National Park Service",
+  "url": "https://www.nps.gov/agfo/learn/nature/agate-bonebed.htm",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-fossils-0054",
+   "lf-fossils-0055",
+   "lf-fossils-0056"
+  ]
+ },
+ {
+  "title": "Historic Carnegie Quarry",
+  "publisher": "U.S. National Park Service",
+  "url": "https://www.nps.gov/dino/learn/historyculture/carnegie_quarry.htm",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-fossils-0057",
+   "lf-fossils-0058",
+   "lf-fossils-0059",
+   "lf-history-0117",
+   "lf-history-0118"
+  ]
+ },
+ {
   "title": "Kakum National Park (Assin Attandanso Reserve) (#)",
   "publisher": "UNESCO World Heritage Centre",
   "url": "https://whc.unesco.org/en/tentativelists/1396/",
@@ -3695,6 +4136,30 @@
    "lf-geography-0004",
    "lf-geography-0005",
    "lf-geography-0006"
+  ]
+ },
+ {
+  "title": "Qhapaq Ñan, Andean Road System",
+  "publisher": "UNESCO World Heritage Centre",
+  "url": "https://whc.unesco.org/en/list/1459/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-geography-0016",
+   "lf-geography-0017",
+   "lf-history-0114",
+   "lf-history-0115",
+   "lf-history-0116"
+  ]
+ },
+ {
+  "title": "Sagarmatha National Park",
+  "publisher": "UNESCO World Heritage Centre",
+  "url": "https://whc.unesco.org/en/list/120/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-geography-0018",
+   "lf-geography-0019",
+   "lf-geography-0020"
   ]
  },
  {
@@ -4322,6 +4787,181 @@
   ]
  },
  {
+  "title": "Jantar Mantar, Jaipur",
+  "publisher": "UNESCO World Heritage Centre",
+  "url": "https://whc.unesco.org/en/list/1338/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-history-0096",
+   "lf-history-0097",
+   "lf-inventions-0063",
+   "lf-space-0092",
+   "lf-space-0093"
+  ]
+ },
+ {
+  "title": "Chankillo Archaeoastronomical Complex",
+  "publisher": "UNESCO World Heritage Centre",
+  "url": "https://whc.unesco.org/en/list/1624/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-history-0098",
+   "lf-numbers-0001",
+   "lf-numbers-0002",
+   "lf-numbers-0003",
+   "lf-space-0094"
+  ]
+ },
+ {
+  "title": "Bisotun",
+  "publisher": "UNESCO World Heritage Centre",
+  "url": "https://whc.unesco.org/en/list/1222/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-history-0099",
+   "lf-history-0100",
+   "lf-language-0001",
+   "lf-language-0002",
+   "lf-language-0003"
+  ]
+ },
+ {
+  "title": "Yin Xu",
+  "publisher": "UNESCO World Heritage Centre",
+  "url": "https://whc.unesco.org/en/list/1114/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-history-0101",
+   "lf-history-0102",
+   "lf-language-0004",
+   "lf-language-0005"
+  ]
+ },
+ {
+  "title": "Vizcaya Bridge",
+  "publisher": "UNESCO World Heritage Centre",
+  "url": "https://whc.unesco.org/en/list/1217/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-history-0103",
+   "lf-inventions-0066",
+   "lf-inventions-0067",
+   "lf-inventions-0068"
+  ]
+ },
+ {
+  "title": "Semmering Railway",
+  "publisher": "UNESCO World Heritage Centre",
+  "url": "https://whc.unesco.org/en/list/785/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-history-0104",
+   "lf-inventions-0069",
+   "lf-inventions-0070",
+   "lf-inventions-0071"
+  ]
+ },
+ {
+  "title": "Pontcysyllte Aqueduct and Canal",
+  "publisher": "UNESCO World Heritage Centre",
+  "url": "https://whc.unesco.org/en/list/1303/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-history-0105",
+   "lf-inventions-0075",
+   "lf-inventions-0076",
+   "lf-inventions-0077",
+   "lf-inventions-0078"
+  ]
+ },
+ {
+  "title": "Plantin-Moretus House-Workshops-Museum Complex",
+  "publisher": "UNESCO World Heritage Centre",
+  "url": "https://whc.unesco.org/en/list/1185/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-history-0107",
+   "lf-history-0108",
+   "lf-history-0109",
+   "lf-history-0110"
+  ]
+ },
+ {
+  "title": "X-Rays",
+  "publisher": "NASA Science",
+  "url": "https://science.nasa.gov/ems/11_xrays/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-history-0119",
+   "lf-space-0101",
+   "lf-space-0102",
+   "lf-space-0103"
+  ]
+ },
+ {
+  "title": "Picturing a Revolution: Printmaking in the American Colonies",
+  "publisher": "U.S. National Park Service",
+  "url": "https://www.nps.gov/articles/000/printmaking-in-the-american-colonies.htm",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-history-0123",
+   "lf-history-0124",
+   "lf-history-0125",
+   "lf-history-0126",
+   "lf-history-0127"
+  ]
+ },
+ {
+  "title": "The Persian Qanat",
+  "publisher": "UNESCO World Heritage Centre",
+  "url": "https://whc.unesco.org/en/list/1506/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-history-0128",
+   "lf-history-0129",
+   "lf-inventions-0081",
+   "lf-inventions-0082",
+   "lf-inventions-0083"
+  ]
+ },
+ {
+  "title": "Krzemionki Prehistoric Striped Flint Mining Region",
+  "publisher": "UNESCO World Heritage Centre",
+  "url": "https://whc.unesco.org/en/list/1599/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-history-0130",
+   "lf-history-0131",
+   "lf-history-0132",
+   "lf-history-0133"
+  ]
+ },
+ {
+  "title": "Mining Area of the Great Copper Mountain in Falun",
+  "publisher": "UNESCO World Heritage Centre",
+  "url": "https://whc.unesco.org/en/list/1027/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-history-0134",
+   "lf-history-0135",
+   "lf-history-0136",
+   "lf-history-0137"
+  ]
+ },
+ {
+  "title": "Humberstone and Santa Laura Saltpeter Works",
+  "publisher": "UNESCO World Heritage Centre",
+  "url": "https://whc.unesco.org/en/list/1178/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-history-0138",
+   "lf-history-0139",
+   "lf-history-0140",
+   "lf-history-0141",
+   "lf-history-0142"
+  ]
+ },
+ {
   "title": "Staple Bend Tunnel: Allegheny Portage Railroad National Historic Site",
   "publisher": "National Park Service",
   "url": "https://www.nps.gov/alpo/learn/historyculture/staplebend.htm",
@@ -4747,6 +5387,41 @@
    "lf-inventions-0060",
    "lf-inventions-0061",
    "lf-inventions-0062"
+  ]
+ },
+ {
+  "title": "Canal du Midi",
+  "publisher": "UNESCO World Heritage Centre",
+  "url": "https://whc.unesco.org/en/list/770/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-inventions-0064",
+   "lf-inventions-0065",
+   "lf-plants-0074"
+  ]
+ },
+ {
+  "title": "Shushtar Historical Hydraulic System",
+  "publisher": "UNESCO World Heritage Centre",
+  "url": "https://whc.unesco.org/en/list/1315/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-inventions-0072",
+   "lf-inventions-0073",
+   "lf-inventions-0074"
+  ]
+ },
+ {
+  "title": "The Transcontinental Telegraph",
+  "publisher": "U.S. National Park Service",
+  "url": "https://www.nps.gov/articles/000/the-transcontinental-telegraph.htm",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-inventions-0079",
+   "lf-inventions-0080",
+   "lf-language-0007",
+   "lf-language-0008",
+   "lf-language-0009"
   ]
  },
  {
@@ -5383,6 +6058,58 @@
    "lf-physics-0003",
    "lf-physics-0004",
    "lf-physics-0005"
+  ]
+ },
+ {
+  "title": "Capillary Action and Water",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://www.usgs.gov/special-topics/water-science-school/science/capillary-action-and-water",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-physics-0017",
+   "lf-physics-0018",
+   "lf-physics-0019",
+   "lf-plants-0076",
+   "lf-plants-0077"
+  ]
+ },
+ {
+  "title": "Radio Waves",
+  "publisher": "NASA Science",
+  "url": "https://science.nasa.gov/ems/05_radiowaves/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-physics-0021",
+   "lf-physics-0022",
+   "lf-space-0097",
+   "lf-space-0098",
+   "lf-space-0099"
+  ]
+ },
+ {
+  "title": "Gamma Rays",
+  "publisher": "NASA Science",
+  "url": "https://science.nasa.gov/ems/12_gammarays/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-physics-0025",
+   "lf-physics-0026",
+   "lf-space-0104",
+   "lf-space-0105",
+   "lf-space-0106"
+  ]
+ },
+ {
+  "title": "Wave Behaviors",
+  "publisher": "NASA Science",
+  "url": "https://science.nasa.gov/ems/03_behaviors/",
+  "checked": "2026-12-26",
+  "facts": [
+   "lf-physics-0029",
+   "lf-physics-0030",
+   "lf-physics-0031",
+   "lf-physics-0032",
+   "lf-space-0107"
   ]
  },
  {

@@ -102,6 +102,7 @@ export default {
 
     /* ---------------- the stage's parts ---------------- */
     stage.classList.add("gx-crew");
+    if (arena) arena.classList.add("gx-arena--crew");   // a class, since a :has() on the arena costs every word added in it
     line.classList.add("gx-crew-line");
     /* The stage is read by a screen reader here: the slips and the panel
        are text, and only the drawing is hidden. */
@@ -747,6 +748,7 @@ export default {
         if (roomy) roomy.disconnect();
         sky.close();
         stage.classList.remove("gx-crew");
+        if (arena) arena.classList.remove("gx-arena--crew");
         stage.setAttribute("aria-hidden", "true");
         line.classList.remove("gx-crew-line");
       },
