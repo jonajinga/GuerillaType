@@ -262,7 +262,9 @@ export default {
           if (!sides) paintSides();
           if (!ground) paintGround();
           /* The names stand while the wood is empty and as the night begins, and go once the words need the room. */
-          const st = seat.state, show = !!st && !st.over && (room.now() < st.from || (st.wave === 0 && room.now() - st.from < 8000));
+          /* On a short stage the cards of a rest lie over them: they are left away then, so that no name stands half behind a card. */
+          const st = seat.state, cards = !!st && st.wave > 0 && !!st.rest && st.rest.cards.length > 0 && room.now() < st.from && api.stage.clientHeight < 380;
+          const show = !!st && !st.over && !cards && (room.now() < st.from || (st.wave === 0 && room.now() - st.from < 8000));
           if (sides && show !== shownSides) { shownSides = show; for (const e of sides) e.style.display = show ? "" : "none"; }
         },
         resize(w, h) { round.resize(w, h); if (sides) paintSides(); if (ground) paintGround(); },
