@@ -370,7 +370,6 @@ else {
     const n = (await said(p)).length;
     await p.keyboard.press("x");
     chk((await said(p)).length === n && await parts() === "", "a wrong key draws nothing and the voice says nothing");
-    await p.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
     await p.keyboard.press("h"); await until(p, "Find the E.");
     chk(await parts() === "1" && await tiles() === "H+ E* N", "the first key draws the first part, and its tile is done");
     await p.keyboard.press("e"); await until(p, "Find the N."); await p.keyboard.press("n");
