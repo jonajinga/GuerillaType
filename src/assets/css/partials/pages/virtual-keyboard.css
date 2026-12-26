@@ -138,6 +138,9 @@ body:has(#tt-key-card[open]) .vkbd{transform:translateY(100%)}
    hold, for an accented letter, gets a dashed edge. */
 .vkbd__key.is-next .vkbd__cap{border-color:var(--fg-0);box-shadow:inset 0 0 0 1px var(--fg-0)}
 .vkbd__key.is-hold .vkbd__cap{border-style:dashed}
+/* One of several to choose from (markKeys): a frame inside the cap, so it can
+   stand beside the next key's edge, and on it. */
+.vkbd__key.is-pick .vkbd__cap{outline:2px solid currentColor;outline-offset:-6px}
 .vkbd__key:focus-visible{outline:none}
 .vkbd__key:focus-visible .vkbd__cap{outline:2px solid var(--ring,var(--fg-0));outline-offset:1px}
 
