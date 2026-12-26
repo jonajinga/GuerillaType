@@ -2,6 +2,12 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release TBA (serial-comma): the comma before the last of a list (2026-12-26)
+
+- plans/copy.md asks for the serial comma always, and about 1,300 lists on the pages, in the guide, in the settings, in the scripts, and in What's new were without it. A reader who did not write them went through every comma: a pair after a clause ("every key, right or wrong") and a name ("Highlights and notes") keep their form. The facts keep theirs too, since people type them and the boards check a run against them, and so does a license quoted word for word.
+- `npm run voice` looks for two shapes that are plainly lists: four items a word each, and three with the same small word before each. Three bare words are left to the reader, since a pair after a clause has the same shape.
+- `scripts/serial-commas.mjs` puts them in, from pairs of the text before and after (`scripts/lib/serial-commas.json`), and changes a pair only where the text before still stands exactly. It can be run again after each group of branches, and goes when none is left that holds the old text. A title is never changed, and two shapes that look like a list and often are not are left for a person unless the pair is marked as read. A few sentences where a comma read badly either way are written again.
+
 ## Release 1076: the letters come back after an apostrophe (2026-12-26)
 
 - On the site's keyboard an apostrophe is on the 123 page, and the page stayed up, so "don't" took 123, the apostrophe, ABC, and t. The letters now come back by themselves after an apostrophe, and after a space, on any page but the letters (`engine/touch-keys.js`). It is always so and reads nothing of the text ahead, as decided by the coordinating session.

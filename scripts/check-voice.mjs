@@ -144,11 +144,11 @@ const pages = walk("src").filter((p) => /\.(njk|md)$/.test(p));
   chk(wrong.length === 0, "a year with BC or AD takes no comma, and a count of a thousand or more takes one", wrong.join(" | "));
 }
 
-function area(name, items) {
+function area(name, items, opts) {
   const hits = [];
-  for (const [where, text] of items) for (const pr of problems(text)) hits.push(`${where}: ${pr}`);
+  for (const [where, text] of items) for (const pr of problems(text, opts)) hits.push(`${where}: ${pr}`);
   chk(hits.length === 0, name, hits.slice(0, 6).join(" | ") + (hits.length > 6 ? ` (+${hits.length - 6})` : ""));
-  if (process.env.VOICE_ALL) for (const [where, text] of items) { const pr = problems(text); if (pr.length) console.log(`        ${where} :: ${pr.join(", ")} :: ${String(text).replace(/\s+/g, " ").slice(0, 260)}`); }
+  if (process.env.VOICE_ALL) for (const [where, text] of items) { const pr = problems(text, opts); if (pr.length) console.log(`        ${where} :: ${pr.join(", ")} :: ${String(text).replace(/\s+/g, " ").slice(0, 260)}`); }
   return hits;
 }
 
@@ -380,7 +380,9 @@ console.log("\nM. the facts");
   const M = JSON.parse(read("scripts/lib/facts.json"));
   const items = M.facts.map((f) => [`facts.json ${f.id}`, f.text]);
   chk(items.length >= 100, `the facts are read (${items.length})`);
-  area("every fact keeps the voice", items);
+  /* Typed as they stand, and the boards check runs against them, so an old
+     one keeps its commas. */
+  area("every fact keeps the voice", items, { commas: false });
 }
 
 console.log("\nP. the board's posts");
@@ -422,7 +424,7 @@ console.log("\nN. the words of the settings");
 console.log("\nO. a page's lede is in its i box");
 {
   /* The owner, November 29, 2026, with the Quotes title and its line
-     "4,887 quotes from books, poems, plays and speeches published before
+     "4,887 quotes from books, poems, plays, and speeches published before
      1931.": "Subtext like this belongs in the i modal, that way these
      types of pages are kept cleaner." The large title (partials/
      apple.njk, title) prints no lede: its information button opens a

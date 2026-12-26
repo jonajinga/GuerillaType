@@ -48,6 +48,24 @@ const ALLOWED = [
   "Kipling: If—",                             // Kipling's poem is titled "If—", a lesson title
 ];
 
+/* The serial comma (plans/copy.md): "a, b, and c". Two shapes are plainly
+   lists: four items or more, a word each ("a, b, c and d"), and three with
+   the same small word before each ("your a, your b and your c"). Three
+   bare words are not looked at, since "every key, right or wrong" has the
+   same shape. */
+const FOUR = /([\p{L}'’]+), ([\p{L}'’]+), ([\p{L}'’]+) (and|or) ([\p{L}'’]+)/gu;
+const THREE = /\b(an?|the|your|its|their|my|every|each) ([\p{L}'’-]+), (?:an?|\1) ([\p{L}'’-]+) (and|or) (?:an?|\1) ([\p{L}'’-]+)/giu;
+/* Names, or a pair inside a list, that have the shape and are right. */
+const COMMAS_RIGHT = ["highlights and notes", "Profile and data", "Text and cursor", "Songs and rhymes", "Books and stories", "Kinds and styles",
+  "numbers and dates", "fables and parables", "Play and Compete", "authors and sources", "question and exclamation", "owls and their kin", "async and await",
+  "symbols and capitals", "Blue and Green", // a ladder's name, and a picture's title
+  "distribute and sell"]; // the last from a license quoted word for word
+export function serialCommas(text) {
+  let t = String(text).replace(/\]\([^)]*\)/g, "").replace(/[*_[\]]/g, "");
+  for (const p of COMMAS_RIGHT) t = t.split(p).join("notes");
+  return [...t.matchAll(FOUR), ...t.matchAll(THREE)].map((m) => `no comma before the "${m[4]}" of a list: "${m[0]}"`);
+}
+
 const MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December";
 
 /* A four-digit number is a year when BC or AD stands with it, or with the other end of its span: "1300 to 1046 BC",
@@ -55,7 +73,7 @@ const MONTHS = "January|February|March|April|May|June|July|August|September|Octo
 const ERA = "(?:BCE?|CE|AD)\\b", SPAN = "(?: (?:to|and|or) (?:about )?\\d{1,4})?";
 const eraYear = (t, at) => new RegExp(`^\\d{4}${SPAN} ?${ERA}`).test(t.slice(at)) || new RegExp(`\\b(?:AD|BCE?|CE) (?:\\d{1,4} (?:to|and|or) (?:about )?)?$|\\d ${ERA} (?:to|and|or) (?:about )?$`).test(t.slice(0, at));
 const COMMA_YEAR = new RegExp(`(?<![\\d,])\\d,\\d{3}(?: (?:to|and|or) (?:about )?\\d?,?\\d{1,3})? ?${ERA}|\\bAD \\d,\\d{3}(?![\\d,])`);
-export function problems(text) {
+export function problems(text, { commas = true } = {}) {
   const out = [];
   let t = String(text);
   for (const phrase of ALLOWED) t = t.split(phrase).join(" ");
@@ -82,5 +100,6 @@ export function problems(text) {
   if (/\bvs\b(?!\.)/.test(t)) out.push("\"vs\" without its period");
   if (/\be\.g\.|\bi\.e\./.test(t)) out.push("\"e.g.\" or \"i.e.\": write \"for example\" or \"that is\"");
   if (/\(c\)\s*\d{4}/i.test(t)) out.push("\"(c)\": write \"©\"");
+  if (commas) out.push(...serialCommas(t));
   return out;
 }

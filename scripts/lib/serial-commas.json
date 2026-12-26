@@ -1,0 +1,6934 @@
+{
+ "lib/wordlist-registry.js": [
+  [
+   ", news, subtitles, Wikipedia and the web.`,",
+   ", news, subtitles, Wikipedia, and the web.`,"
+  ],
+  [
+   "arentheses, brackets, braces and dashes. Use this if",
+   "arentheses, brackets, braces, and dashes. Use this if"
+  ],
+  [
+   "ackets, numbers, true, false and null.\"],",
+   "ackets, numbers, true, false, and null.\"],"
+  ],
+  [
+   " :-, \\\\+, is, lists, findall and assertz, among them",
+   " :-, \\\\+, is, lists, findall, and assertz, among them",
+   true
+  ]
+ ],
+ "scripts/check-bar-layout.mjs": [
+  [
+   " the paragraph actions, Read and Restart on the righ",
+   " the paragraph actions, Read, and Restart on the righ",
+   true
+  ]
+ ],
+ "scripts/check-book-stats.mjs": [
+  [
+   "n came from: a book, a story or a play by its slug,",
+   "n came from: a book, a story, or a play by its slug,"
+  ],
+  [
+   "th its kind, speed, accuracy and time\", j(rep.rows))",
+   "th its kind, speed, accuracy, and time\", j(rep.rows))",
+   true
+  ]
+ ],
+ "scripts/check-books.mjs": [
+  [
+   "e book: this week, last week and all time are",
+   "e book: this week, last week, and all time are"
+  ],
+  [
+   "l.pts, \"this week, last week and all time are the pr",
+   "l.pts, \"this week, last week, and all time are the pr",
+   true
+  ]
+ ],
+ "scripts/check-camps.mjs": [
+  [
+   "ra) && /time typed, its runs and the speed of its be",
+   "ra) && /time typed, its runs, and the speed of its be",
+   true
+  ]
+ ],
+ "scripts/check-changelog.mjs": [
+  [
+   ", \"the kinds are New, Better and Fixed\");",
+   ", \"the kinds are New, Better, and Fixed\");"
+  ]
+ ],
+ "scripts/check-classes.mjs": [
+  [
+   "he other pupil's place, runs and numbers stay as the",
+   "he other pupil's place, runs, and numbers stay as the"
+  ],
+  [
+   "t passed, the test, Training or adaptive practice\");",
+   "t passed, the test, Training, or adaptive practice\");"
+  ],
+  [
+   "no keystrokes, no codename and no IP address",
+   "no keystrokes, no codename, and no IP address"
+  ]
+ ],
+ "scripts/check-coach.mjs": [
+  [
+   " your questions, the answers or the summary is kept/",
+   " your questions, the answers, or the summary is kept/"
+  ]
+ ],
+ "scripts/check-collections-share.mjs": [
+  [
+   " which quotes, poems, idioms and parables it holds, ",
+   " which quotes, poems, idioms, and parables it holds, ",
+   true
+  ]
+ ],
+ "scripts/check-custom-lengths.mjs": [
+  [
+   " or a length like 1h30m, 90m or 45s. 0 starts zen, w",
+   " or a length like 1h30m, 90m, or 45s. 0 starts zen, w"
+  ]
+ ],
+ "scripts/check-daily-result.mjs": [
+  [
+   "ws your speed, your accuracy and the blocks\\. It has",
+   "ws your speed, your accuracy, and the blocks\\. It has"
+  ]
+ ],
+ "scripts/check-depot.mjs": [
+  [
+   "alog on sale: Standard, Rare and Unique, all at once",
+   "alog on sale: Standard, Rare, and Unique, all at once",
+   true
+  ],
+  [
+   "d 2027, every Standard, Rare and Unique item out of ",
+   "d 2027, every Standard, Rare, and Unique item out of "
+  ],
+  [
+   "s(\"unique\"), \"Standard, Rare and Unique gear are on ",
+   "s(\"unique\"), \"Standard, Rare, and Unique gear are on ",
+   true
+  ]
+ ],
+ "scripts/check-fixed-votes.mjs": [
+  [
+   "t lower-case letters, digits and hyphens\"],",
+   "t lower-case letters, digits, and hyphens\"],"
+  ]
+ ],
+ "scripts/check-fonts-layout.mjs": [
+  [
+   "\\. Choose a WOFF2, WOFF, TTF or OTF file\\./.test(awa",
+   "\\. Choose a WOFF2, WOFF, TTF, or OTF file\\./.test(awa"
+  ]
+ ],
+ "scripts/check-group-vs-group.mjs": [
+  [
+   "sees each camp's name, place and score, and nobody s",
+   "sees each camp's name, place, and score, and nobody s",
+   true
+  ]
+ ],
+ "scripts/check-input-extras.mjs": [
+  [
+   " word, and the next one, two or three",
+   " word, and the next one, two, or three"
+  ]
+ ],
+ "scripts/check-item-pages.mjs": [
+  [
+   "ist so that a poem, an idiom or a parable has (a quo",
+   "ist so that a poem, an idiom, or a parable has (a quo"
+  ]
+ ],
+ "scripts/check-keyboards.mjs": [
+  [
+   "desk mats (olive, navy, sand and charcoal, Standard",
+   "desk mats (olive, navy, sand, and charcoal, Standard",
+   true
+  ]
+ ],
+ "scripts/check-leaderboards.mjs": [
+  [
+   "ount sees Add friend, Report and Block in the sheet",
+   "ount sees Add friend, Report, and Block in the sheet"
+  ],
+  [
+   "th Watch, Add friend, Report and Block\", JSON.string",
+   "th Watch, Add friend, Report, and Block\", JSON.string",
+   true
+  ]
+ ],
+ "scripts/check-leagues.mjs": [
+  [
+   "d, Foothill, Ridge, Highland and Summit. Everyone st",
+   "d, Foothill, Ridge, Highland, and Summit. Everyone st"
+  ],
+  [
+   "hree groups: Moves up, Stays and Moves down. Nothing",
+   "hree groups: Moves up, Stays, and Moves down. Nothing"
+  ],
+  [
+   "see your rank, your codename and your best score of ",
+   "see your rank, your codename, and your best score of ",
+   true
+  ],
+  [
+   "nly your rank, your codename and your best score of ",
+   "nly your rank, your codename, and your best score of "
+  ],
+  [
+   "hree groups, Moves up, Stays and Moves down (55.2 A)",
+   "hree groups, Moves up, Stays, and Moves down (55.2 A)"
+  ],
+  [
+   "hree groups, Moves up, Stays and Moves down, each ro",
+   "hree groups, Moves up, Stays, and Moves down, each ro",
+   true
+  ]
+ ],
+ "scripts/check-letters-myths.mjs": [
+  [
+   "= 3, \"Greek and Roman, Norse and Arthurian, each wit",
+   "= 3, \"Greek and Roman, Norse, and Arthurian, each wit",
+   true
+  ]
+ ],
+ "scripts/check-letters.mjs": [
+  [
+   "        punctuation, numbers and symbols, each the l",
+   "        punctuation, numbers, and symbols, each the l",
+   true
+  ]
+ ],
+ "scripts/check-library-extras.mjs": [
+  [
+   "   B. Similar books, stories and speeches (scripts/l",
+   "   B. Similar books, stories, and speeches (scripts/l"
+  ],
+  [
+   "\"\\nB. similar books, stories and speeches\");",
+   "\"\\nB. similar books, stories, and speeches\");"
+  ],
+  [
+   "ws for the book, the chapter and the page\", [pr, pt,",
+   "ws for the book, the chapter, and the page\", [pr, pt,",
+   true
+  ],
+  [
+   "er, poems, parables, stories and speeches\");",
+   "er, poems, parables, stories, and speeches\");"
+  ]
+ ],
+ "scripts/check-look-extras.mjs": [
+  [
+   "h its brightness, saturation and opacity, holds ever",
+   "h its brightness, saturation, and opacity, holds ever",
+   true
+  ],
+  [
+   "blur, brightness, saturation and opacity applied as ",
+   "blur, brightness, saturation, and opacity applied as "
+  ],
+  [
+   "  chk(/JPEG, PNG, WebP, GIF or AVIF/.test(hint) && ",
+   "  chk(/JPEG, PNG, WebP, GIF, or AVIF/.test(hint) && "
+  ],
+  [
+   "blur, brightness, saturation and opacity\", JSON.stri",
+   "blur, brightness, saturation, and opacity\", JSON.stri",
+   true
+  ]
+ ],
+ "scripts/check-menu-coverage.mjs": [
+  [
+   "What's new, Contact, Privacy and Site map (N.3, whic",
+   "What's new, Contact, Privacy, and Site map (N.3, whic"
+  ]
+ ],
+ "scripts/check-missions.mjs": [
+  [
+   "        week, a month or a year never has the",
+   "        week, a month, or a year never has the"
+  ],
+  [
+   "eat.length, \"a week, a month or a year never has the",
+   "eat.length, \"a week, a month, or a year never has the"
+  ],
+  [
+   ".md, C1): ranked runs, duels and races join",
+   ".md, C1): ranked runs, duels, and races join"
+  ],
+  [
+   "t === 3, \"ranked runs, duels and races are counted f",
+   "t === 3, \"ranked runs, duels, and races are counted f"
+  ],
+  [
+   ", from this day, week, month and year\");",
+   ", from this day, week, month, and year\");"
+  ],
+  [
+   " and the week's, the month's and the year's grown in",
+   " and the week's, the month's, and the year's grown in",
+   true
+  ],
+  [
+   "d], \"the week's, the month's and the year's mission ",
+   "d], \"the week's, the month's, and the year's mission "
+  ],
+  [
+   " and the week's, the month's and the year's, none wr",
+   " and the week's, the month's, and the year's, none wr",
+   true
+  ]
+ ],
+ "scripts/check-mode-pages.mjs": [
+  [
+   "s, idioms, parables, stories and speeches.",
+   "s, idioms, parables, stories, and speeches."
+  ],
+  [
+   " on top, the search, Filters and Random (at",
+   " on top, the search, Filters, and Random (at"
+  ],
+  [
+   "     \"L1 the search, Filters and Random are one heig",
+   "     \"L1 the search, Filters, and Random are one heig",
+   true
+  ],
+  [
+   " on top: the search, Filters and Random, 44 px, 16 p",
+   " on top: the search, Filters, and Random, 44 px, 16 p",
+   true
+  ]
+ ],
+ "scripts/check-modifiers.mjs": [
+  [
+   "rks on word, quote, dialogue and dictionary tests on",
+   "rks on word, quote, dialogue, and dictionary tests on"
+  ],
+  [
+   "rks on word, quote, dialogue and dictionary tests.\",",
+   "rks on word, quote, dialogue, and dictionary tests.\","
+  ]
+ ],
+ "scripts/check-myth-pictures.mjs": [
+  [
+   "credit: the work, the artist and the year\", JSON.str",
+   "credit: the work, the artist, and the year\", JSON.str",
+   true
+  ]
+ ],
+ "scripts/check-open-duels.mjs": [
+  [
+   "th your codename, your speed and theirs/.test(priv),",
+   "th your codename, your speed, and theirs/.test(priv),"
+  ]
+ ],
+ "scripts/check-periodic.mjs": [
+  [
+   "urs === \"1.5\", \"words, hours and days this year are ",
+   "urs === \"1.5\", \"words, hours, and days this year are "
+  ]
+ ],
+ "scripts/check-picture-menu.mjs": [
+  [
+   "yout, Word list, Typing font and Live speed change t",
+   "yout, Word list, Typing font, and Live speed change t"
+  ]
+ ],
+ "scripts/check-public-profile.mjs": [
+  [
+   "evel, measured speed, streak and achievements are of",
+   "evel, measured speed, streak, and achievements are of"
+  ]
+ ],
+ "scripts/check-push.mjs": [
+  [
+   " device, Sign out everywhere and deleting your accou",
+   " device, Sign out everywhere, and deleting your accou"
+  ],
+  [
+   "a message's reference or a post's status",
+   "a message's reference, or a post's status"
+  ]
+ ],
+ "scripts/check-quarters-items.mjs": [
+  [
+   "       scene: a door, a roof and a yard from the kin",
+   "       scene: a door, a roof, and a yard from the kin"
+  ],
+  [
+   "awing returns a door, a roof and a yard",
+   "awing returns a door, a roof, and a yard"
+  ]
+ ],
+ "scripts/check-quarters.mjs": [
+  [
+   "&& t.earn)), `Standard, Rare and Unique things, all ",
+   "&& t.earn)), `Standard, Rare, and Unique things, all ",
+   true
+  ],
+  [
+   "ree, the rest Standard, Rare and Unique at the table",
+   "ree, the rest Standard, Rare, and Unique at the table",
+   true
+  ],
+  [
+   "ever, Each visit, Every hour and Every day, on from ",
+   "ever, Each visit, Every hour, and Every day, on from ",
+   true
+  ]
+ ],
+ "scripts/check-quick-menu.mjs": [
+  [
+   "     A. Restart, Pause and End test in a phone",
+   "     A. Restart, Pause, and End test in a phone"
+  ],
+  [
+   "ole.log(\"\\nA. Restart, Pause and End test in a phone",
+   "ole.log(\"\\nA. Restart, Pause, and End test in a phone"
+  ],
+  [
+   "the run goes, Restart, Pause and End test take the m",
+   "the run goes, Restart, Pause, and End test take the m"
+  ],
+  [
+   "st(plain) && /Restart, Pause and End test take its p",
+   "st(plain) && /Restart, Pause, and End test take its p"
+  ]
+ ],
+ "scripts/check-quiet-header.mjs": [
+  [
+   " (150 ms) and Restart, Pause and End test take",
+   " (150 ms) and Restart, Pause, and End test take"
+  ],
+  [
+   "r 150 ms, and Restart, Pause and End test show`, JSO",
+   "r 150 ms, and Restart, Pause, and End test show`, JSO",
+   true
+  ],
+  [
+   "abel is back, Restart, Pause and End test are gone, ",
+   "abel is back, Restart, Pause, and End test are gone, ",
+   true
+  ],
+  [
+   "the key hints and the footer",
+   "the key hints, and the footer"
+  ]
+ ],
+ "scripts/check-rating.mjs": [
+  [
+   ", length, difficulty, points and time, and the ratin",
+   ", length, difficulty, points, and time, and the ratin",
+   true
+  ]
+ ],
+ "scripts/check-roadmap.mjs": [
+  [
+   "       What's new, the board and the guide do.",
+   "       What's new, the board, and the guide do."
+  ],
+  [
+   "  \"What's new, the board and the guide link the ",
+   "  \"What's new, the board, and the guide link the "
+  ],
+  [
+   "LE)), \"What's new, the board and the guide link /roa",
+   "LE)), \"What's new, the board, and the guide link /roa"
+  ]
+ ],
+ "scripts/check-screen-reader.mjs": [
+  [
+   "), \"the live speed, accuracy and time are not a live",
+   "), \"the live speed, accuracy, and time are not a live"
+  ]
+ ],
+ "scripts/check-service.mjs": [
+  [
+   " years; this week, last week and all time from a pro",
+   " years; this week, last week, and all time from a pro"
+  ],
+  [
+   "t, then this week, last week and all time\");",
+   "t, then this week, last week, and all time\");"
+  ]
+ ],
+ "scripts/check-share-copy.mjs": [
+  [
+   "s board, today's daily board and the weekly hour's t",
+   "s board, today's daily board, and the weekly hour's t"
+  ],
+  [
+   ", your browser, your cookies or anything else about ",
+   ", your browser, your cookies, or anything else about "
+  ],
+  [
+   "n, your profiles, word lists and texts also go to yo",
+   "n, your profiles, word lists, and texts also go to yo"
+  ],
+  [
+   ", length, difficulty, points and time, and the ratin",
+   ", length, difficulty, points, and time, and the ratin",
+   true
+  ],
+  [
+   "someone's race run, duel run or open duel run, sends",
+   "someone's race run, duel run, or open duel run, sends",
+   true
+  ],
+  [
+   "20 notices, camp invitations and asks to be a study ",
+   "20 notices, camp invitations, and asks to be a study "
+  ],
+  [
+   ", \"a week's time typed, runs and best run for your c",
+   ", \"a week's time typed, runs, and best run for your c"
+  ],
+  [
+   "ees your rank, your codename and whether you typed t",
+   "ees your rank, your codename, and whether you typed t",
+   true
+  ],
+  [
+   "oards, friends, duels, camps and the rest of Compete",
+   "oards, friends, duels, camps, and the rest of Compete"
+  ],
+  [
+   "ies your codename, your rank and your picture. The p",
+   "ies your codename, your rank, and your picture. The p"
+  ],
+  [
+   ", by its codename, its board and its dates, to check",
+   ", by its codename, its board, and its dates, to check",
+   true
+  ],
+  [
+   "such as a word list, a quote or a lesson, may get a ",
+   "such as a word list, a quote, or a lesson, may get a ",
+   true
+  ],
+  [
+   "ho reported which entry, run or page, the reason and",
+   "ho reported which entry, run, or page, the reason and",
+   true
+  ],
+  [
+   "making a progress link and being in a class",
+   "making a progress link, and being in a class"
+  ],
+  [
+   "a personal best, a book finished or an achievement",
+   "a personal best, a book finished, or an achievement"
+  ],
+  [
+   "its keystroke log and the keyboard layout chosen",
+   "its keystroke log, and the keyboard layout chosen"
+  ],
+  [
+   "the reason and the time, and only",
+   "the reason, and the time, and only",
+   true
+  ],
+  [
+   "the words everyone misses or the runs on",
+   "the words everyone misses, or the runs on",
+   true
+  ]
+ ],
+ "scripts/check-shared-boss.mjs": [
+  [
+   " by their ranked runs, duels and camp race runs, whi",
+   " by their ranked runs, duels, and camp race runs, whi",
+   true
+  ],
+  [
+   "a duel or a camp race",
+   "a duel, or a camp race"
+  ]
+ ],
+ "scripts/check-shared-test.mjs": [
+  [
+   "ips the setup: a timed, word or quote test, from",
+   "ips the setup: a timed, word, or quote test, from",
+   true
+  ],
+  [
+   "d list, punctuation, numbers and modifiers and",
+   "d list, punctuation, numbers, and modifiers and"
+  ]
+ ],
+ "scripts/check-small-settings.mjs": [
+  [
+   "n), \"B. bar: the time, speed and accuracy bars show\"",
+   "n), \"B. bar: the time, speed, and accuracy bars show\"",
+   true
+  ],
+  [
+   ". runs, presets, result tags and saved themes stay\")",
+   ". runs, presets, result tags, and saved themes stay\")"
+  ]
+ ],
+ "scripts/check-sounds-backgrounds.mjs": [
+  [
+   "`the space bar, Enter, Shift and Backspace add a rat",
+   "`the space bar, Enter, Shift, and Backspace add a rat"
+  ],
+  [
+   "blur, brightness, saturation and opacity rows appear",
+   "blur, brightness, saturation, and opacity rows appear"
+  ],
+  [
+   ".text) && /At Strong, Medium and Light/.test(hint.te",
+   ".text) && /At Strong, Medium, and Light/.test(hint.te"
+  ],
+  [
+   "does not mean that NASA, ESA or the Canadian Space A",
+   "does not mean that NASA, ESA, or the Canadian Space A"
+  ]
+ ],
+ "scripts/check-stats-numbers.mjs": [
+  [
+   "totals, the runs, characters and time Stats shows un",
+   "totals, the runs, characters, and time Stats shows un"
+  ]
+ ],
+ "scripts/check-stats-reports.mjs": [
+  [
+   "ted among the books, stories and poems\");",
+   "ted among the books, stories, and poems\");"
+  ]
+ ],
+ "scripts/check-teams.mjs": [
+  [
+   "ana colors, Red, Gold, Green or Blue, or press Choos",
+   "ana colors, Red, Gold, Green, or Blue, or press Choos",
+   true
+  ],
+  [
+   "replayed (ranked runs, duels and camp races), divide",
+   "replayed (ranked runs, duels, and camp races), divide",
+   true
+  ],
+  [
+   "four teams, Red, Gold, Green or Blue, by picking one",
+   "four teams, Red, Gold, Green, or Blue, by picking one",
+   true
+  ],
+  [
+   "replayed (ranked runs, duels and camp races) and how",
+   "replayed (ranked runs, duels, and camp races) and how",
+   true
+  ]
+ ],
+ "scripts/check-text-edit.mjs": [
+  [
+   "paragraph you changed, added or split is untyped aga",
+   "paragraph you changed, added, or split is untyped aga"
+  ],
+  [
+   "ith the same words, chapters and folder\",",
+   "ith the same words, chapters, and folder\","
+  ]
+ ],
+ "scripts/check-text-rtl.mjs": [
+  [
+   "n in Arabic, Hebrew, Persian or Urdu is drawn and ty",
+   "n in Arabic, Hebrew, Persian, or Urdu is drawn and ty"
+  ],
+  [
+   "t in Arabic, Hebrew, Persian or Urdu is drawn and ty",
+   "t in Arabic, Hebrew, Persian, or Urdu is drawn and ty"
+  ]
+ ],
+ "scripts/check-text-send.mjs": [
+  [
+   "ce, your numbers, your notes and your folder are not",
+   "ce, your numbers, your notes, and your folder are not"
+  ],
+  [
+   " shows its title, its length and its first lines, an",
+   " shows its title, its length, and its first lines, an",
+   true
+  ],
+  [
+   "its title, its words and its chapters",
+   "its title, its words, and its chapters"
+  ]
+ ],
+ "scripts/check-texts-organize.mjs": [
+  [
+   " (390 px): Search, the order and Add on one line, th",
+   " (390 px): Search, the order, and Add on one line, th",
+   true
+  ],
+  [
+   " <= 2, \"H. Search, the order and Add are on one line",
+   " <= 2, \"H. Search, the order, and Add are on one line",
+   true
+  ]
+ ],
+ "scripts/check-time-skill-boards.mjs": [
+  [
+   "d itself: ranked runs, duels and camp races, as the ",
+   "d itself: ranked runs, duels, and camp races, as the ",
+   true
+  ],
+  [
+   " = \"A day's, week's, month's or year's time typed is",
+   " = \"A day's, week's, month's, or year's time typed is"
+  ],
+  [
+   "ed counts ranked runs, duels and camp races the serv",
+   "ed counts ranked runs, duels, and camp races the serv",
+   true
+  ],
+  [
+   "a duel's run and a camp race's run",
+   "a duel's run, and a camp race's run"
+  ]
+ ],
+ "scripts/check-trading-post.mjs": [
+  [
+   "ons, campaigns, achievements and supply drops it cou",
+   "ons, campaigns, achievements, and supply drops it cou",
+   true
+  ]
+ ],
+ "scripts/check-typical-typist.mjs": [
+  [
+   "text (a quote, poem, parable or idiom of",
+   "text (a quote, poem, parable, or idiom of"
+  ]
+ ],
+ "scripts/check-typing-hour.mjs": [
+  [
+   "speed, accuracy, consistency and length, and the tim",
+   "speed, accuracy, consistency, and length, and the tim",
+   true
+  ]
+ ],
+ "scripts/check-voice.mjs": [
+  [
+   "tes from books, poems, plays and speeches published ",
+   "tes from books, poems, plays, and speeches published "
+  ]
+ ],
+ "scripts/check-workbench.mjs": [
+  [
+   "ests Ripple, Wave, Breathing and Color cycle on Stea",
+   "ests Ripple, Wave, Breathing, and Color cycle on Stea"
+  ]
+ ],
+ "scripts/check-xp-levels.mjs": [
+  [
+   "kept for the Latin, Cyrillic and Greek alphabets/.te",
+   "kept for the Latin, Cyrillic, and Greek alphabets/.te"
+  ]
+ ],
+ "scripts/lib/guide/map/more-ways-to-practice.mjs": [
+  [
+   "ow Capitals, Element symbols and Spelling bee run: t",
+   "ow Capitals, Element symbols, and Spelling bee run: t"
+  ]
+ ],
+ "scripts/lib/guide/map/stats.mjs": [
+  [
+   "d, with your speed, accuracy and time, and how its t",
+   "d, with your speed, accuracy, and time, and how its t",
+   true
+  ]
+ ],
+ "scripts/lib/guide/map/typing-tests.mjs": [
+  [
+   "vorites\", title: \"Tags, pins and favorites\", part: \"",
+   "vorites\", title: \"Tags, pins, and favorites\", part: \"",
+   true
+  ]
+ ],
+ "scripts/lib/guide/structured.mjs": [
+  [
+   "   (\"Switch, add and rename\" is three ta",
+   "   (\"Switch, add, and rename\" is three ta"
+  ]
+ ],
+ "src/_data/dailyPicks.js": [
+  [
+   "paragraph of a book, a story or a speech to type on ",
+   "paragraph of a book, a story, or a speech to type on "
+  ]
+ ],
+ "src/_data/games.js": [
+  [
+   ", brackets, citations, prose and code.\" },",
+   ", brackets, citations, prose, and code.\" },"
+  ],
+  [
+   "\"Quotes, brackets, citations and sentences.\" },",
+   "\"Quotes, brackets, citations, and sentences.\" },"
+  ],
+  [
+   "e\", line: \"Braces, operators and paths, as code writ",
+   "e\", line: \"Braces, operators, and paths, as code writ",
+   true
+  ],
+  [
+   "ms, times, prices, fractions and dates, for the top ",
+   "ms, times, prices, fractions, and dates, for the top ",
+   true
+  ],
+  [
+   " quotes, brackets, citations and sentences.\" },",
+   " quotes, brackets, citations, and sentences.\" },"
+  ],
+  [
+   " storm, of braces, operators and paths.\" },",
+   " storm, of braces, operators, and paths.\" },"
+  ],
+  [
+   "ach hole's par, your strokes and the result.\",",
+   "ach hole's par, your strokes, and the result.\",",
+   true
+  ],
+  [
+   " a short sentence, a proverb or a line of the game's",
+   " a short sentence, a proverb, or a line of the game's",
+   true
+  ],
+  [
+   "every letter you decode and your speed",
+   "every letter you decode, and your speed"
+  ],
+  [
+   "a boar takes two and the Elder three",
+   "a boar takes two, and the Elder three"
+  ],
+  [
+   "Three lives, no pace and no end",
+   "Three lives, no pace, and no end"
+  ]
+ ],
+ "src/_data/held.js": [
+  [
+   "rtl: Arabic, Hebrew, Persian and Urdu, typed right t",
+   "rtl: Arabic, Hebrew, Persian, and Urdu, typed right t",
+   true
+  ]
+ ],
+ "src/_data/lesson-symbols.js": [
+  [
+   "/17. Rent is due on 1/1, 2/1 and 3/1. The form asks ",
+   "/17. Rent is due on 1/1, 2/1, and 3/1. The form asks "
+  ]
+ ],
+ "src/_data/settingsGroups.js": [
+  [
+   "scription: \"Sign in, friends and your public page.\" ",
+   "scription: \"Sign in, friends, and your public page.\" "
+  ],
+  [
+   "cription: \"Profiles, backups and privacy.\" },",
+   "cription: \"Profiles, backups, and privacy.\" },"
+  ],
+  [
+   "escription: \"Rules, mistakes and modifiers.\" },",
+   "escription: \"Rules, mistakes, and modifiers.\" },"
+  ],
+  [
+   "ription: \"Live numbers, text and cursor.\" },",
+   "ription: \"Live numbers, text, and cursor.\" },"
+  ]
+ ],
+ "src/_data/site.js": [
+  [
+   "pists. Lessons, tests, books and games, free for eve",
+   "pists. Lessons, tests, books, and games, free for eve",
+   true
+  ]
+ ],
+ "src/_includes/partials/book-reader.njk": [
+  [
+   "ook, a short story, a speech or a play: a header, th",
+   "ook, a short story, a speech, or a play: a header, th"
+  ]
+ ],
+ "src/_includes/partials/corpus/list.njk": [
+  [
+   "   books, stories and speeches do, partia",
+   "   books, stories, and speeches do, partia",
+   true
+  ],
+  [
+   "        {#- A myth, a recipe and a letter have no pa",
+   "        {#- A myth, a recipe, and a letter have no pa"
+  ]
+ ],
+ "src/_includes/partials/guide/a-run-to-beat.md": [
+  [
+   "he test, raw speed, accuracy and consistency, and th",
+   "he test, raw speed, accuracy, and consistency, and th",
+   true
+  ]
+ ],
+ "src/_includes/partials/guide/accessibility-settings.md": [
+  [
+   "ssons, drills, quotes, books and your texts. It can ",
+   "ssons, drills, quotes, books, and your texts. It can "
+  ],
+  [
+   "and slides when pages, menus and windows open. A dev",
+   "and slides when pages, menus, and windows open. A dev"
+  ],
+  [
+   "tkinson Hyperlegible, Lexend and OpenDyslexic are ma",
+   "tkinson Hyperlegible, Lexend, and OpenDyslexic are ma"
+  ]
+ ],
+ "src/_includes/partials/guide/accessibility.md": [
+  [
+   "eases or fades: pages, menus and windows change at o",
+   "eases or fades: pages, menus, and windows change at o"
+  ],
+  [
+   "game, but the flashes, fades and fireworks stop.",
+   "game, but the flashes, fades, and fireworks stop."
+  ],
+  [
+   "### Contrast, themes and fonts",
+   "### Contrast, themes, and fonts"
+  ],
+  [
+   "tkinson Hyperlegible, Lexend and OpenDyslexic.",
+   "tkinson Hyperlegible, Lexend, and OpenDyslexic."
+  ],
+  [
+   "a wrong key, the cursor and the focus ring",
+   "a wrong key, the cursor, and the focus ring"
+  ]
+ ],
+ "src/_includes/partials/guide/account-settings.md": [
+  [
+   "e. Friends, your public page and the rest of your ac",
+   "e. Friends, your public page, and the rest of your ac"
+  ]
+ ],
+ "src/_includes/partials/guide/accounts.md": [
+  [
+   "count keeps your runs, bests and settings on every d",
+   "count keeps your runs, bests, and settings on every d",
+   true
+  ],
+  [
+   "oards, friends, duels, camps and the rest of Compete",
+   "oards, friends, duels, camps, and the rest of Compete"
+  ],
+  [
+   "- Your runs, bests and settings on every d",
+   "- Your runs, bests, and settings on every d"
+  ],
+  [
+   "ery test, lesson, game, text and setting works the s",
+   "ery test, lesson, game, text, and setting works the s"
+  ]
+ ],
+ "src/_includes/partials/guide/achievement-families.md": [
+  [
+   "ies, such as Speed, Accuracy and Library. Each famil",
+   "ies, such as Speed, Accuracy, and Library. Each famil"
+  ],
+  [
+   "e thing, such as speed, runs or days in a row, one c",
+   "e thing, such as speed, runs, or days in a row, one c",
+   true
+  ]
+ ],
+ "src/_includes/partials/guide/achievements.md": [
+  [
+   "s, challenges, quotes, books and the rounds of the g",
+   "s, challenges, quotes, books, and the rounds of the g"
+  ],
+  [
+   "t, such as a quote, an idiom or a poem, at any lengt",
+   "t, such as a quote, an idiom, or a poem, at any lengt",
+   true
+  ],
+  [
+   "over or focus a card, a mark or a line to see what i",
+   "over or focus a card, a mark, or a line to see what i"
+  ]
+ ],
+ "src/_includes/partials/guide/adaptive-practice.md": [
+  [
+   "se letters, capitals, digits and symbols are ranked ",
+   "se letters, capitals, digits, and symbols are ranked ",
+   true
+  ],
+  [
+   "y when you add zen, adaptive and letter practice und",
+   "y when you add zen, adaptive, and letter practice und"
+  ]
+ ],
+ "src/_includes/partials/guide/after-a-run-settings.md": [
+  [
+   "sonal best, a mission, coins or a streak. A line abo",
+   "sonal best, a mission, coins, or a streak. A line abo"
+  ],
+  [
+   "nabled %} Ranked runs, duels and races always count.",
+   "nabled %} Ranked runs, duels, and races always count."
+  ],
+  [
+   "mal** is the speed, accuracy and the actions, **Stan",
+   "mal** is the speed, accuracy, and the actions, **Stan",
+   true
+  ],
+  [
+   "tions)** | Next test, Repeat and the rest. Hidden, E",
+   "tions)** | Next test, Repeat, and the rest. Hidden, E"
+  ],
+  [
+   "n: the coins, service points and achievements the ru",
+   "n: the coins, service points, and achievements the ru",
+   true
+  ],
+  [
+   "### Numbers, charts and the card's extras",
+   "### Numbers, charts, and the card's extras"
+  ],
+  [
+   "| Hides your speed, accuracy and chart on the card a",
+   "| Hides your speed, accuracy, and chart on the card a"
+  ],
+  [
+   " an endurance length, a mode or a game sets a new pe",
+   " an endurance length, a mode, or a game sets a new pe"
+  ],
+  [
+   " opens the switch, the sound and a show to look at. ",
+   " opens the switch, the sound, and a show to look at. "
+  ],
+  [
+   "ound)** | The lift, the boom and the crackle, made i",
+   "ound)** | The lift, the boom, and the crackle, made i",
+   true
+  ],
+  [
+   "ts card. Told in [Tags, pins and favorites](/guide/t",
+   "ts card. Told in [Tags, pins, and favorites](/guide/t"
+  ],
+  [
+   "a new best or a fail",
+   "a new best, or a fail"
+  ]
+ ],
+ "src/_includes/partials/guide/arranging-a-room.md": [
+  [
+   "with the keyboard, the mouse or a touch screen.",
+   "with the keyboard, the mouse, or a touch screen."
+  ],
+  [
+   "press it. The door, the roof and the yard each hold ",
+   "press it. The door, the roof, and the yard each hold "
+  ]
+ ],
+ "src/_includes/partials/guide/authors-and-sources.md": [
+  [
+   "s on their name, their dates and where they were fro",
+   "s on their name, their dates, and where they were fro"
+  ]
+ ],
+ "src/_includes/partials/guide/auto-advance.md": [
+  [
+   "edia articles, songs, rhymes and facts, have the swi",
+   "edia articles, songs, rhymes, and facts, have the swi",
+   true
+  ],
+  [
+   "f a text, a book, the course or a list there is noth",
+   "f a text, a book, the course, or a list there is noth",
+   true
+  ]
+ ],
+ "src/_includes/partials/guide/background-pictures.md": [
+  [
+   "f nebulae, galaxies, planets and the Earth from the ",
+   "f nebulae, galaxies, planets, and the Earth from the "
+  ],
+  [
+   "ll of it. **All**, **Light** and **Dark** narrow wha",
+   "ll of it. **All**, **Light**, and **Dark** narrow wha",
+   true
+  ],
+  [
+   "e picture. At Strong, Medium and Light, faint text a",
+   "e picture. At Strong, Medium, and Light, faint text a",
+   true
+  ],
+  [
+   "oose for dimming, brightness and saturation. Under o",
+   "oose for dimming, brightness, and saturation. Under o"
+  ],
+  [
+   "blur, brightness, saturation and opacity work on it ",
+   "blur, brightness, saturation, and opacity work on it "
+  ],
+  [
+   "a picture from space or a book cover",
+   "a picture from space, or a book cover"
+  ]
+ ],
+ "src/_includes/partials/guide/background-sound.md": [
+  [
+   " reading: noise, rain, a fan or waves made in your b",
+   " reading: noise, rain, a fan, or waves made in your b",
+   true
+  ],
+  [
+   "it for your first key, click or tap on each new page",
+   "it for your first key, click, or tap on each new page",
+   true
+  ]
+ ],
+ "src/_includes/partials/guide/building-the-next-step.md": [
+  [
+   " from missions, achievements and supply drops. [Guer",
+   " from missions, achievements, and supply drops. [Guer"
+  ]
+ ],
+ "src/_includes/partials/guide/by-kind-of-typing.md": [
+  [
+   "hows how many runs, how fast and how accurate each g",
+   "hows how many runs, how fast, and how accurate each g",
+   true
+  ],
+  [
+   "*. **7 days**, **12 months** and **All time** change",
+   "*. **7 days**, **12 months**, and **All time** change"
+  ],
+  [
+   "de**, **Text**, **Language** and **Layout** choose h",
+   "de**, **Text**, **Language**, and **Layout** choose h"
+  ],
+  [
+   ", such as Time, Words, Quote or Lesson. A dictation ",
+   ", such as Time, Words, Quote, or Lesson. A dictation "
+  ],
+  [
+   "our texts, Lessons, Training and Challenges. |",
+   "our texts, Lessons, Training, and Challenges. |"
+  ]
+ ],
+ "src/_includes/partials/guide/by-work.md": [
+  [
+   " as a book, a speech, a poem or a quote, with your average speed, your accuracy and your time on it. Ea",
+   " as a book, a speech, a poem, or a quote, with your average speed, your accuracy, and your time on it. Ea",
+   true
+  ],
+  [
+   "s, tongue twisters, parables and fables, idioms, quotes, self-talk lines and facts. A first or l",
+   "s, tongue twisters, parables and fables, idioms, quotes, self-talk lines, and facts. A first or l"
+  ],
+  [
+   "t**, **Speed**, **Accuracy** and **Time** sort the l",
+   "t**, **Speed**, **Accuracy**, and **Time** sort the l"
+  ],
+  [
+   "s, mistakes, speed, accuracy and the first and last ",
+   "s, mistakes, speed, accuracy, and the first and last "
+  ],
+  [
+   "ks, stories, speeches, plays and Wikipedia articles ",
+   "ks, stories, speeches, plays, and Wikipedia articles ",
+   true
+  ],
+  [
+   "a self-talk line or a fact",
+   "a self-talk line, or a fact"
+  ],
+  [
+   "your accuracy on it and the time you spent",
+   "your accuracy on it, and the time you spent"
+  ]
+ ],
+ "src/_includes/partials/guide/camp-league.md": [
+  [
+   "sees each camp's name, place and score, and nobody s",
+   "sees each camp's name, place, and score, and nobody s",
+   true
+  ]
+ ],
+ "src/_includes/partials/guide/camp-races-brackets-and-relays.md": [
+  [
+   "de/teams/) score, Time typed and a [shared boss](/gu",
+   "de/teams/) score, Time typed, and a [shared boss](/gu"
+  ]
+ ],
+ "src/_includes/partials/guide/camps.md": [
+  [
+   "s. On, your time typed, runs and best run this week ",
+   "s. On, your time typed, runs, and best run this week "
+  ],
+  [
+   "### Races, brackets, relays and the boss",
+   "### Races, brackets, relays, and the boss"
+  ]
+ ],
+ "src/_includes/partials/guide/characters-and-faces.md": [
+  [
+   ": a character, a cut, a face and a bandana. The Character, Face and Bandana tabs on [Yo",
+   ": a character, a cut, a face, and a bandana. The Character, Face, and Bandana tabs on [Yo"
+  ]
+ ],
+ "src/_includes/partials/guide/ciphers.md": [
+  [
+   " a short sentence, a proverb or a line of the game's",
+   " a short sentence, a proverb, or a line of the game's",
+   true
+  ]
+ ],
+ "src/_includes/partials/guide/classes.md": [
+  [
+   "he other pupil's place, runs and numbers stay as the",
+   "he other pupil's place, runs, and numbers stay as the"
+  ],
+  [
+   "sson stage, a test, Training or adaptive practice, a",
+   "sson stage, a test, Training, or adaptive practice, a",
+   true
+  ],
+  [
+   " is passed; a test, Training or adaptive practice wh",
+   " is passed; a test, Training, or adaptive practice wh"
+  ]
+ ],
+ "src/_includes/partials/guide/contact-and-suggestions.md": [
+  [
+   "u, shows the ideas, problems and requests for things",
+   "u, shows the ideas, problems, and requests for things"
+  ],
+  [
+   "a thank you or a question",
+   "a thank you, or a question"
+  ],
+  [
+   "a scene, a book or a drill",
+   "a scene, a book, or a drill"
+  ]
+ ],
+ "src/_includes/partials/guide/correspondence.md": [
+  [
+   " it are the writer, the date and the edition. The re",
+   " it are the writer, the date, and the edition. The re",
+   true
+  ],
+  [
+   "**Skip paragraph**, **Read** and Restart. Read works",
+   "**Skip paragraph**, **Read**, and Restart. Read works"
+  ]
+ ],
+ "src/_includes/partials/guide/cursor-styles.md": [
+  [
+   ", and its color, blink, size and glide under **Advan",
+   ", and its color, blink, size, and glide under **Advan"
+  ],
+  [
+   "*. Each theme's accent, text and error colors are ch",
+   "*. Each theme's accent, text, and error colors are ch"
+  ],
+  [
+   " is Normal, Slow, Fast, Fade or Off. The cursor hold",
+   " is Normal, Slow, Fast, Fade, or Off. The cursor hold"
+  ],
+  [
+   "oothSpeed) sets Fast, Medium or Slow. With smooth mo",
+   "oothSpeed) sets Fast, Medium, or Slow. With smooth mo"
+  ],
+  [
+   " is Automatic, or 1, 2, 3, 4 or 6 pixels. It applies",
+   " is Automatic, or 1, 2, 3, 4, or 6 pixels. It applies"
+  ],
+  [
+   "tline, the box, the brackets and the underline.",
+   "tline, the box, the brackets, and the underline."
+  ],
+  [
+   "orHeight) is Text, Full line or Letter, a capital le",
+   "orHeight) is Text, Full line, or Letter, a capital le",
+   true
+  ]
+ ],
+ "src/_includes/partials/guide/daily-activity.md": [
+  [
+   "rs, minutes, your best speed and your average accura",
+   "rs, minutes, your best speed, and your average accura",
+   true
+  ]
+ ],
+ "src/_includes/partials/guide/delete-everything.md": [
+  [
+   "le, run, achievement, replay and saved text, with th",
+   "le, run, achievement, replay, and saved text, with th",
+   true
+  ],
+  [
+   "personal bests, saved themes and result tags, with y",
+   "personal bests, saved themes, and result tags, with y",
+   true
+  ],
+  [
+   "\". | Your runs, achievements and personal bests. |",
+   "\". | Your runs, achievements, and personal bests. |"
+  ],
+  [
+   "the Wikipedia articles kept here and your lesson bests",
+   "the Wikipedia articles kept here, and your lesson bests"
+  ]
+ ],
+ "src/_includes/partials/guide/dialogue-test.md": [
+  [
+   "lays, poems, songs, speeches and nonfiction are left",
+   "lays, poems, songs, speeches, and nonfiction are left"
+  ],
+  [
+   "he book or story, its author and its chapter, with a",
+   "he book or story, its author, and its chapter, with a",
+   true
+  ]
+ ],
+ "src/_includes/partials/guide/dictation.md": [
+  [
+   "- **Text:** a short, medium or long quote, or 10, 25 or 50 words. The quotes",
+   "- **Text:** a short, medium, or long quote, or 10, 25, or 50 words. The quotes",
+   true
+  ],
+  [
+   "f the text's speed, accuracy or time. The voice is c",
+   "f the text's speed, accuracy, or time. The voice is c"
+  ]
+ ],
+ "src/_includes/partials/guide/dictionary-test.md": [
+  [
+   "e dictionary, names, phrases and old senses among th",
+   "e dictionary, names, phrases, and old senses among th",
+   true
+  ]
+ ],
+ "src/_includes/partials/guide/dispatcher.md": [
+  [
+   "-up address, callback number and caller's name every",
+   "-up address, callback number, and caller's name every"
+  ],
+  [
+   " comes. The streets, numbers and names are invented,",
+   " comes. The streets, numbers, and names are invented,",
+   true
+  ],
+  [
+   "a serious injury or a risk to property",
+   "a serious injury, or a risk to property",
+   true
+  ]
+ ],
+ "src/_includes/partials/guide/duels.md": [
+  [
+   "ain words test of 10, 25, 50 or 100 words, the sheet",
+   "ain words test of 10, 25, 50, or 100 words, the sheet",
+   true
+  ],
+  [
+   "Verified**. A duel on 10, 25 or 100 words is not rat",
+   "Verified**. A duel on 10, 25, or 100 words is not rat"
+  ],
+  [
+   "a team's score or a boss",
+   "a team's score, or a boss"
+  ]
+ ],
+ "src/_includes/partials/guide/element-symbols.md": [
+  [
+   "n spelling: aluminum, cesium and sulfur.",
+   "n spelling: aluminum, cesium, and sulfur."
+  ]
+ ],
+ "src/_includes/partials/guide/emulate-a-layout.md": [
+  [
+   "shortcut, an AltGr character or an input method stil",
+   "shortcut, an AltGr character, or an input method stil"
+  ],
+  [
+   "Space, Enter, Tab, Backspace and the number pad pass",
+   "Space, Enter, Tab, Backspace, and the number pad pass"
+  ],
+  [
+   "the heatmap, the on-screen keyboard and the finger report",
+   "the heatmap, the on-screen keyboard, and the finger report"
+  ]
+ ],
+ "src/_includes/partials/guide/encyclopedia-mode.md": [
+  [
+   "agraph. So Restart, a reload and a link you share al",
+   "agraph. So Restart, a reload, and a link you share al"
+  ]
+ ],
+ "src/_includes/partials/guide/endless-boards.md": [
+  [
+   "nst the same digits, numbers and names, and puts its",
+   "nst the same digits, numbers, and names, and puts its",
+   true
+  ],
+  [
+   ", how far you came, the time and the count of correc",
+   ", how far you came, the time, and the count of correc"
+  ]
+ ],
+ "src/_includes/partials/guide/endless-runs.md": [
+  [
+   "rs, letters, words, elements or countries, or for a ",
+   "rs, letters, words, elements, or countries, or for a ",
+   true
+  ]
+ ],
+ "src/_includes/partials/guide/endurance-report.md": [
+  [
+   "ve held for 1, 5, 10, 20, 30 and 60 minutes, and lis",
+   "ve held for 1, 5, 10, 20, 30, and 60 minutes, and lis",
+   true
+  ],
+  [
+   "e**; **7 days**, **30 days** and **12 months** narro",
+   "e**; **7 days**, **30 days**, and **12 months** narro"
+  ],
+  [
+   "un with a modifier, a repeat and a flagged run never",
+   "un with a modifier, a repeat, and a flagged run never"
+  ],
+  [
+   "ach with its length, its day and its speed. A row op",
+   "ach with its length, its day, and its speed. A row op"
+  ]
+ ],
+ "src/_includes/partials/guide/endurance.md": [
+  [
+   "s the lengths: 5, 10, 20, 30 and 45 minutes, 1 hour,",
+   "s the lengths: 5, 10, 20, 30, and 45 minutes, 1 hour,",
+   true
+  ],
+  [
+   " **Longer runs** 2, 4, 8, 12 and 24 hours. **Until I",
+   " **Longer runs** 2, 4, 8, 12, and 24 hours. **Until I"
+  ],
+  [
+   "ou need one, for food, sleep or a wash, and for as l",
+   "ou need one, for food, sleep, or a wash, and for as l",
+   true
+  ],
+  [
+   "n hour a bar holds 5, 15, 30 or 60 minutes, so there",
+   "n hour a bar holds 5, 15, 30, or 60 minutes, so there",
+   true
+  ],
+  [
+   "ed held for 1, 5, 10, 20, 30 and 60 minutes. A timed",
+   "ed held for 1, 5, 10, 20, 30, and 60 minutes. A timed"
+  ],
+  [
+   "run with modifiers, a repeat and a flagged run never",
+   "run with modifiers, a repeat, and a flagged run never"
+  ]
+ ],
+ "src/_includes/partials/guide/errors.md": [
+  [
+   "whether you make more, fewer or about the same error",
+   "whether you make more, fewer, or about the same error"
+  ]
+ ],
+ "src/_includes/partials/guide/everyones-totals.md": [
+  [
+   "runs, characters, keystrokes and time, for a day, a ",
+   "runs, characters, keystrokes, and time, for a day, a ",
+   true
+  ],
+  [
+   "Day, Week, Month and Year show today and the 7, 30 or 365 days that end to",
+   "Day, Week, Month, and Year show today and the 7, 30, or 365 days that end to",
+   true
+  ],
+  [
+   " own quotes, poems, parables or idioms, typed from i",
+   " own quotes, poems, parables, or idioms, typed from i",
+   true
+  ],
+  [
+   "er a word of a book, a quote or your own texts, and ",
+   "er a word of a book, a quote, or your own texts, and ",
+   true
+  ],
+  [
+   "the word lists and the keyboard layouts, and",
+   "the word lists, and the keyboard layouts, and",
+   true
+  ]
+ ],
+ "src/_includes/partials/guide/faq.md": [
+  [
+   "before: the test, your stats and your saved texts wo",
+   "before: the test, your stats, and your saved texts wo"
+  ],
+  [
+   "her set phrases, runs, duels and suggestions, which ",
+   "her set phrases, runs, duels, and suggestions, which ",
+   true
+  ]
+ ],
+ "src/_includes/partials/guide/find-a-setting.md": [
+  [
+   "e thing, such as font, sound or keyboard.",
+   "e thing, such as font, sound, or keyboard."
+  ]
+ ],
+ "src/_includes/partials/guide/finding-people.md": [
+  [
+   " picture, a codename, a rank and the reason. On a co",
+   " picture, a codename, a rank, and the reason. On a co"
+  ],
+  [
+   " from your duels, open duels and races in the last 3",
+   " from your duels, open duels, and races in the last 3",
+   true
+  ],
+  [
+   " with your codename, picture and rank, and the reaso",
+   " with your codename, picture, and rank, and the reaso",
+   true
+  ],
+  [
+   "eople from your duels, races and camps, and the runs",
+   "eople from your duels, races, and camps, and the runs",
+   true
+  ]
+ ],
+ "src/_includes/partials/guide/fingers.md": [
+  [
+   "error rate, average key time and number of presses, ",
+   "error rate, average key time, and number of presses, ",
+   true
+  ],
+  [
+   "the average key time and the presses",
+   "the average key time, and the presses",
+   true
+  ]
+ ],
+ "src/_includes/partials/guide/first-keys.md": [
+  [
+   "evice has no voice, the hand and the words on the sc",
+   "evice has no voice, the hand, and the words on the sc"
+  ]
+ ],
+ "src/_includes/partials/guide/free.md": [
+  [
+   "1.0, so you may copy, change and use them for anythi",
+   "1.0, so you may copy, change, and use them for anythi"
+  ],
+  [
+   "ord lists, fonts, recordings and pictures keep their",
+   "ord lists, fonts, recordings, and pictures keep their",
+   true
+  ]
+ ],
+ "src/_includes/partials/guide/friends.md": [
+  [
+   "**Study partner**, **Block** and **Report**. **Duel*",
+   "**Study partner**, **Block**, and **Report**. **Duel*"
+  ],
+  [
+   "otes, poems, shelves, themes or tests: it is in a bo",
+   "otes, poems, shelves, themes, or tests: it is in a bo"
+  ]
+ ],
+ "src/_includes/partials/guide/guerillacoin.md": [
+  [
+   "evements, service milestones and supply drops earn c",
+   "evements, service milestones, and supply drops earn c"
+  ]
+ ],
+ "src/_includes/partials/guide/habits.md": [
+  [
+   "*; **7 days**, **12 months** and **All time** change",
+   "*; **7 days**, **12 months**, and **All time** change"
+  ]
+ ],
+ "src/_includes/partials/guide/how-ranking-works.md": [
+  [
+   "ward the rating, the leagues and time typed, as each",
+   "ward the rating, the leagues, and time typed, as each",
+   true
+  ],
+  [
+   "ward the rating, the leagues or time typed either, a",
+   "ward the rating, the leagues, or time typed either, a",
+   true
+  ],
+  [
+   "l to June, July to September and October to December",
+   "l to June, July to September, and October to December",
+   true
+  ],
+  [
+   "ank, the codename, the speed and the accuracy. Race ",
+   "ank, the codename, the speed, and the accuracy. Race "
+  ]
+ ],
+ "src/_includes/partials/guide/invite-links.md": [
+  [
+   "he link**, **Copy the link** and **Cancel this link*",
+   "he link**, **Copy the link**, and **Cancel this link*"
+  ]
+ ],
+ "src/_includes/partials/guide/kept-in-this-browser.md": [
+  [
+   "s your typing, your settings and what you made in yo",
+   "s your typing, your settings, and what you made in yo",
+   true
+  ],
+  [
+   ", bests, achievements, coins and progress.",
+   ", bests, achievements, coins, and progress."
+  ],
+  [
+   "- The search, filters and sort you last chose",
+   "- The search, filters, and sort you last chose"
+  ],
+  [
+   "s, idioms, parables, stories and speeches.",
+   "s, idioms, parables, stories, and speeches."
+  ],
+  [
+   "n, your profiles, word lists and texts also go to yo",
+   "n, your profiles, word lists, and texts also go to yo"
+  ]
+ ],
+ "src/_includes/partials/guide/key-sounds.md": [
+  [
+   "rkbench/): a linear, tactile or clicky feel, and a d",
+   "rkbench/): a linear, tactile, or clicky feel, and a d",
+   true
+  ],
+  [
+   " the space bar, Enter, Shift and Backspace. The case",
+   " the space bar, Enter, Shift, and Backspace. The case"
+  ],
+  [
+   "our build wears, Deep, Quiet or Typewriter, takes th",
+   "our build wears, Deep, Quiet, or Typewriter, takes th",
+   true
+  ],
+  [
+   "### Volume, warning and buzz",
+   "### Volume, warning, and buzz"
+  ],
+  [
+   "e tick, once in a run, 5, 10 or 15 seconds before a ",
+   "e tick, once in a run, 5, 10, or 15 seconds before a "
+  ]
+ ],
+ "src/_includes/partials/guide/keyboard-heatmap.md": [
+  [
+   "Each key's speed, error rate or mastery, as you choo",
+   "Each key's speed, error rate, or mastery, as you choo",
+   true
+  ],
+  [
+   "hoices **Speed**, **Errors** and **Mastery** above i",
+   "hoices **Speed**, **Errors**, and **Mastery** above i"
+  ],
+  [
+   "map takes its form, its case and its keycap rims. Th",
+   "map takes its form, its case, and its keycap rims. Th"
+  ],
+  [
+   "er key as mastered, learning or untyped, and the leg",
+   "er key as mastered, learning, or untyped, and the leg",
+   true
+  ],
+  [
+   "Press, point at or focus a key to read ",
+   "Press, point at, or focus a key to read "
+  ],
+  [
+   "**By speed**, **By samples** or **A to Z**.",
+   "**By speed**, **By samples**, or **A to Z**."
+  ]
+ ],
+ "src/_includes/partials/guide/keyboard-layouts.md": [
+  [
+   "endfor %} layouts. BÉPO, Neo and Bone are among the ",
+   "endfor %} layouts. BÉPO, Neo, and Bone are among the "
+  ],
+  [
+   "the heatmap, the on-screen keyboard and the finger report",
+   "the heatmap, the on-screen keyboard, and the finger report",
+   true
+  ],
+  [
+   "The heatmap, the on-screen keyboard and the finger report",
+   "The heatmap, the on-screen keyboard, and the finger report",
+   true
+  ]
+ ],
+ "src/_includes/partials/guide/keyboard-lights.md": [
+  [
+   "### Color, brightness and speed",
+   "### Color, brightness, and speed"
+  ]
+ ],
+ "src/_includes/partials/guide/keyboards-you-own.md": [
+  [
+   " is: QWERTY, Dvorak, Colemak or any other the site o",
+   " is: QWERTY, Dvorak, Colemak, or any other the site o"
+  ],
+  [
+   ", with its cable, wrist rest and mat.",
+   ", with its cable, wrist rest, and mat."
+  ],
+  [
+   "ich takes the form, the caps and the case only, so i",
+   "ich takes the form, the caps, and the case only, so i",
+   true
+  ],
+  [
+   ", with its cable, wrist rest and mat, while **Show m",
+   ", with its cable, wrist rest, and mat, while **Show m",
+   true
+  ]
+ ],
+ "src/_includes/partials/guide/kinds-and-styles.md": [
+  [
+   "its own walls, floor, window and view inside.",
+   "its own walls, floor, window, and view inside."
+  ]
+ ],
+ "src/_includes/partials/guide/leaderboards.md": [
+  [
+   "nguage, the Daily, your pins and a second language y",
+   "nguage, the Daily, your pins, and a second language y"
+  ],
+  [
+   " Code, Games, Endless, Skill or Time typed), Which (the length, the list or the game; Service op",
+   " Code, Games, Endless, Skill, or Time typed), Which (the length, the list, or the game; Service op",
+   true
+  ],
+  [
+   "s, such as 60 polish, python or daily. Under the cho",
+   "s, such as 60 polish, python, or daily. Under the cho"
+  ],
+  [
+   "est: its consistency, layout and date, and Watch, Race, Add friend, Report and Block. [A run to be",
+   "est: its consistency, layout, and date, and Watch, Race, Add friend, Report, and Block. [A run to be",
+   true
+  ],
+  [
+   "### Play, pin and more",
+   "### Play, pin, and more"
+  ],
+  [
+   " the weekly hour, your rival and duels.",
+   " the weekly hour, your rival, and duels."
+  ],
+  [
+   "the Weekly challenge and the text of the year",
+   "the Weekly challenge, and the text of the year"
+  ]
+ ],
+ "src/_includes/partials/guide/letter-practice.md": [
+  [
+   "ffers between QWERTY, Dvorak and Colemak.",
+   "ffers between QWERTY, Dvorak, and Colemak."
+  ],
+  [
+   "**Punctuation**, **Numbers** and **Symbols**, in tha",
+   "**Punctuation**, **Numbers**, and **Symbols**, in tha",
+   true
+  ],
+  [
+   " a mark in focus ends, opens or wraps every other wo",
+   " a mark in focus ends, opens, or wraps every other wo",
+   true
+  ],
+  [
+   "g-test/#pref-lettersNumbers) and [Symbols](/settings",
+   "g-test/#pref-lettersNumbers), and [Symbols](/settings"
+  ]
+ ],
+ "src/_includes/partials/guide/library-report.md": [
+  [
+   "rt counts the books, stories and poems you have type",
+   "rt counts the books, stories, and poems you have type"
+  ],
+  [
+   "ays. **7 days**, **30 days** and **12 months** narro",
+   "ays. **7 days**, **30 days**, and **12 months** narro"
+  ],
+  [
+   "s** | Pages of a book, story or speech whose every p",
+   "s** | Pages of a book, story, or speech whose every p"
+  ],
+  [
+   " Paragraphs of a book, story or speech you typed. |",
+   " Paragraphs of a book, story, or speech you typed. |"
+  ],
+  [
+   " in books, stories, speeches and poems took in the r",
+   " in books, stories, speeches, and poems took in the r"
+  ],
+  [
+   "end** lists each book, story and poem, with its cove",
+   "end** lists each book, story, and poem, with its cove",
+   true
+  ]
+ ],
+ "src/_includes/partials/guide/library.md": [
+  [
+   "ech, a play, a poem, a fable and an idiom have it on",
+   "ech, a play, a poem, a fable, and an idiom have it on"
+  ],
+  [
+   "der it: the work, the artist and the year. The i bes",
+   "der it: the work, the artist, and the year. The i bes"
+  ]
+ ],
+ "src/_includes/partials/guide/live-duels.md": [
+  [
+   "n a words test of 10, 25, 50 or 100 words, and it us",
+   "n a words test of 10, 25, 50, or 100 words, and it us",
+   true
+  ],
+  [
+   "r a words test of 10, 25, 50 or 100 words. A quote c",
+   "r a words test of 10, 25, 50, or 100 words. A quote c"
+  ],
+  [
+   "Verified**. A duel of 10, 25 or 100 words is not rat",
+   "Verified**. A duel of 10, 25, or 100 words is not rat"
+  ]
+ ],
+ "src/_includes/partials/guide/live-group-races.md": [
+  [
+   "ets the length to 10, 25, 50 or 100 before the first",
+   "ets the length to 10, 25, 50, or 100 before the first"
+  ],
+  [
+   "r a words test of 10, 25, 50 or 100 words.",
+   "r a words test of 10, 25, 50, or 100 words."
+  ],
+  [
+   "Verified**. A race of 10, 25 or 100 words is not rat",
+   "Verified**. A race of 10, 25, or 100 words is not rat"
+  ],
+  [
+   "the seats taken and your recent speed",
+   "the seats taken, and your recent speed",
+   true
+  ]
+ ],
+ "src/_includes/partials/guide/look-settings.md": [
+  [
+   "e picture. At Strong, Medium and Light, faint text a",
+   "e picture. At Strong, Medium, and Light, faint text a",
+   true
+  ],
+  [
+   "a book cover or a picture of your own",
+   "a book cover, or a picture of your own"
+  ]
+ ],
+ "src/_includes/partials/guide/mental-math.md": [
+  [
+   "s**, under Options: one, two or three digits. Additi",
+   "s**, under Options: one, two, or three digits. Additi"
+  ],
+  [
+   " subtraction, multiplication or division may be belo",
+   " subtraction, multiplication, or division may be belo",
+   true
+  ],
+  [
+   "- **Length**: 30, 60 or 120 seconds in the test bar, or 10, 20 or 50 problems under Op",
+   "- **Length**: 30, 60, or 120 seconds in the test bar, or 10, 20, or 50 problems under Op",
+   true
+  ]
+ ],
+ "src/_includes/partials/guide/missed-words.md": [
+  [
+   "ore**, **Count**, **Recent** or **A to Z**. Each row",
+   "ore**, **Count**, **Recent**, or **A to Z**. Each row"
+  ]
+ ],
+ "src/_includes/partials/guide/missions.md": [
+  [
+   "h day, each week, each month and each year. Each one",
+   "h day, each week, each month, and each year. Each one"
+  ],
+  [
+   "uns, days, kinds of practice and accuracy, which any",
+   "uns, days, kinds of practice, and accuracy, which any",
+   true
+  ],
+  [
+   "s, quotes, poems, your texts and the rounds of the g",
+   "s, quotes, poems, your texts, and the rounds of the g"
+  ],
+  [
+   "ide/streaks/). The day, week and month begin at midn",
+   "ide/streaks/). The day, week, and month begin at midn"
+  ]
+ ],
+ "src/_includes/partials/guide/mobile.md": [
+  [
+   "st fades, and Restart, Pause and End test take its p",
+   "st fades, and Restart, Pause, and End test take its p"
+  ],
+  [
+   "a swipe down or the back gesture",
+   "a swipe down, or the back gesture"
+  ]
+ ],
+ "src/_includes/partials/guide/more-modes.md": [
+  [
+   "rticles, countries, elements or ladders the mode hol",
+   "rticles, countries, elements, or ladders the mode hol"
+  ],
+  [
+   "ws of Endless runs, Counting and Sprints show your b",
+   "ws of Endless runs, Counting, and Sprints show your b"
+  ],
+  [
+   "Correspondence, Myths and Recipes are long te",
+   "Correspondence, Myths, and Recipes are long te"
+  ],
+  [
+   " code, Correspondence, Myths and Recipes run under y",
+   " code, Correspondence, Myths, and Recipes run under y",
+   true
+  ],
+  [
+   " cards for Proverbs, Riddles and Recipes add only a ",
+   " cards for Proverbs, Riddles, and Recipes add only a "
+  ]
+ ],
+ "src/_includes/partials/guide/most-improved.md": [
+  [
+   "the Weekly challenge and the text of the year",
+   "the Weekly challenge, and the text of the year"
+  ],
+  [
+   "your best this week and your average",
+   "your best this week, and your average",
+   true
+  ]
+ ],
+ "src/_includes/partials/guide/my-data-disappeared.md": [
+  [
+   "Your runs, bests and settings are kept i",
+   "Your runs, bests, and settings are kept i",
+   true
+  ],
+  [
+   "### Another browser, device or window",
+   "### Another browser, device, or window"
+  ],
+  [
+   "ery profile, your highlights and your notes.",
+   "ery profile, your highlights, and your notes."
+  ],
+  [
+   "rsonal bests, totals, streak and achievements stay w",
+   "rsonal bests, totals, streak, and achievements stay w"
+  ],
+  [
+   "a different device and a private window",
+   "a different device, and a private window"
+  ]
+ ],
+ "src/_includes/partials/guide/myths.md": [
+  [
+   ". [Every picture, its artist and where it comes from",
+   ". [Every picture, its artist, and where it comes from"
+  ],
+  [
+   "**Skip paragraph**, **Read** and Restart. Read works",
+   "**Skip paragraph**, **Read**, and Restart. Read works"
+  ]
+ ],
+ "src/_includes/partials/guide/no-room-left-in-this-browser.md": [
+  [
+   "rsonal bests, totals, streak and achievements are ke",
+   "rsonal bests, totals, streak, and achievements are ke"
+  ]
+ ],
+ "src/_includes/partials/guide/number-pad.md": [
+  [
+   "imal point: no commas, signs or spaces, only the num",
+   "imal point: no commas, signs, or spaces, only the num",
+   true
+  ],
+  [
+   "- **Length**: 1, 3 or 5 minutes in the test bar, or 25, 50 or 100 figures under Op",
+   "- **Length**: 1, 3, or 5 minutes in the test bar, or 25, 50, or 100 figures under Op",
+   true
+  ],
+  [
+   "ur (KPH): the digits, points and Enters you typed ri",
+   "ur (KPH): the digits, points, and Enters you typed ri",
+   true
+  ]
+ ],
+ "src/_includes/partials/guide/numbers-and-dates.md": [
+  [
+   "tems, a mix of counts, years and dates, and you type",
+   "tems, a mix of counts, years, and dates, and you type",
+   true
+  ],
+  [
+   "### How numbers, years and dates are said",
+   "### How numbers, years, and dates are said"
+  ]
+ ],
+ "src/_includes/partials/guide/offline-and-installing.md": [
+  [
+   "udes the word lists, lessons and books you have used",
+   "udes the word lists, lessons, and books you have used"
+  ]
+ ],
+ "src/_includes/partials/guide/on-screen-keyboard.md": [
+  [
+   "Tab, Caps Lock, Shift, Enter and Backspace, and a ca",
+   "Tab, Caps Lock, Shift, Enter, and Backspace, and a ca",
+   true
+  ],
+  [
+   "### Lights, motion and hiding",
+   "### Lights, motion, and hiding"
+  ],
+  [
+   "map takes the form, the caps and the case only, so i",
+   "map takes the form, the caps, and the case only, so i",
+   true
+  ],
+  [
+   "nal, Cyrillic, Greek, Arabic and Hebrew ones among t",
+   "nal, Cyrillic, Greek, Arabic, and Hebrew ones among t",
+   true
+  ]
+ ],
+ "src/_includes/partials/guide/online-now.md": [
+  [
+   "h person's picture, codename and rank, and the avera",
+   "h person's picture, codename, and rank, and the avera",
+   true
+  ]
+ ],
+ "src/_includes/partials/guide/open-duels.md": [
+  [
+   "ain words test of 10, 25, 50 or 100 words, the sheet",
+   "ain words test of 10, 25, 50, or 100 words, the sheet",
+   true
+  ],
+  [
+   " link, with Share, Copy link and Copy code (the code",
+   " link, with Share, Copy link, and Copy code (the code",
+   true
+  ],
+  [
+   "can be that long (10, 25, 50 or 100 words), and 25 w",
+   "can be that long (10, 25, 50, or 100 words), and 25 w",
+   true
+  ],
+  [
+   "r a words test of 10, 25, 50 or 100 words that beat ",
+   "r a words test of 10, 25, 50, or 100 words that beat "
+  ]
+ ],
+ "src/_includes/partials/guide/passkeys.md": [
+  [
+   " with your fingerprint, face or screen lock, with no",
+   " with your fingerprint, face, or screen lock, with no",
+   true
+  ],
+  [
+   "s for your fingerprint, face or screen lock, and you",
+   "s for your fingerprint, face, or screen lock, and you",
+   true
+  ],
+  [
+   "ith the emailed link, Google or GitHub, and remove i",
+   "ith the emailed link, Google, or GitHub, and remove i",
+   true
+  ]
+ ],
+ "src/_includes/partials/guide/personal-bests-in-stats.md": [
+  [
+   "**, **Quotes**, **Dialogue** and **Dictionary**. Ins",
+   "**, **Quotes**, **Dialogue**, and **Dictionary**. Ins"
+  ]
+ ],
+ "src/_includes/partials/guide/personal-bests.md": [
+  [
+   "time, words, quote, dialogue or dictionary. Everythi",
+   "time, words, quote, dialogue, or dictionary. Everythi"
+  ],
+  [
+   "rd, assisted, strict, expert or master. A test is as",
+   "rd, assisted, strict, expert, or master. A test is as"
+  ],
+  [
+   "### Quotes, dialogue and dictionary",
+   "### Quotes, dialogue, and dictionary"
+  ],
+  [
+   "Word tests, Quotes, Dialogue and Dictionary, and eac",
+   "Word tests, Quotes, Dialogue, and Dictionary, and eac",
+   true
+  ],
+  [
+   "a passage of dialogue and a dictionary entry",
+   "a passage of dialogue, and a dictionary entry"
+  ]
+ ],
+ "src/_includes/partials/guide/pets.md": [
+  [
+   "coat, such as plain, spotted or striped;",
+   "coat, such as plain, spotted, or striped;"
+  ],
+  [
+   "a stack of books or a piece of cork",
+   "a stack of books, or a piece of cork"
+  ]
+ ],
+ "src/_includes/partials/guide/pinned-and-recent.md": [
+  [
+   "d list, punctuation, numbers and modifiers.",
+   "d list, punctuation, numbers, and modifiers."
+  ]
+ ],
+ "src/_includes/partials/guide/posture-and-the-keyboard.md": [
+  [
+   "Pain in the wrists, forearms or fingers usually mean",
+   "Pain in the wrists, forearms, or fingers usually mean",
+   true
+  ]
+ ],
+ "src/_includes/partials/guide/practice-modes.md": [
+  [
+   "Time, the lengths 15, 30, 60 and 120 seconds, Custom, Options and a pin, then lines o",
+   "Time, the lengths 15, 30, 60, and 120 seconds, Custom, Options, and a pin, then lines o",
+   true
+  ],
+  [
+   "zzes, Endless runs, Counting and Sprints; [More mode",
+   "zzes, Endless runs, Counting, and Sprints; [More mode"
+  ],
+  [
+   "timed, word, quote, dialogue or dictionary test chos",
+   "timed, word, quote, dialogue, or dictionary test chos"
+  ],
+  [
+   "h the word list, punctuation and numbers, so you can",
+   "h the word list, punctuation, and numbers, so you can",
+   true
+  ]
+ ],
+ "src/_includes/partials/guide/privacy-settings.md": [
+  [
+   "s and each run's kind, speed and accuracy, through U",
+   "s and each run's kind, speed, and accuracy, through U",
+   true
+  ],
+  [
+   " with your codename, picture and rank, and the reaso",
+   " with your codename, picture, and rank, and the reaso",
+   true
+  ],
+  [
+   " with your codename, picture and speed. Off, none of",
+   " with your codename, picture, and speed. Off, none of"
+  ],
+  [
+   " sees your codename, picture and speed, and your run",
+   " sees your codename, picture, and speed, and your run",
+   true
+  ]
+ ],
+ "src/_includes/partials/guide/privacy.md": [
+  [
+   "e site keeps, what it counts and what leaves your de",
+   "e site keeps, what it counts, and what leaves your de"
+  ],
+  [
+   "n, your profiles, word lists and texts also go to yo",
+   "n, your profiles, word lists, and texts also go to yo"
+  ],
+  [
+   "the words everyone misses or the runs on",
+   "the words everyone misses, or the runs on",
+   true
+  ]
+ ],
+ "src/_includes/partials/guide/profile-and-data-settings.md": [
+  [
+   "ts own settings, runs, stats and achievements. See [",
+   "ts own settings, runs, stats, and achievements. See ["
+  ],
+  [
+   " layout, Emulate this layout and This device has a p",
+   " layout, Emulate this layout, and This device has a p"
+  ],
+  [
+   "ble. Your runs, achievements and personal bests stay",
+   "ble. Your runs, achievements, and personal bests stay"
+  ],
+  [
+   "le, run, achievement, replay and saved text, with yo",
+   "le, run, achievement, replay, and saved text, with yo",
+   true
+  ]
+ ],
+ "src/_includes/partials/guide/profiles.md": [
+  [
+   "rson's settings, runs, bests and progress in this br",
+   "rson's settings, runs, bests, and progress in this br"
+  ],
+  [
+   "### Switch, add and rename",
+   "### Switch, add, and rename"
+  ],
+  [
+   "Others see its picture, rank and runs, its points an",
+   "Others see its picture, rank, and runs, its points an",
+   true
+  ],
+  [
+   " not** keeps its runs, bests and coins to itself. A ",
+   " not** keeps its runs, bests, and coins to itself. A "
+  ]
+ ],
+ "src/_includes/partials/guide/progress-over-time.md": [
+  [
+   "he choices **Day**, **Week** and **Month** draw the ",
+   "he choices **Day**, **Week**, and **Month** draw the "
+  ],
+  [
+   "s **Run**, **Day**, **Week** and **Month** are under",
+   "s **Run**, **Day**, **Week**, and **Month** are under"
+  ],
+  [
+   "**Day**, **Week** and **Month** draw the last 30 days, 26 weeks or 24 months, from your",
+   "**Day**, **Week**, and **Month** draw the last 30 days, 26 weeks, or 24 months, from your",
+   true
+  ],
+  [
+   "d with runs: its runs, speed and accuracy, and wheth",
+   "d with runs: its runs, speed, and accuracy, and wheth",
+   true
+  ]
+ ],
+ "src/_includes/partials/guide/punctuation-and-numbers.md": [
+  [
+   "rds tests. A quote, dialogue or dictionary test has ",
+   "rds tests. A quote, dialogue, or dictionary test has ",
+   true
+  ],
+  [
+   "A list in Arabic, Persian or Urdu takes that lang",
+   "A list in Arabic, Persian, or Urdu takes that lang"
+  ]
+ ],
+ "src/_includes/partials/guide/quarters-art.md": [
+  [
+   "ever, Each visit, Every hour and Every day. Every da",
+   "ever, Each visit, Every hour, and Every day. Every da"
+  ]
+ ],
+ "src/_includes/partials/guide/quick-start.md": [
+  [
+   "out one, your runs, settings and progress are kept i",
+   "out one, your runs, settings, and progress are kept i",
+   true
+  ],
+  [
+   "sign-up. Your runs, settings and progress are kept i",
+   "sign-up. Your runs, settings, and progress are kept i",
+   true
+  ]
+ ],
+ "src/_includes/partials/guide/quizzes.md": [
+  [
+   "Capitals, Element symbols and Spelling bee are qu",
+   "Capitals, Element symbols, and Spelling bee are qu"
+  ],
+  [
+   "Capital letters, accents and punctuation do not ",
+   "Capital letters, accents, and punctuation do not ",
+   true
+  ],
+  [
+   " right, the time, your speed and your corrections, a",
+   " right, the time, your speed, and your corrections, a",
+   true
+  ]
+ ],
+ "src/_includes/partials/guide/quote-test.md": [
+  [
+   " quote from a book, a speech or a poem. It is a more",
+   " quote from a book, a speech, or a poem. It is a more"
+  ],
+  [
+   "or more from a book, a story or a speech on this sit",
+   "or more from a book, a story, or a speech on this sit",
+   true
+  ],
+  [
+   ". **Any** is a short, medium or long quote, never a ",
+   ". **Any** is a short, medium, or long quote, never a ",
+   true
+  ],
+  [
+   "%}**Any** is a short, medium or long quote.{% endif ",
+   "%}**Any** is a short, medium, or long quote.{% endif "
+  ],
+  [
+   "### Next, previous and search",
+   "### Next, previous, and search"
+  ],
+  [
+   " words, its author, its work or its year, with a len",
+   " words, its author, its work, or its year, with a len",
+   true
+  ],
+  [
+   "you favor are in [Tags, pins and favorites](/guide/t",
+   "you favor are in [Tags, pins, and favorites](/guide/t"
+  ]
+ ],
+ "src/_includes/partials/guide/ranked-runs.md": [
+  [
+   "500 words; a short, a medium or a long quote or dial",
+   "500 words; a short, a medium, or a long quote or dial"
+  ]
+ ],
+ "src/_includes/partials/guide/reading-settings.md": [
+  [
+   "ont you type a book, a quote or a poem in. The reade",
+   "ont you type a book, a quote, or a poem in. The reade"
+  ],
+  [
+   ", paragraph spacing, justify and indent are under [T",
+   ", paragraph spacing, justify, and indent are under [T",
+   true
+  ],
+  [
+   " to the next page, paragraph or text, and a swipe ri",
+   " to the next page, paragraph, or text, and a swipe ri",
+   true
+  ],
+  [
+   "a double line, a dotted line and a wavy line",
+   "a double line, a dotted line, and a wavy line"
+  ]
+ ],
+ "src/_includes/partials/guide/recipes.md": [
+  [
+   "ctice for figures, fractions and measures, such as `",
+   "ctice for figures, fractions, and measures, such as `",
+   true
+  ],
+  [
+   "**Skip paragraph**, **Read** and Restart. **Next rec",
+   "**Skip paragraph**, **Read**, and Restart. **Next rec"
+  ]
+ ],
+ "src/_includes/partials/guide/reduced-motion.md": [
+  [
+   "ops the site's fades, slides and moving pictures, so pages, menus and windows change at o",
+   "ops the site's fades, slides, and moving pictures, so pages, menus, and windows change at o",
+   true
+  ],
+  [
+   "and slides when pages, menus and windows open stop, ",
+   "and slides when pages, menus, and windows open stop, ",
+   true
+  ],
+  [
+   "| The text | Sliding, fading and glow in how the typ",
+   "| The text | Sliding, fading, and glow in how the typ"
+  ],
+  [
+   "game, but the flashes, fades and fireworks stop.",
+   "game, but the flashes, fades, and fireworks stop."
+  ]
+ ],
+ "src/_includes/partials/guide/results-card-layout.md": [
+  [
+   " Consistency, Mistakes, Time or Measured speed. A nu",
+   " Consistency, Mistakes, Time, or Measured speed. A nu"
+  ],
+  [
+   "actions) | Next test, Repeat and the rest. Hidden, <",
+   "actions) | Next test, Repeat, and the rest. Hidden, <"
+  ],
+  [
+   "hartHeight) is Short, Medium or Tall, and Medium is ",
+   "hartHeight) is Short, Medium, or Tall, and Medium is ",
+   true
+  ],
+  [
+   "ows. Nothing measured, saved or shared changes, and ",
+   "ows. Nothing measured, saved, or shared changes, and ",
+   true
+  ]
+ ],
+ "src/_includes/partials/guide/ribbons-and-medals.md": [
+  [
+   " they are never sold, traded or given.",
+   " they are never sold, traded, or given."
+  ]
+ ],
+ "src/_includes/partials/guide/run-detail.md": [
+  [
+   "as correct, incorrect, extra and missed;",
+   "as correct, incorrect, extra, and missed;"
+  ],
+  [
+   "a chart of each second and the speed of each word",
+   "a chart of each second, and the speed of each word"
+  ],
+  [
+   "the mode and length, the speed and the accuracy",
+   "the mode and length, the speed, and the accuracy"
+  ]
+ ],
+ "src/_includes/partials/guide/run-history.md": [
+  [
+   "he correct, incorrect, extra and missed characters a",
+   "he correct, incorrect, extra, and missed characters a"
+  ],
+  [
+   "a chart of your speeds and an export",
+   "a chart of your speeds, and an export"
+  ]
+ ],
+ "src/_includes/partials/guide/search.md": [
+  [
+   "ings, lessons, books, quotes and the rest from one b",
+   "ings, lessons, books, quotes, and the rest from one b"
+  ],
+  [
+   "h Start typing, First lesson and Today's quote, then Places with Today, Stats, Settings and Guide.\", \"Search on",
+   "h Start typing, First lesson, and Today's quote, then Places with Today, Stats, Settings, and Guide.\", \"Search on",
+   true
+  ],
+  [
+   "h Start typing, First lesson and Today's quote, and Places with Today, Stats, Settings and Guide.\", \"Search on",
+   "h Start typing, First lesson, and Today's quote, and Places with Today, Stats, Settings, and Guide.\", \"Search on",
+   true
+  ],
+  [
+   "es to Today, Stats, Settings and the guide.",
+   "es to Today, Stats, Settings, and the guide."
+  ],
+  [
+   "ach lesson, drill, challenge and game, every setting",
+   "ach lesson, drill, challenge, and game, every setting",
+   true
+  ],
+  [
+   "de, the books, poems, idioms and fables, the quotes,",
+   "de, the books, poems, idioms, and fables, the quotes,",
+   true
+  ],
+  [
+   "ue twisters, self-talk lines and facts, and the dict",
+   "ue twisters, self-talk lines, and facts, and the dict",
+   true
+  ],
+  [
+   "ge, a book, a poem, an idiom or a fable opens its ow",
+   "ge, a book, a poem, an idiom, or a fable opens its ow",
+   true
+  ],
+  [
+   "tters, myths, fables, idioms and dictionary words.",
+   "tters, myths, fables, idioms, and dictionary words."
+  ],
+  [
+   "a self-talk line or a fact",
+   "a self-talk line, or a fact"
+  ]
+ ],
+ "src/_includes/partials/guide/selling-back.md": [
+  [
+   "ves your items, your picture and your kits, and ther",
+   "ves your items, your picture, and your kits, and ther",
+   true
+  ]
+ ],
+ "src/_includes/partials/guide/service.md": [
+  [
+   "against a shared run, a call or a game round that yo",
+   "against a shared run, a call, or a game round that yo"
+  ],
+  [
+   " points this week, last week and all time, your last",
+   " points this week, last week, and all time, your last",
+   true
+  ],
+  [
+   "vice/): this week, last week and all time, with each",
+   "vice/): this week, last week, and all time, with each",
+   true
+  ]
+ ],
+ "src/_includes/partials/guide/settings.md": [
+  [
+   "chart counts switches, lists and fields. A button, s",
+   "chart counts switches, lists, and fields. A button, s"
+  ],
+  [
+   "he same place. Close, Escape or Back closes Settings",
+   "he same place. Close, Escape, or Back closes Settings"
+  ],
+  [
+   "ngs holds Theme (Light, Dark or System), Keyboard layout, Word list, Typing font and Live speed, with **",
+   "ngs holds Theme (Light, Dark, or System), Keyboard layout, Word list, Typing font, and Live speed, with **",
+   true
+  ],
+  [
+   "the typing font and the sounds change",
+   "the typing font, and the sounds change"
+  ]
+ ],
+ "src/_includes/partials/guide/share-my-progress.md": [
+  [
+   "ats, for a teacher, a parent or a friend. They can r",
+   "ats, for a teacher, a parent, or a friend. They can r"
+  ]
+ ],
+ "src/_includes/partials/guide/share-the-daily.md": [
+  [
+   "y, your speed, your accuracy and one block for each ",
+   "y, your speed, your accuracy, and one block for each "
+  ]
+ ],
+ "src/_includes/partials/guide/sharing-a-run.md": [
+  [
+   "he test, raw speed, accuracy and consistency, and th",
+   "he test, raw speed, accuracy, and consistency, and th",
+   true
+  ],
+  [
+   " Choose **Wide**, **Square** or **Story**, the tall ",
+   " Choose **Wide**, **Square**, or **Story**, the tall ",
+   true
+  ],
+  [
+   ", parable, lesson, challenge or drill you typed. Tha",
+   ", parable, lesson, challenge, or drill you typed. Tha"
+  ],
+  [
+   "ies your codename, your rank and your picture. Whoev",
+   "ies your codename, your rank, and your picture. Whoev"
+  ],
+  [
+   "keeps the codename, the rank and the picture beside ",
+   "keeps the codename, the rank, and the picture beside ",
+   true
+  ],
+  [
+   "such as a word list, a quote or a lesson, may get a ",
+   "such as a word list, a quote, or a lesson, may get a ",
+   true
+  ],
+  [
+   "ou or the run. A timed, word or quote test with its ",
+   "ou or the run. A timed, word, or quote test with its ",
+   true
+  ],
+  [
+   "d list, punctuation, numbers and modifiers can be sh",
+   "d list, punctuation, numbers, and modifiers can be sh",
+   true
+  ]
+ ],
+ "src/_includes/partials/guide/signing-in.md": [
+  [
+   " Uses your fingerprint, face or screen lock. It show",
+   " Uses your fingerprint, face, or screen lock. It show"
+  ]
+ ],
+ "src/_includes/partials/guide/signing-out-and-deleting-an-account.md": [
+  [
+   "is device.\" Your runs, bests and settings stay in th",
+   "is device.\" Your runs, bests, and settings stay in th",
+   true
+  ]
+ ],
+ "src/_includes/partials/guide/slowest-keys.md": [
+  [
+   "h also counts pauses, spaces and mistakes. That is w",
+   "h also counts pauses, spaces, and mistakes. That is w"
+  ],
+  [
+   "its error rate and its time in",
+   "its error rate, and its time in"
+  ]
+ ],
+ "src/_includes/partials/guide/sound-settings.md": [
+  [
+   " reading: noise, rain, a fan or waves made in your b",
+   " reading: noise, rain, a fan, or waves made in your b",
+   true
+  ]
+ ],
+ "src/_includes/partials/guide/stamina-training.md": [
+  [
+   "steps: 5, 10, 15, 20, 30, 45 and 60 minutes. It come",
+   "steps: 5, 10, 15, 20, 30, 45, and 60 minutes. It come"
+  ],
+  [
+   "its time left and its pace",
+   "its time left, and its pace"
+  ]
+ ],
+ "src/_includes/partials/guide/standing-duels.md": [
+  [
+   "n a words test of 10, 25, 50 or 100 words, the site ",
+   "n a words test of 10, 25, 50, or 100 words, the site ",
+   true
+  ]
+ ],
+ "src/_includes/partials/guide/stats-totals.md": [
+  [
+   "ur best speed, your accuracy and your days of practi",
+   "ur best speed, your accuracy, and your days of practi",
+   true
+  ],
+  [
+   "Characters typed, Time typed or Days practiced. It s",
+   "Characters typed, Time typed, or Days practiced. It s"
+  ]
+ ],
+ "src/_includes/partials/guide/stats.md": [
+  [
+   ", **30 days**, **12 months** or **All time**. [Time ",
+   ", **30 days**, **12 months**, or **All time**. [Time "
+  ],
+  [
+   "t of your speed by day, week or month, drawn from ze",
+   "t of your speed by day, week, or month, drawn from ze",
+   true
+  ],
+  [
+   "*, **Training**, **By work** and **Games** stay out ",
+   "*, **Training**, **By work**, and **Games** stay out "
+  ],
+  [
+   "(/challenges/): words, hours and days of practice, e",
+   "(/challenges/): words, hours, and days of practice, e",
+   true
+  ]
+ ],
+ "src/_includes/partials/guide/supply-depot.md": [
+  [
+   " with its picture, its grade and its price. An item ",
+   " with its picture, its grade, and its price. An item "
+  ],
+  [
+   ", Frame, Bandana, Background and Nameplate.",
+   ", Frame, Bandana, Background, and Nameplate."
+  ],
+  [
+   "ts, profiles, voices, lights and mats, which any bui",
+   "ts, profiles, voices, lights, and mats, which any bui",
+   true
+  ]
+ ],
+ "src/_includes/partials/guide/tags-pins-and-favorites.md": [
+  [
+   "ns-and-favorites\">Tags, pins and favorites</h2>",
+   "ns-and-favorites\">Tags, pins, and favorites</h2>"
+  ],
+  [
+   "h as warm-up, focused, tired or new keyboard, for th",
+   "h as warm-up, focused, tired, or new keyboard, for th",
+   true
+  ],
+  [
+   "More on a poem's, an idiom's or a parable's page hav",
+   "More on a poem's, an idiom's, or a parable's page hav"
+  ],
+  [
+   "o clear it. A poem, an idiom or a parable keeps a he",
+   "o clear it. A poem, an idiom, or a parable keeps a he"
+  ]
+ ],
+ "src/_includes/partials/guide/take-the-tour.md": [
+  [
+   "typing test, with Back, Next and Leave.\", \"The first",
+   "typing test, with Back, Next, and Leave.\", \"The first"
+  ],
+  [
+   "tats.** Your speed, accuracy and streak.",
+   "tats.** Your speed, accuracy, and streak."
+  ],
+  [
+   " the card sits below, beside or above the control it",
+   " the card sits below, beside, or above the control it",
+   true
+  ]
+ ],
+ "src/_includes/partials/guide/teams.md": [
+  [
+   "ana colors, Red, Gold, Green or Blue, or press Choos",
+   "ana colors, Red, Gold, Green, or Blue, or press Choos",
+   true
+  ],
+  [
+   "replayed (ranked runs, duels and camp races), divide",
+   "replayed (ranked runs, duels, and camp races), divide",
+   true
+  ]
+ ],
+ "src/_includes/partials/guide/text-and-cursor-settings.md": [
+  [
+   "mes, tongue twisters, quotes and a fable's moral kee",
+   "mes, tongue twisters, quotes, and a fable's moral kee"
+  ],
+  [
+   " word test, a book, the tape and the reader alike.",
+   " word test, a book, the tape, and the reader alike."
+  ],
+  [
+   " there is no sliding, fading or glow.",
+   " there is no sliding, fading, or glow."
+  ],
+  [
+   "ou choose, the next one, two or three words with it.",
+   "ou choose, the next one, two, or three words with it."
+  ],
+  [
+   "Cursor styles, colors and the settings under ",
+   "Cursor styles, colors, and the settings under "
+  ],
+  [
+   "tline, the box, the brackets and the underline, in p",
+   "tline, the box, the brackets, and the underline, in p",
+   true
+  ]
+ ],
+ "src/_includes/partials/guide/the-command-line.md": [
+  [
+   " Starting a test, restarting and repeating act at on",
+   " Starting a test, restarting, and repeating act at on"
+  ]
+ ],
+ "src/_includes/partials/guide/the-feedback-board.md": [
+  [
+   "/) lists the ideas, problems and requests for things",
+   "/) lists the ideas, problems, and requests for things"
+  ],
+  [
+   "hree boards: Ideas, Problems or Things to type. A po",
+   "hree boards: Ideas, Problems, or Things to type. A po"
+  ],
+  [
+   " Everything, Ideas, Problems or To type. **Search po",
+   " Everything, Ideas, Problems, or To type. **Search po"
+  ],
+  [
+   "row the list by board, label and status. The list so",
+   "row the list by board, label, and status. The list so"
+  ]
+ ],
+ "src/_includes/partials/guide/the-hand-guide.md": [
+  [
+   "hows the hands, the keyboard and the cards in the st",
+   "hows the hands, the keyboard, and the cards in the st",
+   true
+  ]
+ ],
+ "src/_includes/partials/guide/the-heatmap-shows-the-wrong-keys.md": [
+  [
+   "one keyboards, input methods and the games keep usin",
+   "one keyboards, input methods, and the games keep usin"
+  ],
+  [
+   "The heatmap, the on-screen keyboard and the finger report",
+   "The heatmap, the on-screen keyboard, and the finger report"
+  ]
+ ],
+ "src/_includes/partials/guide/the-inbox.md": [
+  [
+   " who it is from, the subject and the time. Press a r",
+   " who it is from, the subject, and the time. Press a r"
+  ],
+  [
+   "n**, **Accept**, **Decline** or **Race**. Nothing in",
+   "n**, **Accept**, **Decline**, or **Race**. Nothing in"
+  ],
+  [
+   "te, a poem, a shelf, a theme or a test from the site",
+   "te, a poem, a shelf, a theme, or a test from the site"
+  ]
+ ],
+ "src/_includes/partials/guide/the-mission-log.md": [
+  [
+   " missions: 9 daily, 2 weekly and 1 monthly\", and the",
+   " missions: 9 daily, 2 weekly, and 1 monthly\", and the",
+   true
+  ]
+ ],
+ "src/_includes/partials/guide/the-pay-book.md": [
+  [
+   " end of its day, week, month or year, and an older a",
+   " end of its day, week, month, or year, and an older a",
+   true
+  ],
+  [
+   "All, Earned and Spent choose which ",
+   "All, Earned, and Spent choose which "
+  ]
+ ],
+ "src/_includes/partials/guide/the-results-card.md": [
+  [
+   "**New words**, **Try again** or **Continue**. Where ",
+   "**New words**, **Try again**, or **Continue**. Where "
+  ],
+  [
+   "x to 4x. Its speed, accuracy and words left show onc",
+   "x to 4x. Its speed, accuracy, and words left show onc"
+  ],
+  [
+   "of your own. See [Tags, pins and favorites](/guide/t",
+   "of your own. See [Tags, pins, and favorites](/guide/t"
+  ],
+  [
+   "inimal, Standard, Everything or Custom. Standard is ",
+   "inimal, Standard, Everything, or Custom. Standard is "
+  ],
+  [
+   " Service, streak, daily goal or achievement. Nothing",
+   " Service, streak, daily goal, or achievement. Nothing"
+  ],
+  [
+   "nabled %} Ranked runs, duels and races always count,",
+   "nabled %} Ranked runs, duels, and races always count,",
+   true
+  ]
+ ],
+ "src/_includes/partials/guide/the-service-book.md": [
+  [
+   ", its points, its milestones and its coins.",
+   ", its points, its milestones, and its coins."
+  ]
+ ],
+ "src/_includes/partials/guide/the-site-will-not-load.md": [
+  [
+   "our profiles, settings, runs or texts.",
+   "our profiles, settings, runs, or texts."
+  ],
+  [
+   "our profiles, settings, runs and texts stay.",
+   "our profiles, settings, runs, and texts stay."
+  ]
+ ],
+ "src/_includes/partials/guide/the-test-bar-and-options.md": [
+  [
+   "Seconds with 15, 30, 60, 120 and Custom, switches fo",
+   "Seconds with 15, 30, 60, 120, and Custom, switches fo",
+   true
+  ],
+  [
+   "s, rows for Word list, Rules and Modifiers, switches",
+   "s, rows for Word list, Rules, and Modifiers, switches",
+   true
+  ],
+  [
+   "that holds Mode, the lengths and everything Options ",
+   "that holds Mode, the lengths, and everything Options "
+  ],
+  [
+   "as a lesson, a drill, a book or a text of your own, ",
+   "as a lesson, a drill, a book, or a text of your own, ",
+   true
+  ],
+  [
+   "nabled %} Ranked runs, duels and races always count.",
+   "nabled %} Ranked runs, duels, and races always count."
+  ],
+  [
+   "### Restart, Pause and End test",
+   "### Restart, Pause, and End test"
+  ],
+  [
+   "it as it was. Restart, Pause and End test are button",
+   "it as it was. Restart, Pause, and End test are button"
+  ]
+ ],
+ "src/_includes/partials/guide/the-workbench.md": [
+  [
+   "gends, its lights, its voice and its feel. You keep ",
+   "gends, its lights, its voice, and its feel. You keep "
+  ],
+  [
+   "a cable, a wrist rest and a mat",
+   "a cable, a wrist rest, and a mat"
+  ]
+ ],
+ "src/_includes/partials/guide/themes.md": [
+  [
+   "xt still to type, the cursor and the colors for righ",
+   "xt still to type, the cursor, and the colors for righ"
+  ],
+  [
+   "**All**, **Light**, **Dark** and **Favorites** narro",
+   "**All**, **Light**, **Dark**, and **Favorites** narro",
+   true
+  ],
+  [
+   " A light theme, A dark theme and One of my favorites",
+   " A light theme, A dark theme, and One of my favorites"
+  ],
+  [
+   "**Theme** set to Light, Dark or System. Light and Da",
+   "**Theme** set to Light, Dark, or System. Light and Da"
+  ]
+ ],
+ "src/_includes/partials/guide/time-ranges.md": [
+  [
+   ", **30 days**, **12 months** or **All time**. Some r",
+   ", **30 days**, **12 months**, or **All time**. Some r"
+  ],
+  [
+   "- You choose 7 days, 30 days or 12 months. All time ",
+   "- You choose 7 days, 30 days, or 12 months. All time "
+  ]
+ ],
+ "src/_includes/partials/guide/time-test.md": [
+  [
+   ". The lengths are 15, 30, 60 and 120 seconds, and 30",
+   ". The lengths are 15, 30, 60, and 120 seconds, and 30",
+   true
+  ],
+  [
+   "ngth, word list, punctuation and numbers, rules and keyboard layout. Th",
+   "ngth, word list, punctuation and numbers, rules, and keyboard layout. Th"
+  ]
+ ],
+ "src/_includes/partials/guide/time-typed-and-skill.md": [
+  [
+   "d itself: ranked runs, duels and camp races, as the ",
+   "d itself: ranked runs, duels, and camp races, as the ",
+   true
+  ],
+  [
+   "Today, This week, This month or This year; each star",
+   "Today, This week, This month, or This year; each star"
+  ]
+ ],
+ "src/_includes/partials/guide/trading-post.md": [
+  [
+   "d, with Accept, Ask for more and No thanks. The trad",
+   "d, with Accept, Ask for more, and No thanks. The trad"
+  ],
+  [
+   "mark: Standard, Rare, Unique or Revolutionary. Standard, Rare and Unique gear is sold",
+   "mark: Standard, Rare, Unique, or Revolutionary. Standard, Rare, and Unique gear is sold"
+  ]
+ ],
+ "src/_includes/partials/guide/training-report.md": [
+  [
+   "*; **7 days**, **12 months** and **All time** change",
+   "*; **7 days**, **12 months**, and **All time** change"
+  ]
+ ],
+ "src/_includes/partials/guide/troubleshooting.md": [
+  [
+   "| Runs, settings or a profile are missin",
+   "| Runs, settings, or a profile are missin"
+  ]
+ ],
+ "src/_includes/partials/guide/typing-fonts.md": [
+  [
+   " and pick a WOFF2, WOFF, TTF or OTF file of up to 10",
+   " and pick a WOFF2, WOFF, TTF, or OTF file of up to 10"
+  ]
+ ],
+ "src/_includes/partials/guide/typing-test-settings.md": [
+  [
+   "t time, words, zen, adaptive and letters tests draw ",
+   "t time, words, zen, adaptive, and letters tests draw "
+  ],
+  [
+   "### Rule level, assists and difficulty",
+   "### Rule level, assists, and difficulty"
+  ],
+  [
+   "fails a test: Normal, Expert or Master. | [Difficult",
+   "fails a test: Normal, Expert, or Master. | [Difficult"
+  ],
+  [
+   " mistakes, Minimums, Restart and Letter training",
+   " mistakes, Minimums, Restart, and Letter training"
+  ],
+  [
+   "key restart a test: Tab, Esc or Enter. | [Restart ke",
+   "key restart a test: Tab, Esc, or Enter. | [Restart ke"
+  ]
+ ],
+ "src/_includes/partials/guide/weekly-hour.md": [
+  [
+   "in, your own speed, accuracy and place. The count an",
+   "in, your own speed, accuracy, and place. The count an"
+  ]
+ ],
+ "src/_includes/partials/guide/weekly-leagues.md": [
+  [
+   "d, Foothill, Ridge, Highland and Summit. Everyone st",
+   "d, Foothill, Ridge, Highland, and Summit. Everyone st"
+  ],
+  [
+   "hree groups: Moves up, Stays and Moves down. Nothing",
+   "hree groups: Moves up, Stays, and Moves down. Nothing"
+  ]
+ ],
+ "src/_includes/partials/guide/what-a-profile-holds.md": [
+  [
+   "rything you have set, earned or chosen, apart from t",
+   "rything you have set, earned, or chosen, apart from t",
+   true
+  ],
+  [
+   " theme, your keyboard layout and your cursor. |",
+   " theme, your keyboard layout, and your cursor. |"
+  ],
+  [
+   "ers, time typed, streak days and your fastest test. ",
+   "ers, time typed, streak days, and your fastest test. "
+  ],
+  [
+   " runs, modes, games, lessons and each year's text. S",
+   " runs, modes, games, lessons, and each year's text. S"
+  ],
+  [
+   "ons of quotes, poems, idioms and parables, and the l",
+   "ons of quotes, poems, idioms, and parables, and the l",
+   true
+  ],
+  [
+   "e end, and the totals, bests and daily activity they",
+   "e end, and the totals, bests, and daily activity they"
+  ],
+  [
+   "your own background picture and your own font file",
+   "your own background picture, and your own font file"
+  ]
+ ],
+ "src/_includes/partials/guide/what-friends-did.md": [
+  [
+   "rsonal bests, books finished and achievements from t",
+   "rsonal bests, books finished, and achievements from t"
+  ],
+  [
+   " bests**, **Books finished** and **Achievements**, u",
+   " bests**, **Books finished**, and **Achievements**, u",
+   true
+  ],
+  [
+   "m holds only a speed, a book or an achievement. The ",
+   "m holds only a speed, a book, or an achievement. The "
+  ]
+ ],
+ "src/_includes/partials/guide/what-others-can-see.md": [
+  [
+   "t is on, your measured speed and your current streak",
+   "t is on, your measured speed, and your current streak"
+  ],
+  [
+   "ace, the speed, the accuracy and the time. It never ",
+   "ace, the speed, the accuracy, and the time. It never "
+  ]
+ ],
+ "src/_includes/partials/guide/whats-new.md": [
+  [
+   "rts with **New**, **Better** or **Fixed**, and the l",
+   "rts with **New**, **Better**, or **Fixed**, and the l"
+  ],
+  [
+   " the site, and **New, better or fixed**, for one kin",
+   " the site, and **New, better, or fixed**, for one kin"
+  ]
+ ],
+ "src/_includes/partials/guide/while-you-type-settings.md": [
+  [
+   "ds it: the text, the picture and the video. Runs are",
+   "ds it: the text, the picture, and the video. Runs are"
+  ],
+  [
+   "in wpm. | wpm, cpm, wps, cps or wph. Starts at wpm. ",
+   "in wpm. | wpm, cpm, wps, cps, or wph. Starts at wpm. "
+  ],
+  [
+   "r of the numbers, their bars and the timer bar: the ",
+   "r of the numbers, their bars, and the timer bar: the "
+  ],
+  [
+   "he same quote, poem, parable or idiom here, from the",
+   "he same quote, poem, parable, or idiom here, from the",
+   true
+  ],
+  [
+   "s hides the mode, the length and Options and leaves ",
+   "s hides the mode, the length, and Options and leaves ",
+   true
+  ],
+  [
+   "yes, neck, shoulders, wrists and hands, in words wit",
+   "yes, neck, shoulders, wrists, and hands, in words wit",
+   true
+  ],
+  [
+   "the timer bar and the pace cursor",
+   "the timer bar, and the pace cursor"
+  ]
+ ],
+ "src/_includes/partials/guide/why-it-exists.md": [
+  [
+   "Your runs, settings and progress are kept i",
+   "Your runs, settings, and progress are kept i"
+  ]
+ ],
+ "src/_includes/partials/guide/word-lists.md": [
+  [
+   "s for zen, adaptive practice and letter practice.",
+   "s for zen, adaptive practice, and letter practice."
+  ],
+  [
+   " Punctuation drill, Pangrams or Capitals of the worl",
+   " Punctuation drill, Pangrams, or Capitals of the worl",
+   true
+  ],
+  [
+   "- **English 20k, 50k and advanced vocabulary",
+   "- **English 20k, 50k, and advanced vocabulary"
+  ],
+  [
+   "**Uncommon words, Long words and the field lists:** ",
+   "**Uncommon words, Long words, and the field lists:** "
+  ],
+  [
+   "Russian, Turkish, Indonesian and Arabic, which the t",
+   "Russian, Turkish, Indonesian, and Arabic, which the t",
+   true
+  ],
+  [
+   "und. Arabic, Hebrew, Persian and Urdu are written ri",
+   "und. Arabic, Hebrew, Persian, and Urdu are written ri",
+   true
+  ],
+  [
+   " Lessons, drills, challenges and texts keep their ow",
+   " Lessons, drills, challenges, and texts keep their ow"
+  ],
+  [
+   " word lists, lessons, drills and games, so a list ca",
+   " word lists, lessons, drills, and games, so a list ca",
+   true
+  ],
+  [
+   "t leaves out swearing, slurs and words you would not",
+   "t leaves out swearing, slurs, and words you would not"
+  ],
+  [
+   "tes, poems, idioms, parables or your own texts: they",
+   "tes, poems, idioms, parables, or your own texts: they"
+  ]
+ ],
+ "src/_includes/partials/guide/words-test.md": [
+  [
+   ". The lengths are 10, 25, 50 and 100 words, and 25 i",
+   ". The lengths are 10, 25, 50, and 100 words, and 25 i",
+   true
+  ]
+ ],
+ "src/_includes/partials/guide/words-the-site-uses.md": [
+  [
+   "timed, word, quote, dialogue or dictionary run that ",
+   "timed, word, quote, dialogue, or dictionary run that "
+  ],
+  [
+   "hallenges, books, your texts and more. It counts tow",
+   "hallenges, books, your texts, and more. It counts tow"
+  ],
+  [
+   "** | A set of settings, runs and progress kept in th",
+   "** | A set of settings, runs, and progress kept in th"
+  ],
+  [
+   "s for a day, a week, a month or a year. It is done w",
+   "s for a day, a week, a month, or a year. It is done w"
+  ],
+  [
+   "evements, service milestones and supply drops earn i",
+   "evements, service milestones, and supply drops earn i",
+   true
+  ],
+  [
+   "its word list and its other settings",
+   "its word list, and its other settings"
+  ]
+ ],
+ "src/_includes/partials/guide/xp-and-levels.md": [
+  [
+   "code, books, quotes, lessons and your texts. Your le",
+   "code, books, quotes, lessons, and your texts. Your le"
+  ],
+  [
+   "t other than Latin, Cyrillic or Greek. Only runs of ",
+   "t other than Latin, Cyrillic, or Greek. Only runs of "
+  ]
+ ],
+ "src/_includes/partials/guide/your-cache.md": [
+  [
+   " your effect, your nameplate and your background, wi",
+   " your effect, your nameplate, and your background, wi",
+   true
+  ],
+  [
+   " a hat, face paint, dog tags and a pack strap, plus a frame, a bandana and your rank's patch. Beards, mustaches, scars and tattoos are part of",
+   " a hat, face paint, dog tags, and a pack strap, plus a frame, a bandana, and your rank's patch. Beards, mustaches, scars, and tattoos are part of",
+   true
+  ],
+  [
+   "e and duel, the leaderboards and your public page al",
+   "e and duel, the leaderboards, and your public page al"
+  ],
+  [
+   "ear{% if site.quarters.on %} and your room{% else %}",
+   "ear{% if site.quarters.on %}, and your room{% else %}",
+   true
+  ]
+ ],
+ "src/_includes/partials/guide/your-codename.md": [
+  [
+   "r email, your profile's name or anything you typed b",
+   "r email, your profile's name, or anything you typed b"
+  ]
+ ],
+ "src/_includes/partials/guide/your-own-theme.md": [
+  [
+   "### Save, name and apply it",
+   "### Save, name, and apply it"
+  ]
+ ],
+ "src/_includes/partials/guide/your-picture.md": [
+  [
+   "ter**, **Face**, **Bandana** and **More**. [Characte",
+   "ter**, **Face**, **Bandana**, and **More**. [Characte"
+  ],
+  [
+   "has. Type a title, an author or a painter in the sea",
+   "has. Type a title, an author, or a painter in the sea"
+  ],
+  [
+   "e and duel, the leaderboards and your [public page](",
+   "e and duel, the leaderboards, and your [public page]("
+  ]
+ ],
+ "src/_includes/partials/guide/your-public-page.md": [
+  [
+   " your streak, your best runs and more. It starts on ",
+   " your streak, your best runs, and more. It starts on "
+  ],
+  [
+   "cture, your rank, your level and your ribbons, then your rating, your best speed and your streak. Under ",
+   "cture, your rank, your level, and your ribbons, then your rating, your best speed, and your streak. Under ",
+   true
+  ],
+  [
+   " your activity, your reading and your favorites. A p",
+   " your activity, your reading, and your favorites. A p"
+  ],
+  [
+   "r email, your profile's name or anything you typed. ",
+   "r email, your profile's name, or anything you typed. "
+  ]
+ ],
+ "src/_includes/partials/guide/your-quarters.md": [
+  [
+   ", floor, lighting, pet's bed and flooring. The Hut a",
+   ", floor, lighting, pet's bed, and flooring. The Hut a"
+  ],
+  [
+   " shelf, wall, wallpaper, art and window. The Bungalo",
+   " shelf, wall, wallpaper, art, and window. The Bungalo"
+  ]
+ ],
+ "src/_includes/partials/guide/your-texts.md": [
+  [
+   "age, with a check, its speed and its accuracy once y",
+   "age, with a check, its speed, and its accuracy once y"
+  ],
+  [
+   "xt's **Speed**, **Accuracy** and **Typed**, and towa",
+   "xt's **Speed**, **Accuracy**, and **Typed**, and towa",
+   true
+  ],
+  [
+   "ek, Cyrillic, Hebrew, Arabic and the other alphabets",
+   "ek, Cyrillic, Hebrew, Arabic, and the other alphabets"
+  ],
+  [
+   "xt's **Speed**, **Accuracy** and **Typed**, nor towa",
+   "xt's **Speed**, **Accuracy**, and **Typed**, nor towa",
+   true
+  ],
+  [
+   " a word list: repeat, random or shuffle, limited by words, seconds or parts. **Only words ",
+   " a word list: repeat, random, or shuffle, limited by words, seconds, or parts. **Only words ",
+   true
+  ],
+  [
+   "line stays Search, the order and **Add**. A row show",
+   "line stays Search, the order, and **Add**. A row show"
+  ],
+  [
+   "n: a folder you make, rename or delete is the same o",
+   "n: a folder you make, rename, or delete is the same o"
+  ],
+  [
+   " RTF, a saved web page, EPUB or PDF. A whole book is",
+   " RTF, a saved web page, EPUB, or PDF. A whole book is"
+  ],
+  [
+   "Prose**, **Verse**, **Code** or **List**. The page c",
+   "Prose**, **Verse**, **Code**, or **List**. The page c"
+  ],
+  [
+   ": a paragraph, wrapped lines and a book with chapter",
+   ": a paragraph, wrapped lines, and a book with chapter"
+  ],
+  [
+   "f each (its title, its parts and where you stopped) ",
+   "f each (its title, its parts, and where you stopped) "
+  ],
+  [
+   "t in Arabic, Hebrew, Persian or Urdu is drawn and ty",
+   "t in Arabic, Hebrew, Persian, or Urdu is drawn and ty"
+  ],
+  [
+   "s lesson switch, its numbers and its place on your l",
+   "s lesson switch, its numbers, and its place on your l"
+  ],
+  [
+   "paragraph you changed, added or split is untyped aga",
+   "paragraph you changed, added, or split is untyped aga"
+  ],
+  [
+   "ith the same words, chapters and folder, titled \"Cop",
+   "ith the same words, chapters, and folder, titled \"Cop",
+   true
+  ],
+  [
+   "t holds the title, the words and the chapters, and n",
+   "t holds the title, the words, and the chapters, and n",
+   true
+  ],
+  [
+   "ce, your numbers, your notes or your folder. Sending",
+   "ce, your numbers, your notes, or your folder. Sending"
+  ],
+  [
+   " shows its title, its length and its first lines, an",
+   " shows its title, its length, and its first lines, an",
+   true
+  ],
+  [
+   "our place in it, its numbers and its Save as lesson ",
+   "our place in it, its numbers, and its Save as lesson "
+  ],
+  [
+   "a counted character or a mistake",
+   "a counted character, or a mistake"
+  ],
+  [
+   "a web page and a Markdown file",
+   "a web page, and a Markdown file"
+  ],
+  [
+   "in the preview, on its page and on the practice page",
+   "in the preview, on its page, and on the practice page",
+   true
+  ],
+  [
+   "no place, no numbers and no Save as lesson",
+   "no place, no numbers, and no Save as lesson",
+   true
+  ],
+  [
+   "your place in it and its numbers are",
+   "your place in it, and its numbers are"
+  ]
+ ],
+ "src/_includes/partials/guide/zen.md": [
+  [
+   "ly if you add \"Zen, adaptive and letters\" to them th",
+   "ly if you add \"Zen, adaptive, and letters\" to them th"
+  ],
+  [
+   "**Fastest zen run** of 5, 15 and 30 minutes or more,",
+   "**Fastest zen run** of 5, 15, and 30 minutes or more,",
+   true
+  ],
+  [
+   "want the same words, a clock and a record to beat, u",
+   "want the same words, a clock, and a record to beat, u",
+   true
+  ],
+  [
+   "no clock, no goal and no end",
+   "no clock, no goal, and no end"
+  ]
+ ],
+ "src/_includes/partials/nav/picture-menu.njk": [
+  [
+   "ngs holds Theme (Light, Dark or System), then Keyboa",
+   "ngs holds Theme (Light, Dark, or System), then Keyboa",
+   true
+  ]
+ ],
+ "src/_includes/partials/nav/tab-bar.njk": [
+  [
+   "    Library, Play and Compete: release",
+   "    Library, Play, and Compete: release"
+  ]
+ ],
+ "src/_includes/partials/practice/shell/test-bar.njk": [
+  [
+   "               book, a story or a speech on the site",
+   "               book, a story, or a speech on the site"
+  ]
+ ],
+ "src/_includes/partials/practice/typing-shell.njk": [
+  [
+   "'s set text, a poem, parable or idiom by its id.",
+   "'s set text, a poem, parable, or idiom by its id."
+  ],
+  [
+   "       /* ── A poem, parable or idiom by its id ── *",
+   "       /* ── A poem, parable, or idiom by its id ── *"
+  ],
+  [
+   "erillaType counted, filtered and ranked them.</span>",
+   "erillaType counted, filtered, and ranked them.</span>"
+  ]
+ ],
+ "src/_includes/partials/you/work-sheet.njk": [
+  [
+   "sson stage, a test, Training or adaptive practice. O",
+   "sson stage, a test, Training, or adaptive practice. O"
+  ]
+ ],
+ "src/assets/js/auth/passkey.js": [
+  [
+   "  device's fingerprint, face or screen lock. Sign-in",
+   "  device's fingerprint, face, or screen lock. Sign-in"
+  ]
+ ],
+ "src/assets/js/background-picker.js": [
+  [
+   " cover has that name, author or painter.\" : \"No pict",
+   " cover has that name, author, or painter.\" : \"No pict"
+  ]
+ ],
+ "src/assets/js/command-line.js": [
+  [
+   "hange the test's words, view or layout\" }), () => ho",
+   "hange the test's words, view, or layout\" }), () => ho",
+   true
+  ]
+ ],
+ "src/assets/js/engine/achievements.js": [
+  [
+   "e\", marks: \"numbers, symbols or capitals\", texts: \"r",
+   "e\", marks: \"numbers, symbols, or capitals\", texts: \"r",
+   true
+  ],
+  [
+   "nish a drill of a key, a row or a finger, on your ow",
+   "nish a drill of a key, a row, or a finger, on your ow",
+   true
+  ],
+  [
+   "your own weakest keys, pairs or missed words.\", grou",
+   "your own weakest keys, pairs, or missed words.\", grou"
+  ]
+ ],
+ "src/assets/js/engine/backgrounds.js": [
+  [
+   "reen\", name: \"Woods, gardens and flowers\" },",
+   "reen\", name: \"Woods, gardens, and flowers\" },"
+  ],
+  [
+   "rn\", name: \"Patterns, papers and textiles\" },",
+   "rn\", name: \"Patterns, papers, and textiles\" },"
+  ]
+ ],
+ "src/assets/js/engine/board-time.js": [
+  [
+   "own, and the marks at 10, 50 and 100 hours. They are",
+   "own, and the marks at 10, 50, and 100 hours. They are"
+  ]
+ ],
+ "src/assets/js/engine/collections.js": [
+  [
+   "): a quote, a poem, an idiom or a parable,",
+   "): a quote, a poem, an idiom, or a parable,"
+  ]
+ ],
+ "src/assets/js/engine/custom-length.js": [
+  [
+   " or a length like 1h30m, 90m or 45s. 0 starts zen, w",
+   " or a length like 1h30m, 90m, or 45s. 0 starts zen, w"
+  ]
+ ],
+ "src/assets/js/engine/depot.js": [
+  [
+   "file keeps, each week, month and year",
+   "file keeps, each week, month, and year"
+  ]
+ ],
+ "src/assets/js/engine/endurance-analysis.js": [
+  [
+   "ed held for 1, 5, 10, 20, 30 and 60",
+   "ed held for 1, 5, 10, 20, 30, and 60"
+  ]
+ ],
+ "src/assets/js/engine/import-formats.js": [
+  [
+   "l: \"The page's menus, header and footer left out; th",
+   "l: \"The page's menus, header, and footer left out; th"
+  ]
+ ],
+ "src/assets/js/engine/import-parsers.js": [
+  [
+   " connection, reload the page and try again.\");",
+   " connection, reload the page, and try again.\");"
+  ]
+ ],
+ "src/assets/js/engine/letters.js": [
+  [
+   "pitals, punctuation, numbers and symbols, in",
+   "pitals, punctuation, numbers, and symbols, in",
+   true
+  ]
+ ],
+ "src/assets/js/engine/missions.js": [
+  [
+   "          ranked runs, duels and races (`ranked`, si",
+   "          ranked runs, duels, and races (`ranked`, si",
+   true
+  ],
+  [
+   "): games, ranked runs, duels and races pay",
+   "): games, ranked runs, duels, and races pay"
+  ],
+  [
+   "he start. Ranked runs, duels and races",
+   "he start. Ranked runs, duels, and races"
+  ],
+  [
+   "   day, the week, the month and the year (ERAS: eve",
+   "   day, the week, the month, and the year (ERAS: eve"
+  ],
+  [
+   "ranked    ranked runs, duels and races (accounts onl",
+   "ranked    ranked runs, duels, and races (accounts onl"
+  ]
+ ],
+ "src/assets/js/engine/modifiers.js": [
+  [
+   "t: \"Brackets, quotes, colons and other marks on far ",
+   "t: \"Brackets, quotes, colons, and other marks on far "
+  ],
+  [
+   ", times, prices, percentages and other numbers among",
+   ", times, prices, percentages, and other numbers among"
+  ],
+  [
+   "e. For word, quote, dialogue and dictionary tests.\" ",
+   "e. For word, quote, dialogue, and dictionary tests.\" "
+  ],
+  [
+   "ys: brackets, slashes, signs and marks.\" },",
+   "ys: brackets, slashes, signs, and marks.\" },"
+  ],
+  [
+   "he keyboard: letters, digits and symbols mixed.\" },",
+   "he keyboard: letters, digits, and symbols mixed.\" },"
+  ],
+  [
+   "rks on word, quote, dialogue and dictionary tests.\";",
+   "rks on word, quote, dialogue, and dictionary tests.\";"
+  ],
+  [
+   "word tests, zen and adaptive practice. Q",
+   "word tests, zen, and adaptive practice. Q",
+   true
+  ]
+ ],
+ "src/assets/js/engine/plain-keys.js": [
+  [
+   " story, quote, poem, parable or idiom)",
+   " story, quote, poem, parable, or idiom)"
+  ]
+ ],
+ "src/assets/js/engine/renderer.js": [
+  [
+   " (an Arabic, Hebrew, Persian or Urdu list; the page",
+   " (an Arabic, Hebrew, Persian, or Urdu list; the page"
+  ]
+ ],
+ "src/assets/js/engine/session-recorder.js": [
+  [
+   "on the run for a timed, word or quote run only: ever",
+   "on the run for a timed, word, or quote run only: ever"
+  ],
+  [
+   "     /* A ranked run, a duel or a race (the page's c",
+   "     /* A ranked run, a duel, or a race (the page's c"
+  ]
+ ],
+ "src/assets/js/engine/social.js": [
+  [
+   "---- favourite poems, idioms and parables, and ratin",
+   "---- favourite poems, idioms, and parables, and ratin",
+   true
+  ],
+  [
+   "ember 2026: a poem, an idiom or a parable",
+   "ember 2026: a poem, an idiom, or a parable"
+  ]
+ ],
+ "src/assets/js/engine/sounds.js": [
+  [
+   " The space bar, Enter, Shift and Backspace are bigge",
+   " The space bar, Enter, Shift, and Backspace are bigge"
+  ]
+ ],
+ "src/assets/js/engine/test-rules.js": [
+  [
+   "   A TEST is a timed, word or quote run from the m",
+   "   A TEST is a timed, word, or quote run from the m",
+   true
+  ],
+  [
+   "oks, poems, idioms, parables and your texts\", noun: \"books, poems, idioms, parables and your texts\" },",
+   "oks, poems, idioms, parables, and your texts\", noun: \"books, poems, idioms, parables, and your texts\" },",
+   true
+  ],
+  [
+   "\"zen\", label: \"Zen, adaptive and letters\", noun: \"zen, adaptive and letter practice\" },",
+   "\"zen\", label: \"Zen, adaptive, and letters\", noun: \"zen, adaptive, and letter practice\" },",
+   true
+  ]
+ ],
+ "src/assets/js/engine/text-direction.js": [
+  [
+   "eft (Arabic, Hebrew, Persian and Urdu, added 2026-11",
+   "eft (Arabic, Hebrew, Persian, and Urdu, added 2026-11",
+   true
+  ]
+ ],
+ "src/assets/js/engine/word-numbers.js": [
+  [
+   " count other than 10, 25, 50 or 100. */",
+   " count other than 10, 25, 50, or 100. */"
+  ],
+  [
+   "rs a run's words: 10, 25, 50 or 100 integers, each a",
+   "rs a run's words: 10, 25, 50, or 100 integers, each a",
+   true
+  ]
+ ],
+ "src/assets/js/engine/work-stats.js": [
+  [
+   "   a book, a story, a speech or a play (one list of",
+   "   a book, a story, a speech, or a play (one list of"
+  ]
+ ],
+ "src/assets/js/help/faq.js": [
+  [
+   "out one, your runs, settings and progress are kept i",
+   "out one, your runs, settings, and progress are kept i",
+   true
+  ]
+ ],
+ "src/assets/js/keyboards/voice.js": [
+  [
+   "   feel      linear, tactile or clicky: the active b",
+   "   feel      linear, tactile, or clicky: the active b"
+  ]
+ ],
+ "src/assets/js/lb/leagues.js": [
+  [
+   "nly your rank, your codename and your best score of ",
+   "nly your rank, your codename, and your best score of "
+  ]
+ ],
+ "src/assets/js/lb/picker-ui.js": [
+  [
+   "   What, Which and Language, each a po",
+   "   What, Which, and Language, each a po",
+   true
+  ]
+ ],
+ "src/assets/js/look.js": [
+  [
+   "     \"site\": a book, a quote or a poem typed on the",
+   "     \"site\": a book, a quote, or a poem typed on the"
+  ]
+ ],
+ "src/assets/js/menu-custom.js": [
+  [
+   " length, in seconds, minutes or hours\", hint: \"Secon",
+   " length, in seconds, minutes, or hours\", hint: \"Secon",
+   true
+  ]
+ ],
+ "src/assets/js/own-font.js": [
+  [
+   "PE_NAMES = \"WOFF2, WOFF, TTF or OTF\";",
+   "PE_NAMES = \"WOFF2, WOFF, TTF, or OTF\";"
+  ]
+ ],
+ "src/assets/js/own-picture.js": [
+  [
+   "AMES = \"JPEG, PNG, WebP, GIF or AVIF\";",
+   "AMES = \"JPEG, PNG, WebP, GIF, or AVIF\";"
+  ]
+ ],
+ "src/assets/js/pages/account-panel.js": [
+  [
+   " codename is letters, digits and hyphens, like Brass",
+   " codename is letters, digits, and hyphens, like Brass",
+   true
+  ]
+ ],
+ "src/assets/js/pages/authors-boot.js": [
+  [
+   ", their short stories, poems and speeches, each",
+   ", their short stories, poems, and speeches, each",
+   true
+  ]
+ ],
+ "src/assets/js/pages/collections-boot.js": [
+  [
+   "e, a quote, a poem, an idiom or a parable, typed in ",
+   "e, a quote, a poem, an idiom, or a parable, typed in ",
+   true
+  ]
+ ],
+ "src/assets/js/pages/duel-run.js": [
+  [
+   ", from its board (10, 25, 50 or 100 words;",
+   ", from its board (10, 25, 50, or 100 words;"
+  ]
+ ],
+ "src/assets/js/pages/keyboard-page.js": [
+  [
+   "YING. Any board, part, light or voice can be chosen,",
+   "YING. Any board, part, light, or voice can be chosen,",
+   true
+  ]
+ ],
+ "src/assets/js/pages/leaderboards-boot.js": [
+  [
+   "     What, Which and Language, rows of c",
+   "     What, Which, and Language, rows of c",
+   true
+  ]
+ ],
+ "src/assets/js/pages/leaderboards-time-skill.js": [
+  [
+   "     runs, duels and group races), in th",
+   "     runs, duels, and group races), in th",
+   true
+  ],
+  [
+   "ed counts ranked runs, duels and camp races the serv",
+   "ed counts ranked runs, duels, and camp races the serv",
+   true
+  ],
+  [
+   "oard yet. Ranked runs, duels and camp races you type",
+   "oard yet. Ranked runs, duels, and camp races you type"
+  ]
+ ],
+ "src/assets/js/pages/live-run.js": [
+  [
+   "th (release 990): 10, 25, 50 or 100 words, as the",
+   "th (release 990): 10, 25, 50, or 100 words, as the",
+   true
+  ],
+  [
+   "     Replay, Share and Say, so two filled ",
+   "     Replay, Share, and Say, so two filled ",
+   true
+  ]
+ ],
+ "src/assets/js/pages/practice-boot.js": [
+  [
+   " length: short, medium, long or any (engine/dialogue",
+   " length: short, medium, long, or any (engine/dialogue"
+  ],
+  [
+   "word, or short, medium, long or any",
+   "word, or short, medium, long, or any"
+  ],
+  [
+   "\"): \"test\" for a timed, word or quote test",
+   "\"): \"test\" for a timed, word, or quote test"
+  ],
+  [
+   "/* A myth, a recipe or a letter is a long t",
+   "/* A myth, a recipe, or a letter is a long t"
+  ],
+  [
+   " the paragraph actions, Read and Restart. They",
+   " the paragraph actions, Read, and Restart. They"
+  ],
+  [
+   "* An Arabic, Hebrew, Persian or Urdu list runs right",
+   "* An Arabic, Hebrew, Persian, or Urdu list runs right"
+  ],
+  [
+   "  /* Myths, recipes and letters are long te",
+   "  /* Myths, recipes, and letters are long te",
+   true
+  ],
+  [
+   "Key): a quote, poem, parable or idiom",
+   "Key): a quote, poem, parable, or idiom"
+  ],
+  [
+   "he same kind of test, length and word list.\");",
+   "he same kind of test, length, and word list.\");"
+  ],
+  [
+   "passage from a book, a story or a speech.\" : `Type a",
+   "passage from a book, a story, or a speech.\" : `Type a"
+  ],
+  [
+   "     of a book, a story or a speech, the whole ",
+   "     of a book, a story, or a speech, the whole ",
+   true
+  ],
+  [
+   "     of 10, 25, 50 or 100 words, under eve",
+   "     of 10, 25, 50, or 100 words, under eve",
+   true
+  ],
+  [
+   "d list, punctuation, numbers and modifiers are",
+   "d list, punctuation, numbers, and modifiers are"
+  ],
+  [
+   "    /* A myth, a recipe or a letter: pinned by ",
+   "    /* A myth, a recipe, or a letter: pinned by "
+  ]
+ ],
+ "src/assets/js/pages/practice-tags.js": [
+  [
+   "lies to a ranked run, a duel or a race, which always",
+   "lies to a ranked run, a duel, or a race, which always",
+   true
+  ]
+ ],
+ "src/assets/js/pages/progress-view.js": [
+  [
+   " link as a teacher, a parent or a friend sees it,",
+   " link as a teacher, a parent, or a friend sees it,"
+  ]
+ ],
+ "src/assets/js/pages/puzzle-run.js": [
+  [
+   "per hour: the digits, points and Enters you typed ri",
+   "per hour: the digits, points, and Enters you typed ri",
+   true
+  ]
+ ],
+ "src/assets/js/pages/read-boot.js": [
+  [
+   "at a quote, an idiom, a poem or a parable adds to th",
+   "at a quote, an idiom, a poem, or a parable adds to th"
+  ],
+  [
+   "     printed, its length and the time left are o",
+   "     printed, its length, and the time left are o"
+  ],
+  [
+   "/* ── A myth, a recipe or a letter (release 28",
+   "/* ── A myth, a recipe, or a letter (release 28"
+  ]
+ ],
+ "src/assets/js/pages/settings-boot.js": [
+  [
+   "   : \"Its runs, achievements and settings will be de",
+   "   : \"Its runs, achievements, and settings will be de"
+  ],
+  [
+   " layout, Emulate this layout and This device has a p",
+   " layout, Emulate this layout, and This device has a p"
+  ],
+  [
+   " bests, presets, result tags and saved themes.\",",
+   " bests, presets, result tags, and saved themes.\","
+  ],
+  [
+   "ile. Your runs, achievements and personal bests stay",
+   "ile. Your runs, achievements, and personal bests stay"
+  ],
+  [
+   "le, run, achievement, replay and saved text will be ",
+   "le, run, achievement, replay, and saved text will be ",
+   true
+  ]
+ ],
+ "src/assets/js/pages/share-boot.js": [
+  [
+   "s in Arabic, Hebrew, Persian or Urdu run right to le",
+   "s in Arabic, Hebrew, Persian, or Urdu run right to le"
+  ]
+ ],
+ "src/assets/js/pages/stats-boot.js": [
+  [
+   "he average of each day, week or month (stats/now-vie",
+   "he average of each day, week, or month (stats/now-vie"
+  ],
+  [
+   "e key map its form, its case and its keycap",
+   "e key map its form, its case, and its keycap"
+  ]
+ ],
+ "src/assets/js/pages/text-more.js": [
+  [
+   "ce, your numbers, your notes and your folder are not",
+   "ce, your numbers, your notes, and your folder are not"
+  ],
+  [
+   "its title, its words and its chapters",
+   "its title, its words, and its chapters"
+  ]
+ ],
+ "src/assets/js/pages/totals-boot.js": [
+  [
+   "026): Day, Week, Month, Year and All time, or",
+   "026): Day, Week, Month, Year, and All time, or",
+   true
+  ],
+  [
+   "ills\", book: \"Books, stories and speeches\",",
+   "ills\", book: \"Books, stories, and speeches\","
+  ]
+ ],
+ "src/assets/js/pages/work-typing.js": [
+  [
+   "   and a poem's, a parable's or an idiom's (partials",
+   "   and a poem's, a parable's, or an idiom's (partials"
+  ]
+ ],
+ "src/assets/js/panels/depot-quarters.js": [
+  [
+   "our room: the door, the roof and the yard.\"),",
+   "our room: the door, the roof, and the yard.\"),"
+  ],
+  [
+   "the floor and the lights. Each",
+   "the floor, and the lights. Each"
+  ],
+  [
+   "a panther cub or a gorilla pup",
+   "a panther cub, or a gorilla pup"
+  ]
+ ],
+ "src/assets/js/panels/missions.js": [
+  [
+   "  /* The week, the month and the year. */",
+   "  /* The week, the month, and the year. */"
+  ]
+ ],
+ "src/assets/js/personal.js": [
+  [
+   " is 1 to 16 letters, numbers or spaces.\" };",
+   " is 1 to 16 letters, numbers, or spaces.\" };"
+  ],
+  [
+   "/* Rate a poem, an idiom or a parable 1..5, or 0",
+   "/* Rate a poem, an idiom, or a parable 1..5, or 0"
+  ]
+ ],
+ "src/assets/js/puzzles/kinds.js": [
+  [
+   "  blurb: \"see numbers, years and dates in figures, a",
+   "  blurb: \"see numbers, years, and dates in figures, a",
+   true
+  ]
+ ],
+ "src/assets/js/puzzles/quizzes.js": [
+  [
+   "   answers right, the time and the accuracy (the s",
+   "   answers right, the time, and the accuracy (the s"
+  ]
+ ],
+ "src/assets/js/quarters/spots.js": [
+  [
+   "ry kind draws a door, a roof and a yard at every",
+   "ry kind draws a door, a roof, and a yard at every"
+  ]
+ ],
+ "src/assets/js/reader/pd-items.js": [
+  [
+   "/* A myth, a recipe or a letter, found by i",
+   "/* A myth, a recipe, or a letter, found by i",
+   true
+  ]
+ ],
+ "src/assets/js/reader/practice-read.js": [
+  [
+   "   idiom, a poem or a parable (reader/do",
+   "   idiom, a poem, or a parable (reader/do"
+  ],
+  [
+   "  /* A myth, a recipe or a letter is in files",
+   "  /* A myth, a recipe, or a letter is in files"
+  ]
+ ],
+ "src/assets/js/reader/reader.js": [
+  [
+   "of a quote, an idiom, a poem or a parable,",
+   "of a quote, an idiom, a poem, or a parable,"
+  ]
+ ],
+ "src/assets/js/setting-presets.js": [
+  [
+   "T_NAME_MAX} letters, numbers or spaces.` };",
+   "T_NAME_MAX} letters, numbers, or spaces.` };"
+  ]
+ ],
+ "src/assets/js/share/daily-share.js": [
+  [
+   "ws your speed, your accuracy and the blocks. It has ",
+   "ws your speed, your accuracy, and the blocks. It has "
+  ]
+ ],
+ "src/assets/js/share/replay.js": [
+  [
+   "* An Arabic, Hebrew, Persian or Urdu list replays ri",
+   "* An Arabic, Hebrew, Persian, or Urdu list replays ri",
+   true
+  ]
+ ],
+ "src/assets/js/share/run-video.js": [
+  [
+   " (an Arabic, Hebrew, Persian or Urdu",
+   " (an Arabic, Hebrew, Persian, or Urdu"
+  ]
+ ],
+ "src/assets/js/social/camps.js": [
+  [
+   " camp's time typed, its runs and its best run, added",
+   " camp's time typed, its runs, and its best run, added",
+   true
+  ]
+ ],
+ "src/assets/js/social/duel-sheet.js": [
+  [
+   "ain words test of 10, 25, 50 or 100 words, every wor",
+   "ain words test of 10, 25, 50, or 100 words, every wor",
+   true
+  ],
+  [
+   "   long (10, 25, 50 or 100 words), and 25 w",
+   "   long (10, 25, 50, or 100 words), and 25 w",
+   true
+  ]
+ ],
+ "src/assets/js/social/teams.js": [
+  [
+   "replayed (ranked runs, duels and group",
+   "replayed (ranked runs, duels, and group"
+  ]
+ ],
+ "src/assets/js/stats/endurance-view.js": [
+  [
+   "   20, 30 and 60 minutes, as six ",
+   "   20, 30, and 60 minutes, as six ",
+   true
+  ]
+ ],
+ "src/assets/js/stats/history.js": [
+  [
+   "th, word list, extras, rules and keyboard layout) am",
+   "th, word list, extras, rules, and keyboard layout) am"
+  ]
+ ],
+ "src/assets/js/stats/viz-character-table.js": [
+  [
+   "with its samples, error rate and average press time.",
+   "with its samples, error rate, and average press time."
+  ]
+ ],
+ "src/assets/js/stats/works-view.js": [
+  [
+   "   average speed, accuracy and time, each linking ",
+   "   average speed, accuracy, and time, each linking ",
+   true
+  ]
+ ],
+ "src/assets/js/stats/xp-view.js": [
+  [
+   "kept for the Latin, Cyrillic and Greek alphabets.\",",
+   "kept for the Latin, Cyrillic, and Greek alphabets.\","
+  ]
+ ],
+ "src/assets/js/storage.js": [
+  [
+   "`, a quote, a poem, an idiom or a parable",
+   "`, a quote, a poem, an idiom, or a parable"
+  ]
+ ],
+ "src/assets/js/sync/merge.js": [
+  [
+   ": a day's ranked runs, duels and races, for the rank",
+   ": a day's ranked runs, duels, and races, for the rank",
+   true
+  ],
+  [
+   "he same for a poem, an idiom or a parable (14 Novemb",
+   "he same for a poem, an idiom, or a parable (14 Novemb"
+  ]
+ ],
+ "src/assets/js/util/settings-copy.js": [
+  [
+   " means the paintings, prints and papers; the Space p",
+   " means the paintings, prints, and papers; the Space p"
+  ],
+  [
+   "e picture. At Strong, Medium and Light, faint text a",
+   "e picture. At Strong, Medium, and Light, faint text a",
+   true
+  ],
+  [
+   "ont you type a book, a quote or a poem in: your typi",
+   "ont you type a book, a quote, or a poem in: your typi"
+  ],
+  [
+   ", paragraph spacing, justify and indent are under <a",
+   ", paragraph spacing, justify, and indent are under <a"
+  ],
+  [
+   "for the next page, paragraph or text, and right for ",
+   "for the next page, paragraph, or text, and right for ",
+   true
+  ],
+  [
+   "it for your first key, click or tap on each new page",
+   "it for your first key, click, or tap on each new page"
+  ],
+  [
+   "ssion, coin, Service, streak or achievement. A line ",
+   "ssion, coin, Service, streak, or achievement. A line "
+  ],
+  [
+   "t is off. Ranked runs, duels and races always count.",
+   "t is off. Ranked runs, duels, and races always count."
+  ],
+  [
+   "al shows the speed, accuracy and the actions; Standa",
+   "al shows the speed, accuracy, and the actions; Standa"
+  ],
+  [
+   "    hint: \"Next test, Repeat and the rest. Hidden, E",
+   "    hint: \"Next test, Repeat, and the rest. Hidden, E"
+  ],
+  [
+   " the card when a run, a game or a mode sets a new pe",
+   " the card when a run, a game, or a mode sets a new pe"
+  ],
+  [
+   "   hint: \"The lift, the boom and the crackle of the ",
+   "   hint: \"The lift, the boom, and the crackle of the "
+  ],
+  [
+   "d hides your speed, accuracy and chart, and writes t",
+   "d hides your speed, accuracy, and chart, and writes t",
+   true
+  ],
+  [
+   "and slides when pages, menus and windows open, and t",
+   "and slides when pages, menus, and windows open, and t",
+   true
+  ],
+  [
+   "our profiles, runs, settings and texts, in this brow",
+   "our profiles, runs, settings, and texts, in this brow",
+   true
+  ],
+  [
+   "er, never a name, an account or any text. It sends n",
+   "er, never a name, an account, or any text. It sends n"
+  ],
+  [
+   " with your codename, picture and rank, and the reaso",
+   " with your codename, picture, and rank, and the reaso",
+   true
+  ],
+  [
+   " with your codename, picture and speed. Off, none of",
+   " with your codename, picture, and speed. Off, none of"
+  ],
+  [
+   " sees your codename, picture and speed, and your run",
+   " sees your codename, picture, and speed, and your run",
+   true
+  ],
+  [
+   "n a words test of 10, 25, 50 or 100 words, the site ",
+   "n a words test of 10, 25, 50, or 100 words, the site ",
+   true
+  ],
+  [
+   "your codename, picture, rank and recent speed, so ot",
+   "your codename, picture, rank, and recent speed, so ot",
+   true
+  ],
+  [
+   " with your codename, picture and recent speed, so an",
+   " with your codename, picture, and recent speed, so an",
+   true
+  ],
+  [
+   "a new best or a fail",
+   "a new best, or a fail"
+  ],
+  [
+   "under the test, on the results card and on Stats",
+   "under the test, on the results card, and on Stats"
+  ]
+ ],
+ "src/assets/js/votes/rules.js": [
+  [
+   "t lower-case letters, digits and hyphens.`);",
+   "t lower-case letters, digits, and hyphens.`);"
+  ],
+  [
+   "r's id is missing, malformed or used twice.`);",
+   "r's id is missing, malformed, or used twice.`);"
+  ]
+ ],
+ "src/assets/support/words.js": [
+  [
+   "t go into every lesson, book and game.\",",
+   "t go into every lesson, book, and game.\","
+  ],
+  [
+   "ng: more lessons, more books and more games.\" },",
+   "ng: more lessons, more books, and more games.\" },"
+  ],
+  [
+   "a: \"No. Giving buys, unlocks and marks nothing. Ever",
+   "a: \"No. Giving buys, unlocks, and marks nothing. Ever"
+  ],
+  [
+   "into the next lessons, books and games.\",",
+   "into the next lessons, books, and games.\","
+  ],
+  [
+   "a quote or a correction through",
+   "a quote, or a correction through"
+  ]
+ ],
+ "src/authors-shards.njk": [
+  [
+   "s, the books, stories, poems and speeches with their",
+   "s, the books, stories, poems, and speeches with their"
+  ]
+ ],
+ "src/authors.njk": [
+  [
+   "mes, fables, self-talk lines or quotes are here more",
+   "mes, fables, self-talk lines, or quotes are here more",
+   true
+  ]
+ ],
+ "src/board.njk": [
+  [
+   "eedback: the ideas, problems and requests for things",
+   "eedback: the ideas, problems, and requests for things"
+  ]
+ ],
+ "src/book-lines.njk": [
+  [
+   "earch: \"Search lines, titles and authors\", placehold",
+   "earch: \"Search lines, titles, and authors\", placehold",
+   true
+  ]
+ ],
+ "src/challenges.njk": [
+  [
+   ": \"Goals for speed, accuracy and stamina, in ladders",
+   ": \"Goals for speed, accuracy, and stamina, in ladders",
+   true
+  ],
+  [
+   "e: goals for speed, accuracy and stamina\"",
+   "e: goals for speed, accuracy, and stamina\""
+  ]
+ ],
+ "src/changelog.njk": [
+  [
+   " \"kind\", label: \"New, better or fixed\", all: \"New, better and fixed\", options: ki",
+   " \"kind\", label: \"New, better, or fixed\", all: \"New, better, and fixed\", options: ki",
+   true
+  ]
+ ],
+ "src/changelog/fix-best-fireworks.md": [
+  [
+   " an endurance length, a mode or a game.",
+   " an endurance length, a mode, or a game."
+  ]
+ ],
+ "src/changelog/fix-mode-sheet.md": [
+  [
+   "o scroll: the modes, lengths and switches stand in r",
+   "o scroll: the modes, lengths, and switches stand in r"
+  ]
+ ],
+ "src/changelog/fix-phone-window.md": [
+  [
+   "ote, a story, a poem, a book or your own text shows ",
+   "ote, a story, a poem, a book, or your own text shows "
+  ],
+  [
+   "the next quote and the quote search",
+   "the next quote, and the quote search"
+  ]
+ ],
+ "src/changelog/fix-rtl-drills.md": [
+  [
+   " the Arabic, Hebrew, Persian or Urdu layout makes it",
+   " the Arabic, Hebrew, Persian, or Urdu layout makes it"
+  ]
+ ],
+ "src/changelog/larger-targets.md": [
+  [
+   "- Better: On Lessons, Drills and Challenges, a press",
+   "- Better: On Lessons, Drills, and Challenges, a press",
+   true
+  ]
+ ],
+ "src/changelog/quiet-sweep.md": [
+  [
+   "- Better: A book, a story or a speech opens on it",
+   "- Better: A book, a story, or a speech opens on it",
+   true
+  ],
+  [
+   "th one line: search, Filters and Random. A row opens",
+   "th one line: search, Filters, and Random. A row opens"
+  ],
+  [
+   "te and rate a poem, an idiom or a parable.",
+   "te and rate a poem, an idiom, or a parable."
+  ]
+ ],
+ "src/changelog/quieter-site.md": [
+  [
+   "line: the modes, the lengths and one Options button.",
+   "line: the modes, the lengths, and one Options button."
+  ],
+  [
+   "ds with your speed, accuracy and time, then the char",
+   "ds with your speed, accuracy, and time, then the char",
+   true
+  ],
+  [
+   " under You: Account, Friends and Your public page.",
+   " under You: Account, Friends, and Your public page."
+  ]
+ ],
+ "src/changelog/release-1.md": [
+  [
+   "- Better: Help, ideas and reports all come th",
+   "- Better: Help, ideas, and reports all come th"
+  ]
+ ],
+ "src/changelog/release-10.md": [
+  [
+   " their books, stories, poems and speeches.",
+   " their books, stories, poems, and speeches."
+  ]
+ ],
+ "src/changelog/release-11.md": [
+  [
+   "can be fitted Cover, Contain or Stretch, and the err",
+   "can be fitted Cover, Contain, or Stretch, and the err",
+   true
+  ]
+ ],
+ "src/changelog/release-12.md": [
+  [
+   "type it, in the voice, speed and volume you choose.",
+   "type it, in the voice, speed, and volume you choose."
+  ]
+ ],
+ "src/changelog/release-120.md": [
+  [
+   ", the games, stats, settings and more.",
+   ", the games, stats, settings, and more."
+  ]
+ ],
+ "src/changelog/release-123.md": [
+  [
+   "ach hole's par, your strokes and the result.",
+   "ach hole's par, your strokes, and the result."
+  ]
+ ],
+ "src/changelog/release-13.md": [
+  [
+   "title: \"Slovenian, Albanian and Bosnian, and more l",
+   "title: \"Slovenian, Albanian, and Bosnian, and more l",
+   true
+  ],
+  [
+   "nguages: Slovenian, Albanian and Bosnian.",
+   "nguages: Slovenian, Albanian, and Bosnian."
+  ],
+  [
+   "emak-DH for ISO boards, BÉPO and Neo.",
+   "emak-DH for ISO boards, BÉPO, and Neo."
+  ]
+ ],
+ "src/changelog/release-130.md": [
+  [
+   " as your theme, your profile and your keyboard layou",
+   " as your theme, your profile, and your keyboard layou",
+   true
+  ]
+ ],
+ "src/changelog/release-132.md": [
+  [
+   "e shows the cover, the title and the author on three",
+   "e shows the cover, the title, and the author on three",
+   true
+  ],
+  [
+   "and on a poem's, a parable's or an idiom's, opens th",
+   "and on a poem's, a parable's, or an idiom's, opens th",
+   true
+  ],
+  [
+   " story, a speech, an article or a text of yours in p",
+   " story, a speech, an article, or a text of yours in p",
+   true
+  ]
+ ],
+ "src/changelog/release-136.md": [
+  [
+   "ies, poems, speeches, quotes and other texts each ha",
+   "ies, poems, speeches, quotes, and other texts each ha"
+  ]
+ ],
+ "src/changelog/release-143.md": [
+  [
+   "- Better: Week, Month, Year and All time, above the",
+   "- Better: Week, Month, Year, and All time, above the",
+   true
+  ],
+  [
+   "the time you typed and your streak",
+   "the time you typed, and your streak"
+  ]
+ ],
+ "src/changelog/release-144.md": [
+  [
+   "ne for each day, week, month and year, each a few ta",
+   "ne for each day, week, month, and year, each a few ta",
+   true
+  ]
+ ],
+ "src/changelog/release-15.md": [
+  [
+   "ters from the books, stories and speeches here, each",
+   "ters from the books, stories, and speeches here, each",
+   true
+  ]
+ ],
+ "src/changelog/release-153.md": [
+  [
+   "ps, beards, mustaches, scars and tattoos. Holiday ge",
+   "ps, beards, mustaches, scars, and tattoos. Holiday ge"
+  ]
+ ],
+ "src/changelog/release-154.md": [
+  [
+   "eeches, plays, poems, fables and idioms show it on t",
+   "eeches, plays, poems, fables, and idioms show it on t"
+  ],
+  [
+   ", article, poem, song, quote and other text you typed, with your speed, accuracy and time. Sort it, or n",
+   ", article, poem, song, quote, and other text you typed, with your speed, accuracy, and time. Sort it, or n",
+   true
+  ]
+ ],
+ "src/changelog/release-155.md": [
+  [
+   "title: \"Settings, the games and the footer, made si",
+   "title: \"Settings, the games, and the footer, made si",
+   true
+  ]
+ ],
+ "src/changelog/release-156.md": [
+  [
+   "ith this week's, the month's and the year's under it",
+   "ith this week's, the month's, and the year's under it"
+  ]
+ ],
+ "src/changelog/release-157.md": [
+  [
+   "ith your picture, your place and your speed.",
+   "ith your picture, your place, and your speed."
+  ],
+  [
+   "the weekly hour's clock and your rival each",
+   "the weekly hour's clock, and your rival each",
+   true
+  ]
+ ],
+ "src/changelog/release-158.md": [
+  [
+   "d after a ranked run, a duel or a race sit on the ca",
+   "d after a ranked run, a duel, or a race sit on the ca"
+  ]
+ ],
+ "src/changelog/release-159.md": [
+  [
+   "- New: Short stories, plays and parables open on a ",
+   "- New: Short stories, plays, and parables open on a "
+  ],
+  [
+   "New: Speeches, poetry, songs and rhymes open on one ",
+   "New: Speeches, poetry, songs, and rhymes open on one "
+  ],
+  [
+   "rge. On a poem's, an idiom's and a fable's page, Sta",
+   "rge. On a poem's, an idiom's, and a fable's page, Sta",
+   true
+  ],
+  [
+   "etter: A story's, a speech's and a play's page names",
+   "etter: A story's, a speech's, and a play's page names"
+  ]
+ ],
+ "src/changelog/release-160.md": [
+  [
+   "le: \"Simpler sheets, dialogs and notes\"",
+   "le: \"Simpler sheets, dialogs, and notes\""
+  ]
+ ],
+ "src/changelog/release-162.md": [
+  [
+   " Everything, Ideas, Problems and To type.",
+   " Everything, Ideas, Problems, and To type."
+  ],
+  [
+   "ed, with raw speed, accuracy and consistency in a ro",
+   "ed, with raw speed, accuracy, and consistency in a ro"
+  ]
+ ],
+ "src/changelog/release-163.md": [
+  [
+   " the mouse, press Tab, pause or end the run, and eve",
+   " the mouse, press Tab, pause, or end the run, and eve",
+   true
+  ],
+  [
+   "for, Back to top, the reader and a day on Stats jump",
+   "for, Back to top, the reader, and a day on Stats jump"
+  ],
+  [
+   "ispatch is from, its subject and the time, with unre",
+   "ispatch is from, its subject, and the time, with unre",
+   true
+  ],
+  [
+   "the key hints and the footer",
+   "the key hints, and the footer"
+  ]
+ ],
+ "src/changelog/release-170.md": [
+  [
+   "s you of an offer, a counter and a finished trade.",
+   "s you of an offer, a counter, and a finished trade."
+  ]
+ ],
+ "src/changelog/release-171.md": [
+  [
+   "Turned off, offers, counters and finished trades sti",
+   "Turned off, offers, counters, and finished trades sti",
+   true
+  ]
+ ],
+ "src/changelog/release-174.md": [
+  [
+   "em, with numbers of one, two or three digits, below ",
+   "em, with numbers of one, two, or three digits, below ",
+   true
+  ],
+  [
+   "60 or 120 seconds, or 10, 20 or 50 problems. The for",
+   "60 or 120 seconds, or 10, 20, or 50 problems. The for"
+  ],
+  [
+   "A run lasts 30, 60 or 120 seconds",
+   "A run lasts 30, 60, or 120 seconds",
+   true
+  ]
+ ],
+ "src/changelog/release-176.md": [
+  [
+   "book, league, bracket, relay and boss they had comes",
+   "book, league, bracket, relay, and boss they had comes",
+   true
+  ],
+  [
+   " camp's time typed, its runs and its best run since ",
+   " camp's time typed, its runs, and its best run since ",
+   true
+  ]
+ ],
+ "src/changelog/release-177.md": [
+  [
+   " the answers right, the time and the accuracy, with ",
+   " the answers right, the time, and the accuracy, with ",
+   true
+  ]
+ ],
+ "src/changelog/release-179.md": [
+  [
+   " link back to the book, poem or list at the top of t",
+   " link back to the book, poem, or list at the top of t"
+  ]
+ ],
+ "src/changelog/release-18.md": [
+  [
+   "or everyone, in words, hours or days of practice.",
+   "or everyone, in words, hours, or days of practice."
+  ]
+ ],
+ "src/changelog/release-19.md": [
+  [
+   "er Compete: runs, characters and time typed by every",
+   "er Compete: runs, characters, and time typed by every",
+   true
+  ]
+ ],
+ "src/changelog/release-20.md": [
+  [
+   "rage speed of each day, week or month, with a ring w",
+   "rage speed of each day, week, or month, with a ring w",
+   true
+  ]
+ ],
+ "src/changelog/release-200.md": [
+  [
+   "ndow with Theme (Light, Dark or System), Keyboard la",
+   "ndow with Theme (Light, Dark, or System), Keyboard la",
+   true
+  ]
+ ],
+ "src/changelog/release-207.md": [
+  [
+   "h names the work, its author and where you are, is n",
+   "h names the work, its author, and where you are, is n",
+   true
+  ]
+ ],
+ "src/changelog/release-21.md": [
+  [
+   "the error sound and the background sound",
+   "the error sound, and the background sound",
+   true
+  ]
+ ],
+ "src/changelog/release-211.md": [
+  [
+   "- Better: Wikipedia, Today and Word lists have an ",
+   "- Better: Wikipedia, Today, and Word lists have an "
+  ]
+ ],
+ "src/changelog/release-228.md": [
+  [
+   "d list, punctuation, numbers and modifiers. Share th",
+   "d list, punctuation, numbers, and modifiers. Share th"
+  ]
+ ],
+ "src/changelog/release-23.md": [
+  [
+   "f. The library, achievements and favorites start off",
+   "f. The library, achievements, and favorites start off"
+  ]
+ ],
+ "src/changelog/release-230.md": [
+  [
+   "rs, choosing a kind, a style or what stands in a pla",
+   "rs, choosing a kind, a style, or what stands in a pla"
+  ]
+ ],
+ "src/changelog/release-240.md": [
+  [
+   "wn, and an oil lamp, candles or a firefly jar no lon",
+   "wn, and an oil lamp, candles, or a firefly jar no lon"
+  ],
+  [
+   "the crate bookcase and the stone bookends",
+   "the crate bookcase, and the stone bookends"
+  ]
+ ],
+ "src/changelog/release-241.md": [
+  [
+   "rt of each word, consistency and the burst minimum, ",
+   "rt of each word, consistency, and the burst minimum, ",
+   true
+  ],
+  [
+   "in the live numbers, in your history and in Stats",
+   "in the live numbers, in your history, and in Stats"
+  ]
+ ],
+ "src/changelog/release-242.md": [
+  [
+   "e charts give each day, week or month its place, wit",
+   "e charts give each day, week, or month its place, wit",
+   true
+  ]
+ ],
+ "src/changelog/release-246.md": [
+  [
+   "d: Team, league, rival, boss and time typed totals c",
+   "d: Team, league, rival, boss, and time typed totals c"
+  ]
+ ],
+ "src/changelog/release-247.md": [
+  [
+   "iting, such as prices, dates and scores, and short r",
+   "iting, such as prices, dates, and scores, and short r",
+   true
+  ]
+ ],
+ "src/changelog/release-253.md": [
+  [
+   "ures, each a painting, print or textile, and it hang",
+   "ures, each a painting, print, or textile, and it hang",
+   true
+  ]
+ ],
+ "src/changelog/release-259.md": [
+  [
+   "bs: Character, Face, Bandana and More. Your picture ",
+   "bs: Character, Face, Bandana, and More. Your picture "
+  ]
+ ],
+ "src/changelog/release-261.md": [
+  [
+   " quarters has a door, a roof and a yard at every ste",
+   " quarters has a door, a roof, and a yard at every ste"
+  ],
+  [
+   "hoose for the Door, the Yard or the Country flag sho",
+   "hoose for the Door, the Yard, or the Country flag sho"
+  ]
+ ],
+ "src/changelog/release-262.md": [
+  [
+   ", Jefferson, Napoleon, Twain and Lamb.",
+   ", Jefferson, Napoleon, Twain, and Lamb."
+  ],
+  [
+   "nder it the writer, the date and the edition.",
+   "nder it the writer, the date, and the edition."
+  ],
+  [
+   "de of Greek and Roman, Norse and Arthurian myths as ",
+   "de of Greek and Roman, Norse, and Arthurian myths as "
+  ]
+ ],
+ "src/changelog/release-27.md": [
+  [
+   "e: a book, a passage, a fact and a speech, the same ",
+   "e: a book, a passage, a fact, and a speech, the same ",
+   true
+  ]
+ ],
+ "src/changelog/release-273.md": [
+  [
+   "om the books, stories, plays and speeches in the lib",
+   "om the books, stories, plays, and speeches in the lib",
+   true
+  ]
+ ],
+ "src/changelog/release-28.md": [
+  [
+   " with your fingerprint, face or screen lock.",
+   " with your fingerprint, face, or screen lock."
+  ]
+ ],
+ "src/changelog/release-280.md": [
+  [
+   "e it was printed, its length and the time left are i",
+   "e it was printed, its length, and the time left are i",
+   true
+  ]
+ ],
+ "src/changelog/release-281.md": [
+  [
+   "- New: Myths, recipes and letters have a Read",
+   "- New: Myths, recipes, and letters have a Read",
+   true
+  ],
+  [
+   " The paragraph actions, Read and Restart are at the ",
+   " The paragraph actions, Read, and Restart are at the "
+  ],
+  [
+   "- Better: A myth, a recipe and a letter are typed ",
+   "- Better: A myth, a recipe, and a letter are typed "
+  ],
+  [
+   " the bar in a myth, a recipe or a letter.",
+   " the bar in a myth, a recipe, or a letter."
+  ]
+ ],
+ "src/changelog/release-282.md": [
+  [
+   "ongs, quotes, books, lessons and the rest show their",
+   "ongs, quotes, books, lessons, and the rest show their"
+  ],
+  [
+   "ay whole, in Cyrillic, Greek and every long-word lis",
+   "ay whole, in Cyrillic, Greek, and every long-word lis",
+   true
+  ]
+ ],
+ "src/changelog/release-284.md": [
+  [
+   "e, an idiom, a book, a story or a speech takes you t",
+   "e, an idiom, a book, a story, or a speech takes you t"
+  ],
+  [
+   "e. A quote, an idiom, a poem or a parable you starte",
+   "e. A quote, an idiom, a poem, or a parable you starte"
+  ]
+ ],
+ "src/changelog/release-29.md": [
+  [
+   "New: Arabic, Hebrew, Persian and Urdu, with their wo",
+   "New: Arabic, Hebrew, Persian, and Urdu, with their wo",
+   true
+  ]
+ ],
+ "src/changelog/release-292.md": [
+  [
+   "er a book, a story, a speech or a play, the source i",
+   "er a book, a story, a speech, or a play, the source i",
+   true
+  ],
+  [
+   "o type the book, the chapter and the page in a small",
+   "o type the book, the chapter, and the page in a small"
+  ],
+  [
+   "- Better: A story, a speech or a play shows its wor",
+   "- Better: A story, a speech, or a play shows its wor"
+  ],
+  [
+   "e gives the work, the artist and the year. The i bes",
+   "e gives the work, the artist, and the year. The i bes"
+  ]
+ ],
+ "src/changelog/release-293.md": [
+  [
+   "t gives the work, the artist and the year, and the i",
+   "t gives the work, the artist, and the year, and the i",
+   true
+  ],
+  [
+   "re with its artist, its year and where it comes from",
+   "re with its artist, its year, and where it comes from"
+  ]
+ ],
+ "src/changelog/release-294.md": [
+  [
+   " table: the list, its source and its license.",
+   " table: the list, its source, and its license."
+  ]
+ ],
+ "src/changelog/release-296.md": [
+  [
+   "title: \"Plainer games, Depot and Settings\"",
+   "title: \"Plainer games, Depot, and Settings\""
+  ],
+  [
+   "e line, the work, the artist and the year, with an i",
+   "e line, the work, the artist, and the year, with an i",
+   true
+  ]
+ ],
+ "src/changelog/release-30.md": [
+  [
+   "yping shows your runs, speed and accuracy by mode, b",
+   "yping shows your runs, speed, and accuracy by mode, b",
+   true
+  ],
+  [
+   "ry counts the books, stories and poems you typed to ",
+   "ry counts the books, stories, and poems you typed to ",
+   true
+  ]
+ ],
+ "src/changelog/release-308.md": [
+  [
+   ", a cat, a tortoise, a gecko or a fish.",
+   ", a cat, a tortoise, a gecko, or a fish."
+  ]
+ ],
+ "src/changelog/release-31.md": [
+  [
+   "ards for the week, the month and the season\"",
+   "ards for the week, the month, and the season\""
+  ],
+  [
+   "ow, the language, the layout and who is shown are ch",
+   "ow, the language, the layout, and who is shown are ch"
+  ]
+ ],
+ "src/changelog/release-310.md": [
+  [
+   "rd in one sheet: What, Which and Language, and a box",
+   "rd in one sheet: What, Which, and Language, and a box",
+   true
+  ],
+  [
+   "ace, Typist, Speed, Accuracy and When, and Watch, Race or Try again on each ro",
+   "ace, Typist, Speed, Accuracy, and When, and Watch, Race, or Try again on each ro",
+   true
+  ]
+ ],
+ "src/changelog/release-313.md": [
+  [
+   "a key feels (linear, tactile or clicky) and how far ",
+   "a key feels (linear, tactile, or clicky) and how far "
+  ]
+ ],
+ "src/changelog/release-314.md": [
+  [
+   " The space bar, Enter, Shift and Backspace sound dee",
+   " The space bar, Enter, Shift, and Backspace sound dee",
+   true
+  ]
+ ],
+ "src/changelog/release-317.md": [
+  [
+   "ats shows, so Stats, Service and your daily goal agr",
+   "ats shows, so Stats, Service, and your daily goal agr"
+  ]
+ ],
+ "src/changelog/release-318.md": [
+  [
+   "et, case, artisan key, cable and wrist rest you own ",
+   "et, case, artisan key, cable, and wrist rest you own "
+  ],
+  [
+   "d; three voices, Deep, Quiet and Typewriter; and desk mats in olive, navy, sand and charcoal. They sell",
+   "d; three voices, Deep, Quiet, and Typewriter; and desk mats in olive, navy, sand, and charcoal. They sell"
+  ],
+  [
+   "- Better: The keycaps, case and artisan key of a bu",
+   "- Better: The keycaps, case, and artisan key of a bu"
+  ],
+  [
+   "a desk mat and a voice",
+   "a desk mat, and a voice"
+  ]
+ ],
+ "src/changelog/release-319.md": [
+  [
+   "In Change board, What, Which and Language are now th",
+   "In Change board, What, Which, and Language are now th",
+   true
+  ]
+ ],
+ "src/changelog/release-32.md": [
+  [
+   "pitals, punctuation, numbers and symbols, one key at",
+   "pitals, punctuation, numbers, and symbols, one key at",
+   true
+  ]
+ ],
+ "src/changelog/release-321.md": [
+  [
+   " count for a run, its replay and its chart\"",
+   " count for a run, its replay, and its chart\""
+  ]
+ ],
+ "src/changelog/release-322.md": [
+  [
+   "ion, Ripple, Wave, Breathing and Color cycle show on",
+   "ion, Ripple, Wave, Breathing, and Color cycle show on"
+  ]
+ ],
+ "src/changelog/release-33.md": [
+  [
+   "ed held for 1, 5, 10, 20, 30 and 60 minutes, and you",
+   "ed held for 1, 5, 10, 20, 30, and 60 minutes, and you",
+   true
+  ]
+ ],
+ "src/changelog/release-335.md": [
+  [
+   "nk room, a study, a workshop and a trophy hall.",
+   "nk room, a study, a workshop, and a trophy hall."
+  ]
+ ],
+ "src/changelog/release-34.md": [
+  [
+   "ks, stories, speeches, songs and poems gathered by t",
+   "ks, stories, speeches, songs, and poems gathered by t",
+   true
+  ],
+  [
+   " a list with search, filters and Random.",
+   " a list with search, filters, and Random."
+  ],
+  [
+   "by theme, by length and by period",
+   "by theme, by length, and by period"
+  ]
+ ],
+ "src/changelog/release-341.md": [
+  [
+   "e, Drills, Lessons, Training and the workbench say l",
+   "e, Drills, Lessons, Training, and the workbench say l"
+  ],
+  [
+   "row shows its name, its kind and its keys, with a li",
+   "row shows its name, its kind, and its keys, with a li",
+   true
+  ]
+ ],
+ "src/changelog/release-342.md": [
+  [
+   "om, the XP, the achievements and your balance before",
+   "om, the XP, the achievements, and your balance before"
+  ]
+ ],
+ "src/changelog/release-343.md": [
+  [
+   "is run. Its lines, smoothing and height stay under C",
+   "is run. Its lines, smoothing, and height stay under C"
+  ],
+  [
+   "your raw speed and your mistakes",
+   "your raw speed, and your mistakes"
+  ]
+ ],
+ "src/changelog/release-354.md": [
+  [
+   "sults card, the Depot, Stats and Quarters keep their",
+   "sults card, the Depot, Stats, and Quarters keep their"
+  ]
+ ],
+ "src/changelog/release-355.md": [
+  [
+   " the next lesson, challenges and the tour. A screen ",
+   " the next lesson, challenges, and the tour. A screen "
+  ],
+  [
+   "s row shows its number, keys and level, and the leve",
+   "s row shows its number, keys, and level, and the leve",
+   true
+  ]
+ ],
+ "src/changelog/release-360.md": [
+  [
+   "- Better: Hover, focus or tap a mark on such a",
+   "- Better: Hover, focus, or tap a mark on such a"
+  ]
+ ],
+ "src/changelog/release-41.md": [
+  [
+   " *Macbeth* to Wilde, Chekhov and Synge, each a scene",
+   " *Macbeth* to Wilde, Chekhov, and Synge, each a scene",
+   true
+  ]
+ ],
+ "src/changelog/release-412.md": [
+  [
+   " your picture, your quarters and your keyboard build",
+   " your picture, your quarters, and your keyboard build"
+  ]
+ ],
+ "src/changelog/release-41b.md": [
+  [
+   "ows your picture, your level and your streak, once y",
+   "ows your picture, your level, and your streak, once y",
+   true
+  ]
+ ],
+ "src/changelog/release-42.md": [
+  [
+   " by label and by New, Better and Fixed.",
+   " by label and by New, Better, and Fixed."
+  ]
+ ],
+ "src/changelog/release-437.md": [
+  [
+   "ng the keys, speed, accuracy or steadiness, or leave",
+   "ng the keys, speed, accuracy, or steadiness, or leave",
+   true
+  ]
+ ],
+ "src/changelog/release-44.md": [
+  [
+   "llection holds poems, idioms and parables as well as",
+   "llection holds poems, idioms, and parables as well as"
+  ],
+  [
+   " a poem, an idiom, a parable and the reader.",
+   " a poem, an idiom, a parable, and the reader."
+  ]
+ ],
+ "src/changelog/release-448.md": [
+  [
+   "oose segment, Rename, Export and the rest are under ",
+   "oose segment, Rename, Export, and the rest are under "
+  ]
+ ],
+ "src/changelog/release-45.md": [
+  [
+   "ends a link to a timed, word or quote test as you se",
+   "ends a link to a timed, word, or quote test as you se"
+  ]
+ ],
+ "src/changelog/release-452.md": [
+  [
+   "etter: Nothing you own, wear or have placed has chan",
+   "etter: Nothing you own, wear, or have placed has chan"
+  ]
+ ],
+ "src/changelog/release-464.md": [
+  [
+   "e details of a book, a story or a play, the share yo",
+   "e details of a book, a story, or a play, the share yo",
+   true
+  ]
+ ],
+ "src/changelog/release-47.md": [
+  [
+   " with its status, its labels and my response.",
+   " with its status, its labels, and my response."
+  ],
+  [
+   "or filter it by board, label and status. Each post h",
+   "or filter it by board, label, and status. Each post h"
+  ],
+  [
+   "act page, an idea, a problem or a suggestion can all",
+   "act page, an idea, a problem, or a suggestion can all"
+  ]
+ ],
+ "src/changelog/release-477.md": [
+  [
+   "n a words test of 10, 25, 50 or 100 words, and the s",
+   "n a words test of 10, 25, 50, or 100 words, and the s",
+   true
+  ]
+ ],
+ "src/changelog/release-483.md": [
+  [
+   "s. Every cursor moves, slips and corrects just as it",
+   "s. Every cursor moves, slips, and corrects just as it",
+   true
+  ],
+  [
+   "tton for the speed: 0.5x, 1x or 2x. Space plays and ",
+   "tton for the speed: 0.5x, 1x, or 2x. Space plays and "
+  ]
+ ],
+ "src/changelog/release-484.md": [
+  [
+   " video comes in Wide, Square or Story, the same thre",
+   " video comes in Wide, Square, or Story, the same thre",
+   true
+  ]
+ ],
+ "src/changelog/release-487.md": [
+  [
+   "r, Word test, Rename, Export and Delete.",
+   "r, Word test, Rename, Export, and Delete."
+  ],
+  [
+   "text: Speed, Accuracy, Typed and Left. Point at one ",
+   "text: Speed, Accuracy, Typed, and Left. Point at one "
+  ],
+  [
+   " Each has a check, its speed and its accuracy when y",
+   " Each has a check, its speed, and its accuracy when y"
+  ]
+ ],
+ "src/changelog/release-489.md": [
+  [
+   "cent, Title, Added, Progress or Length. Your choice ",
+   "cent, Title, Added, Progress, or Length. Your choice "
+  ],
+  [
+   "list stays Search, the order and Add, and the folder",
+   "list stays Search, the order, and Add, and the folder",
+   true
+  ]
+ ],
+ "src/changelog/release-49.md": [
+  [
+   "- New: What's new, the board and the guide link to t",
+   "- New: What's new, the board, and the guide link to t"
+  ]
+ ],
+ "src/changelog/release-490.md": [
+  [
+   "ith the same words, chapters and folder, at the top ",
+   "ith the same words, chapters, and folder, at the top ",
+   true
+  ]
+ ],
+ "src/changelog/release-494.md": [
+  [
+   "as: the same title, chapters and words, with no titl",
+   "as: the same title, chapters, and words, with no titl",
+   true
+  ]
+ ],
+ "src/changelog/release-495.md": [
+  [
+   "ented form: in books, quotes and lessons, and in you",
+   "ented form: in books, quotes, and lessons, and in you",
+   true
+  ]
+ ],
+ "src/changelog/release-500.md": [
+  [
+   "f, with the title, the words and the chapters, and n",
+   "f, with the title, the words, and the chapters, and n",
+   true
+  ],
+  [
+   "ce, your numbers, your notes or your folder.",
+   "ce, your numbers, your notes, or your folder."
+  ]
+ ],
+ "src/changelog/release-501.md": [
+  [
+   "n in Arabic, Hebrew, Persian or Urdu is typed right ",
+   "n in Arabic, Hebrew, Persian, or Urdu is typed right "
+  ],
+  [
+   "a search result and the Edit box",
+   "a search result, and the Edit box"
+  ]
+ ],
+ "src/changelog/release-505.md": [
+  [
+   "f the text's speed, accuracy or time.",
+   "f the text's speed, accuracy, or time."
+  ]
+ ],
+ "src/changelog/release-51.md": [
+  [
+   "he same quote, poem, parable or idiom here. Choose i",
+   "he same quote, poem, parable, or idiom here. Choose i"
+  ]
+ ],
+ "src/changelog/release-516.md": [
+  [
+   " as seconds: 1h30m, 90m, 45s and 2h all work, and a ",
+   " as seconds: 1h30m, 90m, 45s, and 2h all work, and a ",
+   true
+  ]
+ ],
+ "src/changelog/release-517.md": [
+  [
+   "- New: Ranked runs, duels and races always count,",
+   "- New: Ranked runs, duels, and races always count,",
+   true
+  ]
+ ],
+ "src/changelog/release-520.md": [
+  [
+   "e, your fastest run of 5, 15 and 30 minutes or more ",
+   "e, your fastest run of 5, 15, and 30 minutes or more "
+  ]
+ ],
+ "src/changelog/release-53.md": [
+  [
+   "count, never a book, a quote or your own texts. Turn",
+   "count, never a book, a quote, or your own texts. Turn"
+  ]
+ ],
+ "src/changelog/release-538.md": [
+  [
+   " own, with their runs, speed and accuracy. A race or",
+   " own, with their runs, speed, and accuracy. A race or"
+  ],
+  [
+   " toward your totals, your XP and your Service points",
+   " toward your totals, your XP, and your Service points",
+   true
+  ]
+ ],
+ "src/changelog/release-556.md": [
+  [
+   "ls, the leaderboards, People and your public page. N",
+   "ls, the leaderboards, People, and your public page. N"
+  ]
+ ],
+ "src/changelog/release-557.md": [
+  [
+   "o longer shows Options, pins or restart, since every",
+   "o longer shows Options, pins, or restart, since every",
+   true
+  ]
+ ],
+ "src/changelog/release-56.md": [
+  [
+   "n: your speed, your accuracy and a block for each wo",
+   "n: your speed, your accuracy, and a block for each wo",
+   true
+  ]
+ ],
+ "src/changelog/release-560.md": [
+  [
+   "xed: With the underline, dot or wedge cursor and smo",
+   "xed: With the underline, dot, or wedge cursor and smo",
+   true
+  ]
+ ],
+ "src/changelog/release-564.md": [
+  [
+   "n, Race again. Replay, Share and Say sit under it, q",
+   "n, Race again. Replay, Share, and Say sit under it, q",
+   true
+  ]
+ ],
+ "src/changelog/release-57.md": [
+  [
+   "otes, poems, shelves, themes or tests. It sits on a ",
+   "otes, poems, shelves, themes, or tests. It sits on a "
+  ],
+  [
+   " the More of a poem, a quote and a test, in a shelf'",
+   " the More of a poem, a quote, and a test, in a shelf'",
+   true
+  ]
+ ],
+ "src/changelog/release-576.md": [
+  [
+   "e first, and its time, speed and accuracy on the sec",
+   "e first, and its time, speed, and accuracy on the sec"
+  ]
+ ],
+ "src/changelog/release-602.md": [
+  [
+   " name that is wrong, missing or misspelled, and says",
+   " name that is wrong, missing, or misspelled, and says",
+   true
+  ]
+ ],
+ "src/changelog/release-603.md": [
+  [
+   " list by its name, its theme or a word it holds: typ",
+   " list by its name, its theme, or a word it holds: typ"
+  ],
+  [
+   "nguages, the gods, languages and sports.",
+   "nguages, the gods, languages, and sports."
+  ]
+ ],
+ "src/changelog/release-605.md": [
+  [
+   "he code, the words, the name and the pictures are al",
+   "he code, the words, the name, and the pictures are al"
+  ]
+ ],
+ "src/changelog/release-612a.md": [
+  [
+   "ame, show a keyboard, a part or a flag from the Shop",
+   "ame, show a keyboard, a part, or a flag from the Shop"
+  ]
+ ],
+ "src/changelog/release-614.md": [
+  [
+   "ch, Polish, Russian, Turkish and Indonesian too, bes",
+   "ch, Polish, Russian, Turkish, and Indonesian too, bes",
+   true
+  ],
+  [
+   "ish, Spanish, French, German and Arabic, wherever en",
+   "ish, Spanish, French, German, and Arabic, wherever en",
+   true
+  ]
+ ],
+ "src/changelog/release-629.md": [
+  [
+   "- Better: In books, stories and speeches, the curso",
+   "- Better: In books, stories, and speeches, the curso",
+   true
+  ],
+  [
+   "rom *Pragmatism*, *Waverley* and a book of short sto",
+   "rom *Pragmatism*, *Waverley*, and a book of short sto"
+  ]
+ ],
+ "src/changelog/release-638.md": [
+  [
+   "xed: After a lesson, a drill or a challenge, the res",
+   "xed: After a lesson, a drill, or a challenge, the res",
+   true
+  ]
+ ],
+ "src/changelog/release-65.md": [
+  [
+   "Teams: join Red, Gold, Green or Blue, or press Choos",
+   "Teams: join Red, Gold, Green, or Blue, or press Choos",
+   true
+  ],
+  [
+   "rectly in ranked runs, duels and group races, divide",
+   "rectly in ranked runs, duels, and group races, divide",
+   true
+  ]
+ ],
+ "src/changelog/release-652.md": [
+  [
+   "Russian, Turkish, Indonesian and Arabic too, whereve",
+   "Russian, Turkish, Indonesian, and Arabic too, whereve",
+   true
+  ],
+  [
+   "251, more in Spanish, French and Portuguese, and a l",
+   "251, more in Spanish, French, and Portuguese, and a l",
+   true
+  ]
+ ],
+ "src/changelog/release-69.md": [
+  [
+   "- New: Ranked runs, duels and group races do dama",
+   "- New: Ranked runs, duels, and group races do dama"
+  ]
+ ],
+ "src/changelog/release-7.md": [
+  [
+   "e: choose a WOFF2, WOFF, TTF or OTF file and type in",
+   "e: choose a WOFF2, WOFF, TTF, or OTF file and type in"
+  ]
+ ],
+ "src/changelog/release-700.md": [
+  [
+   "n put any board, part, light or voice on your keyboa",
+   "n put any board, part, light, or voice on your keyboa"
+  ]
+ ],
+ "src/changelog/release-715.md": [
+  [
+   "ems, with a picture, a grade and a price on each. On",
+   "ems, with a picture, a grade, and a price on each. On"
+  ]
+ ],
+ "src/changelog/release-717.md": [
+  [
+   "yped on it, and marks 10, 50 and 100 hours.",
+   "yped on it, and marks 10, 50, and 100 hours."
+  ]
+ ],
+ "src/changelog/release-749.md": [
+  [
+   "holds its picture, its price and the coins you would",
+   "holds its picture, its price, and the coins you would"
+  ]
+ ],
+ "src/changelog/release-75.md": [
+  [
+   "sson stage, a test, Training or adaptive practice. I",
+   "sson stage, a test, Training, or adaptive practice. I"
+  ]
+ ],
+ "src/changelog/release-76.md": [
+  [
+   " site, beside Today, Shelves and This season's book.",
+   " site, beside Today, Shelves, and This season's book."
+  ],
+  [
+   "What's new, Contact, Privacy and Site map. Terms and",
+   "What's new, Contact, Privacy, and Site map. Terms and"
+  ]
+ ],
+ "src/changelog/release-80.md": [
+  [
+   "me fades, and Restart, Pause and End test take its p",
+   "me fades, and Restart, Pause, and End test take its p"
+  ],
+  [
+   "ame opens. A lesson, a drill or a book has Options t",
+   "ame opens. A lesson, a drill, or a book has Options t"
+  ]
+ ],
+ "src/changelog/release-82.md": [
+  [
+   ": Choose short, medium, long or any. Each speaker's ",
+   ": Choose short, medium, long, or any. Each speaker's "
+  ],
+  [
+   "he book or story, its author and its chapter, with a",
+   "he book or story, its author, and its chapter, with a",
+   true
+  ]
+ ],
+ "src/changelog/release-826.md": [
+  [
+   " beetle, the boar, the gnats and the Elder are drawn",
+   " beetle, the boar, the gnats, and the Elder are drawn",
+   true
+  ]
+ ],
+ "src/changelog/release-88.md": [
+  [
+   "It counts ranked runs, duels and group races the ser",
+   "It counts ranked runs, duels, and group races the ser",
+   true
+  ]
+ ],
+ "src/changelog/release-892.md": [
+  [
+   " pictures: paintings, prints and screens from Japan ",
+   " pictures: paintings, prints, and screens from Japan ",
+   true
+  ]
+ ],
+ "src/changelog/release-9.md": [
+  [
+   " words, its author, its work or its year, and starts",
+   " words, its author, its work, or its year, and starts",
+   true
+  ]
+ ],
+ "src/changelog/release-90.md": [
+  [
+   ": Choose short, medium, long or any, or Today for to",
+   ": Choose short, medium, long, or any, or Today for to",
+   true
+  ],
+  [
+   "its part of speech and its first definition",
+   "its part of speech, and its first definition",
+   true
+  ]
+ ],
+ "src/changelog/release-94.md": [
+  [
+   "speed, accuracy, consistency and time, a line of you",
+   "speed, accuracy, consistency, and time, a line of you",
+   true
+  ]
+ ],
+ "src/changelog/release-96.md": [
+  [
+   "om your duels, races, groups and the runs you raced ",
+   "om your duels, races, groups, and the runs you raced "
+  ]
+ ],
+ "src/changelog/small-fixes-november-14.md": [
+  [
+   " the lists of books, stories and speeches do.",
+   " the lists of books, stories, and speeches do."
+  ]
+ ],
+ "src/collections-shared.njk": [
+  [
+   "ion of quotes, poems, idioms and parables someone sh",
+   "ion of quotes, poems, idioms, and parables someone sh",
+   true
+  ]
+ ],
+ "src/contact.njk": [
+  [
+   ", leave a review, say thanks or ask a question. One ",
+   ", leave a review, say thanks, or ask a question. One "
+  ]
+ ],
+ "src/correspondence.njk": [
+  [
+   " Darwin, Franklin, Jefferson and more. Pick one and ",
+   " Darwin, Franklin, Jefferson, and more. Pick one and "
+  ],
+  [
+   "ch: \"Search letters, writers and years\", label: \"Sea",
+   "ch: \"Search letters, writers, and years\", label: \"Sea",
+   true
+  ]
+ ],
+ "src/custom.njk": [
+  [
+   " a Word, EPUB, PDF, Markdown or plain-text file. Who",
+   " a Word, EPUB, PDF, Markdown, or plain-text file. Who"
+  ]
+ ],
+ "src/desk.njk": [
+  [
+   "e follows the grade: 50, 150 or 400.</p>",
+   "e follows the grade: 50, 150, or 400.</p>"
+  ],
+  [
+   "he site's own voices, lights and colors. With the ke",
+   "he site's own voices, lights, and colors. With the ke"
+  ]
+ ],
+ "src/dispatcher.njk": [
+  [
+   "th a made-up address, number and name.</p>",
+   "th a made-up address, number, and name.</p>"
+  ],
+  [
+   "the callback number and the details into",
+   "the callback number, and the details into",
+   true
+  ]
+ ],
+ "src/drills-language.njk": [
+  [
+   "ption: \"Letter pairs, groups and the commonest words",
+   "ption: \"Letter pairs, groups, and the commonest words"
+  ],
+  [
+   " lede: \"Letter pairs, groups and words, from the com",
+   " lede: \"Letter pairs, groups, and words, from the com",
+   true
+  ]
+ ],
+ "src/facts.njk": [
+  [
+   "the oceans, science, numbers and words, each checked",
+   "the oceans, science, numbers, and words, each checked",
+   true
+  ]
+ ],
+ "src/groups-boss.njk": [
+  [
+   "ith their ranked runs, duels and races. Only the cam",
+   "ith their ranked runs, duels, and races. Only the cam"
+  ]
+ ],
+ "src/index.njk": [
+  [
+   "pists. Lessons, tests, books and games, free for eve",
+   "pists. Lessons, tests, books, and games, free for eve",
+   true
+  ]
+ ],
+ "src/keyboard.njk": [
+  [
+   "d, legends, switches, lights and parts. Kept as buil",
+   "d, legends, switches, lights, and parts. Kept as buil"
+  ]
+ ],
+ "src/leaderboards-service.njk": [
+  [
+   " today, this week, last week and all time. Milestone",
+   " today, this week, last week, and all time. Milestone"
+  ]
+ ],
+ "src/leaderboards.njk": [
+  [
+   " one page: the daily, weekly and yearly texts, timed",
+   " one page: the daily, weekly, and yearly texts, timed",
+   true
+  ],
+  [
+   " board by words, What, Which and Language,",
+   " board by words, What, Which, and Language,"
+  ],
+  [
+   "    {#- What, Which and Language are pop-up",
+   "    {#- What, Which, and Language are pop-up"
+  ]
+ ],
+ "src/license.md": [
+  [
+   " made, its code, words, name and pictures, is dedica",
+   " made, its code, words, name, and pictures, is dedica",
+   true
+  ],
+  [
+   "words on every button, label and message; the name G",
+   "words on every button, label, and message; the name G"
+  ],
+  [
+   "You may copy, change, share and use them for any pu",
+   "You may copy, change, share, and use them for any pu",
+   true
+  ],
+  [
+   "rom wordfreq, FrequencyWords and Wikipedia under CC ",
+   "rom wordfreq, FrequencyWords, and Wikipedia under CC "
+  ],
+  [
+   "*Fonts:** EB Garamond, Inter and JetBrains Mono, ser",
+   "*Fonts:** EB Garamond, Inter, and JetBrains Mono, ser",
+   true
+  ],
+  [
+   "from the books, plays, poems and speeches on this si",
+   "from the books, plays, poems, and speeches on this si",
+   true
+  ],
+  [
+   "with its author, its license and a link to its page,",
+   "with its author, its license, and a link to its page,",
+   true
+  ],
+  [
+   "s site is not made, endorsed or run by it.",
+   "s site is not made, endorsed, or run by it."
+  ],
+  [
+   "endif %}The noise, rain, fan and waves made in your ",
+   "endif %}The noise, rain, fan, and waves made in your "
+  ],
+  [
+   "does not mean that NASA, ESA or the Canadian Space A",
+   "does not mean that NASA, ESA, or the Canadian Space A"
+  ],
+  [
+   "listed with its artist, year and source on the [cred",
+   "listed with its artist, year, and source on the [cred"
+  ],
+  [
+   "ists of books, short stories and parables are public",
+   "ists of books, short stories, and parables are public",
+   true
+  ],
+  [
+   "the avatars, the keyboards and every other picture",
+   "the avatars, the keyboards, and every other picture"
+  ],
+  [
+   "its part of speech and its first definition",
+   "its part of speech, and its first definition"
+  ],
+  [
+   "on the practice page and on the page of a shared",
+   "on the practice page, and on the page of a shared"
+  ],
+  [
+   "from wordfreq (CC BY-SA 4.0) and from Tatoeba",
+   "from wordfreq (CC BY-SA 4.0), and from Tatoeba"
+  ]
+ ],
+ "src/myths-credits.njk": [
+  [
+   "y work, its artist, its year and where it comes from",
+   "y work, its artist, its year, and where it comes from"
+  ]
+ ],
+ "src/myths.njk": [
+  [
+   "/\">Every picture, its artist and where it comes from",
+   "/\">Every picture, its artist, and where it comes from"
+  ]
+ ],
+ "src/p.njk": [
+  [
+   "link, as a teacher, a parent or a friend sees it",
+   "link, as a teacher, a parent, or a friend sees it"
+  ]
+ ],
+ "src/practice.njk": [
+  [
+   "quote, a poem, your own text or adaptive practice, a",
+   "quote, a poem, your own text, or adaptive practice, a",
+   true
+  ]
+ ],
+ "src/privacy.md": [
+  [
+   "ur profiles, your word lists and your texts; see [If",
+   "ur profiles, your word lists, and your texts; see [If"
+  ],
+  [
+   "s board, today's daily board and the weekly hour's t",
+   "s board, today's daily board, and the weekly hour's t"
+  ],
+  [
+   "n, your profiles, word lists and texts also go to yo",
+   "n, your profiles, word lists, and texts also go to yo"
+  ],
+  [
+   ", daily activity, your texts and your word lists.",
+   ", daily activity, your texts, and your word lists."
+  ],
+  [
+   "bled %} A ranked run, a duel or a race still counts.",
+   "bled %} A ranked run, a duel, or a race still counts."
+  ],
+  [
+   "- The search, filters and sort you last chose",
+   "- The search, filters, and sort you last chose"
+  ],
+  [
+   "s, idioms, parables, stories and speeches.",
+   "s, idioms, parables, stories, and speeches."
+  ],
+  [
+   "p, a settings file, a preset or a share link. Its fi",
+   "p, a settings file, a preset, or a share link. Its fi"
+  ],
+  [
+   ", your browser, your cookies or anything else about ",
+   ", your browser, your cookies, or anything else about "
+  ],
+  [
+   ", parable, lesson, challenge or drill you typed, or ",
+   ", parable, lesson, challenge, or drill you typed, or ",
+   true
+  ],
+  [
+   "icle its number, the version and the page of it.{% i",
+   "icle its number, the version, and the page of it.{% i"
+  ],
+  [
+   "ies your codename, your rank and your picture. The p",
+   "ies your codename, your rank, and your picture. The p"
+  ],
+  [
+   "keeps the codename, the rank and the picture beside ",
+   "keeps the codename, the rank, and the picture beside ",
+   true
+  ],
+  [
+   ", by its codename, its board and its dates, to check",
+   ", by its codename, its board, and its dates, to check",
+   true
+  ],
+  [
+   "a Wikipedia article, a drill or a challenge, Share m",
+   "a Wikipedia article, a drill, or a challenge, Share m",
+   true
+  ],
+  [
+   "ge.** The card that X, Slack or iMessage shows is a ",
+   "ge.** The card that X, Slack, or iMessage shows is a "
+  ],
+  [
+   "uch as the quotes, the poems or the books, and one f",
+   "uch as the quotes, the poems, or the books, and one f",
+   true
+  ],
+  [
+   " which quotes, poems, idioms and parables it holds, ",
+   " which quotes, poems, idioms, and parables it holds, ",
+   true
+  ],
+  [
+   "whether it is open, answered or closed, the release ",
+   "whether it is open, answered, or closed, the release ",
+   true
+  ],
+  [
+   "y publish an idea, a problem or a request for someth",
+   "y publish an idea, a problem, or a request for someth"
+  ],
+  [
+   "tus, its labels, my response and my updates. A post ",
+   "tus, its labels, my response, and my updates. A post "
+  ],
+  [
+   ", word list, keyboard layout and length, how many ch",
+   ", word list, keyboard layout, and length, how many ch",
+   true
+  ],
+  [
+   " own quotes, poems, parables or idioms, typed from i",
+   " own quotes, poems, parables, or idioms, typed from i",
+   true
+  ],
+  [
+   "lse, such as a book, a quote or your own word lists,",
+   "lse, such as a book, a quote, or your own word lists,",
+   true
+  ],
+  [
+   "ever sends the words, a name or an account, and neve",
+   "ever sends the words, a name, or an account, and neve",
+   true
+  ],
+  [
+   "ep your profiles, word lists and texts the same on e",
+   "ep your profiles, word lists, and texts the same on e"
+  ],
+  [
+   "inbox, camps, books together and duels never show it",
+   "inbox, camps, books together, and duels never show it"
+  ],
+  [
+   "you typed (runs, time, speed and accuracy), the adap",
+   "you typed (runs, time, speed, and accuracy), the adap",
+   true
+  ],
+  [
+   "are in the text, their style and your notes on them.",
+   "are in the text, their style, and your notes on them."
+  ],
+  [
+   " their titles, their folders and their settings (how",
+   " their titles, their folders, and their settings (how"
+  ],
+  [
+   "e, and how many duels, camps and votes there were. I",
+   "e, and how many duels, camps, and votes there were. I"
+  ],
+  [
+   "nd your room: its step, kind and style, what stands ",
+   "nd your room: its step, kind, and style, what stands ",
+   true
+  ],
+  [
+   "ords your account, the board and the time, and is de",
+   "ords your account, the board, and the time, and is de",
+   true
+  ],
+  [
+   "umbers, the layout, the time and the keystroke log. ",
+   "umbers, the layout, the time, and the keystroke log. "
+  ],
+  [
+   " with a friend, an open duel or today's duel on a te",
+   " with a friend, an open duel, or today's duel on a te"
+  ],
+  [
+   ", length, difficulty, points and time, and the ratin",
+   ", length, difficulty, points, and time, and the ratin",
+   true
+  ],
+  [
+   "eason with its points, board and day, your average a",
+   "eason with its points, board, and day, your average a",
+   true
+  ],
+  [
+   "ed, word, quote, punctuation or code test also count",
+   "ed, word, quote, punctuation, or code test also count"
+  ],
+  [
+   "wn runs, best, average, gain and place, to you alone",
+   "wn runs, best, average, gain, and place, to you alone",
+   true
+  ],
+  [
+   " round's time, your accuracy and when. That is publi",
+   " round's time, your accuracy, and when. That is publi"
+  ],
+  [
+   "keeps the speed, consistency and keystroke count of ",
+   "keeps the speed, consistency, and keystroke count of "
+  ],
+  [
+   "ice points, your typing time and how many runs, and ",
+   "ice points, your typing time, and how many runs, and ",
+   true
+  ],
+  [
+   "odename, your service points and your time typed; th",
+   "odename, your service points, and your time typed; th"
+  ],
+  [
+   "ns it off. Older days, weeks and seasons are deleted",
+   "ns it off. Older days, weeks, and seasons are deleted"
+  ],
+  [
+   "h as a hat, glasses, a scarf or a frame, everyone wh",
+   "h as a hat, glasses, a scarf, or a frame, everyone wh",
+   true
+  ],
+  [
+   "see your rank, your codename and your best score of ",
+   "see your rank, your codename, and your best score of ",
+   true
+  ],
+  [
+   "speed, accuracy, consistency and length, and the tim",
+   "speed, accuracy, consistency, and length, and the tim",
+   true
+  ],
+  [
+   "**Reports, blocks and friends.** Report o",
+   "**Reports, blocks, and friends.** Report o"
+  ],
+  [
+   "someone's race run, duel run or open duel run, sends",
+   "someone's race run, duel run, or open duel run, sends",
+   true
+  ],
+  [
+   "ho reported which entry, run or page, the reason and",
+   "ho reported which entry, run, or page, the reason and",
+   true
+  ],
+  [
+   "ink sees your rank, codename and picture, and nothin",
+   "ink sees your rank, codename, and picture, and nothin",
+   true
+  ],
+  [
+   "rom your duels, races, camps and the runs you raced,",
+   "rom your duels, races, camps, and the runs you raced,",
+   true
+  ],
+  [
+   " your codename, your picture and how many friends yo",
+   " your codename, your picture, and how many friends yo",
+   true
+  ],
+  [
+   "s seed, your speed, accuracy and time as it replayed",
+   "s seed, your speed, accuracy, and time as it replayed",
+   true
+  ],
+  [
+   " your codename, your picture and your speed, and whi",
+   " your codename, your picture, and your speed, and whi",
+   true
+  ],
+  [
+   " and kept as speed, accuracy and time, with your acc",
+   " and kept as speed, accuracy, and time, with your acc",
+   true
+  ],
+  [
+   " your codename, your picture and your speed, and, on",
+   " your codename, your picture, and your speed, and, on",
+   true
+  ],
+  [
+   "th your codename, your speed and theirs, and gathers",
+   "th your codename, your speed, and theirs, and gathers",
+   true
+  ],
+  [
+   "nd when. Each duel, its runs and their keystrokes ar",
+   "nd when. Each duel, its runs, and their keystrokes ar",
+   true
+  ],
+  [
+   "d keeps your speed, accuracy and time from the repla",
+   "d keeps your speed, accuracy, and time from the repla"
+  ],
+  [
+   "or, and your speed, accuracy and time from its repla",
+   "or, and your speed, accuracy, and time from its repla",
+   true
+  ],
+  [
+   "ame, your picture, your rank and the reason, such as",
+   "ame, your picture, your rank, and the reason, such as",
+   true
+  ],
+  [
+   " your codename, your picture and your speed, and how",
+   " your codename, your picture, and your speed, and how",
+   true
+  ],
+  [
+   ", and the speeds, the winner and the date of each of",
+   ", and the speeds, the winner, and the date of each of"
+  ],
+  [
+   "he same positions, codenames and pictures as the peo",
+   "he same positions, codenames, and pictures as the peo"
+  ],
+  [
+   "holds your codename, picture and rank, the pace you ",
+   "holds your codename, picture, and rank, the pace you "
+  ],
+  [
+   " your codename, your picture and those numbers. A ro",
+   " your codename, your picture, and those numbers. A ro"
+  ],
+  [
+   "your codename, picture, rank and the average speed o",
+   "your codename, picture, rank, and the average speed o"
+  ],
+  [
+   " with your codename, picture and speed, unless you t",
+   " with your codename, picture, and speed, unless you t",
+   true
+  ],
+  [
+   "kly challenge, today's Daily or 50 words.",
+   "kly challenge, today's Daily, or 50 words."
+  ],
+  [
+   " with your codename, picture and recent speed, so an",
+   " with your codename, picture, and recent speed, so an",
+   true
+  ],
+  [
+   " with your codename, picture and speed, and you hear",
+   " with your codename, picture, and speed, and you hear",
+   true
+  ],
+  [
+   " your codename, your picture and your speed, and you",
+   " your codename, your picture, and your speed, and you",
+   true
+  ],
+  [
+   " keeps their speed, accuracy and time, the day, who ",
+   " keeps their speed, accuracy, and time, the day, who ",
+   true
+  ],
+  [
+   " both speeds, their accuracy and the time. Your inbo",
+   " both speeds, their accuracy, and the time. Your inbo"
+  ],
+  [
+   "d each run's speed, accuracy and time, which the ser",
+   "d each run's speed, accuracy, and time, which the ser",
+   true
+  ],
+  [
+   "otes, poems, shelves, themes or tests, and a notice ",
+   "otes, poems, shelves, themes, or tests, and a notice ",
+   true
+  ],
+  [
+   "ok, a quote, a poem, a shelf or a theme, or a test's",
+   "ok, a quote, a poem, a shelf, or a theme, or a test's",
+   true
+  ],
+  [
+   "ps your account, the owner's and the time, and shows",
+   "ps your account, the owner's, and the time, and shows",
+   true
+  ],
+  [
+   "20 notices, camp invitations and asks to be a study ",
+   "20 notices, camp invitations, and asks to be a study "
+  ],
+  [
+   " device, Sign out everywhere and deleting your accou",
+   " device, Sign out everywhere, and deleting your accou"
+  ],
+  [
+   "ek: its time typed, its runs and the speed of its be",
+   "ek: its time typed, its runs, and the speed of its be",
+   true
+  ],
+  [
+   " by their ranked runs, duels and camp race runs, whi",
+   " by their ranked runs, duels, and camp race runs, whi",
+   true
+  ],
+  [
+   "ees your rank, your codename and whether you typed t",
+   "ees your rank, your codename, and whether you typed t",
+   true
+  ],
+  [
+   "four teams, Red, Gold, Green or Blue, by picking one",
+   "four teams, Red, Gold, Green, or Blue, by picking one",
+   true
+  ],
+  [
+   "replayed (ranked runs, duels and camp races) and how",
+   "replayed (ranked runs, duels, and camp races) and how",
+   true
+  ],
+  [
+   "ons, campaigns, achievements and supply drops it cou",
+   "ons, campaigns, achievements, and supply drops it cou",
+   true
+  ],
+  [
+   "s, each mission, achievement and supply drop it cred",
+   "s, each mission, achievement, and supply drop it cred",
+   true
+  ],
+  [
+   " side of an offer, a counter and a finished trade, u",
+   " side of an offer, a counter, and a finished trade, u",
+   true
+  ],
+  [
+   "gning in with Google, GitHub or a passkey runs no ch",
+   "gning in with Google, GitHub, or a passkey runs no ch"
+  ],
+  [
+   "ay. A day's, week's, month's or year's time typed is",
+   "ay. A day's, week's, month's, or year's time typed is"
+  ],
+  [
+   "n; a week's time typed, runs and best run for your c",
+   "n; a week's time typed, runs, and best run for your c"
+  ],
+  [
+   "ile's copy (its id, its text and the time, nothing e",
+   "ile's copy (its id, its text, and the time, nothing e",
+   true
+  ],
+  [
+   "k, and every text, word list and replay. The account",
+   "k, and every text, word list, and replay. The account"
+  ],
+  [
+   "the question, those passages and the earlier turns t",
+   "the question, those passages, and the earlier turns t"
+  ],
+  [
+   "y numbers, single characters and names from fixed li",
+   "y numbers, single characters, and names from fixed li",
+   true
+  ],
+  [
+   " many runs, days with typing and minutes you have ty",
+   " many runs, days with typing, and minutes you have ty"
+  ],
+  [
+   "(its speed, accuracy, length and kind, and how many ",
+   "(its speed, accuracy, length, and kind, and how many ",
+   true
+  ],
+  [
+   "t was), your speed, accuracy and steadiness now and ",
+   "t was), your speed, accuracy, and steadiness now and ",
+   true
+  ],
+  [
+   "yping with their runs, speed and accuracy, up to fiv",
+   "yping with their runs, speed, and accuracy, up to fiv",
+   true
+  ],
+  [
+   " your questions, the answers or the summary is kept ",
+   " your questions, the answers, or the summary is kept "
+  ],
+  [
+   "ns off the button, the guide and the Founder tab.",
+   "ns off the button, the guide, and the Founder tab."
+  ],
+  [
+   "its key, the class's name and your name in it",
+   "its key, the class's name, and your name in it",
+   true
+  ],
+  [
+   "the family's name, your name in it and its goal",
+   "the family's name, your name in it, and its goal",
+   true
+  ],
+  [
+   "a quote, a list of words or one of your texts",
+   "a quote, a list of words, or one of your texts"
+  ],
+  [
+   "the article's number or the version's number",
+   "the article's number, or the version's number",
+   true
+  ],
+  [
+   "making a progress link and being in a class",
+   "making a progress link, and being in a class"
+  ],
+  [
+   "a personal best, a book finished or an achievement",
+   "a personal best, a book finished, or an achievement"
+  ],
+  [
+   "a block for each word and the day, with",
+   "a block for each word, and the day, with",
+   true
+  ],
+  [
+   "no keystrokes, no name and no codename",
+   "no keystrokes, no name, and no codename"
+  ],
+  [
+   "no keystrokes, no codename and no IP address",
+   "no keystrokes, no codename, and no IP address"
+  ],
+  [
+   "the weekly hour and a board's spread",
+   "the weekly hour, and a board's spread",
+   true
+  ],
+  [
+   "the version you read and your place in each",
+   "the version you read, and your place in each",
+   true
+  ],
+  [
+   "the names in it and the work set",
+   "the names in it, and the work set"
+  ],
+  [
+   "on Wikipedia articles and on your texts in",
+   "on Wikipedia articles, and on your texts in"
+  ],
+  [
+   "its keystroke log and the keyboard layout chosen",
+   "its keystroke log, and the keyboard layout chosen"
+  ],
+  [
+   "those three, the weekly hour and a quote's own board",
+   "those three, the weekly hour, and a quote's own board"
+  ],
+  [
+   "the token, the codename and your best points",
+   "the token, the codename, and your best points"
+  ],
+  [
+   "a duel's run and a camp race's run",
+   "a duel's run, and a camp race's run"
+  ],
+  [
+   "the reason and the time, and only",
+   "the reason, and the time, and only",
+   true
+  ],
+  [
+   "a team's score or a boss",
+   "a team's score, or a boss"
+  ],
+  [
+   "which phrase, the two accounts and the time",
+   "which phrase, the two accounts, and the time"
+  ],
+  [
+   "a message's reference or a post's status",
+   "a message's reference, or a post's status"
+  ],
+  [
+   "its number of chapters and the Monday it began",
+   "its number of chapters, and the Monday it began",
+   true
+  ],
+  [
+   "the other account and the time",
+   "the other account, and the time",
+   true
+  ],
+  [
+   "no link and no way to send",
+   "no link, and no way to send"
+  ],
+  [
+   "the earlier turns and the summary to an outside",
+   "the earlier turns, and the summary to an outside"
+  ],
+  [
+   "your email address or your profile's name.",
+   "your email address, or your profile's name."
+  ]
+ ],
+ "src/quotes.njk": [
+  [
+   "tes from books, poems, plays and speeches published ",
+   "tes from books, poems, plays, and speeches published "
+  ],
+  [
+   "nes from books, poems, plays and speeches to type\"",
+   "nes from books, poems, plays, and speeches to type\""
+  ],
+  [
+   "Search words, authors, works and years\", placeholder",
+   "Search words, authors, works, and years\", placeholder",
+   true
+  ]
+ ],
+ "src/read.njk": [
+  [
+   "wister, self-talk line, fact or book from the librar",
+   "wister, self-talk line, fact, or book from the librar"
+  ],
+  [
+   "en:736), and a song, a rhyme or a tongue twister by ",
+   "en:736), and a song, a rhyme, or a tongue twister by "
+  ],
+  [
+   "ster=<id>), a myth, a recipe or a letter by its id (",
+   "ster=<id>), a myth, a recipe, or a letter by its id (",
+   true
+  ],
+  [
+   "        /* A myth, a recipe or a letter: their own ",
+   "        /* A myth, a recipe, or a letter: their own "
+  ]
+ ],
+ "src/rhymes.njk": [
+  [
+   "e verse, counting-out rhymes and riddles in verse, a",
+   "e verse, counting-out rhymes, and riddles in verse, a",
+   true
+  ],
+  [
+   "e: nursery rhymes, limericks and riddles to type\"",
+   "e: nursery rhymes, limericks, and riddles to type\""
+  ],
+  [
+   "rch: \"Search titles, writers and words\", placeholder",
+   "rch: \"Search titles, writers, and words\", placeholder",
+   true
+  ]
+ ],
+ "src/roadmap.njk": [
+  [
+   "d from What's new, the board and the guide, not",
+   "d from What's new, the board, and the guide, not",
+   true
+  ]
+ ],
+ "src/self-talk.njk": [
+  [
+   "ctetus, Emerson, James Allen and other writers publi",
+   "ctetus, Emerson, James Allen, and other writers publi"
+  ],
+  [
+   "arch: \"Search lines, writers and works\", placeholder",
+   "arch: \"Search lines, writers, and works\", placeholder",
+   true
+  ]
+ ],
+ "src/settings.njk": [
+  [
+   "Choose how tests look, sound and behave, manage your",
+   "Choose how tests look, sound, and behave, manage your",
+   true
+  ]
+ ],
+ "src/sitemap-human.njk": [
+  [
+   "e verse, counting-out rhymes and riddles printed in ",
+   "e verse, counting-out rhymes, and riddles printed in "
+  ],
+  [
+   "tes from books, poems, plays and speeches, opened in",
+   "tes from books, poems, plays, and speeches, opened in",
+   true
+  ],
+  [
+   "um }} Greek and Roman, Norse and Arthurian myths as ",
+   "um }} Greek and Roman, Norse, and Arthurian myths as "
+  ],
+  [
+   " myths</a>: the artist, year and source of each pict",
+   " myths</a>: the artist, year, and source of each pict"
+  ],
+  [
+   "heatmap</a>: speed, accuracy and mastery by key, and",
+   "heatmap</a>: speed, accuracy, and mastery by key, and",
+   true
+  ],
+  [
+   "ne height, paragraph spacing and letter spacing.</li",
+   "ne height, paragraph spacing, and letter spacing.</li"
+  ],
+  [
+   ", poem, idiom, parable, book or drill.</li>",
+   ", poem, idiom, parable, book, or drill.</li>"
+  ]
+ ],
+ "src/songs.njk": [
+  [
+   "llaType: folk songs, ballads and shanties to type\"",
+   "llaType: folk songs, ballads, and shanties to type\""
+  ],
+  [
+   "rch: \"Search titles, writers and words\", placeholder",
+   "rch: \"Search titles, writers, and words\", placeholder",
+   true
+  ]
+ ],
+ "src/speeches.njk": [
+  [
+   "addresses, orations, sermons and speeches from the d",
+   "addresses, orations, sermons, and speeches from the d"
+  ]
+ ],
+ "src/stats.njk": [
+  [
+   "     or by day, week or month (stats/now-vie",
+   "     or by day, week, or month (stats/now-vie"
+  ],
+  [
+   "error rate, average key time and presses</caption><t",
+   "error rate, average key time, and presses</caption><t"
+  ],
+  [
+   "me, with its speed, accuracy and time,",
+   "me, with its speed, accuracy, and time,"
+  ]
+ ],
+ "src/terms.md": [
+  [
+   "otypers, replayed recordings or someone else's hands",
+   "otypers, replayed recordings, or someone else's hands"
+  ]
+ ],
+ "src/texts-add.njk": [
+  [
+   " a Word, EPUB, PDF, Markdown or plain-text file. It ",
+   " a Word, EPUB, PDF, Markdown, or plain-text file. It "
+  ],
+  [
+   "TF, Markdown, web page, EPUB or PDF. Or drop a file ",
+   "TF, Markdown, web page, EPUB, or PDF. Or drop a file "
+  ]
+ ],
+ "src/totals.njk": [
+  [
+   "runs, characters, keystrokes and time, the modes, languages and layouts in use, and",
+   "runs, characters, keystrokes, and time, the modes, languages, and layouts in use, and",
+   true
+  ]
+ ],
+ "src/u.njk": [
+  [
+   "evel, measured speed, streak and achievements are of",
+   "evel, measured speed, streak, and achievements are of"
+  ]
+ ],
+ "src/wordlist-detail.njk": [
+  [
+   "erillaType counted, filtered and ranked the words; n",
+   "erillaType counted, filtered, and ranked the words; n"
+  ],
+  [
+   "d</a> that is wrong, missing or misspelled.</p>",
+   "d</a> that is wrong, missing, or misspelled.</p>"
+  ]
+ ],
+ "src/wordlists.njk": [
+  [
+   "\">Uncommon words, Long words and the field lists</th",
+   "\">Uncommon words, Long words, and the field lists</th"
+  ]
+ ],
+ "src/you-account.njk": [
+  [
+   ", \"Your profiles, word lists and texts stay up to da",
+   ", \"Your profiles, word lists, and texts stay up to da"
+  ]
+ ],
+ "src/you-collections.njk": [
+  [
+   "sts of quotes, poems, idioms and parables you choose",
+   "sts of quotes, poems, idioms, and parables you choose",
+   true
+  ],
+  [
+   " holds quotes, poems, idioms and parables",
+   " holds quotes, poems, idioms, and parables"
+  ]
+ ],
+ "src/you-friends-discover.njk": [
+  [
+   " with your codename, picture and rank, and the reaso",
+   " with your codename, picture, and rank, and the reaso",
+   true
+  ]
+ ],
+ "src/you-inbox.njk": [
+  [
+   " who it is from, the subject and the time,",
+   " who it is from, the subject, and the time,"
+  ]
+ ],
+ "src/you-missions.njk": [
+  [
+   "sions of the week, the month and the year, counted f",
+   "sions of the week, the month, and the year, counted f",
+   true
+  ],
+  [
+   "then the week's, the month's and the year's",
+   "then the week's, the month's, and the year's"
+  ]
+ ],
+ "src/you-passkeys.njk": [
+  [
+   " with your fingerprint, face or screen lock, with no",
+   " with your fingerprint, face, or screen lock, with no",
+   true
+  ],
+  [
+   "ith the emailed link, Google or GitHub, and remove i",
+   "ith the emailed link, Google, or GitHub, and remove i",
+   true
+  ]
+ ],
+ "src/you-picture.njk": [
+  [
+   "r cover by its title, author or artist\" autocomplete",
+   "r cover by its title, author, or artist\" autocomplete"
+  ]
+ ],
+ "src/you-quarters.njk": [
+  [
+   "gs for each place at 50, 150 or 400 coins. Each plac",
+   "gs for each place at 50, 150, or 400 coins. Each plac"
+  ]
+ ],
+ "src/long-run.njk": [
+  [
+   "the keys that tired first and each minute",
+   "the keys that tired first, and each minute"
+  ]
+ ],
+ "src/assets/js/social/classes.js": [
+  [
+   "your minutes this week and your five weakest keys",
+   "your minutes this week, and your five weakest keys"
+  ]
+ ],
+ "src/classes-join.njk": [
+  [
+   "your minutes this week and your five weakest keys",
+   "your minutes this week, and your five weakest keys",
+   true
+  ]
+ ],
+ "scripts/check-families.mjs": [
+  [
+   "making a progress link and being in a class",
+   "making a progress link, and being in a class"
+  ]
+ ],
+ "scripts/check-progress-link.mjs": [
+  [
+   "making a progress link and being in a class",
+   "making a progress link, and being in a class"
+  ],
+  [
+   "no keystrokes, no name and no codename",
+   "no keystrokes, no name, and no codename"
+  ]
+ ],
+ "src/assets/js/social/friend-week.js": [
+  [
+   "a personal best, a book finished or an achievement",
+   "a personal best, a book finished, or an achievement"
+  ]
+ ],
+ "src/you-friends.njk": [
+  [
+   "a personal best, a book finished or an achievement",
+   "a personal best, a book finished, or an achievement"
+  ]
+ ],
+ "scripts/check-daily-duel.mjs": [
+  [
+   "a team's score or a boss",
+   "a team's score, or a boss"
+  ]
+ ],
+ "scripts/check-reading-schedules.mjs": [
+  [
+   "its number of chapters and the Monday it began",
+   "its number of chapters, and the Monday it began",
+   true
+  ]
+ ],
+ "scripts/check-shared-achievements.mjs": [
+  [
+   "the other account and the time",
+   "the other account, and the time",
+   true
+  ]
+ ],
+ "scripts/check-rival.mjs": [
+  [
+   "no link and no way to send",
+   "no link, and no way to send"
+  ]
+ ],
+ "src/shelves.njk": [
+  [
+   "by theme, by length and by period",
+   "by theme, by length, and by period"
+  ]
+ ],
+ "art/keyboards/kit.mjs": [
+  [
+   "the arrows and a column of navigation",
+   "the arrows, and a column of navigation",
+   true
+  ]
+ ],
+ "src/assets/js/engine/keyboard-catalog.js": [
+  [
+   "the arrows and a column of navigation",
+   "the arrows, and a column of navigation",
+   true
+  ]
+ ],
+ "src/assets/js/keyboards/art/kit.js": [
+  [
+   "the arrows and a column of navigation",
+   "the arrows, and a column of navigation",
+   true
+  ]
+ ],
+ "src/_includes/partials/guide/daily-goal.md": [
+  [
+   "under the test, on the results card and on Stats",
+   "under the test, on the results card, and on Stats"
+  ]
+ ],
+ "art/quarters/items.mjs": [
+  [
+   "a best, a race or a win",
+   "a best, a race, or a win",
+   true
+  ],
+  [
+   "hours, lessons, books and the rest",
+   "hours, lessons, books, and the rest",
+   true
+  ]
+ ],
+ "src/assets/js/quarters/art/items.js": [
+  [
+   "a best, a race or a win",
+   "a best, a race, or a win",
+   true
+  ],
+  [
+   "hours, lessons, books and the rest",
+   "hours, lessons, books, and the rest",
+   true
+  ]
+ ],
+ "src/assets/js/wikipedia/client.js": [
+  [
+   "a table or a page that points",
+   "a table, or a page that points"
+  ]
+ ],
+ "src/assets/js/pages/quarters-page.js": [
+  [
+   "a shelf of trophies and a shelf of books",
+   "a shelf of trophies, and a shelf of books"
+  ],
+  [
+   "a desk, a rug and a low bookcase",
+   "a desk, a rug, and a low bookcase"
+  ]
+ ],
+ "src/assets/js/pages/quote-search.js": [
+  [
+   "an author, a work or a year",
+   "an author, a work, or a year"
+  ]
+ ],
+ "scripts/check-most-improved.mjs": [
+  [
+   "the Weekly challenge and the text of the year",
+   "the Weekly challenge, and the text of the year",
+   true
+  ]
+ ],
+ "src/assets/js/engine/improved.js": [
+  [
+   "the Weekly challenge and the text of the year",
+   "the Weekly challenge, and the text of the year"
+  ]
+ ],
+ "src/most-improved.11tydata.js": [
+  [
+   "the Weekly challenge and the text of the year",
+   "the Weekly challenge, and the text of the year"
+  ]
+ ],
+ "src/changelog/release-202.md": [
+  [
+   "the Weekly challenge and the Text of the year",
+   "the Weekly challenge, and the Text of the year",
+   true
+  ],
+  [
+   "your place this week and your best speed",
+   "your place this week, and your best speed"
+  ]
+ ],
+ "src/_includes/partials/guide/keyboard-settings.md": [
+  [
+   "the heatmap, the on-screen keyboard and the finger report",
+   "the heatmap, the on-screen keyboard, and the finger report"
+  ],
+  [
+   "the heatmap, the live keyboard and the finger stats",
+   "the heatmap, the live keyboard, and the finger stats"
+  ]
+ ],
+ "src/assets/js/profiles.js": [
+  [
+   "the timer bar and the pace cursor",
+   "the timer bar, and the pace cursor"
+  ]
+ ],
+ "src/_includes/partials/guide/a-run-was-flagged.md": [
+  [
+   "your day of activity or your streak",
+   "your day of activity, or your streak",
+   true
+  ]
+ ],
+ "scripts/lib/guide/map/your-data-and-help.mjs": [
+  [
+   "a thank you or a question",
+   "a thank you, or a question",
+   true
+  ]
+ ],
+ "src/_includes/partials/guide/a-shared-boss.md": [
+  [
+   "a duel or a camp race",
+   "a duel, or a camp race"
+  ]
+ ],
+ "src/_includes/partials/guide/printing-your-stats.md": [
+  [
+   "the links back and the information buttons",
+   "the links back, and the information buttons",
+   true
+  ]
+ ],
+ "src/_includes/partials/guide/backups.md": [
+  [
+   "your own background picture or your own font file",
+   "your own background picture, or your own font file"
+  ]
+ ],
+ "scripts/check-endurance-training.mjs": [
+  [
+   "its time left and its pace",
+   "its time left, and its pace",
+   true
+  ]
+ ],
+ "src/assets/js/pages/endurance-run.js": [
+  [
+   "its time left and its pace",
+   "its time left, and its pace"
+  ]
+ ],
+ "src/changelog/release-140.md": [
+  [
+   "your raw speed and your mistakes",
+   "your raw speed, and your mistakes",
+   true
+  ],
+  [
+   "a replay and the other actions",
+   "a replay, and the other actions"
+  ]
+ ],
+ "src/changelog/release-178.md": [
+  [
+   "the golden ratio or the square root",
+   "the golden ratio, or the square root"
+  ],
+  [
+   "in binary or in hexadecimal",
+   "in binary, or in hexadecimal",
+   true
+  ],
+  [
+   "the powers of two or the Fibonacci",
+   "the powers of two, or the Fibonacci",
+   true
+  ]
+ ],
+ "src/changelog/release-255.md": [
+  [
+   "Fingers, the lessons and the day's hours each",
+   "Fingers, the lessons, and the day's hours each"
+  ]
+ ],
+ "src/changelog/release-514.md": [
+  [
+   "the service book and the medal",
+   "the service book, and the medal",
+   true
+  ]
+ ],
+ "src/changelog/release-142.md": [
+  [
+   "your public page and the leaderboards show",
+   "your public page, and the leaderboards show"
+  ]
+ ],
+ "src/changelog/release-333.md": [
+  [
+   "the ghost cursor and the letters fell",
+   "the ghost cursor, and the letters fell",
+   true
+  ]
+ ],
+ "src/changelog/small-fixes-november-21.md": [
+  [
+   "the drills in each language and the long lists",
+   "the drills in each language, and the long lists"
+  ]
+ ],
+ "src/changelog/release-181.md": [
+  [
+   "the progress line and the book button",
+   "the progress line, and the book button"
+  ]
+ ],
+ "src/changelog/release-84.md": [
+  [
+   "the Ranked runs page and a ranked run's card",
+   "the Ranked runs page, and a ranked run's card"
+  ]
+ ],
+ "src/changelog/release-152.md": [
+  [
+   "the weekly leagues and the group league all",
+   "the weekly leagues, and the group league all"
+  ]
+ ]
+}
