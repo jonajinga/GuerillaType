@@ -99,7 +99,7 @@ export const ACHIEVEMENT_IDS = Object.freeze([
   "skyline-total-1000", "skyline-all-modes", "ciphers-sprint-4", "ciphers-total-50", "ciphers-all-modes", "fireworks-shells-4",
   "fireworks-shells-12", "fireworks-all-modes", "fire-dawn", "fire-dawn-10", "fire-all-modes", "starbystar-first",
   "starbystar-8", "starbystar-dawn", "worldbyworld-first", "worldbyworld-5", "worldbyworld-outward", "offtheearth-first",
-  "offtheearth-clear", "crew-leg", "crew-mail", "crew-clean", "crew-early", "comingtolight-first",
-  "comingtolight-10",
+  "offtheearth-moon", "offtheearth-clear", "crew-leg", "crew-mail", "crew-clean", "crew-early",
+  "comingtolight-first", "comingtolight-10",
 ]);
 export const ACHIEVEMENT_ALIASES = Object.freeze({"time-day-early-bird":"early-bird","time-day-lunch":"lunch-break","time-day-night-owl":"night-owl"});

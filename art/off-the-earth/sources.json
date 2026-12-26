@@ -1,6 +1,6 @@
 {
  "about": "Where each line of Off the Earth was read, and where the agency names each person. `from` names the works. All were read on December 26, 2026.",
- "second": "December 26, 2026, the first chapter: every line, date, caption, closing text, and name was read again against its page by a reader who had not written it. Of nineteen items none was false; three texts and the list of names were loose, and are corrected.",
+ "second": "December 26, 2026, the first chapter: every line, date, caption, closing text, and name was read again against its page by a reader who had not written it. Of nineteen items none was false; three texts and the list of names were loose, and are corrected. The second chapter was read the same way that day: of nineteen items none was false and eleven were loose, and all are corrected.",
  "works": {
   "n1": {
    "title": "NASA, 65 Years Ago: Sputnik",
@@ -97,6 +97,78 @@
   "n24": {
    "title": "NASA, The First African American Astronaut",
    "url": "https://www.nasa.gov/centers-and-facilities/johnson/robert-lawrence-first-african-american-astronaut/"
+  },
+  "m11": {
+   "title": "NASA, 50 Years Ago: One Small Step, One Giant Leap",
+   "url": "https://www.nasa.gov/history/50-years-ago-one-small-step-one-giant-leap/"
+  },
+  "m11s": {
+   "title": "NASA, Apollo by the Numbers: Apollo 11",
+   "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11a_Summary.htm"
+  },
+  "mj": {
+   "title": "NASA, July 20, 1969: One Giant Leap for Mankind",
+   "url": "https://www.nasa.gov/history/july-20-1969-one-giant-leap-for-mankind/"
+  },
+  "mc": {
+   "title": "NASA, Michael Collins",
+   "url": "https://www.nasa.gov/former-astronaut-michael-collins/"
+  },
+  "m12": {
+   "title": "NASA, 55 Years Ago: Apollo 12",
+   "url": "https://www.nasa.gov/history/55-years-ago-apollo-12-makes-a-pinpoint-landing-on-the-moon/"
+  },
+  "m13": {
+   "title": "NASA, 50 Years Ago: Houston, We've Had a Problem",
+   "url": "https://www.nasa.gov/history/50-years-ago-houston-weve-had-a-problem/"
+  },
+  "m13s": {
+   "title": "NASA, Apollo by the Numbers: Apollo 13",
+   "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_13a_Summary.htm"
+  },
+  "ml": {
+   "title": "NASA, Luna 16",
+   "url": "https://science.nasa.gov/photojournal/luna-16/"
+  },
+  "m14t": {
+   "title": "NASA, Apollo 14 Demonstrated Spaceflight Challenges Are Solvable",
+   "url": "https://www.nasa.gov/missions/apollo/apollo-14/apollo-14-demonstrated-spaceflight-challenges-are-solvable/"
+  },
+  "m14": {
+   "title": "NASA, 50 Years Ago: Apollo 14 Lands at Fra Mauro",
+   "url": "https://www.nasa.gov/history/50-years-ago-apollo-14-lands-at-fra-mauro/"
+  },
+  "msa": {
+   "title": "NASA, 50 Years Ago: Launch of Salyut",
+   "url": "https://www.nasa.gov/missions/station/50-years-ago-launch-of-salyut-the-worlds-first-space-station/"
+  },
+  "mrp": {
+   "title": "NASA, Rockets and People, volume 3",
+   "url": "https://www.nasa.gov/wp-content/uploads/2015/04/636007main_RocketsPeopleVolume3-ebook.pdf"
+  },
+  "m15": {
+   "title": "NASA, 50 Years Ago: Apollo 15 on the Moon",
+   "url": "https://www.nasa.gov/history/50-years-ago-apollo-15-on-the-moon-at-hadley-apennine/"
+  },
+  "m15s": {
+   "title": "NASA, Apollo by the Numbers: Apollo 15",
+   "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_15a_Summary.htm"
+  },
+  "mdu": {
+   "title": "NASA, Charles M. Duke, Jr.",
+   "url": "https://www.nasa.gov/former-astronaut-charles-m-duke-jr/"
+  },
+  "m17r": {
+   "title": "NASA, 50 Years Ago: Apollo 17 Astronauts Return to Houston",
+   "url": "https://www.nasa.gov/history/50-years-ago-apollo-17-astronauts-return-to-houston/"
+  },
+  "m17": {
+   "title": "NASA, 50 Years Ago: Apollo 17 Lands at Taurus-Littrow",
+   "url": "https://www.nasa.gov/history/50-years-ago-apollo-17-lands-at-taurus-littrow/"
+  },
+  "m17s": {
+   "title": "NASA, Apollo by the Numbers: Apollo 17",
+   "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_17a_Summary.htm"
   }
  },
  "chapters": {
@@ -279,11 +351,137 @@
      "from": "n19"
     }
    ]
+  },
+  "moon": {
+   "lines": [
+    {
+     "text": "Neil Armstrong flew past a field of boulders to find a clearer place.",
+     "from": "m11 m11s"
+    },
+    {
+     "text": "He and Buzz Aldrin were the first people to walk on the Moon.",
+     "from": "mj m11"
+    },
+    {
+     "text": "Michael Collins stayed in orbit. They came up and docked with him.",
+     "from": "mc mj m11s"
+    },
+    {
+     "text": "Apollo 12 was struck by lightning, and went on to the Moon.",
+     "from": "m12"
+    },
+    {
+     "text": "An oxygen tank failed, and the crew used their lander as a lifeboat.",
+     "from": "m13 m13s"
+    },
+    {
+     "text": "Luna 16 had no crew, and brought some of the Moon home by itself.",
+     "from": "n12 ml"
+    },
+    {
+     "text": "Lunokhod 1 rolled over the Moon, driven by teams of five on the Earth.",
+     "from": "n12"
+    },
+    {
+     "text": "Stuart Roosa took 500 tree seeds around the Moon. Trees grew.",
+     "from": "m14t"
+    },
+    {
+     "text": "Alan Shepard, who first flew in 1961, hit a golf ball on the Moon.",
+     "from": "m14 m14t"
+    },
+    {
+     "text": "Three who had lived in the first space station died on the way home.",
+     "from": "msa mrp"
+    },
+    {
+     "text": "David Scott was the first person to drive on the Moon.",
+     "from": "m15 m15s"
+    },
+    {
+     "text": "He dropped a hammer and a feather, and they landed together.",
+     "from": "m15 m15s"
+    },
+    {
+     "text": "He left a small figure there for fallen astronauts and cosmonauts.",
+     "from": "m15 m15s"
+    },
+    {
+     "text": "Charles Duke left a picture of his family on the Moon.",
+     "from": "mdu"
+    },
+    {
+     "text": "On the way, the last Apollo crew took a picture of the whole Earth.",
+     "from": "m17r"
+    },
+    {
+     "text": "Harrison Schmitt found orange soil, and called out in surprise.",
+     "from": "m17 m17s"
+    },
+    {
+     "text": "Eugene Cernan was the last of the twelve to climb the ladder.",
+     "from": "m17 m17s"
+    }
+   ],
+   "after": {
+    "text": "Twelve people walked on the Moon between 1969 and 1972.",
+    "from": "mj"
+   },
+   "people": [
+    {
+     "name": "Neil Armstrong and Buzz Aldrin",
+     "for": "Apollo 11, 1969",
+     "from": "mj"
+    },
+    {
+     "name": "Michael Collins",
+     "for": "Apollo 11, 1969",
+     "from": "mc"
+    },
+    {
+     "name": "James Lovell, Jack Swigert, and Fred Haise",
+     "for": "Apollo 13, 1970",
+     "from": "m13"
+    },
+    {
+     "name": "Stuart Roosa",
+     "for": "Apollo 14, 1971",
+     "from": "m14t"
+    },
+    {
+     "name": "Alan Shepard",
+     "for": "Apollo 14, 1971",
+     "from": "m14"
+    },
+    {
+     "name": "David Scott and James Irwin",
+     "for": "Apollo 15, 1971",
+     "from": "m15"
+    },
+    {
+     "name": "Charles Duke",
+     "for": "Apollo 16, 1972",
+     "from": "mdu"
+    },
+    {
+     "name": "Eugene Cernan, Ronald Evans, and Harrison Schmitt",
+     "for": "Apollo 17, 1972",
+     "from": "m17r"
+    }
+   ],
+   "remembered": [
+    {
+     "name": "Georgi Dobrovolski, Vladislav Volkov, and Viktor Patsayev",
+     "day": "June 30, 1971",
+     "from": "msa mrp"
+    }
+   ]
   }
  },
  "drawn": [
   "The shapes of the craft were read in these works and in the agency's own articles. No page gives the colors of the Soviet hulls or of the dogs' coats: those were chosen.",
   "The Moon's ground under Apollo 8 and Apollo 10 is drawn from its measured heights (art/moon/moon.mjs) near the places those crews flew over. The ground under Zond 5 is drawn the same way from about two thousand kilometers.",
-  "The Earth's seas, lands, and clouds are made up. The people are figures and not likenesses. Nothing is to scale."
+  "The Earth's seas, lands, and clouds are made up. The people are figures and not likenesses. Nothing is to scale.",
+  "The grounds of the second chapter are seen standing on the Moon. The hills far off are its measured heights at each landing place; what lies near, the dust, the stones, and the prints, is made up. Luna 16 worked after the Sun had set there, so its scene is lit by the Earth. The lands of the whole Earth are Natural Earth's shapes, and its clouds are made up. The snapshot and the plaque are not copies of the real ones."
  ]
 }

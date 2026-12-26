@@ -602,5 +602,8 @@
  "2026-12-26, off the earth": [
   "offtheearth-first",
   "offtheearth-clear"
+ ],
+ "2026-12-26, on the moon": [
+  "offtheearth-moon"
  ]
 }

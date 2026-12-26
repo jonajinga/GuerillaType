@@ -709,6 +709,17 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .wbw__list small{display:flex;flex-wrap:wrap;gap:0 var(--space-3);color:var(--fg-2);font-size:var(--fs-300);font-variant-numeric:tabular-nums}
 .wbw__list small:not(:has(b)){position:absolute}
 .wbw__list b{font-weight:var(--fw-regular)}
+/* Off the Earth's chapters: a row for each, under the start screen's own
+   column: a small picture, its name, and what was told of it. The one that
+   Start begins is in heavier type. */
+.oe__list{list-style:none;margin:0 auto;padding:0;max-width:var(--col-list)}
+.oe__list li{margin:0}
+.oe__list button{display:grid;grid-template-columns:5rem 1fr auto;align-items:center;gap:var(--space-4);width:100%;min-height:3.5rem;padding:var(--space-1) 0;border:0;background:none;color:var(--fg-0);font:inherit;text-align:left;cursor:pointer}
+.oe__list img{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:cover;border-radius:var(--radius);background:#0a1024}
+.oe__list [aria-current] > span{font-weight:var(--fw-semibold)}
+.oe__list button:hover > span{text-decoration:underline;text-underline-offset:3px}
+.oe__list small{display:flex;gap:var(--space-3);color:var(--fg-2);font-size:var(--fs-300);font-variant-numeric:tabular-nums}
+.oe__list b{font-weight:var(--fw-regular)}
 /* ── All Hands (games/crew.js): an airship's stage over the crew's
    machines ──
    The places are painted (games/crew-places.js) and are the same in both

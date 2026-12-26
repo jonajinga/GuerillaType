@@ -2,7 +2,7 @@
 layout: layouts/base.njk
 permalink: /practice/off-the-earth/
 title: "Off the Earth: type the story of people in space"
-description: "Each line brings a scene: a bright ball that beeped, a dog in a window, a crew that saw the Earth rise. The first chapter goes from 1957 to 1969."
+description: "Each line brings a scene: a bright ball that beeped, a dog in a window, a crew that saw the Earth rise. Two chapters go from 1957 to 1972."
 hideBreadcrumbs: true
 hidePageHeader: true
 pageSlug: practice-off-the-earth
@@ -10,4 +10,8 @@ gameId: offtheearth
 typed: true
 ---
 {% for g in games %}{% if g.id == gameId %}{% include "partials/game-shell.njk" %}{% endif %}{% endfor %}
+{#- The chapters (assets/js/pages/off-the-earth-boot.js). -#}
+<section aria-label="Chapters">
+  <ul class="oe__list" id="oe-list"></ul>
+</section>
 <script type="module" src="/assets/js/pages/off-the-earth-boot.js?v={{ cssVersion }}"></script>

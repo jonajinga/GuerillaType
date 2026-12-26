@@ -2,6 +2,14 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba-on-the-moon: Off the Earth, the second chapter (2026-12-26)
+
+- On the Moon, 1969 to 1972 (games/off-the-earth/moon.js): seventeen lines, read in the agency's pages and read again by somebody who had not written them; none was false, and eleven were made truer. The line for the dead is the crew of Soyuz 11
+- The page has its chapters, a row for each with a small picture, its name, and what was told; the one that Start begins, the next not told, is in heavier type, and the end card offers it. `?chapter=moon` asks for one
+- The ground is seen standing on the Moon (art/off-the-earth/stand.mjs): the hills far off are its measured heights at each landing place, and a shadow is a thing's own outline laid on the ground. Craft, suits, and what was left there are in models-two.mjs. Thirty-four more files on the data host, two of them the chapters' covers
+- The wait after the names goes by how many there are: 4 seconds, and a quarter of a second for each
+- `npm run off-the-earth` plays both chapters
+
 ## Release 1074: the oldest long facts read again at their sources (2026-12-26)
 
 - Fifty of the 762 long facts live before release 1051, drawn by a seed written down first, and then the other 422 of the nine rated sets, were read whole at their pages by fresh readers (notes/fifty-live-facts.md). None was false in its main point. Twenty were false in a detail and 90 loosely said, and those are mended; two were cut.

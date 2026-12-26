@@ -9,8 +9,8 @@
         everyone a line, a caption, or a light names has a page; a second
         reading, dated. Every picture a scene asks for is there.
    With BASE_URL, in a browser:
-     2. A whole chapter, from the start screen to the end card. The profile
-        keeps it.
+     2. Each chapter whole, from the start screen to the end card. The profile
+        keeps it, and the next is offered.
      3. The line for the dead: no key sounds, a wrong key is not marked or
         counted, its time is not in the speed, and the next line waits until
         every name has been seen, with less motion too.
@@ -42,6 +42,8 @@ const { NAMES, COUNTS, ORDER } = await mod("games/off-the-earth.js"), { pictureO
 const file = (n) => resolve(ROOT, `src${pictureOf(n).replace(/^https?:\/\/[^/]+/, "")}`), each = (s) => s.split(/,? and |, /).filter(Boolean);
 
 console.log("1. The chapters");
+/* Pictures of every chapter share one folder: a name used twice paints over another chapter's. */
+{ const art = (f) => import(pathToFileURL(resolve(ROOT, "art/off-the-earth", f)).href), names = [...Object.keys((await art("grounds.mjs")).GROUNDS), ...Object.keys((await art("grounds-two.mjs")).GROUNDS), ...Object.keys((await art("models.mjs")).SPRITES), ...Object.keys((await art("models-two.mjs")).TWO)], twice = names.filter((n, k) => names.indexOf(n) !== k); chk(!twice.length, "no two pictures have one name", twice.join(" ")); }
 for (const id of ORDER) {
   const c = CH[id] = await mod(`games/off-the-earth/${id}.js`), { story, scenes, REMEMBERED } = c, lines = story.lines.map((l) => l[1]), all = lines.join(" "), src = READ.chapters[id], bad = [];
   if (lines.length !== COUNTS[id] || scenes.length !== lines.length || src.lines.length !== lines.length) bad.push(`${lines.length} lines, ${scenes.length} scenes, ${src.lines.length} pages`);
@@ -63,8 +65,9 @@ chk(/read again .* by a reader who had not written it/.test(READ.second), "the c
 chk(/offtheearth: mergeFound/.test(readFileSync(resolve(ROOT, "src/assets/js/sync/merge.js"), "utf8")), "what was told joins across devices");
 
 if (B) {
-  const browser = await chromium.launch(), id = ORDER[0], { story, scenes, REMEMBERED } = CH[id], texts = story.lines.map((l) => l[1]), of = texts.length, quiet = scenes.findIndex((s) => s.lights);
-  const open = async (view, extra = {}) => { const ctx = await browser.newContext({ viewport: view, serviceWorkers: "block", ...extra }), p = await ctx.newPage(); p.errors = []; p.on("pageerror", (e) => p.errors.push(e.message)); await p.goto(`${B}/practice/off-the-earth/`, { waitUntil: "load" }); await p.waitForFunction(() => !!window.__ttGame, null, { timeout: 15000 }); return p; };
+  const browser = await chromium.launch(), told = (id) => {
+  const { story, scenes, REMEMBERED } = CH[id], texts = story.lines.map((l) => l[1]), of = texts.length, quiet = scenes.findIndex((s) => s.lights);
+  const open = async (view, extra = {}) => { const ctx = await browser.newContext({ viewport: view, serviceWorkers: "block", ...extra }), p = await ctx.newPage(); p.errors = []; p.on("pageerror", (e) => p.errors.push(e.message)); await p.goto(`${B}/practice/off-the-earth/?chapter=${id}`, { waitUntil: "load" }); await p.waitForFunction(() => !!window.__ttGame, null, { timeout: 15000 }); return p; };
   const begin = async (p) => { await p.click("#game-start"); await p.waitForFunction(() => window.__ttGame.state === "play", null, { timeout: 20000 }); };
   const snap = (p) => p.evaluate(() => window.__ttGame.snapshot()), free = (p) => p.waitForFunction(() => !window.__ttGame.snapshot().waits, null, { timeout: 15000 });
   const line = async (p, slip) => { await free(p); const s = await snap(p); if (s.done) return false; if (slip) await p.keyboard.type("#"); await p.keyboard.type(s.text.slice(s.at), { delay: 2 }); return true; };
@@ -76,16 +79,17 @@ if (B) {
     /* The names. */
     const marks = () => p.evaluate(() => document.querySelectorAll("#gx-stage .is-bad, .gx-sbs .is-bad, [data-bad]").length), before = await snap(p), t0 = Date.now(), m0 = await marks(); await p.keyboard.type("#zq9"); const odd = await snap(p), m1 = await marks(); await p.waitForTimeout(1200); await p.keyboard.type(texts[quiet], { delay: 2 }); const held = await snap(p); await p.keyboard.type("Two"); const still = await snap(p); await free(p); const took = Date.now() - t0, on = await snap(p);
     chk(odd.at === 0 && odd.slips === before.slips && m1 === m0, `3. ${w}: a wrong key does nothing on the line for the dead`, JSON.stringify([odd.at, before.slips, odd.slips, m0, m1]));
-    chk(held.waits && held.line === quiet + 1 && still.at === 0 && on.line === quiet + 1 && on.at === 0 && took > 5500 && took < 11000, `3. ${w}: the next line waits until every name has been seen, and no key is lost to it`, `${took} ms`);
+    chk(held.waits && held.line === quiet + 1 && still.at === 0 && on.line === quiet + 1 && on.at === 0 && took > (4 + REMEMBERED.length * 0.24) * 700 && took < 11000, `3. ${w}: the next line waits until every name has been seen, and no key is lost to it`, `${took} ms`);
     chk(Math.abs(on.typedMs - before.typedMs) < 400, `3. ${w}: its time is not in the speed`, `${Math.round(on.typedMs - before.typedMs)} ms`);
     for (let i = quiet + 1; i < of; i++) await line(p); await p.waitForTimeout(1200);
     const tale = await p.evaluate(() => { const t = document.querySelector(".gx-sbs__tale"), b = document.querySelector(".gx-sbs__on").getBoundingClientRect(); return { shown: !t.hidden, name: t.querySelector(".gx-sbs__name").textContent, bottom: b.bottom <= innerHeight, wide: document.documentElement.scrollWidth <= innerWidth }; }), s = await snap(p);
     chk(s.done && tale.shown && tale.bottom && tale.wide, `2. ${w}: the chapter is told, with its words under it`, JSON.stringify(tale));
     chk(heard.some((t) => t.includes(texts[1])) && heard.some((t) => REMEMBERED.every((n) => t.includes(n))) && heard.some((t) => t.includes(story.after)), `4. ${w}: the lines are said as they come, then every name, and the end`, heard.slice(0, 2).join(" | "));
     await p.keyboard.press("Enter"); await p.waitForTimeout(1500);
-    const e = await p.evaluate(async () => ({ state: window.__ttGame.state, title: document.getElementById("gx-end-title").textContent, stats: document.getElementById("gx-end-stats").textContent, cut: document.documentElement.scrollWidth > innerWidth, out: [...document.querySelectorAll("#gx-end .btn, #gx-end dt, #gx-end dd")].filter((x) => x.offsetParent && x.scrollWidth > x.clientWidth + 1).map((x) => x.textContent.trim()), kept: ((await import("/assets/js/profiles.js")).getActive().gameStats || {}).offtheearth }));
+    const e = await p.evaluate(async () => ({ state: window.__ttGame.state, title: document.getElementById("gx-end-title").textContent, stats: document.getElementById("gx-end-stats").textContent, next: document.getElementById("gx-next").textContent, list: [...document.querySelectorAll("#oe-list img")].filter((x) => x.complete && !x.naturalWidth).length, cut: document.documentElement.scrollWidth > innerWidth, out: [...document.querySelectorAll("#gx-end .btn, #gx-end dt, #gx-end dd")].filter((x) => x.offsetParent && x.scrollWidth > x.clientWidth + 1).map((x) => x.textContent.trim()), kept: ((await import("/assets/js/profiles.js")).getActive().gameStats || {}).offtheearth }));
     chk(e.state === "end" && e.title.includes(NAMES[id]) && !e.out.length && !e.cut, `2. ${w}: Enter opens the end card; its words fit`, JSON.stringify({ state: e.state, title: e.title, out: e.out }));
     chk(e.stats.includes(`${of - 1 - slips} of ${of - 1}`), `2. ${w}: it says how many lines are clear, and the line for the dead is not one of them`, e.stats);
+    chk(e.next === (ORDER.length > 1 ? `Next: ${NAMES[ORDER[(ORDER.indexOf(id) + 1) % ORDER.length]]}` : e.next), `2. ${w}: the next chapter is offered`, e.next);
     chk(e.kept && e.kept.figures[id] && e.kept.figures[id].n === 1 && e.kept.figures[id].c === of - 1 - slips, `2. ${w}: the profile keeps it`, JSON.stringify(e.kept)); chk(!p.errors.length, `2. ${w}: no error`, p.errors.join(" | ")); await p.context().close();
   };
 
@@ -123,6 +127,9 @@ if (B) {
     await p.waitForTimeout(1500); const s = await snap(p), k = await p.evaluate(() => window.__keys), rest = k.slice(-61, -1).sort((a, b) => a - b), mid = rest[Math.floor(rest.length / 2)], end = k.at(-1); chk(s.done && end < Math.max(140, mid * 3), "8. the last key is answered as quickly as any other, on a slow phone", `${Math.round(end)} ms, where most take ${Math.round(mid)}`); await p.context().close();
   };
 
+  return { ends, silent, fits, still, lost, quick };
+  };
+  const open = async (view) => { const ctx = await browser.newContext({ viewport: view, serviceWorkers: "block" }), p = await ctx.newPage(); await p.goto(`${B}/practice/off-the-earth/`, { waitUntil: "load" }); return p; };
   const flash = async (what) => {
     const [ch, w, h, wpm] = what.split(" ").map((v, i) => (i ? Number(v) : v)), p = await open({ width: w, height: h + 100 }), z = 8;
     const r = await p.evaluate(async ([ch, w, h, wpm, z, base, src]) => {
@@ -138,13 +145,13 @@ if (B) {
     }, [ch, w, h, wpm, z, `${B}/assets/js/games/`, counter.toString()]), near = (v) => v.most > 2 || (v.most === 2 && v.next > 0.2);
     chk(!near(r.light) && !near(r.red), `9. ${ch}, ${w} by ${h}, ${wpm} wpm: ${Math.max(r.light.most, r.red.most)} flashes at most in a second`, `${r.light.next} of a part goes through one more, at ${r.light.at} s; red ${r.red.most}, ${r.red.next}`); await p.context().close();
   };
-  const SIZES = [[390, 400], [390, 610], [768, 700], [1280, 640], [1440, 640]], ALL = ORDER.flatMap((c) => SIZES.flatMap(([w, h]) => [25, 60, 130, 180].map((s) => `${c} ${w} ${h} ${s}`))), FLASHES = !process.env.FLASH ? ["first 390 610 130", "first 1440 640 180"] : process.env.FLASH === "all" ? ALL : process.env.FLASH.split(",");
+  const SIZES = [[390, 400], [390, 610], [768, 700], [1280, 640], [1440, 640]], ALL = ORDER.flatMap((c) => SIZES.flatMap(([w, h]) => [25, 60, 130, 180].map((s) => `${c} ${w} ${h} ${s}`))), FLASHES = !process.env.FLASH ? ["first 390 610 130", "first 1440 640 180", "moon 390 610 180", "moon 1440 640 130"] : process.env.FLASH === "all" ? ALL : process.env.FLASH.split(",");
 
   console.log("\nIn a browser");
-  const jobs = [...(process.env.FLASH ? [] : [() => ends({ width: 1440, height: 900 }, "dark", 0), () => ends({ width: 390, height: 844 }, "light", 2), silent, () => fits({ width: 390, height: 460 }), () => fits({ width: 320, height: 568 }), () => fits({ width: 1440, height: 900 }), still, lost]), ...FLASHES.map((f) => () => flash(f))], one = async (j) => { try { await j(); } catch (e) { chk(false, "a part of the gate ran to its end", e.message.split("\n")[0]); } };
+  const jobs = [...(process.env.FLASH ? [] : [...ORDER.flatMap((id, i) => { const c = told(id); return [() => c.ends(i % 2 ? { width: 390, height: 844 } : { width: 1440, height: 900 }, i % 2 ? "light" : "dark", i % 2 ? 2 : 0), () => c.fits({ width: 390, height: 460 }), () => c.fits({ width: 320, height: 568 }), () => c.fits({ width: 1440, height: 900 }), c.still, ...(i ? [] : [() => c.ends({ width: 390, height: 844 }, "light", 2), c.silent, c.lost])]; })]), ...FLASHES.map((f) => () => flash(f))], one = async (j) => { try { await j(); } catch (e) { chk(false, "a part of the gate ran to its end", e.message.split("\n")[0]); } };
   await Promise.all(Array.from({ length: Number(process.env.JOBS) || 3 }, async () => { for (let j; (j = jobs.shift());) await one(j); }));
   /* By itself, since it is timed. */
-  if (!process.env.FLASH) await one(quick);
+  if (!process.env.FLASH) for (const id of ORDER) await one(told(id).quick);
   await browser.close();
 }
 console.log(`\n${pass} passed, ${fail} failed`);

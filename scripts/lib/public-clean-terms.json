@@ -203,11 +203,19 @@
           "why": "the first chapter's story, and its scenes"
         },
         {
+          "path": "src/assets/js/games/off-the-earth/moon.js",
+          "why": "the second chapter's story, and its scenes"
+        },
+        {
           "path": "art/off-the-earth/sources.json",
           "why": "where each line and each name was read"
         },
         {
           "path": "_site/assets/js/games/off-the-earth/first.js",
+          "why": "the same story, in the built site"
+        },
+        {
+          "path": "_site/assets/js/games/off-the-earth/moon.js",
           "why": "the same story, in the built site"
         },
         {
@@ -247,7 +255,19 @@
         "6.8|--|f1de|f133d1423117a977d28eb8d938df7f9941b19c89a429f699b98a56cb037659d6",
         "8.7|--|46bb|4138f09d2787a8ad627b6d413e28282353619e5df8118d1c4a1ea2c6e6ffd21a",
         "7|--|355a|c672e141f10ac3e874ff70ee3f33016740f9776e6b53df60aae2570bb54dd1a0",
-        "9|--|07da|dba23ef6909e1d7d4b8907ea6d06700fc832b494c82232f853fa2c7df3b7eb5d"
+        "9|--|07da|dba23ef6909e1d7d4b8907ea6d06700fc832b494c82232f853fa2c7df3b7eb5d",
+        "7.7|--|1b37|5c28c4c787925149a0574821661799c10d35d714ac012d742b9306a68f230b42",
+        "4.7|--|0fe9|53fdad35a0a584dc2154b2162097024b350a3ef0c3f13f8cf3d680c00feed4ea",
+        "4.5|--|02d7|de5af5ffa727900fb5b7f6889bd938b41f09ae3438a60fa81188c9e6ec01b90a",
+        "5.6|--|1427|b4f68fa3c290e865bb06c9c1e88a3d9069feeb5d4f9d44ae06efad46a955e7c2",
+        "5.5|--|1427|00a75aff94cc8538f2c4119ca0c85353616668eed8225f44842c855893e651f7",
+        "6.6|--|604e|f7f4b311a75c6566ed072de37032dbbafc47be3738a399a2f3662c1164278eb7",
+        "6.5|--|ecee|bc4ddd7da51355c23cb6bd49e513bfadaef2f5447dded34a7b0b605a11d1fe6b",
+        "8.7|--|26c8|4d6fe9194ba834bb0ea1e6e70a670168740e64d9d86fffe1feefcb8c2000dd46",
+        "6.11|--|4a26|aa4ae2df44d3847910a3cb514f6b3147deff067ed1eac637c2fb11e5348d950f",
+        "9.6|--|6c74|25a79fee55910ce75d353470b166457769a39785d8460df92faaf67bbdd35cb1",
+        "6.8|--|1aaf|8e55c553cd805de19ad022bfd162e18215cea359c9c6012e20f437a0690449ef",
+        "4.6|--|c186|56c3e2be90b2065ba85986298fded0f6cf95545e7da2b95da528a597ec7142f1"
       ]
     }
   ],

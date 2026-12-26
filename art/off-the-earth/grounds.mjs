@@ -48,7 +48,7 @@ function orbit({ sun, down, wide = 62 * D, high = 0.047, seed = 0, roll = 0, lan
   } return px;
 }
 
-function horizon({ lat, lon, high, toward, down, wide, sun, up = 1 }) {
+export function horizon({ lat, lon, high, toward, down, wide, sun, up = 1 }) {
   const g = heights("ldem_64_uint.tif", 23040, 11520), M = 1737400, pt = (a, b) => { const c = Math.cos(a * D); return [c * Math.sin(b * D), Math.sin(a * D), c * Math.cos(b * D)]; }, Z = pt(lat, lon), E = unit(cross([0, 1, 0], Z)), N = cross(Z, E), pos = Z.map((v) => v * (1 + high / M)), see = camera(pos, add(E.map((v) => v * Math.sin(toward * D)), N, Math.cos(toward * D)), down * D, wide * D), S = unit([0, 1, 2].map((k) => (E[k] * Math.sin(sun[0] * D) + N[k] * Math.cos(sun[0] * D)) * Math.cos(sun[1] * D) + Z[k] * Math.sin(sun[1] * D))), px = Buffer.alloc(W * H * 3);
   const h = (p, l) => METERS(at(g, Math.asin(clamp(p[1] / l, -1, 1)) / D, Math.atan2(p[0], p[2]) / D)) * up, TOP = 1 + 9000 / M;
   for (let i = 0; i < W; i++) for (let j = 0; j < H; j++) {

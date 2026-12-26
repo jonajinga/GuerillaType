@@ -3,8 +3,8 @@
    A person is a figure, not a likeness. One unit is near a craft's radius. */
 import { put, near, ball, egg, rod, drum, box, hoop, join, cut, frame, noise, fbm, clamp, mix, smooth, SPACE_LIGHT, FIELD_LIGHT, NIGHT_LIGHT, ROOM_LIGHT } from "./solid.mjs";
 const { hypot, abs, max, min, sin, cos, PI, atan2 } = Math;
-const gray = (v, k = 1) => [v, v * (0.99 + 0.01 * k), v * (0.97 + 0.05 * k)];
-const S = {
+export const gray = (v, k = 1) => [v, v * (0.99 + 0.01 * k), v * (0.97 + 0.05 * k)];
+export const S = {
   mirror: { c: [0.93, 0.94, 0.97], metal: 1, rough: 0.12 }, steel: { c: [0.62, 0.65, 0.7], metal: 0.8, rough: 0.4 }, dull: { c: [0.42, 0.44, 0.48], metal: 0.55, rough: 0.6 }, dark: { c: [0.06, 0.065, 0.08], rough: 0.5 }, black: { c: [0.02, 0.02, 0.026], rough: 0.3 }, white: { c: [0.86, 0.87, 0.86], rough: 0.55 }, gold: { c: [1, 0.72, 0.3], metal: 1, rough: 0.35 }, bronze: { c: [0.5, 0.36, 0.2], metal: 0.6, rough: 0.55 }, glass: { c: [0.02, 0.03, 0.05], rough: 0.05 },
   foil: { c: [0.8, 0.74, 0.62], metal: 0.75, rough: 0.38, bump: 0.5, fine: 9 }, cloth: { c: [0.86, 0.84, 0.77], rough: 0.95, bump: 0.14, fine: 6 }, suit: { c: (X, Y, Z) => { const v = 0.8 + 0.12 * noise(X * 34, Y * 34, Z * 34) + 0.08 * noise(X * 5, Y * 5, Z * 5); return [v, v, v * 0.975]; }, rough: 1, shine: 0.015, bump: 0.07, fine: 8 }, orange: { c: (X, Y, Z) => { const v = 0.8 + 0.28 * noise(X * 34, Y * 34, Z * 34) + 0.12 * noise(X * 5, Y * 5, Z * 5), a = abs(X), line = Z > 0 && a < 0.011 && Y > -0.42 && Y < 0.56 ? 0.32 : abs(Y + 0.4) < 0.008 || (Z > 0 && abs(Y - 0.27) < 0.007 && a < 0.27) || (Z > 0.1 && a > 0.1 && a < 0.22 && (abs(Y + 0.62) < 0.007 || (abs(Y + 0.78) < 0.007)) ) ? 0.5 : 1; return [0.72 * v * line, 0.135 * v * line, 0.018 * v * line]; }, rough: 1, shine: 0.012, bump: 0.06, fine: 9 }, visor: { c: [0.55, 0.32, 0.1], metal: 1, rough: 0.08 }, line: { c: [0.9, 0.86, 0.74], rough: 0.8 }, goldline: { c: [1, 0.76, 0.32], metal: 0.7, rough: 0.35 }, skin: { c: [0.8, 0.53, 0.4], rough: 0.7 }, panel: { c: (x, y, z) => { const a = abs(((x * 5.2) % 1 + 1) % 1 - 0.5), b = abs(((z * 5.2) % 1 + 1) % 1 - 0.5); return a > 0.46 || b > 0.46 ? [0.5, 0.52, 0.56] : [0.025, 0.05, 0.16]; }, rough: 0.16 },
 };
@@ -28,7 +28,7 @@ export const vostok = (x, y, z) => vostokAt(x, y, z);
 
 /* A soft suit: `pose` gives the elbows, hands, knees, and feet, from the
    middle of the body, with the head up. */
-function figure(x, y, z, { arms, legs, suit = S.suit, pack = null, visor = true, chest = null, head = 0, bubble = false, wave = false }) {
+export function figure(x, y, z, { arms, legs, suit = S.suit, pack = null, visor = true, chest = null, head = 0, bubble = false, wave = false }) {
   let d = egg(x, y - 0.12, z, 0.34, 0.5, 0.27); d = join(d, egg(x, y + 0.36, z, 0.29, 0.27, 0.24), 0.18); for (const s of [0, 1]) { const m = s ? 1 : -1, [ex, ey, ez, hx, hy, hz] = arms[s], [kx, ky, kz, fx, fy, fz] = legs[s]; d = join(d, rod(x, y, z, m * 0.3, 0.42, 0, ex, ey, ez, 0.145, 0.12), 0.1); d = join(d, rod(x, y, z, ex, ey, ez, hx, hy, hz, 0.125, 0.1), 0.05); d = join(d, rod(x, y, z, m * 0.16, -0.42, 0, kx, ky, kz, 0.18, 0.15), 0.12); d = join(d, rod(x, y, z, kx, ky, kz, fx, fy, fz, 0.155, 0.125), 0.05); } d = join(d, egg(x, y + 0.56, z, 0.2, 0.12, 0.17), 0.12);
   d = join(d, egg(x, y + 0.44, z, 0.29, 0.25, 0.23), 0.1);
   /* Folds at the joints. */
@@ -123,7 +123,7 @@ const frame0 = (x, y, z) => max(box(x, y - 0.36, z - 0.28, 0.72, 0.52, 0.42, 0.0
    -1), `arms` [[elbow, hand], [elbow, hand]], left then right, `turn` of the
    head [round, down, over], and what is worn. */
 const HANG = (s, out = 0) => [[s * (0.245 + out * 0.6), 1.13, -0.03], [s * (0.25 + out), 0.86, 0.06]], BROW = (s) => [[s * 0.36, 1.45, 0.16], [s * 0.1, 1.69, 0.2]], HIP = (s) => [[s * 0.38, 1.14, -0.09], [s * 0.19, 0.98, 0.05]], POINT = (s) => [[s * 0.34, 1.5, 0.2], [s * 0.42, 1.75, 0.42]], FOLD = (s) => [[s * 0.26, 1.13, 0.08], [s * -0.08, 1.16, 0.2]], HOLD = (s) => [[s * 0.33, 1.3, 0.12], [s * 0.17, 1.42, 0.16]];
-function person(x, y, z, { side = 1, arms = [HANG(-1), HANG(1)], turn = [0, 0, 0], h = 1, top, low, kind = "trousers", sleeve = 0.5, skin = [0.72, 0.46, 0.34], hair = { c: [0.09, 0.055, 0.035], cut: "short" }, hat = null, scarf = null, belt = null, sit = false, open = 0.02 }) {
+export function person(x, y, z, { side = 1, arms = [HANG(-1), HANG(1)], turn = [0, 0, 0], h = 1, top, low, kind = "trousers", sleeve = 0.5, skin = [0.72, 0.46, 0.34], hair = { c: [0.09, 0.055, 0.035], cut: "short" }, hat = null, scarf = null, belt = null, sit = false, open = 0.02 }) {
   x /= h; y /= h; z /= h; const P = (d, s) => put(d * h * 0.8, s), hs = 0.045 * side, tilt = 0.022 * side, cloth = (c, k = 26) => ({ c: (X, Y, Z) => { const n = fbm(X * k / h, Y * k / h, Z * k / h, 2), v = 0.82 + 0.36 * n; return [c[0] * v, c[1] * v, c[2] * v]; }, rough: 1, shine: 0.015 }), flesh = { c: skin, rough: 0.8, shine: 0.03 };
   /* Creases: fine and slanting, deeper at the waist and the joints. */
   const crease = (a, b, c, k) => k * (Math.sin((b * 0.8 + a * 0.55 * side) * 62 + 9 * noise(a * 7 + 3, b * 7, c * 7)) * 0.5 + noise(a * 15, b * 11, c * 15) - 0.5);
@@ -182,7 +182,7 @@ export function desk(x, y, z) {
 export const chute = (x, y, z) => { const a = atan2(z, x), r = hypot(x, z), f = fbm(x * 1.2 + 5, 2, z * 1.2, 3), out = smooth(2.2 + 0.3 * sin(a * 3 + 1), 1.5, r), high = (0.05 + 0.85 * f * f + 0.16 * abs(sin(a * 8 + 4 * f)) * smooth(0.1, 0.9, r)) * out - 0.012; put(max((y - high) * 0.4, r - 2.5, -y), { c: (X, Y, Z) => (Math.floor((atan2(Z, X) / PI + 1) * 8 + 0.3 * f) % 3 === 0 ? [0.8, 0.2, 0.04] : [0.86, 0.85, 0.8]), rough: 0.85 }); };
 
 /* What is painted, how large, and seen from where. */
-const at = (size, eye, wide, light = SPACE_LIGHT, look = [0, 0, 0], hair = 0) => ({ size, eye, wide, light, look, hair });
+export const at = (size, eye, wide, light = SPACE_LIGHT, look = [0, 0, 0], hair = 0) => ({ size, eye, wide, light, look, hair });
 export const SPRITES = {
   chute: [chute, at([1000, 380], [0, 3.2, 12], 0.42, FIELD_LIGHT, [0, 0.2, 0])],
   sputnik: [sputnik, at([1000, 620], [-3.5, 2.2, 13], 0.47, SPACE_LIGHT, [1.7, 0.1, 0])], laika: [laika, at([700, 700], [2.5, 0.35, 8.6], 0.235, ROOM_LIGHT, [0.04, -0.17, 0], 1.1)], port: [port, at([760, 760], [0, 0, 12], 0.3)], belka: [belka, at([560, 640], [1.9, 0.6, 9], 0.214, { ...FIELD_LIGHT, below: [0.23, 0.22, 0.17] }, [0.03, -0.36, 0], 1.1)], strelka: [strelka, at([560, 640], [-1.6, 0.6, 9], 0.214, { ...FIELD_LIGHT, below: [0.23, 0.22, 0.17] }, [-0.02, -0.36, 0], 1.1)],

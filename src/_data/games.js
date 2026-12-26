@@ -451,7 +451,7 @@ export default withPlaceIcons([
     hook: "The story of people in space, a line for each event: the dog in her window, the first walk outside, the Earth coming up past the Moon.",
     why: "It trains you to type whole sentences steadily, because the score is your speed over the whole story.",
     modes: [
-      { id: "chapter", key: "offtheearth-chapter", label: "One chapter", line: "The first ones, 1957 to 1969. Seventeen lines, with no clock. Nothing is lost." },
+      { id: "chapter", key: "offtheearth-chapter", label: "One chapter", line: "Seventeen lines, with no clock. Nothing is lost." },
     ],
     aliases: {},
     howto: [
@@ -459,6 +459,7 @@ export default withPlaceIcons([
       "You type and correct as in a test. A line with a wrong key leaves its scene in haze.",
       "One line is for those who died. While you type it no key makes a sound and a wrong key does nothing, and it is not in the score.",
       "The score is your speed from the first key to the last.",
+      "Under the start screen are the chapters. Press either to type it.",
     ],
   },
   {

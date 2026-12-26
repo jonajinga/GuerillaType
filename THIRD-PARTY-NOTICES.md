@@ -2689,6 +2689,10 @@ Added on 2026-12-26 for the walks on the Moon in World by World (the owner, Dece
 
 `art/moon/make.mjs` paints the pictures from those heights, and `art/off-the-earth/grounds.mjs` the Moon's ground in Off the Earth (`src/assets/img/off-the-earth/`). The light, the shadows, the tones, and the rays are the project's own work, CC0. The kit's photographic map was looked at to learn where the tones lie, and no part of it is used.
 
+## The Earth's shores
+
+Added on 2026-12-26 for the Earth as Off the Earth draws it (`src/assets/img/off-the-earth/`). The shapes of the land are Natural Earth's, at 1:50 million, version 4.1.0, taken from the `world-atlas` package, version 2.0.2 (`land-50m.json`). Natural Earth (https://www.naturalearthdata.com/) puts its maps in the public domain and asks for no permission. `art/off-the-earth/grounds-two.mjs` reads them as a plain sheet of land and sea. The colors, the clouds, the lights, and the shading are the project's own work, CC0.
+
 ## Myth pictures
 
 Added on 2026-12-05 at the owner's request ("myths should have artwork if we can find some that go well with them"; plans/quality-wave.md, item 13c). Each story of the myths has one picture, a painting, a print, or a drawing made and first published before 1930 and described on Wikimedia Commons as in the public domain (some also carry a CC0 mark there). A picture was used only where its Commons page gave its artist and a date or the artist's death that put it in the public domain in the United States; one whose page named no artist, date or origin was left out, and that myth goes without. `scripts/make-myth-pictures.mjs` writes `src/data/myth-pictures.json` (each picture's work, artist, year, source and rights, in the words `scripts/lib/myth-rights.mjs` writes) and copies each picture, 800 pixels wide, with a thumbnail 160 pixels wide, into `src/assets/img/myths/`. The credits page, /myths/credits/, lists every one for visitors. Outside the United States, the term for a work whose artist died less than 70 years ago may differ.

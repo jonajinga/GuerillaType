@@ -15,20 +15,26 @@
    score. The next line waits until every name has been seen. */
 import sounds from "./worlds-sounds.js";
 import { howNow } from "./how-now.js";
-import { telling, cleanFound, withRound } from "./constellations-rules.js";
+import { telling, cleanFound, withRound, nextFigure } from "./constellations-rules.js";
 import { createStage, pictureOf } from "./off-the-earth-sky.js";
 import { storyLine } from "./story-line.js";
 import { getActive } from "../profiles.js";
 import { speedText } from "../util/speed-unit.js";
 
-export const NAMES = Object.freeze({ first: "The first ones" });
-export const COUNTS = Object.freeze({ first: 17 });
-const FILES = { first: () => import("./off-the-earth/first.js") };
+export const NAMES = Object.freeze({ first: "The first ones", moon: "On the Moon" });
+export const COUNTS = Object.freeze({ first: 17, moon: 17 });
+const FILES = { first: () => import("./off-the-earth/first.js"), moon: () => import("./off-the-earth/moon.js") };
 export const ORDER = Object.keys(COUNTS);
 export const foundNow = () => cleanFound(((getActive() || {}).gameStats || {}).offtheearth, COUNTS);
 /* A chapter's file, asked for again under a new address if it did not come. */
-let held = null, failed = 0;
-const fetchChapter = async (id) => held || (failed ? import(`./off-the-earth/${id}.js?again=${failed}`) : FILES[id]()).then((m) => (held = m), () => { failed++; return null; });
+const held = new Map(), failed = new Map();
+const fetchChapter = async (id) => { const n = failed.get(id) || 0; return held.get(id) || (n ? import(`./off-the-earth/${id}.js?again=${n}`) : FILES[id]()).then((m) => (held.set(id, m), m), () => { failed.set(id, n + 1); return null; }); };
+/* The chapter of the next round: the one chosen on the page or named in the
+   address (?chapter=moon), or the next not told. */
+let chosen = null, heard = () => {};
+export const chapterNow = () => (chosen && COUNTS[chosen] ? chosen : nextFigure(ORDER, foundNow()));
+export function choose(id) { chosen = Object.hasOwn(COUNTS, id) ? id : null; heard(); }
+export const onChapter = (f) => { heard = f; };
 const LOOK_S = 14, QUIET_S = 1.6;
 
 export default {
@@ -39,10 +45,10 @@ export default {
   hud: () => [{ id: "lines", label: "Lines" }],
   formatScore: (n, unit) => speedText(n, unit),
   speedMode: () => true,
-  startSay: () => `${NAMES[ORDER[0]]}, ${COUNTS[ORDER[0]]} lines.`,
+  startSay: () => `${NAMES[chapterNow()]}, ${COUNTS[chapterNow()]} lines.`,
 
   async create(api, mode) {
-    const id = ORDER[0], chapter = await fetchChapter(id);
+    const id = chapterNow(), chapter = await fetchChapter(id);
     if (!chapter) { api.instead(mode, "The story did not load. Check your connection, and press Start again."); return null; }
     const { story, scenes } = chapter, { stage } = api, game = telling(story, howNow()), s = game.state, of = story.lines.length, texts = story.lines.map((l) => l[1]), quiet = scenes.findIndex((v) => v.lights);
     stage.classList.add("gx-sbs");
@@ -96,12 +102,13 @@ export default {
       paintLine() {},
       resize() { words.room(texts, texts.slice(1)); if (up) build(); },
       summary() {
-        const n = of - 1, before = foundNow(), done = s.done, clear = s.clears.filter((c, i) => c === 1 && i !== quiet).length, typed = Math.max(0, game.credit() - (s.line > quiet ? texts[quiet].length : s.line === quiet ? s.at : 0)), t = typedMs(), wpm = t > 0 ? typed / 5 / (t / 60000) : 0, found = done ? withRound(before, id, { wpm, clear }) : before;
+        const n = of - 1, before = foundNow(), done = s.done, clear = s.clears.filter((c, i) => c === 1 && i !== quiet).length, typed = Math.max(0, game.credit() - (s.line > quiet ? texts[quiet].length : s.line === quiet ? s.at : 0)), t = typedMs(), wpm = t > 0 ? typed / 5 / (t / 60000) : 0, found = done ? withRound(before, id, { wpm, clear }) : before, then = done ? nextFigure(ORDER, found, id) : null;
         return {
           score: wpm, count: s.clears.length, counts: done, speedKeys: typed, typedMs: t, untilMs: t,
           title: done ? NAMES[id] : "Round ended",
           rows: [["Lines clear", `${clear} of ${n}`]],
           tip: !done ? "Finish the story to keep it." : clear < n ? "Type the story again to clear the haze." : "",
+          ...(then && then !== id ? { next: { label: `Next: ${NAMES[then]}`, go: () => choose(then) } } : {}),
           keep: (p) => { if (done) p.gameStats.offtheearth = { figures: found }; },
         };
       },

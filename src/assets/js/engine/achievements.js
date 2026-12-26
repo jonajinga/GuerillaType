@@ -327,7 +327,7 @@ const shellCount = (p) => { const f = ((p && p.gameStats) || {}).fireworks; retu
 const figuresFound = (p, game = "starbystar") => { const f = ((p && p.gameStats) || {})[game]; return f && f.figures && typeof f.figures === "object" ? Object.values(f.figures).filter((v) => v && Number(v.n) > 0).length : 0; };
 /* Off the Earth: how many lines of a chapter can be clear, which is all but the
    line for the dead (npm run off-the-earth holds it to the chapters). */
-export const CHAPTER_LINES = Object.freeze({ first: 16 });
+export const CHAPTER_LINES = Object.freeze({ first: 16, moon: 16 });
 /* A round in each mode, in either of its lengths. */
 const playedEach = (p, modes) => modes.every((keys) => gameSum(p, keys, "rounds") > 0);
 const playedAll = (p, keys) => keys.every((k) => gameSum(p, [k], "rounds") > 0);
@@ -1582,7 +1582,8 @@ export const ALL_ACHIEVEMENTS = [
   { id: "worldbyworld-first", name: "Out of the dark", desc: "Type a whole world.", group: "World by World", test: (p) => figuresFound(p, "worldbyworld") >= 1, requires: fromGame },
   { id: "worldbyworld-5", name: "Five worlds", desc: "Type five worlds.", group: "World by World", test: (p) => figuresFound(p, "worldbyworld") >= 5, requires: fromGame },
   { id: "worldbyworld-outward", name: "Five and a half hours", desc: "Type The long way out.", group: "World by World", test: (p) => !!(((((p && p.gameStats) || {}).worldbyworld || {}).figures || {}).outward || {}).n, requires: fromGame },
-  { id: "offtheearth-first", name: "The first ones", desc: "Type the first chapter of Off the Earth.", group: "Off the Earth", test: (p) => figuresFound(p, "offtheearth") >= 1, requires: fromGame },
+  { id: "offtheearth-first", name: "The first ones", desc: "Type the first chapter of Off the Earth.", group: "Off the Earth", test: (p) => !!((((((p && p.gameStats) || {}).offtheearth || {}).figures || {}).first || {}).n), requires: fromGame },
+  { id: "offtheearth-moon", name: "On the Moon", desc: "Type the second chapter of Off the Earth.", group: "Off the Earth", test: (p) => !!((((((p && p.gameStats) || {}).offtheearth || {}).figures || {}).moon || {}).n), requires: fromGame },
   { id: "offtheearth-clear", name: "A clear view", desc: "Type a chapter of Off the Earth, every line clear.", group: "Off the Earth", test: (p) => Object.entries(CHAPTER_LINES).some(([id, n]) => Number((((((p && p.gameStats) || {}).offtheearth || {}).figures || {})[id] || {}).c) >= n), requires: fromGame },
   { id: "crew-leg", name: "First leg", desc: "Make a leg of All Hands.", group: "All Hands", test: (p) => gameMax(p, GAME_KEYS.crew, "bestCount") >= 1, requires: fromGame },
   { id: "crew-mail", name: "The mail is in", desc: "Bring the mail in on a run of All Hands.", group: "All Hands", test: (p) => gameSum(p, GAME_KEYS.crew, "wins") >= 1, requires: fromGame },
