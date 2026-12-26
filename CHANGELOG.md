@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: one end card for every game in the room (2026-12-26)
+
+- T4 of `plans/games-together.md`. The end card's table was written out in the page for the two games it had. It is now one frame, `together/end-card.js`, which every game in the room uses: a game's `result` gives its caption, its columns, and a row for each seat with the seat's number, and the frame adds the seat's mark, its pace where the game has one, and who typed it, each on its own line under the name, so eight seats and a long codename wrap.
+- A seat with nobody in it shows the pace the room played it at: the middle of the party's paces.
+- "Who typed it" has four values (`TYPED`). Today only "Played by the game" is said. A seat a person held says nothing until the round's proof (T1) can say "Typed by a person".
+- The card ends with "A round played here is on no board.", and the button reads "Again, together" when someone else is in the room.
+- Gate: `together`, section H, holds the frame: each seat's mark and pace, the game's seat named, your own claiming nothing, and the line about boards.
 ## Release 997: colors for the bandana, the hat, and the scarf (2026-12-26)
 
 - Release 4 of `plans/avatar-engine.md`. The owner chose on December 13 that further colors are items sold for GuerillaCoin; the coordinating session, in the owner's place on December 25, chose the twelve, their names, the price, the parts, and what follows here.

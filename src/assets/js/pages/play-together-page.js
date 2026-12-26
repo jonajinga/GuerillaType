@@ -39,6 +39,7 @@ import { menuButton } from "../util/menu-button.js";
 import { markNode, marksFor } from "../util/racer-mark.js";
 import { icon } from "../util/icons.js";
 import { ruleText, speedUnit } from "../util/speed-unit.js";
+import { endCard } from "../together/end-card.js";
 
 const $ = (id) => document.getElementById(id);
 const root = $("tg");
@@ -132,7 +133,9 @@ function paintRoom() {
   $("tg-go").hidden = busy;
   $("tg-go").toggleAttribute("aria-pressed", false);
   if (room && !play && !making()) $("tg-go").setAttribute("aria-pressed", String(!!mine.ready));
-  $("tg-again-text").textContent = !room ? "Play again" : play ? "Join the round" : making() ? "Play again" : mine.ready ? "Ready" : "Play again";
+  /* With someone else in the room, the next round is one for all of them. */
+  const again = room && i.seats.length > 1 ? "Again, together" : "Play again";
+  $("tg-again-text").textContent = !room ? again : play ? "Join the round" : making() ? again : mine.ready ? "Ready" : again;
   if (room && !play && !making()) $("tg-again").setAttribute("aria-pressed", String(!!mine.ready)); else $("tg-again").removeAttribute("aria-pressed");
   $("tg-change").textContent = room ? "Back to the room" : "Change";
   if (room) {
@@ -540,14 +543,11 @@ function finish({ won = false, quit = false }) {
   }
   $("tg-end-title").textContent = card.title;
   $("tg-end-big").textContent = card.big;
-  /* What differed, seat by seat; in a game of two sides, side by side. */
-  let group = "";
-  const span = card.head.length;
-  $("tg-end-card").innerHTML = card.rows.length ? `<table class="gx-end__table"><caption>${card.caption}</caption><thead><tr>${card.head.map((h, i) => `<th scope="col"${i ? ' class="gx-end__num"' : ""}>${h}</th>`).join("")}</tr></thead><tbody>${card.rows.map((x) => {
-    const top = x.group && x.group !== group ? `<tr><th scope="rowgroup" colspan="${span}" class="tg-side">${x.group}</th></tr>` : "";
-    group = x.group;
-    return `${top}<tr><th scope="row">${esc(x.name)}${x.game ? '<span class="tg-played">Played by the game</span>' : ""}</th>${x.cells.map((c) => `<td class="gx-end__num">${c}</td>`).join("")}</tr>`;
-  }).join("")}</tbody></table>` : "";
+  /* What differed, seat by seat, in the one frame every game shares. */
+  const unit = speedUnit();
+  /* A seat with nobody in it typed at the middle of the party's paces, as the room has it (play/room.ts). */
+  const paces = info() ? info().seats.map((x) => x.pace).sort((a, b) => a - b) : [], middle = paces.length ? paces[Math.floor((paces.length - 1) / 2)] : pace;
+  $("tg-end-card").innerHTML = endCard(card, { mark, pace: (n) => (game.pace ? ruleText((seatOf(n) || { pace: middle }).pace, unit) : "") });
   root.dataset.state = "end";
   state = "end"; endedAt = performance.now();
   $("tg-input").blur();
