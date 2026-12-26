@@ -2,6 +2,12 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: Subjects opens at once (2026-12-26)
+
+- `/courses/` held every unit's whole drawing, one for each card, and had grown to 3.1 MB; Lighthouse gave it 63 on a phone. A drawing holds every part it will ever show, so each cover is a small picture of its own now, one in each theme (`src/assets/img/drawings/`, `lib/drawings.js`), which the browser asks for when it is about to be seen. The page is under 150 KB, and `courses` holds it there. `/picture-stories/` had the same fault on a smaller scale and has the same mend.
+- `npm run drawings` makes the pictures from the drawings, and `scripts/lib/drawings.json` says which drawing each came from. The build stops where a unit has none, and `courses` and `picture-story` fail where one is old.
+- A folded subject's pictures are asked for as somebody reaches for it. Where the site is already kept in the browser, the rest are put by once the page is quiet, so that Subjects still opens with its pictures and no connection (`story/drawings.js`).
+
 ## Release 1035: Skyline Guard as sharp as the screen (2026-12-26)
 
 - The stage was at 2 pixels to the point and went to 1.5 after a slow spell, for good. It is on `games/scenery/sharp.js` now: the screen's own ratio, up to 3; every second frame one step down; then 2, in one frame of three; then 1.5; and back when the device is quick again. The kept pictures are shrunk from the large ones, which are kept.

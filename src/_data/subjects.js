@@ -2,10 +2,8 @@
    plays a unit (src/course-unit.njk), and each unit's file of data
    (src/courses-data.njk). */
 import { SUBJECTS } from "../../art/subjects/index.mjs";
-import { countWords, draw, linesOf } from "../../art/stories/shape.mjs";
-
-/* A cover is small, so it carries no words: the names and their numbers would be under 12 px. */
-const cover = (u, uid) => draw(u.scene, u.story.cover, { box: "cover", uid }).replace(/<text[^>]*>.*?<\/text>/gs, "");
+import { countWords, linesOf } from "../../art/stories/shape.mjs";
+import { pictureOf } from "../../lib/drawings.js";
 
 /* The sources a unit names, each once, in the order they are first used. */
 const usedBy = (u) => [...new Set([...u.lines.flat(), ...u.terms.flatMap((t) => t.from), ...u.check.flatMap((q) => q.from)])];
@@ -15,8 +13,7 @@ export default SUBJECTS.map((s) => ({
   title: s.title,
   about: s.about,
   /* The subject's own picture, its first unit's, which never changes. */
-  cover: cover(s.units[0], s.id),
-  css: [...new Set(s.units.map((u) => u.scene.css))].join(""),
+  cover: pictureOf(s.units[0].id, "unit"),
   /* The groups as the page shows them: each unit by its number, and a name where it has two or more, or where
      its subject has other groups, so that it is not read as part of the one above it. */
   groups: s.groups.map((g) => ({ title: g.units.length > 1 || s.groups.length > 1 ? g.title : "", at: g.units.map((u) => s.units.indexOf(u)) })),
@@ -26,7 +23,7 @@ export default SUBJECTS.map((s) => ({
       id: u.id,
       n: i + 1,
       title: u.story.title,
-      cover: cover(u, u.id),
+      cover: pictureOf(u.id, "unit"),
       about: u.story.about,
       words: countWords(u.story) + u.terms.reduce((n, t) => n + t.term.split(" ").length, 0),
       chars: linesOf(u.story).join(" ").length + u.terms.reduce((n, t) => n + t.term.length + 1, 0),
