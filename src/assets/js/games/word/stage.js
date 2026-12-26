@@ -178,7 +178,8 @@ export function createStage(box, { place, reduced = false }) {
   function group(g2, id, state, x, y, pw, ph, paint) {
     const step = shade(6); let v = stamps.get(id);
     if (!v) { stamps.set(id, (v = { c: canvas(""), step, state, shows: state })); repaint(v, x, y, pw, ph, paint, near(g2)); }
-    else if (v.step !== step || v.state !== state || v.old) { v.step = step; v.state = state; if (!v.job) { v.job = true; jobs.push(() => { v.job = false; v.shows = v.state; repaint(v, x, y, pw, ph, paint, near(g2)); }); } }
+    /* How large it is laid is read now, while the pen stands as the group is drawn (a cart is turned and scaled by its own unit). Read later, when the waiting repaint runs, the pen has moved on, and a group on a phone was painted a tenth too small and stayed soft. */
+    else if (v.step !== step || v.state !== state || v.old) { v.step = step; v.state = state; if (!v.job) { const big = near(g2); v.job = true; jobs.push(() => { v.job = false; v.shows = v.state; repaint(v, x, y, pw, ph, paint, big); }); } }
     v.at = t; put(g2, v, x, y); return v.shows;
   }
   /* Turned by a, and drawn at x, y, sx by sy: in place of a save, a move, a
@@ -256,12 +257,13 @@ export function onDark() { const m = getComputedStyle(document.body).backgroundC
    its foot at x, y, `tall` units high. */
 export function keep(svg, tall) {
   const im = new Image(); let cv = null, at = 0, first = null; const v = { made: 0, name: "own" };
-  /* The drawing becomes a picture as soon as it has come, while a round is
-     still counting down, and never in the middle of play: with filters in
-     it, that takes long enough to make a slow moment, and slow moments at
-     the start of a round cost the stage its sharpness. */
+  /* The drawing becomes a picture in an idle moment after it has come, while
+     a round is still counting down, one pose at a time and never in a burst:
+     with filters in it, each takes long enough to make a slow moment, and a
+     stage that finds its first moments slow begins less sharp. A pose that
+     is wanted before then is made on the spot. */
   const once = () => { if (!first && im.complete && im.naturalWidth) { const c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext("2d").drawImage(im, 0, 0); first = c; } };
-  im.addEventListener("load", once, { once: true }); im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  im.addEventListener("load", () => (window.requestIdleCallback ? requestIdleCallback(once, { timeout: 3000 }) : setTimeout(once, 200)), { once: true }); im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
   return {
     get ready() { return im.complete && im.naturalWidth > 0; },
     came(f) { im.addEventListener("load", f, { once: true }); },
