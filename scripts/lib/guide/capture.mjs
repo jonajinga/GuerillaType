@@ -62,7 +62,10 @@ export async function openShot(browser, base, shot, size, theme) {
   for (const [kind, a, b] of shot.steps || []) {
     if (kind === "click") await page.click(a);
     else if (kind === "select") await page.selectOption(a, b);
-    else if (kind === "type") await page.fill(a, b);
+    else if (kind === "type") {
+      /* With the site's keyboard up the box is read only, and only keys type. */
+      if (await page.locator(a).evaluate((e) => e.readOnly)) { await page.focus(a); await page.keyboard.type(b, { delay: 8 }); } else await page.fill(a, b);
+    }
     else if (kind === "wait") await page.waitForTimeout(a);
     else if (kind === "waitFor") await page.waitForSelector(a);
     /* "settle": the pointer leaves the page and no tooltip stays up, so a

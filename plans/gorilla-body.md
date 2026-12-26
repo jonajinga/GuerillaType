@@ -154,7 +154,7 @@ From a reading of the code. Sizes are CSS pixels as the code or the stylesheet g
 | Picture chooser (144 px) and the Shop's trying-on (176 to 240 px) | Head | **Whole body, still**; it is where a body is made and where a garment is tried | Section 12 |
 | Your items, Trades, an item's sheet (96 to 200 px) | Head | Whole body for a garment; head for what is worn on a head | A hat is judged on a head |
 | Camp's picture (heads over a drawing) | Heads | **Half figures, still**, seated | The camp's picture has people sitting, and a rule that they are still |
-| The camp at the foot of the page | The person's own character, in parts that breathe and blink | **Whole body, breathing**, as today | Already whole; it takes the build |
+| The camp at the foot of the page | The person's own character, in parts that breathe and blink | **Whole body, breathing**, as today | Already whole; it takes the build, and stands in the person's stance (the owner, December 26, 2026) |
 | Classes: roster and the lesson's heads | Heads | Head | A class is quiet and rows are small |
 | A child's place | No boards, no profile | Section 10 | |
 | Live races, race lists (24 to 28 px) | Head | Head in lists; **whole body from the side, acting**, in the lanes of a race where lanes are 56 px or taller | A lane is the one list with room |
@@ -287,7 +287,7 @@ Release 2 shipped as release 973. With it a person's round picture stood in the 
 
 - **Live race rooms.** A seat's row is read exactly by a page (`live/messages.js`), so a new key would make an open tab on older code drop what people wear and their flags. The head there stays in the theme's ink until the rows can carry a body safely.
 - **Link cards and shared runs.** A shared run names its picture in its link, which carries no body, so the card and the page it opens draw the head in ink.
-- **The camp at the foot, the artisan key, and the games' figures** still draw the head in ink; the camp is its own session's to change.
+- **The artisan key, and the games' figures** still draw the head in ink.
 
 ### Keep the Fire with friends waits on the side view (December 26, 2026)
 
