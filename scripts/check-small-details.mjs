@@ -185,10 +185,11 @@ const PARTS = {
       chk(same(foot, lead), `What's new, ${width} px, ${scheme}: the newest entry wears the footer's plate`, { foot, lead });
       chk(next && !next.shown && /^\d+[a-z]?$/.test(next.n), `What's new, ${width} px, ${scheme}: an older one a plain number`, next);
       chk((await lines(p, ".changelog__entry--lead .changelog__no b"))[0] === 1 && !(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)), `What's new, ${width} px, ${scheme}: nothing runs wide`);
-      const old = await p.$$eval(".changelog__entry[data-release]", (els) => els[4].id);
+      const old = "release-300";
       await p.goto("about:blank");
       await p.goto(`${B}/changelog/#${old}`, { waitUntil: "load" });
-      await p.waitForTimeout(400);
+      await p.waitForSelector(`#${old}:target`, { timeout: 10000 }).catch(() => {});
+      await p.waitForTimeout(200);
       chk(same(foot, await look(`#${old} .changelog__no`)), `What's new, ${width} px, ${scheme}: an entry its address leads to wears the plate`);
       await done();
     }
@@ -444,15 +445,18 @@ const PARTS = {
     }
   },
 
-  /* An address that names an entry past the first page of the list. */
+  /* An address that names an entry of an older day. */
   async named() {
     const { p, done } = await open("/changelog/");
     await seen(p, ".changelog__entry:not([hidden])");
-    const id = await p.evaluate(() => { const e = [...document.querySelectorAll(".changelog__entry[data-release]")].filter((x) => x.hidden); return e.length ? e[Math.floor(e.length / 2)].id : null; });
+    /* An older day's, past the ninth of its day: neither the page nor the
+       day's first draw holds it. */
+    const id = "release-880";
     for (const how of ["opened", "followed"]) {
       if (how === "opened") await p.goto("about:blank"); else { await p.goto(`${B}/changelog/`); await seen(p, ".changelog__entry:not([hidden])"); }
       await p.goto(`${B}/changelog/#${id}`, { waitUntil: "load" });
-      await p.waitForTimeout(600);
+      await p.waitForSelector(`#${id}:target`, { timeout: 10000 }).catch(() => {});
+      await p.waitForTimeout(200);
       const top = await p.evaluate((i) => { const e = document.getElementById(i); return e && !e.hidden ? Math.round(e.getBoundingClientRect().top) : null; }, id);
       chk(id && top !== null && top >= 0 && top < 400, `What's new: the address of an entry far down the list, ${how}, shows that entry`, { id, top });
     }

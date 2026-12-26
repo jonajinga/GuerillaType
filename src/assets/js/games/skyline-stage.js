@@ -6,14 +6,24 @@
    are painted once for each size, and so is each tower in four states. A frame
    lays them down and draws only what moves.
 
+   HOW SHARP it is, and what a slow device gives up and has back, is
+   scenery/sharp.js. One step down it is drawn in every second frame, with less
+   finery; then at 2, in one frame of three; and at the last at 1.5.
+
+   A KEY IS ANSWERED by the plate of its word alone, on a small canvas over the
+   sheet (createCap in scenery/flight.js), since to lay the whole sheet for one
+   letter is what kept a key waiting. The sheet follows in the next frame, or
+   comes at once where there is no plate to show.
+
    THE ORDER keeps the words first: the place, the light on it, what falls,
    what bursts, the weather, and then every plate, with the word being typed
    last of all. */
 import { mulberry32 } from "../util/rng.js";
 import { css, mix, rgb } from "./scenery/light.js";
+import { createSharp, quick } from "./scenery/sharp.js";
 import { person, poly } from "./scenery/kit.js";
 import { afloat, gulls } from "./scenery/parts.js";
-import { TAU, clamp, canvas, ease, painter, createLight, createKeeper, createPieces, plate, stone, drawStone, crack, drawCracks } from "./scenery/flight.js";
+import { TAU, clamp, canvas, ease, painter, createCap, createLight, createKeeper, createPieces, plate, stone, drawStone, crack, drawCracks } from "./scenery/flight.js";
 import { HOURS, light, paintSky, paintBack, paintNear, paintFort, towerPictures, TOWER_W, TOWER_H, WATER, BANK, DECK } from "./skyline-place.js";
 
 /* What falls, by how long its word is: its size, its colors, how it breaks. */
@@ -26,11 +36,12 @@ export const KINDS = {
 export const kindOf = (text) => { const n = [...text].length; return n <= 4 ? "ember" : n === 5 ? "ice" : n === 6 ? "copper" : "stone"; };
 
 export function createGuardStage(box, { hour = "dusk", reduced = false, slots, launcherX, figureOf = null, came = null, look = {} } = {}) {
-  const cv = document.createElement("canvas"); cv.className = "gx-sky__canvas"; cv.setAttribute("aria-hidden", "true"); box.append(cv);
+  const cv = document.createElement("canvas"); cv.className = "gx-sky__canvas"; cv.dataset.sharp = "near"; cv.setAttribute("aria-hidden", "true"); box.append(cv);
+  const sharp = createSharp({ gives: ["near"], bears: 0.2 }), cap = createCap(box); if (!quick()) sharp.begin(2);
   const g = cv.getContext("2d", { alpha: false }), rand = mulberry32(Math.floor(Math.random() * 2 ** 31)), glow = createLight(), bits = createPieces({ gravity: 250 }), who = createKeeper(figureOf, { came });
-  let w = 0, h = 0, S = 1, T = 1, dpr = 1, res = 1, first = 1, L = light(hour), back = null, near = null, towers = [], drop = null, t = 0, folk = [], bareTmp = null, W = 0;
+  let w = 0, h = 0, S = 1, T = 1, res = 1, first = 1, full = null, small = null, due = true, struck = false, turn = 0, owed = 0, L = light(hour), back = null, near = null, towers = [], drop = null, t = 0, folk = [], bareTmp = null, W = 0;
   const n = slots.length, state = Array.from({ length: n }, () => ({ up: 1, down: 0, rise: 0, wave: 9, lit: 0, seen: true })), falls = new Map();
-  let shots = [], beams = [], ribbons = [], lanterns = [], kick = 0, tap = 0, tapSide = 1, aim = 0, aimTo = 0, charge = 0, level = 0, mood = "calm", moodFor = 0, cough = 0, gloom = 0, cheer = 0, shake = 0, dawn = 0, ended = null, flares = 0, rings = [], late = 0, mean = 0.016, spare = 0;
+  let shots = [], beams = [], ribbons = [], lanterns = [], kick = 0, tap = 0, tapSide = 1, aim = 0, aimTo = 0, charge = 0, level = 0, mood = "calm", moodFor = 0, cough = 0, gloom = 0, cheer = 0, shake = 0, dawn = 0, ended = null, flares = 0, rings = [], spare = 0;
   const sx = (i) => slots[i] * w, ground = () => h - BANK * S, px = () => launcherX * w, py = () => h - (BANK + 21 + 41) * S;
 
   function build() {
@@ -47,7 +58,7 @@ export function createGuardStage(box, { hour = "dusk", reduced = false, slots, l
     bareTmp = bare; T = Math.min(S * 1.3, (w / 7 / 78) * 1.14); towers = slots.map((_, i) => towerPictures(i, L, T * res)); layBare();
     const r = mulberry32(5), COATS = ["#a8433a", "#2f6a86", "#7a5590", "#46805a", "#d09a3e", "#c4b69c", "#8a3f5a"], HAIR = ["#2a1f1c", "#4b3022", "#8a5a34", "#6e6a68"], SKIN = ["#e8bd98", "#c98f66", "#8d5a3c", "#5f3b28"], of = (a) => a[Math.floor(r() * a.length)];
     folk = Array.from({ length: Math.min(26, Math.round(w / 34)) }, (_, i, a) => { const x = ((i + 0.5) / 26 + (r() - 0.5) * 0.02) * w * (26 / Math.min(26, Math.round(w / 34))), s = 20 * S * (0.9 + r() * 0.25) * (r() < 0.2 ? 0.7 : 1), opt = { coat: of(COATS), hair: of(HAIR), skin: of(SKIN), hat: r() < (L.snow ? 0.7 : 0.15) ? of(COATS) : null, does: "cheers" }, pic = (up) => { const c = canvas(s * 1.1 * res, s * 1.6 * res), q = c.getContext("2d"); q.scale(res, res); person(q, (k) => css(L.paint(k)), s * 0.55, s * 1.55, s, { ...opt, up }); return c; }; return { x, y: h - (BANK - 7 - r() * 6) * S, s, a: pic(0), b: pic(1), at: r() * 6, go: (r() - 0.5) * 5 }; }).filter((f) => Math.abs(f.x - px()) > 50 * S);
-    who.warm(["calm", "determined", "grin", "surprised", "tired", "proud"], 70 * S * (first = res)); paintSmall();
+    who.warm(["calm", "determined", "grin", "surprised", "tired", "proud"], 70 * S * (first = res)); full = { res, back, near, towers, folk }; small = null; fit();
   }
   /* One drop of rain, kept as a picture, since all of them are alike. */
   function rainDrop() { const l = 14 * S + 4; drop = canvas(6 * res, (l + 4) * res); const q = drop.getContext("2d"); q.scale(res, res); q.strokeStyle = "rgba(206,226,240,.32)"; q.lineWidth = 1.1; q.lineCap = "round"; q.beginPath(); q.moveTo(4, 2); q.lineTo(1.6, 2 + l); q.stroke(); }
@@ -73,18 +84,20 @@ export function createGuardStage(box, { hour = "dusk", reduced = false, slots, l
 
   const api = {
     get size() { return { S, T, w, h, ground: ground() }; }, topOf, get kept() { return bits.count; }, kindOf,
-    resize(nw, nh) { if (!nw || !nh) return; w = nw; h = nh; dpr = Math.min(2, window.devicePixelRatio || 1); res = dpr * w * h > 3.4e6 ? Math.max(1, Math.sqrt(3.4e6 / (w * h))) : dpr; cv.width = Math.round(w * res); cv.height = Math.round(h * res); S = clamp(h / 720, 0.5, 1.5); W = w / S; bits.floor = h - (BANK - 12) * S; build(); },
+    resize(nw, nh) { if (!nw || !nh) return; w = nw; h = nh; res = sharp.of("", w, h, { most: sharp.level > 1 ? 2 : 3, budget: 4.2e6 }); S = clamp(h / 720, 0.5, 1.5); W = w / S; bits.floor = h - (BANK - 12) * S; build(); },
     setHour(id) { hour = id; L = light(id); if (w) build(); },
     aim(x, y) { aimTo = clamp(Math.atan2(x - px(), py() - y), -1.35, 1.35); },
     /* A right key: the launcher takes a charge, the gorilla's hand goes down,
        and the thing it is aimed at cracks. */
-    key(o, done, of) { charge = done / of; tap = 1; tapSide = -tapSide; mood = "determined"; moodFor = 1.6; if (!o) return; const f = wordOf(o); f.hurt = 1; if (f.kind !== "ember") f.cracks.push(crack(rand, rand() * TAU)); if (!reduced) for (let i = 0; i < 3; i++) { const a = rand() * TAU; bits.spark({ x: o.x, y: o.y, vx: Math.cos(a) * 70 * S, vy: Math.sin(a) * 70 * S, c: f.k.core, w: 1.8, life: 0.4, g: 0.4 }); } },
-    wrong() { cough = 1; charge = 0; mood = "surprised"; moodFor = 0.7; if (!reduced) { const a = aim, m = 56 * S; for (let i = 0; i < 4; i++) bits.puff({ x: px() + Math.sin(a) * m, y: py() - Math.cos(a) * m, vx: Math.sin(a) * 30 + (rand() - 0.5) * 16, vy: -Math.cos(a) * 30, r: 3 * S, grow: 15 * S, a: 0.42, life: 0.8, c: [120, 116, 128] }); } },
-    calm() { charge = 0; },
+    key(o, done, of) { struck = true; charge = done / of; tap = 1; tapSide = -tapSide; mood = "determined"; moodFor = 1.6; if (!o) return; const f = wordOf(o); f.hurt = 1; if (f.kind !== "ember") f.cracks.push(crack(rand, rand() * TAU)); if (!reduced) for (let i = 0; i < 3; i++) { const a = rand() * TAU; bits.spark({ x: o.x, y: o.y, vx: Math.cos(a) * 70 * S, vy: Math.sin(a) * 70 * S, c: f.k.core, w: 1.8, life: 0.4, g: 0.4 }); } },
+    wrong() { struck = true; cough = 1; charge = 0; mood = "surprised"; moodFor = 0.7; if (!reduced) { const a = aim, m = 56 * S; for (let i = 0; i < 4; i++) bits.puff({ x: px() + Math.sin(a) * m, y: py() - Math.cos(a) * m, vx: Math.sin(a) * 30 + (rand() - 0.5) * 16, vy: -Math.cos(a) * 30, r: 3 * S, grow: 15 * S, a: 0.42, life: 0.8, c: [120, 116, 128] }); } },
+    /* A letter was taken back: the plate shows it in the next frame. */
+    show() { struck = true; },
+    calm() { struck = true; charge = 0; },
     /* The shot, and what follows when it arrives. `where` gives the word's place
        at each frame, so the shot meets it wherever it has fallen to. */
     fire(o, where, fs, then, { near = false } = {}) {
-      const f = wordOf(o); aim = aimTo; kick = 1; charge = 0; flares++; const m = 60 * S, x0 = px() + Math.sin(aim) * m, y0 = py() - Math.cos(aim) * m; if (!reduced) { for (let i = 0; i < 9; i++) { const a = aim + (rand() - 0.5) * 0.7, v = (90 + rand() * 150) * S; bits.spark({ x: x0, y: y0, vx: Math.sin(a) * v, vy: -Math.cos(a) * v, c: "#ffe2a0", w: 2.2, life: 0.35, g: 0.2, drag: 3 }); } for (let i = 0; i < 4; i++) bits.puff({ x: x0, y: y0, vx: Math.sin(aim) * 40 + (rand() - 0.5) * 30, vy: -Math.cos(aim) * 40, r: 4 * S, grow: 20 * S, a: 0.3, life: 0.9, c: [214, 200, 190] }); }
+      struck = true; const f = wordOf(o); aim = aimTo; kick = 1; charge = 0; flares++; const m = 60 * S, x0 = px() + Math.sin(aim) * m, y0 = py() - Math.cos(aim) * m; if (!reduced) { for (let i = 0; i < 9; i++) { const a = aim + (rand() - 0.5) * 0.7, v = (90 + rand() * 150) * S; bits.spark({ x: x0, y: y0, vx: Math.sin(a) * v, vy: -Math.cos(a) * v, c: "#ffe2a0", w: 2.2, life: 0.35, g: 0.2, drag: 3 }); } for (let i = 0; i < 4; i++) bits.puff({ x: x0, y: y0, vx: Math.sin(aim) * 40 + (rand() - 0.5) * 30, vy: -Math.cos(aim) * 40, r: 4 * S, grow: 20 * S, a: 0.3, life: 0.9, c: [214, 200, 190] }); }
       shots.push({ f, o, where, fs, then, near, x0, y0, age: 0, life: reduced ? 0.001 : 0.17 });
     },
     lost(i, x, y) { const s = state[i]; s.up = 0; s.down = reduced ? 9 : 0.0001; s.rise = 0; gloom = 1; shake = reduced ? 0 : 1; mood = "tired"; moodFor = 2.6; charge = 0; layBare(); glow.burst(x, y, 170 * S, "#ff7a4a", 0.8, 1.9); if (!reduced) for (let q = 0; q < 30; q++) { const a = -Math.PI * rand(), v = (40 + rand() * 190) * S; bits.spark({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, c: rand() < 0.5 ? "#ffb060" : "#ff6a3a", w: 2.6, life: 0.7 + rand() * 0.6 }); } },
@@ -98,25 +111,30 @@ export function createGuardStage(box, { hour = "dusk", reduced = false, slots, l
     /* The end: a lantern goes up for every word shot down. */
     end({ won, count }) { ended = { won, t: 0, count: Math.min(90, count), sent: 0 }; falls.clear(); mood = won ? "proud" : "tired"; moodFor = 99; level = 0; charge = 0; aimTo = 0; if (won) { cheer = 5; state.forEach((s, i) => { s.want = 1; if (s.up) s.wave = -i * 0.16; }); } if (reduced) for (let i = 0; i < ended.count; i++) { const l = lantern(i, 9); l.y = l.stay; lanterns.push(l); } },
     get ended() { return ended; }, get spare() { return spare; }, get flying() { return shots.length + bits.count + rings.filter((r) => !r.still).length + ribbons.length; }, set(standing) { standing.forEach((up, i) => { if (!up) { state[i].up = 0; state[i].down = 9; } }); if (w) layBare(); }, colors(k) { look = k; },
-    draw(dt, view) { t += dt; dt = Math.min(dt, 0.25); step(dt); paint(dt, view); },
-    remove() { cv.remove(); },
+    draw(dt, view) {
+      t += dt; dt = Math.min(dt, 0.25); step(dt); owed += dt; turn = (turn + 1) % (Math.min(2, sharp.level) + 1);
+      if (dt && !window.__ttFullShow) {
+        if (struck) { struck = false; due = true; const o = view.words.find((q) => q.on) || view.words.findLast((q) => q.shot); if (o) { cap.show(o, look, view.fs, shakeOf(o)); return; } }
+        if (turn && !due) return;
+      }
+      turn = 0; due = struck = false; paint(owed, view); owed = 0; cap.hide();
+    },
+    remove() { cv.remove(); cap.remove(); },
   };
   const lantern = (i, age = 0) => ({ x: w * (0.04 + 0.92 * ((i * 0.618) % 1)), y: h - (BANK + 6 + rand() * 40) * S, v: (74 + rand() * 96) * Math.max(0.7, S), s: (0.95 + rand() * 0.8) * Math.max(0.7, S), age, stay: h * (0.07 + ((i * 0.377) % 1) * 0.42), at: rand() * 6, c: rand() < 0.7 ? "#ffb95c" : "#ff8f5a" });
 
-  /* Under 51 frames a second for a second, by a running mean, and some finery
-     goes: first the light of what still falls, half the weather, and all but two
-     beams; then a quarter of the points each way; last the light of the bursts
-     and the thinnest part of each trail. */
-  function pace(dt) { if (dt <= 0) return; mean += (dt - mean) * 0.06; late = mean > 0.0195 ? late + dt : Math.max(0, late - dt); if (late > 1 && spare < 3) { spare++; late = 0; if (spare === 2) coarser(); } }
-  /* Three quarters as many points each way: every kept picture is made smaller
-     from itself, which takes a few thousandths of a second, and not painted. */
-  function coarser() {
-    if (res <= 1.5) return; const k = 1.5 / res, less = (img, alpha = true) => { const c = canvas(img.width * k, img.height * k), q = c.getContext("2d", { alpha }); q.drawImage(img, 0, 0, c.width, c.height); return c; };
-    res = 1.5; cv.width = Math.round(w * res); cv.height = Math.round(h * res); back = less(back, false); near = less(near); for (const o of towers) { for (const p of ["dark", "some", "all", "ruin"]) o[p] = less(o[p]); o.edge = o.edge.map((v, i) => (i < 2 ? Math.floor(v * k) : Math.ceil(v * k) + 1)); }
-    for (const f of folk) { f.a = less(f.a); f.b = less(f.b); } paintSmall();
+  /* The sheet, and the kept pictures it is laid from, by how quick the machine
+     has shown itself. The small ones are made from the large, which takes a few
+     thousandths of a second, and the large are kept, to come back to. */
+  function fit() {
+    spare = Math.min(3, sharp.level); due = true; const to = Math.min(full.res, sharp.of("near", w, h, { budget: 4.2e6 })); let v = full;
+    if (to < full.res) v = small = small && small.res === to ? small : (() => { const k = to / full.res, less = (img, alpha = true) => { const c = canvas(img.width * k, img.height * k); c.getContext("2d", { alpha }).drawImage(img, 0, 0, c.width, c.height); return c; };
+      return { res: to, back: less(full.back, false), near: less(full.near), towers: full.towers.map((o) => ({ ...o, ...Object.fromEntries(["dark", "some", "all", "ruin"].map((p) => [p, less(o[p])])), edge: o.edge.map((q, i) => (i < 2 ? Math.floor(q * k) : Math.ceil(q * k) + 1)) })), folk: full.folk.map((f) => ({ ...f, a: less(f.a), b: less(f.b) })) }; })();
+    ({ res, back, near, towers, folk } = v); const a = Math.round(w * res), b = Math.round(h * res); if (cv.width !== a || cv.height !== b) { cv.width = a; cv.height = b; } paintSmall();
   }
+  const shakeOf = (o) => (o.on && cough > 0 && !reduced ? Math.sin(t * 60) * cough * 3 : 0);
   function step(dt) {
-    pace(dt); bits.step(dt); aim += (aimTo - aim) * Math.min(1, dt * (reduced ? 99 : 20)); kick = Math.max(0, kick - dt * 4.2); tap = Math.max(0, tap - dt * 9); cough = Math.max(0, cough - dt * 3); cheer = Math.max(0, cheer - dt); shake = Math.max(0, shake - dt * 1.6); gloom = Math.max(0, gloom - dt * 0.5); moodFor -= dt; if (moodFor < 0) mood = "calm";
+    if (full && sharp.pace(dt)) fit(); bits.step(dt); aim += (aimTo - aim) * Math.min(1, dt * (reduced ? 99 : 20)); kick = Math.max(0, kick - dt * 4.2); tap = Math.max(0, tap - dt * 9); cough = Math.max(0, cough - dt * 3); cheer = Math.max(0, cheer - dt); shake = Math.max(0, shake - dt * 1.6); gloom = Math.max(0, gloom - dt * 0.5); moodFor -= dt; if (moodFor < 0) mood = "calm";
     for (const s of state) { if (s.down) s.down += dt; if (s.rise) { s.rise += dt; if (s.rise > 1.4) s.rise = 0; } s.wave += dt; s.lit += ((s.want || 0) - s.lit) * Math.min(1, dt * 1.6); if (s.down > 0 && s.down < 1.5 && !reduced && rand() < dt * 60) { const i = state.indexOf(s); bits.puff({ x: sx(i) + (rand() - 0.5) * 60 * T, y: ground() - rand() * 12 * S, vx: (rand() - 0.5) * 70 * S, vy: -16 * S, r: 6 * S, grow: 40 * S, a: 0.24, life: 1.8, c: L.night ? [112, 98, 108] : [176, 156, 150] }); } if (s.down > 1.4 && !reduced && rand() < dt * 5) { const i = state.indexOf(s); bits.puff({ x: sx(i) + (rand() - 0.5) * 22 * T, y: ground() - 26 * T, vx: 7 * S, vy: -26 * S, r: 4 * S, grow: 13 * S, a: 0.24, life: 2.6, c: L.night ? [74, 66, 80] : [130, 118, 124] }); } }
     for (const r of rings) r.age += dt; rings = rings.filter((r) => r.age < r.life); for (const r of ribbons) r.age += dt; ribbons = ribbons.filter((r) => r.age < 0.75);
     for (const s of shots.slice()) { s.age += dt; if (s.age >= s.life) { shots.splice(shots.indexOf(s), 1); const [x, y] = s.where(); falls.delete(s.o.id); if (!reduced) ribbons.push({ x0: s.x0, y0: s.y0, x, y, age: 0 }); s.then(); hit(s.f, x, y, s.o.text, s.fs); } }
@@ -227,7 +245,7 @@ export function createGuardStage(box, { hour = "dusk", reduced = false, slots, l
     for (const r of rings) { const p = r.age / r.life; g.strokeStyle = css(rgb(r.c), (1 - p) * (r.still ? 0.9 : 0.55)); g.lineWidth = (r.still ? 3 : 4 * (1 - p) + 0.6) * S; g.beginPath(); g.arc(r.x, r.y, r.still ? r.r : r.r + (r.to - r.r) * ease(p), 0, TAU); g.stroke(); }
     bits.over(g, { add: L.night, font: look.font, fs }); weather();
     for (const l of lanterns) { const a = Math.min(1, l.age * 2), q = l.s, R = 24 * q; if (a <= 0) continue; g.globalAlpha = a; g.globalCompositeOperation = "lighter"; const gr = g.createRadialGradient(l.x, l.y, 0, l.x, l.y, R); gr.addColorStop(0, "rgba(255,170,80,.42)"); gr.addColorStop(1, "rgba(255,140,60,0)"); g.fillStyle = gr; g.fillRect(l.x - R, l.y - R, R * 2, R * 2); g.globalCompositeOperation = "source-over"; g.fillStyle = l.c; g.beginPath(); g.moveTo(l.x - 6.4 * q, l.y - 7 * q); g.quadraticCurveTo(l.x, l.y - 14 * q, l.x + 6.4 * q, l.y - 7 * q); g.lineTo(l.x + 4.4 * q, l.y + 7 * q); g.lineTo(l.x - 4.4 * q, l.y + 7 * q); g.closePath(); g.fill(); g.fillStyle = "#fff0c0"; g.beginPath(); g.ellipse(l.x, l.y + 2 * q, 2.6 * q, 4 * q, 0, 0, TAU); g.fill(); g.globalAlpha = 1; }
-    for (const pass of [false, true]) for (const o of words) if (!!o.on === pass) plate(g, o.box, o.text, o.typed, o.on || o.shot, look, { fs, faint: o.spent, shake: o.on && cough > 0 && !reduced ? Math.sin(t * 60) * cough * 3 : 0 });
+    for (const pass of [false, true]) for (const o of words) if (!!o.on === pass) plate(g, o.box, o.text, o.typed, o.on || o.shot, look, { fs, faint: o.spent, shake: shakeOf(o) });
     if (titleA > 0 && title) { const k = Math.round(fs * 1.25); g.globalAlpha = titleA; g.font = `600 ${k}px ${look.font}`; g.textAlign = "center"; g.textBaseline = "middle"; const tw = g.measureText(title).width; g.fillStyle = "rgba(12,14,28,.72)"; g.beginPath(); g.roundRect(w / 2 - tw / 2 - 18, h * 0.36 - k, tw + 36, k * 2, k); g.fill(); g.fillStyle = "#fff3d6"; g.fillText(title, w / 2, h * 0.36 + 1); g.textAlign = "left"; g.globalAlpha = 1; }
   }
   return api;

@@ -15,12 +15,13 @@
 
    Pure: no DOM, so the gate can test it in node. */
 
+import { isLine } from "../engine/run-counts.js";
 import { RECENT_RUNS, MAX_WPM } from "../social/progress-link.js";
 import { weakestKeys } from "./progress-snapshot.js";
 import { weekSecs } from "./week-time.js";
 import { CLASS_FIELDS, MAX_LESSONS, MAX_MINS, checkSummary, workDone } from "../social/classes.js";
 
-const counted = (s) => s && !s.suspect && Number.isFinite(Number(s.wpm)) && Number(s.chars) > 0 && s.at && Number.isFinite(Number(s.acc));
+const counted = (s) => s && !s.suspect && !isLine(s) && Number.isFinite(Number(s.wpm)) && Number(s.chars) > 0 && s.at && Number.isFinite(Number(s.acc));
 const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
 const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
 

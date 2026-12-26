@@ -67,6 +67,21 @@ function el(host, cls, tag, attrs) {
   return e;
 }
 
+/* The end of a test, and a wrong key, in words: for the reader below, and
+   for the welcome's line, which has no engine (src/welcome.njk). */
+export function finishedText(result, { newBest = false } = {}) {
+  /* In the person's speed unit, spoken in full (util/speed-unit.js). */
+  const unit = speedUnit();
+  /* The run's exact speed, rounded once as the card shows it
+     (release 257); the record's tenth only when there is no other. */
+  const wpm = Number.isFinite(result._wpmExact) ? result._wpmExact : Number(result.wpm) || 0;
+  /* The accuracy the card shows, to the same place, and a best when
+     there is one: the caller knows it by now. */
+  const acc = shownAccuracy(result.accuracy || 0, showDecimals((getActive() || {}).preferences));
+  return `Test finished: ${speedValue(wpm, unit)} ${UNIT_NAMES[unit]}, ${acc} percent accuracy.${newBest ? " New personal best." : ""}`;
+}
+export const mistakeText = (expected) => `Mistake. Expected ${spokenKey(expected)}.`;
+
 export function attachTestReader(engine, { host, input, level = "words", label = "", lang = "", extraDescribedBy = [], answer = false, queue = false } = {}) {
   if (!engine || !host || !input) return { finish() {}, describe() {}, detach() {} };
   const words = el(host, "tt-sr-words", "p");
@@ -166,7 +181,7 @@ export function attachTestReader(engine, { host, input, level = "words", label =
   const prevError = engine.onError;
   engine.onError = (ch, expected, cursor) => {
     try { prevError(ch, expected, cursor); } finally {
-      if (level === "words-errors" && !answer && expected != null) say(`Mistake. Expected ${spokenKey(expected)}.`);
+      if (level === "words-errors" && !answer && expected != null) say(mistakeText(expected));
     }
   };
 
@@ -176,15 +191,7 @@ export function attachTestReader(engine, { host, input, level = "words", label =
       if (!result) return;
       if (result.failed && result.failed.reason === "short") { say("Test ended. Too short to count, so it was not saved."); return; }
       if (result.failed) { say("Test failed."); return; }
-      /* In the person's speed unit, spoken in full (util/speed-unit.js). */
-      const unit = speedUnit();
-      /* The run's exact speed, rounded once as the card shows it
-         (release 257); the record's tenth only when there is no other. */
-      const wpm = Number.isFinite(result._wpmExact) ? result._wpmExact : Number(result.wpm) || 0;
-      /* The accuracy the card shows, to the same place, and a best when
-         there is one: the caller knows it by now. */
-      const acc = shownAccuracy(result.accuracy || 0, showDecimals((getActive() || {}).preferences));
-      say(`Test finished: ${speedValue(wpm, unit)} ${UNIT_NAMES[unit]}, ${acc} percent accuracy.${newBest ? " New personal best." : ""}`);
+      say(finishedText(result, { newBest }));
     },
     /* Say a line now, outside the run (a lesson's keys, a restart). */
     describe(line) { if (line) say(line); },

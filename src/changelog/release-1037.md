@@ -1,6 +1,7 @@
 ---
+release: 1037
 date: 2026-12-26
-order: 1066
+order: 1078
 title: "First keys, all the way through the letters"
 labels: [lessons, accessibility]
 ---

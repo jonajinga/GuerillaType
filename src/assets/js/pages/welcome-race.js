@@ -51,8 +51,8 @@ export default async function race(stage) {
 
   return {
     reset(line) { post("reset", line); },
-    progress(past, count, part, k, at, ms) { post("progress", past, k, at, ms); },
-    finish(k, ms) { post("finish", k, ms); },
+    progress(past, count, part, k, at, ms, right, clean) { post("progress", past, k, at, ms, right, clean); },
+    finish(k, ms, w, right) { post("finish", ms, right); },
     leave() { post("leave"); },
   };
 }

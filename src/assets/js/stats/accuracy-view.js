@@ -16,6 +16,7 @@
    A counted run is one that is not flagged and typed something. Runs
    are newest first, as the profile keeps them. */
 
+import { isLine } from "../engine/run-counts.js";
 export const WINDOW = 30;
 /* Mistakes fixed needs this many wrong keys before it says anything. */
 export const MIN_FIX_ERRORS = 20;
@@ -47,7 +48,7 @@ export function fixedOf(runs) {
   return { runs: n, errors, left, fixed: errors - left, share: (errors - left) / errors };
 }
 
-const counted = (s) => s && !s.suspect && Number(s.chars) > 0 && Number.isFinite(Number(s.acc));
+const counted = (s) => s && !s.suspect && !isLine(s) && Number(s.chars) > 0 && Number.isFinite(Number(s.acc));
 const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
 const median = (xs) => {
   const a = [...xs].sort((x, y) => x - y);

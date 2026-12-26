@@ -30,6 +30,12 @@ export async function openShot(browser, base, shot, size, theme) {
   /* A new person's face is drawn from the profile's id, so ids are the same ones
      every time too. */
   await ctx.addInitScript(() => { let n = 0; crypto.randomUUID = () => `b5d5a91c-aa37-4ac5-8db2-${(0x00abdd170c58 + n++).toString(16).padStart(12, "0")}`; });
+  /* So does a new profile's name for itself: a person who has not chosen a
+     picture is given one by it, and a taller head reached below the header. */
+  await ctx.addInitScript(() => {
+    crypto.getRandomValues = (into) => { const bytes = new Uint8Array(into.buffer, into.byteOffset, into.byteLength); for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256); return into; };
+    crypto.randomUUID = () => { const h = [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, "0")).join(""); return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-8${h.slice(17, 20)}-${h.slice(20)}`; };
+  });
   /* A page that follows the calendar (today's mission, today's picks, a
      streak) is photographed on one fixed day, noon on December 11, 2026,
      so its picture does not go stale at midnight. Only the date read

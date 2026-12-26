@@ -21,6 +21,7 @@
  * what tickLive uses for the live readouts, so the ghost and the WPM
  * number agree about how much time has passed, pauses included. */
 
+import { isLine } from "./run-counts.js";
 import { reducedMotion } from "../util/motion.js";
 
 /* Its shapes (Settings > Pace cursor style; util/cursor-look.js). */
@@ -190,7 +191,7 @@ const localDay = (d) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
    paceTargetWpm above for both rules). */
 export function runsInMode(profile, mode) {
   return (profile && Array.isArray(profile.sessions) ? profile.sessions : [])
-    .filter((s) => s && !s.suspect && typeof s.wpm === "number" && s.wpm > 0 && (!mode || !s.mode || s.mode === mode));
+    .filter((s) => s && !s.suspect && !isLine(s) && typeof s.wpm === "number" && s.wpm > 0 && (!mode || !s.mode || s.mode === mode));
 }
 
 /* The average of the last `n` runs in this mode, for the readout

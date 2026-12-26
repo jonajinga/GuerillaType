@@ -378,6 +378,8 @@ Standing, with a gate each:
 
 **And for the results page and the Sound page (December 22, 2026).** The owner took every recommendation for the results page, and with them one raised ceiling: the controls in the first screen of its opened Details, 4 to at most 7. Every other ceiling of the results page stays or falls. The Sound page in Settings may be 0.2 of a screen taller at 1440 px too, with accounts on, when game sounds go live.
 
+**And for a code on Compete (December 26, 2026).** A competition in one press (`plans/competing.md`, release 5) puts a field, Have a code?, and its button, Join, under Play on Compete's page. The coordinating session, in the owner's place, raised that page's ceilings by exactly what the field adds, in the build with accounts: words 25 to 29 at 390 and 92 to 96 at 1440, and controls in the first screen 14 to 16 at both. The reason: joining by a code is the easiest door there is, and the owner asked for one. Screens stay at 1 at 390.
+
 **And four more answers (December 22, 2026).** The owner said yes to each. Punctuation Storm: controls in the first screen 15 to 18, and seven more words. The Race page for a visitor with no account: controls in the first screen 12 to 13, at both sizes, for Race now and what it stands beside. Catch the Word, with Guard as a tab: 15 to 18, and seven more words. The Games page shows one link for each game, and its ceilings fell.
 
 **And the games' sounds, turned on (December 22, 2026).** The owner heard them and said yes. The switch is the one control more on each start screen approved that morning: Fireworks and Keep the Fire 15 to 16, Typing Golf 14 to 15, at both sizes.
@@ -465,5 +467,9 @@ Standing, with a gate each:
 **And the Race page, signed out (December 26, 2026).** Decided by the coordinating session in the owner's place: 14 controls in the first screen of /race/ with accounts, from 13, at both widths. The one more is Make a race, which a person with no account had to sign in for before release 996; the owner asked that a race be extremely easy to make.
 
 **And the Subjects page (December 26, 2026).** Decided by the coordinating session in the owner's place: 16 controls in the first screen of /courses/ at 1440, from 13, in both builds. Its cards stand two to a row there, so the page is 2 screens tall, from 2.5, and more of what it held is in sight; nothing was added.
+
+**And What's new (December 26, 2026).** Decided by the coordinating session in the owner's place: 15 controls in the first screen of /changelog/ at 390 and 22 at 1440, from 11. Each title is a control now, since it opens its entry, where whole entries stood before; the page is three phone screens tall, from more than seventy.
+
+**And its eighth card, Music (December 26, 2026).** Decided by the coordinating session in the owner's place, since a card is the thing the page is for. On a phone two folded cards now share a row too, the picture above and the name below, so Subjects (/courses/) with eight cards is 2.4 screens tall at 390, from 2.5 with seven, and is not to rise. Each new subject may raise the words by its own name and nothing more: 36 at 390 and 72 at 1440, 38 and 81 with accounts. The controls in the first screen are 17 at both sizes, from 14 and 16: more of the cards are in sight, and one is new.
 
 **And First keys, on a wide screen (December 26, 2026).** Decided by the coordinating session in the owner's place: 15 controls in the first screen of /first-keys/ at 1440, from 13, in both builds. The page opens on a path, and its seven stops are the page: each is a place a child may press, and on a wide screen all of them show at once. At 390 the ceiling stays at 12, where a few stops show at a time and Voice and Sound stand on the sheet behind the i.

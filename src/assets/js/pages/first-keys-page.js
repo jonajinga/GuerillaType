@@ -304,6 +304,8 @@ function startFind() {
   last = startFind;
   scene.innerHTML = place(stop.place, stop.letters);
   scene.firstElementChild.setAttribute("viewBox", view(innerWidth));
+  /* The place starts a hair lit, so that what warms with it is drawn once before the first key and not for the first time at it. */
+  scene.firstElementChild.style.setProperty("--lit", ".01");
   begin(findSteps(stop.letters), "");
 }
 function begin(list, who) {
