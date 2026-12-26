@@ -221,7 +221,13 @@ html[data-page-has~="section"] .site-main{min-height:0}
 /* Where the picture is the character's own head, the body stands alone:
    the head beside it would say the same thing twice. Its room is kept
    before it is drawn, so the page does not move when it arrives. */
-.section-page .you-head__pic[data-body-alone] .disc--you{display:none}
+.section-page .you-head__pic[data-body-alone] .disc--you:not([data-rank-patch]){display:none}
+/* A nameplate hides the line that has the rank's insignia, and the patch
+   that stands for it then is on the round picture. Beside a body only the
+   patch shows, at its foot. */
+.section-page .you-head__pic[data-body-alone]{position:relative}
+.section-page .you-head__pic[data-body-alone] .disc--you[data-rank-patch]{position:absolute;left:-1.25rem;bottom:0;width:44px;height:44px;margin:0;visibility:hidden}
+.section-page .you-head__pic[data-body-alone] .disc--you .disc__patch{visibility:visible;left:0;bottom:0;width:100%}
 .section-page .disc--you{width:120px;height:120px;font-size:3rem}
 .section-page .you-head__text{display:flex;flex-direction:column;align-items:center;gap:2px;max-width:100%}
 /* The rank and codename on one line, never cut: the type scales with
