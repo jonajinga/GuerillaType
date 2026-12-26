@@ -22,7 +22,7 @@ HANDS.human = HUMAN;
 export const HAND_ITEMS = {
   "gloves-field": { name: "Fingerless field gloves", grade: "rare", note: "Olive canvas over the back of the hand and the first joint of each finger; the fingertips bare, so the guide's colors show." },
   "gloves-work": { name: "Work gloves", grade: "standard", note: "Tan leather with stitched seams, the fingers included; the finger colors stay on the tips." },
-  wraps: { name: "Wrist wraps", grade: "standard", note: "White tape round each wrist, crossed over the back of the hand." },
+  wraps: { name: "Wrist wraps", grade: "standard", note: "White tape round each wrist, crossed over the hand." },
   watch: { name: "Field watch", grade: "rare", note: "On the left wrist: a canvas strap and a brass case." },
   rings: { name: "Ring set with a keycap", grade: "unique", note: "A brass band on each ring finger; the right one is set with a tiny keycap in your keyboard's accent." },
   mittens: { name: "Winter mittens", grade: "standard", season: "christmas", note: "Red knit with a white cuff; the tops fold back over the knuckles to free the fingers, so the guide still shows them." },

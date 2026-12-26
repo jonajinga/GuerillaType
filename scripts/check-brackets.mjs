@@ -61,6 +61,7 @@ import { MIN_MEMBERS, RELAY_BOARD, TURN_HOURS, nextAfter, partRow, partsOf, time
 import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
 import { competePart } from "./lib/guide-compete.mjs";
 import { readUntil, settled } from "./lib/settled.mjs";
+import { whatsNew } from "./lib/whats-new.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -282,7 +283,7 @@ if (!built) {
     .replace(/&#39;|&#x27;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/[‘’]/g, "'")).replace(/ ([.,;:])/g, "$1");
   const guide = text(site(GUIDE_ALL_FILE));
   const priv = text(site("privacy/index.html"));
-  const changes = existsSync(join(SITE, "changelog", "index.html")) ? text(site("changelog/index.html")) : "";
+  const changes = text(whatsNew(SITE));
   const pages = [join(SITE, "bracket", "index.html"), join(SITE, "relay", "index.html")];
   if (!API) {
     chk(pages.every((p) => !existsSync(p)), "no Bracket page and no Relay page");
