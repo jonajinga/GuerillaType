@@ -420,7 +420,7 @@ if (!B) {
     window.__head = { seen, gone, shifts: [] };
     /* A shift in the head or under it; the site's header above is not the head's doing. */
     const ours = (n) => { const h = document.querySelector("[data-you-head]"); return !!h && !!n && (h.contains(n) || !!(h.compareDocumentPosition(n) & 4)); };
-    try { new PerformanceObserver((l) => { for (const e of l.getEntries()) { const src = e.sources.filter((x) => ours(x.node)); if (src.length) window.__head.shifts.push({ v: Math.round(e.value * 1e4) / 1e4, at: src.map((x) => x.node.nodeType === 1 ? x.node.className || x.node.nodeName : "").join(",") }); } }).observe({ type: "layout-shift", buffered: true }); } catch {}
+    try { new PerformanceObserver((l) => { for (const e of l.getEntries()) { const src = e.sources.filter((x) => ours(x.node)); if (src.length) window.__head.shifts.push({ v: Math.round(e.value * 1e4) / 1e4, at: src.map((x) => x.node.nodeType === 1 ? x.node.className || x.node.nodeName : "").join(","), ms: Math.round(e.startTime), frame, fonts: document.fonts.status, from: src.map((x) => [x.previousRect.x, x.previousRect.y, x.previousRect.width, x.previousRect.height].map(Math.round).join("/")).join(","), to: src.map((x) => [x.currentRect.x, x.currentRect.y, x.currentRect.width, x.currentRect.height].map(Math.round).join("/")).join(",") }); } }).observe({ type: "layout-shift", buffered: true }); } catch {}
   };
   for (const width of [390, 1440]) {
     const ctx = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: "block" });
