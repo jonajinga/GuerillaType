@@ -19,7 +19,7 @@ export const PROTOCOL = 1;
 /* B12's two lists, in the plan's order. The gate (scripts/check-live.mjs)
    pins both against the plan. */
 export const CLIENT_TYPES = Object.freeze(["hello", "sync", "ready", "start", "p", "done", "say", "mute", "again", "away", "snap", "leave", "watch", "sit"]);
-export const SERVER_TYPES = Object.freeze(["room", "sync", "seat", "start", "p", "say", "fin", "result", "again", "watching", "err", "wait", "look"]);
+export const SERVER_TYPES = Object.freeze(["room", "sync", "seat", "start", "p", "say", "fin", "result", "again", "watching", "err", "wait", "look", "no"]);
 
 /* Why a socket is about to close, or why a message was refused (B8, B12). */
 export const ERR_CODES = Object.freeze([
@@ -113,6 +113,8 @@ const SERVER = {
      clock, and whether it can be put off again. */
   wait: { startsAt: (v) => typeof v === "number" && Number.isFinite(v), more: isBool },
   err: { code: (v) => ERR_CODES.includes(v) },
+  /* The one asked to this race said Not now (Asking): who, and no more. */
+  no: { handle: (v) => typeof v === "string" && v.length > 0 && v.length <= 40 },
 };
 
 /* Does `obj` hold exactly the keys of `spec` (a `?` key may be missing),

@@ -370,6 +370,23 @@ async function ask(request: Request, env: Env, ctx: ExecutionContext, rawCode: s
   return json({ ok: true }, request, env, { headers: NO_STORE });
 }
 
+/* POST /live/race/<code>/decline (Asking): the one asked says Not now,
+   and the race's lobby hears their name. Only a person who holds the ask
+   to this race may say it, and it is said once: the ask is marked seen.
+   Nothing is told about a person who was not asked, and nothing at all
+   once the race has begun. */
+async function decline(request: Request, env: Env, ctx: ExecutionContext, rawCode: string): Promise<Response> {
+  assertTrustedOrigin(request, env);
+  const { user } = await requireUser(request, env, ctx);
+  await limitUser(env, user.id);
+  const code = cleanCode(rawCode);
+  const held = await env.DB.prepare(
+    `UPDATE notices SET seen = 1 WHERE user_id = ? AND kind = 'live_duel' AND ref = ? AND seen = 0`,
+  ).bind(user.id, code).run();
+  if (held.meta.changes) await roomOf(env, code).declined(user.handle);
+  return json({ ok: true }, request, env, { headers: NO_STORE });
+}
+
 /* POST /live/guest { code, token? }: a seat's token for a person with no
    account. Counted by network (limits.ts): free up to the day's joins,
    then the contact form's check for each (`token`), then no more. */
@@ -574,6 +591,7 @@ export async function route(request: Request, env: Env, ctx: ExecutionContext, p
   }
   if (m === "POST" && parts[1] === "race" && parts.length === 4 && parts[3] === "run") return run(request, env, ctx, parts[2]!);
   if (m === "POST" && parts[1] === "race" && parts.length === 4 && parts[3] === "ask") return ask(request, env, ctx, parts[2]!);
+  if (m === "POST" && parts[1] === "race" && parts.length === 4 && parts[3] === "decline") return decline(request, env, ctx, parts[2]!);
   if (parts[1] === "race" && parts.length === 4 && parts[3] === "open" && m === "GET") return getRoomOpen(request, env, ctx, parts[2]!);
   if (parts[1] === "race" && parts.length === 4 && parts[3] === "open" && m === "PUT") return setRoomOpen(request, env, ctx, parts[2]!);
   if (parts[1] === "race" && parts.length === 4 && parts[3] === "board" && m === "PUT") return setRoomBoard(request, env, ctx, parts[2]!);
