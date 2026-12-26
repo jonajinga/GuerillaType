@@ -15,7 +15,7 @@ pageSlug: courses
     before that there is no check to come back. -#}
 {% import "partials/apple.njk" as apple %}{% import "partials/drawing.njk" as drawing %}
 <div class="subjects">
-{{ apple.title("Subjects", { back: "Learn", backHref: "/menu/learn/", lede: "Each sentence you type draws part of the picture.", more: ["A short check follows. It comes back in two days, and again a week after that."], info: { label: "About subjects", guide: "subjects", tip: true } }) }}
+{{ apple.title("Subjects", { back: "Learn", backHref: "/menu/learn/", lede: "Each sentence you type draws part of the picture.", info: { label: "About subjects", guide: "subjects", tip: true } }) }}
 <div class="subjects__list">
 {%- for s in subjects %}
 <details class="subject" data-subject="{{ s.id }}"{% if subjects.length == 1 %} open{% endif %}>
@@ -23,7 +23,7 @@ pageSlug: courses
     <span class="unit-card__pic" aria-hidden="true">{{ drawing.small(s.cover) }}</span>
     <span class="subject__words"><h2 class="subject__title" id="subject-{{ s.id }}">{{ s.title }}</h2><span class="subject__done" data-subject-done hidden>0/{{ s.units.length }}</span><span class="subject__due" data-subject-due hidden>Check due</span></span>
     {% inlineSvg "chevron-down" %}
-  </summary>
+  </summary>{% if loop.index < 5 %}{{ drawing.now() }}{% endif %}
   {%- for g in s.groups %}
   {% if g.title %}<h3 class="subject__group" id="{{ s.id }}-{{ loop.index }}">{{ g.title }}</h3>{% endif %}
   <ul class="unit-shelf"{% if g.title %} aria-labelledby="{{ s.id }}-{{ loop.index }}"{% endif %}>

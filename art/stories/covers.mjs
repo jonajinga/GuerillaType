@@ -5,8 +5,8 @@ import { SUBJECTS } from "../subjects/index.mjs";
 import { STORIES } from "./index.mjs";
 import { draw } from "./shape.mjs";
 
-/* A unit's is small, so it carries no words: the names and their numbers would be under 12 px. */
+/* A unit's is small, so it carries no words and no tags for them: the names and their numbers would be under 12 px. */
 export const COVERS = [
   ...STORIES.map(({ story, scene }) => ({ key: `story-${story.id}`, kind: "story", css: scene.css, svg: draw(scene, story.cover, { box: "cover", uid: "c" }) })),
-  ...SUBJECTS.flatMap((s) => s.units).map((u) => ({ key: u.id, kind: "unit", css: u.scene.css, svg: draw(u.scene, u.story.cover, { box: "cover", uid: "c" }).replace(/<text[^>]*>.*?<\/text>/gs, "") })),
+  ...SUBJECTS.flatMap((s) => s.units).map((u) => ({ key: u.id, kind: "unit", css: u.scene.css, svg: draw(u.scene, { ...u.story.cover, names: "off" }, { box: "cover", uid: "c" }).replace(/<text[^>]*>.*?<\/text>/gs, "") })),
 ];

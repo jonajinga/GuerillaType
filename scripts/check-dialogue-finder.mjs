@@ -243,9 +243,13 @@ console.log("\nB. Every location points to real paragraphs");
   chk(bad.count.length === 0, "each work's count of exchanges is the one its passages make", bad.count.slice(0, 4).join(", "));
   chk(JSON.stringify(w4) === JSON.stringify(index.w) && index.shards === DIALOGUE_SHARDS, "the index weighs each file by its works with each length", JSON.stringify(index.w.slice(0, 2)));
   chk(DIALOGUE_LENGTHS.every((b) => counts[b] > 10000) && counts.exchanges > 100000, "short, medium and long each have thousands of passages", JSON.stringify(counts));
-  const sizes = shards.map((s) => JSON.stringify(s).length);
+  /* A phone fetches the index and one file, so the largest file is what
+     matters, in bytes as it is sent. The whole may be 6.3 MB, from 6
+     (December 26, 2026): it is what the library's books come to, and
+     nobody fetches it. */
+  const sizes = shards.map((s) => Buffer.byteLength(JSON.stringify(s)));
   const total = sizes.reduce((a, b) => a + b, 0);
-  chk(total < 6e6 && Math.max(...sizes) < 160 * 1024, `${DIALOGUE_SHARDS} files and an index, about ${(total / counts.works / 1024).toFixed(1)} KB a work, no file over 160 KB`, `${(total / 1e6).toFixed(2)} MB in all, largest ${(Math.max(...sizes) / 1024).toFixed(0)} KB`);
+  chk(total < 6.3e6 && Math.max(...sizes) < 160 * 1024, `${DIALOGUE_SHARDS} files and an index, about ${(total / counts.works / 1024).toFixed(1)} KB a work, no file over 160 KB`, `${(total / 1e6).toFixed(2)} MB in all, largest ${(Math.max(...sizes) / 1024).toFixed(0)} KB`);
   if (built) {
     const names = fs.readdirSync(OUT).sort();
     const want = ["index.json", ...Array.from({ length: DIALOGUE_SHARDS }, (_, n) => `${n}.json`)].sort();

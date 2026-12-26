@@ -44,6 +44,7 @@
 import { readFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { holdScript } from "./lib/hold-script.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const mod = (p) => import(pathToFileURL(resolve(ROOT, p)).href);
@@ -301,24 +302,8 @@ if (!B) {
     await ctx.close();
   }
 
-  /* The head's script held back, not failed. These checks read the page
-     as it stands before that script has drawn anything. They used to make
-     the script fail. Since release 915 a script of ours that does not
-     come is fetched again and the page is loaded once more
-     (partials/head/boot-recovery.njk), and that second load landed under
-     whatever the check read next: on a first run, when it came late
-     enough, the read failed with its page gone. Held, nothing fails: the
-     page has asked for the script and waits for it, which is the very
-     state these checks mean to read. `asked` is that moment, so a check
-     waits for the thing it reads and for no length of time; `release`
-     lets the script through. */
-  async function holdHead(p) {
-    const held = [];
-    let came;
-    const asked = new Promise((yes) => { came = yes; });
-    await p.route(/pages\/you-head\.js/, (r) => { held.push(r); came(); });
-    return { asked, release: async () => { await p.unroute(/pages\/you-head\.js/); for (const r of held) await r.continue().catch(() => {}); } };
-  }
+  /* The head's script held back, not failed (lib/hold-script.mjs says why). */
+  const holdHead = (p) => holdScript(p, /pages\/you-head\.js/);
 
   console.log("\nI. in a browser: the You page");
   for (const width of [390, 1440]) {

@@ -149,7 +149,7 @@ const soundOn = () => gameSoundPrefs(prefs()).on;
 
 addEventListener("keydown", (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing || phase === "start" || phase === "end" || document.querySelector("dialog[open]")) return;
-  if (e.key === "Escape") { e.preventDefault(); leave(); return; } if (e.target.closest && e.target.closest("button,a")) return; if (small && e.target === field) return;
+  if (e.key === "Escape") { e.preventDefault(); leave(); return; } if ((e.key === " " || e.key === "Enter") && e.target.closest && e.target.closest("button,a")) return; if (small && e.target === field) return;
   if (e.key === " ") { e.preventDefault(); if (!e.repeat) wake(); return; }
   if (e.repeat) { if ([...e.key].length === 1) e.preventDefault(); return; }
   const ch = (emulator && emulator.translate(e)) || e.key; if ([...ch].length !== 1) return; e.preventDefault(); if (held || phase === "hand") { wake(); return; }

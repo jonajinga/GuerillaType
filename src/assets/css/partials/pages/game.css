@@ -596,6 +596,11 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-fire__plate .tg-mark{width:11px;height:11px;margin-right:5px;vertical-align:-1px}
 .gx-fire__side{position:absolute;left:0;top:0;display:flex;align-items:center;gap:4px;padding:1px 6px;border-radius:var(--radius-sm);background:rgba(8,10,24,.62);color:#f1ead8;font-size:.8125rem;line-height:1.4;pointer-events:none}
 .gx-fire__side .tg-mark{width:11px;height:11px}
+/* Each seat's mark on the ground under its character: small, in the seat's color, and the person's own the plainest. */
+.gx-fire__seat{position:absolute;left:0;top:0;display:flex;padding:2px;border-radius:50%;background:rgba(8,10,24,.55);pointer-events:none;line-height:0}
+.gx-fire__seat .tg-mark{width:10px;height:10px}
+.gx-fire__seat.is-mine{padding:3px;background:rgba(8,10,24,.8);box-shadow:0 0 0 1.5px #f1ead8}
+.gx-fire__seat.is-mine .tg-mark{width:13px;height:13px}
 .gx-fire__plate.is-target{box-shadow:0 0 0 2px var(--fire-2)}
 .gx-fire__plate--elder{font-weight:var(--fw-semibold)}
 .gx-fire__plate--gnats{padding:0;background:none;box-shadow:none}

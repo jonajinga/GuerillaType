@@ -185,6 +185,23 @@ Written so that a new session can begin from this section alone. Read `notes/wri
 
 What is read again is charged at a lower rate, so the two rows cannot be added as if they were alike; set each against its own price. The planning session's share was so large because its conversation was already long when the batch began. A new session should read again a small part of that, and the writer and reader can be brought down by taking fewer steps: several pages in one reading, and verdicts in two files, not seven. Neither saving has been measured. Report both rows for every batch.
 
+**The reader does not rewrite.** Decided by the coordinating session on December 26, 2026, and in `notes/facts-helper.md`. Where that brief and the steps above differ, the brief holds. The reason: of the 59 facts that the first readers of pages-2 and pages-3 had rewritten, a fresh second reading would have changed 24, among them five on truth, though each batch's writer had passed them all. A rewrite is new writing, and brings in new faults. So:
+
+1. The reader cuts words, or changes a word or two to the page's own sense, or drops the fact.
+2. The writer makes 65 facts from thirteen pages, so that about 45 are left.
+3. The checking program objects to six words in a row from the page, names and numbers aside. It had objected only at eight, though the brief said six.
+4. The writer explains any term a child would not know, and leaves out counts that can change.
+5. A fresh helper reads the reader's small changes once, for truth only, and what it does not pass is dropped. A sample goes for signing after that reading, not before.
+
+**What the 255 cost.** Six batches, pages-2 to pages-7, on December 26, 2026, from fifteen helpers and the planning session.
+
+| Tokens | Helpers | Planning session | Together | A fact |
+|---|---|---|---|---|
+| New: read for the first time, or written | 2,321,000 | 930,000 | 3,251,000 | 12,700 |
+| Read again: the conversation, at every step | 25.9 million | 25.7 million | 51.6 million | 202,000 |
+
+What was read again came to less a fact than in the first hundred, by about a third, since the later work went to fresh helpers in larger tasks. What was new came to more than twice as much a fact. Two second looks and two last readings took about 720,000 of it, and the planning session, whose long conversation was summed up and loaded again on the way, took 930,000. A batch under the new rule from the start needs no second look: a writer, a reader, and a last reader.
+
 **What to watch.** A page's "now" is its writer's, not the reader's. A drawn-out ending that adds color and no fact is a fault.
 
 ## Phases

@@ -1,7 +1,7 @@
 ---
-release: tba
+release: 1053
 date: 2026-12-26
-order: tba
+order: 1095
 accounts: true
 title: "The league is the rating's week"
 labels: [compete]
