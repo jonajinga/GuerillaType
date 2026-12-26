@@ -164,7 +164,7 @@ ${S} g[class]{transition:opacity .4s}
 ${all.map((n) => on("view", [n], `.vo-${n}`, SHOW)).join("")}${on("step", [1], ".vo-more", SHOW)}${on("step", [1], ".vo-less", HIDE)}
 ${CQ.map((q) => on("cone", [q], `.vo-c${q}`, SHOW)).join("")}${on("cone", ["a"], ".vo-ta", SHOW)}${on("cone", ["b"], ".vo-tb", SHOW)}${on("cone", ["d"], ".vo-td", SHOW)}${["a", "b", "c", "d"].map((q) => on("cone", [q], `.vo-p${q}`, SHOW)).join("")}
 ${on("cone", ["e"], ":is(.vo-dusk,.vo-doze)", SHOW)}${on("cone", ["e"], ":is(.vo-noon,.vo-awake)", HIDE)}
-${on("air", ["thread"], ".vo-thread", SHOW)}${on("air", ["cloud"], ".vo-cloud", SHOW)}${on("air", ["cinders"], ".vo-cinders", SHOW)}${on("air", ["none"], ".vo-thread", HIDE)}
+${on("air", ["thread"], ".vo-thread", SHOW)}${on("air", ["cloud"], ".vo-cloud", SHOW)}${on("air", ["cinders"], ".vo-cinders", SHOW)}${on("air", ["0", "none"], ".vo-thread", HIDE)}
 ${on("pipe", [1], ".vo-mouth", SHOW)}${on("pipe", [1], ".vo-short", SHOW)}${on("pipe", [2, 3], ".vo-pipes", SHOW)}${on("pipe", [3], ".vo-side", SHOW)}${on("mark", [1], ".vo-bar", SHOW)}
 ${both("view", "plain", "pipe", [2, 3], ".vo-nconduit", HIDE)}${both("cone", "b", "pipe", [2, 3], ".vo-nconduit")}${both("cone", "b", "pipe", 3, ".vo-nvent")}${both("view", "plain", "mark", 1, ".vo-nbar")}${on("view", ["three"], ".vo-nthree", SHOW)}${on("view", ["fault"], ".vo-nfault", SHOW)}
 ${S}:not([data-view="plain"]) :is(.vo-nconduit,.vo-nvent,.vo-nbar){opacity:0!important}
