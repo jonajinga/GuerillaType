@@ -42,6 +42,7 @@
    selector inside the sheet), onPic(host) (once it is drawn), onAct(act),
    onClose() }. */
 
+import { DYE_PARTS, dyeId } from "../og/dye.js";
 import { previewLabel, playPreview, stopPreview, SOUND_OFF } from "./try-preview.js";
 import { getActive } from "../profiles.js";
 import { itemById, priceOf, forSale, owns, ownedIds, tryOn, depotOf, purchasesOf, cleanTrade, SEASON_NAMES, SEASON_WHEN, GRADE_NAMES, FEATS } from "../engine/depot.js";
@@ -93,6 +94,7 @@ const WHERE = {
   flag: "Flies beside your picture, in place of any other flag.",
   frame: "Frames your picture.",
   bandana: "Ties on your picture.",
+  color: "Colors your bandana, a hat's cloth, or a scarf.",
   look: "Part of your look, not gear: it never counts toward the four.",
   background: "Goes behind your picture and name, at the head of the You page.",
   cursor: "Your cursor in the typing test.",
@@ -108,7 +110,7 @@ export const whereOfGear = (it) => (it.slot === "keyboard" && it.group !== "boar
 
 /* The button that shows a thing before it is yours: on you, or what it
    does when a picture cannot wear it. Null for one with nothing to show. */
-export const tryButton = (id) => { const it = itemById(id); if (!it) return null; if (IN_PICTURE.has(it.slot)) return { label: "Try on", act: "try" }; const l = previewLabel(id); return l ? { label: l, act: "preview" } : null; };
+export const tryButton = (id) => { const it = itemById(id); if (!it) return null; if (IN_PICTURE.has(it.slot) || it.slot === "color") return { label: "Try on", act: "try" }; const l = previewLabel(id); return l ? { label: l, act: "preview" } : null; };
 
 const cores = new WeakMap();
 /* The sheet itself, or null on a page without it. One for the page. */
@@ -311,11 +313,12 @@ export function mountItemSheet(o) {
       return;
     }
     cur = { id, mode: "try" };
-    const wearable = IN_PICTURE.has(it.slot);
-    /* On the stage of the Shop (o.stage), with what is kept on there. */
-    const stage = o.stage, kept = !!stage && stage.has(id);
+    const isColor = it.slot === "color";
+    const wearable = IN_PICTURE.has(it.slot) || isColor;
+    /* On the stage of the Shop (o.stage), with what is kept on there. A color is tried on your own picture alone. */
+    const stage = isColor ? null : o.stage, kept = !!stage && stage.has(id);
     if (kept) trying = true;
-    const r = kept ? { worn: stage.worn(), replaced: [] } : tryOn(stage ? stage.worn() : myWorn(p), id, stage ? [...ownedIds(p), ...stage.ids()] : ownedIds(p));
+    const r = isColor ? { worn: inColor(myWorn(p), id), replaced: [] } : kept ? { worn: stage.worn(), replaced: [] } : tryOn(stage ? stage.worn() : myWorn(p), id, stage ? [...ownedIds(p), ...stage.ids()] : ownedIds(p));
     const price = priceOf(it), bal = o.balanceNow();
     const instead = trying ? r.replaced.map((x) => yourItem(itemById(x))) : [];
     const about = [WHERE[it.slot]], buttons = [];
@@ -350,6 +353,11 @@ export function mountItemSheet(o) {
     if (opening && !trying && it.slot === "effect" && !reducedMotion()) core.play(id, { first: true });
   }
 
+  /* What you wear with a color tried on every part that takes one: the
+     bandana, and the hat or the scarf you wear if its cloth takes color. A
+     Depot bandana is left off, so that the color shows. */
+  const inColor = (worn, id) => { const c = id.replace(/^color-/, ""); return [...worn.filter((x) => !x.startsWith("band-")), ...DYE_PARTS.map((part) => dyeId(part, c))]; };
+
   /* A thing of yours. */
   function ownIt(id, said) {
     const it = itemById(id);
@@ -363,7 +371,8 @@ export function mountItemSheet(o) {
        sold back, nor listed twice, while the listing stands. What was
        earned is never listed. */
     const listed = ACCOUNTS && listedHere(id);
-    const buttons = [on ? { label: isUsed(it) ? "Stop using it" : "Take it off", act: "off" } : { label: isUsed(it) ? "Use it" : "Wear it", act: "wear" }];
+    /* A color is put on a part where your picture is made. */
+    const buttons = [it.slot === "color" ? { label: "Your picture", href: "/you/picture/#bandana" } : on ? { label: isUsed(it) ? "Stop using it" : "Take it off", act: "off" } : { label: isUsed(it) ? "Use it" : "Wear it", act: "wear" }];
     const g = listed || !tradable(id) ? null : giftButton(id, "mine");
     if (g) buttons.push(g);
     if (s.ok && !listed) buttons.push({ label: `Sell for ${n(s.coins)}`, act: "sell" });

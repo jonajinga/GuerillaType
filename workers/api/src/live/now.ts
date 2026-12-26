@@ -10,7 +10,9 @@ import { kindOf, perRunAverage, seasonOf, textKey } from "../../../../src/assets
 import { boardSpec, rankedText } from "../../../../src/assets/js/engine/ranked.js";
 import { toBase64Url } from "../../../../src/assets/js/share/codec.js";
 import { spendDaily } from "./limits.js";
+import { noteRaceCode } from "./codes.js";
 import { ensureRacePast, pastOf } from "./past.js";
+import { AHEAD, aheadOf, noteTrack, trackFor } from "./open-track.js";
 import type { Env } from "../env.js";
 
 /* Race now (release 540; plans/races-more.md, change 3, which was L8).
@@ -221,11 +223,26 @@ export async function raceNow(request: Request, env: Env, ctx: ExecutionContext)
     if (per !== null) pool.push({ ...c, fig: per });
   }
   const mineRows = await env.DB.prepare(`SELECT text_key FROM rating_runs WHERE user_id = ? AND season = ? AND text_key LIKE 't%'`).bind(user.id, season).all<{ text_key: string }>().catch(() => ({ results: [] as { text_key: string }[] }));
-  const pick = chooseText(pool, (mineRows.results ?? []).map((m) => m.text_key), wpm)
-    ?? { board: "words-50", seed: crypto.getRandomValues(new Uint32Array(1))[0]!, recs: [] };
+  const mineKeys = (mineRows.results ?? []).map((m) => m.text_key);
+  /* The open track (open-track.ts): the text a person near this speed
+     began in the last seconds, if they are in their room now, and this
+     person has no rated run on it. The race is this person's own, on
+     that text, with a seat kept for the one ahead and the recordings of
+     that text nearest this speed in the rest, never one of the person
+     who is there in person. */
+  let lead = await trackFor(env, user.id, wpm, now, (w) => bandOf(w, true));
+  if (lead) {
+    const key = keyOf({ board: lead.board, seed: lead.seed } as Cand);
+    if (key === null || mineKeys.includes(key)) lead = null;
+  }
+  const onText = lead ? pool.filter((c) => c.board === lead!.board && c.seed === lead!.seed && c.user_id !== lead!.user_id) : [];
+  const pick = lead
+    ? { board: lead.board, seed: lead.seed, recs: chooseText(onText, [], wpm, RECS - 1)?.recs ?? [] }
+    : chooseText(pool, mineKeys, wpm) ?? { board: "words-50", seed: crypto.getRandomValues(new Uint32Array(1))[0]!, recs: [] };
 
   const startsAt = now + WAIT_MS;
   const code = await makeNowRoom(env, user.id, pick, wpm, startsAt, SEATS);
+  await noteTrack(env, code, lead, pick, wpm, user.id, now);
   return json({ code, joined: false, startsAt }, request, env, { headers: NO_STORE });
 }
 
@@ -248,6 +265,7 @@ export async function makeNowRoom(env: Env, makerId: string, pick: { board: stri
         ...extra, ...(codeOut ? codeOut(code) : []),
       ]);
       await roomOf(env, code).open({ code, kind: "group", cap: seats, board: pick.board, maker: "u:" + makerId, watch, now: { seed: pick.seed, startsAt, ...(onHour ? { onHour } : {}) } });
+      await noteRaceCode(env, code, makerId, ends);
       return code;
     } catch (e) {
       if (!/UNIQUE/i.test(String((e as Error)?.message || e))) throw e;
@@ -314,7 +332,10 @@ export async function recordings(request: Request, env: Env, ctx: ExecutionConte
      many of its racers are left out (past.ts). */
   const past = await pastOf(env, code);
   const shownOut = past ? { ...past, hidden: past.hidden + dropped } : null;
-  return withRanks(json({ board: row.board, seed: row.seed, startsAt: row.starts_at, recs: recsOut, ...(shownOut ? { past: shownOut } : {}) }, request, env, { headers: NO_STORE }), env, true);
+  /* The races ahead on this text (open-track.ts), for the person whose
+     race this is: their page watches them. */
+  const ahead = (await aheadOf(env, code, user.id)).slice(0, AHEAD);
+  return withRanks(json({ board: row.board, seed: row.seed, startsAt: row.starts_at, recs: recsOut, ...(shownOut ? { past: shownOut } : {}), ...(ahead.length ? { ahead } : {}) }, request, env, { headers: NO_STORE }), env, true);
 }
 
 /* POST /live/now/<code>/wait (release 552): Wait longer. A person in a

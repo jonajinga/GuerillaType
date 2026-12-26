@@ -9,7 +9,7 @@
 import { fillDisc } from "../social/person.js";
 import { onMyPicture, shownPicture } from "../social/my-picture.js";
 import { pictureName } from "../social/picture-names.js";
-import { myWorn, OUTFIT_EVENT } from "../social/my-outfit.js";
+import { myWorn, myWornLook, OUTFIT_EVENT } from "../social/my-outfit.js";
 /* Who is signed in, without loading an account module (check-account-card). */
 import { readSessionCache as readSession } from "../util/session-cache.js";
 
@@ -21,7 +21,7 @@ if (disc) {
     const id = shownPicture();
     const s = readSession();
     const handle = (s && s.user && s.user.handle) || "";
-    fillDisc(disc, handle, id, 0, myWorn());
+    fillDisc(disc, handle, id, 0, myWornLook());
     if (value) value.textContent = id ? await pictureName(id) : "None";
   };
   onMyPicture(paint);

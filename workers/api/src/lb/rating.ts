@@ -5,7 +5,7 @@ import { HANDLE_RE, boardHeaders, cacheHeaders, limitClient, limitUser, readJson
 import { FLAG_PREFIX } from "../../../../lib/og/flags.js";
 import {
   BEST_RUNS, D_MAX, D_MIN, blendDifficulty, isFreshBoard, isSeason, isShortBoard, kindOf, observeDifficulty, placeText,
-  priorOf, countedRuns, ratingOf, raceKindOf, runPoints, seasonOf, textKey,
+  priorOf, countedRuns, ratingOf, ratingByDay, raceKindOf, runPoints, seasonOf, textKey,
 } from "../../../../src/assets/js/engine/rating.js";
 import { boardLang, boardSpec, periodEnd, periodOf, periodStart, rankedText, shiftPeriod } from "../../../../src/assets/js/engine/ranked.js";
 import { TICKET_TTL_MS } from "./ticket.js";
@@ -246,7 +246,8 @@ async function isPublic(env: Env, userId: string): Promise<boolean> {
   return !(await optedOut(env, userId, "rating"));
 }
 
-/* GET /rating/me?season= -> { season, current, points, runs, full, place, of, placeText, kinds, best, public } */
+/* GET /rating/me?season= -> { season, current, points, runs, full, place, of, placeText, kinds, best, line, public }
+   `line` is the season's rating by day (engine/rating.js, ratingByDay), from the runs already read. */
 export async function mine(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const { user } = await requireUser(request, env, ctx);
   const nowMs = Date.now();
@@ -256,6 +257,7 @@ export async function mine(request: Request, env: Env, ctx: ExecutionContext): P
   return json({
     season, current: season === seasonOf(nowMs), points: s.rating, runs: s.counted, full: BEST_RUNS,
     place: p.place, of: p.of, placeText: placeText(p.place ?? 0, p.of), kinds: s.kinds, best: s.best,
+    line: ratingByDay(s.runs),
     public: await isPublic(env, user.id),
   }, request, env, { headers: cacheHeaders(true) });
 }

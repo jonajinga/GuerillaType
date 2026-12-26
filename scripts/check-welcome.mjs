@@ -1260,7 +1260,7 @@ if (ONLY.has("AE")) {
 
 /* ---- The page under the first screen ---- */
 const DATA = "../src/_data/", data = async (name) => (await import(`${DATA}${name}.js`)).default;
-const answers = async (hrefs) => { const bad = []; for (const h of new Set(hrefs)) { const r = await fetch(B + h.replace(/#.*/, "")); if (r.status !== 200) bad.push(`${h} ${r.status}`); } return bad; };
+const answers = async (hrefs) => { const bad = []; for (const h of new Set(hrefs)) { const r = await fetch(B + h.replace(/#.*/, ""), { method: "HEAD" }); if (r.status !== 200) bad.push(`${h} ${r.status}`); } return bad; };
 const fig = (n) => Number(n).toLocaleString("en-US");
 
 /* ---- AF ---- */

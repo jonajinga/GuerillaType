@@ -12,13 +12,14 @@ export function localRoom({ game, size, pace, won = false, leadMs = 3000, seed =
   const now = () => { const p = performance.now(); run += (p - base) * rate(); base = p; return run; };
   const start = now() + leadMs, order = orderOf(seed, won);
   const rules = make({ seed, start, order, seats: Array.from({ length: seats(size) }, (_, n) => ({ side: side(n, size), pace, game: n > 0 })) });
-  let hear = () => {}, told = -1, timer = 0;
+  let hear = () => {}, heard = null, told = -1, timer = 0;
   const say = () => { if (rules.s.version !== told) { told = rules.s.version; hear(state(rules)); } };
   const tick = () => { rules.to(now()); say(); if (!rules.s.over) timer = setTimeout(tick, 60 / rate()); };
   return {
     seed, start, order, now, n: 0,
-    begin(fn) { hear = fn; told = -1; tick(); },
-    send(m) { if (rules.s.over) return; act(rules, 0, m, now()); say(); },
-    leave() { clearTimeout(timer); hear = () => {}; },
+    begin(fn, did = null) { hear = fn; heard = did; told = -1; tick(); },
+    /* What the seat did comes back at the room's time, as the service's room sends it. */
+    send(m) { if (rules.s.over) return; const at = now(), took = act(rules, 0, m, at); if (took && typeof took === "object" && heard) heard(0, at, took); say(); },
+    leave() { clearTimeout(timer); hear = () => {}; heard = null; },
   };
 }
