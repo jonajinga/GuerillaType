@@ -60,6 +60,9 @@
 .fkp-pet.is-glad .fkp-lid{transform:scaleY(1)}
 .fkp-hop{transform-box:fill-box;transform-origin:center bottom}
 .fkp-pet.is-glad .fkp-hop{transform:translateY(-10px) scale(1.06,.96)}
+/* Word and picture: a part of a thing shows once its key is right (firstkeys/words.js). */
+.fkw{opacity:0;transform:scale(.5);transform-box:fill-box;transform-origin:center bottom}
+.fkw.is-on{opacity:1;transform:none}
 .fkp-way{fill:none;stroke:var(--p-path);stroke-linecap:round;stroke-dasharray:2 30}
 .fkp-stop{cursor:pointer}
 /* On the path a lantern hangs still: a stop is a button, and a button keeps its size. */
@@ -76,6 +79,7 @@
   .fkp-warms,.fkp-cools{transition:opacity .8s}
   .fkp-body,.fkp-rib{transition:fill .4s}
   .fkp-on{transition:opacity .5s}
+  .fkw{transition:opacity .45s,transform .5s cubic-bezier(.3,1.4,.5,1)}
   .fkp-tentlit{transition:opacity 1s}
   .fkp-hang{transition:transform .35s}
   .fkp-head{transition:transform .6s cubic-bezier(.3,1.5,.5,1)}
