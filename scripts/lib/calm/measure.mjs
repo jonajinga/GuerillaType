@@ -47,6 +47,15 @@
  *   order counts as one control, its own box. Any other marked container
  *   counts every member, and is listed in badGrids, which fails the gate.
  *
+ *   A day's list. A list (ol or ul) marked [data-calm-list] with a name,
+ *   whose every item shown has one title that opens it (a summary that
+ *   holds a heading), each in the Tab order, counts its titles as one
+ *   control in the first screen: how many fit there rests on how long
+ *   the day's news is, not on the page. Each title is still measured
+ *   for its size, and anything else in the list still counts. A list
+ *   that fails any of this counts every title, and is listed in
+ *   badLists, which fails the gate.
+ *
  *   First screen. The controls with at least half their target inside
  *   the window before any scrolling. */
 
@@ -501,6 +510,16 @@ export function measureInPage({ content = [], cardRules = null, scope = null, ba
     return !(role && !PRESSED.includes(role) && !el.matches(NATIVE)) && !el.closest("[inert]");
   };
   const targets = [], inGrid = new Set(), badGrids = [];
+  const listOf = new Map(), badLists = [];
+  for (const g of root.querySelectorAll("[data-calm-list]")) {
+    if (!shownBox(g) || g.closest("[inert]")) continue;
+    const items = [...g.children].filter((li) => shownBox(li));
+    const titles = items.map((li) => [...li.querySelectorAll("summary")]);
+    const by = (g.getAttribute("aria-labelledby") || "").split(/\s+/).map((id) => (document.getElementById(id) || {}).textContent || "").join("").trim();
+    const good = /^[OU]L$/.test(g.tagName) && !g.getAttribute("role") && !!((g.getAttribute("aria-label") || "").trim() || by) && items.length > 0
+      && titles.every((t) => t.length === 1 && t[0].tabIndex >= 0 && pressable(t[0]) && !!t[0].querySelector("h2, h3, h4"));
+    if (good) for (const [t] of titles) listOf.set(t, g); else badLists.push(nameOf(g));
+  }
   for (const g of root.querySelectorAll("[data-calm-grid]")) {
     const box = shownBox(g);
     if (!box || g.closest("[inert]")) continue;
@@ -571,7 +590,7 @@ export function measureInPage({ content = [], cardRules = null, scope = null, ba
   const meet = (a, b) => Math.min(a.r, b.r) - Math.max(a.l, b.l) > 0.5 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 0.5;
   const smallList = [];
   let first = 0;
-  const firstBy = new Map();
+  const firstBy = new Map(), listsSeen = new Set();
   for (const x of targets) {
     let small = false, w = x.w, h = x.h, why = "";
     if (x.lines) {
@@ -586,6 +605,8 @@ export function measureInPage({ content = [], cardRules = null, scope = null, ba
     const iw = Math.min(x.r, vw) - Math.max(x.l, 0), ih = Math.min(x.b, vh) - Math.max(x.t, 0);
     if (iw > 0 && ih > 0 && iw * ih >= (x.w * x.h) / 2) {
       if (x.el.closest(KEYBOARD)) { keyboard.controls++; continue; }
+      const list = listOf.get(x.el);
+      if (list) { if (listsSeen.has(list)) continue; listsSeen.add(list); }
       first++;
       const part = x.el.closest("dialog, header, nav, footer, main, aside");
       const where = part ? nameOf(part) : "body";
@@ -658,6 +679,7 @@ export function measureInPage({ content = [], cardRules = null, scope = null, ba
     found,
     seen: { controls: targets.length, contentWords },
     badGrids,
+    badLists,
     worst: {
       small: grouped(smallList, (a, b) => Math.min(a.w, a.h) - Math.min(b.w, b.h) || a.w * a.h - b.w * b.h, keep),
       tiny: grouped(tinyList, (a, b) => a.px - b.px, keep),
