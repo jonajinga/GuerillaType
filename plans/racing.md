@@ -132,10 +132,15 @@ Built, each on a branch of its own from the release train, and joined by the coo
 | Release 994 | A finished run never reads an impossible speed; the room passes on no time shorter than it saw | Top speed shown is held under 400 wpm in the gate |
 | RC2, the page behind the link | `/d/<code>` lists who is in a race above Join the race; migration 0129, `play_codes`, and `GET /codes/<code>`, the frame both plans build into | One lookup says what a code is |
 | RC2, a visitor makes | Make a race with no account: a row with a scrambled mark of the visit, ten a day from a network, then the check | 1.3 s from the press to the room |
+| RC4, the open track | A Race now's text stays open 20 seconds to the next person near that speed; the earlier racer is on the later one's track by their own clock, named as here and begun earlier; no finish waits | Works in two browsers; migration 0131 |
 
 RC2 is whole with the last row. What changed from the table above as it was built: the page behind the link took a migration (0129), which the table said RC2 would not need; a visitor's race has no open duel behind it, so the room's facts say so and the page offers Race now in place of the recorded duel; and the visitor's count is ten free and sixty in all, with the check between.
 
-Next, in order: RC4 (the open track), then the rest of RC1, RC3, and RC5 to RC9.
+RC4 was built otherwise than section 5 and the table say. The later person does not join the earlier one's room: each keeps a room of their own, and the later page watches the earlier race over a second socket, as anyone may watch a race. No rule of a room changed and no message an older page reads; a room gained only that a watcher who comes to a race under way is sent the round's positions so far. Joins by a code are counted apart from making: 40 a day from one network, then the check, none past 200.
+
+Not yet built of section 5: a visitor's Race now on the open track, and Asking, which comes after RC3 and needs a board first, since it puts a line before a person who did not ask for one.
+
+Next, in order: the rest of RC1, then RC3, then Asking, and RC5 to RC9.
 
 ## 7. What a cheat or an attacker would try
 
