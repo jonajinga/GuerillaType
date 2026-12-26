@@ -3,8 +3,9 @@
 
    Three parts and no press needed: what it is (its name, how many texts,
    how long is left), who is in it (the standings, a row a person, in
-   place of a race's seats), and one black button. The button reads Join,
-   and Start for its maker; Next text for someone in it with a text not
+   place of a race's seats), and one black button. For a visitor it reads
+   Sign in, and comes back here. Signed in it reads Join, and Start for
+   its maker; Next text for someone in it with a text not
    typed yet; and Again when every text is typed, which brings the text
    they scored least on. It leads straight to the text: the run's ticket
    puts the person in (pages/ranked-run.js). The link stands under the
@@ -17,6 +18,7 @@ import { duelUrl } from "../social/open-duels.js";
 import { leftShort } from "../lb/reset-text.js";
 import { personRow } from "../social/people-row.js";
 import { qrSvg } from "../og/qr.js";
+import { signedInHandle } from "../social/add-friend.js";
 
 const $ = (id) => document.getElementById(id);
 export const COPIED_KEY = "gt-comp-copied";
@@ -63,8 +65,13 @@ export function competitionView(code, c, { show, status }) {
 
   const step = nextStep(c);
   const a = $("od-join");
-  a.href = `/practice/?ranked=${encodeURIComponent(step.text)}&comp=${encodeURIComponent(code)}`;
-  a.textContent = step.label;
+  /* A visitor learns here, not at the run, that typing in it takes an
+     account: the button reads Sign in, and the account page comes back
+     to this competition when it is done (pages/account-panel.js,
+     returnPath), so the code is not lost on the way. */
+  const visitor = !signedInHandle();
+  a.href = visitor ? `/you/account/?from=${encodeURIComponent(`/d/${code}`)}` : `/practice/?ranked=${encodeURIComponent(step.text)}&comp=${encodeURIComponent(code)}`;
+  a.textContent = visitor ? "Sign in" : step.label;
   a.removeAttribute("aria-label");
   a.hidden = false;
 

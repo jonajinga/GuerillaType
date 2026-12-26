@@ -15,9 +15,11 @@
         points by now. Their run puts them in.
      D. In it, the page marks their row, reads Next text, and has Leave;
         Leave takes the row out and the button reads Join again.
-     E. A visitor with the link sees the name and the standings, and no
-        Make a competition on Compete's page; a code that is no code is
-        answered in the field's own words.
+     E. A visitor with the link sees the name and the standings, and one
+        black button, Sign in, which comes back to the same competition
+        with the account made, where it reads Join; and no Make a
+        competition on Compete's page. A code that is no code is answered
+        in the field's own words.
 
    BASE_URL on localhost (127.0.0.1 is another site to a cookie).
      BASE_URL=http://localhost:8765 npm run competition */
@@ -150,10 +152,27 @@ try {
   await V.goto(`${B}/d/${code}`, { waitUntil: "load" });
   await settled(V);
   v = await page(V);
-  chk(v.title.length > 0 && v.rows.length === 1 && v.button === "Join" && !v.leave && !v.sideways, "a visitor with the link sees its name and standings", JSON.stringify([v.title, v.rows.length, v.button]));
+  const back = `/you/account/?from=${encodeURIComponent(`/d/${code}`)}`;
+  chk(v.title.length > 0 && v.rows.length === 1 && !v.leave && !v.sideways, "a visitor with the link sees its name and standings", JSON.stringify([v.title, v.rows.length]));
+  chk(v.button === "Sign in" && v.href === back && v.black === 1, "and the one black button reads Sign in, to the account page with the way back", JSON.stringify([v.button, v.href, v.black]));
   await V.goto(`${B}/menu/compete/`, { waitUntil: "load" });
   const out = await V.evaluate(() => { const vis = (e) => !!e && e.getClientRects().length > 0; return { make: vis(document.querySelector("[data-compete-make]")), code: vis(document.querySelector("#cf-code")) }; });
   chk(!out.make && out.code, "and on Compete's page has the field, and no Make a competition", JSON.stringify(out));
+  await V.goto(`${B}/d/${code}`, { waitUntil: "load" });
+  await settled(V);
+  /* The walk: signed out, the code, an account made, back on the
+     competition, Join. The account page asks for the link with the way
+     back it was given; the local service hands the link over. */
+  await Promise.all([V.waitForURL(/\/you\/account\/\?from=/, { timeout: 20000 }), V.click("#od-join")]);
+  const from = await V.evaluate(async () => (await import("/assets/js/pages/account-panel.js")).returnPath());
+  chk(from === `/d/${code}`, "the account page keeps the way back", String(from));
+  const { devLink } = await V.evaluate(async ([api, r]) => (await fetch(`${api}/auth/email`, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: "comp-v@example.com", redirect: r, token: "" }) })).json(), [service.api, from]);
+  await V.goto(devLink, { waitUntil: "load" });
+  await Promise.all([V.waitForURL(new RegExp(`/d/${code}`), { timeout: 20000 }), V.click("button[type=submit]")]);
+  await V.waitForFunction(() => !!localStorage.getItem("tt:session.v1"), null, { timeout: 15000 });
+  await settled(V);
+  v = await page(V);
+  chk(v.button === "Join" && /\/practice\/\?ranked=q-/.test(v.href) && v.black === 1, "with the account made, the visitor is back on the competition, and the button reads Join", JSON.stringify([v.button, v.href]));
 } catch (e) {
   chk(false, "the gate ran to its end", String((e && e.stack) || e).slice(0, 600));
 } finally {

@@ -18,7 +18,7 @@ Under Play, Compete's page lists what is on now, each a press from its run: the 
 
 ### A competition
 
-**Make a competition**, under Play on Compete's page, makes one in a press: five medium quotes, open for a day, with a name the site makes up. Its link is copied as it is made, and its page has Share the link, Copy the link, and a code to scan. Anyone with the link, or with its code typed into **Have a code?**, can open the page; an account is needed to type in it.
+**Make a competition**, under Play on Compete's page, makes one in a press: five medium quotes, open for a day, with a name the site makes up. Its link is copied as it is made, and its page has Share the link, Copy the link, and a code to scan. Anyone with the link, or with its code typed into **Have a code?**, can open the page. Typing in it takes an account: for a visitor the page's button reads Sign in, and comes back to the competition afterward.
 
 The page lists who is in it, by points. Its button reads Start for you and Join for the others, then Next text until you have typed all five, then Again, which brings the text you scored least on. Each text is a ranked run on that quote's own board, and its points are the ones your rating counts. Your score is the sum of your best points on each text, and whoever reached a score first is placed ahead of anyone level. You can have three competitions open at a time. **Leave** takes you out and deletes your score there.
 
