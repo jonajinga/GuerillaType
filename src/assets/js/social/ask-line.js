@@ -13,11 +13,16 @@
    whose asks then reach the Inbox alone; and a line from one person is
    shown once in ten minutes at most, whatever was answered.
 
-   HOW IT HEARS. It asks the Inbox's count (GET /inbox/count, which the
-   dot on You asks for already) every half minute while the page is in
-   view and no run is on, and reads the Inbox only when the count has
-   risen. Nothing is asked while you type, in a tab out of view, or
-   signed out.
+   HOW IT HEARS. Each asking is a call to the service, and those are
+   counted by the day, so it asks sparingly. It asks the Inbox's count
+   (GET /inbox/count, which the dot on You asks for at most once every
+   two minutes) once a minute, and only in a tab in view where a key or
+   a pointer has moved in the last five minutes; at once when the tab
+   comes back into view; and once when a run ends, if a minute has
+   passed. It reads the Inbox only when the count has risen. Nothing is
+   asked during a run, in a tab out of view, on a page that holds a
+   socket for a room or a race, or signed out. An ask stands for 90
+   seconds, so that a person who is there sees it in time.
 
    A SCREEN READER hears the line politely, once, when it comes: the
    place for it is on the page from the start, as a status, and nothing
@@ -30,8 +35,12 @@
 import { readSession } from "../auth/session.js";
 import { childsPlace } from "../room.js";
 
-const EVERY_MS = 30_000;
-const FRESH_MS = 2 * 60_000;
+const EVERY_MS = 60_000;
+/* A person who has not touched a key or a pointer for this long is not asked for. */
+const HERE_MS = 5 * 60_000;
+/* The least time between two askings, when a tab comes back into view again and again. */
+const FLOOR_MS = 10_000;
+export const FRESH_MS = 90_000;
 export const NOT_NOW_MS = 60 * 60_000;
 export const ONCE_MS = 10 * 60_000;
 const CODE = /^[A-Z0-9]{4}-[A-Z0-9]{4}$/;
@@ -59,7 +68,8 @@ export async function bootAskLine() {
   const s = readSession();
   const uid = s && s.user && s.user.id;
   const main = document.getElementById("main");
-  if (!uid || !main || childsPlace() || OWN_PAGES.has(document.body.dataset.page)) return;
+  /* A page with a socket for a room or a race is in that room, and asks nothing. */
+  if (!uid || !main || childsPlace() || OWN_PAGES.has(document.body.dataset.page) || /[?&](live|room|watch)=/.test(location.search)) return;
   try { const p = ((await import("../profiles.js")).getActive() || {}).preferences || {}; if (p.raceAskLine === false) return; } catch { return; }
 
   const box = document.createElement("div");
@@ -99,8 +109,13 @@ export async function bootAskLine() {
     gone = setTimeout(clear, left);
   }
 
-  async function look() {
-    if (document.hidden || running() || shown) return;
+  let touched = Date.now(), asked = 0;
+  const touch = () => { touched = Date.now(); };
+  for (const t of ["keydown", "pointerdown", "pointermove"]) window.addEventListener(t, touch, { passive: true, capture: true });
+  async function look(back = false) {
+    const now = Date.now();
+    if (document.hidden || running() || shown || now - touched > HERE_MS || now - asked < (back ? FLOOR_MS : EVERY_MS - 2000)) return;
+    asked = now;
     let n = -1;
     try {
       const api = await import("../net/inbox-api.js");
@@ -120,7 +135,7 @@ export async function bootAskLine() {
   /* A run ends: an ask that came during it shows now, if it is fresh; the count is asked for once, since none was asked during the run. */
   new MutationObserver(() => { if (running()) return; if (waiting) { const a = waiting; waiting = null; show(a); } else look(); }).observe(document.body, { attributes: true, attributeFilter: ["data-running"] });
   let timer = 0;
-  const start = () => { clearInterval(timer); look(); timer = setInterval(look, EVERY_MS); };
-  document.addEventListener("visibilitychange", () => (document.hidden ? clearInterval(timer) : start()));
-  if (!document.hidden) start();
+  const start = (back) => { clearInterval(timer); look(back); timer = setInterval(look, EVERY_MS); };
+  document.addEventListener("visibilitychange", () => (document.hidden ? clearInterval(timer) : start(true)));
+  if (!document.hidden) start(true);
 }

@@ -9,8 +9,8 @@
    Loaded by main.js in builds with accounts, and only while the session
    cache says somebody is signed in, so a visitor sends nothing. The
    count is asked for here at most once every two minutes per tab
-   (sessionStorage); social/ask-line.js asks it again about twice a
-   minute while the page is in view and no run is on, and the Inbox page writes it as it marks the inbox
+   (sessionStorage); social/ask-line.js asks it again once a minute
+   while the page is in view, in use, and no run is on, and the Inbox page writes it as it marks the inbox
    seen (setNoticeCount). An account service from before release 35
    answers 404: then nothing shows and nothing is asked again for half
    an hour. Any other failure shows nothing.
