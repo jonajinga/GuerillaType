@@ -15,7 +15,7 @@ pageSlug: courses
     before that there is no check to come back. -#}
 {% import "partials/apple.njk" as apple %}{% import "partials/drawing.njk" as drawing %}
 <div class="subjects">
-{{ apple.title("Subjects", { back: "Learn", backHref: "/menu/learn/", lede: "Each sentence you type draws part of the picture.", more: ["A short check follows. It comes back in two days, and again a week after that."], info: { label: "About subjects", guide: "subjects", tip: true } }) }}
+{{ apple.title("Subjects", { back: "Learn", backHref: "/menu/learn/", lede: "Each sentence you type draws part of the picture.", info: { label: "About subjects", guide: "subjects", tip: true } }) }}
 <div class="subjects__list">
 {%- for s in subjects %}
 <details class="subject" data-subject="{{ s.id }}"{% if subjects.length == 1 %} open{% endif %}>
