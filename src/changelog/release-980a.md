@@ -1,7 +1,7 @@
 ---
-release: tba
-date: 2026-12-25
-order: 0
+release: 980a
+date: 2026-12-26
+order: 1035
 title: "The keys have the letters of your words"
 labels: [games, languages]
 ---

@@ -17,7 +17,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Measured against the train without this release. A key typed on a computer: over three runs by turns and 16 ways of typing, the slowest key in a hundred takes 0.75 ms with it and 0.77 without. The first paint on a phone, the median of nine on a processor slowed four times and a slow network: the front page 2,252 ms from 2,244, and a lesson 2,464 from 2,444; the largest thing on the page 2,420 from 2,364, and 2,620 from 2,552. Nothing more moves as they load.
 - Left with the device's keyboard: an answer typed in a course unit, search, and every form. First keys has large drawn keys of its own to press.
 
-## Release tba (keys-letters): the keys have the letters of the words (2026-12-25)
+## Release 980a: the keys have the letters of the words (2026-12-26)
 
 - A fault of release 980, found on the live site by the coordinating session: Russian, Ukrainian, and Greek words came over QWERTY, and the list of layouts did not offer theirs. Each game told the keyboard it needed a to z, whatever its words were.
 - A round's keys are chosen by the letters of its own words (`roundKeys` in `games/shell.js`, `keysForRound` in `keyboards/touch-choice.js`): the person's layout if it types them all, else the one made for the language, else the first of its script, else the device's own keyboard. The choice is made in the tap that starts the round, from the words the start screen has read; where they came late, it is made again before the count.
@@ -30,6 +30,8 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 ## The sync card keeps its reason (2026-12-26)
 
 - When a profile is removed because it was deleted on another device, the card's sentence stays, though the same cycle's upload comes a moment later. "1 uploaded" used to take its place, which `sync-e2e` saw on a busy machine.
+- The rank's patch shows beside the whole body in You's head while a nameplate is worn. It was drawn on the round picture, which has been hidden there since the body stands alone; `one-insignia` found it.
+- `game-typing`, `game-sounds`, and `small-details` ask only for a page's head when they want to know whether it is there. A whole page left unread could end the check halfway with an error of the fetching code.
 - `auto-advance` asks for the present words of the hint about a physical keyboard.
 
 ## Release 994: a finished run never reads 900,000 wpm (2026-12-25)
