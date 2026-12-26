@@ -259,6 +259,7 @@ export function runGame(game) {
       const id = formOf(b.dataset.gxMode);
       const on = id === mode;
       b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.tabIndex = on ? 0 : -1;
       const block = game.modeBlocked && game.modeBlocked(id, { readBest });
       b.toggleAttribute("data-blocked", !!block);
       const slot = b.querySelector("[data-gx-best]");
@@ -339,7 +340,19 @@ export function runGame(game) {
     placeLast = placeIn.value === "surprise" ? from[Math.floor(Math.random() * from.length)] : placeIn.value;
     return placeLast;
   }
-  el.modes.forEach((b) => b.addEventListener("click", () => choose(b.dataset.gxMode)));
+  el.modes.forEach((b) => {
+    b.addEventListener("click", () => choose(b.dataset.gxMode));
+    /* The row is one Tab stop: the arrow keys, Home and End move and choose. */
+    b.addEventListener("keydown", (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+      const row = [...el.modes].filter((x) => x.getClientRects().length), i = row.indexOf(b);
+      const to = { ArrowRight: (i + 1) % row.length, ArrowLeft: (i + row.length - 1) % row.length, Home: 0, End: row.length - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      choose(row[to].dataset.gxMode);
+      row[to].focus();
+    });
+  });
   function choose(tab) {
     mode = formOf(tab);
     paintModes();

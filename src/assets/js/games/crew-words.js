@@ -24,7 +24,7 @@ export const LEGS = [
 /* The game's words on screen and for a screen reader. Braces mark a slot
    the game fills. */
 export const LINES = {
-  rule: "Type your order to call it. Type a control to work it.",
+  rule: "Type orders to call them, controls to work them.",
   /* Said as a run begins, before the rule: `one` in One at a time. */
   start: { read: "Each order is read out.", one: "Each order waits for you." },
   labels: {

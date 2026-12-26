@@ -16,7 +16,7 @@
         for more than 12 parts in 100 of its time. Today's run, dealt by
         the day, keeps the same bands at 20, 40, 80 and 110.
      4b. Today's run: a day deals the same panels and events, and the same
-        orders in the same order, to typists of any speed, and another day
+        person's orders in the same order in its first two legs, to typists of any speed, and another day
         others. One at a time: whole runs, one of them very slow, with one
         order in play, no clock, no fall, no word lost, and every run made.
    In a browser, at 1440 and at 390:
@@ -35,7 +35,9 @@
         practice; nothing is asked of a board.
     14. One at a time in the page, played slowly to its end: one order in
         play, nothing runs out or falls, every line is spoken whole and
-        once, and its best is kept under its own key.
+        once, and its best is kept under its own key. A run made earns The
+        mail is in. Shift and Enter say again the order, the call, or all
+        hands' word, and count as no key.
 
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-crew.mjs */
 import { chromium } from "./lib/gate-browser.mjs";
@@ -335,6 +337,16 @@ for (const view of [WIDE, PHONE]) {
   const paces = [];
   for (const m of ["daily", "one", "mail"]) { await p.click(`[data-gx-mode="${m}"]`); paces.push(await p.evaluate(() => !document.getElementById("gx-pace").hidden)); }
   chk(paces.join() === "true,false,true", `${view.width}: One at a time has no pace, and the others have`, paces.join());
+  /* The row of modes is one Tab stop, and the arrows move and choose. */
+  const row = () => p.evaluate(() => { const b = [...document.querySelectorAll("[data-gx-mode]")]; return `${b.filter((x) => x.tabIndex === 0).map((x) => x.dataset.gxMode)} ${b.filter((x) => x.getAttribute("aria-pressed") === "true").map((x) => x.dataset.gxMode)} ${document.activeElement?.dataset?.gxMode || ""} ${window.__ttGame.mode}`; });
+  await p.focus('[data-gx-mode="mail"]');
+  const went = [];
+  for (const k of ["ArrowRight", "ArrowRight", "ArrowRight", "ArrowLeft", "Home", "End"]) { await p.keyboard.press(k); went.push(await row()); }
+  chk(went.join() === ["daily", "one", "mail", "one", "mail", "one"].map((m) => `${m} ${m} ${m} ${m}`).join(), `${view.width}: Left, Right, Home and End move and choose along the modes`, went.join(" | "));
+  await p.keyboard.press("Tab");
+  const past = await p.evaluate(() => !document.activeElement?.dataset?.gxMode);
+  await p.keyboard.press("Shift+Tab");
+  chk(past && (await row()) === "one one one one", `${view.width}: Tab stops at the modes once, on the one chosen`, await row());
   chk(!errors.length, `${view.width}: no console errors`, errors.join(" | "));
   await ctx.close();
 }
@@ -840,6 +852,38 @@ console.log("\n## 14. One at a time");
   chk(m.highScore === e.score && e.score > 0 && m.rounds === 1 && m.bestCount === 5 && !m.topPace && Object.keys(e.modes).join() === "crew-one", "its best is kept under crew-one, with no pace", JSON.stringify(e.modes));
   const [clean, calls] = (e.stats["Clean calls"] || "").split(" of ").map(Number);
   chk(calls - clean === 1 && !("Pace" in e.stats) && e.row === "You", "the card counts the call with a wrong key as not clean, and names no pace", JSON.stringify({ stats: e.stats, row: e.row }));
+  const earned = await p.evaluate(() => ((JSON.parse(localStorage.getItem("tt:profiles") || "[]")[0] || {}).achievements || []).map((x) => (typeof x === "string" ? x : x.id)));
+  chk(m.wins === 1 && earned.includes("crew-mail"), "a run made earns The mail is in", earned.join());
+  chk(!errors.length, "no console errors", errors.join(" | "));
+  await ctx.close();
+}
+{
+  /* Say it again, at each of the three things that can wait. */
+  const { ctx, p, errors } = await open({ mode: "one", rate: 6 });
+  const heard = {}, broke = [];
+  const t0 = Date.now();
+  while (Date.now() - t0 < 200000 && Object.keys(heard).length < 4) {
+    const s = await snap(p);
+    if (s.state !== "play" || s.over) break;
+    const at = await p.evaluate(() => { const S = window.__ttCrew.run, o = S.orders[0]; return S.rest > 0 ? null : S.hands ? (S.hands.seats[0].landed ? null : { kind: "hands", line: `All hands. Type ${S.hands.word}.` }) : !o ? null : o.caller === 0 ? (o.called ? null : { kind: "order", line: `New order for you: ${o.text}.` }) : o.rang ? { kind: "ring", line: `The ${o.control.name} rang. Set it to ${o.control.settings[o.setting]}.` } : { kind: "call", line: `A call on the line for anyone: ${o.text}.` }; });
+    if (at && !heard[at.kind]) {
+      /* An order half typed, or a machine: what is typed stays. */
+      if (at.kind === "order") await p.keyboard.type(s.order.text.slice(s.order.typed, 7));
+      if (at.kind === "hands") await p.keyboard.type(s.hands.word.slice(0, 2));
+      await p.waitForTimeout(1200);
+      const look = () => p.evaluate(() => { const x = window.__ttGame.snapshot(); return JSON.stringify({ score: x.score, wrong: x.wrong, right: x.right, order: x.order?.typed, hands: x.hands?.typed, target: x.target, panel: x.panel.map((c) => [c.at, c.typed]) }); });
+      const before = await look();
+      await p.evaluate(() => { window.__gtLive.length = 0; });
+      await p.keyboard.press("Shift+Enter");
+      await p.waitForTimeout(1200);
+      const live = await p.evaluate(() => window.__gtLive.slice()), after = await look();
+      heard[at.kind] = live.join(" ");
+      if (live.join(" ").trim() !== at.line) broke.push(`${at.kind}: said ${JSON.stringify(live)}, not ${at.line}`);
+      if (before !== after) broke.push(`${at.kind}: ${before} became ${after}`);
+    }
+    await turn(p);
+  }
+  chk(Object.keys(heard).length === 4 && !broke.length, "Shift and Enter say again an order, a call that rang, one in fog, and all hands' word, and nothing typed or counted changes", broke.join(" | ") || JSON.stringify(heard));
   chk(!errors.length, "no console errors", errors.join(" | "));
   await ctx.close();
 }

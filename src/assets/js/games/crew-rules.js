@@ -63,7 +63,7 @@ export const RULES = Object.freeze({
 });
 
 /* Today's run (plans/crew-game.md, section 5): the draws of a UTC day
-   ("2026-12-26"), the same for everyone, for voyage()'s `deal`. Each part
+   ("2026-12-26"), the same deal for everyone, for voyage()'s `deal`. Each part
    of a run has draws of its own by its name, so what one person does with
    their hands never moves what is dealt next. */
 export const dayDeal = (day) => (part) => seeded(hash(`crew-daily-v1:${day}:${part}`));
@@ -223,7 +223,7 @@ export function voyage({ seats, deck, hands, solo = false, legs = 5, startLeg = 
   const crowded = (caller) => R.LINE_HOLD && seats.some((_, i) => i !== caller && s.orders.filter((o) => o.caller !== i).length >= lineMost());
 
   /* A dealt run, for one person with game seats: three queues a leg, so
-     that everyone meets the same orders in the same order, however fast
+     that everyone is dealt from the same queues in the same order, however fast
      they are: the orders the person calls, the crew's calls for the person's
      panel, and the calls the crew make to one another. No control is in
      two of them, and each goes round its own, so an order is hardly ever

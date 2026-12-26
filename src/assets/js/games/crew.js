@@ -14,8 +14,8 @@
    stand on the stage, and the typing field is there for a phone and a
    screen reader and is not seen.
 
-   Three modes. Mail run; Today's run, one deal a day, the same for
-   everyone, whose first run of the day counts and a later one is practice,
+   Three modes. Mail run; Today's run, a new deal each day, the same deal
+   for everyone, whose first run of the day counts and a later one is practice,
    as Typing Golf's daily course has it; and One at a time, with one order
    in play, which waits, and no clock anywhere. */
 
@@ -667,6 +667,25 @@ export default {
       sky.prepare(S.leg).then(() => { if (stage.isConnected) { draw(0); draw(0); } });
     }
 
+    /* One at a time: Shift and Enter say again what waits, as they do in
+       Dictation (pages/dictation-run.js). Taken before the shell hears it,
+       so it is no key of the round: not typed, not wrong, not in the log. */
+    function sayAgain() {
+      const h = S.hands?.seats[0], o = S.orders[0];
+      if (h) { if (!h.landed) announce(fill(LINES.live.allHands, S.hands.word)); }
+      else if (o && o.caller === 0) { if (!o.called) announce(fill(LINES.live.newOrder, o.text)); }
+      else if (o) announce(o.rang ? fill(LINES.live.rang, o.control.name, o.control.settings[o.setting]) : fill(LINES.live.onLine, o.text));
+      if (run.live.length) paintPage();
+    }
+    const input = one && arena ? arena.querySelector(".gx-input") : null;
+    const againKey = (e) => {
+      if (e.key !== "Enter" || !e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (!e.repeat && arena.closest("[data-state]")?.dataset.state === "play") sayAgain();
+    };
+    if (input) { input.addEventListener("keydown", againKey, { capture: true }); input.setAttribute("aria-keyshortcuts", "Shift+Enter"); }
+
     paintPage();
     /* For the gates. Anyone may read the run, as a copy, as window.__ttGame
        is read. Only a driven browser (navigator.webdriver) is handed what can
@@ -752,6 +771,7 @@ export default {
       },
       destroy() {
         delete window.__ttCrew;
+        if (input) { input.removeEventListener("keydown", againKey, { capture: true }); input.removeAttribute("aria-keyshortcuts"); }
         if (sized) sized.disconnect();
         if (roomy) roomy.disconnect();
         sky.close();
