@@ -98,3 +98,12 @@ Branch `task/fire-tonight`, from `task/train-14` with the icon session's `task/i
 ## Owed to other sessions, after step 4
 
 `lib/og/figure.js`: a pulling pose from the side (`pose: "pull"`, a `lean` in degrees, points for hands and feet) and a side body in each character's own fur, for Tug of War. The bout session's own drawing is in `art/bout/tug-stage.js`, `puller()`; take its proportions.
+
+## How to time a stage (noted December 26, 2026)
+
+A correction from the word games' session, sent on by the coordinating session, for any later work on sharpness or speed:
+
+- A key every 110 ms exactly can fall in step with a stage that draws in turns, and then a slower stage reads as a quicker one. Use uneven gaps of 70 to 190 ms, with the same gaps and the same words for the old and the new in each round, and slow the machine before the page loads.
+- On a slow device many layers over one another cost more than one sheet. Keep many layers for quick devices, and give a slow one a single sheet at 1.5 in fewer frames. The slow state is counted for flashes as well.
+
+My earlier first-key figures (the summit against the river) used even gaps, so read them as rough.
