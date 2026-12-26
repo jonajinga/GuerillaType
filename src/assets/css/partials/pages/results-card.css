@@ -889,3 +889,7 @@
 .results-pointer{position:fixed;z-index:40;left:50%;bottom:calc(var(--pointer-lift, 0px) + var(--space-3) + env(safe-area-inset-bottom));transform:translateX(-50%);display:inline-flex;align-items:center;min-height:44px;max-width:calc(100vw - 2 * var(--space-4));box-sizing:border-box;padding:.5rem 1.1rem;border-radius:999px;background:var(--fg-0);color:var(--bg-0);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);text-decoration:none;box-shadow:0 4px 16px color-mix(in oklab, #000 18%, transparent)}
 .results-pointer[hidden]{display:none}
 .results-pointer:focus-visible{outline:2px solid var(--ring,var(--accent));outline-offset:3px}
+/* The room of what a run earned, until the card's parts have come
+   (practice-boot.js, quickCard). */
+.results__room{min-height:44px;width:100%}
+.results__room--first{min-height:100px}

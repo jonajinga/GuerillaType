@@ -10,9 +10,6 @@
 import { poemHref } from "../engine/poem-id.js";
 import { reducedMotion } from "../util/motion.js";
 import { afterClose } from "../util/close-after-fade.js";
-import { countUp, COUNT_MS } from "../fx/count-up.js";
-import { celebrateBest, stopFireworks, showAgain, fetchFireworks } from "../fx/best-fireworks.js";
-import { offerAccount } from "../social/account-invite.js";
 import { sendRecord, siteTextKey, typicalSpeed, pbToday, othersLine } from "../engine/site-totals.js";
 import { readLog, PIECE_MS } from "../engine/active-time.js";
 import { FLAG_WPM, PASSAGE_SECONDS, PASSAGE_CHARS, DICTATION_CHARS, HARD_WORDS_DRILL } from "../engine/limits.js";
@@ -22,9 +19,7 @@ import { readOnce } from "../engine/text-once.js";
 import { readCustomLength, customLine, hintLine } from "../engine/custom-length.js";
 import { zenBestLine } from "../engine/zen-bests.js";
 import { reportService, markRunPoints } from "../service-report.js";
-import { percentileLikely } from "../lb/percentile.js";
 import { runBookKey, cardLine, SITE_BOOK_PATH } from "../engine/site-book.js";
-import { sendEvent, makeEvent, stageJustPassed } from "../engine/ticker.js";
 import { runMissedWord, listLanguage, everyoneWords, personLanguage } from "../engine/missed-words.js";
 import { createEndurance } from "./endurance-run.js";
 import { createDictation } from "./dictation-run.js";
@@ -93,7 +88,6 @@ import { showBuild, lookFor } from "../keyboards/shown.js";
 import { fingerColorsOf } from "../keyboards/aids.js";
 import { wornFor } from "../keyboards/parts.js";
 import { blankLetters } from "../viz/key-fade.js";
-import { slowKeyboardHtml, keyNumbers } from "../viz/results-keyboard.js";
 import { skinLater, aliveOf } from "../keyboards/skin.js";
 import { knowDeskPartner } from "../keyboards/desk-partner.js";
 import { mountHandGuide, showHandGuide, handGuideNext, handGuideWanted, handGuideShown, lessonKeyboardWanted } from "../viz/hand-guide.js";
@@ -102,8 +96,7 @@ import { mountLiveTicker, showLiveTicker, recordKeystroke, resetTicker, updateWp
 import { siteKeyboard, layoutToTap, usePhones, touchLook, keepLook, putKeys, dropKeys, lightKey } from "../keyboards/touch-choice.js";
 import { Analytics } from "../analytics.js";
 import { prefsMask, prefsFromMask, storedMask, MARK_BACKSPACE, MARK_WORD_BACKSPACE } from "../share/codec.js";
-import { noBestText, ruleWord, extrasCode, lengthWords, setupWords, testKey, quoteBestKey, TEST_MODES, scopeRules, failRulesApply, ruleGroupNoun, wordCount, RULE_LEVELS, levelRules, setupOfRun, ASSISTS } from "../engine/test-rules.js";
-import { leftIn } from "../stats/accuracy-view.js";
+import { noBestText, noBestReason, ruleWord, extrasCode, lengthWords, setupWords, testKey, quoteBestKey, TEST_MODES, scopeRules, failRulesApply, ruleGroupNoun, wordCount, RULE_LEVELS, levelRules, setupOfRun, ASSISTS } from "../engine/test-rules.js";
 import { slowScore } from "../engine/slow-words.js";
 import { parsePairs, confusionDrill, seedOf, runPairs, drillHref } from "../engine/confusions.js";
 import { makeSet, activeIds, cleanOn, modifierById, decodeMods, mixedLists, encodeMods, modsNote, noteForCode, modWords, changesWords, makesNewWords, withoutLetter, layoutFor, textSourceOf, textWords, orderedSource, ARROW_KEYS, MIRROR_CODES } from "../engine/modifiers.js";
@@ -143,40 +136,32 @@ import { paintView, startMemory, needsWordMarks, mountModsDialog, paintModsButto
    The custom-text store (engine/custom-text.js) loads with them, and at
    once for a text of your own, which needs it to draw anything. */
 let recordSession, recheckAchievements, achievementsPassing, achievementsQuietHtml, mountRunDetail, whenWide, drawChart, xpEarnedFigure, xpTallyTip, levelPercent, speedChange, mountRunTags, mountQuoteMarks, mountCardFavorite,
-  achievementById, achievementsCount, wireResultShare, setRunCard, setRunAlso, isOwnTextOf, textHash, warmReplays, saveRunReplay, skillMod, skillRef;
+  achievementById, achievementsCount, wireResultShare, setRunCard, setRunAlso, isOwnTextOf, textHash, warmReplays, saveRunReplay, skillMod, skillRef,
+  countUp, COUNT_MS, celebrateBest, showAgain, fetchFireworks, offerAccount, percentileLikely, sendEvent, makeEvent, stageJustPassed, slowKeyboardHtml, keyNumbers, leftIn, missionRowsHtml,
+  RESULT_ICONS, RESULT_SECTIONS, coachingHtml, actionHtml, detailRowHtml, sectionHtml, missedCountHtml, partsHtml, earnedStackNode, wordsRowHtml, namesHtml, slowestHtml, runCoaching, openDrop,
+  updateEarned, coinMark, playCoinLine, talliesHtml, xpStillHtml, rollWhenShown, runLines, runRibbons, quietLines, breakRowHtml;
+/* No show can be on before its file has come. */
+let stopFireworks = () => {};
 let lateLoaded = false;
 let lateLoading = null;
 function loadLate() {
   if (!lateLoading) {
-    lateLoading = Promise.all([
-      import("../engine/session-recorder.js"),
-      import("../stats/run-detail.js"),
-      import("../stats/xp-view.js"),
-      import("../marks-ui.js"),
-      import("../engine/achievements.js"),
-      import("../share/result-link.js"),
-      import("../engine/replay-store.js"),
-      import("../share/session-link.js"),
-      import("../engine/skill.js"),
-      import("../engine/skill-ref.js"),
-      loadCustomText(),
-    ]).then(([rec, detail, xp, marks, ach, link, replay, sess, sk, skr]) => {
-      skillMod = sk;
-      skillRef = skr;
+    lateLoading = Promise.all([import("./practice-end.js"), loadCustomText()]).then(([end]) => {
+      skillMod = end.skill;
+      skillRef = end.skillRef;
       // Not awaited: the run is long enough, as a rule, for it to land.
       for (const l of skillLangs()) skillRef.loadReference(l);
-      ({ recordSession, recheckAchievements } = rec);
-      ({ mountRunDetail, whenWide, drawChart } = detail);
-      ({ xpEarnedFigure, xpTallyTip, levelPercent, speedChange } = xp);
-      ({ mountRunTags, mountQuoteMarks, mountCardFavorite } = marks);
+      ({ recordSession, recheckAchievements, mountRunDetail, whenWide, drawChart, xpEarnedFigure, xpTallyTip, levelPercent, speedChange, mountRunTags, mountQuoteMarks, mountCardFavorite,
+        wireResultShare, setRunCard, setRunAlso, isOwnTextOf, textHash, warmReplays, saveRunReplay,
+        countUp, COUNT_MS, celebrateBest, stopFireworks, showAgain, fetchFireworks, offerAccount, percentileLikely, sendEvent, makeEvent, stageJustPassed, slowKeyboardHtml, keyNumbers, leftIn, missionRowsHtml,
+        RESULT_ICONS, RESULT_SECTIONS, coachingHtml, actionHtml, detailRowHtml, sectionHtml, missedCountHtml, partsHtml, earnedStackNode, wordsRowHtml, namesHtml, slowestHtml, runCoaching, openDrop,
+        updateEarned, coinMark, playCoinLine, talliesHtml, xpStillHtml, rollWhenShown, runLines, runRibbons, quietLines, breakRowHtml } = end);
+      const ach = end.achievements;
       achievementById = ach.byId;
       achievementsPassing = ach.passing;
       achievementsQuietHtml = ach.quietHtml;
       achievementsCount = (p) => ach.earnedCount(ach.ACHIEVEMENTS, p);
-      ({ wireResultShare, setRunCard, setRunAlso } = link);
-      isOwnTextOf = link.isOwnText;
-      ({ textHash, warm: warmReplays } = replay);
-      ({ saveRunReplay } = sess);
+      end.wireBreakScreen(resultsEl);
       lateLoaded = true;
     });
     lateLoading.catch(() => { lateLoading = null; });
@@ -404,7 +389,7 @@ function linkRecordFor(result, challengeOutcome) {
     challengeId: (activeChallenge && activeChallenge.id) || null,
     challengeOk: challengeOutcome ? !!challengeOutcome.passed : null,
     prefs: prefsMask(runPrefs),
-    textHash: textHash(result.target),
+    textHash: textHash ? textHash(result.target) : null,
   };
 }
 
@@ -466,8 +451,6 @@ import { cursorLook, applyCursorLook, watchCursorInks, needsInks, rendererCursor
 import { wordEffectOf, wordEffectOnOf } from "../engine/word-effects.js";
 import { goalToday, mountGoalLine, typedTodayText } from "../engine/daily-goal.js";
 import { reviewStore } from "../dictionary-review.js";
-import { missionRowsHtml } from "../util/results-missions.js";
-import { RESULT_ICONS, RESULT_SECTIONS, coachingHtml, actionHtml, detailRowHtml, sectionHtml, missedCountHtml, partsHtml, earnedStackNode, wordsRowHtml, namesHtml, slowestHtml } from "../util/results-card-view.js";
 /* A challenge's or a drill's verdict on the results card: a badge with
    its mark in a filled circle, the verdict in bold, and under it the
    challenge's name or what was missed (owner, December 12, 2026: "a
@@ -475,24 +458,17 @@ import { RESULT_ICONS, RESULT_SECTIONS, coachingHtml, actionHtml, detailRowHtml,
 function verdictHtml(pass, word, line) {
   return `<p class="results__challenge ${pass ? "results__challenge--pass" : "results__challenge--fail"}"><span class="results__challenge-mark" aria-hidden="true">${pass ? RESULT_ICONS.check : RESULT_ICONS.x}</span><span class="results__challenge-text"><strong class="results__challenge-word">${htmlEscape(word)}</strong>${line ? `<span class="results__challenge-name">${htmlEscape(line)}</span>` : ""}</span></p>`;
 }
-import { runCoaching } from "../engine/coach/run.js";
-import { aimLine } from "../engine/coach/plan.js";
 import { doneIds as missionsDone, freshIds, missionSnap, moves as missionMoves, nearestTask, faceNotes } from "../engine/missions.js";
 import { dropFor, withDrop, ledgerOf, coinsEarned, depotOf, bankStamp, REWARDS, PRICES, FIRST_RUN } from "../engine/depot.js";
-import { openDrop } from "../fx/supply-drop.js";
 /* Read only once an account's purse has been seen in this browser, so
    nobody else loads it. */
 let purseKept = null;
 try { if (localStorage.getItem("tt:trade-purse")) import("../social/purse-kept.js").then((m) => { purseKept = m; }).catch(() => {}); } catch { /* storage off */ }
-import { updateEarned, coinMark, playCoinLine } from "../fx/coin-line.js";
-import { talliesHtml, xpStillHtml, rollWhenShown } from "../fx/tallies.js";
-import { runLines, runRibbons } from "../engine/achievement-tiers.js";
 import { mountPracticeBg } from "../bg-sound-ui.js";
 import { writePreference, writeSetting } from "../util/pref-write.js";
 import { showDepotCursor } from "../util/depot-cursor.js";
 import { speedUnit, speedValue, speedText, ruleText, inUnit, fillUnitLabels, toUnit, UNIT_NAMES, speedBelow, runWpm, unitValueText } from "../util/speed-unit.js";
 import { tipButton } from "../util/tip-button.js";
-import { quietLines } from "../util/quiet-lines.js";
 import { middleOf, shownGap, gainOver, againstUsual } from "../util/results-verdict.js";
 import { readSession } from "../auth/session.js";
 import { liveLook, applyLiveLook, showDecimals, shownNumber, shownAccuracy, wholeAccuracy, graphsFromZero, belowPair, shownConsistency, consistencyHtml, CONSISTENCY_NONE } from "../util/number-look.js";
@@ -549,7 +525,7 @@ function paintBestEffect(r) {
 /* Break reminders (release 40): the count, and the card's row and
    stretch screen. */
 import { countRun } from "../engine/breaks.js";
-import { breakRowHtml, wireBreakScreen } from "./break-screen.js";
+import { holdRun, dropHeld, leaveHeld, newRunId } from "../engine/held-runs.js";
 /* Pinned (release 43): Pin in Options (More until release 80), the row at the top of Options and
    of the phone's sheet, and Recent (pins-ui.js, pins.js). */
 import { mountPracticePins } from "../pins-ui.js";
@@ -732,7 +708,6 @@ window.addEventListener("gt:synced", () => {
 });
 /* Under its own title, Today, the line needs no "today" of its own. */
 const todayWords = (text) => String(text).replace(/ today$/, "");
-wireBreakScreen(resultsEl);
 
 // Guard: if any required element is missing, the practice surface
 // isn't on this page. Bail out cleanly instead of crashing.
@@ -744,6 +719,8 @@ if (!stage || !inputEl || !textEl || !hintEl || !resultsEl) {
 }
 
 const params = new URLSearchParams(location.search);
+/* The Coach's plan, for a run begun from it alone. */
+const coachPlan = params.get("coach") ? await import("../engine/coach/plan.js").catch(() => null) : null;
 /* A pick of the day's set (plans/todays-picks.md, T3): the Today page
    names the pick in the address, pick=<day>.<slot> (today/marks.js).
    The day's set is read once, here, so the end of the run can mark the
@@ -1739,7 +1716,8 @@ const lessonKeyOf = () =>
    call site in this file already reads the module-level `state`. Two
    copies of a privacy predicate is how they end up disagreeing. */
 function isOwnText() {
-  return isOwnTextOf(state);
+  /* The rule itself comes with the end of a run (share/result-link.js); until then, the same by what it reads. */
+  return isOwnTextOf ? isOwnTextOf(state) : isCustomBook(state.bookSlug) || state.mode === "custom" || /^own-/.test(String(state.language || ""));
 }
 
 let engine = null;
@@ -3850,6 +3828,9 @@ function dropLeadSlashes(target) {
   return cut.target;
 }
 function startEngine(target) {
+  /* Another text by another way than Next: the test has changed already, so
+     only the run itself is left to be recorded. */
+  leaveWaiting(true);
   /* Retire the previous engine completely, not just its clock. It
      shares #tt-input, the stage and the text element with the one
      about to be built, and until destroy() existed it kept its
@@ -4665,7 +4646,47 @@ function quietAids() {
    over. Each is one pass, with one reading between its saves
    (profiles.js, readingOnce). */
 function finishRun(result) { readingOnce(() => handleFinish(result)); }
-function showCard(result) { readingOnce(() => renderResults(result)); }
+function showCard(result) {
+  if (lateLoaded) { readingOnce(() => renderResults(result)); return; }
+  /* A run that is not kept, ended before the card's parts have come. */
+  quickCard(result);
+  loadLate().then(() => { if (resultsEl._quick === result) showCard(result); }, (err) => console.warn("[results]", err));
+}
+/* The card's first look, before its parts have come: the figures of the top
+   row, laid out by the same code in the same places, and what comes next. The
+   verdict and what was earned have their room, so that nothing moves when
+   the whole card takes its place. */
+function quickCard(r, line = "") {
+  const prefs = ((getActive() || profile).preferences) || {}, secs = Math.max(0, Number(r.ms) || 0) / 1000, whole = Math.round(secs);
+  const button = (label, attrs, main) => `<button class="btn results__btn${main ? " btn--primary" : ""}" type="button" ${attrs}><span class="results__btn-label">${label}</span></button>`;
+  const meta = bestAhead(r);
+  /* What is next in a book, a course, or a challenge is the whole card's to say. */
+  const plain = !state.bookSlug && !state.lessonId && !state.drillId && !activeChallenge && !state.customId && state.mode !== "custom" && !state._customLessonId;
+  const next = plain ? button("Next test", 'onclick="window.ttRestart && window.ttRestart()"', true) : "";
+  dropResultsReplay();
+  resultsEl._quick = r;
+  resultsEl.innerHTML = `<header class="results__intro"><h2 class="results__heading sr-only">Here's how you did</h2></header><div class="results__head"></div>${line ? `<p class="results__note" role="status">${htmlEscape(line)}</p>` : ""}
+    <div class="results__parts"><div class="results__actions" data-part="actions">${ranked ? "" : next + button("Repeat", 'id="tt-repeat" onclick="window.ttRepeat && window.ttRepeat()"', !next)}</div></div>`;
+  const spot = document.createElement("div");
+  spot.className = `results__room${(getActive() || profile).lifetime?.sessions ? "" : " results__room--first"}`;
+  resultsEl._card = {
+    measures: {
+      speed: { value: cardSpeed(r.wpm, r._wpmExact), label: unitNow }, cpm: { value: speedValue(exactWpm(r), "cpm"), label: "cpm" },
+      accuracy: { value: `${shownAccuracy(r.accuracy, showDecimals(prefs))}%`, label: "accuracy" }, raw: { value: cardSpeed(r.raw, r._rawExact), label: `${unitNow} raw` },
+      time: { value: secs < 9.95 ? `${Math.round(secs * 10) / 10}s` : whole < 60 ? `${whole}s` : `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`, label: "time" },
+    },
+    pbHtml: verdictLine(r, meta), whyHtml: whyHtml(meta, whyLine(r, meta)),
+    leadHtml: `<p class="results__meta">${htmlEscape(cardLineFor(r))}</p>`,
+    metaHtml: "", coins: r.failed ? null : spot,
+  };
+  layoutCard();
+  resultsEl.dataset.guard = "";
+  cardArmed = false;
+  keptEnter = false;
+  resultsShownAt = performance.now();
+  resultsEl.hidden = false;
+  setTimeout(armCardWhenQuiet, GUARD_MIN_MS);
+}
 
 function handleFinish(result) {
   flushStarted();
@@ -4677,24 +4698,6 @@ function handleFinish(result) {
   stopFlash();
   showFocusLost(false);
   stopSpeaking();
-  /* The recorder and the card's parts load once the first text is
-     drawn (loadLate); a run that ends before they arrive, an Escape
-     pressed in the first second, waits for them. */
-  if (!lateLoaded) {
-    loadLate().then(() => finishRun(result), (err) => {
-      console.error(err);
-      toast("This result could not be saved. Reload the page to try again.");
-    });
-    return;
-  }
-  /* The reference XP is read against, once (a first run that ended
-     before it arrived waits for it; offline, the run is recorded
-     without a reading, and the next one has it). */
-  if (!result._refTried && skillLangs().some((l) => !skillRef.referenceFor(l))) {
-    result._refTried = true;
-    Promise.all(skillLangs().map((l) => skillRef.loadReference(l))).then(() => finishRun(result), () => finishRun(result));
-    return;
-  }
   /* A ranked run is posted first, and waits a moment to hear whether it
      counts, so that all it earns is settled once (engine/paid.js). */
   if (ranked && ranked.judge && !result._judged && !result.failed && savingOn()) {
@@ -4736,8 +4739,8 @@ function handleFinish(result) {
      endurance or a More modes best, a book's paragraphs, a piece typed
      to its end): those achievements were earned earlier, and the card
      gives them one line, not a list (engine/achievements.js, passing). */
-  let achBefore = null;
-  try { achBefore = achievementsPassing ? achievementsPassing(getActive()) : null; } catch { achBefore = null; }
+  let achBefore = null, provedBefore = null;
+  try { if (achievementsPassing) achBefore = achievementsPassing(getActive()); else provedBefore = JSON.parse(JSON.stringify(getActive())); } catch { achBefore = null; }
   /* Endurance (release 25): the whole run's numbers, a resumed part
      included, its splits and its record, before anything reads them. */
   result._endurance = endurance && endurance.active ? endurance.finish(result, !!(engine && engine._stopped)) : null;
@@ -5137,7 +5140,62 @@ function handleFinish(result) {
      line under the card's numbers; engine/depot.js coinsEarned). */
   let purseBefore = null;
   try { purseBefore = ledgerOf(getActive()); } catch {}
-  const rec = recordSession(result, model.serializeForSave(), linkRecordFor(result, challengeOutcome), { before: achBefore, profileId: runProfileId || undefined, modelOwner: profile && profile.id });
+  /* All that is written from here on is one step. With the recorder in hand
+     it is taken now; otherwise the run is kept first, whole, under the
+     number it will have, and taken when the recorder has come. */
+  const run = { id: newRunId(), at: new Date().toISOString(), model: model.serializeForSave(), link: linkRecordFor(result, challengeOutcome), opts: { profileId: runProfileId || undefined, modelOwner: profile && profile.id } };
+  const step = () => recordRun(result, { run, achBefore: provedBefore ? achievementsPassing(provedBefore) : achBefore, challengeOutcome, missionsBefore, missionsSnapBefore, missionAccounts, purseBefore, stopped });
+  if (lateLoaded && !skillLangs().some((l) => !skillRef.referenceFor(l))) step();
+  else keepAndWait(result, run, step, { challengeOutcome });
+}
+
+/* A run whose recorder has not come yet (engine/held-runs.js): kept on this
+   device at once, its figures shown, and taken as soon as it can be. Left
+   before that, for another run or another page, it stays kept, and the next
+   page that opens records it (engine/held-settle.js). Either way it counts
+   once: it is recorded under the number it was kept with. */
+let waiting = null;
+function keepAndWait(result, run, step, { challengeOutcome }) {
+  const mine = (waiting = { result, run, challengeOutcome });
+  holdRun(heldRun(result, run));
+  if (!lateLoaded) quickCard(result);
+  const go = () => {
+    if (waiting !== mine) return;
+    waiting = null;
+    dropHeld(run.id);
+    readingOnce(step);
+  };
+  /* The reference XP is read against, once (offline, the run is recorded
+     without a reading, and the next one has it). */
+  loadLate().then(() => Promise.all(skillLangs().map((l) => skillRef.loadReference(l))).then(go, go), (err) => {
+    console.warn("[results]", err);
+    if (waiting !== mine) return;
+    leaveWaiting();
+    if (resultsEl._quick === result) quickCard(result, "This run is kept here, and counts once you are online.");
+  });
+}
+/* What of a run is kept: no word of a text typed once from a file. */
+function heldRun(result, run) {
+  const { _meter, ...rest } = result, once = onceRun();
+  const slim = Object.fromEntries(Object.entries(rest).filter(([k, v]) => !k.startsWith("_") || k === "_wpmExact" || k === "_rawExact" ? typeof v !== "function" : false));
+  if (once) Object.assign(slim, { target: "", keylog: [], skillPresses: [], erroredCursors: [] });
+  return { ...run, result: slim, prefs: prefsMask(runPrefs), once, text: { mode: state.mode, language: state.language, bookSlug: state.bookSlug || null, customId: state.customId || null, _customMeta: state._customMeta ? { kind: state._customMeta.kind, sourceId: state._customMeta.sourceId } : null } };
+}
+/* The page goes on without waiting: the run's own bests are written now, and
+   the rest when it is recorded. */
+function leaveWaiting(moved = false) {
+  const w = waiting;
+  if (!w) return;
+  waiting = null;
+  w.result._runId = w.run.id;
+  try { reportRunTime(w.result); if (moved !== true) writeBests(w.result, w.challengeOutcome); } catch (err) { console.warn("[results]", err); }
+  leaveHeld(w.run.id, { points: w.result._servicePoints || 0 });
+  loadLate().then(() => import("../engine/held-settle.js")).then((m) => m.settleHeld()).catch(() => { /* the next page will */ });
+}
+addEventListener("pagehide", leaveWaiting);
+
+function recordRun(result, { run, achBefore, challengeOutcome, missionsBefore, missionsSnapBefore, missionAccounts, purseBefore, stopped }) {
+  const rec = recordSession(result, run.model, { ...run.link, own: isOwnText(), textHash: textHash(result.target) }, { ...run.opts, id: run.id, at: run.at, before: achBefore });
   /* Service (release 311; service-report.js): the run's points, and the
      card's quiet line when they land a milestone. */
   result._runId = rec && rec.saved !== false ? rec.id || "" : "";
@@ -5211,6 +5269,67 @@ function handleFinish(result) {
      one place the person can learn that the run is gone. */
   result._notSaved = rec.saved === false;
   if (result._notSaved) result._autoAdvance = false;
+  /* File the keystroke log against this session, on this device only.
+     Started here so it overlaps the bookkeeping below, and AWAITED
+     before the card is drawn (see presentResults). Every failure
+     inside is swallowed: a browser with no IndexedDB, or a full one,
+     must cost somebody a replay and never the session that earned
+     it. A run that was not saved has no session to file it under. */
+  /* A text typed once from a file keeps no replay: the store would keep its words. */
+  const replayWrite = result._notSaved || onceRun() ? Promise.resolve() : saveRunReplay({ id: sessionId, state, result, prefs: runPrefs });
+  const lessonKey = writeBests(result, challengeOutcome);
+  /* The challenge, drill and lesson bests above are written after recordSession
+     judged this run's achievements, so the ones that read them arrived a
+     run late, or never if this was the last run. Judge again now that
+     they are in, with this run as the context. */
+  let earnedIds = (meta && meta.achievementsEarned) || [];
+  if (!result._notSaved && !result.suspect && (activeChallenge || lessonKey || state.drillId)) {
+    try {
+      const thisRun = rec.profile && Array.isArray(rec.profile.sessions) ? rec.profile.sessions[0] : null;
+      const more = recheckAchievements(thisRun);
+      earnedIds = [...new Set([...earnedIds, ...more])];
+    } catch (e) { console.warn("[achievements] recheck", e); }
+  }
+  /* The coins the run brought, counted last: a challenge's, a drill's and
+     a lesson's best, and the achievements they earn, are in the profile
+     only now (scripts/check-depot.mjs, K). */
+  result._coins = null;
+  try {
+    if (!result.failed && purseBefore) {
+      const purseAfter = ledgerOf(getActive());
+      result._coins = coinsEarned(purseBefore, purseAfter);
+      /* The balance either side of the run, for the card's Earned section. */
+      result._purse = { before: purseBefore.balance, after: purseAfter.balance };
+      /* Once the account service keeps the coins, the balance is its own
+         (social/purse-kept.js), with what this run earned. */
+      if (purseKept) {
+        const had = new Set(purseBefore.earned.map((e) => e.id)), hadDrop = new Set(purseBefore.drops.map((d) => d.day));
+        const got = [...purseAfter.earned.filter((e) => !had.has(e.id)), ...purseAfter.drops.filter((d) => !hadDrop.has(d.day)).map((d) => ({ id: `drop:${d.day}`, coins: d.coins }))];
+        result._purse = purseKept.earnedHere(got) || result._purse;
+      }
+      /* The first run a person finishes pays, and this one card says
+         what the coins are for. */
+      if (purseAfter.earned.some((e) => e.id === FIRST_RUN) && !purseBefore.earned.some((e) => e.id === FIRST_RUN)) result._firstCoins = result._purse.after;
+      /* Bank what this run completed (engine/depot.js, banked), so a
+         mission done today stays done when a later run changes what it
+         was counted from (a personal best beaten again, say). */
+      if (purseAfter.fresh.length) updateActive((p) => { const dep = depotOf(p); const at = bankStamp(); for (const f of purseAfter.fresh) if (!dep.banked[f]) dep.banked[f] = at; p.depot = dep; return p; });
+    }
+  } catch { result._coins = null; }
+  // Pass freshly-earned achievements through to the results card so
+  // they render INSIDE the modal instead of as drifting toasts.
+  result._earnedAchievements = earnedIds
+    .map((id) => achievementById(id))
+    .filter(Boolean);
+  /* The ones the history had already earned: a count, for one line. */
+  result._quietAchievements = ((meta && meta.achievementsQuiet) || []).filter((id) => !earnedIds.includes(id)).length;
+  try { holdFirstRewards(result, rec.profile); } catch (err) { console.warn("[first run]", err); }
+  presentResults(result, replayWrite);
+}
+
+/* What a run writes outside its own record: a pick of the day, the letters,
+   the wear of the keys, and a challenge's, a drill's, and a lesson's best. */
+function writeBests(result, challengeOutcome) {
   /* A pick of the day's set, typed to its end and saved, is marked
      (today/marks.js): its speed, kept with the profile as a run is. */
   if (todayPick && !result._notSaved && !result.failed && (Number(result.endCursor) || 0) >= (Number(result.targetLen) || 0)) {
@@ -5220,14 +5339,6 @@ function handleFinish(result) {
       result._todayPick = { day, slot };
     } catch (err) { console.warn("[today]", err); }
   }
-  /* File the keystroke log against this session, on this device only.
-     Started here so it overlaps the bookkeeping below, and AWAITED
-     before the card is drawn (see presentResults). Every failure
-     inside is swallowed: a browser with no IndexedDB, or a full one,
-     must cost somebody a replay and never the session that earned
-     it. A run that was not saved has no session to file it under. */
-  /* A text typed once from a file keeps no replay: the store would keep its words. */
-  const replayWrite = result._notSaved || onceRun() ? Promise.resolve() : saveRunReplay({ id: sessionId, state, result, prefs: runPrefs });
   /* A letter run: its presses into each letter, and the next letter
      opened when every open letter is ready (engine/letters.js). */
   if (state.mode === "letters" && !result._notSaved) {
@@ -5296,7 +5407,7 @@ function handleFinish(result) {
        the last lesson of a stage still to pass says so, and which stage
        not, unless Count my visits is off. Read before this run's best is
        written. A lesson of one's own text is in no stage. */
-    if (passed && !best && state.lessonId != null && !result.suspect && !result._notSaved && stageJustPassed(state.lessonId, lessonBestsOf())) {
+    if (passed && !best && state.lessonId != null && !result.suspect && !result._notSaved && stageJustPassed && stageJustPassed(state.lessonId, lessonBestsOf())) {
       sendEvent(makeEvent("stage"));
     }
     /* A flagged run (engine/limits.js, FLAG_WPM) counts toward nothing,
@@ -5307,53 +5418,7 @@ function handleFinish(result) {
     }
     result.lessonPassed = passed;
   }
-  /* The challenge, drill and lesson bests above are written after recordSession
-     judged this run's achievements, so the ones that read them arrived a
-     run late, or never if this was the last run. Judge again now that
-     they are in, with this run as the context. */
-  let earnedIds = (meta && meta.achievementsEarned) || [];
-  if (!result._notSaved && !result.suspect && (activeChallenge || lessonKey || state.drillId)) {
-    try {
-      const thisRun = rec.profile && Array.isArray(rec.profile.sessions) ? rec.profile.sessions[0] : null;
-      const more = recheckAchievements(thisRun);
-      earnedIds = [...new Set([...earnedIds, ...more])];
-    } catch (e) { console.warn("[achievements] recheck", e); }
-  }
-  /* The coins the run brought, counted last: a challenge's, a drill's and
-     a lesson's best, and the achievements they earn, are in the profile
-     only now (scripts/check-depot.mjs, K). */
-  result._coins = null;
-  try {
-    if (!result.failed && purseBefore) {
-      const purseAfter = ledgerOf(getActive());
-      result._coins = coinsEarned(purseBefore, purseAfter);
-      /* The balance either side of the run, for the card's Earned section. */
-      result._purse = { before: purseBefore.balance, after: purseAfter.balance };
-      /* Once the account service keeps the coins, the balance is its own
-         (social/purse-kept.js), with what this run earned. */
-      if (purseKept) {
-        const had = new Set(purseBefore.earned.map((e) => e.id)), hadDrop = new Set(purseBefore.drops.map((d) => d.day));
-        const got = [...purseAfter.earned.filter((e) => !had.has(e.id)), ...purseAfter.drops.filter((d) => !hadDrop.has(d.day)).map((d) => ({ id: `drop:${d.day}`, coins: d.coins }))];
-        result._purse = purseKept.earnedHere(got) || result._purse;
-      }
-      /* The first run a person finishes pays, and this one card says
-         what the coins are for. */
-      if (purseAfter.earned.some((e) => e.id === FIRST_RUN) && !purseBefore.earned.some((e) => e.id === FIRST_RUN)) result._firstCoins = result._purse.after;
-      /* Bank what this run completed (engine/depot.js, banked), so a
-         mission done today stays done when a later run changes what it
-         was counted from (a personal best beaten again, say). */
-      if (purseAfter.fresh.length) updateActive((p) => { const dep = depotOf(p); const at = bankStamp(); for (const f of purseAfter.fresh) if (!dep.banked[f]) dep.banked[f] = at; p.depot = dep; return p; });
-    }
-  } catch { result._coins = null; }
-  // Pass freshly-earned achievements through to the results card so
-  // they render INSIDE the modal instead of as drifting toasts.
-  result._earnedAchievements = earnedIds
-    .map((id) => achievementById(id))
-    .filter(Boolean);
-  /* The ones the history had already earned: a count, for one line. */
-  result._quietAchievements = ((meta && meta.achievementsQuiet) || []).filter((id) => !earnedIds.includes(id)).length;
-  try { holdFirstRewards(result, rec.profile); } catch (err) { console.warn("[first run]", err); }
-  presentResults(result, replayWrite);
+  return lessonKey;
 }
 
 /* The very first run's rewards. It earns coins, service points and a
@@ -6286,7 +6351,7 @@ function coachLine() {
   const id = params.get("coach");
   if (!id) return coachLineText;
   try {
-    const t = aimLine(id, getActive() || profile, { now: Date.now() });
+    const t = coachPlan.aimLine(id, getActive() || profile, { now: Date.now() });
     if (typeof t === "string") coachLineText = t;
   } catch { coachLineText = ""; }
   return coachLineText;
@@ -6945,6 +7010,34 @@ function deedOf(r) {
 }
 const runBest = (r) => !r.failed && !r._notSaved && !!((r._meta && r._meta.newBest) || (r._endurance && r._endurance.best) || (r._puzzle && r._puzzle.best));
 
+/* The line under the speed: a new best and what it beat, or how far the run
+   was from the person's usual. The first look of the card has it as the whole
+   card does. */
+function verdictLine(r, meta, again = false) {
+  const gain = meta.newBest && !r.failed && !r._notSaved ? bestGain(r, meta) : null;
+  /* Zen's own bests (release 520; engine/zen-bests.js), in the same
+     place, worded for zen: a zen run is practice and sets no personal
+     best. "Longest zen run: 42 minutes", each one it set. */
+  const zenSet = !r.failed && !r._notSaved && Array.isArray(meta.zenBests) ? meta.zenBests : [];
+  const bestWords = firstResult(meta) ? "Your first result" : "New personal best";
+  return meta.newBest
+    ? `${again ? `<button type="button" class="results__pr results__pr--lifetime results__pr--again" data-best-again aria-description="Plays the fireworks again">${bestWords}</button>` : `<span class="results__pr results__pr--lifetime">${bestWords}</span>`}${gain ? `<span class="results__gain" id="tt-best-gain">${gainHtml(gain)}</span>` : ""}`
+    : zenSet.length
+    ? `<span class="results__pr results__pr--lifetime">${zenSet.length === 1 ? "New zen best" : "New zen bests"}</span><span class="results__gain" id="tt-zen-best">${zenSet.map((z) => htmlEscape(zenBestLine(z.key, z.v, (w) => sp(w)))).join(" · ")}</span>`
+    : (() => { const v = r.failed || r._notSaved ? null : usualVerdict(r, meta); return v ? `<span class="results__usual" id="tt-verdict" data-side="${v.side}">${usualHtml(v)}</span>` : ""; })();
+}
+const whyLine = (r, meta) => (r.failed || r._notSaved ? null : noBestText(meta.noBest, r));
+const whyHtml = (meta, line) => (line ? `<p class="results__sub" id="tt-no-best" data-reason="${htmlEscape(meta.noBest)}">Saved. ${htmlEscape(line)}</p>` : "");
+/* What the recorder will say of a timed or a word test's best, read from the
+   same keys and the same record. */
+function bestAhead(r) {
+  if (r.failed || (r.mode !== "time" && r.mode !== "words")) return {};
+  const noBest = noBestReason(r);
+  if (noBest || r.suspect) return { noBest };
+  const bestKey = testKey(setupOfRun({ mode: r.mode, duration: r.duration, lang: r.lang, layout: r.layout, rule: r.rule, extras: r.extras, mods: r.mods, len: r.mode === "words" ? `w:${state.words}` : undefined }));
+  const best = ((getActive() || profile).testBests || {})[bestKey], prevBest = best ? runWpm(best) : null;
+  return { bestKey, prevBest, newBest: !best || exactWpm(r) > prevBest };
+}
 function renderResults(r) {
   if (runBest(r) && !r._showGiven) fetchFireworks(resultPrefs());
   cardCount = null;
@@ -6980,24 +7073,14 @@ function renderResults(r) {
      best, 68.00 wpm". A test that could set a best and did not says how
      far it was from your usual, in the same place, under the speed
      (util/results-verdict.js): one line, never two. */
-  const gain = meta.newBest && !r.failed && !r._notSaved ? bestGain(r, meta) : null;
-  /* Zen's own bests (release 520; engine/zen-bests.js), in the same
-     place, worded for zen: a zen run is practice and sets no personal
-     best. "Longest zen run: 42 minutes", each one it set. */
-  const zenSet = !r.failed && !r._notSaved && Array.isArray(meta.zenBests) ? meta.zenBests : [];
-  const bestWords = firstResult(meta) ? "Your first result" : "New personal best";
   /* The words are a button where there was a show: one press gives it again. */
   const again = runBest(r) && resultPrefs().bestFireworks !== false && !reducedMotion();
-  const prBadge = meta.newBest
-    ? `${again ? `<button type="button" class="results__pr results__pr--lifetime results__pr--again" data-best-again aria-description="Plays the fireworks again">${bestWords}</button>` : `<span class="results__pr results__pr--lifetime">${bestWords}</span>`}${gain ? `<span class="results__gain" id="tt-best-gain">${gainHtml(gain)}</span>` : ""}`
-    : zenSet.length
-    ? `<span class="results__pr results__pr--lifetime">${zenSet.length === 1 ? "New zen best" : "New zen bests"}</span><span class="results__gain" id="tt-zen-best">${zenSet.map((z) => htmlEscape(zenBestLine(z.key, z.v, (w) => sp(w)))).join(" · ")}</span>`
-    : (() => { const v = r.failed || r._notSaved ? null : usualVerdict(r, meta); return v ? `<span class="results__usual" id="tt-verdict" data-side="${v.side}">${usualHtml(v)}</span>` : ""; })();
+  const prBadge = verdictLine(r, meta, again);
   /* A test that set no best says why, and what would set one
      (engine/test-rules.js). Practice keeps its own words. A run that
      is saved and has nothing else to say says nothing: the guide says
      where a run is kept. */
-  const noBestLine = r.failed || r._notSaved ? null : noBestText(meta.noBest, r);
+  const noBestLine = whyLine(r, meta);
   const leftInNote = leftInLine(r);
   /* A quote's own best, one quiet line: a new one, or the one to beat. */
   const quoteBestLine = r.failed || r._notSaved || !meta.quoteBestKey ? ""
@@ -7667,7 +7750,7 @@ function renderResults(r) {
     /* A run that does not count shows its figures small and gray, under
        the sentence that says so. */
     uncounted: !!r.failed || !!r.uncounted,
-    whyHtml: noBestLine ? `<p class="results__sub" id="tt-no-best" data-reason="${htmlEscape(meta.noBest)}">Saved. ${htmlEscape(noBestLine)}</p>` : "",
+    whyHtml: whyHtml(meta, noBestLine),
     late: lateDue(r),
     lateHtml: "",
   };
@@ -11214,6 +11297,7 @@ function keepQuoteOnRestart() {
 
 window.ttRestart = (why) => {
   if (restartRefused(why)) return;
+  leaveWaiting();
   /* No burst from the last run over the words of this one
      (plans/motion-2.md, fault 13). */
   stopFireworks();
