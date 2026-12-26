@@ -8,11 +8,11 @@ export const FAMILY = Object.freeze({ id: "camp", name: "Camp", garments: IDS })
 /* The front and the side wear the same colors. */
 const rim = (dark) => ({ light: LINE, dark });
 const COLORS = {
-  fieldjacket: { c0: "#5f6f3a", c1: "#d1a93c", rim: rim("#93a368") },
-  worktrousers: { c0: "#8a6f47", c1: "#5c4729", c2: "#d1a93c", rim: rim("#b89a6c") },
-  laceboots: { c0: "#5a3d26", c1: "#2b1d12", c2: "#d9c79a", rim: rim("#b0855c") },
-  gaiters: { c0: "#9c8a5c", c1: "#5a4326", c2: "#d1a93c", rim: rim("#c7b78c") },
-  utilitybelt: { c0: "#77723f", c1: "#585530", c2: "#d1a93c", rim: rim("#aaa46c") },
+  fieldjacket: { name: "Olive", c0: "#5f6f3a", c1: "#d1a93c", rim: rim("#93a368") },
+  worktrousers: { name: "Tan", c0: "#8a6f47", c1: "#5c4729", c2: "#d1a93c", rim: rim("#b89a6c") },
+  laceboots: { name: "Brown", c0: "#5a3d26", c1: "#2b1d12", c2: "#d9c79a", rim: rim("#b0855c") },
+  gaiters: { name: "Khaki", c0: "#9c8a5c", c1: "#5a4326", c2: "#d1a93c", rim: rim("#c7b78c") },
+  utilitybelt: { name: "Olive", c0: "#77723f", c1: "#585530", c2: "#d1a93c", rim: rim("#aaa46c") },
 };
 /* Three more colorways each; the first is the garment's own. */
 const way = (name, c0, c1, c2, dark) => ({ name, c0, c1, ...(c2 ? { c2 } : {}), rim: rim(dark) });

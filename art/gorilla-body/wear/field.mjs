@@ -7,10 +7,10 @@ export const FAMILY = Object.freeze({ id: "field", name: "Field", garments: IDS 
 /* The front and the side wear the same colors. */
 const rim = (dark) => ({ light: LINE, dark });
 const COLORS = {
-  safarishirt: { c0: "#c9b27c", c1: "#7a5a32", rim: rim("#c9b27c") },
-  cargoshorts: { c0: "#958561", c1: "#584a2e", c2: "#e6d9b4", rim: rim("#c2b08a") },
-  desertboots: { c0: "#b48a55", c1: "#e0c48e", c2: "#5a3d22", rim: rim("#d7b07c") },
-  mapcase: { c0: "#96622f", c1: "#5e3c1e", c2: "#d1a93c", rim: rim("#cf9a62") },
+  safarishirt: { name: "Khaki", c0: "#c9b27c", c1: "#7a5a32", rim: rim("#c9b27c") },
+  cargoshorts: { name: "Khaki", c0: "#958561", c1: "#584a2e", c2: "#e6d9b4", rim: rim("#c2b08a") },
+  desertboots: { name: "Sand", c0: "#b48a55", c1: "#e0c48e", c2: "#5a3d22", rim: rim("#d7b07c") },
+  mapcase: { name: "Tan", c0: "#96622f", c1: "#5e3c1e", c2: "#d1a93c", rim: rim("#cf9a62") },
 };
 const way = (name, c0, c1, c2, dark) => ({ name, c0, c1, ...(c2 ? { c2 } : {}), rim: rim(dark) });
 const WAYS = {
