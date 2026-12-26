@@ -14,6 +14,7 @@
 import { room, TUNE } from "./music-room.mjs";
 import { written } from "./music-staff.mjs";
 import { band, BRASS } from "./music-band.mjs";
+import { PITCH, RATE, render } from "../../src/assets/js/story/tune.js";
 const R = room("ob"), { r1, v, p, l, o, el, rect, g, k, T, FLOORS, S, head } = R;
 const { LINES, CLEF, NOTE, TUNEROWS } = written(R);
 const B = band(R);
@@ -21,21 +22,30 @@ const at = (x, y, z, s, turn = 0) => g(`translate(${r1(x)} ${r1(y)})${turn ? ` r
 const TAG = (x, y, t, z = 25) => { const w = t.length * z * 0.56 + 18; return rect("paper", x - w / 2, y - z * 0.98, w, z * 1.34, 6) + T(x, y, z, t); };
 
 /* ---------- The strip ---------- */
-const PY = 536, PARTS = { string: [1, 0.5, 0.3], bow: [1, 0.55, 0.42, 0.3, 0.2, 0.14], flute: [1, 0.22, 0.04], reed: [1, 0.05, 0.55, 0.05, 0.3], horn: [0.7, 0.8, 0.5, 0.25] };
+/* The wave of each tone is read from the sound itself: the G that the words sound, a third of a second after it
+   begins (story/tune.js), 44 points to each time it comes round. Only its height is made alike in all. */
+const PY = 536, TONES = ["string", "bow", "flute", "reed", "horn"], TURN = RATE / PITCH("G4");
+const HEARD = Object.fromEntries(TONES.map((n) => {
+  const s = render(n === "string" ? "G4" : `${n} G4`), read = (t) => { const i = Math.floor(t); return s[i] + (t - i) * (s[i + 1] - s[i]); };
+  let from = Math.round(RATE / 3); while (!(s[from] <= 0 && s[from + 1] > 0 && s[from + 8] > s[from + 1])) from++;
+  let top = 0; for (let i = 0; i < 13 * TURN; i++) top = Math.max(top, Math.abs(s[from + i]));
+  return [n, (t) => read(from + t * TURN) / top];
+}));
 const WAVE = (tone, x0 = 366, x1 = 894, high = 34) => {
-  const f = (t) => PARTS[tone].reduce((n, a, i) => n + a * Math.sin(2 * Math.PI * (i + 1) * t + i * 0.6), 0), top = Math.max(...[...Array(200)].map((_, i) => Math.abs(f(i / 200))));
-  let d = ""; for (let x = x0; x <= x1; x += 2.2) d += `${d ? "L" : "M"}${r1(x)} ${r1(PY - (high * f((x - x0) / 44)) / top)}`;
-  return l("red", 4.5, d);
+  /* Forty points to each turn, each written as its height above or below the one before, which packs small. */
+  let was = Math.round(PY * 2), d = `M${x0} ${PY}`;
+  for (let x = x0 + 1.1; x <= x1; x += 1.1) { const y = Math.round((PY - high * HEARD[tone]((x - x0) / 44)) * 2); d += `l1.1 ${(y - was) / 2}`; was = y; }
+  return l("red", 3.5, d);
 };
-const STRIP = k("strip", `${rect("paperd", 345, 474, 580, 124, 5)}${rect("paper", 340, 468, 580, 124, 5)}${l("rule", 2, `M356 ${PY}H904`, ' stroke-dasharray="2 9"')}${Object.keys(PARTS).map((n) => k(`t${n}`, WAVE(n))).join("")}${k("ttwo", WAVE("bow", 366, 604) + WAVE("horn", 656, 894))}`);
+const STRIP = k("strip", `${rect("paperd", 345, 474, 580, 124, 5)}${rect("paper", 340, 468, 580, 124, 5)}${l("rule", 2, `M356 ${PY}H904`, ' stroke-dasharray="2 9"')}${TONES.map((n) => k(`t${n}`, WAVE(n))).join("")}${k("ttwo", WAVE("bow", 366, 604) + WAVE("horn", 656, 894))}`);
 
 /* ---------- The families ---------- */
-/* A fiddle is 314 high in its drawing, from the scroll to the foot. */
-const FID = 314, IN = 4.5, tall = (inches, y) => { const z = (inches * IN) / FID; return [z, y - 172 * z]; };
-const FIDDLES = [[23.5, 404, "violin"], [26, 508, "viola"], [46, 640, "cello"], [78, 816, "bass"]].map(([n, x, name]) => { const [z, y] = tall(n, 412); return { x, z, y, name }; });
+/* A fiddle is 331 high in its drawing, from the scroll to the foot. */
+const FID = 331, IN = 4.5, tall = (inches, y) => { const z = (inches * IN) / FID; return [z, y - 176 * z]; };
+const FIDDLES = [[23.5, 404, "violin", "FIDDLE"], [26, 508, "viola", "FIDDLE"], [46, 640, "cello", "CELLO"], [78, 816, "bass", "BASS"]].map(([n, x, name, kind]) => { const [z, y] = tall(n, 412); return { x, z, y, name, kind }; });
 const BOWS = [[29.5, 452], [28, 562], [28, 716], [23.5, 904]];
-const STRINGS = k("strings", `${FIDDLES.map(({ x, z, y }) => at(x, y, z, B.FIDDLE)).join("")}${BOWS.map(([n, x]) => at(x, 412 - (n * IN) / 2, (n * IN) / 250, B.BOW, -90)).join("")}${k("lit", [FIDDLES[0], FIDDLES[3]].map(({ x, z, y }) => l("red", 5, `M${r1(x)} ${r1(y - 112 * z)}V${r1(y + 82 * z)}`)).join(""))}${k("names", FIDDLES.map(({ x, name }) => TAG(x, 452, name)).join(""))}`);
-const PLAY = k("bowing", `${at(600, 226, 1.12, B.FIDDLE)}<g class="ob-arm">${at(618, 284, 1.7, B.BOW, -8)}</g>${k("names", TAG(806, 330, "bow", 32))}`);
+const STRINGS = k("strings", `${FIDDLES.map(({ x, z, y, kind }) => at(x, y, z, B[kind])).join("")}${BOWS.map(([n, x]) => at(x, 412 - (n * IN) / 2, (n * IN) / 250, B.BOW, -90)).join("")}${k("lit", [FIDDLES[0], FIDDLES[3]].map(({ x, z, y }) => l("red", 5, `M${r1(x)} ${r1(y - 106 * z)}V${r1(y + 86 * z)}`)).join(""))}${k("names", FIDDLES.map(({ x, name }) => TAG(x, 452, name)).join(""))}`);
+const PLAY = k("bowing", `${at(600, 226, 1.12, B.FIDDLE)}<g class="ob-arm">${at(618, 282, 1.84, B.BOW, -8)}</g>${k("names", TAG(806, 330, "bow", 32))}`);
 
 const WI = 7.2;                                                             // points to an inch, for the woodwinds
 const long = (inches, high) => (inches * WI) / high;
@@ -50,7 +60,7 @@ const DRUMS = k("drums", `${at(470, 274, 0.84, B.KETTLE)}${at(796, 136, 0.55, B.
 /* One note over two instruments, and the end. */
 const ONE = (x) => `${rect("paperd", x - 108, 42, 220, 150, 6)}${rect("paper", x - 112, 36, 220, 150, 6)}${LINES(152, 11, 3, x - 100, x + 96)}${CLEF(x - 70, 152, 11)}${NOTE(x + 28, "G4", 152, 11, 1, "red")}`;
 const TWO = k("two", `${ONE(470)}${ONE(776)}${at(470, 324, 0.72, B.FIDDLE)}${at(772, 326, 0.88, B.HORN)}`);
-const SMALL = (y, z) => `${at(366, y + 24 * z, z * 0.44, B.FIDDLE)}${at(424, y - 24 * z, z * 0.8, B.FIDDLE)}${at(504, y + 10 * z, z * 0.52, B.CLARINET)}${at(552, y - 14 * z, z * 0.66, B.BASSOON)}${at(618, y + 34 * z, z * 0.46, B.HORN)}${at(702, y + 4 * z, z * 0.56, B.TUBA)}${at(824, y + 20 * z, z * 0.48, B.KETTLE)}${at(890, y + 62 * z, z * 0.36, B.SIDEDRUM)}`;
+const SMALL = (y, z) => `${at(366, y + 24 * z, z * 0.44, B.FIDDLE)}${at(424, y - 24 * z, z * 0.8, B.CELLO)}${at(504, y + 10 * z, z * 0.52, B.CLARINET)}${at(552, y - 14 * z, z * 0.66, B.BASSOON)}${at(618, y + 34 * z, z * 0.46, B.HORN)}${at(702, y + 4 * z, z * 0.56, B.TUBA)}${at(824, y + 20 * z, z * 0.48, B.KETTLE)}${at(890, y + 62 * z, z * 0.36, B.SIDEDRUM)}`;
 const ALL = k("all", `${SMALL(262, 1.05)}${k("names", TAG(398, 436, "strings", 23) + TAG(530, 436, "woodwinds", 23) + TAG(676, 436, "brass", 23) + TAG(844, 436, "percussion", 23))}`);
 const END = k("end", `${rect("paperd", 352, 18, 570, 236, 6)}${rect("paper", 344, 12, 570, 236, 6)}${TUNEROWS(5.2, [[0, 10, 72, 41, 456, 0], [10, 24, 146, 33, 440, 14], [24, 32, 222, 42, 440, 0]], () => "red").join("")}${SMALL(364, 0.78)}`);
 
@@ -68,9 +78,9 @@ ${S}{${add(0)}}[data-theme="dark"] ${S}{${add(1)}}${S}[data-by="day"]{${add(0)}}
 @supports (color:light-dark(#000,#fff)){${S}{${add(2)}}}
 ${S}.is-still *{transition:none!important;animation:none!important}
 ${S} g[class]{transition:opacity .4s}
-:is(${VIEWS.map((n) => `.ob-${n}`).join()},.ob-lit,.ob-glow,.ob-out,.ob-cym,.ob-ttwo,${Object.keys(PARTS).map((n) => `.ob-t${n}`).join()}){opacity:0}
+:is(${VIEWS.map((n) => `.ob-${n}`).join()},.ob-lit,.ob-glow,.ob-out,.ob-cym,.ob-ttwo,${TONES.map((n) => `.ob-t${n}`).join()}){opacity:0}
 ${VIEWS.map((n) => on("view", [n], `.ob-${n}`, SHOW)).join("")}${on("more", [1], ":is(.ob-lit,.ob-glow,.ob-out,.ob-cym)", SHOW)}${on("more", [1], ".ob-in", HIDE)}
-${[...Object.keys(PARTS), "two"].map((n) => on("tone", [n], `.ob-t${n}`, SHOW)).join("")}
+${[...TONES, "two"].map((n) => on("tone", [n], `.ob-t${n}`, SHOW)).join("")}
 @keyframes ob-bow{0%{transform:translate(-46px,6.5px)}50%{transform:translate(46px,-6.5px)}100%{transform:none}}
 ${S}.is-live${sel("view", "bowing")} .ob-arm{animation:ob-bow 1.5s ease-in-out 1}
 ${S}${sel("names", "off")} .ob-names{opacity:0}${S}[data-box="narrow"] .ob-names text{font-weight:800}`;
@@ -87,24 +97,29 @@ export const story = {
   pages: [
     { lines: ["The four families of an orchestra are strings, woodwinds, brass, and percussion, with its drums."], beats: [
       b(0, 5, { view: "all" }, "An orchestra is a company of musicians who play together. Their instruments stand here in four groups."),
+      b(0, 10, {}, "The line on the paper shows the true shape of a sound, the G that some words play when the sounds are on. When the words change their tone, the line changes with them."),
       b(0, 14, {}, "The harp has strings too, but it stands apart from the four families. It is not in the picture.")] },
     { lines: ["The strings are the violin, the viola, the cello, and the bass."], beats: [
+      b(0, 0, { tone: "bow" }),
       b(0, 4, { view: "strings", tone: "bow" }, "The violin is the smallest. It has four strings, and so has each of the others."),
-      b(0, 11, {}, "They are one kind of instrument in four sizes. The full name of the largest is the double bass.")] },
+      b(0, 11, {}, "They are one kind of instrument in four sizes, though the shoulders of the largest slope. Its full name is the double bass.")] },
     { lines: ["A bow draws tones from them."], beats: [
       b(0, 5, { view: "bowing" }, "The bow goes across a string of the violin. For a special effect the player plucks the string instead.")] },
     { lines: ["The larger of them have longer strings, and so they give the lower tones."], beats: [
       b(0, 6, { view: "strings", more: 1 }, "Two strings are lit, one on the bass and one on the violin. The one on the bass is much the longer."),
       b(0, 13, { more: 0 }, "The viola is lower than the violin, and the cello is lower than the viola. The bass is the lowest of all.")] },
     { lines: ["The woodwinds are the flute, the oboe, the clarinet, and the bassoon."], beats: [
+      b(0, 0, { tone: "flute" }),
       b(0, 6, { view: "woods", tone: "flute" }, "The oboe is a little shorter than the flute."),
       b(0, 11, {}, "The bassoon is the longest of the four, and often plays the lowest part.")] },
     { lines: ["Not all of them are wood."], beats: [
       b(0, 5, { more: 1 }, "Flutes were once always made of wood. Now they are often made of metal, and they are woodwinds still.")] },
     { lines: ["A clarinet has a reed, a strip of cane that vibrates as you blow."], beats: [
+      b(0, 0, { tone: "reed" }),
       b(0, 4, { view: "reed", more: 0, tone: "reed" }, "This is the end of the clarinet that goes to the mouth, drawn large. The reed is the thin strip on it."),
       b(0, 13, {}, "The player holds the reed against the lower lip. The oboe and the bassoon have two strips together, called a double reed.")] },
     { lines: ["The brass are the horn, the trumpet, the trombone, and the tuba."], beats: [
+      b(0, 0, { tone: "horn" }),
       b(0, 4, { view: "brass", tone: "horn" }, "The horn is one long tube. It is bent into a circle, so that it is easier to hold."),
       b(0, 11, {}, "The tuba plays the lowest part of the four.")] },
     { lines: ["A brass instrument has no reed."], beats: [
@@ -113,13 +128,15 @@ export const story = {
       b(0, 4, { view: "slide" }, "The slide is all the way in now. One part of the tube fits into the other."),
       b(0, 13, { more: 1 }, "The slide has been pulled out, and the air goes a longer way. When it is pushed in, the tone is higher again.")] },
     { lines: ["Drums belong to the percussion, and so do the triangle and the bells."], beats: [
+      b(0, 0, { tone: "string" }),
       b(0, 4, { view: "drums", more: 0, tone: "string" }, "The larger drum is a kettledrum. The player tunes it by making its skin tighter or looser. The other is a side drum."),
       b(0, 12, { more: 1 }, "The two round plates are cymbals, and they are percussion too.")] },
     { lines: ["Each instrument has its own quality."], beats: [
+      b(0, 0, { tone: "bow" }),
       b(0, 1, { view: "two", more: 0, tone: "two" }, "The violin and the horn have the same note over them. When they give the same tone, a listener can still tell the one from the other."),
       b(0, 5, { view: "end", tone: "string" }, "Quality here is the kind of sound, and not how good it is. All four families are here again, and the whole tune is above them.", "The four families of the orchestra stand together in the room. Above them is the whole tune, on three staffs with bars, and below them a line runs along a strip of paper in even waves.")] },
   ],
   cover: { ...START, view: "strings", tone: "bow" },
   /* What the words sound (story/tune.js): the tune four times through, handed on from tone to tone, and a drum. */
-  tune: { notes: TUNE, words: { "1.15": "drum", "11.1": "drum" }, tones: [["2.1", "bow"], ["5.1", "flute"], ["7.1", "reed"], ["8.1", "horn"], ["11.1", "string"], ["12.1", "bow"], ["12.2", "reed"], ["12.3", "horn"], ["12.4", "flute"], ["12.5", "horn"], ["12.6", "string"]] },
+  tune: { notes: TUNE, words: { "1.15": "drum", "11.1": "drum" }, tones: [["2.1", "bow"], ["5.1", "flute"], ["7.1", "reed"], ["8.1", "horn"], ["11.1", "string"], ["12.1", "bow"], ["12.2", "horn"], ["12.3", "bow"], ["12.4", "horn"], ["12.5", "bow"], ["12.6", "string"]] },
 };

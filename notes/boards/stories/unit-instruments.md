@@ -4,13 +4,13 @@ For age 11 and up. Written December 26, 2026, the last of the six. The twelve li
 
 ## One thing to follow
 
-The tune, handed from family to family. The words sound it with a tone for each: a plucked string, a bow, a flute, a reed, and a horn, all made in the browser. **No word says that a tone made here is that of an instrument.** The strip of paper has the shape of the wave of each, all at one pitch and one height, without a word on why they differ: only the book of 1914 has that.
+The tune, handed from family to family. The words sound it with a tone for each: a plucked string, a bow, a flute, a reed, and a horn, all made in the browser. **No word says that a tone made here is that of an instrument.** The strip of paper has the wave of each, read from the sound that the page itself makes (`render` in `src/assets/js/story/tune.js`): its G, a third of a second after it begins. It changes with the first word of each new tone. **It is the shape of the page's sound, and not that of a violin or a horn.** All are at one pitch and one height, without a word on why they differ: only the book of 1914 has that.
 
 ## The readings
 
 The second reader first found what the pages can carry, and then wrote the twelve lines from it. Two points of how a tone is made have the book alone and are not said: that the lips of a horn player vibrate, and why two instruments differ in quality.
 
-The drawings are our own, from the described arrangement and by the lengths in the book. None is traced.
+The drawings are our own, from the described arrangement and by the lengths in the book. None is traced. The four strings were drawn anew after the coordinating session had looked at them. Their proportions were measured on the plates of George Hart's The Violin (1909; Project Gutenberg https://www.gutenberg.org/ebooks/21982), which were engraved from photographs: a violin, a viola, and two cellos, most of them by Stradivari. The one museum first asked turns programs away. The book has no plate of a double bass, so its sloping shoulders are from what is commonly known of it.
 
 ## The words, and the page behind each
 
@@ -21,13 +21,15 @@ Opening look: "A room with a strip of paper along the bottom. A line runs along 
 1. **The four families of an orchestra are strings, woodwinds, brass, and percussion, with its drums.** (15) [G]
    - 5: "An orchestra is a company of musicians who play together. Their instruments stand here in four groups."
      page: G, "is a company of musicians performing upon stringed instruments as well as upon wind and percussion"
+   - 10: "The line on the paper shows the true shape of a sound, the G that some words play when the sounds are on. When the words change their tone, the line changes with them."
+     page: none. It is a fact of this page, and not of music: the line is made from the sound's own numbers.
    - 14: "The harp has strings too, but it stands apart from the four families. It is not in the picture."
      page: G, "does not belong in the same group as the other strings"
    - Source: G, "There are _four classes of instruments_ in the orchestra, viz., _strings_, _wood-wind_, _brass_ (_wind_) and _percussion_" and "consists of kettle drums, bass drum, cymbals, snare drum, triangle, bells, etc."
 2. **The strings are the violin, the viola, the cello, and the bass.** (12) [G]
    - 4: "The violin is the smallest. It has four strings, and so has each of the others."
      page: G, "The _violin_ has four strings" and "The _viola_ has four strings"
-   - 11: "They are one kind of instrument in four sizes. The full name of the largest is the double bass."
+   - 11: "They are one kind of instrument in four sizes, though the shoulders of the largest slope. Its full name is the double bass."
      page: G, "merely represent larger examples of the same type of instrument"
    - Source: G, "violins, viola, violoncello (usually spelled _cello_), and double-bass"
 3. **A bow draws tones from them.** (6) [G]

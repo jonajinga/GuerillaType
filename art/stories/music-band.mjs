@@ -2,8 +2,16 @@
    held, in the colors of a room (music-room.mjs). They are our own drawings from the described arrangement, and none
    is traced. Sizes beside one another are by the lengths in the book, and the unit sets them. */
 export function band({ r1, v, p, l, o, el, rect, g }) {
-  /* The strings: one shape, at four sizes. 300 high, from the scroll to the foot of the body. */
-  const FIDDLE = `${rect("neck", -7, -128, 14, 130, 3)}${p("boxd", "M0-8C40-14 62 8 58 36C55 54 38 58 38 72C38 88 66 92 70 124C74 162 36 176 0 176S-74 162-70 124C-66 92-38 88-38 72C-38 58-55 54-58 36C-62 8-40-14 0-8Z")}${p("box", "M0-2C36-7 55 11 52 35C49 51 32 56 32 72C32 90 60 95 63 125C66 157 34 169 0 169S-66 157-63 125C-60 95-32 90-32 72C-32 56-49 51-52 35C-55 11-36-7 0-2Z")}${p("boxl", "M-40 20C-34 4-14 2-6 4C-24 12-34 24-36 40Z", ' opacity=".7"')}${l("hole", 4.5, "M-25 66C-16 60-22 84-28 96C-32 106-25 110-20 104M25 66C16 60 22 84 28 96C32 106 25 110 20 104")}${p("hole", "M-13-4H13L10 58H-10Z")}${p("hole", "M-9 112H9L14 164H-14Z")}${rect("stick", -19, 80, 38, 8, 3)}${o("neck", 0, -138, 14)}${o("boxd", 0, -138, 6)}${l("neck", 6, "M-17-112H17M-15-97H15")}${l("str", 1.8, "M-6-112L-9 160M-2-112L-3 160M2-112L3 160M6-112L9 160")}`;
+  /* The strings. The proportions were measured on the plates of a violin, a viola, and two cellos in George Hart's The
+     Violin (1909; Project Gutenberg 21982), engraved from photographs, and the lines are our own: six tenths of the
+     length is body, its waist is cut in by two curves that end in four corners, the bridge stands between the
+     sound holes, and the scroll is seen from its side. 328 high, from the scroll to the foot of the body. A bass has the
+     shoulders of the older viols, which slope to the neck; it and the cello stand on a pin. */
+  const BODY = (top) => `M0-20${top}C52 40 47 43 47 47L54 54C40 56 34 64 34 73S42 90 58 87L55 95C62 103 66 113 66 126C66 160 38 176 0 176S-66 160-66 126C-66 113-62 103-55 95L-58 87C-42 90-34 82-34 73S-40 56-54 54L-47 47C-47 43-52 40${top.mirror}Z`;
+  const ROUND = Object.assign(new String("C32-23 53-4 53 22"), { mirror: "-53 22C-53-4-32-23 0-20" }), SLOPED = Object.assign(new String("L8-34C10-14 53-8 53 24"), { mirror: "-53 24C-53-8-10-14-8-34L0-20" });
+  const FHOLE = "M15 69C11 64 16 58 21 63C26 70 20 82 23 93C26 104 35 103 35 97C35 92 29 91 28 95M18 81L27 79";
+  const VIOL = (top, pin) => `${pin ? l("metald", 5, "M0 176V190") : ""}${rect("neck", -6, -112, 12, 96, 3)}${p("boxd", BODY(top))}${p("box", BODY(top), ' transform="translate(0 5.6) scale(.93)"')}${p("boxl", "M-43 24C-41 4-26-9-12-10C-24 0-34 12-37 32Z", ' opacity=".75"')}${p("boxl", "M-55 124C-54 112-50 104-44 99C-48 116-46 134-36 150C-48 146-55 136-55 124Z", ' opacity=".5"')}${l("hole", 4, FHOLE)}${l("hole", 4, FHOLE, ' transform="scale(-1 1)"')}${p("wood", "M-6-106H6L10.5 56H-10.5Z")}${p("wood", "M-10 112H10C10 126 6 134 4 168H-4C-6 134-10 126-10 112Z")}${rect("linen", -15, 85, 30, 6, 2)}${l("wood", 3.4, "M-20-118H0M-20-108H0M0-113H20M0-123H20")}${[[-21, -118], [-21, -108], [21, -113], [21, -123]].map(([x, y]) => o("wood", x, y, 4.2)).join("")}${p("neck", "M-7-104C-9-116-16-122-16-136C-16-150-5-157 5-155C17-153 21-142 16-134C12-128 6-126 7-118L7-104Z")}${l("hole", 2.6, "M6-130C-4-126-11-134-8-143C-4-151 8-151 11-143C13-136 5-131 0-136C-3-140 2-145 5-141")}${l("str", 1.6, "M-4-106L-8.5 86L-7 113M-1.4-106L-3 86L-2.4 113M1.4-106L3 86L2.4 113M4-106L8.5 86L7 113")}`;
+  const FIDDLE = VIOL(ROUND), CELLO = VIOL(ROUND, true), BASS = VIOL(SLOPED, true);
   const BOW = `${l("linen", 5, "M-118 11H114")}${l("neck", 7, "M-124-9C-60-1 60-1 122-7")}${p("ink", "M-122-8L-104-6L-102 14L-120 14Z")}${p("neck", "M112-9L126-10L122 14L112 13Z")}`;
 
   /* The woodwinds. */
@@ -31,7 +39,7 @@ export function band({ r1, v, p, l, o, el, rect, g }) {
   const TRIANGLE = `${l("stick", 4, "M0-96V-70")}${l("metald", 13, "M46 50H-62L0-62L56 34")}${l("metal", 7, "M46 50H-62L0-62L56 34")}${l("metald", 7, "M92-10L52 14")}`;
   const BELLS = `${p("tabled", "M-112 46L-92-36H92L112 46Z")}${[...Array(8)].map((_, i) => { const x = -84 + i * 24, h2 = 74 - i * 6; return rect("metald", x - 9, 6 - h2 / 2, 20, h2, 4) + rect("metall", x - 9, 6 - h2 / 2, 14, h2, 3) + o("metald", x, 6 - h2 / 2 + 8, 2.4) + o("metald", x, 6 + h2 / 2 - 8, 2.4); }).join("")}${l("stick", 6, "M18-14L84-74")}${o("red", 16, -12, 9)}`;
   const CYMBALS = `${el("brassd", 0, 6, 74, 74)}${el("brass", -2, 4, 70, 70)}${[54, 40].map((r) => `<circle cx="-2" cy="4" r="${r}" fill="none" stroke="${v("brassd")}" stroke-width="2" opacity=".6"/>`).join("")}${o("brassd", -2, 4, 18)}${o("brassl", -5, 0, 12)}${l("red", 7, "M-2 4C16-8 26-2 24 14")}`;
-  return { FIDDLE, BOW, FLUTE, OBOE, CLARINET, BASSOON, HORN, TRUMPET, TROMBONE, TUBA, KETTLE, SIDEDRUM, TRIANGLE, BELLS, CYMBALS };
+  return { FIDDLE, CELLO, BASS, BOW, FLUTE, OBOE, CLARINET, BASSOON, HORN, TRUMPET, TROMBONE, TUBA, KETTLE, SIDEDRUM, TRIANGLE, BELLS, CYMBALS };
 }
 /* The colors that only the instruments need, light and dark. */
 export const BRASS = { brass: ["#E9B93F", "#D2A038"], brassd: ["#A9781C", "#8A6118"], brassl: ["#FBE39A", "#F0D07E"], wood: ["#4A3F4F", "#6A5C70"], woodd: ["#2F2734", "#41374A"], neck: ["#834C2B", "#A06A42"], neckl: ["#A8683F", "#C08A5E"] };

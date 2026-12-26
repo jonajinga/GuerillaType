@@ -76,7 +76,8 @@ export function tuneOf(story) {
   return out;
 }
 
-const RATE = 44100, SECONDS = 2.6, DULL = 0.3;
+export const RATE = 44100;
+const SECONDS = 2.6, DULL = 0.3;
 
 /* One plucked string, as samples. The loop's length is not a whole number of
    samples, so it is read between two of them, and the note is in tune. */
