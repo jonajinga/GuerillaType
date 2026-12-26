@@ -301,6 +301,25 @@ if (!B) {
     await ctx.close();
   }
 
+  /* The head's script held back, not failed. These checks read the page
+     as it stands before that script has drawn anything. They used to make
+     the script fail. Since release 915 a script of ours that does not
+     come is fetched again and the page is loaded once more
+     (partials/head/boot-recovery.njk), and that second load landed under
+     whatever the check read next: on a first run, when it came late
+     enough, the read failed with its page gone. Held, nothing fails: the
+     page has asked for the script and waits for it, which is the very
+     state these checks mean to read. `asked` is that moment, so a check
+     waits for the thing it reads and for no length of time; `release`
+     lets the script through. */
+  async function holdHead(p) {
+    const held = [];
+    let came;
+    const asked = new Promise((yes) => { came = yes; });
+    await p.route(/pages\/you-head\.js/, (r) => { held.push(r); came(); });
+    return { asked, release: async () => { await p.unroute(/pages\/you-head\.js/); for (const r of held) await r.continue().catch(() => {}); } };
+  }
+
   console.log("\nI. in a browser: the You page");
   for (const width of [390, 1440]) {
     const ctx = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: "block" });
@@ -346,14 +365,16 @@ if (!B) {
     chk(asked.length === 0, `${width} px: a second visit loads no achievement catalog`, asked.join(" "));
     /* The room before the first paint: with the head's script held back,
        the room the rack took last time is there. */
-    await p.route(/pages\/you-head\.js/, (r) => r.abort());
+    const hold = await holdHead(p);
     /* With the head kept whole (release 388, K below) the rack itself is
        put back; the room is for a visit with no kept head. */
     await p.evaluate(() => localStorage.removeItem("tt:you-head-kept"));
-    await p.reload({ waitUntil: "load" });
+    await p.reload({ waitUntil: "commit" });
+    await hold.asked;
+    await p.waitForSelector("[data-you-rack-room]", { state: "attached" });
     const room = await p.evaluate(() => { const r = document.querySelector("[data-you-rack-room]"); return { shown: !r.hidden, rows: r.dataset.rows, h: Math.round(r.getBoundingClientRect().height) }; });
     chk(room.shown && room.rows === "1" && room.h === 44, `${width} px: before the head is drawn, the rack's room is held`, JSON.stringify(room));
-    await p.unroute(/pages\/you-head\.js/);
+    await hold.release();
     /* Take Volume off on Achievements: it leaves the rack. Then all. */
     await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((x) => { x.preferences = { ...(x.preferences || {}), honors: { order: null, mine: [], off: ["volume"] } }; return x; }); });
     await p.reload({ waitUntil: "networkidle" });
@@ -438,11 +459,13 @@ if (!B) {
     chk(h.final.picture && h.final.rack > 0 && /frame-laurel/.test(h.final.held), `${width} px: and the script's own drawing is in place after`, JSON.stringify(h.final));
     /* Another profile's copy, or another build's, is not used. */
     await p.evaluate(() => { const k = JSON.parse(localStorage.getItem("tt:you-head-kept")); k.v = "0"; localStorage.setItem("tt:you-head-kept", JSON.stringify(k)); });
-    await p.route(/pages\/you-head\.js/, (r) => r.abort());
-    await p.reload({ waitUntil: "load" });
+    const hold = await holdHead(p);
+    await p.reload({ waitUntil: "commit" });
+    await hold.asked;
+    await p.waitForSelector("[data-you-head]", { state: "attached" });
     const stale = await p.evaluate(() => ({ kept: document.querySelector("[data-you-head]").hasAttribute("data-kept"), pic: !!document.querySelector("[data-you-disc] > svg[data-outfit]") }));
     chk(!stale.kept && !stale.pic, `${width} px: a copy kept by another build is not put back`, JSON.stringify(stale));
-    await p.unroute(/pages\/you-head\.js/);
+    await hold.release();
     chk(errors.length === 0, `${width} px: no error on You`, errors.join(" | "));
     await ctx.close();
   }
