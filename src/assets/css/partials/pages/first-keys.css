@@ -10,7 +10,7 @@
 .fk__path[data-tall="true"]{width:100%;height:calc(100svh - 22rem);min-height:20rem;overflow-y:auto;overscroll-behavior:contain}
 .fk__switches{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-4);max-width:none;margin:0}
 /* A lesson's place. It has the larger share of the height, since a child looks to it for what a key did. */
-.fk__scene{width:min(100%,calc((100svh - 25rem) * 2.4),60rem);min-width:min(100%,20rem);margin-inline:auto;border-radius:1.125rem;overflow:hidden}
+.fk__scene{width:min(100%,calc((100svh - 26.5rem) * 2.4),60rem);min-width:min(100%,20rem);margin-inline:auto;border-radius:1.125rem;overflow:hidden}
 .fk[data-state="end"] .fk__scene{width:min(100%,calc((100svh - 17rem) * 2.4))}
 .fk--place .fk__play{--big:clamp(3.75rem,9svh,5.5rem);gap:clamp(.5rem,1.6vh,1rem);padding-top:var(--space-3)}
 .fk--place .fk__key{margin-bottom:.6rem;box-shadow:0 .6rem 0 var(--key-edge)}
@@ -44,7 +44,8 @@
 .fkp-h.is-lit .fkp-rib{fill:var(--p-key-edge)}
 .fkp-h.is-lit .fkp-on,.fkp.is-done .fkp-tentlit,.fkp-tent.is-lit .fkp-tentlit{opacity:1}
 .fkp-ring{fill:none;stroke:var(--p-key);stroke-width:5;stroke-dasharray:10 9;opacity:0}
-.fkp-h.is-now .fkp-ring,.fkp-stop.is-now > .fkp-ring{opacity:1}
+.fkp-h.is-now .fkp-ring,.fkp-next{opacity:1}
+.fkp-next{pointer-events:none}
 .fkp-h.is-now .fkp-hang{transform:scale(1.28)}
 .fkp-head{transform:scale(0)}
 .fkp-b.is-open .fkp-head{transform:scale(1)}
@@ -54,6 +55,8 @@
 .fkp-pet.is-glad .fkp-hop{transform:translateY(-10px) scale(1.06,.96)}
 .fkp-way{fill:none;stroke:var(--p-path);stroke-linecap:round;stroke-dasharray:2 30}
 .fkp-stop{cursor:pointer}
+/* On the path a lantern hangs still: a stop is a button, and a button keeps its size. */
+.fkp-stop .fkp-sway{animation:none !important}
 .fkp-stop:focus{outline:none}
 .fkp-focus{fill:transparent;stroke:none}
 .fkp-stop:focus-visible .fkp-focus{stroke:var(--p-key);stroke-width:5}
@@ -74,7 +77,7 @@
   .fkp-h.is-lit .fkp-sway{animation:fkp-sway 4.2s ease-in-out infinite}
   .fkp-twinkle{animation:fkp-twinkle 3.4s ease-in-out infinite}
   .fkp.is-done .fkp-spark{animation:fkp-rise 5s ease-in infinite}
-  .fkp-stop.is-now > .fkp-ring{transform-box:fill-box;transform-origin:center;animation:fkp-turn 16s linear infinite}
+  .fkp-next{transform-box:fill-box;transform-origin:center;animation:fkp-turn 16s linear infinite}
 }
 :root[data-motion="off"] :is(.fk__fly,.fk__cap,.fkp *){animation:none !important;transition:none !important}
 @keyframes fkp-sway{0%,100%{transform:rotate(-2.2deg)}50%{transform:rotate(2.2deg)}}

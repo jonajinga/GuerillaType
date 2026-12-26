@@ -2,6 +2,18 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## First keys, all the way through the letters (2026-12-26; its number is the coordinating session's to give)
+
+- Release Y1 of `plans/young-children.md`. The owner, December 24: "the first keys for a young child are fantastic, i feel like once that is done though they are placed right into the adult type lessons which doesn't suit them." Done and Leave led to the list of 501 lessons. They now lead to a path, and nothing on the page links to that list.
+- Decisions here are the coordinating session's, made in the owner's place at the owner's word of December 24: the path as the course's home, with stars over the camp as stops are done; a lesson's place painted in full light, which counts as a stage (`CLAUDE.md`, `docs/rules.md`); no coins and no XP; Done for today after three lessons.
+- `/first-keys/` opens on the path (`firstkeys/places.js`). Its stops: the letters of a name, as before; every letter of the layout, six at a time, the plainest and commonest first (`findGroups` in `firstkeys/steps.js`; in English a m o s t e, n i r l d h, u c p b g f, w y k v j, x q z); and the two bumps where there is a keyboard to feel them on. It is right on each of the 69 layouts that draw a keyboard. A stop is a button; Enter or any letter begins the stop that is next.
+- Each group of letters has a place of its own, so that a child knows a stop by what lives there: a meadow of lanterns, a pond of lilies, an orchard, a windy hill of kites, and a brook (`firstkeys/places/`). A right key lights its thing and sounds a low note; the second time round something else opens. Each is one drawing whose state is classes and one number, so nothing is drawn again while a child types.
+- The voice speaks seldom, as the owner asked: a key the first time it is asked for, once at the turn, when Again calls it, and at the end. It says nothing at a wrong key; the key pressed dips, and the hand and a small light go to the right one. When a child waits seven seconds, the hand and the light go first, and the voice only after seven more.
+- Kept: one line of this browser, `gt:first-keys`, with the stops done (`firstkeys/kept.js`), and two preferences, the voice and the sounds. No key, no time, no count, no name. It is in no profile, so it is never synced or sent; a child's place has its own; deleting everything deletes it; the privacy page says so.
+- Painted in full light, and flat when the middle frame of a lesson's first second takes longer than 45 ms, and in print.
+- The guide says only what the plan's sources hold: sit beside the child, any finger until about eight, fifteen minutes is plenty, and write the letters on paper too.
+- Gate: `child-start` now holds the path in every layout, the five places, what is kept, the quiet voice, a lesson to its end, motion off, the flat drawing, and one screen at five sizes.
+
 ## Release 998: snow with an edge, and shadows that are shadows (2026-12-26)
 
 - Day, night, and seasons, sentences 3 and 9 (art/stories/seasons.mjs): the ground was the white of the page, so the picture had no lower edge, and the noon shadows were gray slabs that looked like pedestals. The snow now has a blue cast and low drifts, darker at the foot. A shadow is blue on snow, rounded as the thing is that casts it, as long as before for the height of the Sun, and leans away from the point under the Sun.

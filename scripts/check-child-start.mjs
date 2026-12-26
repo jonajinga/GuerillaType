@@ -184,7 +184,7 @@ else {
     await p.keyboard.press("i"); await until(p, "Now find the A by yourself."); await p.keyboard.press("a");
     chk(await readUntil(() => p.textContent("#fk-done"), (t) => t === "You found them all, Mia!") === "You found them all, Mia!" && await p.evaluate(() => document.activeElement.id === "fk-done"), "the end, by name, has the focus");
     const lines = await p.evaluate(() => window.__said);
-    chk(J(lines.map((x) => x.text)) === J(["Find the M.", "Find the I.", "Find the A.", "Now find the M by yourself.", "Find the I.", "You found them all, Mia!"]) && lines.every((x) => x.voice === "Here"), "D. the voice says a key the first time, once at the turn, when Again calls it, and at the end; and it is the device's own", J(lines.map((x) => x.text)));
+    chk(J(lines.map((x) => x.text)) === J(["Find the M.", "Find the I.", "Find the A.", "Now find the M by yourself.", "Now find the I by yourself.", "You found them all, Mia!"]) && lines.every((x) => x.voice === "Here"), "D. the voice says a key the first time, once at the turn, when Again calls it, and at the end; and it is the device's own", J(lines.map((x) => x.text)));
     chk(await keep() === was && !(await p.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }).includes("Mia"))) && await p.evaluate(() => localStorage.getItem("gt:first-keys")) === '{"done":["name"]}', "nothing is kept but that the stop is done: no run, no key, and not the name");
     await c.close();
   }
@@ -247,6 +247,93 @@ else {
     chk(start && v.wide && v.side && v.still && v.foot <= height, `${width} by ${height}: the key, the words, and the keyboard are all in view, and still with less motion`, J(v));
     await c.close();
   }
+  console.log("\n## J. The path");
+  {
+    const { p, c } = await open();
+    chk(await state(p) === "home" && await p.locator(".fkp-stop").count() === 7 && await p.getAttribute(".fkp-stop.is-now", "data-stop") === "name", "the page opens on the path, with seven stops and the first of them next");
+    const names = await p.$$eval(".fkp-stop", (e) => e.map((x) => x.getAttribute("aria-label")));
+    chk(J(names) === J(["Letters", "A M O S T E", "N I R L D H", "U C P B G F", "W Y K V J", "X Q Z", "Two bumps, F and J"]) && await p.$$eval(".fkp-stop", (e) => e.every((x) => x.getAttribute("role") === "button" && x.tabIndex === 0)), "each stop is a button with a name: its letters", J(names));
+    chk(await p.locator('#fk a[href="/lessons/"], #fk a[href^="/lessons/"]').count() === 0 && !(await p.isVisible("#fk-leave")), "nothing there leads to the list of lessons, and the path needs no Leave");
+    await p.focus('[data-stop="find-amoste"]'); await p.keyboard.press("Enter");
+    chk(await state(p) === "play" && await until(p, "Find the A."), "a stop is opened with the keyboard");
+    await p.click("#fk-leave");
+    chk(await state(p) === "home", "Leave goes back to the path");
+    await p.evaluate(() => document.activeElement && document.activeElement.blur());
+    await p.keyboard.press("k");
+    chk(await state(p) === "start", "and on the path any letter begins the stop that is next");
+    await p.fill("#fk-name", "Al"); await p.click("#fk-go"); await until(p, "Find the A.");
+    for (const k of "alal") { await readUntil(() => p.textContent("#fk-small"), (t) => t === k); await p.keyboard.press(k); await p.waitForTimeout(720); }
+    chk(await readUntil(() => p.textContent("#fk-done"), (t) => !!t) === "You found them all, Al!" && await p.textContent("#fk-out") === "Next", "a lesson ends with Next");
+    await p.click("#fk-out");
+    chk(await state(p) === "home" && await p.getAttribute(".fkp-stop.is-now", "data-stop") === "find-amoste" && await p.getAttribute('[data-stop="name"]', "aria-description") === "Done" && await p.locator(".fkp-won").count() === 1, "Next goes to the path: the stop is marked done in more than color, a star is out, and the next stop is next");
+    chk(await p.evaluate(() => localStorage.getItem("gt:first-keys")) === '{"done":["name"]}', "what is kept is the stop done, and nothing else");
+    await p.reload(); await p.waitForSelector("#fk[data-ready]");
+    chk(await p.getAttribute(".fkp-stop.is-now", "data-stop") === "find-amoste", "and it is still done on another day");
+    /* Three lessons in one sitting, and the way on is a kind stop. */
+    for (const stop of ["find-xqz", "find-xqz"]) { await p.click(`[data-stop="${stop}"]`); for (let i = 0; i < 6; i++) { const k = await readUntil(() => p.textContent("#fk-small"), (t) => !!t); await p.keyboard.press(k); await p.waitForTimeout(720); } await readUntil(() => state(p), (t) => t === "end"); if (stop && (await p.textContent("#fk-out")) === "Next") await p.click("#fk-out"); }
+    await p.click('[data-stop="find-xqz"]').catch(() => {});
+    if (await state(p) === "play") { for (let i = 0; i < 6; i++) { const k = await readUntil(() => p.textContent("#fk-small"), (t) => !!t); await p.keyboard.press(k); await p.waitForTimeout(720); } await readUntil(() => state(p), (t) => t === "end"); }
+    chk(await p.textContent("#fk-out") === "Done for today" && await p.isVisible("#fk-again"), "after three lessons the button says Done for today, and Again is still there");
+    await c.close();
+    const t = await open({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    const box = await t.p.evaluate(() => { const b = document.getElementById("fk-path"), now = b.querySelector(".fkp-stop.is-now").getBoundingClientRect(), r = b.getBoundingClientRect(); return { tall: b.dataset.tall, scrolls: b.scrollHeight > b.clientHeight + 50, seen: now.top >= r.top - 1 && now.bottom <= r.bottom + 1, wide: document.documentElement.scrollWidth <= innerWidth, small: [...b.querySelectorAll(".fkp-stop")].filter((x) => { const q = x.getBoundingClientRect(); return q.width < 44 || q.height < 44; }).length }; });
+    chk(box.tall === "true" && box.scrolls && box.seen && box.wide && box.small === 0 && await t.p.locator(".fkp-stop").count() === 6, "on a phone the path is tall and is scrolled, the stop that is next is in view, each stop is as large as a finger, and there are no bumps", J(box));
+    await t.p.tap('[data-stop="name"]');
+    chk(await state(t.p) === "start", "and a stop is pressed there");
+    await t.c.close();
+  }
+  console.log("\n## K. A lesson of letters");
+  {
+    const { p, c } = await open();
+    await p.click('[data-stop="find-amoste"]');
+    const pic = (q) => p.$$eval(`#fk-scene ${q}`, (e) => e.map((x) => x.dataset.at).join());
+    chk(await until(p, "Find the A.") && await lit(p) === "a" && await pic(".fkp-h.is-now") === "0" && await p.getAttribute("#fk-scene svg", "data-place") === "meadow" && (await p.getAttribute("#fk-scene svg", "aria-label")).length > 20, "it opens in its place, which a screen reader is told; the first thing asks, and its key is lit");
+    chk(await p.getAttribute("#fk", "data-paint") === "full" && await p.evaluate(() => getComputedStyle(document.querySelector("#fk-scene .pf")).display !== "none" && getComputedStyle(document.querySelector("#fk-scene .ff")).display === "none"), "it is painted in full light");
+    const quiet = (await said(p)).length;
+    await p.keyboard.press("x");
+    chk(await until(p, "Here is the A.") && (await said(p)).length === quiet && await pic(".fkp-h.is-lit") === "", "a wrong key: the words on the page show the right one, the voice says nothing, and nothing in the place changes");
+    await p.keyboard.press("a"); await until(p, "Find the M.");
+    chk(await pic(".fkp-h.is-lit") === "0" && await p.evaluate(() => getComputedStyle(document.querySelector("#fk-scene svg")).getPropertyValue("--lit").trim().startsWith("0.16")), "the right key lights its thing, and the place is a sixth finished");
+    for (const k of "moste") { await readUntil(() => p.textContent("#fk-small"), (t) => t === k); await p.keyboard.press(k); await p.waitForTimeout(720); }
+    const turn = await readUntil(() => ask(p), (t) => /by yourself/.test(t));
+    chk(/^Now find the [A-Z] by yourself\.$/.test(turn) && await lit(p) === "" && await pic(".fkp-h.is-lit") === "0,1,2,3,4,5", "the second time round no key is lit, and every thing is");
+    for (let i = 0; i < 6; i++) { const k = await readUntil(() => p.textContent("#fk-small"), (t) => !!t); await p.waitForTimeout(80); await p.keyboard.press(k); await p.waitForTimeout(720); }
+    chk(await readUntil(() => p.textContent("#fk-done"), (t) => !!t) === "You found them all!" && await pic(".fkp-b.is-open") === "0,1,2,3,4,5" && await p.isVisible("#fk-scene") && await p.evaluate(() => document.querySelector("#fk-scene svg").classList.contains("is-done")), "it ends with the place finished and in view: everything open");
+    const lines = await said(p);
+    chk(lines.length === 8 && lines[0] === "Find the A." && /by yourself/.test(lines[6]) && lines[7] === "You found them all!", "the voice spoke eight times in twelve keys: each key once, once at the turn, and at the end", J(lines));
+    chk(await p.evaluate(() => localStorage.getItem("gt:first-keys")) === '{"done":["find-amoste"]}', "and the stop is done");
+    await c.close();
+    /* When a child waits, the hand and the light go to the key before the voice speaks. */
+    const w = await open();
+    await w.p.click('[data-stop="find-xqz"]');
+    for (const k of "xqz") { await readUntil(() => w.p.textContent("#fk-small"), (t) => t === k); await w.p.keyboard.press(k); await w.p.waitForTimeout(720); }
+    await readUntil(() => ask(w.p), (t) => /by yourself/.test(t));
+    const n = (await said(w.p)).length;
+    const shown = await readUntil(() => lit(w.p), (t) => !!t, { timeout: 9000 });
+    chk(!!shown && (await said(w.p)).length === n && await w.p.isVisible("#fk-fly"), "a child who waits is shown the key by the hand and the light, and the voice has not spoken yet");
+    await w.c.close();
+    /* Still, flat, and pressed. */
+    const m = await open({ reducedMotion: "reduce" });
+    await m.p.click('[data-stop="find-nirldh"]'); await until(m.p, "Find the N."); await m.p.keyboard.press("n"); await m.p.waitForTimeout(300);
+    const moving = await m.p.evaluate(() => [...document.querySelectorAll("#fk-scene *, #fk-fly")].filter((e) => { const cs = getComputedStyle(e); return (cs.animationName !== "none" && cs.animationDuration !== "0s") || cs.transitionDuration.split(",").some((d) => parseFloat(d) > 0); }).length);
+    chk(moving === 0 && await m.p.$$eval("#fk-scene .fkp-h.is-lit", (e) => e.length) === 1 && await m.p.getAttribute("#fk-scene svg", "data-place") === "pond", "with less motion nothing in the place moves, and it is whole", String(moving));
+    await m.c.close();
+    /* A device that falls behind: its frames are made slow, and the place is drawn flat. */
+    const slow = await open({ before: () => { const raf = window.requestAnimationFrame.bind(window); let t = 0; window.requestAnimationFrame = (f) => raf(() => { t += 70; f(t); }); } });
+    await slow.p.click('[data-stop="find-ucpbgf"]'); await until(slow.p, "Find the U."); await slow.p.keyboard.press("u");
+    const flat = await readUntil(() => slow.p.getAttribute("#fk", "data-paint"), (t) => t === "flat", { timeout: 8000 });
+    chk(flat === "flat" && await slow.p.evaluate(() => getComputedStyle(document.querySelector("#fk-scene .pf")).display === "none" && getComputedStyle(document.querySelector("#fk-scene .ff")).display !== "none") && await slow.p.getAttribute("#fk-scene svg", "data-place") === "orchard", "where a device falls behind, the place is drawn flat");
+    await slow.c.close();
+    for (const [width, height, touch, stop, first] of [[1440, 900, 0, "find-wykvj", "w"], [1280, 720, 0, "find-xqz", "x"], [820, 1180, 1, "find-amoste", "a"], [390, 844, 1, "find-nirldh", "n"], [360, 640, 1, "find-ucpbgf", "u"]]) {
+      const { p: q, c: d } = await open({ viewport: { width, height }, hasTouch: !!touch, isMobile: !!touch });
+      if (touch) await q.tap(`[data-stop="${stop}"]`); else await q.click(`[data-stop="${stop}"]`);
+      await until(q, `Find the ${big(first)}.`);
+      const v = await q.evaluate(() => { const r = [...document.querySelectorAll("#fk-scene,#fk-key,.fk__cap,#fk-hear")].map((e) => e.getBoundingClientRect()), sc = document.getElementById("fk-scene").getBoundingClientRect(), labels = [...document.querySelectorAll("#fk-scene .fkp-h text")].map((e) => e.getBoundingClientRect()); return { wide: document.documentElement.scrollWidth <= innerWidth, foot: Math.round(Math.max(...r.map((x) => x.bottom))), scene: Math.round(sc.height), read: Math.round(Math.min(...labels.map((l) => l.height))), inside: labels.every((l) => l.left >= sc.left && l.right <= sc.right && l.top >= sc.top && l.bottom <= sc.bottom), keys: [...document.querySelectorAll("button.fk__cap")].filter((e) => { const b = e.getBoundingClientRect(); return b.width < 30 || b.height < 44; }).length }; });
+      chk(v.wide && v.foot <= height && v.inside && v.read >= 14 && v.scene >= 150 && v.keys === 0, `${width} by ${height}: the place, the key, and the keyboard are on one screen, and every letter in the place can be read`, J(v));
+      if (touch) { await q.tap(`button.fk__cap[data-ch="${first}"]`); chk(await readUntil(() => q.$$eval("#fk-scene .fkp-h.is-lit", (e) => e.length), (t) => t === 1) === 1, `${width} by ${height}: the drawn key is pressed, and the place answers`); }
+      await d.close();
+    }
+  }
   console.log("\n## H. A child's page");
   if (!existsSync(join(ROOT, "_site", "child", "index.html"))) console.log("  (accounts off: there is no child's place, and no such page)");
   else {
@@ -268,7 +355,12 @@ else {
       chk(await readUntil(wants, (t) => t === line) === line && await p.textContent("#kid-go") === go, `${done} words typed: ${line}`);
     }
     await p.click('.kid__ways a[href="/first-keys/"]'); await p.waitForSelector("#fk[data-ready]");
-    chk(await p.inputValue("#fk-name") === "Mia" && await p.getAttribute("#fk-leave", "href") === "/child/", "Letters begins with the child's own name, and leads back");
+    await p.click('[data-stop="name"]');
+    const named = await until(p, "Find the M.");
+    await p.click("#fk-leave");
+    const home = await state(p) === "home" && await p.isVisible("#fk-leave");
+    await p.click("#fk-leave"); await p.waitForURL(/\/child\/$/);
+    chk(named && home, "Letters begins with the child's own name with nothing to type, Leave goes to the path, and from the path back to the child's page");
     await c.close();
     /* No way out: every page a child reaches in two presses from the child's
        own, by a link that shows, and none is an adult's. */

@@ -131,7 +131,7 @@ const AT_STOP = {
   brook: () => `<path fill="${v("water")}" d="M-56-4q28-16 56-6t56-6v18h-112z"/><ellipse cx="-26" cy="-10" rx="18" ry="7" fill="${v("stone")}"/><ellipse cx="6" cy="-14" rx="18" ry="7" fill="${v("stone")}"/><ellipse cx="38" cy="-10" rx="18" ry="7" fill="${v("stone")}"/>`,
   bumps: () => [-36, 4].map((x) => `<rect x="${x}" y="-58" width="34" height="34" rx="7" fill="${v("key-edge")}"/><rect x="${x}" y="-64" width="34" height="34" rx="7" fill="${v("key")}"/><rect x="${x + 11}" y="-40" width="12" height="3.5" rx="1.7" fill="#1B2340"/>`).join(""),
 };
-/* One stop: what stands there, a lantern that is lit when it is done, and its sign. `side` is which way the sign hangs. */
+/* One stop: what stands there, a lantern that is lit when it is done, and its sign. `side` is which way the sign hangs. The ring round the stop that is next turns, so it stands beside the button and not in it: a button that changes its size as it turns cannot be pressed by a tool that waits for it to be still. */
 function stop(st, i, x, y, { s, side, state, layout, says }) {
   const px = side * 150 * s, lx = -side * 62 * s;
   const keys = st.kind === "name" ? [] : st.letters;
@@ -140,8 +140,7 @@ function stop(st, i, x, y, { s, side, state, layout, says }) {
     <g transform="scale(${s})">${(AT_STOP[st.place || st.kind] || AT_STOP.meadow)()}</g>
     <path d="M${lx} 0V${-70 * s}" stroke="${v("post")}" stroke-width="${5 * s}" stroke-linecap="round"/><g class="fkp-h fkp-mark" transform="translate(${lx} ${-102 * s}) scale(${.34 * s})">${lantern("")}</g>
     <g transform="translate(${px} ${-46 * s})"><path d="M${-side * 52 * s} 0H${-side * 78 * s}" stroke="${v("post")}" stroke-width="${5 * s}"/>${plate(keys, layout, 1.1 * s)}</g>
-    <circle class="fkp-ring" cx="${px * .3}" cy="${-50 * s}" r="${150 * s}"/>
-    <rect class="fkp-focus" x="${Math.min(lx - 24 * s, px - 60 * s)}" y="${-126 * s}" width="${Math.abs(px - lx) + 84 * s}" height="${140 * s}" rx="14"/></g>`;
+    <rect class="fkp-focus" x="${Math.min(lx - 24 * s, px - 60 * s)}" y="${-126 * s}" width="${Math.abs(px - lx) + 84 * s}" height="${140 * s}" rx="14"/></g>${state === " is-now" ? `<circle class="fkp-ring fkp-next" cx="${x + px * .3}" cy="${y - 50 * s}" r="${150 * s}"/>` : ""}`;
 }
 const smooth = (pts) => pts.map(([x, y], i) => (i ? `S${(pts[i - 1][0] + x) / 2} ${(pts[i - 1][1] + y) / 2 + (i % 2 ? 26 : -26)} ${x} ${y}` : `M${x} ${y}`)).join("");
 /* home(list, done, { tall, layout, says }) draws the path. `list` is the stops in order, `done` the ids that are done, and says(stop, state) the name a screen reader is given. The stop that is next is the first not done. */

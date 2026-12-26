@@ -189,7 +189,8 @@ function go(state) {
   for (const s of ["home", "start", "play", "end"]) $(`fk-${s}`).hidden = s !== state;
   document.documentElement.toggleAttribute("data-story-run", state === "play");
   $("fk-hear").hidden = state !== "play";
-  $("fk-leave").hidden = state === "home";
+  /* The path needs no Leave, but in a child's place it leads back to the child's page. */
+  $("fk-leave").hidden = state === "home" && !inChildRoom();
   /* A lesson's place stays through its end, finished. */
   const placed = !!stop && stop.kind === "find" && (state === "play" || state === "end");
   scene.hidden = !placed;
@@ -275,7 +276,7 @@ function startBumps() { last = startBumps; stop = LIST.find((st) => st.kind === 
 
 $("fk-name").addEventListener("input", drawCaps);
 $("fk-form").addEventListener("submit", (e) => { e.preventDefault(); startName(); });
-$("fk-leave").addEventListener("click", () => { if (voice) voice.stop(); go("home"); });
+$("fk-leave").addEventListener("click", () => { if (voice) voice.stop(); if (root.dataset.state === "home") location.href = "/child/"; else go("home"); });
 $("fk-out").addEventListener("click", () => { if (sitting >= 3 && inChildRoom()) location.href = "/child/"; else go("home"); });
 $("fk-sound").addEventListener("change", (e) => { writePreference("firstKeysSound", e.target.checked); });
 $("fk-again").addEventListener("click", () => last());
