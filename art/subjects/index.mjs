@@ -35,6 +35,7 @@ import { unit as law } from "./laws-what.mjs";
 import { unit as bill } from "./laws-bill.mjs";
 import { unit as branches } from "./laws-branches.mjs";
 import { unit as constitution } from "./laws-constitution.mjs";
+import { unit as towns } from "./laws-towns.mjs";
 import { unit as heart } from "./body-heart.mjs";
 import { unit as breathing } from "./body-breathing.mjs";
 import { unit as eating } from "./body-eating.mjs";
@@ -97,7 +98,7 @@ export const SUBJECTS = [
   subject({ id: "laws", title: "How laws are made", about: "How a law is made in the United States, and who makes it.", groups: [
     { title: "The law", units: [law, bill] },
     { title: "Those who make it and judge it", units: [branches] },
-    { title: "The Constitution and the states", units: [constitution] },
+    { title: "The Constitution and the states", units: [constitution, towns] },
   ] }),
   subject({ id: "music", title: "Music", about: "What a tone is, and how tones make a tune.", groups: [
     { title: "Tones", units: [tones, high] },

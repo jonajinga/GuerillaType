@@ -2,6 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: laws in a state and a town (2026-12-26)
+
+- Laws in a state and a town, in How laws are made, for age 11 and up (art/stories/towns.mjs, art/subjects/laws-towns.mjs). One road goes from a town, over a line of stones, into another state and another town, and posts beside it show whose law holds. The two states have no names and are alike; Ohio and Nebraska are named only as examples, and their pictures have no road. The seats in the halls can be counted: 99, 33, and 49.
+- That the law can change at a state line is an inference from "States have the authority to create and enforce their own laws", and the notes say so. How a town makes an ordinance is told by no page, and left out.
+
 ## Release tba: a new subject, How laws are made (2026-12-26)
 
 - A tenth subject, How laws are made, after The body, with its first four units, for age 11 and up (plans/how-laws-are-made.md). It tells how a law is made in the United States, and never what to do or who is right. No living person, no party, and no matter in dispute is named. Every line stands on a page of the National Archives or the Library of Congress, read by somebody who had not written it.
