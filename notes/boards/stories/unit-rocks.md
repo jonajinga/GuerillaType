@@ -26,6 +26,7 @@ Somebody who had not written it opened the pages, read the words before anything
 - **Metamorphic rock stays solid.** No page says so outright. The reader knows it, and it is what the word means.
 - **There is no sea of magma.** The caption says that nearly all the rock down there is solid.
 - **The basalt has a pipe of its own,** which passes the granite by. One chamber does not make both.
+- **Pebbles are larger than sand,** and the line says no more. One page has every grain above 2 millimeters a pebble; other scales put granules between, from 2 to 4 (the coordinating session, December 26, 2026).
 - **Every arrow in the ring is true,** and there is no set order.
 
 What rests on the reader's own knowledge: that quartz is most often clear, white, or gray; the sizes of the crystals and the shares above; how gneiss is said; and the journey of the grain as a whole, each step of which has its page.
