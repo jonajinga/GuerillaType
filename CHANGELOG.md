@@ -2,6 +2,21 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 1039: The site's keyboard everywhere a person types (2026-12-26)
+
+- `plans/touch-keyboard.md`, release two. The owner, December 25, 2026: "yes, bring it up first in the other modes too". `FIRST` in `keyboards/touch-choice.js` has "text" beside "game", and taking it out is the way back.
+- The first paint draws the keys on a touch screen and keeps what is tapped (`partials/practice/early-keys.njk`); the engine types it. A computer runs none of it.
+- The endless runs, the quizzes, and a race against a friend's run have boxes of their own, and ask for the keys through `tapKeys`.
+- `tt:first-test` holds the choice as `tk` 1 or 0, or not at all, when the device decides. It is written where the choice is made, so Close in a game holds for the next test's first paint.
+- The bar at a phone's foot stands on the keys until a run begins, so the way to the rest of the site stays in sight. It goes with the first letter, and no key moves. In a game and a story it gives way, as before.
+- The first paint shows Use the site's keyboard to somebody who closed it, so nothing under the text moves.
+- Two alphabets: where a round's words are in another script and the game adds English ones (Keep the Fire's cards and flare, Catch the Word's freeze and clear), the keyboard has letters for both, and one key beside 123 goes between them. The keys turn by themselves when the next letter is in the other alphabet, and turn back when its word is done. Until now those rounds were left to the phone's keyboard.
+- All Hands on the site's keys: on a phone held sideways the machines stand beside the sky and the order, where the second row had been under the keys; and on a small tablet the sky gives them the height they lacked.
+- Resume shuts the panel of sizes, which had stayed open in play. On a phone held sideways the keyboard's ground runs the whole width.
+- `calm` counts the site's keyboard by itself, against a ceiling of its own (`scripts/lib/calm/keyboard-ceiling.json`): the controls and words of its bar, and its share of the screen at two sizes of phone. A page's ceilings are for the page. The coordinating session decided it (`plans/quiet.md`).
+- Measured against the train without this release. A key typed on a computer: over three runs by turns and 16 ways of typing, the slowest key in a hundred takes 0.75 ms with it and 0.77 without. The first paint on a phone, the median of nine on a processor slowed four times and a slow network: the front page 2,252 ms from 2,244, and a lesson 2,464 from 2,444; the largest thing on the page 2,420 from 2,364, and 2,620 from 2,552. Nothing more moves as they load.
+- Left with the device's keyboard: an answer typed in a course unit, search, and every form. First keys has large drawn keys of its own to press.
+
 ## Release 1038: Keep the Fire with friends, one fire side by side (2026-12-26)
 
 - F1 of `plans/games-together.md`, shape A of `plans/keep-the-fire.md`, section 6. Two to four people keep one fire in Play together. The rules are `games/fire-room-rules.js`, shared by the room, the browser and the tests; the wood, the fire, the keeper, the plates and the sounds are the game alone's (`games/fire.js` takes a seat, as `games/boss.js` does for the raid; `together/fire.js` brings the night).

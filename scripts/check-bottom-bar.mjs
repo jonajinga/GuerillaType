@@ -95,6 +95,7 @@
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-bottom-bar.mjs
    (npm run bottom-bar; run with the same GT_ACCOUNTS as the build) */
+import { ownKeyboard } from "./lib/own-keyboard.mjs";
 import { GAME_SOUNDS } from "../src/assets/js/games/sounds-on.js";
 import { readdirSync } from "node:fs";
 import { resolve } from "node:path";
@@ -306,6 +307,9 @@ console.log("\nC. when it steps aside");
     Object.defineProperty(window, "visualViewport", { get: () => fake });
     window.__setVV = (h) => { window.__vvH = h; fake.dispatchEvent(new Event("resize")); };
   });
+  /* The device's own keyboard: with the site's the bar stands on the keys until a
+     run begins (check-touch-keyboard, E). */
+  await ownKeyboard(ctx, B);
   const p = await ctx.newPage(); watch(p, "C");
   await p.goto(B + "/practice/?mode=time&duration=60", { waitUntil: "load" });
   await p.waitForSelector(".tt-char", { timeout: 15000 });

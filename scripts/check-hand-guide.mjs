@@ -135,6 +135,7 @@ if (!BASE) {
 }
 
 const { chromium, keyCardAsBuilt } = await import("./lib/gate-browser.mjs");
+import { ownKeyboard } from "./lib/own-keyboard.mjs";
 keyCardAsBuilt();
 const { findsSetting } = await import("./lib/settings-pages.mjs");
 const browser = await chromium.launch();
@@ -192,10 +193,13 @@ const state = (p) => p.evaluate(() => {
 
 /* The hands as they light a given key: the drawing's own module on the
    page, as practice-boot.js loaded it (the same address, so the same
-   instance), told the key. */
+   instance), told the key. The address is read from what the page has loaded:
+   the links that name it are written later, when the page is idle. */
 const letterState = async (p, ch) => {
+  /* The page tells its first key once more as its layout arrives. */
+  await p.waitForLoadState("load"); await p.waitForTimeout(500);
   await p.evaluate(async (c) => {
-    const src = [...document.querySelectorAll('link[rel="modulepreload"], script[type="module"]')].map((e) => e.href || e.src).find((u) => /hand-guide/.test(u || "")) || "/assets/js/viz/hand-guide.js";
+    const src = performance.getEntriesByType("resource").map((e) => e.name).find((u) => /\/viz\/hand-guide\.js/.test(u)) || "/assets/js/viz/hand-guide.js";
     const m = await import(src);
     m.handGuideNext(c);
   }, ch);
@@ -266,6 +270,7 @@ console.log("B. The hands on the practice page");
   console.log("\nThe card before a lesson with new keys");
   for (const [w, h, dark] of [[390, 844, false], [1440, 900, true]]) {
     const c = await browser.newContext({ viewport: { width: w, height: h }, isMobile: w < 640, hasTouch: w < 640, serviceWorkers: "block" });
+    if (w < 640) await ownKeyboard(c, BASE);
     await c.addInitScript((d) => { if (d) localStorage.setItem("tt:theme", "dark"); }, dark);
     const q = await newPage(c);
     const at = `${w}px${dark ? " dark" : ""}`;
@@ -392,6 +397,7 @@ console.log("C. Phones");
   const PHONE_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
   for (const [w, h] of [[320, 568], [390, 844], [430, 932]]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, userAgent: PHONE_UA });
+    await ownKeyboard(ctx, BASE);
     const p = await newPage(ctx);
     await p.goto(BASE + "/practice/?lesson=1");
     await ready(p);

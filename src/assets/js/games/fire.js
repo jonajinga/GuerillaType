@@ -330,7 +330,7 @@ export default {
     }
     function nextKey() {
       const c = s.target;
-      api.nextKey(s.card ? s.card[s.cardAt] : s.flareAt ? "flare"[s.flareAt] : c ? [...c.text][c.done] : null);
+      api.nextKey(s.card ? s.card[s.cardAt] : s.flareAt ? "flare"[s.flareAt] : c ? [...c.text][c.done] : null, s.phase === "rest" ? "k" : null);   // the cards are English
     }
     function paint() { paintLine(); paintHud(); paintRest(); nextKey(); }
 
