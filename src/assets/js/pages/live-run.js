@@ -2453,7 +2453,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     document.body.classList.add("is-live");
     /* The road's room is kept from the moment the text shows, a little
        before the countdown that draws it, so the text is never pushed
-       down under a person's eyes. Kept at once, since the road starts on;
+       down while a person reads it. Kept at once, since the road starts on;
        and given up as soon as the person's own choices are read, where
        they turned it off. A device that saves data never keeps it. */
     if (!(navigator.connection && navigator.connection.saveData) && !trackHost.firstChild && !S.result) {
