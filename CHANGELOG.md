@@ -2,6 +2,19 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: colors for the bandana, the hat, and the scarf (2026-12-26)
+
+- Release 4 of `plans/avatar-engine.md`. The owner chose on December 13 that further colors are items sold for GuerillaCoin; the coordinating session, in the owner's place on December 25, chose the twelve, their names, the price, the parts, and what follows here.
+- What changed the plan: eight solid bandanas were already sold. A color that could color only a bandana would have been a second solid bandana under another name, so the shelf opens with three parts at once: the bandana, the cloth of four hats (the field cap, the boonie hat, the jungle hat, the beanie), and the plain scarf. The berets keep their colors. A hat that is what it is by its color (the straw hat, the eyeshade) and a patterned scarf take none.
+- A color is a holding, not a thing worn (`engine/depot.js`, slot `color`, in `NOT_WORN` beside the keyboards). Twelve: Brick, Moss, Fern, Clover, Denim, Cobalt, Violet, Lilac, Magenta, Mulberry, Wine, Cherry, each Standard at 50, sold the year round, traded and given as any item is. Each of the eight solid bandanas gives its own color too. With the eight free ones that is twenty-eight colors, listed once in `lib/og/dye.js` with what gives each.
+- The mechanism has no migration. A color on a part is one short entry in the list of what is worn, `dye-<part>-<color>`, with part `band`, `head`, or `neck`. It rides every path that already carries what is worn. A reader that does not know the entry leaves it out and draws the part in its own color. The service keeps an entry on a bare part, so that a hat put back on has its color, and shows it to others only while its part is there and the color is free or the account holds what gives it; one clause in the query that already reads holdings does that. An entry is never a thing worn: the count of pieces, a set, and the list on a public profile leave it out. A color sold, given, or traded away leaves every part at once.
+- Drawing: a part that takes color names the tones of its cloth (`cloth`, written by `scripts/depot-art.mjs`), and `dyed()` moves them to the same tones of the color chosen and touches nothing else. The band of the boonie hat and of the jungle hat (`trim`) takes the deep tone of the color, since a green band on a blue hat looks like a mistake. One call, `artInColor`, serves the round picture, the standing body, and the camp's figure, which all draw the head through the same function.
+- The portrait of a color in the Shop is a bottle of dye, wide and squat, with a rim of light inside its outline so that it holds on a dark card at the row's size.
+- Pages: the Shop has a Colors shelf and Your items a Colors group; a color's sheet offers Try on and leads to Your picture. On Your picture the Bandana tab shows the colors held beside the free eight, those clear of the coat first, and a Hat and a Scarf tab show while such a thing is worn.
+- Gates: `dye` is new (34 checks). `palette` holds the twelve to the rules against the free eight, the solids, and one another; the nearest pair is Moss and Olive drab at 13.0. `depot` now reads a color's drawing as its portrait. The service's test of what is worn holds the rest.
+- The rule of December 1 is reworded in `CLAUDE.md`, `docs/rules.md`, and `art/STANDARD.md`: any color the site offers.
+- Not done here: the standing body on the picture page is still given the things without their colors; that line is the body session's.
+
 ## The rules of color, in the data (2026-12-25)
 
 - Release 4 of `plans/avatar-engine.md`, its first step. Nothing a visitor sees, and nothing is offered because of it yet.
