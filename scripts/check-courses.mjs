@@ -34,7 +34,7 @@ import { beatsOf, countWords, linesOf, stateAt } from "../src/assets/js/story/sh
 import { momentOf } from "../src/assets/js/story/last-run.js";
 import { heard, labelOf, lineAt, mendsOf, named } from "../src/assets/js/story/mend.js";
 import { afterAnswers, afterCheck, dueUnits, mark, questionsFor, tidy, SHORT, TERM_DAYS, UNIT_DAYS } from "../src/assets/js/story/check.js";
-import { PITCH, isPitch, pluck, tuneOf } from "../src/assets/js/story/tune.js";
+import { PITCH, isPitch, pluck, strikes, tuneOf } from "../src/assets/js/story/tune.js";
 import { isBlocked } from "../src/assets/js/engine/wordfilter.js";
 
 const B = process.env.BASE_URL || "", DAY = 864e5, J = JSON.stringify;
@@ -109,16 +109,18 @@ for (const { s, u } of UNITS) {
   chk(!badMend.length, "a sentence at fault is never right, each answer listed is, and one that is not known is not called wrong", badMend.map((q) => q.seen).join(" | "));
   chk(u.check.every((q) => !q.part || (q.seen || "").length > 20), "a numbered part is told in words as well");
   if (story.tune) {
-    const { notes, words } = story.tune, all = tuneOf(story), counted = all.filter((x) => x && x.at !== undefined);
+    const { notes, words, round } = story.tune, all = tuneOf(story), counted = all.filter((x) => x && x.at !== undefined);
     const lost = Object.keys(words).filter((w) => { const [l, i] = w.split("."); return !lines[l - 1] || (i !== "*" && !lines[l - 1].split(" ")[i - 1]); });
-    chk(all.length === countWords(story) && !lost.length && notes.every(([n, d]) => isPitch(n) && d > 0) && Object.values(words).every((x) => isPitch(x) || ["loud", "soft", "long", "short", "knock", "drum", "rest"].includes(x)), "H. every word has its note, or its reason for having none", lost.join());
+    chk(all.length === countWords(story) && !lost.length && notes.every(([n, d]) => isPitch(n) && d > 0) && Object.values(words).every((x) => x.split("+").every(isPitch) || ["loud", "soft", "long", "short", "knock", "drum", "rest"].includes(x)), "H. every word has its note, or its reason for having none", lost.join());
     /* A letter that stands alone is the name of a tone, but for an A that begins a sentence. */
     let at = 0;
     const mute = lines.flatMap((l) => l.split(" ").map((w, i) => [w.replace(/\W/g, ""), i, all[at++]])).filter(([w, i, x]) => /^[A-G]$/.test(w) && (i ? !(x && x.how === "bare" && x.note[0] === w) : x && x.how === "bare"));
     chk(!mute.length, "H. a letter that names a tone sounds it", mute.map(([w]) => w).join());
-    chk(counted.length % notes.length === 0 && counted.at(-1) === all.at(-1), "H. the last word sounds the last note of the tune", `${counted.length} notes of a tune of ${notes.length}`);
+    /* A round goes by beats, and its first voice ends the tune with the last word. */
+    const beats = all.filter((x) => x && x.how === "round"), long = notes.reduce((n, x) => n + x[1], 0);
+    chk(counted.length % notes.length === 0 && (round ? beats.length % long === 0 && beats.length === linesOf(story).slice(round.line - 1).join(" ").split(" ").length && beats.at(-1) === all.at(-1) : counted.at(-1) === all.at(-1)), "H. the last word sounds the last note of the tune", `${counted.length} notes of a tune of ${notes.length}`);
     /* The pitch of a string as it is heard: how long the wave takes to come round twenty times. */
-    const off = [...new Set(all.filter((x) => x && x.note).map((x) => x.note))].map((n) => {
+    const off = [...new Set(all.filter(Boolean).flatMap((x) => strikes(x).map((y) => y.id)).filter(isPitch))].map((n) => {
       const x = pluck(PITCH(n)), at = (k) => { let sum = 0; for (let i = 8820; i < 26460; i++) sum += x[i] * x[i + k]; return sum; }, turn = (44100 * 20) / PITCH(n);
       let best = 0, k = 0;
       for (let j = Math.floor(turn * 0.97); j <= turn * 1.03; j++) { const a = at(j); if (a > best) { best = a; k = j; } }
@@ -351,7 +353,7 @@ else {
       });
       await p.goto(`${B}/courses/unit/?c=${s4.id}&u=${n4}`, { waitUntil: "load" });
       await p.waitForSelector("#story[data-ready]");
-      const all = tuneOf(u4.story), text = linesOf(u4.story).join(" "), want = all.filter(Boolean).map((x) => x.note || x.how);
+      const all = tuneOf(u4.story), text = linesOf(u4.story).join(" "), want = all.filter(Boolean).flatMap((x) => strikes(x).map((y) => y.id));
       if (on) await readUntil(() => p.evaluate(() => performance.getEntriesByType("resource").some((r) => /story\/tune\.js/.test(r.name))), Boolean);
       await p.click("#story-go");
       await p.waitForTimeout(600);

@@ -14,9 +14,14 @@
      drum                       one beat of a drum, and the melody waits
      rest                       nothing, and the melody waits
      G4 (any pitch)             that note, and the melody waits
+     G4+B4+D5                   those notes together, and the melody waits
+
+   A story may end as a round, `round: { line, enter: [0, 8, 16] }`: from that
+   line on each word is one beat of the melody, and not one note, and a voice
+   comes in at each of the beats of `enter`.
 
    PITCH is the one table of pitches: the sound, the drawing and the gate all
-   read it. A at 440 a second, twelve even steps to an octave.
+   read it. A at 440 a second, twelve even steps to an octave; F#5 is F sharp.
 
    A note is a plucked string, worked out here (Karplus and Strong's way, a
    burst of noise that goes round a loop and loses a little each time), so
@@ -27,24 +32,38 @@
 
 const STEP = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 export const PITCH = (name) => {
-  const m = /^([A-G])(\d)$/.exec(name);
+  const m = /^([A-G])(#?)(\d)$/.exec(name);
   if (!m) throw new Error(`no such pitch: ${name}`);
-  return 440 * 2 ** ((STEP[m[1]] - STEP.A) / 12 + (Number(m[2]) - 4));
+  return 440 * 2 ** ((STEP[m[1]] + (m[2] ? 1 : 0) - STEP.A) / 12 + (Number(m[3]) - 4));
 };
-export const isPitch = (name) => /^[A-G]\d$/.test(name || "");
+export const isPitch = (name) => /^[A-G]#?\d$/.test(name || "");
+
+/* What a voice begins on beat `i` of the melody, from 0: [[pitch, how far into the beat], ...]. */
+export function beatOf(notes, i) {
+  const out = [];
+  let t = 0;
+  for (const [n, d] of notes) { if (Math.floor(t) === i) out.push([n, t - i]); t += d; }
+  return out;
+}
 
 /* What each word of the story sounds, by its number from 0: { note, how, at }
-   with `at` its place in the melody; { how: "knock" }; or null for silence. */
+   with `at` its place in the melody; { how: "knock" }; { how: "chord", all: [pitch, ...] };
+   { how: "round", all: [[voice, pitch, how far into the beat], ...] }; or null for silence. */
 export function tuneOf(story) {
-  const { notes, words = {} } = story.tune, out = [];
-  let at = 0, line = 0;
+  const { notes, words = {}, round } = story.tune, out = [], long = notes.reduce((n, x) => n + x[1], 0);
+  let at = 0, line = 0, beat = 0;
   for (const p of story.pages) for (const l of p.lines) {
     line++;
     l.split(" ").forEach((_, i) => {
       const how = words[`${line}.${i + 1}`] || words[`${line}.*`] || "";
-      if (how === "rest") out.push(null);
+      if (round && line >= round.line) {
+        const all = round.enter.flatMap((from, voice) => (beat < from ? [] : beatOf(notes, (beat - from) % long).map(([n, t]) => [voice, n, t])));
+        out.push(all.length ? { how: "round", all, beat } : null);
+        beat++;
+      } else if (how === "rest") out.push(null);
       else if (how === "knock" || how === "drum") out.push({ how });
       else if (isPitch(how)) out.push({ note: how, how: "bare" });
+      else if (how.includes("+")) out.push({ how: "chord", all: how.split("+") });
       else out.push({ note: notes[at % notes.length][0], beats: notes[at++ % notes.length][1], how, at: (at - 1) % notes.length });
     });
   }
@@ -115,50 +134,61 @@ export function drum(rate = RATE) {
 }
 
 const HITS = { knock, drum };
-const LEVEL = { "": 0.42, loud: 0.85, soft: 0.16, long: 0.42, short: 0.42, bare: 0.42, knock: 0.6, drum: 0.8 };
-const GIVE_WAY = 0.045, SHORT = 0.16;
+const LEVEL = { "": 0.42, loud: 0.85, soft: 0.16, long: 0.42, short: 0.42, bare: 0.42, knock: 0.6, drum: 0.8, chord: 0.27, round: 0.3 };
+const GIVE_WAY = 0.045, SHORT = 0.16, SIDE = [0, -0.45, 0.45];
+
+/* What a word strikes: [{ voice, id, late }], with `late` in beats. */
+export const strikes = (x) => (x.all ? x.all.map((y, i) => (x.how === "round" ? { voice: y[0], id: y[1], late: y[2] } : { voice: i, id: y, late: 0 })) : [{ voice: 0, id: x.note || x.how, late: 0 }]);
 
 /* `sounds` is the page's player (games/sounds.js), whose switch, volume and way
    out the tune shares. */
 export function createTune(story, sounds) {
   const list = tuneOf(story), made = new Map();
-  const wants = [...new Set(list.filter(Boolean).map((x) => x.note || x.how))];
+  const wants = [...new Set(list.filter(Boolean).flatMap((x) => strikes(x).map((y) => y.id)))];
   const buffer = (data) => { const b = new AudioBuffer({ length: data.length, numberOfChannels: 1, sampleRate: RATE }); b.copyToChannel(data, 0); return b; };
   const make = (id) => { if (!made.has(id)) made.set(id, buffer(HITS[id] ? HITS[id]() : pluck(PITCH(id)))); return made.get(id); };
   /* One at a time, with room for the page between them. */
   const ready = (async () => { for (const id of wants) { await new Promise((r) => setTimeout(r, 0)); make(id); } })().catch((err) => console.warn("[story] the tune is silent", err));
-  let now = null;
+  let now = [], last = 0;                             // what each voice sounds; when the last word came
   const stats = { played: 0, last: "" };
 
-  function end(at, c, over) {
-    if (!now) return;
-    const { src, gain } = now;
+  function end(voice, at, over) {
+    if (!now[voice]) return;
+    const { src, gain } = now[voice];
     gain.gain.cancelScheduledValues(at);
     gain.gain.setTargetAtTime(0, at, over / 3);
     try { src.stop(at + over * 2); } catch { /* it had ended */ }
-    now = null;
+    now[voice] = null;
   }
+  const hush = (at, over) => now.forEach((_, voice) => end(voice, at, over));
   return {
     ready, stats,
     /* Word `i`, from 0, is finished. */
     word(i) {
       const x = list[i], way = sounds.bus();
       if (!way) return false;
-      const { c, out } = way, at = c.currentTime;
-      if (!x) { end(at, c, 0.09); stats.last = "rest"; return false; }
-      const id = x.note || x.how;
-      if (!made.has(id)) return false;                // not worked out yet: never late, and never under a key
-      end(at, c, GIVE_WAY);
-      const src = c.createBufferSource(), gain = c.createGain();
-      src.buffer = made.get(id);
-      gain.gain.value = LEVEL[x.how];
-      src.connect(gain); gain.connect(out);
-      src.start(at);
-      now = { src, gain };
-      if (x.how === "short") { gain.gain.setTargetAtTime(0, at + SHORT, 0.025); src.stop(at + SHORT + 0.2); }
-      stats.played++; stats.last = id + (x.how && x.note ? ` ${x.how}` : "");
+      const { c, out } = way, at = c.currentTime, beat = Math.max(0.2, Math.min(0.5, at - last));
+      last = at;
+      if (!x) { hush(at, 0.09); stats.last = "rest"; return false; }
+      const all = strikes(x);
+      if (!all.every((y) => made.has(y.id))) return false;      // not worked out yet: never late, and never under a key
+      /* In a round each voice goes on with what it sounds until it has something new. */
+      if (x.how !== "round") hush(at, GIVE_WAY);
+      for (const { voice, id, late } of all) {
+        const when = at + late * beat, src = c.createBufferSource(), gain = c.createGain();
+        end(voice, when, GIVE_WAY);
+        src.buffer = made.get(id);
+        gain.gain.value = LEVEL[x.how];
+        src.connect(gain);
+        if (x.how === "round" && voice && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = SIDE[voice] || 0; gain.connect(p); p.connect(out); } else gain.connect(out);
+        src.start(when);
+        now[voice] = { src, gain };
+        if (x.how === "short") { gain.gain.setTargetAtTime(0, at + SHORT, 0.025); src.stop(at + SHORT + 0.2); }
+        stats.played++;
+      }
+      stats.last = all.map((y) => y.id).join("+") + (x.how && x.how !== all[0].id ? ` ${x.how}` : "");
       return true;
     },
-    stop() { const c = now && now.gain.context; if (c) end(c.currentTime, c, 0.2); },
+    stop() { const on = now.find(Boolean); if (on) hush(on.gain.context.currentTime, 0.2); },
   };
 }
