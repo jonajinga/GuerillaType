@@ -4,7 +4,7 @@ The owner, December 26, 2026: "I'd like a fable agent to come up with new games 
 
 So the owner decides everything here: which ideas go on, which demo is right, and what is built. This plan recommends, with reasons, and waits. Nothing in it is built into the site. The boards and their sources are in `notes/boards/new-games/`, the demos in `notes/trials/new-games/`, and both are shown on private pages. It stays out of the build.
 
-**State:** the three stages are done: the ideas and their reading (sections 2 and 3), the boards (section 6), and six trials that can be played (section 7). It waits for the owner, with the questions of section 8.
+**State:** the owner has said go (section 10), and Eyes Ahead is being built. Before that, the three stages were done: the ideas and their reading (sections 2 and 3), the boards (section 6), and six trials that can be played (section 7). It waits for the owner, with the questions of section 8.
 
 Already planned elsewhere, and so not proposed here as new: friends' games of Keep the Fire, Fireworks, Skyline Guard, and All Hands; a golf match; sketches for two of Star Shooter, Punctuation Storm, and Catch the Word; Ciphers for two (`plans/games-together.md`); and pacers and crew (`plans/good-company.md`). Where an idea below improves on one of those, it says so.
 
@@ -300,3 +300,45 @@ Each has a reason and the choice I recommend. None is settled.
 - Frames were not measured to the site's standard. On a processor slowed four times, a helper counted about 21 frames a second in Eyes Ahead and 27 in Eight Oars. A built game would paint its still ground once, as the site's stages do.
 - The readers' claims about learning, and mine, are from general knowledge. No study was read for this plan, in whole or in summary.
 - The boards of the four new ways to play are drawn on photographs of today's stages; none of them plays.
+
+## 10. The owner's go, and what is built
+
+The owner, December 26, 2026, having the boards, the six trials, and the questions with their recommended answers: "You are a go for the new games/game modes."
+
+The coordinating session read it so, and told the owner so. The reading is the coordinating session's; where the owner says otherwise, the owner's word stands.
+
+1. The six with a trial are built, in this order: Eyes Ahead, By Heart, Fair Copy, Field by Field, Back and Forth, and Eight Oars last.
+2. Fair Copy may show wrong spellings, in a child's place too.
+3. Pairs and Your Shadow get trials. Nothing that has had no trial gets site code: boards and a playable trial come first, and the owner decides on each.
+4. A second, smaller round of ideas may be drawn as boards after Eyes Ahead is sent.
+
+### How
+
+- One game a release, on `task/new-<name>`, cut from `task/train-24` until it closes and from main after. The coordinating session numbers and joins each.
+- A game for one comes first and whole. What is for several comes in a release of its own on the shared rooms (`together/`), for friends and by link only, and none of it is in a child's place.
+- The bar is `plans/games-art.md`: full color and full sharpness, the player's own gorilla where the trial had a gorilla, low sounds with a switch, both themes, 390 and 1440, motion off, a screen reader's way through, and the site's own keyboard on a phone. Typing and correcting are as in a test. A key reaches the paint within 40 ms, and no frame is dropped on a slow phone.
+- A new game has its page, its icon of our own, its guide article, its loop and card on the Games page, its gate, and its lines in What's new and the changelog. A new way to play a game we have has a mode in that game's page, bests of its own, its lines in that game's guide article, and its part of that game's gate.
+
+### Each game: its rules, its limits, what is kept, and a child's place
+
+| Game | Built as | The rules, in short | Limits | What is kept | A child's place |
+| --- | --- | --- | --- | --- | --- |
+| Eyes Ahead | A mode of Typing Race, on the race's road at night | The race's own text of 30 words, typed and corrected as in a test. Four words are lit. After five clean words in a row the light begins one word farther ahead, to three at most; the word in hand is then dark, with what is typed of it showing. A word with a wrong key in it is lit again. Two such words within five bring the light one word nearer. The other car is a pacer at four fifths of the player's fastest win, or at 40 wpm before any win. Finish ahead to win. | One round a race. No clock but the other car. | The fastest win, as the mode's own best, in the profile. Nothing is posted and it is on no board. | Yes, whole. |
+| By Heart | A new game for one | Eight lines, three words to ten. A line is covered at its first key. Enter gives a look: the first in a line is free and each one after costs three words. | No clock. Nothing is lost. | The most words carried, and the longest line with no look. | Yes. |
+| Fair Copy | A new game for one | A page of four to eight lines by the player's pace, with one or two flawed words a line. Type what should be there. The right word shows when a flawed word is done. | No clock. The flawed words come from a list a person has read. | The most mistakes mended on a page, and the speed. | Yes, with every kind of flaw (the owner's go, point 2). |
+| Field by Field | A new game: alone against pacers first, then friends | Two minutes on a map of fields. A field that borders one's land is taken by typing its word. Words are sized to a measured pace. A field just taken is fenced for six seconds, and a home corner cannot be taken. | Two to four. Alone, the others are pacers and hold no place. | Alone: the most ground held. With friends: nothing is on a board. | Alone, yes. With friends, no. |
+| Back and Forth | A new game: alone against a pacer first, then a friend | First to five. Each return offers a safe word and a hard one, sized to the typist's measured pace. A wrong key weakens a return and never loses the point. | Two. | Alone: games won. With a friend: nothing is on a board. | Alone, yes. With a friend, no. |
+| Eight Oars | A new game: alone with the crew first, then friends | About forty strokes in pieces of ten. Each rower's word is sized to that rower's measured pace, and an oar lands when its word is finished before the next catch. The cox, each rower in turn, calls steady or push by typing the word. | Two to eight. Nobody is shown as late. | Alone: the fewest strokes to the line. | Alone, yes. With friends, no. |
+
+A game's own section is added here when its building begins, with what was decided as it was built.
+
+### Eyes Ahead, as built
+
+It is the race's sixth way to play, `ahead`, with the key `race-ahead`.
+
+- **Why a mode and not a page.** The board called it a new way to play Typing Race, and `plans/games-art.md` keeps the stage for a new way to play. The road is the race's own, at its night hour in both themes, with the player's own gorilla driving. The trial showed a road from behind the car; the built one is the race's road, side on. The rule is the trial's.
+- **The light.** The pool of light under the player's car reaches farther along the road as the light on the words begins farther ahead. That is one small addition to `games/course/road.js`, which the other ways to play do not call.
+- **The line.** A dark word is a bar of its own length: its letters are not in view, and a screen reader is not given them. What is typed of the word in hand shows as it is typed.
+- **A screen reader's way.** After each word it hears the word that has just come into the light, not the word in hand, so that it too types a word heard a moment ago. When the light moves it hears "The light is one word ahead" and so on.
+- **The end card** adds two rows: the words typed in the dark, and how far ahead the light reached.
+- **Not counted among the fastest wins.** Your best races the fastest win of the other five ways; a win in the dark is slower by its nature and is left out of that.
