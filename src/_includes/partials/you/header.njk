@@ -32,7 +32,7 @@
     last 30 days' counted runs, as Stats' first tile counts it; the
     streak is today's. The numbers show once the profile has a run. -#}
 {%- import "partials/apple.njk" as apple %}
-<div class="you-head" data-you-head data-head-v="{{ youHeadVersion }}">
+<div class="you-head" data-you-head data-head-v="{{ youHeadVersion }}" data-wait>
   {#- A background and a nameplate from the Supply Depot (release 195),
       drawn by pages/you-head.js while one is worn. -#}
   <span class="you-head__bg" data-you-bg aria-hidden="true" hidden></span>
@@ -90,12 +90,20 @@
     the background and the ribbons then paint with the words, not after
     them, and nothing under them moves when the script draws them
     again. A copy that holds anything but drawings and the site's own
-    links is not used. -#}
+    links is not used.
+    The head has no box until this script has run (data-wait, taken off
+    in its last line; components/people.css). A page can arrive in
+    pieces, and when one piece ended between the head's markup and this
+    script the empty head was painted a frame before what fills it
+    (check-ribbons, K, saw it; the coordinating session in the owner's
+    place, December 26, 2026). pages/you-head.js takes the mark off too,
+    should this script not have run. -#}
 <script>{% minscript %}
 (function () { try { var h = document.querySelector("[data-you-head]"), d = document.documentElement, ls = localStorage, k = d.getAttribute("data-you-key") || "", was = ls.getItem("tt:you-head"), K = null, a = "", hd = "", n; try { K = JSON.parse(ls.getItem("tt:you-head-kept") || "null"); a = JSON.parse(ls.getItem("tt:active-profile") || "null") || ""; } catch (e) {}
 {%- if site.accounts.enabled %} if (d.hasAttribute("data-signed-in")) { try { var s = JSON.parse(ls.getItem("tt:session.v1") || "null"); hd = s && s.user && typeof s.user.handle === "string" ? s.user.handle : ""; } catch (e) {} }{% endif %}
 if (h && K && K.v === h.getAttribute("data-head-v") && K.k === a + "|" + hd && typeof K.html === "string" && K.html.length < 400000 && !/<(?:script|iframe|object|embed|foreignObject|link|meta|base|form|input|textarea)\b|\son\w+\s*=|javascript:|(?:href|src)\s*=\s*["'](?!#|\/(?!\/))/i.test(K.html)) { h.innerHTML = K.html; for (n in K.at) if (/^data-(?:who|runs|bg)$/.test(n)) h.setAttribute(n, String(K.at[n])); h.hidden = false; h.setAttribute("data-kept", ""); return; }
 if (h && was === "2") h.setAttribute("data-runs", ""); var rr = Number(localStorage.getItem("tt:you-rack")) || 0, room = h && h.querySelector("[data-you-rack-room]"); if (room && rr >= 1 && rr <= 4) { room.setAttribute("data-rows", String(rr)); room.hidden = false; } if (h && !document.documentElement.hasAttribute("data-signed-in") && (!k || /^p:m:head:original:[a-z]+$/.test(k)) && was !== "1" && was !== "2") h.hidden = true; } catch (e) {} })();
+(function () { var h = document.querySelector("[data-you-head]"); if (h) h.removeAttribute("data-wait"); })();
 {% endminscript %}</script>
 {#- With scripts off nothing writes the head, and an empty disc would be a
     second, nameless way to the picture page above Your picture: it

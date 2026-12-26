@@ -204,6 +204,8 @@ function keepHead(head) {
 
 export function mountYouHead(head = document.querySelector("[data-you-head]")) {
   if (!head) return;
+  /* The head has no box until its inline script has run (partials/you/header.njk); should that script not have run, it has one from here. */
+  head.removeAttribute("data-wait");
   const disc = head.querySelector("[data-you-disc]");
   const name = head.querySelector("[data-you-handle]");
   const sub = head.querySelector("[data-you-sub]");

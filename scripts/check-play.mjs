@@ -161,11 +161,11 @@ if (!ACCOUNTS) {
     await p.context().close();
   }
   {
-    const p = await open("/race-of-two/");
+    const p = await open("/games/race-of-two/");
     await p.waitForFunction(() => document.getElementById("duo") && "ready" in document.getElementById("duo").dataset, null, { timeout: 20000 }).catch(() => {});
     await p.click("#duo-go"); await settle(p, 1500);
     const phase = await p.evaluate(() => document.getElementById("duo").dataset.phase), at = await key(p, "p", 1200);
-    chk(phase !== "start" && at === "/race-of-two/", "D. P in a race of two is the racers'", { phase, at });
+    chk(phase !== "start" && at === "/games/race-of-two/", "D. P in a race of two is the racers'", { phase, at });
     await p.context().close();
   }
   {
