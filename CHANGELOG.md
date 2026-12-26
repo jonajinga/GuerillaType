@@ -2,7 +2,7 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
-## Release 1020 (sources): where an old text comes from (2026-12-26)
+## Release 1020: where an old text comes from (2026-12-26)
 
 - 317 words out of the interface, from 65,534 to 65,217 with accounts, on task/train-24 at release 1015. Each window about a kind of old text said for each of its books that it is in the public domain in the United States, and that it was typed. The title, the maker, the printing, and the link to the edition stay; the reason is said once, on the license page, and each window links to its place there.
 - The license page had no word of the riddles or the proverbs; it has now.
