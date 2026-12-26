@@ -1,6 +1,6 @@
 # The Earth: a subject in six units
 
-Written December 24, 2026, and approved the same day, for the seventh subject (`plans/stories-and-courses.md`, Part 3). Rocks, Inside the Earth, and Volcanoes and earthquakes were drawn on December 26, 2026, and the others are to come; what each unit settled is in `notes/boards/stories/`. For age 11 and up, with twelve lines, six terms, and six questions to a unit, as in the subjects before it. The space half of "Earth and space" is Astronomy.
+Written December 24, 2026, and approved the same day, for the seventh subject (`plans/stories-and-courses.md`, Part 3). All six were drawn on December 26, 2026; what each unit settled is in `notes/boards/stories/`. For age 11 and up, with twelve lines, six terms, and six questions to a unit, as in the subjects before it. The space half of "Earth and space" is Astronomy.
 
 **One idea runs through it:** the ground, the water, and the air all move, some too slowly to see. **What trains the hands:** digits, decimals, the percent sign, and units.
 

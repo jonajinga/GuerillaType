@@ -11,7 +11,7 @@ No national park, company, or living person is named. How things work is told, a
 | 3. Volcanoes and earthquakes | how magma rises, and where; the conduit and the vent; cinder cones, composite volcanoes, and shields, at one scale; lava and new rock; faults, how they stick and slip; the seismometer | NASA Space Place on volcanoes and on earthquakes; National Park Service on the parts of volcanoes, cinder cones, shields, lava, faults, and plates; NOAA on volcanoes under the sea |
 | 4. Water | where the water is; evaporation, and the salt that stays; condensation and cloud; rain and snow; glaciers; streams; groundwater; plants; how little the air holds; that it has no first step | NASA Science on the water cycle, four pages; NOAA on where the water is; National Park Service on salt flats and on glaciers |
 | 5. Weather | what the air is, and its weight; air pressure, and the barometer; why there is wind; why warm air rises and cools; how a cloud forms; a cold front, from the side and from the hill; weather and climate | NASA Science on the Earth, the layers of the air, a weather front, and climate; NASA Space Place on the atmosphere; National Park Service on Wind Cave and on the barometer; NOAA on weather and climate |
-| 6. The sea | to come | |
+| 6. The sea | that it is one ocean; its depth, its mountains, and its deepest trench; pressure; the zones of light; why it is blue; why it is salt; cold, salty water that sinks; wind and waves; the tides, and why there are two | NOAA on the ocean, fourteen pages; NASA Science on the Earth and on tides |
 
 ## The sources' own mistakes and loose words, so far
 
@@ -59,3 +59,13 @@ Those found before any unit was written are in `plans/the-earth.md`.
 - One page counts six layers of the atmosphere, and another five. The first counts one that lies within others.
 - Trade winds north of the equator are said to slant "in a southwesterly direction". They blow toward the southwest, and so are northeast winds.
 - Weather is called "the more local changes in the climate". It is no change in the climate.
+- Salts in the sea are said to "increase over time". Another page of the same agency says that the sea is no longer getting saltier, and is the better.
+- The average depth is given as 2.3 miles, or 3.6 kilometers. It is 3.7.
+- Water is said not to travel in waves at all. It travels a very little.
+- Tides are called "tidal waves", and then said not to be tsunamis. The name is best left alone.
+- The stretched Earth is called longer "at the equator". It is longer along the line to the Moon, and not all around.
+- The high tide on the far side is given to "inertia", or to water that keeps going in a straight line. The difference between the Moon's pull on the near side and on the far side makes both.
+- The Moon is said to rotate around the Earth. It revolves.
+- Every coast is given two high tides. Another page has the exceptions.
+- "Less than one percent" of all water is called fresh beside two percent in ice. The ice is fresh too.
+- All the salt is said to be left behind when the sea freezes. A little stays in the ice.
