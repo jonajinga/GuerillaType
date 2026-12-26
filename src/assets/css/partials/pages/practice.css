@@ -618,7 +618,9 @@ html[data-quiz] .tt-quiz[hidden]{display:block;visibility:hidden}
 .live-seat__empty{color:var(--fg-2)}
 .live-seat__who:has(> .live-seat__rating){display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center}
 .live-seat__who:has(> .live-seat__rating) > .live-seat__mark{grid-column:2;grid-row:1}
-.live-seat__who:has(> .live-seat__rating) > .live-seat__disc{grid-column:1;grid-row:1 / span 2}
+.live-seat__who:has(> .live-seat__rating) > .live-seat__stand{grid-column:1;grid-row:1 / span 2}
+/* A seat's picture and, where it is a character, the whole body in its place (social/body-stand.js). */
+.live-seat__stand{display:inline-flex;flex:none;--body-h:4.5rem}
 .live-seat__who:has(> .live-seat__rating) > .live-seat__name{grid-column:3;grid-row:1}
 .live-seat__who:has(> .live-seat__rating) > .live-seat__rating{grid-column:2 / -1;grid-row:2}
 .live-seat__disc{width:28px;height:28px;flex:none;font-size:.8rem;margin:0}

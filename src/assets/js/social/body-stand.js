@@ -14,10 +14,14 @@
    stands in the plain body of their kind. A picture that is no character
    keeps its place, and no body stands. */
 import { parseServedPicture } from "../og/picture.js";
-import { bodyBy, wornBy } from "./worn.js";
+import { bodyBy, wornBy, myCodename } from "./worn.js";
+import { myBodyValue } from "./my-picture.js";
 
 const stood = new Map();
 let seen = null, kit = null, watching = false;
+
+/* Your own body is this browser's; another person's is what the service gave. */
+const bodyOf = (handle) => (handle && handle === myCodename() ? myBodyValue() : bodyBy(handle));
 
 const load = () => kit || (kit = Promise.all([import("../og/body-figure.js"), import("../og/outfit-lazy.js"), import("./my-body.js")]));
 
@@ -29,10 +33,12 @@ async function draw(host) {
   const [{ bodyFigureSvgWith }, { loadDepotItems, outfitSvgLoaded }, { darkNow, onMode }] = parts;
   /* A coat is a fur for a light ground and one for a dark. */
   if (!watching) { watching = true; onMode(() => { for (const h of stood.keys()) if (h.dataset.stood) draw(h); }); }
-  try { await loadDepotItems(what.worn); } catch { /* the body without what it wears */ }
+  /* What they wear and their body are read now, not when the place was made: a room names a person first without a body and then with one. */
+  const worn = what.worn || wornBy(what.handle);
+  try { await loadDepotItems(worn); } catch { /* the body without what it wears */ }
   if (stood.get(host) !== what) return;
   try {
-    host.innerHTML = bodyFigureSvgWith(outfitSvgLoaded, { who: what.m.who, face: what.m.face, band: what.m.band, worn: what.worn, body: what.body, size: what.size, dark: darkNow(), turned: what.turned }).svg;
+    host.innerHTML = bodyFigureSvgWith(outfitSvgLoaded, { who: what.m.who, face: what.m.face, band: what.m.band, worn, body: typeof what.body === "string" ? what.body : bodyOf(what.handle), size: what.size, dark: darkNow(), turned: what.turned }).svg;
     host.dataset.stood = "1";
   } catch { host.textContent = ""; delete host.dataset.stood; }
 }
@@ -57,7 +63,7 @@ export function standBody(host, handle, pic, { worn, body, size = 208, turned = 
   /* Turned to face left, the drawing is mirrored by the styles; a flag in it is mirrored back by the figure, so it never reads backwards. */
   host.toggleAttribute("data-turned", !!turned && mark);
   if (!mark) { stood.delete(host); if (seen) seen.unobserve(host); host.textContent = ""; delete host.dataset.stood; return false; }
-  stood.set(host, { m: p, worn: Array.isArray(worn) ? worn : wornBy(handle), body: typeof body === "string" ? body : bodyBy(handle), size, turned });
+  stood.set(host, { m: p, handle, worn: Array.isArray(worn) ? worn : null, body, size, turned });
   if (typeof IntersectionObserver !== "function") { draw(host); return true; }
   if (!seen) seen = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { seen.unobserve(e.target); draw(e.target); } }, { rootMargin: "200px" });
   /* Asked again for one already drawn (a list filled a second time): the new look is drawn in its place. */

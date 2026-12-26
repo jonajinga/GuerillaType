@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: other people stand whole (2026-12-26)
+
+- The first release of other people's bodies (`plans/gorilla-body.md`), in the places the coordinating session named: the public profile, the open duel, a duel's finish, a gift and the gift exchange, and a live race's lobby. **Nothing new is read or sent.** The body already came with the picture in every one of these answers (`looksByHandle`, release 986), and a live room's second look message carries it.
+- One piece draws it: `social/body-stand.js`. `standBody(host, handle, pic)` marks the place at once, so its room is kept and the page does not move, and draws when the place comes in view, loading the figure's code only then. `bodyBeside(disc, …)` does the same for a picture already in the page. Where the picture is a character the round picture is put away (`[data-body-alone]` in `components/social.css`); where it is a background or a cover, or there is none, nothing changes. The drawing is hidden from a screen reader, since the name beside it is text. Your own seat takes this browser's body; another person's is read when it is drawn, not when the place is made, because a room names a person first without a body and then with one.
+- On the public profile the body is as tall as the picture was, 160 px and 200 px on a computer, so the page keeps its length. At a duel's finish the two stand above the list, you on the left whoever was faster, the other turned to face you: no pose says who won, and the list under them is the text. They stand only where both pictures are characters. A turned body is mirrored in the styles, and the figure mirrors a flag back.
+- Choices of mine: the heights (7 rem in an open duel, 9 rem at a finish, 4.5 rem for a seat in the lobby, the thing's own 110 px on a gift), and that small pictures in lists stay heads.
+
 ## Release tba: your own body in Boss Battle (2026-12-26)
 
 - The fifth piece of `plans/gorilla-body.md`, begun from the train after Boss Battle's own branch joined it. `games/bout/figures.js` asks for the body (`frame: true`) wherever a figure faces us: the cheer, with one arm up, and the fall. It cuts the picture to the body's own room (`fit`), as the word games do, and scales by `grow`, so the body stands as tall as the old figure sat, with its feet and its hand where the stage places them. Seen from the back a figure is what it was, until the body has a back.
