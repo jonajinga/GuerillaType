@@ -2396,7 +2396,10 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     document.body.classList.add("is-ranked");
     document.body.classList.add("is-live");
     barTitle.textContent = `${S.words} words`;
-    for (const c of [...barMark.children]) if (c !== barTitle) c.hidden = !liveRace();
+    /* By style, not the hidden property: the mark's icon is an SVG
+       element, which has no such property, and it stayed when the word
+       went (seen in a picture, December 26, 2026). */
+    for (const c of [...barMark.children]) if (c !== barTitle) c.style.display = liveRace() ? "" : "none";
     bar.hidden = false;
     places.hidden = false;
     /* While the race runs, the racers' rows are not drawn, so nothing but
