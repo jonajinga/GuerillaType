@@ -31,10 +31,15 @@
         table names its rows and columns. */
 import { existsSync } from "node:fs";
 import { mock } from "node:test";
-import { netRoom } from "../src/assets/js/together/net-room.js";
 import { makeRaid, raidState, strikeAt, SETTLE_MS as RAID_SETTLE } from "../src/assets/js/games/raid-rules.js";
 import { ARRIVE_MS, HEARTS } from "../src/assets/js/games/boss-rules.js";
 import { makeTug, tugState, wordsOf, lengths, measure, newMeasure, BEAT_MS, SETTLE_MS, WARM } from "../src/assets/js/games/tug-rules.js";
+import { registerHooks } from "node:module";
+/* The room's net reads how a seat looks (social/name-flags.js), which
+   imports the flags from where the build serves lib/og. Node is shown
+   the same file where it lives. */
+registerHooks({ resolve: (spec, ctx, next) => next(/\/og\/[\w-]+\.js$/.test(spec) && /\/src\/assets\/js\//.test(ctx.parentURL || "") ? new URL("../lib/og/" + spec.split("/").pop(), import.meta.url).href : spec, ctx) });
+const { netRoom } = await import("../src/assets/js/together/net-room.js");
 
 let passed = 0, failed = 0;
 const chk = (ok, what, seen = "") => { ok ? passed++ : failed++; console.log(`${ok ? "PASS" : "FAIL"}  ${what}${!ok && seen !== "" ? `: ${seen}` : ""}`); };
