@@ -26,6 +26,7 @@ import { unit as planets } from "./astronomy-planets.mjs";
 import { unit as orbits } from "./astronomy-orbits.mjs";
 import { unit as stars } from "./astronomy-stars.mjs";
 import { unit as rocks } from "./earth-rocks.mjs";
+import { unit as inside } from "./earth-inside.mjs";
 import { unit as bits } from "./computers-bits.mjs";
 import { unit as memory } from "./computers-memory.mjs";
 import { unit as logic } from "./computers-logic.mjs";
@@ -68,7 +69,7 @@ export const SUBJECTS = [
     { title: "The stars", units: [stars] },
   ] }),
   subject({ id: "earth", title: "The Earth", about: "What the ground, the water, and the air are made of, and how they move.", groups: [
-    { title: "The ground", units: [rocks] },
+    { title: "The ground", units: [rocks, inside] },
   ] }),
   subject({ id: "computers", title: "How computers work", about: "How a machine made of switches keeps numbers, words, pictures, and sounds.", groups: [
     { title: "Inside a computer", units: [bits, memory, logic, programs] },
