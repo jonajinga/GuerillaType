@@ -1,7 +1,7 @@
 ---
-release: tba-snow-edges
+release: 998
 date: 2026-12-26
-order: 9901
+order: 1039
 title: "Snow you can see the edge of"
 labels: [lessons]
 ---
