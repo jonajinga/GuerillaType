@@ -2139,17 +2139,20 @@ async function browserHalf() {
             const rd = read("src/assets/js/games/course/road.js"), rt = read("src/assets/js/live/road-track.js"), lr = read("src/assets/js/pages/live-run.js");
             chk(/others = \[\]/.test(rd) && /const more = others\.map/.test(rd) && /if \(st\.quick\) \{ st\.quick = false; return; \}\s+\/\*[^*]*\*\/\s+for \(const o of more\) if \(!o\.done && o\.car\.ready\)/.test(rd) && !/more/.test((rd.match(/key\(i\) \{[^\n]*/) || [""])[0]), "the road takes other cars, paints each once and never in a frame that answers a key, and a key touches none of them");
             chk(/if \(trk\.tick && \(S\.phase === "racing" \|\| S\.own\)\) trk\.tick\(\);/.test(lr) && /raceRoad !== false && !lean/.test(lr) && /onSlow: giveWay/.test(lr) && /raceRoad: prefs\.raceRoad !== false/.test(read("src/assets/js/profiles.js")) && /SLOW_MS = 42/.test(rt), "the road is stepped from the page's own frame, starts on, and gives way to the strip for a device that saves data or falls behind");
-            /* One account for all five races, and the day's sign-in links
-               counted afresh: this gate asks for more of them than one
+            /* A fresh account for each race: one that has raced has a rating,
+               and may find no recording on a text it has not typed, and a
+               race alone has no track. The day's sign-in links are counted
+               afresh first: this gate asks for more of them than one
                network may have in a day. */
             wr(["d1", "execute", "guerillatype", "--local", "--persist-to", stateDir, "--command", "DELETE FROM mail_networks"]);
-            const cR = await newCtx();
-            const pRd = await cR.newPage();
-            watchErrors("road", pRd);
-            await pRd.addInitScript(() => { window.__tops = []; setInterval(() => { const x = document.querySelector("#tt-text .tt-char"), st = document.getElementById("tt-stage"); if (x && st && !st.hidden && document.body.classList.contains("is-live") && !st.dataset.liveGo) window.__tops.push(Math.round(x.getBoundingClientRect().top)); }, 40); });
-            await signIn(pRd, `road-${Date.now()}@example.com`);
-            const roadRace = async () => {
-              const p = pRd;
+            const roadRace = async (opts = {}) => {
+              const c = await newCtx({ viewport: { width: opts.wide ? 1440 : 390, height: opts.wide ? 900 : 844 } });
+              const p = await c.newPage();
+              watchErrors("road " + JSON.stringify(opts), p);
+              if (opts.block) await p.route("**/road-track.js*", (r) => r.abort());
+              await p.addInitScript(() => { window.__tops = []; setInterval(() => { const x = document.querySelector("#tt-text .tt-char"), st = document.getElementById("tt-stage"); if (x && st && !st.hidden && document.body.classList.contains("is-live") && !st.dataset.liveGo) window.__tops.push(Math.round(x.getBoundingClientRect().top)); }, 40); });
+              await signIn(p, `road-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`);
+              if (opts.off) await roadOff(p);
               await p.goto(BASE + "/race/", { waitUntil: "load" });
               await p.waitForSelector("#race-now:not([disabled])", { timeout: 15000 });
               await p.click("#race-now");
@@ -2164,6 +2167,7 @@ async function browserHalf() {
               const rest = (await surface(p)).slice(1);
               for (const ch of rest) await p.keyboard.type(ch, { delay: 60 + Math.floor(Math.random() * 90) + (Math.random() < 0.12 ? 160 : 0) });
               const ended = await p.waitForSelector("#tt-lr-actions", { timeout: 60000 }).then(() => true, () => false);
+              await c.close();
               return { before, after: mid, ended };
             };
             const ph = await roadRace();
@@ -2171,19 +2175,13 @@ async function browserHalf() {
             chk(ph.after.tops.length === 1, "and the text holds one place from the moment it shows until Go", JSON.stringify(ph.after.tops));
             chk(ph.after.rows.length >= 2 && ph.after.rows.every((r) => /, .+ wpm$|no speed yet$/.test(r)), "the place list still says who is where, in words", JSON.stringify(ph.after.rows));
             chk(/^(#c63a2c|rgb\(198, 58, 44\))$/i.test(ph.before.you), "You carries the red of your own car", ph.before.you);
-            await pRd.setViewportSize({ width: 1440, height: 900 });
-            const wd = await roadRace();
+            const wd = await roadRace({ wide: true });
             chk(wd.before.road && wd.before.over === "" && /^You .+/.test(wd.before.under) && wd.after.tops.length === 1 && wd.ended, "on a wide screen the racers are named beneath the road, and the text holds its place", JSON.stringify([wd.before, wd.after.tops]));
-            await pRd.setViewportSize({ width: 390, height: 844 });
-            await pRd.route("**/road-track.js*", (r) => r.abort());
-            const fb = await roadRace();
-            await pRd.unroute("**/road-track.js*");
+            const fb = await roadRace({ block: true });
             chk(fb.after.strip && fb.after.tops.length === 1 && fb.ended, "where the road cannot come the strip takes its place, in the same room, and the text does not move", JSON.stringify([fb.after.strip, fb.after.tops]));
-            await roadOff(pRd);
-            const off = await roadRace();
+            const off = await roadRace({ off: true });
             chk(!off.before.road && off.before.strip && off.ended, "with The road in a race turned off, the strip stands as it did", JSON.stringify(off.before));
-            await cR.close();
-            /* A device that saves data: the same account would do, but the wish is the browser's own, set before any page. */
+            /* A device that saves data: held by the rule's own line. */
             chk(/const lean = !!\(navigator\.connection && navigator\.connection\.saveData\);\s+let road = trackPrefs\.raceRoad !== false && !lean/.test(lr), "a device that asks to save data is given the strip");
           }
           console.log("  The open track");
