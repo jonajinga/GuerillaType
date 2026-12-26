@@ -87,6 +87,9 @@ export function countWords(root) {
   /* Whether a string in a script reads as words, not as code: a drawing's
      path, a list of tags, and a list of words to pass over do not. */
   const looks = (t) => { const s = t.replace(/\{\}/g, "x").trim(); if (/^[Mm][ .\d{-]/.test(t) || /\w\|\w+\|/.test(t) || (/^[a-z' ]+$/.test(t) && t.split(" ").length > 14)) return false; if (/\w__\w|\w--\w|^[\w-]+\.[\w.-]+$|^[a-z]+:$/.test(s)) return false; if (!/\p{L}{2}/u.test(s)) return false; if (/^[\w$-]+$/.test(s)) return /^[A-Z][a-z]{2,}$/.test(s); if (/^[a-z-]+(\s[a-z][\w-]*)*$/.test(s) && !/\s(a|the|of|to|in|is|for|and|your|you|this|it|on|no|not|was|are|with|by|from|at)\s/.test(` ${s} `)) return false; if (/[{};=<>]|^[.#[]|^\/|https?:|^\w+:\w|^M[\d ]|^[a-z]+\/|\$\{|var\(|^\(|::|=>|\|\||&&|\b(px|rgba?|translate|calc|SELECT|function)\b/.test(s)) return false; return /[a-z]/.test(s); };
+  /* What a script hands to the page's styles or to a canvas, a transform,
+     a gradient, a font, or a row of lengths, and the text of a pattern. */
+  const drawing = (t) => { const s = t.trim(); return /^(translate|rotate|scale|blur|radial-gradient|linear-gradient)[\w{}]*\(/.test(s) || /^(\{\} )?\{\}px [^.]*(sans-serif|monospace|Book)$/.test(s) || /^-?[-\s{}.,%]*(px[-\s{}.,%]*)+$/.test(s) || /\[\\s\\S\]/.test(s); };
   let broken = 0;
   for (const p of files) {
     const f = relative(JS, p); if (NOT.test(f) || statSync(p).size > 900000) continue;
@@ -104,7 +107,7 @@ export function countWords(root) {
       if (par.type === "AssignmentExpression" && par.left.property && /^(className|id|type|href|rel|src|name|cssText|key|fill|stroke|value|role|method|mode)$/.test(par.left.property.name || "")) return;
       let t = tpl ? node.quasis.map((x) => x.value.cooked || "").join("{}") : node.value;
       if (/<\/?[a-z][^>]*>/i.test(t)) { read(parseDocument(t.replace(/=\{\}/g, '="{}"')), area, f, null); return; }
-      if (looks(t)) add(t, area, f, "script");
+      if (looks(t) && !drawing(t)) add(t, area, f, "script");
     });
   }
   if (broken) throw new Error(`${broken} scripts could not be read`);

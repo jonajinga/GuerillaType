@@ -37,11 +37,20 @@ A child's place has none of it: `src/_data/childAway.js` leaves out `/games/toge
 
 Four releases, each small. Every game in the room gains from each.
 
-**T1. The round's proof.** When a round ends, each browser posts its key log to the room, as a race posts its run. The room plays it again on the game's rules, `replay(seed, seat, keys)`, which each rules module exports. A seat whose log replays to what its messages claimed is marked "Typed by a person". A seat the game played is marked "Played by the game". A seat whose log does not replay keeps its place in the picture, is marked as the game's, and earns nothing. The replay runs inside the room, which has far more time for one request than the service's plain requests do. A log is a few kilobytes, well past the 256 bytes a socket message may carry, which is why it goes by a request.
+**T1. The round's proof.** When a round ends, each browser posts its seat's key log to the room, as a race posts its run. The room plays it again on the game's rules and compares the result with what it took from that seat's messages. A seat whose log replays to that is marked "Typed by a person". A seat the game played is marked "Played by the game". A seat whose log does not replay keeps its place in the picture, is marked as the game's, and earns nothing. The replay runs inside the room, which has far more time for one request than the service's plain requests do. A log is a few kilobytes, well past the 256 bytes a socket message may carry, which is why it goes by a request.
+
+As built (December 26, 2026), and agreed with the crew game's session:
+
+- The function is `replay(round, seat, log)`, not `replay(seed, seat, keys)`. In a game with a shared place, one seat's keys cannot be played again from the seed alone: what it was offered depends on what the others took. So the game's rules hand the room `round()` at the end, which holds the seed, each seat's pace, and whatever the others did that the replay needs, and the room keeps it without reading it. `together/acts.js` holds the three parts a game gives: `part(rules, seat)`, `replay(round, seat, log)`, and an optional `same(a, b)`.
+- A log is `together/keylog.js`: `[t, ch]` for each key, `t` in whole ms on the room's clock, the same module in the browser and the room. At most 64 KB and 20,000 keys.
+- The request is `POST /play/room/<code>/proof { seat, round, keys }`, by the seat's own token, once a seat a round. The room answers with the seat's mark and tells everyone with a `marks` message.
+- An `act` may answer with a small object, which the room sends to every seat, the sender too, with its own time (`did`). A game whose seats must apply each other's keys in one order uses it.
+- A room taken out of memory in mid-round has lost part of what it took. Its seats are never marked, and the card says nothing of them.
+- **Boss raid and Tug of War have no proof** (the coordinating session, in the owner's place, December 26, 2026). Neither has a board or gives anything by its score, and both draw their words in the browser, so a proof for them would mean a key log in each page for nothing that rests on it. The proof is for games made on the base from now on; its first user is a small made-up game in the Worker's tests. If a board for either is ever wanted, that release brings the log.
 
 **T2. Play now, for strangers.** One button in the lobby. It needs an account, waits up to 20 seconds for others near the same pace, and then starts with the game in the open seats. It is made as Race now is (`live/now.ts`), with one small table of rooms that are waiting. It is behind a switch and stays off until the owner says (decision 3).
 
-**T3. A round's limits, by game.** `ROUND_MS` and `ROUND_MESSAGES` are one figure for every game. Each game states its own length and its own most messages, a longer round is counted as more than one against the day, and `play-cost.test.ts` does the sum for every game at every size, as it does now for two. The crew game's run is about six minutes and relays more, and its plan gives its measured figures.
+**T3. A round's limits, by game.** `ROUND_MS` and `ROUND_MESSAGES` were one figure for every game. As built, a game states how many rounds one of its own counts as (`counts` in `GAMES`); that many are counted against the day when it starts, and they pay for that many times the length and the messages, and `play-cost.test.ts` does the sum for every game at every size, as it does now for two. The crew game's run is about six minutes and relays more, and its plan gives its measured figures.
 
 **T4. One end card.** One frame for every game: each seat's mark and name, its pace, its part in the round, and who typed it. It holds up to eight seats, and wraps. Then the round's own line, and "Again, together". A round played together is on no board, and the card says so.
 
@@ -171,7 +180,7 @@ Each is one release with its What's new entry, worth having alone. The first of 
 
 | # | Release | Size | Needs | Gates | Ceilings | Database |
 |---|---|---|---|---|---|---|
-| T1 | The round's proof, for Boss raid and Tug of War first | M | nothing | `play` and `play-cost` Worker tests, `together`, `rooms` | none | none |
+| T1 | The round's proof, for games made on the base from now on | M | nothing | `play` and `play-cost` Worker tests, `together`, `rooms` | none | none |
 | T3 | A round's limits, by game | S | nothing | `play-cost` | none | none |
 | T4 | The one end card | S | T1 | `together`, `calm` (`together.json`), `voice` | `together.json`: `words` by the mark's few words, to be measured | none |
 | F1 | Keep the Fire: one fire, side by side | L | K5, T1, T3 | `together`, `rooms`, `keep-the-fire`, `balance`, `play-cost` | `together.json`: `words` by about 14, `first` by 1 | none |

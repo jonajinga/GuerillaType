@@ -5,7 +5,7 @@ order: 1026
 title: "Your picture wears your coat"
 labels: [profiles, look-and-sound]
 ---
-- New: Your picture now wears the coat you chose for your body, in the header and wherever the site shows it to you.
+- New: Your picture now wears the coat you chose for your body, in the header and on your own pages.
 {% if site.accounts.enabled -%}
 - New: Other people see your coat on your picture too. Show what I wear turns it off, with the things you wear.
 {% endif -%}
