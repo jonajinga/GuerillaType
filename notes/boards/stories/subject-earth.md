@@ -9,7 +9,7 @@ No national park, company, or living person is named. How things work is told, a
 | 1. Rocks | minerals; hardness; magma and lava; crystals, large and tiny; igneous, sedimentary, and metamorphic rock; sand and pebbles; any kind can become another | National Park Service on rocks, minerals, hardness, weathering, and two of its parks; NOAA on sand |
 | 2. Inside the Earth | the four layers, how thick and how hot; how waves from earthquakes show them; plates, how fast they move, and their three kinds of boundary; the ocean that opened between Africa and South America | NASA on the Earth and its magnet; NASA Space Place on the layers and on earthquakes; National Park Service on plates; NOAA on plates and on the longest mountains |
 | 3. Volcanoes and earthquakes | how magma rises, and where; the conduit and the vent; cinder cones, composite volcanoes, and shields, at one scale; lava and new rock; faults, how they stick and slip; the seismometer | NASA Space Place on volcanoes and on earthquakes; National Park Service on the parts of volcanoes, cinder cones, shields, lava, faults, and plates; NOAA on volcanoes under the sea |
-| 4. Water | to come | |
+| 4. Water | where the water is; evaporation, and the salt that stays; condensation and cloud; rain and snow; glaciers; streams; groundwater; plants; how little the air holds; that it has no first step | NASA Science on the water cycle, four pages; NOAA on where the water is; National Park Service on salt flats and on glaciers |
 | 5. Weather | to come | |
 | 6. The sea | to come | |
 
@@ -45,3 +45,9 @@ Those found before any unit was written are in `plans/the-earth.md`.
 - Every fault is given plates of its own. Most faults are small, and lie within one plate.
 - Plates are said to float on a softer layer. That layer is solid.
 - Extinct volcanoes "will likely never erupt again". We promise nothing of the kind.
+- Clouds are said to be made of water vapor. They are drops of water and bits of ice.
+- A cloud is said to give rain when it "becomes full of liquid water". There is no such measure: the drops grow too heavy.
+- What is not in the ocean is called fresh water. About half of the groundwater is salt.
+- The Earth is given as covered with water over 75% of its face, and elsewhere over 71%. The second is right for the sea.
+- The winds are said to move water "from land to ocean". By the same page's numbers it is from the ocean to the land. That page also calls vapor "steam".
+- The water in vents of the sea floor is said to be heated by magma "from the Earth's core". No magma comes from there.

@@ -2,6 +2,12 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 1012-earth-water: one gold molecule goes around with the water (2026-12-26)
+
+- The fourth unit of The Earth, Water, for age 11 and up (art/stories/water.mjs, art/subjects/earth-water.mjs). Twelve lines, six terms, and six questions, from seven pages of three public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-water.md). One gold bead stands for one molecule, and is followed from the sea to the sea again by a cloud, a glacier, a stream, the ground, and a tree. The thousand cups, the liter of sea water with its salt, and the two drops are each at one scale. The second group of the subject, Water and air, begins with it.
+
+## Release 1012-earth-volcanoes: a gecko, a small cone, and a block on a spring (2026-12-26)
+
 ## Release 1011-earth-volcanoes: a gecko, a small cone, and a block on a spring (2026-12-26)
 
 - The third unit of The Earth, Volcanoes and earthquakes, for age 11 and up (art/stories/volcano.mjs, art/subjects/earth-volcanoes.mjs). Twelve lines, six terms, and six questions, from ten pages of three public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-volcano.md). The cone keeps to 32 degrees at each of its four heights, the three kinds of volcano stand at one scale, and of the sixty dots on the ball 57 lie on the edges of the plates. It takes its ball, and two of its views, from Inside the Earth.
