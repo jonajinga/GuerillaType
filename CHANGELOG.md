@@ -2,6 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release TBA (dialogue files): twice as many files, each half the size (2026-12-26)
+
+- Dialogue's locations are in 128 files, from 64: the largest had reached 163 KB, past the 160 KB the gate allows, and a phone fetches one for each passage. `DIALOGUE_SHARDS` in `engine/dialogue.js`, and its hand copy in `partials/practice/early-data.njk`. A file an old visit kept still holds the works the new page looks for in it.
+- The gate measures the files in bytes. The whole may come to 6.3 MB, from 6, since nobody fetches the whole.
+
 ## The games' timings know how fast their machine is (2026-12-26)
 
 - No change a visitor sees. `punctuation-storm`, `ciphers`, `games-frames`, and `boss` read the machine's own pace before and after what they time (`scripts/lib/yardstick.mjs`), and say NOT JUDGED, never a pass, where poor figures come from a slow machine. No limit has moved.
