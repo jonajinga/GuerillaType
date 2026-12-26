@@ -39,7 +39,7 @@ Opening look: "Two large halls stand side by side on one floor, seen from the fr
      page: H, "usually open to the public, to obtain information and opinions on proposed legislation"
    - Sources: R, "are studied and debated in committees"; H, "A hearing is a meeting or session of a Senate, House, joint, or special committee of Congress"
 5. **In a markup, the committee votes on changes to recommend.** (10) [M]
-   - 7: "A change to a bill is called an amendment. This one says that a lighthouse may have one black stripe."
+   - 7: "A change to a bill is called an amendment. This one says that a lighthouse may have one black band."
      page: M, "offer and vote on amendments to a bill"
    - 9: "The committee does not change the bill itself. It may pass the bill on to the whole House, or it may not."
      page: M, "Committees do not actually change the texts of the bills they mark up"; R, "that either pass them onto"
@@ -47,7 +47,7 @@ Opening look: "Two large halls stand side by side on one floor, seen from the fr
 6. **Then the whole House debates the bill, and votes on it.** (11) [D, R]
    - 4: "This is done on what is called the floor of the House. The debates are printed in the Congressional Record."
      page: D, "the votes and debates made on the floor of Congress" and "Congressional Record (1873 to present)"; G, "on the House floor"
-   - 10: "The House agrees to the change, and passes the bill. Every lighthouse is to be white, and may have one black stripe."
+   - 10: "The House agrees to the change, and passes the bill. Every lighthouse is to be white, and may have one black band."
      page: none. It says only what is made up.
    - Sources: D, "the votes and debates made on the floor of Congress"; R, "the full chamber"
 7. **Both houses must pass the bill in the same words before it goes on.** (14) [R]
@@ -85,7 +85,7 @@ Opening look: "Two large halls stand side by side on one floor, seen from the fr
       page: S, "it is first published in a form that is called a"; F, "Statutes, also known as acts, are laws passed by a legislature"
     - 13: "Later the slip laws are bound together in a book. The law about lighthouses is made up, like its bill."
       page: F, "Session laws are bound collections of the slip laws enacted in a session of a legislature"
-    - look: "The two halls and their small rooms again, with the desk and the shelf on the same floor. The sheet of paper is gone from the table. A thin pamphlet stands on the shelf, with the same small drawing of a lighthouse, which now has one black stripe."
+    - look: "The two halls and their small rooms again, with the desk and the shelf on the same floor. The sheet of paper is gone from the table. A thin pamphlet stands on the shelf, with the same small drawing of a lighthouse, which now has one black band."
     - Source: S, "In this form, the law is published by itself in an unbound pamphlet"
 
 ## Where the pages differ
@@ -113,8 +113,8 @@ Opening look: "Two large halls stand side by side on one floor, seen from the fr
 | 2, 3 and 2, 10 | the two halls lit, one after the other; more figures in the House than in the Senate | a count of the members; one hall larger than the other |
 | 3, 4 and 3, 13 | the sheet near, with the lighthouse; then one figure who lays it on the table of the House | a price, a sum, or a dollar sign on the bill |
 | 4, 1 and 4, 11 | a few figures at a table in the small room, with the sheet; then one who speaks to them, and some who listen on chairs | a judge's hammer or a robe, which would make it a court |
-| 5, 7 and 5, 9 | a slip of paper with the stripe, laid beside the sheet, and hands up; then the sheet and the slip at the door of the hall | writing on the sheet itself, since the committee does not change it |
-| 6, 4 and 6, 10 | a figure who speaks and others who listen; then most of them on their feet, and the stripe on the lighthouse | anybody angry; two equal halves of a vote |
+| 5, 7 and 5, 9 | a slip of paper with the band, laid beside the sheet, and hands up; then the sheet and the slip at the door of the hall | writing on the sheet itself, since the committee does not change it |
+| 6, 4 and 6, 10 | a figure who speaks and others who listen; then most of them on their feet, and the band on the lighthouse | anybody angry; two equal halves of a vote |
 | 7, 5 and 7, 13 | the sheet in the Senate; then two sheets side by side, the same in every line | the Senate as a higher step |
 | 8, 5 and 8, 12 | the sheet on the desk; then two ways that lead from it | a crown, or a throne |
 | 9, 4 and 9, 9 | a pen that has signed; then the sheet with a mark for a law | a real signature |
@@ -213,6 +213,6 @@ None of the six is a term of another unit.
 | that a bill dies when a Congress ends | Nothing. |
 | that other countries do it in other ways | Nothing. |
 
-**Left out by choice, though a page has them:** the bill that is neither signed nor sent back within ten days, which no line speaks of, so that its picture puzzled; the share of bills that become laws; bills to raise revenue; the kinds of resolutions; how many members a house needs to do business; the names that are written down in a vote on a veto; and why there is a veto at all, which is praise or blame as soon as it is told.
+**Left out by choice, though a page has them:** the bill that is neither signed nor sent back within ten days, which no line speaks of, so that its picture puzzled; the share of bills that become laws; the rule on where a bill about taxes begins; the kinds of resolutions; how many members a house needs to do business; the names that are written down in a vote on a veto; and why there is a veto at all, which is praise or blame as soon as it is told.
 
-**The pictures were read as well,** all 25 states and the movements in a browser, and signed on December 26, 2026, after seven mends: the vote mixed again; the seal in place of a ribbon; as many hands as the committee has members; an arrow for each end of the story; a bracket that takes in Congress's small rooms; the stripe on the sheet that has passed; and the letter that goes back with the bill. The signing in place of a calendar, the glass that shows the sheet large on a phone, and the edge round each hand were read and signed the same day.
+**The pictures were read as well,** all 25 states and the movements in a browser, and signed on December 26, 2026, after seven mends: the vote mixed again; the seal in place of a ribbon; as many hands as the committee has members; an arrow for each end of the story; a bracket that takes in Congress's small rooms; the band on the sheet that has passed; and the letter that goes back with the bill. The signing in place of a calendar, the glass that shows the sheet large on a phone, and the edge round each hand were read and signed the same day.

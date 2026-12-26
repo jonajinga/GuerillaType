@@ -35,10 +35,10 @@ const FULL = (c) => rect(c, -1500, -900, 4200, 2600);
 const ARROW = (x, y, a, len, w = 13) => g(`translate(${x} ${y}) rotate(${a})`, `<path fill="${v("white")}" stroke="${v("ink0")}" stroke-width="3" stroke-linejoin="round" d="M0 ${-w / 2}H${r1(len - w * 1.1)}V${r1(-w * 1.1)}L${len} 0L${r1(len - w * 1.1)} ${r1(w * 1.1)}V${w / 2}H0Z"/>`);
 
 /* ---------- The bill, drawn once, about 200 wide and 260 high from its own middle ---------- */
-const TOWER = (stripe) => `${p("sea", "M-62 34C-40 26-20 42 0 34S40 26 62 34V52H-62Z")}${p("rock", "M-34 40C-26 26 26 26 36 40V46H-34Z")}${ps("paper", "ink0", 3, "M-15 30L-10-28H10L15 30Z")}${stripe ? p("ink0", "M-13.4 12L-11.6-8H11.6L13.4 12Z") : ""}${ps("gold", "ink0", 3, "M-8-44H8V-28H-8Z")}${ps("ink0", "ink0", 3, "M-12-44L0-56L12-44Z")}${l("ink0", 3, "M-15-28H15")}`;
+const TOWER = (band) => `${p("sea", "M-62 34C-40 26-20 42 0 34S40 26 62 34V52H-62Z")}${p("rock", "M-34 40C-26 26 26 26 36 40V46H-34Z")}${ps("paper", "ink0", 3, "M-15 30L-10-28H10L15 30Z")}${band ? p("ink0", "M-13.4 12L-11.6-8H11.6L13.4 12Z") : ""}${ps("gold", "ink0", 3, "M-8-44H8V-28H-8Z")}${ps("ink0", "ink0", 3, "M-12-44L0-56L12-44Z")}${l("ink0", 3, "M-15-28H15")}`;
 const LINES = (y, n, w = 150) => l("ink", 5, [...Array(n)].map((_, i) => `M${-w / 2} ${y + i * 18}H${i === n - 1 ? w * 0.1 : w / 2 - (i % 3) * 9}`).join(""), ' opacity=".6"');
-const PAPER = (stripe, x = "") => `${rect("ink0", -96, -124, 200, 260, 4, ' opacity=".16"')}${rect("paper", -100, -130, 200, 260, 4, line("paperd", 3))}${at(0, -62, 0.98, TOWER(stripe))}${LINES(14, 5)}${x}`;
-const SMALLP = (stripe) => at(0, 0, 0.19, PAPER(stripe));
+const PAPER = (band, x = "") => `${rect("ink0", -96, -124, 200, 260, 4, ' opacity=".16"')}${rect("paper", -100, -130, 200, 260, 4, line("paperd", 3))}${at(0, -62, 0.98, TOWER(band))}${LINES(14, 5)}${x}`;
+const SMALLP = (band) => at(0, 0, 0.19, PAPER(band));
 
 /* ---------- People, with no faces ---------- */
 const CL = ["c0", "c3", "c2", "c1", "c4", "c5"], SK = ["s1", "s0", "s3", "s2"], HA = ["h0", "h1", "h2", "h3", "h0"];
@@ -171,11 +171,11 @@ export const story = {
       b(0, 1, { cam: "room", at: "room", act: 0 }, "A committee is a group of members, and not the whole House.", "", "turn"),
       b(0, 11, { act: "hear" }, "A hearing is a meeting, usually open to the public. The committee gathers information and opinions on the bill there.", "", "pop")] },
     { lines: ["In a markup, the committee votes on changes to recommend."], beats: [
-      b(0, 7, { view: "paper", sheet: "slip", act: 0 }, "A change to a bill is called an amendment. This one says that a lighthouse may have one black stripe.", "", "turn"),
+      b(0, 7, { view: "paper", sheet: "slip", act: 0 }, "A change to a bill is called an amendment. This one says that a lighthouse may have one black band.", "", "turn"),
       b(0, 9, { view: "world", cam: "door", at: "door" }, "The committee does not change the bill itself. It may pass the bill on to the whole House, or it may not.", "", "turn")] },
     { lines: ["Then the whole House debates the bill, and votes on it."], beats: [
       b(0, 4, { cam: "house", at: "table", act: "talk" }, "This is done on what is called the floor of the House. The debates are printed in the Congressional Record.", "", "pop"),
-      b(0, 10, { act: "vote", at: "passed" }, "The House agrees to the change, and passes the bill. Every lighthouse is to be white, and may have one black stripe.", "", "low")] },
+      b(0, 10, { act: "vote", at: "passed" }, "The House agrees to the change, and passes the bill. Every lighthouse is to be white, and may have one black band.", "", "low")] },
     { lines: ["Both houses must pass the bill in the same words before it goes on."], beats: [
       b(0, 5, { cam: "senate", at: "senate", act: 0 }, "The bill has come to the Senate. The Senate has committees, debates, and votes of its own.", "", "turn"),
       b(0, 13, { view: "paper", sheet: "two" }, "Neither house can make a law alone. If the Senate changes the words, the House has to agree to them too.", "", "turn")] },
@@ -193,7 +193,7 @@ export const story = {
       b(0, 14, { view: "paper", sheet: "over" }, "This is called overriding a veto. The bill is now a law, and the President has not signed it.", "", "bright")] },
     { lines: ["The new law is printed by itself, in a pamphlet called a slip law."], beats: [
       b(0, 6, { sheet: "law" }, "This is the first form in which a new law comes out. A law that Congress has passed is also called a statute.", "", "pop"),
-      b(0, 13, { view: "world", at: "shelf" }, "Later the slip laws are bound together in a book. The law about lighthouses is made up, like its bill.", "The two halls and their small rooms again, with the desk and the shelf on the same floor. The sheet of paper is gone from the table. A thin pamphlet stands on the shelf, with the same small drawing of a lighthouse, which now has one black stripe.", "turn")] },
+      b(0, 13, { view: "world", at: "shelf" }, "Later the slip laws are bound together in a book. The law about lighthouses is made up, like its bill.", "The two halls and their small rooms again, with the desk and the shelf on the same floor. The sheet of paper is gone from the table. A thin pamphlet stands on the shelf, with the same small drawing of a lighthouse, which now has one black band.", "turn")] },
   ],
   cover: { ...START, cam: "house", act: "bring" },
   sounds: {
