@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Games with friends: the base, and one fire side by side</title>
+<style>
+:root { --paper: #ffffff; --panel: #f4f4f3; --ink: #111111; --soft: #333333; --muted: #55555a; --rule: #c9c9c6; --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper: #111111; --panel: #1b1b1b; --ink: #f2f2f0; --soft: #d9d9d6; --muted: #b4b4b0; --rule: #4a4a4d; } }
+:root[data-theme="dark"] { --paper: #111111; --panel: #1b1b1b; --ink: #f2f2f0; --soft: #d9d9d6; --muted: #b4b4b0; --rule: #4a4a4d; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.55 var(--sans); }
+main { max-width: 72rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; display: flex; flex-direction: column; gap: 1.1rem; }
+h1 { font-size: clamp(1.7rem, 4.5vw, 2.6rem); line-height: 1.1; margin: 0; letter-spacing: -.02em; text-wrap: balance; }
+h2 { font-size: 1.3rem; margin: 1.6rem 0 0; }
+p { margin: 0; max-width: 68ch; color: var(--soft); }
+.note { color: var(--muted); font-size: .92rem; }
+ul { margin: 0; padding-left: 1.2rem; max-width: 68ch; color: var(--soft); }
+li { margin: .25rem 0; }
+figure { margin: 0; }
+figure img { display: block; max-width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--rule); }
+figcaption { color: var(--muted); font-size: .92rem; margin-top: .4rem; max-width: 68ch; }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; align-items: start; }
+.phone img { max-width: min(100%, 24rem); }
+.table { overflow-x: auto; }
+table { border-collapse: collapse; font-size: .95rem; min-width: 30rem; }
+th, td { text-align: left; padding: .35rem .8rem .35rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+td.n { text-align: right; font-variant-numeric: tabular-nums; }
+code { font-family: var(--mono); font-size: .9em; }
+</style>
+</head>
+<body>
+<main>
+<h1>Games with friends: the base, and one fire side by side</h1>
+<p>December 26, 2026. The order was set on December 25: the base first, then All Hands, then Keep the Fire. This page shows what was built for the base and for Keep the Fire with friends. None of it is live. Every picture is from the built site in this session's container, played by a script against seats the game plays; no two people have played it, and nothing was tried on a real phone.</p>
+
+<h2>Keep the Fire, one fire side by side</h2>
+<p>Two to four people keep one fire. The wood is shared out in sides, one for each seat, and each side is sent creatures at its own seat's pace. A creature on another side is dim and carries that seat's mark. Once it is inside the ring of light, its word is anyone's.</p>
+<figure><img src="fire-two-1440.jpg" alt="The clearing at night with a fire in the middle and a gorilla beside it. Words on the left are plain; words on the right are dim and carry a small square mark. Over the stage: Wave 4 of 5, Logs 7, Scattered 169." width="1440" height="900"><figcaption>Two seats on a computer. Your side is the left. Seat 2's creatures, on the right, are dim until they enter the ring.</figcaption></figure>
+<div class="pair">
+<figure class="phone"><img src="fire-four-390.jpg" alt="The same wood on a phone with four seats. Words from the other three sides carry their marks." width="390" height="780"><figcaption>Four seats on a phone. Words from the other three sides carry their marks; each side's name stands at its edge as the night begins.</figcaption></figure>
+<figure class="phone"><img src="fire-end-390.jpg" alt="The end card: The fire lasted till dawn, 11 logs left. A table of four seats with what each scattered, how many for others, and logs lost. Under each name its pace, and Played by the game for three of them. Below: A round played here is on no board." width="390" height="780"><figcaption>The end card. It is the one frame every game in the room now uses: each seat's mark, its pace, what it did, and who typed it.</figcaption></figure>
+</div>
+<ul>
+<li>The logs are shared: five, and two more for each seat past the first. A creature that reaches the fire takes one, and a boar two. A wave that costs no log mends one.</li>
+<li>There is one flare for the whole party, and anyone may type it.</li>
+<li>A word someone has begun carries their mark and is theirs for two and a half seconds, so two people do not spend themselves on one word.</li>
+<li>The game plays an empty seat, loses no log of its own, and takes some of a person's creatures far into the light, as a friend would.</li>
+<li>The fire, the wood, the keeper, the plates and the sounds are the game alone's, unchanged.</li>
+</ul>
+
+<h2>What is left out of this first night together</h2>
+<ul>
+<li><strong>The cards between waves, the gnats and the Elder.</strong> Each is a shared thing with rules of its own, and the cards are a third of the game alone's rules. They are a second release. The guide says a night with friends has none of them.</li>
+<li><strong>The mark "Typed by a person".</strong> The room knows no words, since they are drawn in the browser, so it cannot play a seat's keys again. The card names the game's seats and says nothing of the people's.</li>
+<li><strong>Two of the four set phrases.</strong> "Help in the ring." and "Use the flare." are added. "I take the left." and "I take the right." are not, since a side goes by the seat.</li>
+</ul>
+
+<h2>How hard a night is</h2>
+<p>Measured by a scripted party, not by people. Each seat types at its pace with three wrong keys in a hundred, takes the creature nearest the fire, and helps in the light when its own side is clear. The figures are nights that end at dawn, of 100.</p>
+<div class="table"><table>
+<thead><tr><th>Party</th><th class="n">at 15</th><th class="n">at 40</th><th class="n">at 70</th><th class="n">at 130</th></tr></thead>
+<tbody>
+<tr><td>Two people at their own pace</td><td class="n">88</td><td class="n">88</td><td class="n">85</td><td class="n">87</td></tr>
+<tr><td>Four people at their own pace</td><td class="n">88</td><td class="n">88</td><td class="n">92</td><td class="n">87</td></tr>
+<tr><td>One person beside the game</td><td class="n">100</td><td class="n">90</td><td class="n">92</td><td class="n">97</td></tr>
+<tr><td>Two people a twentieth slower than their pace</td><td class="n">65</td><td class="n">37</td><td class="n">22</td><td class="n">10</td></tr>
+<tr><td>Two people a tenth quicker than their pace</td><td class="n">100</td><td class="n">100</td><td class="n">100</td><td class="n">100</td></tr>
+</tbody></table></div>
+<p class="note">A night turns sharply on speed, as the game alone does: the pace a person sets is the difficulty.</p>
+
+<h2>The lobby</h2>
+<div class="pair">
+<figure class="phone"><img src="lobby-390.jpg" alt="Play together on a phone. Under the rule, one button reads Keep the Fire with a chevron, and its list is open: Boss raid, Tug of War, Keep the Fire." width="390" height="780"><figcaption>The games are a list that opens, where they were a row of tabs. A new game adds no control to the page.</figcaption></figure>
+<figure class="phone"><img src="card-raid-390.png" alt="Boss raid's end card in the new frame: each seat's mark and name, 40 wpm under it, and Played by the game for the game's seats." width="358" height="670"><figcaption>Boss raid's end card in the same frame. With someone else in the room the button reads "Again, together".</figcaption></figure>
+</div>
+
+<h2>The base, built once for every game</h2>
+<ul>
+<li><strong>A round's limits, by game.</strong> A long round is counted as more than one against the day, all or none. A night of the fire counts as two. The cost test now plays every game at every size; the dearest is a raid of four at 130 wpm, at 112 requests of the 115 a count may cost.</li>
+<li><strong>The round's proof.</strong> When a round ends, a browser posts its seat's keys, the room plays them again on the game's rules, and a seat that comes out the same is marked "Typed by a person". Boss raid and Tug of War have none, since nothing they give rests on it. All Hands will be its first user.</li>
+<li><strong>One end card</strong>, shown above.</li>
+</ul>
+
+<h2>Doubts, and what was not checked</h2>
+<ul>
+<li>With four quick people there are four woods' worth of creatures in one. More pass through the light in one creature's time than there are first letters, so two words may begin alike; a key then takes the seat's own word first. Hands must say whether four is too many, above all on a phone.</li>
+<li>Two real browsers in one room of the fire were not tried here. The room's own tests play it, and the page was played alone beside the game's seats.</li>
+<li>Nothing was timed or played on a real phone.</li>
+</ul>
+</main>
+</body>
+</html>
