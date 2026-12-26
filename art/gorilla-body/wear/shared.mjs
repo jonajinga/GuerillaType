@@ -112,7 +112,51 @@ export const F = (() => {
   const creases = (ops, a, color, min = 90) => { const u = unit(a.E, a.e), s = a.far ? 1 : -1; stitch(ops, [[-15, -24, 0.2], [0, -1, 0.02], [14, 22, 0.28]].map(([from, to, k]) => `M${pt(off(a.E, u, from, s * a.rb * 0.93))}Q${pt(off(a.E, u, (from + to) / 2 + 5, s * a.rb * 0.55))} ${pt(off(a.E, u, to, s * a.rb * k))}`).join(""), color, 3.6, min); };
   /* A band at a sleeve's end. */
   const cuff = (ops, a, color, h = 15, extra = 1.5) => { const u = unit(a.E, a.e), s = off(a.e, u, -h, 0); inked(ops, tube(s, a.rc + extra + 0.5, a.e, a.rc + extra), color, { min: 80 }, 5.5); return { u, s }; };
-  return { inked, stitch, ball, unit, off, tube, poly, run, shear, fuzz, tucked, tuck, frame, neck, girth, setIn, sleeves, under, creases, cuff };
+  /* The way down a shin, never far from upright, so that a hem lies level on a
+     leg bowed flat. */
+  const downward = (a, b) => { const u = unit(a, b), x = Math.max(-0.4, Math.min(0.4, u[0])); return [x, Math.sqrt(1 - x * x)]; };
+  /* Legs in cloth, from the leg hook's J: one outline from the waist, down the
+     outside of one bowed leg to `to` of its shin, up to the crotch, and round
+     the other, g off the body; `loose` widens the lower leg. It takes out the
+     bare legs' fur first. n and f in `legs` are the near and far leg. */
+  function legsCut(ops, J, { to = 0.5, g = 6, loose = 0 } = {}) {
+    const R = frame(J, J.topped), B = J.B, crotch = [J.hc[0] + 4, Math.min(-30, J.hc[1] + B.thigh * 0.7)];
+    const waist = J.hc[1] - 26 + Math.min(10, Math.max(0, J.belly) * 0.2);
+    const legs = [[J.Hn, J.Kn, J.Fn, B.thigh * 1.06, B.thigh * 0.9, B.shin * 0.9, -1], [J.Hf, J.Kf, J.Ff, B.thigh, B.thigh * 0.84, B.shin * 0.86, 1]].map(([H, K, Ft, a, b, c, dir]) => {
+      const m = mix(K, Ft, to), e = [Ft[0] + Math.max(-7, Math.min(7, m[0] - Ft[0])), m[1]], u = downward(K, e), re = b + (c - b) * to + g + loose, side = (q, v, r) => [q[0] + Math.abs(v[1]) * r, Math.min(-19, q[1] - v[0] * r * (v[1] < 0 ? -1 : 1))];
+      const uk = unit(H, Ft);
+      return { H, K, e, u, a: a + g, b: b + g, c: re, dir, out: side(K, uk, dir * (b + g + loose * 1.3)), inn: side(K, uk, -dir * (b + g) * 0.8), eo: side(e, u, dir * re), ei: side(e, u, -dir * re), hip: [R.P(dir, J.hc[1] - 6, g)[0], Math.max(J.hc[1] - 6, waist + 12)] };
+    });
+    const [n, f2] = legs, top = [R.P(-1, waist - 8, g), R.P(1, waist - 8, g)];
+    const d = `M${pt(top[0])}${run([top[0], n.hip, n.out, n.eo])}Q${pt([(n.eo[0] + n.ei[0]) / 2, (n.eo[1] + n.ei[1]) / 2 + 6])} ${pt(n.ei)}${run([n.ei, n.inn, crotch])}${run([crotch, f2.inn, f2.ei])}Q${pt([(f2.eo[0] + f2.ei[0]) / 2, (f2.eo[1] + f2.ei[1]) / 2 + 6])} ${pt(f2.eo)}${run([f2.eo, f2.out, f2.hip, top[1]])}Q${pt(R.P(0, waist + 14))} ${pt(top[0])}Z`;
+    shear(ops, "leg-near", (p) => p.part === "tuft" || (p.part === "plane" && !p.clip)); shear(ops, "trunk", fuzz);
+    /* The bare legs come out, so no knee shows past the cloth: each leaves an ankle. */
+    for (const L of legs) { const i = ops.findIndex((p) => p.part === (L.dir < 0 ? "leg-near" : "leg-far")), F = L.dir < 0 ? J.Fn : J.Ff, r = B.shin * 0.8;
+      if (i >= 0) ops[i] = { ...ops[i], d: capsule(mix(L.e, [L.e[0], L.K[1]], 0.3), L.c - 8 - loose, [F[0], Math.min(F[1], -r - 8)], r) }; }
+    /* The waistband's line across the hips, u from -1 to 1. */
+    const at = (u, dy = 0) => { const t = (u + 1) / 2; return [R.P(u, waist, 5)[0], (1 - t) * (1 - t) * (waist - 8) + 2 * t * (1 - t) * (waist + 14) + t * t * (waist - 8) + dy]; };
+    const band = (h) => `M${pt(R.P(-1, waist - 8, 6))}Q${pt(R.P(0, waist + 14))} ${pt(R.P(1, waist - 8, 6))}L${pt(R.P(1, waist - 8 + h, 7))}Q${pt(R.P(0, waist + 14 + h))} ${pt(R.P(-1, waist - 8 + h, 7))}Z`;
+    return { d, legs, R, crotch, waist, at, band };
+  }
+  /* A tall boot for each foot, from the leg hook's J: a shaft up `tall` of the
+     shin and a wide round foot with room for the great toe. It takes out the
+     bare feet. Returns near and far, each with its outlines and its places. */
+  function tallBoots(ops, J, { tall = 0.62, wide = 4 } = {}) {
+    const body = ops.find((p) => p.part === "trunk"), feet = ops.slice(0, ops.indexOf(body));
+    shear(ops, null, (p) => p.part === "foot" || p.part === "toe" || (p.stroke === "paper" && !p.part && feet.includes(p)));
+    const long = J.K.long || 1, trousered = ops.some((p) => p.part === "trouser");
+    if (!trousered) for (const [part, H, K, Ft, a, b] of [["leg-far", J.Hf, J.Kf, J.Ff, 1, 0.84], ["leg-near", J.Hn, J.Kn, J.Fn, 1.06, 0.9]]) { const i = ops.findIndex((p) => p.part === part), r = J.B.shin * 0.8; if (i >= 0) ops[i] = { ...ops[i], d: capsule(H, J.B.thigh * a, K, J.B.thigh * b) + capsule(K, J.B.thigh * b, [Ft[0], Math.min(Ft[1], -r - 8)], r) }; }
+    return [[J.Kf, J.Ff, J.Ff[0] + 4, 1], [J.Kn, J.Fn, J.Fn[0] - 2, -1]].map(([K, Ft, x, dir]) => {
+      const rx = (J.B.foot + (dir > 0 ? 7 : 5)) * (0.9 + 0.1 * long), back = rx * (0.94 + 0.17 * long), toe = rx * 1.3, X = (v) => x + v * dir;
+      const rb = J.B.shin * 0.9 + wide, ankle = [Ft[0], Math.min(Ft[1], -26)], u = downward(K, ankle), len = Math.max(26, Math.min(96, Math.hypot(ankle[0] - K[0], ankle[1] - K[1]) * tall + 20)), top = off(ankle, u, -len, 0), rt = rb + 3;
+      const shaft = tube(top, rt, off(ankle, u, 6, 0), rb - 1);
+      const foot = `M${pt([X(-back + 6), -30])}C${pt([X(-rx * 0.3), -40])} ${pt([X(rx * 0.45), -38])} ${pt([X(rx * 0.8), -31])}C${pt([X(toe * 1.02), -28])} ${pt([X(toe + 3), -15])} ${pt([X(toe - 2), -9])}L${pt([X(-back + 6), -9])}C${pt([X(-back - 7), -11])} ${pt([X(-back - 4), -28])} ${pt([X(-back + 6), -30])}Z`;
+      /* The foot's outline runs with the shaft's, whichever way it faces. */
+      const wound = dir > 0 ? foot : `M${pt([X(-back + 6), -30])}C${pt([X(-back - 4), -28])} ${pt([X(-back - 7), -11])} ${pt([X(-back + 6), -9])}L${pt([X(toe - 2), -9])}C${pt([X(toe + 3), -15])} ${pt([X(toe * 1.02), -28])} ${pt([X(rx * 0.8), -31])}C${pt([X(rx * 0.45), -38])} ${pt([X(-rx * 0.3), -40])} ${pt([X(-back + 6), -30])}Z`;
+      return { K, F: Ft, dir, far: dir > 0, x, X, rx, back, toe, u, top, ankle, rt, rb, len, d: shaft + wound };
+    });
+  }
+  return { inked, stitch, ball, unit, off, tube, poly, run, shear, fuzz, tucked, tuck, frame, neck, girth, setIn, sleeves, under, creases, cuff, downward, legsCut, tallBoots };
 })();
 
 /* ---- From the side. ---- */
@@ -204,7 +248,7 @@ export const S = (() => {
         shear(ops, i, (p) => fuzz(p) || p.part === "armline");
         const a = { ...cut(T.B, J, 1, g), far: false }, whole = shape(a);
         /* Behind the body's cloth, an outline for where the arm stands clear of it. */
-        const coat = find(ops, "coat");
+        const coat = ops.map((p) => p.part).lastIndexOf("coat");
         if (coat > 0) ops.splice(coat - 1, 0, { d: ground(whole, 8), stroke: C.rim || LINE, w: 8 });
         const M = mix(a.S, a.E, 0.5), rm = (a.ra + a.rb) / 2;
         stitch(ops, cap(M, rm, a.E, a.rb) + fore(a), C.rim || LINE, 8);
@@ -229,5 +273,71 @@ export const S = (() => {
   }
   /* A band at a sleeve's end. */
   const cuff = (ops, a, color, h, extra, min = 80) => { const u = unit(a.E, a.e), s = go(a.e, u, -h); inked(ops, tube(s, a.rc + extra + 0.6, a.e, a.rc + extra), color, { min }, 5.5); return { u, s }; };
-  return { dk, inked, stitch, ball, unit, go, tube, poly, line, run, seg, shear, fuzz, find, frame, body, nape, round, arc, lift, trunkCloth, sleeves, creases, cuff, ground, cap, turn, add, clamp };
+  /* A trouser leg's cut: a thigh and a shin, two shapes, so that a folded knee
+     reads. It ends at `to` of the shin, g off the leg, `loose` wider below the
+     knee. bend is the knee's, in degrees from straight. */
+  function legCut(J, L, { g = 4, to = 0.6, loose = 0 } = {}) {
+    const t = J.thick, len = Math.hypot(L.F[0] - L.K[0], L.F[1] - L.K[1]), u = unit(L.K, L.F), v = unit(L.H, L.K), e = go(L.K, u, len * to);
+    const ra = t[0] + g, rb = Math.min(t[1] + g - 1, -L.K[1]), rc = t[2] + g + 1 + loose;
+    const shin = cap(L.K, rb * 0.94, mix(L.K, e, 0.6), (rb + rc) / 2 + loose * 0.5) + tube(mix(L.K, e, 0.55), (rb + rc) / 2 + loose * 0.5, e, rc);
+    return { thigh: cap(L.H, ra, L.K, rb), shin, e, u, v, ra, rb, rc, len, bend: (Math.acos(clamp(u[0] * v[0] + u[1] * v[1], -1, 1)) * 180) / Math.PI };
+  }
+  /* Behind a bent knee the cloth gathers. */
+  function kneeFold(ops, L, t) {
+    if (t.bend < 35) return;
+    const n = unit([0, 0], [-t.v[0] + t.u[0], -t.v[1] + t.u[1]]), c = [-n[1], n[0]];
+    const at = (k, side) => [L.K[0] + n[0] * t.rb * k + c[0] * side, L.K[1] + n[1] * t.rb * k + c[1] * side];
+    stitch(ops, `M${pt(at(0.95, 0))}Q${pt(at(0.55, 3))} ${pt(at(0.1, -2))}`, LINE, 4.4, 80);
+    stitch(ops, `M${pt(at(0.85, 11))}Q${pt(at(0.62, 11))} ${pt(at(0.42, 8))}`, LINE, 3.4, 100);
+  }
+  /* The far trouser leg, under the trunk, in the shaded tone. */
+  function farLeg(ops, J, C, cut) {
+    shear(ops, find(ops, "leg-far"), fuzz);
+    const t = legCut(J, J.leg, cut), c = lo(C.c0);
+    bareAnkle(ops, "leg-far", J.leg, t, J);
+    if (t.bend > 35) { inked(ops, t.shin, c, { part: "trouser" }, 7, C.rim); inked(ops, t.thigh, c, { part: "trouser" }, 7, C.rim); }
+    else inked(ops, t.thigh + t.shin, c, { part: "trouser" }, 7, C.rim);
+    kneeFold(ops, J.leg, t);
+    return t;
+  }
+  /* The near leg with the seat, up to the waist at W = tor * 0.3. */
+  function nearLeg(ops, J, T, C, cut) {
+    const i = find(ops, "leg-near");
+    shear(ops, i, (p) => fuzz(p) || p.part === "armline" || (p.part === "saddle" && !p.clip));
+    const R = frame(T), L = J.leg, t = legCut(J, L, cut), W = T.tor * 0.3, low = -T.B.thigh * 0.34, g = cut.g || 4;
+    bareAnkle(ops, "leg-near", L, t, J);
+    /* Long hair from the small of the back does not show below the waist. */
+    const body_ = find(ops, "trunk");
+    shear(ops, 0, (p) => p.part === "hair" && !p.tone && ops.indexOf(p) < body_ && R.uv(p.d.slice(1, p.d.indexOf("C")).split(",").map(Number))[0] < T.tor * 0.45);
+    const seat = curve([R.P(low, 0.12, g - 1), R.P(0, 0, g - 1), R.P(W * 0.5, 0, g - 3), R.P(W - 2, 0, g - 4), R.P(W - 5, 0.5), R.P(W, 1, g), R.P(W * 0.5, 1, g), R.P(0, 1, g - 1), R.P(low, 0.8, g - 2)]) + "Z";
+    if (t.bend > 35) { inked(ops, t.shin, C.c0, { part: "trouser" }, 7, C.rim); inked(ops, seat + t.thigh, C.c0, { part: "trouser" }, 7, C.rim); }
+    else inked(ops, seat + t.thigh + t.shin, C.c0, { part: "trouser" }, 7, C.rim);
+    /* The waistband: h deep, from the back's edge to the front's. */
+    const band = (h) => `${curve([R.P(W - 2, 0, g - 4), R.P(W - 5, 0.5), R.P(W, 1, g + 2)])}${run([R.P(W - h, 1, g + 3), R.P(W - h - 5, 0.5), R.P(W - h - 1, 0, g - 3)])}Z`;
+    return { t, R, W, band };
+  }
+  /* The bare leg under a trouser leg comes out; its ankle stays. */
+  function bareAnkle(ops, part, L, t, J) {
+    const i = find(ops, part), r = J.thick[2] * 0.95, a = mix(L.K, t.e, 0.8);
+    if (i >= 0) ops[i] = { ...ops[i], d: ground(cap(a, Math.min(r, -a[1]), L.F, Math.min(r, -L.F[1])), 0) };
+  }
+  /* A tall boot in profile over one foot: a shaft up `tall` of the shin, and a
+     foot with a deep sole. q(x, y) is a place in the foot's own frame, x in
+     foot lengths ahead of the ankle, y down from it. */
+  function tallBoot(J, B, L, r, { tall = 0.62, wide = 4 } = {}) {
+    const q = (x, y) => { const v = turn(x * r, y, L.tip); return add(L.F, v[0], v[1]); };
+    const u = unit(L.F, L.K), w = B.shin * 0.64 + wide, top = Math.min(96, Math.hypot(L.K[0] - L.F[0], L.K[1] - L.F[1]) * tall + 14);
+    const T0 = go(L.F, u, top), A0 = go(L.F, u, -4), rt = w + 3;
+    const upper = curve([q(-0.7, 8), q(-0.78, -8), q(-0.4, -20), q(0.35, -19), q(0.95, -11), q(1.55, -7), q(1.84, 2), q(1.76, 10), q(0.5, 11), q(-0.7, 8)]) + "Z";
+    return { q, u, w, rt, top, T0, A0, d: upper + tube(T0, rt, A0, w - 1) };
+  }
+  /* Take out the bare foot and its toe lines, the far one's or the near one's. */
+  function footOff(ops, far) { const i = far ? find(ops, "foot") : ops.map((p) => p.part).lastIndexOf("foot"); if (i >= 0 && ops[i].fill) ops.splice(i, ops[i + 1] && ops[i + 1].stroke === "paper" ? 2 : 1); }
+  /* The shape round a set of points, as cloth hung over them lies. */
+  function hull(pts) {
+    const s = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]), cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    const half = (l) => { const h = []; for (const p of l) { while (h.length > 1 && cr(h[h.length - 2], h[h.length - 1], p) <= 0) h.pop(); h.push(p); } h.pop(); return h; };
+    return [...half(s), ...half([...s].reverse())];
+  }
+  return { dk, inked, stitch, ball, unit, go, tube, poly, line, run, seg, shear, fuzz, find, frame, body, nape, round, arc, lift, trunkCloth, sleeves, creases, cuff, ground, cap, turn, add, clamp, legCut, kneeFold, farLeg, nearLeg, bareAnkle, tallBoot, footOff, hull };
 })();
