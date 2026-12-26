@@ -2,6 +2,16 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 1033: a competition in one press (2026-12-26)
+
+- `plans/competing.md`, release 5. Until now a person could race others live or leave a duel open, and could not set a few texts for friends to type over a day.
+- **Make a competition**, under Play on Compete's page, makes one in a press and goes to its page with its link copied: five medium quotes drawn by the service, a day, a name from the lists that name a group (`POST /comp`, `comp/competitions.ts`, migration 0130). Its code is a row of `play_codes`, kind `competition`, so `/d/<code>` and **Have a code?**, now on Compete's page too, find it as they find a race.
+- A text is a quote with a board of its own, so a run in a competition is an ordinary rated run: the ticket is asked for with the code (`POST /lb/ticket { board, comp }`), which puts the person in, and the run that stands adds the rating's own points to their row (`score`). The score is the sum of the best points on each text; a tie goes to whoever was first. Standings are one row a person. A run held for review scores when it is typed again, not when it is cleared.
+- The page behind the link (`pages/competition-view.js`, in the frame of `src/d.njk`): the name, the texts and the time left; the standings, where a row with no run has no place; one black button, Start for the maker, Join, Next text, then Again on the weakest text; the link to share, copy, or scan; and Leave. On the result of a run in it, See the board leads back to the competition and the first action is Next text.
+- Three open at a time for a person. An account is needed to type, and a visitor learns it on the competition's page, not at the run: the one button reads Sign in, to the account page with the way back it already honors (`?from=`), so signing in or making an account lands on the same competition, where the button reads Join. Guests, the end, and marks are release 6. Settings stay at the defaults in this release.
+- The privacy page says what is kept and shown; the guide's Ranked runs article says how it works.
+- Gates: `competition` (new: made in a press, joined from the link, standings, Leave, in a browser against the local service), `play`, `menu-coverage`, `signin-button`, `calm`. Worker tests: `competitions.test.ts`.
+
 ## Release 1032: one strong drumbeat (2026-12-26)
 
 - The fourth unit of Music, Beat and measure, for age 11 and up (art/stories/beat.mjs, art/subjects/music-beat.mjs). Twelve lines, six terms, and six questions, from two old books, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-beat.md). A drum sounds at each word beat (`drum` in story/tune.js). The beats are round marks at even distances, and each note stands over the mark on which it begins. The bars of the tune, and where its three staffs break, are worked out from the lengths of its notes. How a staff is drawn is in art/stories/music-staff.mjs, which two units share.

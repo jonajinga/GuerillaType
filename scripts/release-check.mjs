@@ -133,7 +133,7 @@ const libOf = (g) => [...src(g).matchAll(/import\s*\(\s*["']\.\/([\w./-]+)["']/g
 const usesBrowser = (g) => /playwright|gate-browser\.mjs/.test(src(g) + (/^await import\(/m.test(src(g)) ? libOf(g) : ""));
 
 /* Accounts on only: each starts the Worker (wrangler dev) on PORT_API. */
-const ACCOUNTS_ONLY = ["together-music", "sync-e2e", "account-card", "public-profile", "leaderboards", "social", "inbox", "group-race", "suggest-handicap", "rival", "family-lock", "one-button-signed", "rooms"];
+const ACCOUNTS_ONLY = ["together-music", "sync-e2e", "account-card", "public-profile", "leaderboards", "social", "inbox", "group-race", "suggest-handicap", "rival", "family-lock", "one-button-signed", "rooms", "competition"];
 /* Run against both builds, and with accounts on in the accounts lane, since
    that half starts the Worker on PORT_API too (release 41b's you-picture). */
 /* And release 46's messages: the accounts-off half checks the form, the
