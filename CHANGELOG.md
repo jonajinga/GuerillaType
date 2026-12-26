@@ -2,6 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## The sync card keeps its reason (2026-12-26)
+
+- When a profile is removed because it was deleted on another device, the card's sentence stays, though the same cycle's upload comes a moment later. "1 uploaded" used to take its place, which `sync-e2e` saw on a busy machine.
+- `auto-advance` asks for the present words of the hint about a physical keyboard.
+
 ## Release 994: a finished run never reads 900,000 wpm (2026-12-25)
 
 - Seen once in the live gate, on three pages at once: each page's own row read 900,000.00 wpm at the end of a race, and no result came. The coordinating session took it for a clock read wrongly. It was two things, neither a clock.

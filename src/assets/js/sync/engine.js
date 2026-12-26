@@ -535,17 +535,24 @@ async function cycle() {
      "Everything is up to date" before anyone could read it. */
   const said = describeSync(result);
   const quiet = !result.failed.length && said === describeSync({});
+  /* A cycle that only sent something is routine: "1 uploaded" does not
+     take the place of a profile removed or brought here, whose own cycle
+     often makes the upload that follows it. `plain` marks such a line,
+     so that a later one replaces it. */
+  const routine = !result.failed.length && describeSync({ ...result, uploaded: 0 }) === describeSync({});
   /* Kept with the time of the last look (KEY_SYNC_AT), so the news
      outlives the page it came on: the next page's own look is quiet. It
      is kept for NEWS_MS, for this account only, and a failure clears it. */
   const held = prev && prev.account === account && typeof prev.news === "string" && now - (Number(prev.newsAt) || 0) < NEWS_MS ? prev : null;
-  const news = quiet ? (held ? held.news : "") : (result.failed.length ? "" : said);
-  const newsAt = quiet ? (held ? held.newsAt : 0) : now;
-  writeJson(KEY_SYNC_AT, { at: now, account, ...(news ? { news, newsAt } : {}) }, false);
+  const keeps = quiet || (routine && held && !held.plain);
+  const news = keeps ? (held ? held.news : "") : (result.failed.length ? "" : said);
+  const newsAt = keeps ? (held ? held.newsAt : 0) : now;
+  const plain = keeps ? !!(held && held.plain) : routine;
+  writeJson(KEY_SYNC_AT, { at: now, account, ...(news ? { news, newsAt, ...(plain ? { plain } : {}) } : {}) }, false);
   setState({
     status: result.failed.length ? "partial" : "ok",
     at: new Date(now).toISOString(),
-    message: quiet && news ? news : said,
+    message: keeps && news ? news : said,
     failed: result.failed,
     offers: result.offers,
   });
