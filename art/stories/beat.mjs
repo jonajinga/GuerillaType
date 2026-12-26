@@ -21,13 +21,13 @@ const { LINES, CLEF, TONE, HEAD, NOTE } = written({ r1, v, p, l, o, g });
 /* ---------- The drum ---------- */
 const DRUM = g("translate(612 500) scale(.78)", `${el("tabled", 0, 104, 122, 20, ' opacity=".6"')}${p("blued", "M-104-58V78C-104 112 104 112 104 78V-58Z")}${p("blue", "M-104-58V72C-104 98 60 106 60 72V-58Z")}${l("linen", 6, "M-104-46L-60 92L-12-30L36 96L80-40L104 60")}${el("hole", 0, -56, 110, 34)}${el("skin", 0, -60, 102, 27)}${l("hole", 10, "M-106 76C-104 112 104 112 106 76")}`);
 const STICK = `${l("stick", 9, "M0 0L112-66")}${o("stick", 0, 0, 13)}`;
-const STICKS = `${k("lies", g("translate(742 556) rotate(16)", STICK.replaceAll("stick", "copl")))}${k("taps", `<g class="pu-arm">${g("translate(628 442)", STICK)}</g>`)}${k("hard", l("ink", 6, "M540 424L520 402M612 412V384M560 408L548 382"))}`;
+const STICKS = `${k("lies", g("translate(742 556) rotate(16)", STICK.replaceAll("stick", "copl")))}${k("taps", `<g class="pu-arm">${g("translate(628 442)", STICK.replaceAll("stick", "copl"))}</g>`)}${k("hard", l("ink", 6, "M540 424L520 402M612 412V384M560 408L548 382"))}`;
 
 /* ---------- The paper ---------- */
 const SHEET = `${rect("paperd", 352, 24, 570, 356, 6)}${rect("paper", 344, 18, 570, 356, 6)}`;
 const BIG = 19, MID = 14, LOW = 9;
 /* One mark: alike with the rest, and as large as its beat is strong, by the state. */
-const MARK = (x, y, n, s = 1) => { const at = ((n - 1) % 4) + 1, one = (c, r) => `<g class="${c}">${o("red", x, y, r1(r * s))}</g>`; return at === 1 ? one("pu-m0", 12) + one("pu-m1", BIG) : at === 3 ? one("pu-m0", 12) + one("pu-m3", LOW) + one("pu-m2", MID) : one("pu-m0", 12) + one("pu-m1", LOW); };
+const MARK = (x, y, n, s = 1) => { const at = ((n - 1) % 4) + 1, one = (c, r) => `<g class="${c}">${o("red", x, y, r1(r * s))}</g>`; return at === 1 ? one("pu-m0", LOW) + one("pu-m1", BIG) : at === 3 ? one("pu-m0", LOW) + one("pu-m3", LOW) + one("pu-m2", MID) : one("pu-m0", LOW) + one("pu-m1", LOW); };
 const FIX = (x, y, n, s = 1) => o("red", x, y, r1([BIG, LOW, MID, LOW][(n - 1) % 4] * s));
 const NUM = (x, y, n, z = 30) => T(x, y, z, String(((n - 1) % 4) + 1));
 const H = 13, Y = 214, MY = 290;
@@ -35,11 +35,11 @@ const SIGN = (x, y0, h, c = "ink") => `<path fill="none" stroke="${v(c)}" stroke
 const BARLINE = (x, y0, h, w = 4) => l("ink", w, `M${r1(x)} ${y0 - 8 * h}V${y0}`);
 
 const MARKS = k("marks", [0, 1, 2, 3].map((i) => MARK(440 + i * 126, 196, i + 1, 1.6)).join(""));
-const TWOS = k("two", `${[0, 4].map((a) => rect("paperd", 366 + (a / 4) * 268, 130, 258, 132, 16)).join("")}${[...Array(8)].map((_, i) => o("red", (i < 4 ? 402 : 408) + i * 65.5, 196, i % 4 ? 10 : 22)).join("")}`);
+const TWOS = k("two", `${[0, 4].map((a) => rect("paperd", 366 + (a / 4) * 268, 130, 258, 132, 16)).join("")}${[...Array(8)].map((_, i) => o("red", 405 + i * 65.5, 196, i % 4 ? 10 : 22)).join("")}`);
 
 /* The start of the tune, from the third beat. */
 const BX = (n) => 368 + n * 55;                                        // beat n of the count: 1 and 2 have no note
-const OPENS = k("start", `${k("full", rect("paperd", BX(5) - 23, Y - 8 * H - 16, 4 * 55 - 4, 8 * H + 122, 10, ' opacity=".7"'))}${LINES(Y, H, 3, 364, 894)}${CLEF(392, Y, H)}${TUNE.slice(0, 7).map(([n], i) => NOTE(BX(i + 3), n, Y, H, 1, i < 2 ? "red" : "ink")).join("")}${BARLINE(BX(4) + 32, Y, H)}${k("bar2", BARLINE(BX(8) + 32, Y, H))}
+const OPENS = k("start", `${k("full", rect("paperd", BX(5) - 23, Y - 8 * H - 16, 4 * 55 - 4, 8 * H + 122, 10, ' opacity=".7"'))}${LINES(Y, H, 3, 364, 894)}${CLEF(392, Y, H)}${TUNE.slice(0, 7).map(([n], i) => NOTE(BX(i + 3), n, Y, H, 1, i < 2 ? "red" : "ink")).join("")}${k("more", SIGN(452, Y, H))}${BARLINE(BX(4) + 32, Y, H)}${k("bar2", BARLINE(BX(8) + 32, Y, H))}
 ${k("under", [3, 4, 5, 6, 7, 8, 9].map((n) => MARK(BX(n), MY, n)).join(""))}${k("count", `${[1, 2].map((n) => MARK(BX(n), MY, n)).join("")}${k("names", [1, 2].map((n) => NUM(BX(n), MY + 60, n)).join("") + k("tail", [3, 4, 5, 6, 7, 8, 9].map((n) => NUM(BX(n), MY + 60, n)).join("")))}`)}`);
 
 /* How many beats each kind of note has. */
@@ -51,7 +51,7 @@ const RESTS = (x, y, s) => g(`translate(${x} ${y}) scale(${s})`, p("ink", "M-6-3
 const REST = k("rest", `${LINES(Y, H, 3, 364, 894)}${CLEF(392, Y, H)}${NOTE(VX(0), "A4", Y, H, 1)}${RESTS(VX(1), Y - 4 * H, 1.15)}${NOTE(VX(2), "F4", Y, H, 1)}${NOTE(VX(3), "A4", Y, H, 1)}${[0, 1, 2, 3].map((i) => FIX(VX(i), MY, i + 1)).join("")}${k("more", l("red", 4, `M${VX(1) - 24} ${MY + 38}H${VX(1) + 24}`))}`);
 
 /* The whole tune, on three staffs that end at a bar. */
-const h2 = 7, BREAKS = [[0, 10, 97, 41, 470, 0], [10, 24, 244, 33, 440, 14], [24, 32, 345, 42, 440, 0]];
+const h2 = 7, BREAKS = [[0, 10, 99, 41, 470, 0], [10, 24, 249, 33, 440, 14], [24, 32, 347, 42, 440, 0]];
 const beats = []; { let t = 3; for (const [, d] of TUNE) { beats.push(t); t += d; } beats.push(t); }       // the first note is on beat 3
 const WHOLE = k("whole", BREAKS.map(([a, b2, y0, gap, x0, pad], row) => {
   const barsTo = (i) => Math.floor((beats[i] - 1) / 4) - Math.floor((beats[a] - 1) / 4), X = (i) => x0 + (beats[i] - beats[a]) * gap + barsTo(i) * pad; let out = LINES(y0, h2, 2, 364, 894) + CLEF(386, y0, h2) + (row ? "" : SIGN(422, y0, h2));
@@ -72,16 +72,18 @@ const sel = (n, ...xs) => (xs.length > 1 ? `:is(${xs.map((x) => `[data-${n}="${x
 const on = (n, xs, c, css) => `${S}${sel(n, ...xs)} ${c}{${css}}`, HIDE = "opacity:0", SHOW = "opacity:1";
 const VIEWS = ["marks", "two", "start", "values", "sign", "rows", "rest", "whole"];
 export const css = `${head}
-${S} .pu-num{font-family:Georgia,"Times New Roman",serif;font-weight:700}
+${S} .pu-num{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-style:normal}
 ${S}.is-still *{transition:none!important;animation:none!important}
 ${S} g[class]{transition:opacity .4s}
-:is(${VIEWS.map((n) => `.pu-${n}`).join()},.pu-more,.pu-m1,.pu-m2,.pu-m3,.pu-full,.pu-bar2,.pu-count,.pu-tail,.pu-taps,.pu-hard){opacity:0}
+:is(${VIEWS.map((n) => `.pu-${n}`).join()},.pu-more,.pu-m1,.pu-m2,.pu-m3,.pu-full,.pu-count,.pu-tail,.pu-taps,.pu-hard){opacity:0}
 ${VIEWS.map((n) => on("view", [n], `.pu-${n}`, SHOW)).join("")}${on("more", [1, 2, 3], ".pu-more", SHOW)}${on("view", ["sign"], ".pu-circle", SHOW)}${S}[data-view="sign"]${sel("more", 1)} .pu-circle{opacity:0}
 ${on("size", [1, 2], ".pu-m0", HIDE)}${on("size", [1, 2], ".pu-m1", SHOW)}${on("size", [1], ".pu-m3", SHOW)}${on("size", [2], ".pu-m2", SHOW)}
 ${on("part", [1], ":is(.pu-full,.pu-bar2)", SHOW)}${on("part", [2, 3, 4], ".pu-bar2", SHOW)}${on("part", [2], ".pu-under", HIDE)}${on("part", [3, 4], ".pu-count", SHOW)}${on("part", [4], ".pu-tail", SHOW)}
 ${on("hit", [1, 2], ".pu-taps", SHOW)}${on("hit", [1, 2], ".pu-lies", HIDE)}${on("hit", [2], ".pu-hard", SHOW)}
-@keyframes pu-tap{0%{transform:rotate(0deg)}45%{transform:rotate(-24deg)}100%{transform:rotate(0deg)}}
-${S} .pu-arm{transform-origin:740px 376px}${S}.is-live${sel("hit", 1, 2)} .pu-arm{animation:pu-tap .6s ease-in-out 4}
+@keyframes pu-tap{0%{transform:rotate(0deg)}45%{transform:rotate(22deg)}100%{transform:rotate(0deg)}}
+@keyframes pu-strike{0%,20%,40%,60%,80%,100%{transform:rotate(0deg)}9%,89%{transform:rotate(38deg)}29%,49%,69%{transform:rotate(12deg)}}
+@keyframes pu-burst{0%,19%{opacity:0}20%,32%{opacity:1}37%,98%{opacity:0}100%{opacity:1}}
+${S} .pu-arm{transform-origin:740px 376px}${S}.is-live${sel("hit", 1)} .pu-arm{animation:pu-tap .6s ease-in-out 4}${S}.is-live${sel("hit", 2)} .pu-arm{animation:pu-strike 3s ease-in-out}${S}.is-live${sel("hit", 2)} .pu-hard{animation:pu-burst 3s linear}
 ${S}${sel("names", "off")} .pu-names{opacity:0}${S}[data-box="narrow"] .pu-names text{font-weight:800}`;
 
 export const boxes = { wide: "0 0 1260 630", narrow: "315 0 630 630", cover: "210 0 840 630" };
@@ -103,8 +105,8 @@ export const story = {
     { lines: ["A measure is one group of beats."], beats: [
       b(0, 6, { view: "two", hit: 0 }, "Here are two measures, one after the other. Each has four beats, and the first of the four is the strongest.")] },
     { lines: ["A bar is a line that stands right before the strongest beat."], beats: [
-      b(0, 4, { view: "start", size: 1 }, "Here is the staff, with the start of the tune. The bar is the upright line that goes across it."),
-      b(0, 11, { hit: 2 }, "The largest mark is under the note that comes right after the bar. Some people call a whole measure a bar as well.")] },
+      b(0, 4, { view: "start", size: 1 }, "Here is the staff, with the start of the tune. Two bars go across it, and each is an upright line."),
+      b(0, 11, { hit: 2 }, "The largest marks are under the notes that come right after a bar. Some people call a whole measure a bar as well.")] },
     { lines: ["This tune has four beats in each of its measures."], beats: [
       b(0, 9, { part: 1, hit: 1 }, "This is the first full measure of the tune, from one bar to the next. It has four quarter notes, each over its own mark.")] },
     { lines: ["The first beat is the strongest, and the third is strong as well."], beats: [
@@ -119,13 +121,13 @@ export const story = {
     { lines: ["Tempo is how fast the beats go."], beats: [
       b(0, 6, { view: "rows", more: 0, hit: 1 }, "There are two rows of marks. In the lower row they stand closer together, for beats that come faster.")] },
     { lines: ["The tune begins in the middle of a measure, on the third of its beats."], beats: [
-      b(0, 8, { view: "start", part: 2, hit: 0 }, "Here is the start of the tune again. Only two notes stand before the first bar."),
+      b(0, 8, { view: "start", part: 2, more: 1, hit: 0 }, "Here is the start of the tune again. Only two notes stand before the first bar."),
       b(0, 14, { part: 0 }, "They fall on the third beat and the fourth. The next note comes right after the bar, on the strongest beat.")] },
     { lines: ["A rest takes up beats as well, though nothing is heard in it."], beats: [
-      b(0, 4, { view: "rest" }, "This sign is a quarter rest. It takes up one beat, as a quarter note does here."),
+      b(0, 4, { view: "rest", more: 0 }, "This sign is a quarter rest. It takes up one beat, as a quarter note does here."),
       b(0, 12, { more: 1, hit: 1 }, "The marks go on under it, as even as before.")] },
     { lines: ["Count two beats, and begin on three."], beats: [
-      b(0, 2, { view: "start", more: 0, part: 3 }, "Two marks come first, with the numbers 1 and 2. No note stands over them."),
+      b(0, 2, { view: "start", more: 1, part: 3 }, "Two marks come first, with the numbers 1 and 2. No note stands over them."),
       b(0, 6, { view: "whole" }, "The tune comes in with the numbers 3 and 4. Then comes the bar, and the count begins again at 1.", "A drum with its stick stands on the table. On the paper above it is the whole tune, on three staffs, with an upright line before each strongest beat. Under the first staff is a row of round marks with numbers, from 1 to 4 again and again, and the first of each four is the largest.")] },
   ],
   cover: { ...START, view: "start", size: 2, hit: 1 },

@@ -10,6 +10,8 @@ The strong beat: the largest of the round marks, and the hard stroke on the drum
 
 The second reader read the saved copy of every page, and changed eight lines before anything was drawn. "Half" in line 7 had not been clear. Line 1 had not said that the taps are even. Line 4 had "the strong beat" where a measure has two. The sign after the clef is a circle with a gap, and no letter, so no line types it.
 
+Of the pictures, the reader found a strongest beat with no bar before it, a stick that swung down through the drum, and one gap wider than the others in the row of line 3. All three are mended.
+
 ## The words, and the page behind each
 
 Words are counted from 0.
@@ -33,9 +35,9 @@ Opening look: "A drum stands on a table, and a stick lies beside it. A sheet of 
      page: G, "_Measures_ are similarly accented groups of evenly-spaced beats"
    - Source: G, "Measure: A group of pulses" and "Pulse and Beat are in general use as synonymous terms"
 4. **A bar is a line that stands right before the strongest beat.** (12) [G]
-   - 4: "Here is the staff, with the start of the tune. The bar is the upright line that goes across it."
+   - 4: "Here is the staff, with the start of the tune. Two bars go across it, and each is an upright line."
      page: G, "A _bar_ is a vertical line across the staff, dividing it into measures"
-   - 11: "The largest mark is under the note that comes right after the bar. Some people call a whole measure a bar as well."
+   - 11: "The largest marks are under the notes that come right after a bar. Some people call a whole measure a bar as well."
      page: G, "The word _bar_ is often used synonymously with _measure_"
    - Source: G, "A _bar_ is a vertical line across the staff" and "the strongest accent always falls just after the bar"
 5. **This tune has four beats in each of its measures.** (10) [G, W]
