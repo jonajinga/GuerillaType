@@ -23,6 +23,11 @@
    from its keys (race-record.js), so it pauses, slips and goes back where
    the person did. It is in the build with accounts alone.
 
+   Eyes Ahead (plans/new-games.md, section 10) is the race at night with
+   only the words ahead lit: four of them, beginning at the word in hand,
+   and then one, two, and three words past it as the player types clean. A
+   word in the dark is a bar of its length; what is typed of it shows.
+
    The end card shows a photograph of the finish and draws the race: both places against the time, and how far
    apart they were at the end (race-look.js, chase). */
 
@@ -52,24 +57,28 @@ const picks = gamePicks();
 gameFolds();
 /* Who drives the other car. Your best is yourself, in a silver car, and the
    record somebody else, in a gold one. */
-const RIVALS = { easy: ["toad", "The toad"], medium: ["boar", "The boar"], hard: ["wolf", "The wolf"], pro: ["fox", "The fox"], best: ["", "Your best"], record: ["", "The record"] };
+const RIVALS = { easy: ["toad", "The toad"], medium: ["boar", "The boar"], hard: ["wolf", "The wolf"], pro: ["fox", "The fox"], best: ["", "Your best"], record: ["", "The record"], ahead: ["", "The pacer"] };
 const NAMES = Object.fromEntries(Object.entries(RIVALS).map(([k, v]) => [k, v[1]]));
 /* The car rolls on past the line for this long before the card. */
 const ROLL_MS = 650;
 /* With the other car home, somebody who has stopped typing is let go after this. */
 const STOPPED_MS = 15000;
+/* Eyes Ahead: the words in the light, the clean words that move it on a word,
+   how far it goes, and the slipped words, within how many, that bring it back. */
+const LIT = 4, RISE = 5, FAR = 3, SLIPS = 2, WITHIN = 5, PACER_NEW = 20, PACER_LEAST = 8;
+const AHEAD = ["", "The light is one word ahead.", "The light is two words ahead.", "The light is three words ahead."];
 
 /* The last race, kept from its summary for the end card's drawing. */
 let raced = null;
 
 /* The fastest win at any ghost, in wpm: the speed of the Your best ghost.
    A win over the record is on a quote, not on words, so it is not counted
-   here. */
+   here; nor is a win in Eyes Ahead, which is slower by its nature. */
 export function bestWin() {
   const p = getActive() || {};
   const by = (p.gameStats || {}).byMode || {};
   let best = 0;
-  for (const [k, m] of Object.entries(by)) if (/^race-/.test(k) && k !== "race-record" && m && Number(m.highScore) > best) best = Number(m.highScore);
+  for (const [k, m] of Object.entries(by)) if (/^race-/.test(k) && k !== "race-record" && k !== "race-ahead" && m && Number(m.highScore) > best) best = Number(m.highScore);
   return Math.round(best);
 }
 
@@ -141,7 +150,11 @@ export default {
       lang = got.lang;
       text = raceText(got.words, api.rand || Math.random);
     }
-    const ghostWpm = rec ? rec.wpm : ghostOf(mode, DATA);
+    /* The pacer of Eyes Ahead drives at four fifths of the person's usual
+       speed, the middle of their last runs (util/time-fill.js), and at
+       PACER_NEW before there are runs enough to know it. */
+    const usual = mode === "ahead" ? await import("../util/time-fill.js").then((m) => m.recentSpeed(getActive())).catch(() => null) : null;
+    const ghostWpm = rec ? rec.wpm : mode === "ahead" ? (usual ? Math.max(PACER_LEAST, Math.round(usual * 0.8)) : PACER_NEW) : ghostOf(mode, DATA);
     const N = text.length;
     /* The road and the figures load here, when a race is to be run. */
     const [{ createRoad }, { createTunes }, { ownFigure }, { parsePicture }, { shownPicture }] = await Promise.all([import("./course/road.js"), import("./course/tunes.js"), import("./own-figure.js"), import("../og/picture.js"), import("../social/my-picture.js")]);
@@ -150,7 +163,7 @@ export default {
     let who = "gorilla";
     try { who = (parsePicture(shownPicture()) || {}).who || who; } catch { /* the plain gorilla will do */ }
     const own = { id: "own", who, figureOf: await ownFigure() }, [beast] = RIVALS[mode] || RIVALS.easy;
-    const rivalOf = beast ? { id: beast } : mode === "best" ? { own, paint: "#7f97ad" } : { own: { id: "record", who: "gorilla", figureOf: await plainFigure() }, paint: "#c9a227" };
+    const rivalOf = beast ? { id: beast } : mode === "best" ? { own, paint: "#7f97ad" } : mode === "ahead" ? { own: { id: "pacer", who: "gorilla", figureOf: await plainFigure() }, paint: "#6f8f7a" } : { own: { id: "record", who: "gorilla", figureOf: await plainFigure() }, paint: "#c9a227" };
     /* The line as it is typed, by the person's own settings, and the car's
        place: the letters of its whole right words, and the right start of the
        word in hand, which is what the speed is made from. A word left wrong
@@ -162,13 +175,19 @@ export default {
     let theirs = 0, marked = null, keyAt = 0, plate = null;
     let lines = [0], rows = 2;         // where each line starts, and how many are in view
     const lineH = 34;
+    /* Eyes Ahead: where each word begins, how far ahead the light begins, the
+       farthest it went, the clean words in a row, the words that slipped, the
+       words lit again, the words typed in the dark, and the last word a
+       screen reader was given. */
+    const dim = mode === "ahead", begins = dim ? [...text].reduce((a, c, i) => (i === 0 || text[i - 1] === " " ? [...a, i] : a), []) : [];
+    let gap = 0, top = 0, run = 0, unseen = 0, said = 0; const slips = [], relit = new Set(), veiled = new Set();
     const places = [];                 // [ms, characters] at each right key
 
     stage.classList.add("gx-race");
     stage.innerHTML = `<div class="gx-race__road"></div>${rec ? `<p class="gx-race__note">${recording(rec.name)}<span>, ${esc(speedText(rec.wpm, api.unit))}</span></p>` : ""}`;
     const tunes = createTunes({ bus: api.soundBus, chordNow: api.score && api.score.chord }), HORN = { toad: 0.62, boar: 0.5, wolf: 0.8, fox: 1 };
     const darkNow = () => { const t = document.documentElement.dataset.theme; return t === "dark" || (t !== "light" && matchMedia("(prefers-color-scheme: dark)").matches); };
-    const road = createRoad(stage.querySelector(".gx-race__road"), { rival: rivalOf, place, chars: N, dark: darkNow(), own, reduced: api.reduced, low: true, onEvent: (e) => tunes.horn(e === "pass" ? 1.25 : HORN[beast] || 0.9, e === "pass" ? -0.2 : 0.3) });
+    const road = createRoad(stage.querySelector(".gx-race__road"), { rival: rivalOf, place, chars: N, dark: dim || darkNow(), own, reduced: api.reduced, low: true, onEvent: (e) => tunes.horn(e === "pass" ? 1.25 : HORN[beast] || 0.9, e === "pass" ? -0.2 : 0.3) });
     /* The drivers' pictures come a moment after the road. */
     const late = [120, 400, 900].map((ms) => setTimeout(() => { if (!api.gameMs) road.draw(); }, ms));
 
@@ -176,6 +195,24 @@ export default {
     typed.classList.add("gx-typed--tape", "gx-typed--lines");
     const tape = typed.querySelector(".gx-tape");
     const chars = [...tape.children];
+    /* The veil: a word at or past the one in hand is dark unless it is one of
+       the four in the light, or was lit again by a slip. Only the words whose
+       state changes are touched. */
+    function veil() {
+      if (!dim) return;
+      const wi = row.wordAt(Math.min(row.cursor, N - 1)), dark = new Set();
+      for (let j = wi; j < begins.length; j++) if (!relit.has(j) && !(j >= wi + gap && j < wi + gap + LIT)) dark.add(j);
+      for (const j of new Set([...veiled, ...dark])) {
+        if (veiled.has(j) === dark.has(j)) continue;
+        const base = dark.has(j) ? "gx-tape__c is-dark" : "gx-tape__c";
+        for (let i = begins[j], end = begins[j + 1] ?? N + 1; i < end - 1; i++) chars[i].dataset.base = base;
+      }
+      veiled.clear(); for (const j of dark) veiled.add(j);
+    }
+    /* The words a screen reader has not been given yet, up to the first in the light. */
+    function hear(wi) { const to = Math.min(begins.length - 1, wi + gap), from = Math.max(wi, said + 1); said = Math.max(said, to); const w = text.split(" "); return (from <= to ? w.slice(from, to + 1) : [w[wi] || ""]).join(" "); }
+    function light(to) { gap = to; top = Math.max(top, gap); road.reach(1 + gap * 0.3); }
+    veil();
     paintRow(chars, row);
 
     const ghostAt = rec ? () => rec.at(api.gameMs) : () => Math.min(N, (api.gameMs / 1000) * (ghostWpm * 5 / 60));
@@ -214,7 +251,7 @@ export default {
       api.hud("speed", speedText(wpm(), api.unit, 0));
     }
 
-    const name = mode === "best" ? "your best" : rec ? "the record" : `the ${beast}`;
+    const name = mode === "best" ? "your best" : dim ? "the pacer" : rec ? "the record" : `the ${beast}`;
     const title = (t) => t[0].toUpperCase() + t.slice(1);
     /* The race is over; the car rolls past the line, and then the card. */
     function over(won) { ended = { won }; rolls = 0; if (won) road.win(); else if (theirs && row.done) road.arrive(); else road.lose(); if (plate) plate.remove(); tunes.cheer(won ? 2.2 : 1.2, won ? 1 : 0.5); }
@@ -272,12 +309,24 @@ export default {
         places.push([api.gameMs, gone]);
         if (bad) { slipped = true; clean = 0; road.wrong(); } else { road.key(gone); tunes.key((road.state.you - road.state.rival) / 900); }
         const closed = row.done || (cursor > r.at && text[cursor - 1] === " ");
+        let moved = "";
+        if (dim && bad) {
+          /* A slip lights its word again; two such words in five bring the light a word nearer. */
+          const w = row.wordAt(Math.min(r.at, N - 1));
+          if (!relit.has(w)) { relit.add(w); slips.push(w); run = 0; if (gap > 0 && slips.filter((x) => x > w - WITHIN).length >= SLIPS) { light(gap - 1); slips.length = 0; moved = gap ? AHEAD[gap] : "The light is on the word you type."; } }
+        }
+        if (dim && closed && !bad && !slipped) {
+          const w = row.wordAt(Math.max(0, r.at - (row.done ? 0 : 1)));
+          if (gap > 0 && !relit.has(w)) unseen++;
+          if (++run >= RISE && gap < FAR) { run = 0; light(gap + 1); moved = AHEAD[gap]; tunes.gull(); }
+        }
         if (closed) {
           words = row.wordAt(cursor) + (row.done ? 1 : 0);
           clean = slipped ? 0 : clean + 1;
           if (!bad) { road.word(clean > 0); tunes.word(clean); if (clean && clean % 4 === 0) tunes.gull(); }
           slipped = false;
         }
+        veil();
         paintRow(chars, row);
         moveTape();
         /* Whoever is ahead when the text ends has won. */
@@ -293,7 +342,8 @@ export default {
           /* A screen reader hears the next word, and every quarter of
              the way, who is ahead. */
           const q = Math.floor((gone / N) * 4);
-          let line = text.slice(cursor).split(" ")[0];
+          let line = dim ? hear(row.wordAt(Math.min(cursor, N - 1))) : text.slice(cursor).split(" ")[0];
+          if (moved) line = `${moved} ${line}`;
           if (q > quarter) {
             quarter = q;
             const g = ghostAt();
@@ -309,7 +359,7 @@ export default {
       backspace(wide) {
         if (ended || !row.back(wide)) return;
         keyAt = api.gameMs; cursor = row.cursor; gone = row.credit(); places.push([api.gameMs, gone]);
-        paintRow(chars, row); moveTape(); api.nextKey(text[cursor]);
+        veil(); paintRow(chars, row); moveTape(); api.nextKey(text[cursor]);
       },
       afterKey() { api.nextKey(cursor < N ? text[cursor] : null); },
       paintLine() {},
@@ -328,6 +378,7 @@ export default {
           rows: [
             ...(row.done && !won ? [] : [["Result", won ? "Won" : `${pct(gone)} of the way`]]),
             ["Time", (ms / 1000).toFixed(1) + " s"],
+            ...(dim ? [["Typed in the dark", String(unseen)], ["Light ahead", String(top)]] : []),
             [rec ? "The record" : title(name), [theirs && `${(theirs / 1000).toFixed(1)} s`, rec ? speedText(rec.wpm, api.unit) : !theirs && ruleText(ghostWpm, api.unit)].filter(Boolean).join(", ")],
           ],
         };
@@ -340,7 +391,7 @@ export default {
         return { danger: gone > 14 ? Math.max(0, Math.min(1, 1.2 - gap / 14)) : 0, progress: gone / N, last: Math.max(gone, g) / N > 0.75, over: ended ? ended.won : undefined };
       },
       destroy() { late.forEach(clearTimeout); tunes.off(); typed.classList.remove("gx-typed--tape", "gx-typed--lines"); stage.classList.remove("gx-race"); },
-      snapshot() { return { text, cursor, gone, done: row.done, theirs, N, ghostWpm, ghostAt: ghostAt(), next: text[cursor] || null, lines: lines.slice(), rows, place, rival: name, seen: { you: road.state.you / road.step1, rival: road.state.rival / road.step1 } }; },
+      snapshot() { return { text, cursor, gone, done: row.done, theirs, N, ghostWpm, ghostAt: ghostAt(), next: text[cursor] || null, lines: lines.slice(), rows, place, rival: name, ...(dim ? { gap, top, unseen, dark: [...veiled].sort((a, b) => a - b), word: row.wordAt(Math.min(cursor, N - 1)) } : {}), seen: { you: road.state.you / road.step1, rival: road.state.rival / road.step1 } }; },
     };
   },
 };

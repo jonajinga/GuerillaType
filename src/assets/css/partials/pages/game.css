@@ -322,6 +322,8 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-tape__c.is-done{color:var(--fg-0)}
 .gx-tape__c.is-cur{color:var(--fg-0);box-shadow:inset 0 -3px 0 var(--fg-0)}
 .gx-tape__c.is-wrong{color:var(--bad);box-shadow:inset 0 -3px 0 var(--bad);background:var(--bg-3)}
+/* Eyes Ahead: a word in the dark is a bar of its length. */
+.gx-tape__c.is-dark:not(.is-done):not(.is-wrong){color:transparent;background:linear-gradient(color-mix(in srgb,var(--fg-2) 42%,transparent),color-mix(in srgb,var(--fg-2) 42%,transparent)) center/calc(100% - 3px) 34% no-repeat;user-select:none}
 
 /* ── Punctuation Storm ───────────────────────────────────────── */
 /* The storm's slate: night, cream, and gold, with the same in both themes. */

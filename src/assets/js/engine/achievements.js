@@ -267,7 +267,7 @@ const runIn = (from, to) => (s) => { const h = hourOfRun(s); return h >= 0 && (f
    (src/_data/games.js, `key`; check-achievements holds the two in step). */
 export const GAME_KEYS = {
   catch: ["catch-classic-90", "catch-sprint", "catch-defuse-90", "catch-classic", "catch-defuse"],
-  race: ["race-easy", "race-medium", "race-hard", "race-pro", "race-best"],
+  race: ["race-easy", "race-medium", "race-hard", "race-pro", "race-best", "race-ahead"],
   boss: ["boss-battle", "boss-calm"],
   storm: ["storm-mixed-90", "storm-prose-90", "storm-code-90", "storm-numbers", "storm", "storm-prose", "storm-code"],
   stars: ["stars-classic", "stars-sprint"],

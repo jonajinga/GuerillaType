@@ -72,6 +72,13 @@ for (const [game, modes] of Object.entries(MODES)) if (!only.length || only.incl
 /* The cars to race, for the picture of each of Typing Race's speeds. */
 if (!only.length || only.includes("race")) for (const { id } of [...GAMES.find((g) => g.id === "race").modes.filter((m) => m.id !== "record"), { id: "record" }]) {
   const url = await p.evaluate(async (id) => {
+    /* Eyes Ahead is the road itself at night, with the car's lamp on it. */
+    if (id === "ahead") {
+      const box = document.createElement("div"); box.style.cssText = "position:fixed;left:0;top:0;width:640px;height:400px"; document.body.append(box);
+      const { createRoad } = await import("/assets/js/games/course/road.js"), { ownFigure } = await import("/assets/js/games/own-figure.js"), own = { id: "pick", who: "gorilla", figureOf: await ownFigure() };
+      const road = createRoad(box, { place: "coast", chars: 160, own, dark: true, rival: { own: { ...own, id: "pacer" }, paint: "#6f8f7a" } }); road.resize(640, 400, 1); await new Promise((d) => setTimeout(d, 900)); road.state.you = road.state.cam = 700; for (let i = 0; i < 60; i++) road.step(1 / 60, { you: 28, rival: 12 });
+      const out = road.whole(undefined, 1).toDataURL("image/png"); box.remove(); return out;
+    }
     const { makeCar } = await import("/assets/js/games/course/cars.js"), { light } = await import("/assets/js/games/course/paint.js"), { ownFigure } = await import("/assets/js/games/own-figure.js");
     const L = light("morning"), own = { id: "pick", who: "gorilla", figureOf: await ownFigure() }, beast = { easy: "toad", medium: "boar", hard: "wolf", pro: "fox" }[id], S = 2.75;
     const car = makeCar(beast || "own", { L, k: S, ...(beast ? {} : { own, paint: id === "record" ? "#c9a227" : "#7f97ad" }) }), c = document.createElement("canvas"); c.width = 640; c.height = 400; const g = c.getContext("2d");

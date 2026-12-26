@@ -100,6 +100,9 @@ export function createRoad(host, { rival: who = { id: "toad" }, others = [], pla
     sp.gate.paint((c) => gate(c, k, 0, 0.6, true)); for (const [q, car] of [["youUnder", you], ["rivalUnder", rival]]) sp[q].paint((c) => car.draw(c, 0, 0, 1, { under: true })); for (const q of ["youUnder", "rivalUnder"]) sp[q].show(L.night); sp.youPip = sprite(host, [-26, -34, 52, 38], S, res); sp.rivalPip = sprite(host, [-26, -34, 52, 38], S, res); strip(); pips(); draw(); setTimeout(pips, 350); for (const q of ["gate", "youUnder", "rivalUnder"]) sp[q].keep();
   }
   let folk = [];
+  /* How far the light under the player's car reaches, as a width: Eyes Ahead
+     (race.js) lengthens it as the player reads farther ahead. */
+  let beam = 1, beamOn = 1;
 
   const puff = (x, y, n, col, v = 1) => { if (reduced) return; for (let i = 0; i < n && dust.length < 70; i++) dust.push({ x: x + (Math.random() - 0.5) * 14, y: y + (Math.random() - 0.5) * 4, vx: -(24 + Math.random() * 50) * v + st.v * 0.3, vy: -(6 + Math.random() * 22), r: 3 + Math.random() * 5, t: 0, l: 0.5 + Math.random() * 0.5, c: col }); };
   const ground = () => { const e = st.you / len; return land.dust[e < 0.3 ? 0 : Math.min(land.dust.length - 1, e < 0.68 ? 1 : 2)]; };
@@ -161,7 +164,7 @@ export function createRoad(host, { rival: who = { id: "toad" }, others = [], pla
     for (const q in FACTORS) planes[q].place(Math.max(0, from * FACTORS[q]), W);
     const X0 = W * at0 - from, on = (x, m = 260) => x > -m && x < W + m, yx = X0 + st.you, rx = X0 + st.rival, end = X0 + len, seen = on(rx, 160);
     if (!films && you.ready) films = shoot();
-    if (L.night) { sp.youUnder.at(yx, -NEAR); const lit = seen || on(rx + 200, 120); sp.rivalUnder.show(lit); if (lit) sp.rivalUnder.at(rx, -FAR); }
+    if (L.night) { sp.youUnder.at(yx, -NEAR); if (beam !== 1 || beamOn !== 1) { /* The beam grows from the lamp. A `scale` of its own would stretch the sprite's place as well, so the place is put back by as much. */ const u = sp.youUnder.node, k = S * 1.06; beamOn = reduced ? beam : beamOn + (beam - beamOn) * 0.08; if (Math.abs(beam - beamOn) < 0.004) beamOn = beam; u.style.transformOrigin = `${(((you.lamp || [60])[0] + 80) * k).toFixed(1)}px 100%`; u.style.scale = `${beamOn.toFixed(3)} 1`; u.style.translate = `${(-(beamOn - 1) * (yx - 80) * k).toFixed(1)}px 0`; } const lit = seen || on(rx + 200, 120); sp.rivalUnder.show(lit); if (lit) sp.rivalUnder.at(rx, -FAR); }
     const gate1 = on(end, 120); sp.gate.show(gate1); if (gate1) sp.gate.at(end, 0);
     for (const o of more) { const x = X0 + o.at, v = o.done && on(x, 160); o.sp.show(v); if (v) o.sp.at(x, -FAR - 4 - (o.i % 3) * 5); }
     if (films) {
@@ -224,7 +227,7 @@ export function createRoad(host, { rival: who = { id: "toad" }, others = [], pla
   const pips = () => { if (sp) for (const [q, car] of [["rivalPip", rival], ["youPip", you]]) sp[q].paint((c) => car.draw(c, 0, 0, 0.23, { t: 0, v: 200, roll: 0, plain: true })); };
   const strip = () => stripOn(units({ ...way, res }), W);
   return {
-    resize, step, draw, ...ev, state: st, step1: STEP, whole, get size() { return { w, h, S, W, res, foot }; }, L,
+    resize, step, draw, ...ev, state: st, step1: STEP, whole, reach(k) { beam = Math.max(1, Math.min(2, k)); }, get size() { return { w, h, S, W, res, foot }; }, L,
     /* The photograph: the line, as it is at this moment, or as it was at a mark
        made then and painted later, when no key is waiting. A low stage is seen
        taller in it, so that a car is whole. */
