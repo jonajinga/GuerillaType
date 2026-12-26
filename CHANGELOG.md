@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release TBA (books-nine): 51 more books, 2,058 in all (2026-12-26)
+
+- The next 51 books from Project Gutenberg. First books by 43 authors the library lacked, among them Aldrich, Bell, Burroughs, Cable, Corelli, Dunne, Fabre, Garland, Glasgow, Gorky, Grossmith, Harris, Harte, Keller, Kinglake, Lennox, Levy, Marryat, Mencken, Merezhkovsky, Morrison, Ouida, Schnitzler, Stockton, and Symons; and gaps in E. F. Benson, Haggard, Hawthorne, Jacobs, Kipling, Lie, and Zangwill.
+- Every book holds every word it was given (0 missing, 0 extra). Two second readers (coding agents, not people) read samples of all, and what they found was mended in the books' rows. Two more checked the notes on the authors, and one the descriptions and the years. The books were not read whole.
+- Left out, since the bar is whole texts only: Montaigne's _Essays_, whose page has lost its four Greek phrases; Schopenhauer's _Essays_, whose page says that its accents were lost; Mary Kingsley's _Travels in West Africa_, which is her own abridgment; the shorter _Granny's Wonderful Chair_ (the fuller page is used); Santayana's _The Sense of Beauty_, whose page marks no chapters; and three whose translation or parts were in doubt.
+- _Uncle Remus_ is among the short fiction and the myths, not on the children's shelf.
+
 ## Release 997: colors for the bandana, the hat, and the scarf (2026-12-26)
 
 - Release 4 of `plans/avatar-engine.md`. The owner chose on December 13 that further colors are items sold for GuerillaCoin; the coordinating session, in the owner's place on December 25, chose the twelve, their names, the price, the parts, and what follows here.
