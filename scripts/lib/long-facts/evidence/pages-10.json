@@ -42,7 +42,7 @@
    "numbers": []
   },
   "lf-arts-0083": {
-   "text": "f8aa9a4da58e9ad258da5230a4c29a6a701ced11591e000c99af6eb39279cf06",
+   "text": "15c186e68296ccfbdb67734dd9ed6b145a483b5375f5438a122307c2a16f5038",
    "revision": "1392730846",
    "article": "249a6336f3f0939cb6bb7dd8c31e0811b4e5fa6214b92232829280952ad37270",
    "source": "81384bffb03681b1c4ecd082cecc8013a31efe4b0f2bc3e3dc76a038b422bc55",
@@ -104,14 +104,6 @@
     }
    ]
   },
-  "lf-history-0155": {
-   "text": "6918f5ec909da6d6dba72fa456ba4117982ff09cf4cb986a3196d41cbd7201d7",
-   "revision": "1388152759",
-   "article": "b7c6e304e6f89776b01b962597052f5d6803ba3a1a47e0bc273815ca68dd3e12",
-   "source": "2718a242af67211273963187dc9df6c57a955f20a0fdf877d521fd19cd8070a0",
-   "shared8": 0,
-   "numbers": []
-  },
   "lf-history-0156": {
    "text": "877a1f23f2bc8a0521f12ddef81c7c317bb156bfcc8e0a9a7a956dbba73a238f",
    "revision": "1390074655",
@@ -127,19 +119,6 @@
    "source": "fd850312b1e02ac525ce7bdd63e4564d8dd76bcd3761741ac4fbd2cdc75a14db",
    "shared8": 0,
    "numbers": []
-  },
-  "lf-history-0158": {
-   "text": "5ca0b52af52d83552cd8d4367440edd37c349a81e770a63c5fb3d711ff4d2412",
-   "revision": "1390389337",
-   "article": "7617ff080e0391caa39c35f28b80f57091e33bb1c02f128752711f38b9538098",
-   "source": "ceaad7162ec44ee6c488148124c27a8a1a852d6073e1d1a1d7e4adac3bf05ab0",
-   "shared8": 0,
-   "numbers": [
-    {
-     "in": "55",
-     "quote": "workers who arrived from more than 55 nations. Criterion (iv): The ensemble of"
-    }
-   ]
   },
   "lf-history-0159": {
    "text": "3054ca246f4ed06f614e8ef4643efb92993a0601470562fe0beb19bbeae5d684",

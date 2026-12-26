@@ -7,7 +7,7 @@ The whole of what a fresh helper needs for one batch of long facts, some 50 writ
 ## The maker, first part
 
 1. **Choose the subjects** your task names. `TOOL have WORDS` shows what the site already tells (a pattern such as `volcano|lava`); do not tell it again.
-2. **Choose 26 pages or more** on as many subjects, from at least four countries, and write `pages.json`. A good page has 2,500 to 13,000 characters of plain telling about one thing. WebSearch may find addresses (`allowed_domains` with the sites the TOOL opens: the list ALLOW in `scripts/facts/dossier.py`), one search at a time and no more than ten in all. World Heritage pages are `https://whc.unesco.org/en/list/<number>/`. A scientific paper is `https://pubmed.ncbi.nlm.nih.gov/<number>/`; the TOOL reads its abstract from the library's service for programs, and one fact is enough from it. Leave out a page whose terms forbid AI use.
+2. **Choose 26 pages or more** on as many subjects, from at least four countries, and write `pages.json`. A good page has 2,500 to 13,000 characters of plain telling about one thing. WebSearch may find addresses (`allowed_domains` with the sites the TOOL opens: the list ALLOW in `scripts/facts/dossier.py`), one search at a time and no more than ten in all. World Heritage pages are `https://whc.unesco.org/en/list/<number>/`. Take no more than a third of a batch from that list, since its pages all speak in one voice. A scientific paper is `https://pubmed.ncbi.nlm.nih.gov/<number>/`; the TOOL reads its abstract from the library's service for programs, and one fact is enough from it. Leave out a page whose terms forbid AI use.
 3. `TOOL open` fetches and trims them. Replace what is refused, used already, or too short, and open again. A site that refuses is left alone.
 4. **Read each page whole, and write 2 facts from it at most,** some 50 in all, into `facts.json`. One, where only one is good; none, where none is.
 5. For each fact name the encyclopedia **article on the fact's own subject**, not the page's: a fact on Greenland's ice goes with "Greenland ice sheet", not "Glacier".
@@ -34,6 +34,7 @@ Reread each against its page, only for words that the page does not support, bef
 - A legend is told as a legend, and a theory as somebody's theory.
 - The three faults most often found in the facts already live. **A dropped limit:** keep the page's "often", "usually", "about", "up to", "in level flight", "for its class", "in northern Colorado". **A memory told as an event:** what somebody recalled, claimed, or estimated is told so ("she remembered", "by one estimate"). **A figure of speech that says too much:** "no sun" for less sun, "far below the reach of any swimmer" for 25 yards, "to everyone's surprise".
 - What an inscription or a document says of itself is told so ("the inscription says"), and not as a legend.
+- No words from a brochure: "bears witness", "a look of its own", "left its mark", "stands as". Say what was done or found.
 - A verdict is not a fact: tell what was made or done, and not how skilled, great, or remarkable somebody was.
 - Explain in a few words any term that a child of ten would not know: hard water, an aqueduct, a lock on a canal. Leave out counts that can change, such as the number of species in a place.
 - A date belongs to the thing it dates: the age of a city is not the age of a tomb in it.

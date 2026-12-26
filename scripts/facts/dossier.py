@@ -64,7 +64,7 @@ ALLOW=set(ALLOW)
 def reach(u):
     """An address this session may open, or None. The same work at PubMed or the Archive's own text page counts."""
     p=urllib.parse.urlsplit(u); h=p.netloc.lower()
-    if h.startswith("www.archive"): h="archive.org"
+    if h=="www.archive.org": h="archive.org"
     # PubMed's pages are for people; the library serves the same abstract to programs here.
     m=re.match(r"https?://pubmed\.ncbi\.nlm\.nih\.gov/(\d+)/?$",u)
     if m: return f"https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/pubmed.cgi/BioC_json/{m[1]}/unicode"

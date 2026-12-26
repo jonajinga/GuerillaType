@@ -9,19 +9,6 @@
    "shared8": 0,
    "numbers": []
   },
-  "lf-chemistry-0018": {
-   "text": "9035609c326509ec8da283fa24d4a4c40d5237e8283461c90efd4f612ad3825e",
-   "revision": "1391421605",
-   "article": "15c74054b2c24c5bcd014501cabd3e7e8ca7c7a5cc274e19a5b7daad416cb38c",
-   "source": "023a12278488259fb4f55b48c107eba82dffeaa8ac89fa5b3bab1e4cf80f10e9",
-   "shared8": 0,
-   "numbers": [
-    {
-     "in": "21 kilometers",
-     "quote": "1895, its salt water travelled through 21 km of wood pipes to the Royal"
-    }
-   ]
-  },
   "lf-chemistry-0019": {
    "text": "d6b3cd854cfaa57b28b56cf93f6f97017c3a982512f180d2c31207feca80990e",
    "revision": "1362725610",
@@ -149,7 +136,7 @@
    ]
   },
   "lf-physics-0033": {
-   "text": "31d947e9f59f7d8ed0e034251a7be605b720b9946d8f467cf1b8fd5788896eb9",
+   "text": "ada9dd69aab93792f4c68eab573e8dd3a94e9a98d0719efc0fc0289b6a91253c",
    "revision": "1393161382",
    "article": "63b1fd3ffa1a25b2ee25067a5d9076071ff1b8f12eacce8a053e3e286d53ab3d",
    "source": "fa174b9e1df80bef43725bd03a3935a17ed2bb5308c03315e49b0b2dacdeeb74",
