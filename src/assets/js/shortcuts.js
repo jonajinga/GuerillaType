@@ -53,6 +53,15 @@ function playHref() {
   if (d.hasAttribute("data-child") || !document.querySelector('meta[name="gt-api"]')) return "";
   return playAddress(d.hasAttribute("data-signed-in"));
 }
+/* Where Race now is (plans/racing.md, RC1): the Race page, which
+   presses its own Race now when it opens at #now, with an account or
+   without. "" where there are no races: the build without accounts, and a
+   child's place, which has no strangers. */
+function raceHref() {
+  const d = document.documentElement;
+  if (d.hasAttribute("data-child") || !document.querySelector('meta[name="gt-api"]')) return "";
+  return "/race/#now";
+}
 /* A page whose keys belong to a test or a game: any letter begins or
    goes on with the run there, until the results card shows. */
 function keysTaken() {
@@ -110,6 +119,8 @@ function rows() {
     /* Play (plans/competing.md, release 1), where the menus hold it:
        the build with accounts, and not in a child's place. */
     ...(playHref() ? [{ keys: ["P"], desc: off ? "Play, a rated text: turned off" : "Play, a rated text, on a page with no test or game" }] : []),
+    /* R, Race now, is in the guide's whole table and not in this short
+       list, which another gate holds to ten rows (check-quick-menu.mjs). */
     { keys: [ALT_LABEL, "T"], desc: "Switch between your light and dark themes" },
     { keys: [ALT_LABEL, "letter"], desc: "Go to a page: H home, P practice, L lessons, D drills, C challenges, Q quotes, B library, S stats, U guide, X your texts" },
   ];
@@ -216,7 +227,7 @@ document.addEventListener("keydown", (e) => {
 
   /* A plain "a", for the run above, on a ranked run's results card
      presses Race, the recording of that run (pages/ranked-run.js,
-     release 2). Not R, which the racing plan keeps for Race now.
+     release 2). Not R, which is Race now (below).
      Only while that button is on the card, so never as typing; not in a
      field or over a dialog, and not with the one-key shortcuts turned
      off. */
@@ -273,6 +284,25 @@ document.addEventListener("keydown", (e) => {
       && !document.querySelector("dialog[open]")) {
     const play = playHref();
     if (play) { e.preventDefault(); e.stopPropagation(); window.location.href = play; return; }
+  }
+
+  /* A plain "r" is Race now (plans/racing.md, RC1), under the rule P
+     keeps: never as typing, not in a field, not on a page whose keys
+     belong to a test or a game until its results show, not in a menu or
+     over a dialog, and not with the one-key shortcuts turned off. On the
+     Race page it presses the button that is there. */
+  if ((e.key === "r" || e.key === "R") && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat
+      && !editable && tag !== "SELECT" && !singleKeyOff() && !keysTaken()
+      && !(e.target && e.target.closest && e.target.closest('[role="menu"], [role="listbox"]'))
+      && !document.querySelector("dialog[open]")) {
+    const race = raceHref();
+    if (race) {
+      e.preventDefault(); e.stopPropagation();
+      const here = document.getElementById("race-now");
+      if (here && here.getClientRects().length) { if (!here.disabled) here.click(); }
+      else window.location.href = race;
+      return;
+    }
   }
 
   // Esc closes any open dialog (shortcuts overlay, search palette).
