@@ -17,20 +17,22 @@ The plan is `plans/gorilla-body.md`. The coordinating session relays the owner's
 | 1022 | The body in Skyline Guard, Catch the Word, Punctuation Storm, Ciphers |
 | 1036 | The body in Boss Battle's cheer and rest; Storm's key plate keeps off the character |
 | 1047 | Other people stand whole: public profile, open duel, a duel's finish, gift, exchange, a live race's lobby (`social/body-stand.js`) |
+| 1055 | With Keep the Fire's four friends: a room of a game with friends sends each seat's look (`{ t: "look", list }` before each `room` message) |
+| 1065 | The two of an open duel stand by name (`standPair`); first load back under its ceiling (`ownBody` in `social/worn.js`) |
 
 ## Pushed, not yet joined
 
-- `task/gorilla-body-7`: a room of a game with friends sends each seat's look (`{ t: "look", list }` before each `room` message; `play/seats.ts`, `play/room.ts`, `play/routes.ts`, `together/messages.js`, `together/net-room.js`). The privacy page's words are the coordinating session's. It joins with Keep the Fire's four friends, whose session draws from it and is rebasing onto it.
+- `task/gorilla-body-10` (from the train's head after 1065): a friend's seat in a Boss raid stands in their own body and in what their picture wears (`figureFor` in `games/bout/battle.js`), and the figure gate accepts a game whose stage file reads the figure's size. Release "tba". Its gates passed but games-sharp on the plain build, which failed once on other games while helpers loaded the machine and was being run again alone when this was written.
 - `task/gorilla-body-8` (holds branch 7): the side body's first step. `art/gorilla-body/side.mjs` stands upright and the orangutan carries its board; `lib/og/body-side.js` is the site's copy; `bodyFigureSvgWith` takes `rig` (the side drawing, handed in by the caller), `pose`, and `t`. Seated from the side draws with the real head, a coat, and worn things. No gate has been run on it, and nothing on the site calls it yet.
-- `task/gorilla-clothing-1` (art only): six garments with a real cut, front (`WEAR3` in `rig.mjs`, with a new `leg` hook) and side (`WEAR_SIDE` in `side.mjs`, with `far` and `leg` hooks). A first look is on a private page of its own, "Clothing, a first look". The waistcoat is the weakest.
+- `task/gorilla-clothing-1` (art only): the clothing board. Nine families, 42 pieces, four colors each, both views, each family in a file of its own under `art/gorilla-body/wear/`, with `wear/index.mjs` (the families, eight slots, the pairs that clash, `dress()`, one layer order) and `wear/shared.mjs`. The board is the private page "Clothing: the board". The helpers' brief and template are in the session's scratch folder and are not kept; `wear/shared.mjs` lists a garment's properties at its top. Workshop is the weakest family.
 
 ## Next, in the coordinating session's order
 
-1. Its answers on two questions: whether the six garments are at the level wanted before the whole clothing board; and whether the reader's own body should stand beside the maker's on an open duel's page.
-2. The camp at the foot: the camp's session has the call and four questions (what its breathing and blink take hold of, one box or the body's own, its light, and who edits `foot/mine.js`).
-3. The clothing board, nine parts, as the coordinating session listed them: thirty to forty pieces in families, colors, fit proved on every kind and build and at the sliders' ends, layers, motion, the Shop, prices in coins, a child's place, bytes and time.
+1. Its word, and then the owner's, on the clothing board: the families, whether Workshop is drawn again, the Wardrobe as a page of its own, the prices, and colors.
+2. The camp at the foot: its session is making the change itself in `foot/mine.js`, from `11c18246f`, and will send its commit to read. Do not change `foot/`. It keeps the head's part names and `[data-part="head"]`, uses the body's own box and `points.feet`, and its own light.
+3. What the clothing board still lacks: motion (cloth in the camp's wind, with a breath, a cheer), a held color on clothing, a waistcoat's own place under a jacket, the worn list passed to a garment's hooks in place of one family patching another's, the far ends of the sliders by eye for seven families, and straps for a pack on the site's own figure (`lib/og/body-figure.js` has its own `BACK`).
 4. The rest of the side body: the frame for the side in `lib/og/figure.js` (ask its owner, the Keep the Fire session), then Tug of War, the race's lanes, a camp's own picture, and Keep the Fire's keeper. Tell the Keep the Fire session when side and back have the body.
-5. Boss raid and Tug of War: a friend's seat in their own body, one change in `figureFor` in `games/bout/battle.js`; the word-games session was asked who makes it.
+5. Tug of War: a friend's seat in their own body, in `bout/pull.js` and `bout/tug-stage.js`, from the side; it waits for the side body. The word-games session holds nothing there.
 
 ## Who owns what
 
@@ -49,3 +51,7 @@ The plan is `plans/gorilla-body.md`. The coordinating session relays the owner's
 - `pgrep -f name` in a waiting loop matches the loop's own command line; write the pattern as `nam[e]`.
 - `calm` with accounts on runs past release-check's fifteen minutes; run it by hand with `--only=` for the pages touched.
 - A gate that runs a page's module outside a browser cannot load `og/` files, which exist only in a build: load such modules in a page only.
+- Chain the three checks before a push with `&&`, so that a failure stops the push: a branch was pushed once with public-clean failing.
+- public-clean holds some plain words as a business's name. A band of color on a garment is called piping in the clothing files for that reason.
+- Four helpers on a four-core machine make timing gates fail: games-sharp, games-words, and the key-to-paint lines. Run those alone when the helpers are quiet.
+- A helper on a smaller model signs its commits with its own attribution line, not this session's.
