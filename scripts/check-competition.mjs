@@ -40,7 +40,7 @@ const open = async (o = {}) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block", permissions: ["clipboard-read", "clipboard-write"], ...o }), p = await ctx.newPage();
   /* The page behind a code is served by the site's own function
      (functions/d); a plain server has only /d/, so it is given that. */
-  await ctx.route(new RegExp(`^${B.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/d/[^/]+/?$`), (r) => r.continue({ url: `${B}/d/` }));
+  await ctx.route(new RegExp(`^${B.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/d/[^/?]+/?(\\?.*)?$`), (r) => r.continue({ url: `${B}/d/` }));
   return p;
 };
 const surface = (p) => p.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join("").trim());
@@ -169,7 +169,14 @@ try {
   const { devLink } = await V.evaluate(async ([api, r]) => (await fetch(`${api}/auth/email`, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: "comp-v@example.com", redirect: r, token: "" }) })).json(), [service.api, from]);
   await V.goto(devLink, { waitUntil: "load" });
   await Promise.all([V.waitForURL(new RegExp(`/d/${code}`), { timeout: 20000 }), V.click("button[type=submit]")]);
-  await V.waitForFunction(() => !!localStorage.getItem("tt:session.v1"), null, { timeout: 15000 });
+  /* The service sends the browser back to /d/<code>?auth=ok. A plain
+     server has no page there, and the stand-in above is not asked for an
+     address reached by a redirect, so the gate opens it once more. */
+  chk(new URL(V.url()).pathname === `/d/${code}` && new URL(V.url()).searchParams.get("auth") === "ok", "signing in lands on the competition's own address", V.url());
+  await V.goto(V.url(), { waitUntil: "load" });
+  await V.waitForFunction(() => !!localStorage.getItem("tt:session.v1"), null, { timeout: 15000 }).catch(async (e) => {
+    throw new Error(`${e.message.split("\n")[0]} at ${V.url()}: ${JSON.stringify(await V.evaluate(() => ({ title: (document.querySelector("#od-title") || {}).textContent, button: (document.querySelector("#od-join") || {}).textContent, loading: !(document.querySelector("#od-loading") || {}).hidden, h1: (document.querySelector("h1") || {}).textContent })))}`);
+  });
   await settled(V);
   v = await page(V);
   chk(v.button === "Join" && /\/practice\/\?ranked=q-/.test(v.href) && v.black === 1, "with the account made, the visitor is back on the competition, and the button reads Join", JSON.stringify([v.button, v.href]));
