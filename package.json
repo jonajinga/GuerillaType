@@ -296,6 +296,7 @@
     "race-record": "node scripts/check-race-record.mjs",
     "race-road": "node scripts/check-race-road.mjs",
     "game-typing": "node scripts/check-game-typing.mjs",
+    "golf-match": "node scripts/check-golf-match.mjs",
     "golf-links": "node scripts/check-golf-links.mjs",
     "typing-golf": "node scripts/check-typing-golf.mjs",
     "ciphers": "node scripts/check-ciphers.mjs",

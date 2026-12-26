@@ -6,7 +6,6 @@
    Each person has a shape and a color, so that neither is needed alone:
    you are the disk, and the others follow in their order. */
 import { HOLES, overShort, overWords } from "./golf-rules.js";
-import { icon } from "../util/icons.js";
 import { htmlEscape as esc } from "../util/dom.js";
 
 const SHAPES = [
@@ -32,20 +31,10 @@ export function standing(rows, over) {
 }
 const capital = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
-/* The hole's one lowest, where two or more have played it: its flag. */
-export function flagsOf(rows) {
-  return Array.from({ length: HOLES }, (_, i) => {
-    const got = rows.filter((r) => r.holes && r.holes[i] != null), least = Math.min(...got.map((r) => r.holes[i]));
-    const at = got.filter((r) => r.holes[i] === least);
-    return got.length > 1 && at.length === 1 ? at[0] : null;
-  });
-}
-
 export function cardHtml(rows) {
-  const flags = flagsOf(rows);
   return `<table class="gm-card"><caption class="visually-hidden">Scorecard. E is even with par.</caption>
-    <thead><tr><th scope="col">Hole</th>${flags.map((_, i) => `<th scope="col">${i + 1}</th>`).join("")}<th scope="col">Total</th></tr></thead>
+    <thead><tr><th scope="col">Hole</th>${Array.from({ length: HOLES }, (_, i) => `<th scope="col">${i + 1}</th>`).join("")}<th scope="col">Total</th></tr></thead>
     <tbody>${rows.map((r) => `<tr${r.you ? ' class="is-you"' : ""}><th scope="row"><span class="gm-card__who">${markOf(r.mark)}<span>${esc(nameOf(r))}${r.guest && !r.you ? ' <small>Guest</small>' : ""}</span></span></th>${
-      r.holes ? r.holes.map((o, i) => `<td${flags[i] === r ? ' class="has-flag"' : ""}>${flags[i] === r ? icon("flag") : ""}${overShort(o)}</td>`).join("") : `<td class="gm-card__none" colspan="${HOLES}">Not finished</td>`
+      r.holes ? r.holes.map((o) => `<td>${overShort(o)}</td>`).join("") : `<td class="gm-card__none" colspan="${HOLES}">Not finished</td>`
     }<td class="gm-card__sum">${r.holes ? overShort(r.over) : ""}</td></tr>`).join("")}</tbody></table>`;
 }

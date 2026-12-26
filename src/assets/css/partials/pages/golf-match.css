@@ -16,27 +16,27 @@
 .gm-end__say{margin:var(--space-3) 0 0;color:var(--fg-1)}
 .gm-end__acts{display:flex;justify-content:center;margin-top:var(--space-4)}
 .gm-card{width:100%;border-collapse:collapse;font-size:var(--fs-300);font-variant-numeric:tabular-nums}
-.gm-card th,.gm-card td{padding:var(--space-2) 2px;border-bottom:1px solid var(--rule-soft);text-align:center;font-weight:inherit}
+.gm-card th,.gm-card td{padding:var(--space-3) 2px;border-bottom:1px solid var(--rule-soft);text-align:center;font-weight:inherit}
 .gm-card thead th{color:var(--fg-2);font-size:var(--fs-200)}
 .gm-card th:first-child{text-align:left}
 .gm-card__who{display:inline-flex;align-items:center;gap:6px;overflow-wrap:anywhere}
 .gm-card small{color:var(--fg-2)}
 .gm-card .gm-mark--you{fill:var(--fg-0)}
-/* The flag of a hole taken alone, over its strokes, and nothing moves for it. */
-.gm-card .has-flag{position:relative}
-.gm-card .icon{position:absolute;left:50%;top:-1px;width:12px;height:12px;margin-left:-6px}
 .gx-matches[hidden]{display:none}
+.gm-card th:last-child,.gm-card__sum{text-align:right!important}
 .gm-card__none{color:var(--fg-2)}
 .gm-card__sum,.gm-card .is-you th{font-weight:var(--fw-semibold)!important}
 @media(max-width:560px){
   /* A name has its own line over its nine holes. */
-  .gm-card tr{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));border-bottom:1px solid var(--rule-soft);align-items:end}
-  .gm-card th,.gm-card td{border:0;padding:var(--space-1) 0}
-  .gm-card tbody td{padding-top:var(--space-2)}
+  .gm-card tr{display:grid;grid-template-columns:repeat(9,minmax(0,1fr)) 2.75rem;border-bottom:1px solid var(--rule-soft);align-items:end}
+  .gm-card th,.gm-card td{border:0;padding:0 0 var(--space-2)}
   .gm-card thead th:first-child{position:absolute;clip-path:inset(50%)}
-  .gm-card tbody th{grid-column:1/-1;padding-top:var(--space-2)}
+  .gm-card tbody th{grid-column:1/-1;padding:var(--space-2) 0 2px}
   .gm-card__none{grid-column:1/10;text-align:left!important}
 }
 [data-in-match] .gx-start__match,[data-in-match] #gx-modes,[data-in-match] #gx-matches,[data-in-match] #gx-restart,[data-in-match] #gx-pin{display:none}
 /* Under a match's own end the round's card keeps what it earned. */
 .gx-end[data-match] > :is(.gx-end__title,.gx-end__score,.gx-end__actions,.gx-end__card,.gx-photo,.gx-end__board){display:none}
+/* The list of who is in it stands clear of the buttons under it. */
+.od-page #od-who:not([hidden]) ~ .invite-page__actions{margin-top:var(--space-4)}
+#od-golf:not([hidden]) ~ .invite-page__actions{margin-top:var(--space-3)}

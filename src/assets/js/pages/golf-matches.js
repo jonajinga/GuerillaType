@@ -14,6 +14,7 @@ export async function wireMatches() {
     const m = await import("../games/golf-end.js").catch(() => null);
     if (!m || !(await m.makeAndGo((t) => { say.textContent = t; }))) make.disabled = false;
   });
+  make.dataset.wired = "";
   if (!signedInHandle()) return;
   const { matches } = await (await import("../net/golf-api.js")).myMatches();
   if (!Array.isArray(matches) || !matches.length) return;

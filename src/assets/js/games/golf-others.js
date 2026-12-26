@@ -7,6 +7,9 @@ import { markOf } from "./golf-card.js";
 import { overText } from "./golf-rules.js";
 import { htmlEscape as esc } from "../util/dom.js";
 
+/* A long codename wraps between its words. */
+export const nameIn = (h) => esc(h).replace(/([a-z])(?=[A-Z0-9])/g, "$1<wbr>");
+
 export function golfOthers(stage, others) {
   const scene = stage.querySelector(".gx-golf__scene"), plate = stage.querySelector(".gx-golf__plate");
   const balls = document.createElement("div"), list = document.createElement("ul");
@@ -32,7 +35,7 @@ export function golfOthers(stage, others) {
     count(card) {
       const n = card.length, mine = card.reduce((s, c) => s + c.over, 0);
       list.innerHTML = [`<li>${markOf(0)}<span>You</span><b>${overText(mine)}</b></li>`,
-        ...others.map((o) => `<li>${markOf(o.mark)}<span>${esc(o.handle)}</span><b>${overText(o.holes.slice(0, n).reduce((s, x) => s + x, 0))}</b></li>`)].join("");
+        ...others.map((o) => `<li>${markOf(o.mark)}<span>${nameIn(o.handle)}</span><b>${overText(o.holes.slice(0, n).reduce((s, x) => s + x, 0))}</b></li>`)].join("");
     },
   };
 }

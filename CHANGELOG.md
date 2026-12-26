@@ -2,6 +2,14 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba (golf match, G1): Typing Golf, a match for two to four (2026-12-26)
+
+- `plans/golf-match.md`, release G1. Make a match, on Typing Golf's start screen, makes nine holes from a seed for two to four people, each of whom plays them once within seven days. Its address is `/d/<code>`, as a race's and a competition's is; `workers/api/src/play/golf.ts` keeps it, with two small tables (migration 0132), and plays every round again before it counts.
+- The others' balls lie on each hole (`games/golf-others.js`), and the end card stands everybody on the ninth green (`games/golf-end.js`, `games/course/green.js`). Nobody is told another's strokes before their own round is in.
+- A round broken off goes on at the key it had reached, by its own log (`replayGolf` says where a log stops). The shell has one seam for it, `game.match`.
+- A guest is racing's guest. Nothing is written of their round until they press Send my card.
+- Gate: `golf-match`, with accounts, and `workers/api/test/golf.test.ts`.
+
 ## Release 1056: the end of a run comes after its start (2026-12-26)
 
 - `/` and `/practice/` asked for 282 scripts, 648 KB as sent, before the engine could start. What only the end of a run needs is now one part, `pages/practice-end.js`, asked for once the engine runs: 235 scripts, 520 KB (`plans/front-page-speed.md`, step 1). The plan reckoned 218; the depot and a few others are wanted at the start by something else, and stay.

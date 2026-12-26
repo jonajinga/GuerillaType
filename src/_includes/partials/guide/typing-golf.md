@@ -46,6 +46,16 @@ Only the first round of a day that you play to its ninth hole on a device counts
 Signed in, the day's course has a [board](/guide/game-boards/) of its own, and an account has one round a day for it: the first one you start. If you are in a [camp](/camps/), a card under the buttons shows how each member did today, the fewest strokes first. Each person plays when they like. A member whose round is not on the board shows as "No card yet". To stay off the card, turn off [Post my runs to the boards](/you/account/#post-runs) before you play.
 {% endif %}
 
+{% if site.accounts.enabled %}
+### A match in Typing Golf
+
+**Make a match** gives nine proverbs to two to four people, the same for each. It copies the link and opens the match's page, where **Ask friends** tells a friend of it. A match is open for seven days. You need no account: without one you play as a guest, under a codename made for the visit.
+
+Each of you plays when you like, once. The others' balls lie where they came down, each with its own shape, and the plate counts everybody over the holes you have played. Nobody sees another's strokes before their own round is in. If you stop in the middle of a round, **Resume** on the match's page goes on from the key you had reached, on the same device.
+
+The fewest strokes over par win, and time counts for nothing. With the same strokes you are level. A guest's strokes go into the match when they press **Send my card**. **Again** makes a match of nine other holes and tells those who played.
+{% endif %}
+
 ### The keys in Typing Golf
 
 {% guideTabs "Device" %}
