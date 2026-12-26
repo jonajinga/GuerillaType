@@ -331,6 +331,12 @@ export default {
         paint();
         return res;
       },
+      afterKey() { nextKey(); },
+      ownSlips: true,
+      backspace(wide) { if (game.backspace(wide)) { paint(); nextKey(); } },
+      enter() { setOff(); return "handled"; },
+      paintLine() {},
+      resize(w, h) { sky.resize(w, h); },
       /* Soft chords in the second act, the drums one by one in the third, a pulse
          as the finale is named, and all of it from there. It ends with the last
          light. */
@@ -343,12 +349,6 @@ export default {
           over: s.phase === "close" && s.closeAt - s.t < ENDS_S ? true : undefined,
         };
       },
-      afterKey() { nextKey(); },
-      ownSlips: true,
-      backspace(wide) { if (game.backspace(wide)) { paint(); nextKey(); } },
-      enter() { setOff(); return "handled"; },
-      paintLine() {},
-      resize(w, h) { sky.resize(w, h); },
       summary(out) {
         if (endless) {
           last = null;
