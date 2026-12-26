@@ -361,7 +361,11 @@ else {
       const early = await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(window.__heard.length)))));
       await p.keyboard.type(text.slice(first - 1, first + 1), { delay: 8 });
       for (let i = 0; i < 2; i++) await p.keyboard.press("Backspace");
-      await p.keyboard.type(text.slice(first - 1), { delay: 8 });
+      /* The first dozen words with a rest after each, so that the wait is the last letter's own; then all the rest. */
+      const some = text.slice(first - 1).split(" "), slow = some.slice(0, 12);
+      for (const w of slow) { await p.keyboard.type(w, { delay: 8 }); await p.waitForTimeout(70); await p.keyboard.type(" "); }
+      const heardSlow = await p.evaluate(() => window.__heard.length);
+      await p.keyboard.type(some.slice(12).join(" "), { delay: 8 });
       await readUntil(() => read(p), (r) => r.state === "study" && r.ask);
       const loads = asked.length;
       const got = await p.evaluate(async (ids) => {
@@ -370,7 +374,7 @@ else {
       }, [...new Set(want)]);
       await c.close();
       if (!on) return [[!got.length && !loads, `H. ${name}: with the sounds off nothing sounds, and nothing of the tune is loaded`, J([got.length, asked])]];
-      const waits = got.map((g) => g[1]).sort((a, b) => a - b), half = waits[Math.floor(waits.length / 2)];
+      const waits = got.slice(1, heardSlow).map((g) => g[1]).sort((a, b) => a - b), half = waits[Math.floor(waits.length / 2)];
       return [
         [J(got.map((g) => g[0])) === J(want), `H. ${name}: typed, each word sounds its own note once, and each as it should`, J([got.map((g) => g[0]).join(" "), want.join(" ")])],
         [early === 0, `H. ${name}: a wrong key sounds nothing`, String(early)],
