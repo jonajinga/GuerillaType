@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First keys: the home of the course</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+/* The home of the course, three ways (plans/young-children.md, "The directions"):
+   a path to walk, a sky to fill, and a book to color. The word in the address chooses:
+   none for the path, "sky", or "story". */
+.fk{gap:8px;max-width:80rem}
+.home{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;justify-content:center}
+.stop,.con,.pg{cursor:pointer}
+.stop:focus-visible,.con:focus-visible{outline:none}
+.stop:focus-visible .focus,.con:focus-visible .focus{stroke:var(--key);stroke-width:5}
+.focus{fill:none;stroke:none}
+.ring{fill:none;stroke:var(--key);stroke-width:5;stroke-dasharray:10 9;opacity:0;transform-box:fill-box;transform-origin:center}
+.is-now>.ring{opacity:1;animation:turn 16s linear infinite}
+@keyframes turn{to{transform:rotate(360deg)}}
+.nudge{animation:nudge .4s}
+@keyframes nudge{30%{transform:translateX(-5px)}70%{transform:translateX(5px)}}
+/* A: the path. On a phone it is tall, and is scrolled. */
+.tall{overflow-y:auto;flex:1 1 0;min-height:320px;scroll-behavior:smooth}
+.wide-a{width:min(100%,calc((100vh - 110px)*1.9));margin-inline:auto}
+.stop .lan .hang{transform:scale(var(--ls,.5))}
+.way{fill:none;stroke:var(--path);stroke-linecap:round;stroke-dasharray:2 30}
+/* B: the sky. It is night there in both themes; by day it is the hour after sunset. */
+.scene--night{--sky:#2C3B77;--sky2:#E9A27E;--star:#FFF3CF;--sun:#FFF3CF;--halo:rgba(255,243,207,.14);--cloud:#4A5996;--cloudd:#3D4B86;--mtn:#34447F;--mtnd:#2A3970;--far:#2B3D6C;--mid:#27495A;--midd:#21404F;--near:#28524F;--neard:#1F4240;--nearl:#356A60;--pine:#234F4A;--pined:#1A3E3C;--tent:#C9D0DE;--tentd:#98A3BC;--plate:#DCE2EE;--dot:#8E99B3;--water:#3A7FA6;--waterl:#9FD2E2;--waterd:#2B6485;--leaf:#2F6257;--leafd:#244C47;--leafl:#3C7868;--trunk:#5E4B45;--trunkd:#4A3A36;--trunkl:#77625A}
+:root[data-theme="dark"] .scene--night{--sky:#0E1736;--sky2:#2A3670;--mtn:#1B2752;--mtnd:#162046;--far:#18294C}
+.con .st{fill:var(--star);opacity:.5}
+.con .ln{stroke:var(--star);stroke-width:2;stroke-linecap:round;fill:none;opacity:.22;stroke-dasharray:2 8}
+.con .gl{opacity:0}
+.con.is-now .st{opacity:1;fill:none;stroke:var(--star);stroke-width:3}
+.con.is-now .ln{opacity:.7;stroke-width:3;stroke-dasharray:3 9}
+.con.is-done .st{opacity:1}.con.is-done .ln{opacity:.95;stroke-width:3;stroke-dasharray:none}.con.is-done .gl{opacity:1}
+.con .sign{opacity:0}.con.is-now .sign,.con.is-done .sign{opacity:1}
+.wide-b{width:min(100%,calc((100vh - 110px)*2.1));margin-inline:auto}
+.tall-b{width:min(100%,calc((100vh - 96px)*.6));margin-inline:auto}
+/* C: the book. A page not yet typed is in pencil. */
+.book{display:flex;flex-direction:column;gap:10px;width:min(100%,calc((100vh - 290px)*1.54));margin-inline:auto}
+.pg{border:0;padding:0;background:none;display:block;border-radius:14px;overflow:hidden;position:relative}
+.pg svg{display:block;width:100%;height:auto}
+.pg.is-pencil svg{filter:grayscale(1) contrast(.7) brightness(1.12);opacity:.62}
+:root[data-theme="dark"] .pg.is-pencil svg{filter:grayscale(1) contrast(.7) brightness(.9)}
+.pg.is-now{outline:4px dashed var(--key);outline-offset:3px}
+.strip{display:flex;gap:10px;overflow-x:auto;padding:6px 4px 10px;scroll-snap-type:x mandatory}
+.strip .pg{flex:0 0 clamp(96px,17vw,128px);scroll-snap-align:center;min-width:0}
+.strip .pg[aria-current="true"]{box-shadow:0 0 0 3px var(--fg)}
+.bug .glowc{fill:#FFE58A}
+</style>
+</head>
+<body>
+<div class="fk">
+  <header class="bar">
+    <h1 class="title">First keys</h1>
+    <span class="room"></span>
+    <button class="btn" id="hear" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg><span>Again</span></button>
+    <a class="btn btn--quiet" id="about" href="ends.html#grown" aria-label="About First keys"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></a>
+  </header>
+  <div class="home" id="home"></div>
+  <p class="sr" id="line" aria-live="polite"></p>
+</div>
+<script src="kit.js"></script>
+<script>
+"use strict";
+const { $, art, flyTo } = FK, v = art.v;
+const hash = location.hash, dir = hash.includes("sky") ? "sky" : hash.includes("story") ? "story" : "path";
+const done = hash.includes("done2") ? 2 : 1;
+const ALL = "abcdefghijklmnopqrstuvwxyz";
+/* The stops of the course. On these boards each opens the lesson that is drawn for it. */
+const STOPS = [
+  { keys: "mia", name: "Your name", says: "A small light woke up." },
+  { keys: "amoste", name: "Lanterns", file: "find.html", says: "It lit the lanterns." },
+  { keys: "fjdk", name: "Two bumps", file: "echo.html", says: "The frogs sang back." },
+  { keys: "asdfghjkl", name: "The middle row", file: "rest.html", says: "The owls slept." },
+  { keys: "qwertyuiop", name: "The top row", file: "word.html", says: "It flew up the hill." },
+  { keys: "zxcvbnm", name: "The bottom row", says: "It flew down to the brook." },
+  { keys: ALL, name: "Big letters", file: "ends.html#bridge", says: "It came home to the camp." },
+];
+const state = (i) => (i < done ? " is-done" : i === done ? " is-now" : "");
+const label = (s, i) => `${s.name}${i < done ? ", done" : i === done ? ", next" : ""}`;
+function open(i, el) {
+  const s = STOPS[i];
+  if (s.file) { FK.go(s.file); return; }
+  el.classList.remove("nudge"); void el.getBoundingClientRect(); el.classList.add("nudge");
+}
+function wire(sel) {
+  for (const el of document.querySelectorAll(sel)) {
+    const i = +el.dataset.at;
+    el.addEventListener("click", () => open(i, el));
+    el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); open(i, el); } });
+  }
+}
+/* Enter, or any letter, starts the stop that is next: a child need not read or aim. */
+addEventListener("keydown", (e) => { if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest("a,button,[role=button]")) return; if (e.key === "Enter" || /^[a-z]$/i.test(e.key)) FK.go(STOPS[done].file); });
+
+/* ================= A: the path ================= */
+function stopA(i, x, y, { s = 1, side = 1 }) {
+  const st = STOPS[i], px = side * 86 * s;
+  return `<g class="stop${state(i)}" data-at="${i}" role="button" tabindex="0" aria-label="${label(st, i)}" transform="translate(${x} ${y})">
+    <ellipse cx="0" cy="2" rx="${30 * s}" ry="${7 * s}" fill="${v("neard")}" opacity=".7"/>
+    <path d="M0 0V${-96 * s}q0 ${-16 * s} ${-side * 22 * s} ${-16 * s}" fill="none" stroke="${v("post")}" stroke-width="${6 * s}" stroke-linecap="round"/>
+    <g class="lan${i < done ? " is-lit" : ""}" style="--ls:${.46 * s}" transform="translate(${-side * 22 * s} ${-112 * s})">${art.lantern("")}</g>
+    <g transform="translate(${px} ${-58 * s})"><path d="M${-side * 46 * 1.25 * s} 0H${-side * 80 * s}" stroke="${v("post")}" stroke-width="${5 * s}"/>${art.plate(st.keys, 1.25 * s)}</g>
+    <circle class="ring" cx="${px * .45}" cy="${-56 * s}" r="${104 * s}"/><rect class="focus" x="${Math.min(-40 * s, px - 64 * s)}" y="${-124 * s}" width="${Math.abs(px) + 106 * s}" height="${134 * s}" rx="14"/>
+    <rect x="${Math.min(-40 * s, px - 64 * s)}" y="${-124 * s}" width="${Math.abs(px) + 106 * s}" height="${134 * s}" fill="transparent"/></g>`;
+}
+const smooth = (pts) => pts.map(([x, y], i) => (i ? `S${(pts[i - 1][0] + x) / 2} ${(pts[i - 1][1] + y) / 2 + (i % 2 ? 26 : -26)} ${x} ${y}` : `M${x} ${y}`)).join("");
+function pathWide() {
+  const P = [[330, 512, 1], [540, 470, 1], [760, 444, 1], [960, 366, -1], [740, 318, -1], [520, 286, -1], [610, 208, 1]];
+  const way = smooth([[300, 560], ...P.map(([x, y]) => [x, y]), [838, 150]]);
+  return `<svg viewBox="0 0 1200 560" role="group" aria-labelledby="hm-t"><title id="hm-t">A path of lanterns up a hill to a camp. Each stop teaches a few keys.</title>${art.defs()}
+    ${art.sky(1200, 560, { sun: [1040, 96] })}
+    <path fill="${v("mtnd")}" d="M0 250L110 170L220 230L340 140L470 220L560 180V560H0Z"/>
+    <rect class="pf" y="120" width="1200" height="200" fill="url(#g-haze)"/>
+    <path fill="${v("far")}" d="M0 300Q200 220 420 250T900 200T1200 260V560H0Z"/>
+    ${art.pine(120, 262, 1)}${art.pine(160, 270, .7)}${art.pine(1110, 250, .9)}${art.pine(1150, 262, .6)}
+    <path fill="${v("mid")}" d="M0 360Q260 130 640 120Q900 96 1200 290V560H0Z"/><path fill="${v("midd")}" d="M0 400Q300 210 700 250Q960 280 1200 330V560H0Z" opacity=".55"/>
+    ${art.pine(420, 200, 1)}${art.pine(456, 214, .7)}${art.pine(980, 214, .9)}${art.pine(300, 300, .8)}
+    <path class="ff" fill="${v("near")}" d="M0 470Q300 380 640 400T1200 450V560H0Z"/><path class="pf" fill="url(#g-ground)" d="M0 470Q300 380 640 400T1200 450V560H0Z"/>
+    <path fill="${v("neard")}" d="M0 540Q300 510 600 532T1200 524V560H0Z"/>
+    <path class="way" d="${way}" stroke-width="16"/>
+    <g class="scene is-done" style="all:unset">${art.tent(860, 126, 1.1)}</g>
+    ${art.tree(92, 96, .95)}${art.tree(1120, 150, .85, true)}
+    ${art.frog(1010, 500, .8)}
+    ${P.map(([x, y, side], i) => stopA(i, x, y, { side })).join("")}
+    <rect class="pf" width="1200" height="560" fill="url(#g-vig)"/></svg>`;
+}
+function pathTall() {
+  const H = 1780, ys = [1640, 1432, 1224, 1016, 808, 600, 392];
+  const P = ys.map((y, i) => [i % 2 ? 420 : 180, y, i % 2 ? -1 : 1]);
+  const way = smooth([[300, H], ...P.map(([x, y]) => [x, y]), [300, 196]]);
+  const bands = Array.from({ length: 7 }, (_, k) => { const y = 270 + k * 216; return `<path fill="${k % 2 ? v("mid") : v("near")}" d="M0 ${y + 40}Q150 ${y - 20} 300 ${y + 22}T600 ${y + 10}V${H}H0Z"/><path fill="${v("neard")}" opacity=".35" d="M0 ${y + 120}Q200 ${y + 80} 420 ${y + 118}T600 ${y + 104}V${y + 256}H0Z"/>`; }).join("");
+  return `<svg viewBox="0 0 600 ${H}" role="group" aria-labelledby="hm-t"><title id="hm-t">A path of lanterns up a hill to a camp. Each stop teaches a few keys.</title>${art.defs()}
+    ${art.sky(600, 330, { sun: [470, 110], stars: 8 })}
+    <path fill="${v("mtnd")}" d="M0 250L90 180L180 236L290 150L420 240L520 196L600 250V400H0Z"/><rect class="pf" y="120" width="600" height="200" fill="url(#g-haze)"/>
+    <path fill="${v("far")}" d="M0 290Q150 230 300 262T600 250V500H0Z"/>
+    <g class="scene is-done" style="all:unset">${art.tent(300, 200, 1.6)}</g>${art.pine(120, 262, 1.2)}${art.pine(480, 258, 1)}${art.pine(70, 270, .8)}
+    ${bands}
+    ${[[540, 520, 1], [60, 740, 1.3], [546, 950, 1.1], [70, 1160, 1], [540, 1380, 1.3], [60, 1590, 1.1], [520, 1700, .9]].map(([x, y, s]) => art.pine(x, y, s)).join("")}
+    ${art.frog(470, 1130, 1)}${art.flower(0, 90, 1300).replace('class="flower"', 'class="flower is-open"')}${art.flower(1, 520, 880).replace('class="flower"', 'class="flower is-open"')}${art.flower(2, 80, 470).replace('class="flower"', 'class="flower is-open"')}
+    <path class="way" d="${way}" stroke-width="22"/>
+    ${P.map(([x, y, side], i) => stopA(i, x, y, { s: 1.7, side })).join("")}</svg>`;
+}
+
+/* ================= B: the sky ================= */
+const CONS = [
+  { pts: [[50, 8], [8, 88], [92, 88]], ln: [[0, 1], [1, 2], [2, 0]] },
+  { pts: [[50, 4], [28, 26], [72, 26], [22, 62], [78, 62], [50, 90]], ln: [[0, 1], [0, 2], [1, 3], [2, 4], [3, 5], [4, 5]] },
+  { pts: [[50, 4], [84, 40], [50, 78], [16, 40]], ln: [[0, 1], [1, 2], [2, 3], [3, 0], [0, 2]] },
+  { pts: [[50, 4], [26, 36], [74, 36], [8, 68], [92, 68], [50, 68], [50, 96]], ln: [[0, 1], [0, 2], [1, 3], [2, 4], [3, 5], [5, 4], [5, 6]] },
+  { pts: [[6, 28], [6, 72], [28, 50], [60, 22], [94, 50], [60, 78]], ln: [[0, 2], [1, 2], [2, 3], [3, 4], [4, 5], [5, 2]] },
+  { pts: [[24, 8], [76, 8], [50, 30], [12, 56], [88, 56], [34, 92], [66, 92]], ln: [[0, 2], [1, 2], [0, 3], [1, 4], [3, 5], [4, 6], [5, 6]] },
+  { pts: [[50, 4], [62, 38], [96, 40], [69, 62], [80, 96], [50, 76], [20, 96], [31, 62], [4, 40], [38, 38]], ln: Array.from({ length: 10 }, (_, i) => [i, (i + 1) % 10]) },
+];
+function con(i, x, y, s) {
+  const c = CONS[i], st = STOPS[i];
+  return `<g class="con${state(i)}" data-at="${i}" role="button" tabindex="0" aria-label="${label(st, i)}" transform="translate(${x} ${y}) scale(${s})">
+    <circle class="gl pf" cx="50" cy="50" r="80" fill="url(#g-glow)" opacity=".5"/>
+    ${c.ln.map(([a, b]) => `<path class="ln" d="M${c.pts[a]}L${c.pts[b]}"/>`).join("")}
+    ${c.pts.map(([px, py], k) => `<circle class="st" cx="${px}" cy="${py}" r="${k % 2 ? 4.5 : 6}"/>`).join("")}
+    <g class="sign" transform="translate(50 126)">${art.plate(st.keys, .8)}</g>
+    <circle class="ring" cx="50" cy="60" r="96"/><rect class="focus" x="-18" y="-14" width="136" height="166" rx="14"/><rect x="-18" y="-14" width="136" height="166" fill="transparent"/></g>`;
+}
+function sky(tall) {
+  const W = tall ? 600 : 1200, H = tall ? 1000 : 560, hz = H - (tall ? 150 : 130);
+  const at = tall ? [[50, 40], [370, 70], [215, 250], [40, 450], [390, 440], [110, 650], [390, 650]] : [[120, 200], [370, 215], [235, 22], [520, 22], [640, 208], [800, 22], [915, 200]];
+  const dust = Array.from({ length: tall ? 46 : 70 }, (_, i) => `<circle cx="${(i * 131.7 + (i % 5) * 47) % W}" cy="${(i * 67.3) % (hz - 30)}" r="${i % 4 ? 1.4 : 2.2}" fill="${v("star")}" opacity="${i % 3 ? .35 : .6}"/>`).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" role="group" aria-labelledby="hm-t"><title id="hm-t">A night sky over the camp. Each group of stars is a few keys; the ones found are joined into a picture.</title>${art.defs()}
+    <rect class="ff" width="${W}" height="${H}" fill="${v("sky")}"/><rect class="pf" width="${W}" height="${H}" fill="url(#g-sky)"/>${dust}
+    <path fill="${v("mtnd")}" d="M0 ${hz + 10}L${W * .1} ${hz - 50}L${W * .2} ${hz - 6}L${W * .32} ${hz - 78}L${W * .45} ${hz}L${W * .58} ${hz - 40}L${W * .7} ${hz + 6}L${W * .84} ${hz - 66}L${W} ${hz}V${H}H0Z"/>
+    <path fill="${v("far")}" d="M0 ${hz + 40}Q${W * .25} ${hz - 10} ${W * .5} ${hz + 34}T${W} ${hz + 26}V${H}H0Z"/>
+    ${art.pine(W * .14, hz + 44, 1)}${art.pine(W * .19, hz + 50, .7)}${art.pine(W * .82, hz + 40, .9)}${art.pine(W * .88, hz + 48, .6)}
+    <g class="scene is-done" style="all:unset">${art.tent(W * .5, hz + 34, tall ? 1.3 : 1.1)}</g>
+    <path fill="${v("near")}" d="M0 ${hz + 84}Q${W * .3} ${hz + 54} ${W * .6} ${hz + 78}T${W} ${hz + 70}V${H}H0Z"/><path fill="${v("neard")}" d="M0 ${H - 22}Q${W * .3} ${H - 40} ${W * .6} ${H - 26}T${W} ${H - 30}V${H}H0Z"/>
+    ${at.map(([x, y], i) => con(i, x, y, tall ? 1.42 : 1.5)).join("")}</svg>`;
+}
+
+/* ================= C: the book ================= */
+const bug = (x, y, s = 1) => `<g class="bug" transform="translate(${x} ${y}) scale(${s})"><circle class="pf" r="46" fill="url(#g-glow)"/><circle class="ff" r="30" fill="${v("glow")}"/><ellipse cx="-10" cy="-14" rx="12" ry="8" transform="rotate(-28 -10 -14)" fill="#fff" opacity=".85"/><ellipse cx="10" cy="-14" rx="12" ry="8" transform="rotate(28 10 -14)" fill="#fff" opacity=".85"/><circle class="glowc" r="15"/><circle cx="-5" cy="-3" r="2.3" fill="#1B2340"/><circle cx="5" cy="-3" r="2.3" fill="#1B2340"/><path d="M-5 4q5 5 10 0" fill="none" stroke="#1B2340" stroke-width="2" stroke-linecap="round"/></g>`;
+const hills = `<path fill="${v("far")}" d="M0 150Q100 110 200 140T400 130V260H0Z"/><path fill="${v("mid")}" d="M0 184Q120 150 240 180T400 170V260H0Z"/><path class="ff" fill="${v("near")}" d="M0 214Q140 190 260 210T400 204V260H0Z"/><path class="pf" fill="url(#g-ground)" d="M0 214Q140 190 260 210T400 204V260H0Z"/>`;
+const lit = (x, y, s, ch = "") => `<g class="lan is-lit" transform="translate(${x} ${y}) scale(${s})">${art.lantern(ch)}</g>`;
+const owl = (x, y) => `<g transform="translate(${x} ${y})"><ellipse rx="20" ry="25" fill="${v("trunkd")}"/><ellipse cy="5" rx="13" ry="16" fill="${v("trunkl")}"/><path fill="${v("trunkd")}" d="M-17-17l3-14l8 9zM17-17l-3-14l-8 9z"/><path d="M-12-8q5 5 9 0M3-8q5 5 9 0" fill="none" stroke="#FFF7E2" stroke-width="2.4" stroke-linecap="round"/><path fill="${v("key")}" d="M-3-2h6l-3 6z"/></g>`;
+const PAGES = [
+  () => `${art.sky(400, 260, { sun: [330, 70], stars: 5 })}${hills}<g transform="translate(60 -40) scale(.62)">${art.tree(0)}</g>${art.flower(0, 250, 206).replace('class="flower"', 'class="flower is-open"')}${art.flower(1, 300, 214).replace('class="flower"', 'class="flower is-open"')}${bug(190, 150, 1.5)}`,
+  () => `<svg x="0" y="0" width="400" height="260" viewBox="290 0 620 403" preserveAspectRatio="xMidYMid slice">${art.lanternScene(["a", "m", "o", "s", "t", "e"]).replace(/^<svg[^>]*>|<title[\s\S]*?<\/title>|<\/svg>$/g, "").replace(/class="lan"/g, 'class="lan is-lit"')}</svg>${bug(300, 96, .9)}`,
+  () => `${art.sky(400, 260, { sun: [70, 60], stars: 5 })}${hills}<path class="ff" fill="${v("water")}" d="M0 196Q200 176 400 192V260H0Z"/><path class="pf" fill="url(#g-water)" d="M0 196Q200 176 400 192V260H0Z"/>${art.frog(110, 232, 1.5)}${art.frog(290, 226, 1.3)}${bug(204, 120, 1.1)}`,
+  () => `${art.sky(400, 260, { sun: [320, 64], stars: 6 })}${hills}<g transform="translate(70 -70) scale(.8)">${art.tree(0)}</g><path d="M70 130q120-30 300-6" fill="none" stroke="${v("trunk")}" stroke-width="16" stroke-linecap="round"/>${owl(190, 96)}${owl(270, 100)}${bug(340, 160, .9)}`,
+  () => `${art.sky(400, 260, { sun: [80, 56], stars: 6 })}<path fill="${v("mtnd")}" d="M0 200L80 96L140 150L220 50L300 140L350 100L400 170V260H0Z"/><path fill="${v("mtn")}" d="M220 50L250 84L236 90L270 120L220 104L196 112L208 82Z" opacity=".8"/><path fill="${v("mid")}" d="M0 214Q140 180 260 208T400 200V260H0Z"/>${art.pine(60, 220, 1.1)}${art.pine(100, 226, .8)}${art.pine(330, 216, 1)}${bug(236, 44, 1.1)}`,
+  () => `${art.sky(400, 260, { sun: [330, 50], stars: 5 })}${hills}<path class="ff" fill="${v("water")}" d="M150 150q60 20 10 50q-50 30-10 60h160q-50-40 0-70q50-30-40-46z"/><path class="pf" fill="url(#g-water)" d="M150 150q60 20 10 50q-50 30-10 60h160q-50-40 0-70q50-30-40-46z"/>${art.frog(214, 232, 1.1)}${art.flower(1, 80, 210).replace('class="flower"', 'class="flower is-open"')}${art.pine(340, 200, 1)}${bug(190, 178, 1)}`,
+  () => `${art.sky(400, 260, { sun: [70, 60], stars: 8 })}${hills}<g class="scene is-done" style="all:unset">${art.tent(250, 190, 1.8)}</g>${lit(110, 40, .8)}${lit(336, 60, .7)}<path d="M150 236l14-26M170 236l-6-26" stroke="${v("trunkd")}" stroke-width="6" stroke-linecap="round"/><path fill="${v("key")}" d="M150 214q10-26 12-40q14 18 8 40z"/>${bug(170, 120, 1.2)}`,
+];
+const page = (i) => `<svg viewBox="0 0 400 260" aria-hidden="true">${art.defs()}${PAGES[i]()}<rect class="pf" width="400" height="260" fill="url(#g-vig)"/></svg>`;
+function book() {
+  let cur = done;
+  const el = document.createElement("div");
+  el.className = "book";
+  el.innerHTML = `<button type="button" class="pg scene" id="big"></button><p class="line" id="says"></p><div class="strip" role="group" aria-label="Pages">${STOPS.map((s, i) => `<button type="button" class="pg scene${i > done ? " is-pencil" : ""}" data-pg="${i}" aria-label="${label(s, i)}">${page(i)}</button>`).join("")}</div>`;
+  const show = (i, speak) => {
+    cur = i;
+    const b = el.querySelector("#big");
+    b.innerHTML = page(i); b.className = `pg scene${i > done ? " is-pencil" : ""}${i === done ? " is-now" : ""}`; b.dataset.at = i; b.setAttribute("aria-label", label(STOPS[i], i));
+    el.querySelector("#says").textContent = STOPS[i].says;
+    for (const t of el.querySelectorAll("[data-pg]")) t.setAttribute("aria-current", +t.dataset.pg === i);
+    if (speak) FK.say(STOPS[i].says);
+  };
+  el.querySelector("#big").addEventListener("click", (e) => open(cur, e.currentTarget));
+  for (const t of el.querySelectorAll("[data-pg]")) t.addEventListener("click", () => show(+t.dataset.pg, true));
+  $("hear").hidden = false; $("hear").addEventListener("click", () => FK.say(STOPS[cur].says));
+  show(done);
+  return el;
+}
+
+/* ================= which, and how wide ================= */
+function draw() {
+  const home = $("home"), tall = innerWidth < 620;
+  if (dir === "story") { if (!home.firstChild) home.append(book()); return; }
+  const key = `${dir}-${tall}`;
+  if (home.dataset.drawn === key) return;
+  home.dataset.drawn = key;
+  if (dir === "sky") {
+    home.innerHTML = `<div class="scene scene--night ${tall ? "tall-b" : "wide-b"}">${sky(tall)}</div>`;
+    if (!tall) FK.fit(home.querySelector("svg"), ["0 0 1200 560", "80 0 1040 560", "0 0 1200 560"]);
+    wire(".con");
+  } else {
+    home.innerHTML = tall ? `<div class="scene tall" id="tall">${pathTall()}</div>` : `<div class="scene wide-a">${pathWide()}</div>`;
+    if (!tall) FK.fit(home.querySelector("svg"), ["0 0 1200 560", "150 0 900 560", "0 0 1200 560"]);
+    wire(".stop");
+    const now = home.querySelector(".is-now");
+    if (tall && now) { const box = $("tall"), r = now.getBoundingClientRect(), b = box.getBoundingClientRect(); box.scrollTop += r.top - b.top - box.clientHeight / 2 + r.height / 2; box.addEventListener("scroll", light, { passive: true }); }
+  }
+  requestAnimationFrame(light);
+}
+/* The light sits on the stop that is next. */
+function light() { const now = document.querySelector(".stop.is-now .lan .body, .con.is-now .st"); if (now) flyTo(now); }
+addEventListener("resize", draw);
+draw();
+</script>
+</body>
+</html>

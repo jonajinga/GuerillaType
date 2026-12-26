@@ -1,7 +1,7 @@
 ---
-release: tba-books-page
+release: 1040
 date: 2026-12-26
-order: 9848
+order: 1081
 title: "A Books page you can see at a glance"
 labels: [library]
 ---

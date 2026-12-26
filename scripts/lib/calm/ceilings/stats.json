@@ -2,11 +2,11 @@
   "page": "/stats/",
   "final": true,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 51, "first": 8, "screens": 2.3, "wrapped": 0, "counts": 0, "twice": 0, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 87, "first": 8, "screens": 2, "wrapped": 0, "counts": 0, "twice": 0 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 38, "first": 8, "screens": 2.3, "wrapped": 0, "counts": 0, "twice": 0, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 74, "first": 8, "screens": 2, "wrapped": 0, "counts": 0, "twice": 0 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 53, "first": 8, "screens": 2.3, "wrapped": 0, "counts": 0, "twice": 0, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 96, "first": 8, "screens": 2.1, "wrapped": 0, "counts": 0, "twice": 0 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 40, "first": 8, "screens": 2.3, "wrapped": 0, "counts": 0, "twice": 0, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 83, "first": 8, "screens": 2.1, "wrapped": 0, "counts": 0, "twice": 0 }
   }
 }

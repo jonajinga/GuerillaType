@@ -547,6 +547,8 @@ function setHidden(reason, on) {
 const NOT_TEXT = /^(button|checkbox|radio|range|color|file|submit|reset|image|hidden)$/i;
 function isTextField(el) {
   if (!el || el === body) return false;
+  /* The site's own keys are up, and the box they type in raises no keyboard. */
+  if (el.id === "tt-input" && el.readOnly) return false;
   if (el.isContentEditable) return true;
   if (el.tagName === "TEXTAREA" || el.tagName === "SELECT") return true;
   return el.tagName === "INPUT" && !NOT_TEXT.test(el.type || "text");
@@ -647,6 +649,7 @@ if (header) wireKeys(header, ".section-nav__button, .header-search, .header-pic"
 wireKeys(body, ".btn[data-start-key], .results__btn, .seg__opt, .tabs__btn, .kb-toggle__btn, .contrib-toggle__btn, .lines-switch > a, .mode-bar__opt, .test-bar__btn, .tt-live-end");
 
 if (bar) {
+  doc.documentElement.removeAttribute("data-foot-wait");
   const keyLeft = wireKeys(bar, ".tab-bar__tab", true);
   /* 1. A text field, text area or select has focus: gone the moment
         someone taps the text, the search box or a form, before the
@@ -669,7 +672,10 @@ if (bar) {
         is on. */
   const syncBody = () => {
     setHidden("running", body.hasAttribute("data-running"));
-    setHidden("vkbd", body.classList.contains("has-vkbd"));
+    /* On the typing page it stands on those keys until a run begins
+       (navigation.css). */
+    setHidden("vkbd", body.classList.contains("has-vkbd") && !/^(home|practice)$/.test(body.dataset.page));
+    syncFocus();
     /* 4a. A replay is open: its controls stand in the bar's place on a
            phone (release 565, live/replay-view.js). */
     setHidden("replay", body.classList.contains("has-replay-dock"));

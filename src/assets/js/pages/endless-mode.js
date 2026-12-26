@@ -36,6 +36,8 @@
    BOARD     Accounts builds, signed in: the run's board (lb/seq-post.js),
              unchanged. */
 
+import { tapKeys } from "../keyboards/touch-choice.js";
+import { unmountVirtualKeyboard, highlightNextKey, syncVirtualKeyboard } from "../engine/virtual-keyboard.js";
 import { shareModeTest } from "./test-link.js";
 import { RESULT_ICONS } from "../util/results-card-view.js";
 import { bestChipHtml } from "../util/best-chip.js";
@@ -70,7 +72,7 @@ export function createEndless({ resultsEl, stage, onCardShown }) {
   };
   let seq = null, rule = "stop", ghostOn = true;
   let stream = null, run = null, log = null, first = null, prevT = 0, times = [];
-  let idle = null, tick = null, ghost = null, ticket = null, loading = null, ended = false, active = false;
+  let idle = null, tick = null, ghost = null, ticket = null, loading = null, ended = false, active = false, tapped = false;
   let token = 0;
   const chunks = new Map();
   /* The layout of the lines: the character's width and the line's
@@ -258,8 +260,12 @@ export function createEndless({ resultsEl, stage, onCardShown }) {
     const board = boardOf(seq.id, rule, layoutId());
     ticket = accounts() && board ? import("../lb/seq-post.js").then((m) => m.startSeqRun(board)).catch(() => null) : null;
     paint();
+    tapped = tapKeys(el.input, seq.digits ? "0123456789." : rows.join("") + " " + stream.text.slice(0, 400), { locked: () => first !== null });
+    if (tapped) nextKey();
     focus();
   }
+  /* The next key is marked where the run shows what comes next. */
+  const nextKey = () => highlightNextKey(seq.shown && run ? stream.charAt(run.state.pos) || null : null);
   /* With reduced motion the site gives every property a 0.01 ms transition,
      visibility too, so the area just unhidden is still hidden for one frame
      and the browser refuses the focus. Ask again on the next frames, only
@@ -277,6 +283,7 @@ export function createEndless({ resultsEl, stage, onCardShown }) {
     const now = performance.now();
     if (first === null) {
       first = now;
+      if (tapped) syncVirtualKeyboard();
       if (ghost) ghost.begin(now);
       tick = setInterval(clock, 250);
     }
@@ -291,6 +298,7 @@ export function createEndless({ resultsEl, stage, onCardShown }) {
     else if (res.cleared) say("Cleared. Type the next one.");
     else if (res.right && el.status.textContent) say("");
     paint();
+    if (tapped) nextKey();
     more();
     if (res.done) finish(run.state.endedBy);
   }
@@ -355,6 +363,8 @@ export function createEndless({ resultsEl, stage, onCardShown }) {
           <button type="button" class="btn results__btn" id="tt-seq-share" data-main aria-label="Share this test">${RESULT_ICONS.share}<span class="results__btn-label">Share this test</span></button>
         </div>
       </div>`;
+    if (tapped) unmountVirtualKeyboard();
+    tapped = false;
     el.area.hidden = true;
     resultsEl.hidden = false;
     stage.dataset.state = "done";
@@ -442,6 +452,8 @@ export function createEndless({ resultsEl, stage, onCardShown }) {
     stop() {
       if (!active) return;
       active = false;
+      if (tapped) unmountVirtualKeyboard();
+      tapped = false;
       token++;
       clearTimeout(idle); clearInterval(tick);
       if (ghost) ghost.destroy();

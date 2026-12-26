@@ -30,6 +30,7 @@
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-settings-effects.mjs
           (npm run settings-effects; needs _site served, an OG_SKIP=1 build is fine) */
 import { chromium } from "./lib/gate-browser.mjs";
+import { ownKeyboard } from "./lib/own-keyboard.mjs";
 /* The quiet redesign (plans/quiet.md, S5 and S8): the press that reaches a control now one level down. */
 import { openOptions } from "./lib/test-bar.mjs";
 import { spawn } from "node:child_process";
@@ -975,6 +976,7 @@ await category("Keyboard", async () => {
     const p = await phone.newPage();
     const look = async (raw) => {
       await p.goto(BASE + "/privacy/"); await p.evaluate((raw) => { localStorage.clear(); if (raw) localStorage.setItem("tt:profiles", raw); }, raw);
+      await ownKeyboard(phone, BASE);
       await p.goto(BASE + WORDS); await p.waitForFunction(() => window.__tt && window.__tt.target);
       await p.waitForTimeout(200);
       return p.evaluate(() => ({ waiting: document.getElementById("tt-stage").dataset.mobileWaiting || "", focus: document.activeElement && document.activeElement.id }));

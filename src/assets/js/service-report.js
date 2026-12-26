@@ -58,8 +58,9 @@ export function addTypedTime(p, activeMs, at = new Date()) {
    what a milestone landed paid (0 with none), which the results card's
    earned line counts with the run's other coins; and `week` and `all`,
    the profile's points this week and all time after it (the results
-   card's Earned section, release 346), null when nothing was counted. */
-export function reportService({ activeMs, acc, keys, suspect = false, even = false, run = true, stats = false, profileId, runId = "", sentPts = 0 } = {}) {
+   card's Earned section, release 346), null when nothing was counted.
+   `at`: when the run ended, for one kept late. */
+export function reportService({ activeMs, acc, keys, suspect = false, even = false, run = true, stats = false, profileId, runId = "", sentPts = 0, at = new Date() } = {}) {
   const ms = Math.max(0, Math.round(Number(activeMs) || 0));
   const b = pointsOf({ activeMs: ms, acc, suspect, even });
   if (!(ms > 0)) return { b, line: null, text: null, coins: 0, week: null, all: null };
@@ -67,7 +68,7 @@ export function reportService({ activeMs, acc, keys, suspect = false, even = fal
   try {
     updateActive((p) => {
       before = totalsOf(p).week.pts;
-      addTo(p, b, { activeMs: ms, run });
+      addTo(p, b, { activeMs: ms, run, nowMs: at.getTime() });
       if (b.why !== "timing") addBoardTime(p, ms);
       /* The run's own points, kept with its record (release 349; the
          Service book lists them run by run): `runId` names the run the
@@ -84,7 +85,7 @@ export function reportService({ activeMs, acc, keys, suspect = false, even = fal
   /* With an account, the service counts it too. Timing no person could
      produce earns nothing and is not sent. */
   if (hasApi() && ms >= 1000 && b.why !== "timing") {
-    const body = { ms, acc: Math.max(0, Math.min(100, Number(acc) || 0)), keys: Math.max(1, Math.round(Number(keys) || 0)), even: !!even, at: new Date().toISOString(), ...(run ? {} : { piece: true }) };
+    const body = { ms, acc: Math.max(0, Math.min(100, Number(acc) || 0)), keys: Math.max(1, Math.round(Number(keys) || 0)), even: !!even, at: at.toISOString(), ...(run ? {} : { piece: true }) };
     import("./net/service-api.js").then((m) => m.postService(body, profileId || getActiveId())).catch(() => {});
   }
   return { b, line: milestoneLine(before, after), text: counted ? serviceText(b, after) : null, coins: Math.max(0, milestonesOf(after) - milestonesOf(before)) * MILESTONE_COINS, week: counted ? after : null, all: counted ? all : null };

@@ -14,6 +14,7 @@
    backfill only touches a profile that already has readings; storage.js
    runs it once, quietly, on load. */
 
+import { isLine } from "./run-counts.js";
 import { keptFromReadings, shownRank, cleanKept } from "./rank.js";
 import { mainTrack, runTrack } from "./skill-summary.js";
 import { localDayIso } from "../util/format.js";
@@ -29,7 +30,7 @@ export function keptReadings(p) {
   const days = sk.days && typeof sk.days === "object" ? sk.days : {};
   const count = {};
   for (const s of Array.isArray(p && p.sessions) ? p.sessions : []) {
-    if (!s || s.suspect) continue;
+    if (!s || s.suspect || isLine(s)) continue;
     const t = Date.parse(s.at);
     if (!Number.isFinite(t)) continue;
     const key = `${localDayIso(new Date(t))}|${runTrack(s)}`;

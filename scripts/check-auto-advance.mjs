@@ -49,6 +49,7 @@ import { readFile, stat } from "node:fs/promises";
 import { extname, join, normalize, resolve } from "node:path";
 import { readFileSync } from "node:fs";
 import { chromium } from "./lib/gate-browser.mjs";
+import { ownKeyboard } from "./lib/own-keyboard.mjs";
 import { seedTexts } from "./lib/texts-pages.mjs";
 import { storeDefault } from "./lib/stored-profile.mjs";
 import { openOptions } from "./lib/test-bar.mjs";
@@ -643,6 +644,7 @@ chk(lit.startsWith("abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwxyz"), "K.
     viewport: { width: 820, height: 1180 }, hasTouch: true, isMobile: true, serviceWorkers: "block",
     userAgent: "Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
   });
+  await ownKeyboard(kb, B);
   kb.on("pageerror", (e) => console.log("  PAGEERROR:", String(e).slice(0, 160)));
   const kbText = () => kb.$$eval(".tt-char", (els) =>
     els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
@@ -681,7 +683,7 @@ chk(lit.startsWith("abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwxyz"), "K.
        for the guide and the information button. */
     const copy = readFileSync(new URL("../src/assets/js/util/settings-copy.js", import.meta.url), "utf8");
     const entry = (copy.split('"pref-physicalKeyboard": {')[1] || "").split("},")[0];
-    chk(/physical keyboard/i.test(rowText) && /type on a physical one here/i.test(entry) && !/auto-advance will work/i.test(entry),
+    chk(/physical keyboard/i.test(rowText) && /type on a physical keyboard here/i.test(entry) && !/auto-advance will work/i.test(entry),
       "P. and its words explain what turning it on does", JSON.stringify(rowText.replace(/\s+/g, " ").trim().slice(0, 120)));
     chk(!(await kb.isChecked("#pref-physicalKeyboard")), "P. the row starts unchecked");
     await kb.$eval("#pref-physicalKeyboard", (el) => el.closest("label").click());

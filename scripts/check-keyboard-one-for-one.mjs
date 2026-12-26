@@ -68,7 +68,7 @@ async function windowOf([w, h], theme, extra = {}) {
 const wear = (p, c, prefs = {}) => p.evaluate(async ({ c, prefs }) => {
   const m = await import("/assets/js/profiles.js");
   m.updateActive((pr) => {
-    pr.preferences = { ...(pr.preferences || {}), showVirtualKeyboard: true, mobileKeyboard: false, keyboardFingerColors: false, keyboardLabels: "lower", keyboardKeys: "numbers", keyboardEffects: "effects", soundTheme: "keyboard", soundVolume: 0.5, keyboard: { active: "b1", builds: [{ id: "b1", name: "Everyday", parts: c.parts, settings: c.settings }] }, freeBoards: c.free ? { "free-ab12c": c.free } : {}, ...prefs };
+    pr.preferences = { ...(pr.preferences || {}), showVirtualKeyboard: true, mobileKeyboard: "off", keyboardFingerColors: false, keyboardLabels: "lower", keyboardKeys: "numbers", keyboardEffects: "effects", soundTheme: "keyboard", soundVolume: 0.5, keyboard: { active: "b1", builds: [{ id: "b1", name: "Everyday", parts: c.parts, settings: c.settings }] }, freeBoards: c.free ? { "free-ab12c": c.free } : {}, ...prefs };
     const caps = c.parts.find((x) => /-caps-/.test(x)), board = c.parts.find((x) => /-(form|alive)-/.test(x) || /^free-/.test(x)), profile = c.parts.find((x) => /-profile-/.test(x));
     pr.preferences.capWear = { caps: `${caps || (board ? `of:${board}` : "plain")}|${profile || "low"}`, n: { KeyE: 9000, KeyT: 4000, Space: 20000 } };
     pr.depot = { bought: Object.fromEntries(c.parts.filter((x) => /^keyboard-/.test(x)).map((id) => [id, { at: "2026-11-01T00:00:00Z", price: 50 }])) };

@@ -19,10 +19,11 @@
 
    Returns null when there is nothing to show yet: no run that counts. */
 
+import { isLine } from "../engine/run-counts.js";
 import { keyNumbers } from "./key-numbers.js";
 import { RECENT_RUNS, WEAK_KEYS, MIN_PRESSES, MAX_WPM, checkSnapshot, isKeyChar } from "../social/progress-link.js";
 
-const counted = (s) => s && !s.suspect && Number.isFinite(Number(s.wpm)) && Number(s.chars) > 0 && s.at && Number.isFinite(Number(s.acc));
+const counted = (s) => s && !s.suspect && !isLine(s) && Number.isFinite(Number(s.wpm)) && Number(s.chars) > 0 && s.at && Number.isFinite(Number(s.acc));
 const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
 const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
 

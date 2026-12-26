@@ -252,6 +252,13 @@ To run the service on your own machine, read `workers/api/README.md`.
 | PUT | `/duels/standing/switch` | Turns standing duels on or off. Off deletes them. |
 | GET | `/duels/waiting` | Duels with friends that are open and not yet typed. |
 
+### Competitions
+
+| Method | Path | What it does |
+|---|---|---|
+| POST | `/comp` | Makes a competition: five quotes for a day, with a code to send. |
+| POST | `/comp/:code/leave` | Takes the person out of a competition. |
+
 ### Live races
 
 | Method | Path | What it does |
