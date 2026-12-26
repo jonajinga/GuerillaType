@@ -43,7 +43,7 @@ const over = (set) => Object.fromEntries(Object.entries(set).map(([hook, draw]) 
 
 /* ---- From the front. ---- */
 {
-  const { inked, stitch, ball, unit, off, tube, poly, run, shear, fuzz, frame, neck, girth, sleeves, under, creases } = F;
+  const { inked, stitch, ball, unit, off, tube, poly, run, shear, fuzz, frame, neck, girth, sleeves, under, creases, within } = F;
   const raised = (p, r) => [p[0], Math.min(p[1], -r - 8)];
   const waistOf = (hc, belly) => hc[1] - 26 + Math.min(10, Math.max(0, belly) * 0.2);
   /* Ribbed knit: the darker tone, with its ribs. */
@@ -161,7 +161,7 @@ const over = (set) => Object.fromEntries(Object.entries(set).map(([hook, draw]) 
       },
     },
     runners: { name: "Running shoes", slot: "feet", colors: COLORS.runners, ways: WAYS.runners,
-      leg(ops, J, C) {
+      leg(ops, J, C) { within(ops, J, () => {
         /* The shoe stands in for the foot, so the bare foot and its toes come out. */
         const body = ops.find((p) => p.part === "trunk"), feet = ops.slice(0, ops.indexOf(body));
         shear(ops, null, (p) => p.part === "foot" || p.part === "toe" || (p.stroke === "paper" && !p.part && feet.includes(p)));
@@ -186,7 +186,7 @@ const over = (set) => Object.fromEntries(Object.entries(set).map(([hook, draw]) 
           let lace = ""; for (let i = 0; i < 3; i++) { const c = [X(rx * (0.42 + i * 0.22)), -30 + i * 2.6]; lace += `M${pt([c[0] - 5 * dir, c[1] + 8])}L${pt([c[0] + 3 * dir, c[1] - 1])}`; }
           stitch(ops, lace, LINE, 6.6, 70); stitch(ops, lace, C.c1, 3.4, 70);
         }
-      },
+      }); },
     },
     wristbands: { name: "Wristbands", slot: "hands", colors: COLORS.wristbands, ways: WAYS.wristbands,
       farfore(ops, J, C) { band(ops, J.B, J.Ef, J.Wf, C, lo(C.c0)); },

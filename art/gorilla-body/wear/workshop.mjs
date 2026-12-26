@@ -79,12 +79,16 @@ function glove(ops, [i, j], C, far, flat) {
     }
     out.push({ d: p.d, stroke: LINE, w: 3, min: 56, t });
   }
+  /* A hand that rests on the ground: the glove stops half a line above it, in
+     its own measure before it is shrunk. */
+  const most = (-3.5 - c[1] * (1 - SIZE)) / SIZE;
+  for (const p of out) p.d = p.d.replace(/([MLCQ])([^MLCQAahvZ]+)/g, (m, k, rest) => k + rest.replace(/(-?\d*\.?\d+),(-?\d*\.?\d+)/g, (q, x, y) => (+y > most ? `${x},${f(most)}` : q)));
   ops.splice(i, j - i, ...out);
 }
 
 /* ---- From the front. ---- */
 {
-  const { inked, stitch, ball, unit, off, tube, poly, run, shear, fuzz, frame, neck, girth, under } = F;
+  const { inked, stitch, ball, unit, off, tube, poly, run, shear, fuzz, frame, neck, girth, under, within } = F;
   const downward = (a, b) => { const u = unit(a, b), x = Math.max(-0.4, Math.min(0.4, u[0])); return [x, Math.sqrt(1 - x * x)]; };
   const raised = (p, r) => [p[0], Math.min(p[1], -r - 8)];
   const waistOf = (hc, belly) => hc[1] - 26 + Math.min(10, Math.max(0, belly) * 0.2);
@@ -145,6 +149,7 @@ function glove(ops, [i, j], C, far, flat) {
         const waist = waistOf(J.hc, J.belly), { d, legs, F, crotch } = trousersPath(J, waist, 0.58, 6), { P } = F, dark = lo(C.c0), cut = (ops.overalls = []);
         shear(ops, "leg-near", (p) => p.part === "tuft" || p.part === "plane" && !p.clip); shear(ops, "trunk", fuzz);
         for (const L of legs) { const i = ops.findIndex((p) => p.part === (L.dir < 0 ? "leg-near" : "leg-far")); if (i >= 0) ops.splice(i, 1, { d: capsule(mix(L.e, [L.e[0], L.K[1]], 0.3), L.c - 8, raised(L.dir < 0 ? J.Fn : J.Ff, J.B.shin * 0.8), J.B.shin * 0.8), fill: "fur", ...(L.dir > 0 ? { tone: "far" } : {}) }); }
+        within(cut, J, () => {
         inked(cut, d, C.c0, { part: "trouser" }, 7, C.rim);
         for (const L of legs) {
           const u = downward(L.K, L.e), s = L.dir;
@@ -162,6 +167,7 @@ function glove(ops, [i, j], C, far, flat) {
           const loop = `M${f(x - 11)},${f(y)}C${f(x - 14)},${f(y + 34)} ${f(x + 13)},${f(y + 34)} ${f(x + 11)},${f(y)}`;
           stitch(cut, loop, LINE, 13, 80); stitch(cut, loop, dark, 7, 80);
           inked(cut, poly([[x - 17, y - 5], [x + 17, y - 5], [x + 17, y + 4], [x - 17, y + 4]]), dark, { min: 80 }, 4); }
+        });
       },
       trunk(ops, T, C) {
         const waist = waistOf(T.hc, T.belly), F = frame(T), { P } = F, dark = lo(C.c0), top = T.yc - 14, sh = T.sc[1];
