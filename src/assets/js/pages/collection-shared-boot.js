@@ -72,7 +72,7 @@ async function draw() {
   const save = $("shared-save");
   save.addEventListener("click", () => {
     const c = createCollection(shared.name, shown);
-    if (!c) { $("shared-status").textContent = "Not saved: this browser has no room left."; return; }
+    if (!c) { $("shared-status").textContent = "Not saved: this browser has no room left for it."; return; }
     save.disabled = true;
     save.textContent = "Saved";
     $("shared-status").innerHTML = `Saved to <a href="/you/collections/">your collections</a> as "${c.name.replace(/[<>&"]/g, "")}". Rename it there if you like.`;

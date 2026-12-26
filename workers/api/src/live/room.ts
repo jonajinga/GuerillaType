@@ -8,7 +8,7 @@ import { parseClient } from "../../../../src/assets/js/live/messages.js";
 import { recordResult } from "../social/duel-record.js";
 import { placeRows } from "../../../../src/assets/js/engine/places.js";
 import {
-  CLEAR_AFTER_MS, COUNTDOWN_MS, IDLE_MS, LOBBY_ALONE_MS, NOW_ARRIVE_MS, NOW_COUNTDOWN_MS, NOW_EMPTY_MS, MAX_FRAME_BYTES, MESSAGES_PER_SECOND, PHRASE_GAP_MS,
+  AUTO_GROUP_MS, CLEAR_AFTER_MS, COUNTDOWN_MS, IDLE_MS, LOBBY_ALONE_MS, NOW_ARRIVE_MS, NOW_COUNTDOWN_MS, NOW_EMPTY_MS, MAX_FRAME_BYTES, MESSAGES_PER_SECOND, PHRASE_GAP_MS,
   RECONNECT_GRACE_MS, RUN_GRACE_MS, TIME_ALLOWANCE_MS, WATCHERS, raceClockMs, seatsFor,
 } from "./limits.js";
 
@@ -67,6 +67,10 @@ type Race = {
   waitMax?: number;
   /* It starts at its hour whoever asks: the daily race (daily-race.ts). */
   onHour?: boolean;
+  /* A group that starts by itself (release 983): when its countdown will
+     be called, on the room's clock, or 0 for none; and whether its maker
+     holds it, so that only Start begins it. */
+  autoAt?: number; hold?: boolean;
 };
 const canWatch = (r: Race) => r.watch !== false;
 type Seat = {
@@ -398,6 +402,7 @@ export class RaceRoom extends RoomBase<Att> {
         this.run(`UPDATE seat SET gone_at = NULL WHERE n = ?`, mine.n);
         ws.serializeAttachment(att);
         await this.sendRoom(ws, att);
+        this.tellAuto(ws);
         this.fanout({ t: "seat", n: mine.n, here: true }, mine.n, ws);
         return;
       }
@@ -444,6 +449,33 @@ export class RaceRoom extends RoomBase<Att> {
        a room only while its start is more than a second and a half away
        (now.ts), so they get the next room, at once. */
     if (this.dueNow(r)) await this.ctx.storage.setAlarm(this.now() + NOW_ARRIVE_MS);
+    await this.maybeAuto();
+    /* Somebody who sits in a group its maker holds is told so. */
+    if (this.race()!.hold) this.tellAuto(ws);
+  }
+
+  /* The maker changes the race's length before the first start (release
+     990; open-rooms.ts, PUT /live/race/<code>/board): a words board of 10,
+     25, 50 or 100, as the sheet that made races offered. Every page is
+     sent the room again, which names its board, as a page from before
+     the release understands too. Not a Race now or the daily race, whose
+     text is chosen with its recordings, and not once a race has begun. */
+  async setBoard(board: string): Promise<{ ok: boolean }> {
+    const r = this.race();
+    if (!r || r.state !== "lobby" || r.round !== 0 || typeof r.startsAt === "number") return { ok: false };
+    if (r.board === board) return { ok: true };
+    this.setRace({ board });
+    for (const x of this.socks()) await this.sendRoom(x.ws, x.att);
+    return { ok: true };
+  }
+
+  /* When a group will start by itself, or that it is held, to one page:
+     after the room's own message, to a person who sits or comes back. */
+  private tellAuto(ws: WebSocket) {
+    const r = this.race()!;
+    if (r.state !== "lobby" || r.kind !== "group" || r.round !== 0 || typeof r.startsAt === "number") return;
+    if (r.hold) send(ws, { t: "wait", startsAt: 0, more: false });
+    else if (typeof r.autoAt === "number" && r.autoAt > 0) send(ws, { t: "wait", startsAt: r.autoAt, more: false });
   }
 
   /* Is this a Race now's lobby whose wait is over? Not the daily race,
@@ -532,10 +564,15 @@ export class RaceRoom extends RoomBase<Att> {
     }
   }
 
-  private onAway(ws: WebSocket, att: Att, on: boolean) {
+  private async onAway(ws: WebSocket, att: Att, on: boolean) {
     if (att.role !== "seat") return;
     this.run(`UPDATE seat SET away = ? WHERE n = ?`, on ? 1 : 0, att.n);
     this.fanout({ t: "seat", n: att.n, away: on }, att.n, ws);
+    /* A race never starts on a person whose page is out of view (release
+       tba): a seat's Ready is the page's own now, and must mean somebody
+       is there. Back in view, the race of two may start, and a group
+       counts this person again. */
+    if (!on && this.race()?.state === "lobby") { await this.maybeStart(); await this.maybeAuto(); }
   }
 
   private async onLeave(ws: WebSocket, att: Att) {
@@ -585,7 +622,41 @@ export class RaceRoom extends RoomBase<Att> {
     if (r.state !== "lobby") { this.err(ws, "closed"); return; }
     this.run(`UPDATE seat SET ready = ? WHERE n = ?`, on ? 1 : 0, att.n);
     this.fanout({ t: "seat", n: att.n, ready: on }, att.n, ws);
+    /* A group's maker who is not ready holds the race: it no longer
+       starts by itself, and Start begins it. Ready again lets it go. No
+       new message: a page from before the release has the same button,
+       and its Not ready means what it says. */
+    if (r.kind === "group" && typeof r.startsAt !== "number") {
+      const me = this.seatByN(att.n);
+      if (me && me.key === r.maker) {
+        if (!on) {
+          this.setRace({ hold: true, autoAt: 0 });
+          await this.ctx.storage.setAlarm(this.now() + LOBBY_ALONE_MS);
+          this.fanout({ t: "wait", startsAt: 0, more: false }, null);
+        } else if (r.hold) { this.setRace({ hold: false }); await this.maybeAuto(); }
+      }
+    }
     await this.maybeStart();
+  }
+
+  /* A group race starts by itself (release 983): once two are here, its
+     countdown is called AUTO_GROUP_MS after the latest person sat, with
+     everyone here, ready or not. Each arrival puts it off again, so eight
+     people who come one by one all get in. Told to every page as the
+     `wait` message a Race now has: a page from before the release pays no
+     heed to it in a friends' lobby, and still gets the start. Not a Race
+     now or the daily race, which have their own clocks, and not after a
+     first race, where Race again asks each person. */
+  private async maybeAuto() {
+    const r = this.race()!;
+    if (r.state !== "lobby" || r.round !== 0 || r.kind !== "group" || typeof r.startsAt === "number" || r.hold) return;
+    /* Two in view: somebody whose page is hidden is not waited for, and
+       is not counted. */
+    if (this.seats().filter((s) => this.isHere(s.n) && !s.away).length < 2) return;
+    const at = this.now() + AUTO_GROUP_MS;
+    this.setRace({ autoAt: at });
+    await this.ctx.storage.setAlarm(at);
+    this.fanout({ t: "wait", startsAt: at, more: false }, null);
   }
 
   /* B3: a duel starts when both seats are ready. A group race (L4) never
@@ -595,7 +666,9 @@ export class RaceRoom extends RoomBase<Att> {
     if (r.state !== "lobby" || r.kind !== "duel") return;
     const seats = this.seats();
     const ready = seats.filter((s) => s.ready);
-    if (seats.length === r.cap && ready.length === seats.length) await this.startCountdown(ready.map((s) => s.n));
+    /* Both ready, and both in view: a page that is hidden, or a phone that
+       is locked, is not a person ready to race (release 983). */
+    if (seats.length === r.cap && ready.length === seats.length && seats.every((s) => !s.away)) await this.startCountdown(ready.map((s) => s.n));
   }
 
   /* start (L4, B4): the maker of a group race begins the round once at
@@ -667,7 +740,16 @@ export class RaceRoom extends RoomBase<Att> {
     const s = this.seatByN(att.n);
     if (!s || !s.racer || s.state !== "racing") { this.err(ws, "not_racing"); return; }
     this.run(`UPDATE seat SET state = 'typed', last_at = ? WHERE n = ?`, this.now(), s.n);
-    this.fanout({ t: "fin", n: s.n, ms }, s.n, ws);
+    /* The time a racer claims as they finish is shown to the others until
+       the replayed result comes. It is never passed on as less than the
+       room itself saw pass between that racer's first position and now,
+       within the allowance a log has (TIME_ALLOWANCE_MS): a page whose
+       clock went wrong, or a false claim, cannot show a run of a
+       millisecond on anyone's screen. The result is the replay's, as ever. */
+    /* With no position ever seen from this seat, which no real page does,
+       the time since Go stands in. */
+    const seen = this.now() - (typeof s.first_at === "number" && s.first_at > 0 ? s.first_at : r.at) - TIME_ALLOWANCE_MS;
+    this.fanout({ t: "fin", n: s.n, ms: Math.max(ms, Math.round(seen), 0) }, s.n, ws);
   }
 
   private onSay(ws: WebSocket, att: Att, k: number) {
@@ -854,6 +936,19 @@ export class RaceRoom extends RoomBase<Att> {
       if (!here.length) { await closeAll("lobby_timeout"); return; }
       for (const n of here) this.run(`UPDATE seat SET ready = 1 WHERE n = ?`, n);
       await this.startCountdown(here);
+      return;
+    }
+    if (r.state === "lobby" && r.round === 0 && typeof r.autoAt === "number" && r.autoAt > 0 && !r.hold && this.now() >= r.autoAt - 50) {
+      /* A group that starts by itself (release 983): everyone here and in
+         view races, ready or not, and each page is told who was made
+         ready, since a page counts its racers by that. Somebody whose
+         page is hidden then sits this race out, and can join the next.
+         Fewer than two in view, and it waits for the next arrival. */
+      const here = this.seats().filter((s) => this.isHere(s.n) && !s.away);
+      this.setRace({ autoAt: 0 });
+      if (here.length < 2) { await this.ctx.storage.setAlarm(this.now() + LOBBY_ALONE_MS); return; }
+      for (const s of here) if (!s.ready) { this.run(`UPDATE seat SET ready = 1 WHERE n = ?`, s.n); this.fanout({ t: "seat", n: s.n, ready: true }, s.n); }
+      await this.startCountdown(here.map((s) => s.n).sort((a, b) => a - b));
       return;
     }
     if (r.state === "lobby") {

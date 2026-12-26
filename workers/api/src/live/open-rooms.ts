@@ -60,6 +60,32 @@ export async function listIfOpen(env: Env, code: string, makerId: string): Promi
 
 type Row = { code: string; handle: string; board: string; wpm: number | null };
 
+/* Race now looks here first (release 983, now.ts): the newest open race
+   that a person made, is still in its lobby with its maker or another
+   racer there, and has a seat free; never the asker's own, and never
+   across a block. Up to NOW_SCAN listings are tried, so the press costs
+   one query and at most that many calls to rooms. Every live race is on
+   the site's one word list today, so there is no language to match yet;
+   when races have languages, the board must match here. A Race now that
+   an older page asked to wait is not taken here: now.ts seats people in
+   it by its own rule. */
+const NOW_SCAN = 3;
+export async function openRaceFor(env: Env, userId: string): Promise<{ code: string; handle: string } | null> {
+  await ensureLiveOpen(env);
+  const since = new Date(Date.now() - OPEN_HOURS * 3_600_000).toISOString();
+  const rows = (await env.DB.prepare(
+    `SELECT o.code, u.handle FROM live_open o JOIN users u ON u.id = o.maker_id
+      WHERE o.made_at >= ?1 AND o.maker_id != ?2
+        AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.user_id = ?2 AND b.blocked_id = o.maker_id) OR (b.user_id = o.maker_id AND b.blocked_id = ?2))
+      ORDER BY o.made_at DESC LIMIT ${NOW_SCAN}`,
+  ).bind(since, userId).all<{ code: string; handle: string }>().catch(() => ({ results: [] as { code: string; handle: string }[] }))).results ?? [];
+  for (const r of rows) {
+    const f = await roomOf(env, r.code).facts().catch(() => null);
+    if (f && f.open && f.seats < f.cap && f.here >= 1 && typeof f.startsAt !== "number") return r;
+  }
+  return null;
+}
+
 /* GET /live/open */
 export async function openRaces(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const { user } = await requireUser(request, env, ctx);
@@ -110,6 +136,25 @@ export async function getRoomOpen(request: Request, env: Env, ctx: ExecutionCont
   await ensureLiveOpen(env);
   const row = await env.DB.prepare(`SELECT 1 FROM live_open WHERE code = ?`).bind(code).first();
   return json({ on: !!row }, request, env, { headers: NO_STORE });
+}
+
+/* PUT /live/race/<code>/board { board } -> { board } (release 990): the
+   race's maker sets its length before the first start, in its room: one
+   of the four words boards a duel can be. The open duel that names the
+   race takes the board too, so the recorded duel it falls back to, and
+   its record, are of the same length. */
+const ROOM_BOARDS = ["words-10", "words-25", "words-50", "words-100"];
+export async function setRoomBoard(request: Request, env: Env, ctx: ExecutionContext, rawCode: string): Promise<Response> {
+  assertTrustedOrigin(request, env);
+  const { user } = await requireUser(request, env, ctx);
+  await limitUser(env, user.id);
+  const code = await makerOf(env, rawCode, user.id);
+  const body = await readJsonObject(request, 256, "Too much to save.");
+  if (Object.keys(body).some((k) => k !== "board") || typeof body.board !== "string" || !ROOM_BOARDS.includes(body.board)) throw new HttpError(400, "bad_board", "A race is 10, 25, 50 or 100 words.");
+  const done = await roomOf(env, code).setBoard(body.board);
+  if (!done.ok) throw new HttpError(409, "not_open", "This race has started, so its length stays as it is.");
+  await env.DB.prepare(`UPDATE open_duels SET board = ? WHERE code = ? AND maker_id = ?`).bind(body.board, code, user.id).run();
+  return json({ board: body.board }, request, env, { headers: NO_STORE });
 }
 
 /* PUT /live/race/<code>/open { on } */

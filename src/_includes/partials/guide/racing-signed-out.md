@@ -10,7 +10,7 @@ The race is not kept, and nothing about it counts toward a rating, a record, or 
 
 ### How to join a live duel
 
-Open the duel's link and press **Join the race**. If you were given its code instead, such as ABCD-2345, enter it on [Race](/race/) under **Have a code?** and press **Join**. The site gives you a codename for that visit. You wait in the lobby, press **Ready**, and race. You can [say a phrase](/guide/say-in-a-race/) and race again.
+Open the duel's link and press **Join the race**. If you were given its code instead, such as ABCD-2345, enter it on [Race](/race/) under **Have a code?** and press **Join**. The site gives you a codename for that visit. You wait in the lobby until the race starts by itself, and race. You can [say a phrase](/guide/say-in-a-race/) and race again.
 
 ### What a live duel keeps of a guest
 

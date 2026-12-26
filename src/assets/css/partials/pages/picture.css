@@ -66,9 +66,12 @@
   .build-sheet__tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
   .picture-build__pic{height:min(11rem,24vh)}
 }
+/* The round picture is 6rem there and no less: from 96 px a picture is
+   given room for what it wears (social/person.js, LARGE), and under it
+   the things worn would lie over the name beneath. */
 /* On a phone the picture and the body stay in view while a choice below
    them is made, a little smaller, on the page's own ground. */
-@media (max-width:639px){.picture-page__preview{position:sticky;top:var(--picture-top,3.5rem);z-index:2;padding:var(--space-2) 0;background:var(--bg-0);border-radius:var(--radius)}.picture-page__body{min-height:11rem}.picture-page__body svg{height:11rem}.picture-page .picture-page__big{width:5.5rem;height:5.5rem}}
+@media (max-width:639px){.picture-page__preview{position:sticky;top:var(--picture-top,3.5rem);z-index:2;padding:var(--space-2) 0;background:var(--bg-0);border-radius:var(--radius)}.picture-page__body{min-height:11rem}.picture-page__body svg{height:11rem}.picture-page .picture-page__big{width:6rem;height:6rem}}
 .picture-page__name{font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-1);text-align:center}
 /* The tabs are the segmented control (components/segmented.css) across
    the width: each tab as wide as its name at least, so a name is never

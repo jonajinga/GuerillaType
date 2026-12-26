@@ -66,7 +66,10 @@ async function candidates(env: Env, now: number): Promise<Cand[]> {
       ORDER BY e.at DESC LIMIT 400`,
   ).bind(new Date(now - 30 * DAY_MS).toISOString(), new Date(now).toISOString().slice(0, 10), ...BOARDS).all<Cand>();
   const cands = (rows.results ?? []).filter((c) => kindOf(c.board));
-  held = { at: now, cands };
+  /* An empty answer is not held: on a service with no kept run yet, the
+     first run posted would stay out of visitors' races for five minutes,
+     and whoever asked in between would be told there is nothing to race. */
+  held = cands.length ? { at: now, cands } : null;
   return cands;
 }
 

@@ -332,6 +332,27 @@ console.log("\nG. nothing under functions/ may reach a bundler it cannot survive
        browser, held to the same rule; scripts/check-pictures.mjs checks
        its drawings. */
     "lib/og/picture.js",
+    /* A picture at an address of its own (functions/u/, /u/<handle>/
+       picture.svg; plans/avatar-engine.md, 2.6): u-picture.js draws it
+       with outfit-core.js, which lays worn things on a head by the one
+       order of layers, the heads' anchors, and a flag's place. Each is
+       plain ESM with no Node built-ins and nothing of the browser, and
+       none holds a worn thing's drawing: those are read from the site's
+       own assets. scripts/check-picture-address.mjs runs the Function and
+       holds its bundle under 40 KiB compressed. */
+    "lib/og/u-picture.js",
+    /* A head as a picture file for a link's preview: u-meta.js works out
+       its address with it. Plain ESM, importing picture.js and u-picture.js. */
+    "lib/og/head-picture.js",
+    /* The one call that draws a person (look.js, the light file: the round
+       picture alone), and the coats' furs, which are data in body.js, a
+       module with no imports. */
+    "lib/og/look.js",
+    "lib/og/body.js",
+    "lib/og/outfit-core.js",
+    "lib/og/layers.js",
+    "lib/og/depot-anchors.js",
+    "lib/og/flags.js",
     /* The characters beside the gorilla (plans/boards.md, "Characters"):
        picture.js draws them. Plain ESM with no imports, written by
        scripts/character-art.mjs; scripts/check-pictures.mjs checks it. */

@@ -155,6 +155,9 @@ for (const w of WIDTHS) {
   const ctx = await browser.newContext({ viewport: { width: w, height: 900 }, deviceScaleFactor: 1 });
   /* The announcement shows in this check, on the first day of the first line the build carries. */
   await ctx.addInitScript((d) => { window.__ttAnnounce = true; if (d) window.__ttAnnounceDay = d; }, ANNOUNCE_DAY);
+  /* Nobody sees one before a first finished run (release 956), so the
+     visitor here has one. */
+  await ctx.addInitScript(() => { try { if (!localStorage.getItem("tt:profiles")) localStorage.setItem("tt:profiles", JSON.stringify([{ id: "p1", name: "Guest", sessions: [], lifetime: { sessions: 1 } }])); } catch {} });
   const page = await ctx.newPage();
   page.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
   for (const [name, path, opt = {}] of PAGES) {

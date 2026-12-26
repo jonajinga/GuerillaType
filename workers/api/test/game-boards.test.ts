@@ -7,6 +7,9 @@ import { cipherPool, golfShortPool } from "../../../src/assets/js/games/pools.js
 import {
   GIVEN, NEXT_MS, MARK, board as cipherBoard, classicLines, dailyDispatch, dispatch, replayCiphers, seeded, sprintLines,
 } from "../../../src/assets/js/games/ciphers-rules.js";
+import { replayRace } from "../../../src/assets/js/games/game-check.js";
+import { raceText } from "../../../src/assets/js/games/word-pool.js";
+import { raceWords } from "../src/lb/race-words.js";
 import { NEXT_MS as GOLF_NEXT, course, dailyCourse, dailyScore, replayGolf } from "../../../src/assets/js/games/golf-rules.js";
 import { STORIES } from "../../../src/assets/js/games/constellations-lines.js";
 import { figureOfDay } from "../../../src/assets/js/games/constellations-day.js";
@@ -545,6 +548,51 @@ describe("the action games, held to their bounds", () => {
     const lost = await (await submit(h, { ticket: b.ticket, log: pack(events), claimed: { score: speed, ms: at, won: true } })).json<any>();
     expect(lost.accepted).toBe(false);
     expect(lost.reason).toBe("not_won");
+  });
+
+  /* A race typed as a test is (games/running-line.js): its text comes from
+     the ticket, and its speed from whole right words. */
+  describe("typed as a test is", () => {
+    const race = async (over: { lang?: string; text?: string; keys?: (text: string) => string[]; h?: unknown; score?: number; board?: string } = {}) => {
+      const { u, h } = await signIn(), lang = over.lang ?? "en";
+      const tk = await issueGameTicket(env, u.id, over.board ?? "race-easy", Date.now() - 5 * 60_000);
+      const text = over.text ?? raceText(raceWords("en")!, seeded(tk.seed)), drawn = over.lang && !over.text ? raceText(raceWords(lang)!, seeded(tk.seed)) : text;
+      const gap = hand(5), events: Ev[] = [];
+      let t = 0;
+      for (const k of over.keys ? over.keys(drawn) : [...drawn]) { t += gap(); events.push([t, k, k === "\b" ? "-" : "r"]); }
+      const rep = replayRace({ text: drawn, events: events.map(([a, k]) => [a, k]), how: (over.h ?? {}) as any });
+      const speed = Math.round(rep.credit / 5 / (rep.ms / 60000));
+      return { rep, res: await (await submit(h, { ticket: tk.ticket, log: { ...pack(events), v: 3, h: over.h ?? {} }, claimed: { score: over.score ?? speed, ms: t, won: true, lang } })).json<any>(), speed };
+    };
+    it("takes a clean race on its ticket's own text, in English and in Spanish", async () => {
+      for (const lang of ["en", "es"]) { const r = await race({ lang }); expect([r.res.accepted, r.res.computed.score]).toEqual([true, r.speed]); }
+    });
+    it("refuses a text the ticket did not give", async () => {
+      const r = await race({ text: Array(40).fill("aaaa").join(" ") });
+      expect(r.res.accepted).toBe(false);
+    });
+    it("counts a word left wrong for nothing, and one put right in full", async () => {
+      const left = await race({ keys: (t) => ["#", ...[...t].slice(1)] }), fixed = await race({ keys: (t) => ["#", "\b", ...t] });
+      expect(left.res.accepted).toBe(true);
+      expect(left.rep.credit).toBeLessThan(left.rep.rights);
+      expect(fixed.res.accepted).toBe(true);
+      expect(fixed.rep.credit).toBe(fixed.rep.rights);
+    });
+    it("counts no win for a text typed on past the other car's finish", async () => {
+      const r = await race({ board: "race-pro" });
+      expect(r.rep.done && r.speed < 100).toBe(true);
+      expect([r.res.accepted, r.res.reason]).toEqual([false, "not_won"]);
+    });
+    it("reads the keys by the person's own settings", async () => {
+      const r = await race({ keys: (t) => ["#", ...t], h: { stop: "letter" } });
+      expect([r.res.accepted, r.res.computed.score]).toEqual([true, r.speed]);
+    });
+    it("refuses a speed that is not the text's, and a language with no list", async () => {
+      expect((await race({ score: 200 })).res.reason).toBe("mismatch");
+      const { u, h } = await signIn(), tk = await issueGameTicket(env, u.id, "race-easy", Date.now() - 5 * 60_000);
+      const none = await (await submit(h, { ticket: tk.ticket, log: { t: [900], k: "a", r: "r", v: 3 }, claimed: { score: 60, ms: 900, won: true, lang: "zz" } })).json<any>();
+      expect(none.accepted).toBe(false);
+    });
   });
 });
 

@@ -60,6 +60,9 @@ export const getMyRaces = (since) => apiFetch(`/live/mine${since ? `?since=${enc
 /* Open races (release 549): the list, the lobby's Open race and Make my races open. */
 export const getOpenRaces = () => apiFetch("/live/open", { quiet: true });
 export const getRoomOpen = (code) => apiFetch(`/live/race/${enc(code)}/open`, { quiet: true });
+/* PUT /live/race/<code>/board { board } -> { board } (release 990): the
+   maker sets the race's length in its room, before the first start. */
+export const setRoomBoard = (code, board) => apiFetch(`/live/race/${enc(code)}/board`, { method: "PUT", body: JSON.stringify({ board }) });
 export const setRoomOpen = (code, on) => apiFetch(`/live/race/${enc(code)}/open`, { method: "PUT", body: JSON.stringify({ on: !!on }) });
 export const getOpenSwitch = () => apiFetch("/live/open-switch", { quiet: true });
 export const setOpenSwitch = (on) => apiFetch("/live/open-switch", { method: "PUT", body: JSON.stringify({ on: !!on }) });

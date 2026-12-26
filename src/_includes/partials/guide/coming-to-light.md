@@ -32,7 +32,7 @@ The three drawings on the start screen choose how the picture comes up. The choi
 
 ### Clear lines and soft ones
 
-A wrong key is counted and not typed. A line with no wrong key leaves its part sharp. A line with a wrong key leaves it soft. At the end the whole picture is sharp either way, unless you ask for the blur to stay, and the round's last screen says how many lines were clear. Your profile keeps the most you have had clear in one telling.
+You type and correct as in a test, by your own [settings for mistakes](/guide/mistakes/). A line with no wrong key leaves its part sharp. A line with a wrong key leaves it soft, even if you put it right. At the end the whole picture is sharp either way, unless you ask for the blur to stay, and the round's last screen says how many lines were clear. Your profile keeps the most you have had clear in one telling.
 
 ### Keep mistakes blurred
 
@@ -41,7 +41,7 @@ A wrong key is counted and not typed. A line with no wrong key leaves its part s
 - **Correct** brings each word back in its sentence. Type it, and its part grows clear. With the last one, so does the whole picture.
 - **See it clear** shows the whole picture at once, without that.
 
-A word is one to correct if a wrong key was pressed in it, since a wrong key is never typed here and there is nothing to delete. Your score, your best, and the day's result are settled before you go back, and going back changes none of them.
+A word is one to correct if a wrong key was pressed in it, even if you put it right as you went. Your score, your best, and the day's result are settled before you go back, and going back changes none of them.
 
 ### The whole picture, at the end
 

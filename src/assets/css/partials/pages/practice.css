@@ -898,7 +898,9 @@ html[data-quiz] .tt-quiz[hidden]{display:block;visibility:hidden}
 /* A recording's row (the owner, December 20, 2026): the name takes the
    whole first line, and "Recording" stands under it, beside the speed,
    so a codename never breaks inside the word or runs under the mark. */
-.place-list__row:has(> .live-rec) > .place-list__place{grid-row:1 / span 2}
+/* The place stands beside the picture, on the row's first line, as in
+   every other row; it stood between the two lines, 14 px lower. */
+.place-list__row:has(> .live-rec) > .place-list__place{grid-row:1;align-self:center}
 .place-list__row:has(> .live-rec) > .place-list__who{grid-column:2 / 4;grid-row:1}
 .place-list__row:has(> .live-rec) > .place-list__figures{grid-column:3;grid-row:2}
 .place-list__row:has(> .live-rec) > .place-list__more{grid-column:4;grid-row:1 / span 2}

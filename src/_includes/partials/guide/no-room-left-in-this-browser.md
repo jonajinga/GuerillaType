@@ -4,7 +4,7 @@ Your browser limits how much a site may keep. When GuerillaType's data fills tha
 
 ### The message that tells you
 
-After a run, the results card says "This browser has no room left for GuerillaType's data, so this was not saved. Export a backup in Settings, then delete a profile you no longer need." Other places say it shorter, such as "Not saved: this browser has no room left."
+After a run, the results card says "Not saved: this browser has no room left for it. Export a backup in Settings, then delete a profile you no longer need." Other places say only the first sentence.
 
 ### Make room
 

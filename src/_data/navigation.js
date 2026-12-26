@@ -301,7 +301,15 @@ const sections = [
     label: "Compete",
     everything: "Everything in Compete",
     panelCols: ["Head to head", "Leaderboards", "Games"],
-    /* Ranked runs first, as choices: a press starts the run. Signed out
+    /* Play (plans/competing.md, release 1): one press to a rated text of
+       the kind last typed rated, a medium quote at first. Signed out it
+       is the same kind of text unranked (`unranked`), as the choices
+       below are. nav.js writes the remembered kind into the address.
+       On Compete's page only (`pageOnly`): the header's panels are one
+       height (release 188), and Compete's is full; there the P key is
+       Play (shortcuts.js). */
+    first: { id: "play", label: "Play", href: "/practice/?ranked=quote-medium", unranked: "/practice/?mode=quote&quote=medium", icon: "play", pageOnly: true },
+    /* Ranked runs next, as choices: a press starts the run. Signed out
        the same test starts unranked, and one quiet line offers to sign
        in (`join`); nothing waits on it. A choice is its words, the
        ranked run's address, and the same test unranked, which nav.js

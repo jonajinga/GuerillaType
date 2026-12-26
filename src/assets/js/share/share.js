@@ -501,7 +501,7 @@ async function onDeleteShort() {
     const mod = await import("../util/modal.js");
     ok = await mod.confirmModal({
       title: "Delete this link?",
-      message: "The run is deleted from this site and the link stops working, everywhere within a minute. This cannot be undone.",
+      message: "The run is deleted from this site and the link stops working, everywhere within a minute. The run stays in your stats. This cannot be undone.",
       confirmLabel: "Delete link",
       danger: true,
       typed: "delete",

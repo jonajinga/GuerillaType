@@ -18,6 +18,154 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Paused card stands whole in a short arena: its buttons side by side, its name over them, and it scrolls where the keys are made very large. It was cut at the top at 320 by 568 and at 844 by 390, and lay over the layout's name and Close.
 - Gate: `touch-keyboard`, sections A and F: the letters of 40 languages, a race begun by touch in each, the other games in another alphabet, and the card at five sizes.
 
+## The sync card keeps its reason (2026-12-26)
+
+- When a profile is removed because it was deleted on another device, the card's sentence stays, though the same cycle's upload comes a moment later. "1 uploaded" used to take its place, which `sync-e2e` saw on a busy machine.
+- The rank's patch shows beside the whole body in You's head while a nameplate is worn. It was drawn on the round picture, which has been hidden there since the body stands alone; `one-insignia` found it.
+- `game-typing`, `game-sounds`, and `small-details` ask only for a page's head when they want to know whether it is there. A whole page left unread could end the check halfway with an error of the fetching code.
+- `raceText` (games/word-pool.js) looks back over fewer words when a list holds twelve different ones or fewer. It drew without end there, and the page stood still; `touch-keyboard` found it with its made-up lists. No draw from a real list changes.
+- `auto-advance` asks for the present words of the hint about a physical keyboard.
+
+## Release 994: a finished run never reads 900,000 wpm (2026-12-25)
+
+- Seen once in the live gate, on three pages at once: each page's own row read 900,000.00 wpm at the end of a race, and no result came. The coordinating session took it for a clock read wrongly. It was two things, neither a clock.
+- The figure. Between a racer's last key and the page's finish, the row's time was the result's, which did not exist yet, taken as 0 and held up to one millisecond (`myWpm` in `pages/live-run.js`). Fifteen words in a millisecond are 900,000 a minute. It is now the run's own span, first key to last, until the result comes, so it is never less than the keystrokes' span. Usually the gap is a few milliseconds and nobody sees it.
+- Why no result came. Each of the three runs was refused by the site's own check against typing that does not look like a person's, which ends the race for that person with "Not sent" and no row of buttons, by design. The gate's scripted keys can bunch together when the machine is busy, and then they look like a machine's. Made to happen again by hand with one page; with three it was seen once in four whole runs. The gate's check now prints each page's verdict, so the next such failure names itself.
+- No speed is shown for a run's first half second, in any row: a speed so far is noise there.
+- The room passes on no finishing time shorter than it saw pass itself between a racer's first position and their finish, within a log's allowance of two seconds, or since Go for a seat that never sent a position (`onDone` in `live/room.ts`). A page with a wrong clock, or a false claim, cannot show the others a run of a millisecond. The result was always the replay's, and a log shorter than the room saw was already refused (B8); neither changes.
+- `live` holds, in a three-racer race, that no speed a race's list ever shows is past 400 wpm and that a finished run's time is never less than its keystrokes' span; the Worker test holds the room's bound. Honest note: while looking, a first measure of "5,961,500 wpm" in a run's first instant was this session's own misreading (a codename's last digits ran into the speed), and is not a fault of the site.
+
+## Release 993: one way of drawing a person, and the coat with the picture (2026-12-25)
+
+- The pages' own round pictures are drawn by the one call (`lib/og/look.js`, `drawLook`), as the coordinating session asked once the body's release 3 had joined: there is no second way of drawing a person. `social/person.js` (every disc of a person, plain and dressed), `social/you-button.js` (the header's picture), and a new `social/my-look.js` (you wearing something: the try-on, the Shop's cards, a trade, your room) all hand a look to it: the picture, what is worn, the flag where it flies in the picture, and the body, whose coat the head takes.
+- The call is in two files so that no page grows. `look.js` is light and draws the round picture; every page that shows a person loads it, and it loads none of the body's modules. `look-figure.js` has the same call and draws the person's own body and the games' figure as well. A body's value passes through a look whole, whatever its version.
+- The coat reaches a drawing in one of two ways. On a page the drawing is marked with its coat and the styles give the fur for the ground, as the body's release made it, so a kept drawing is right in both themes. Where no page's styles reach, the head is drawn in the coat's fur: the file Download saves, in the fur for the ground the page has, and the address `/u/<handle>/picture.svg`, in the deep fur on the light paper and the pale one with `?theme=dark`. The address reads the body the public profile's answer names, under the same switch as what is worn. Its tag follows the coat.
+- The heads for link previews stay in the plain coat, as decided.
+- The Function's part is 24.3 KiB compressed, of 40 allowed; the coats' furs are the one thing it takes from `body.js`.
+- `person-look` holds that the disc, the header's picture, your own look, the try-ons, and the saved file are drawn by the one call and no other way, and that the coat is marked or drawn in its fur. `picture-address` holds the coat at the address in both themes.
+- Still drawn their own way, since none is a round picture of a person: the tiles of choices on Your picture, the body and the builds, the camp's figure and the friends at its fire, the games' figures, and the share card.
+
+## Release 992: the run just above (2026-12-25)
+
+- `plans/competing.md`, release 2. A ranked run's card said the place and what the rating gained, and left the person to open the board to learn who was next.
+- The account service answers a posted run with the entry just above it on the window the card shows, this week's for a test (`lb/routes.ts`, `applyRun`, `above`): its codename and speed, by one query, never someone the person blocked, and nothing for first place. No migration.
+- The card says it in the boards' own words for a gap, "1.20 wpm from QuietOtter." (`lb/standing.js`, `aboveLine`), as a third sentence of the line under the figures, which keeps its room so that nothing moves.
+- Race stands after See the board and opens that run's recording on the same text, as a board's Race does (`/r/?race=1`): practice, sent to no board. It is there only when the answer came with the card, so no button arrives late. A refusal is said on the card and the button can be pressed again. A presses it; R is kept for the racing plan's Race now.
+- Not built: typing the same text again. A ranked text is drawn by the service each time, so that needs the quote's own board.
+- Gates: `results-ranked`, section G. Worker: one test in `lb.test.ts`.
+
+## Release 991: Play (2026-12-25)
+
+- `plans/competing.md`, release 1. The owner asked for one press from any page to a rated run. From the phone's bar it is now two, Compete and then Play; with the P key, and from a results card, it is one.
+- Compete's page opens with Play, its first step (`navigation.js`, `first`, `pageOnly`), where the link to Ranked runs stood, so the page's words and controls are no more than before; Ranked runs is still in the header's panel, on Everything in Compete, in search, and at its address. The header's panels are one height (release 188) and Compete's is full, so Play is not there.
+- Play is `/practice/?ranked=` and the kind this browser last typed ranked (`nav-current.js`, `playAddress`; `gt:play`, written by `pages/ranked-run.js`), a medium quote at first. A text fixed for a day, a week, or a year, the weekly hour, and one quote's own board are not remembered. Signed out, it is a medium quote unranked.
+- P (`shortcuts.js`) is Play on a page with no test and on a results card. On a page whose keys belong to a test it types. It follows Turn off the one-key shortcuts, is in the list of shortcuts, and is not in a child's place or the build without accounts.
+- No change to the account service.
+- Gates: `play` is new, in both builds. `menu-coverage` and `menu-subtext` know a first step of a page alone; `signin-button` counts the nine choices.
+
+## Release 990: Make a race, in one press (2026-12-25)
+
+- The second part of making and joining in one press (plans/racing.md, RC2). Until now Make a race on the Race page opened the Duel sheet, where Anyone with the link made a race of two, and Copy link was a third press in its room.
+- One press makes the race: a group race of up to eight seats on 25 words (`makeOpenDuel`, `makeLiveGroup`, in `pages/race-page.js`), and goes to its room. The link is copied in that same press, since a browser lets a page copy only inside a press; the room says "Link copied." once. On a phone the room's Share is its one black button while the maker is alone. If the race cannot be made, the Duel sheet opens as before.
+- A group, and not a race of two, because a link sent to friends reaches more than one. It starts by itself ten seconds after the latest person sat (release 983), and is listed under Open races unless its maker turned that off, so Race now seats people in it.
+- Nothing a person could do yesterday is lost (the coordinating session, December 25, 2026). Asking chosen friends moved into the room, where the link stands: Ask friends, a quiet row under the invite for a maker who is signed in and has a friend, opens the friends' list the sheet had, the ones on the site now first, and a press sends the same notice (`live/ask-friends.js`, `POST /live/race/<code>/ask`). The race's length is chosen in the room too: Words, under This race, 10, 25, 50 or 100, before the first start (`PUT /live/race/<code>/board`, `setBoard` in `live/room.ts`); every page is sent the room again, which pages from before the release understand, and the open duel that names the race takes the length.
+- The gate now holds in a browser what release 983 pinned only in the source: the bell is asked for once when a racer sits while the page is out of view (`window.__ttCalledBack`), and no page ever asks to be allowed notices.
+- The service gains one route and no migration.
+## Release 989: three small things in races (2026-12-25)
+
+- From the look at releases 976 to 978. A visitor's Race now still drew its list of seats for 0.17 to 0.44 s before the text: `live/solo-race.js` gives a start three seconds on, the countdown itself, so the room's rule (a start that is due) did not apply; a visitor's race now never draws the list (`nowLobby` in `pages/live-run.js`), and `live` holds it.
+- On the Race page the headings Online now and Races to watch stood 0 px under the card above them: only the code's field left room under itself. Each list now does, 16 px, at both widths.
+- In a result on a phone the place number of a recording's row stood about 14 px lower than the picture beside it, between the row's two lines; it stands on the first line, centered on the picture.
+
+## Fewer words (2026-12-25)
+
+- Three ways of saying that a browser is full are one, "Not saved: this browser has no room left for it.", with the same advice after it where there is room for advice; and deleting a shared run says the same from the results card as from Stats. The guide quotes the sentence as it stands.
+- The word count no longer reads a list of languages by their codes as words.
+
+## Release 988: a person's link shows the person (2026-12-25)
+
+- Release 3 of `plans/avatar-engine.md`, its last part, as the coordinating session decided: the heads as PNG, on the data host and not in the deploy, each named by its id and a version, with the present card where a head is missing.
+- `npm run head-pictures-draw` draws each of the 630 heads the site can draw (six characters, ten faces, nine bandanas, and the gorilla's whole mark) as a card of 1200 by 630: the head, large, on the light theme's paper, with no words. What is worn is not on it. All 630 take under a minute and 18.7 MB. They are made in the picture library's folder (`.cache/pictures/assets/img/pictures/heads/`), outside the repository and the deploy, and `r2-sync` sends them with the library, with no change to it.
+- A file's name is the picture's id and a tag of the card's own drawing, so a head that is redrawn has a new file by itself. The old file is left in the bucket, as the library's pictures are, so a preview somebody kept still finds it.
+- `lib/og/u-meta.js`: a public profile's preview names the person's head as its picture, where the build says the heads are on the data host and the picture is a drawing. The page's Function works the name out by drawing the card and taking its tag, so no list of names rides in the Functions' bundle. No picture, a background, a cover, a missing profile, and one that could not be asked for keep the site's card.
+- The build says the heads are there by one constant in the repository, `HEAD_PICTURES_ON` in `lib/data-origin.js`, beside the data host's own, and only in a build that names a data host. It is true from this release, whose heads were uploaded before it shipped. The order for shipping is: `npm run head-pictures-draw`, then `npm run r2-sync`, then the constant turned to true in the commit that ships. After a head is redrawn (`art-pins` says so), draw and sync again before the push.
+- `head-pictures` holds the names, the card, the preview's rule, the setting, and that no such file is in the repository or the site.
+
+## Release 987: your own character at the camp (2026-12-25)
+
+- A fault of release 977, found on the live site by the coordinating session. A person who never chose a picture is the character their profile's id draws, but the camp at the foot of the page asked for a person's own drawing (`foot/mine.js`) only when `preferences.picture` was set. So a seeded chimpanzee or orangutan saw a gorilla by the fire, in the right bandana. `foot/camp.js` now asks by the picture shown: it works that out itself from `util/default-picture.js`, which has no imports, so a first visitor with no stored profile still loads nothing more, and neither does somebody whose profile draws the gorilla with the original face, who is the scene's own gorilla.
+- Five more places read `preferences.picture` itself and drew the gorilla for somebody who never chose: the try-on (`social/thing-pics.js`), the Shop's cards (`panels/depot.js`), the Shop's room things (`panels/depot-quarters.js`), Trades (`panels/trading-post.js`), and Your room (`pages/quarters-page.js`, the picture and the bandana's color). Each reads `shownPicture` now. The share link and the public summary already worked the default out, and the header reads the profile as it should.
+- The camp's bandana for the scene's own gorilla keeps to the rule of release 981: a page that began with nothing stored changes nothing until the next page.
+- `footer` holds a seeded chimpanzee and a seeded orangutan at the fire, with nothing written to the profile, and that the gorilla with the original face loads nothing more.
+
+## Release 986: your picture wears your coat (2026-12-25)
+
+## Release 985: your picture as a file, and its address to copy (2026-12-25)
+
+- Release 3 of `plans/avatar-engine.md`, its second part, as the coordinating session decided: Your picture offers the picture as a file and its address to copy, in one release, in words the site already has.
+- Download, a row under More: the round picture with what it wears, drawn in the browser in the ink and paper the page has now, as a PNG of 512 px, or as the SVG where a browser will not make the PNG. Nothing is sent. A country flag is left out. It is hidden for No picture and for a background or a cover.
+- Copy link, a row under More, in the build with accounts: the address `/u/<handle>/picture.svg` (`lib/og/u-picture.js`), copied, with "Copied" beside it for a moment. It is shown only to somebody signed in whose public page is on and whose open profile speaks for the account, since the address answers only then.
+- Both rows are under a tab that is closed when the page opens, and "Download", "Copy link", and "Copied" were strings of the interface already, so the calm ceilings and the count of words stand.
+- `pictures` holds the rows: the file's name, form, and size, that nothing is sent to make it, the copied address, and that each row hides when it has nothing to give.
+
+## Release 984 (game line): running text in the games is typed as a test is (2026-12-25)
+
+- Typing Race, Fireworks, Star by Star, World by World, and Coming to Light share one line, `games/running-line.js`, read by the test's own class (`engine/word-line.js`): a wrong key is typed, a slip spoils only its own word, and Stop on error, Delete on error, Backspace, Lock words typed right, and Strict matching do what they do in a test. The games of separate targets go on waiting at a mistake.
+- Decided by the coordinating session in the owner's place. The race's speed is the test's own, whole right words. The car stands where that count stands, so a word left wrong takes it back, and whoever is ahead when the text ends has won. In Star by Star's day a word waits until it is right, whatever the person's settings are, so that every line ends right and nobody gains time from a mistake. In Fireworks a dud stays a dud.
+- A race's text is drawn from its ticket, and the account service types the round's keys again on it, by the settings the round's log carries. The race's old rule is taken only from tickets given before `RACE_OLD_UNTIL` (`games/game-check.js`); set it to two days after the release.
+- The owner, December 25, 2026, when asked whether Typing Race should let you finish your text after the other car wins: "yes, let typing race finish the text too". The ghost crosses, is cheered, and drives on out of sight; the photograph is of that moment, painted only when your own race is over, since painting it under the typing would hold a key up. You type on, the music eases and closes with your last letter, and the card says how many seconds behind you were. Somebody who stops typing after that is let go in 15 seconds. The race of two and the live races already let everyone finish.
+- No race is easier than it was. The same typist, by the old rule at its quickest and by the new one, over 2,000 texts: 60.00 and 60.00 wpm clean; with a slip in 30 letters, 58.38 before, and 56.83 with the slips put right or 50.00 with them left. No text gave more by the new rule. `game-typing` holds it.
+
+## Release 983: a room starts by itself (2026-12-25)
+
+- Nobody presses Ready. Until now a race of two began when both had pressed it, and a group when its maker pressed Start after two had; a person sent to a lobby whose maker had wandered off waited for a press that never came.
+- A seat is ready as it is taken: the page says so to the room as it sits (`onRoom` in `pages/live-run.js`). So a race of two starts when the second racer's page arrives, by the room's own old rule, with the countdown of five seconds every race has. A friend's link leaves all the time the friend needs: a room with one person in it waits, as before, for up to 15 minutes.
+- A group race starts by itself (`maybeAuto` in `live/room.ts`): once two are there, its countdown is called 10 seconds after the latest person sat (`AUTO_GROUP_MS`), with everyone there, ready or not. Each arrival puts it off again, so eight who come one by one all get in. Its maker has Start, to begin sooner, and Hold, after which only Start begins it. Ten seconds, because a group is gathered by a link sent to several people, and the second to arrive is rarely the last; five would shut the third out, and thirty is a wait.
+- No new message. The room tells every page the time with the `wait` message a Race now had, and a hold as that message with a time of 0; a maker's Hold is their own Not ready. A page from before the release takes no notice of `wait` in a friends' lobby, still has its Ready button, and is made ready by the room when the race starts, which it is told by the `seat` message it always had. Driven both ways: old pages with the new service start a race of two on their own Ready presses and a group by itself in 14.5 s; the new page with the old service starts a race of two by itself and a group on its maker's Start.
+- A maker alone sees "The race starts when a second racer sits.", the invite as the page's one black button, and two quiet ways not to wait: Race now, against recordings, and Type it now. A seat's row no longer says Ready or Not ready.
+- Carried from the release before, where it was held back until a room could start by itself: Race now looks first for a person's open race (`openRaceFor`, `live/open-rooms.ts`): the newest of up to three listings made by somebody else, with no block between, whose room is in its lobby with a racer there and a seat free. It answers with that race's code and `open`, its maker's codename; the Race page says "You are joining a race <codename> made." and goes to its lobby, where the maker starts it. One query and at most three calls to rooms; no new seat rule and no migration. Only when there is none does it race recordings. So Make a race, left open, is the way to wait for people.
+- An automatic Ready must mean somebody is there (the coordinating session, December 25, 2026): a maker who has waited eight minutes has gone to another tab. The room starts no race on a seat that is away (`maybeStart`, `maybeAuto`, `onAway`), by the `away` message pages have always sent on a visibility change, and a page that sits while hidden sends it at once. A race of two waits until both are in view; a group counts only seats in view, and one hidden when the countdown is called is not a racer, which every page counts the same way, its own seat included. The person away is called back when a racer sits: the tab's title until the page is looked at, the site's bell where key sounds are on, a notice only where notices were already allowed. A browser may hold back the bell from a hidden tab, and many phones show no notice from a page; the title and the waiting racer's Race now always work. The one who waits reads "<codename> is away. The race starts when they are back.", with Race now beside it, signed in or out.
+- Measured: from a guest opening a race's link to the first key, 5.6 s and no press; it was two presses and a wait for the other person's.
+- Found by the gate: the service held its choice of recordings for visitors for five minutes even when it was empty, so on a service with no kept run yet the first run posted stayed out of visitors' races, and a visitor was told there was nothing to race (`live/guest-race.ts`). An empty answer is no longer held.
+- `live` and the Worker's `live.test.ts` hold the new rule; the guide's articles on live duels, group races, watching, and racing signed out say it.
+
+## One format for what is drawn of a person (2026-12-25)
+
+- Release 2 of `plans/avatar-engine.md`, its second half. Nothing a visitor sees, and no pinned drawing moves: no drawing code was changed.
+- `lib/og/definition.js`: a head and a worn thing were kept in shapes of their own. A definition is one shape for both: an id, the format's version, a kind, the grid, its layer in the one order, the place on a head it moves with, the heads it fits and those with a drawing of their own, the sizes drawn apart, the colors it paints with, and its parts or its markup. It describes only what is drawn today.
+- The kits still make every drawing. Their output is read into the format: 6 heads and 114 worn things, from the catalog and from each item's own file.
+- Colors are in the data now. A definition names the roles it paints with (ink, paper, hair, skin, band), which follow the theme or the person, and the colors that are its own. `definitions` proves the two lists are exactly what a drawing paints with: 513 colors of their own across what is worn. This is the ground release 4 stands on.
+- `definitionFaults` is one set of rules for all of it, and refuses a script, a handler, or a file from elsewhere in a drawing.
+- Not done: the kits do not yet write the format's fields into their own output, and Shop portraits, room things, keyboards, ribbons, and badges are not in the format.
+
+## A picture at an address of its own (2026-12-25)
+
+- Release 3 of `plans/avatar-engine.md`, its first half: `/u/<handle>/picture.svg` answers with the picture a public profile shows, with what it wears, as one SVG, drawn by the site's own code and held to the byte against what the pages draw.
+- Where it lives. It was first built as a route of the account service, which then had to carry the drawings of every worn thing: 116 KiB compressed of a bundle with 363 left under its ceiling. The coordinating session asked for 40 or less. It now lives in the site's own Function beside the profile page (`functions/u/[[handle]].js`, `lib/og/u-picture.js`) and costs the account service nothing: the public profile's answer already names the picture and what is worn and held, so no route was needed at all. The account service is as it is on the train.
+- The figures, each bundled and compressed: the whole catalog of worn drawings, 93 KiB; the drawing code with the one call and the body's modules, 34; the drawing code alone, 20. The Function takes the last, and reads each thing worn from its own file among the site's assets (`/assets/js/og/depot-items/<id>.js`), a few at most. A thing whose file cannot be read is left off.
+- Who is shown is exactly who the public profile shows, because this reads that very answer. A profile that is off, a handle that is nobody's, No picture, and a background or a cover all give the same 404. What is worn shows only while Show what I wear is on and the account holds the thing. A child's place has no account, so nothing of one is here.
+- A picture in an `<img>` cannot follow the site's theme, so it is drawn on its own paper in the light theme's ink, or the dark one's with `?theme=dark`; `?size=` from 16 to 512. A country flag is left out, since its cloth is a file an `<img>` may not load.
+- The answer carries a tag made from what is drawn. An address that names it (`?v=`) may be kept for a year; any other for five minutes.
+- `picture-address` holds all of it, and runs the Function with stand-ins for the assets and the account service. `share-page` lets the Function import the five plain modules it needs, none of which holds a drawing of a worn thing.
+- The privacy page says nothing new: the picture is the one the public profile already shows, under the same switch.
+- Not in this release: Your picture offering the address to copy and the picture as a file; and the heads as PNG for link previews, on the data host.
+
+## One record of a look, one order of layers, one call (2026-12-25)
+
+- Release 2 of `plans/avatar-engine.md`, its first half. Nothing a visitor sees, and no pinned drawing moves.
+- `lib/og/look.js`: everything a picture of a person shows, as one short value: `l1~<picture>~<body>~<worn>~<flag>`. The body's value is carried whole and read only by its own module, so a later version of a body passes through untouched. A value this build cannot read is nothing, never half of what somebody chose. What is earned (a rank, ribbons), the plate, the keyboard, and the room stay with their own modules for now; the version says which parts a value has.
+- `drawLook(artOf, look, { surface, size })` is the one call: the round picture, the person's own body, or the figure that acts in the games. It hands each to the module that draws it today, so the result is the same to the byte; `person-look` proves that for 342 pictures, the body, and four views of the figure.
+- `lib/og/layers.js` is the one order of layers, back to front, as data. `outfit-core.js` lays the frame, the face, the hat, and the neck down by it, where the order was written out in code. `art-pins` held every drawing through the change.
+- `lookLabel` gives a look its spoken name as a list: the picture's name, then each thing worn.
+- No page calls the one call yet. The pages that draw a person (`social/person.js`, `social/you-button.js`) are being changed by the session that builds the body; they move to the one call after its release joins, and the picture at an address (release 3) is the first to use it.
+- The gate is `person-look`. It was first written under the name `look`, over the file of the gate that holds the look-and-feel preferences; that gate's file is restored as it was on the train, byte for byte, and no branch that was joined ever lacked it.
+
+## Release 982: room for what your picture wears (2026-12-25)
+
+- A fault of release 968, which `npm run gear-room` held and I had not run. On a phone the round picture on Your picture was made 5.5rem, 88 px, when the body came to stand beside it. A picture under 96 px is given no room for what it wears (`social/person.js`, `LARGE`), so a canteen or a map tube lay over the name beneath: 180 crossings at 320 px. The round picture is 6rem there now, and is given its room.
+- On You, where the picture is the character's head, the body stands in its place and the disc is hidden, so the gate found no picture to measure. The gate now dresses the body there, as the page draws it, and holds that the body's own paint covers no line of text.
+- Both builds: gear-room passes, with pictures, you-picture, calm, and the rest of the page's gates.
+
 ## Release 981: Surprise me (2026-12-25)
 
 - Release 1b of `plans/avatar-engine.md`: the seed made into a pleasure. Your picture has an icon button at the corner of the preview. One press gives another character, another face, and another bandana than the picture has now, from the free choices on the page, and saves it as any choice is. The preview answers with a short spring, still with motion off.

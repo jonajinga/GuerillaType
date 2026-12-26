@@ -19,7 +19,7 @@ export const PROFILE_ROUTES = [
   ["PUT", /^\/(partner|rival)\/day$/, "count"],
   ["POST", /^\/lb\/(games\/|sequences\/)?submit$/, "count"],
   ["POST", /^\/lb\/(games\/|sequences\/)?ticket$/, "act"],
-  ["PUT", /^\/me\/(picture|flag|worn|rank)$/, "act"],
+  ["PUT", /^\/me\/(picture|flag|worn|body|rank)$/, "act"],
   ["PUT", /^\/groups\/(time|reading\/progress)$/, "act"],
   ["PUT", /^\/together\/progress$/, "act"],
   ["POST", /^\/duels(\/standing|\/daily\/run|\/open\/[^/]+\/(run|rematch|accept|pass)|\/open|\/[^/]+\/(run|accept|rematch))?$/, "act"],

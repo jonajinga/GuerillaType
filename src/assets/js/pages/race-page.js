@@ -254,6 +254,9 @@ function setUpSolo() {
     }
   };
   b.addEventListener("click", () => go());
+  /* From a room where the other racer is away (release 983,
+     pages/live-run.js): /race/#now presses Race now. */
+  if (location.hash === "#now") { history.replaceState(null, "", location.pathname); go(); }
   /* The last race's Race again met the check: carry on here. */
   if (new URLSearchParams(location.search).get("check") === "1") go(true);
 }
@@ -272,6 +275,10 @@ function setUpMake() {
       let wpm;
       try { const m = await import("../social/my-average.js"); wpm = m.browserAverage ? m.browserAverage() : undefined; } catch { wpm = undefined; }
       const r = await lv.raceNow(wpm);
+      /* A person's open race, if one is waiting (release 983): said here,
+         and its lobby shows who is in it. Otherwise recordings, each
+         marked Recording in the race. */
+      if (r && typeof r.open === "string" && r.open) status.textContent = `You are joining a race ${r.open} made.`;
       location.assign(`/practice/?live=${encodeURIComponent(r.code)}`);
     } catch (e) {
       b.disabled = false;
@@ -279,9 +286,33 @@ function setUpMake() {
       status.textContent = lv ? lv.liveErrorText(e) : "That did not work. Try again.";
     }
   });
+  /* From a room whose maker would rather not wait (release 983,
+     pages/live-run.js): /race/#now presses Race now for them. */
+  if (location.hash === "#now") { history.replaceState(null, "", location.pathname); $("race-now").click(); }
+  /* Make a race, in one press (release 990; plans/racing.md, section 3):
+     the race exists at once, a group race of up to eight seats on 25
+     words, and this press goes to its room. Its link is copied here, in
+     the press itself, since a browser lets a page copy only then; the
+     room says "Link copied." and has Share. What can be chosen is chosen
+     in the room. If the race cannot be made, the Duel sheet opens as it
+     did, where a recorded duel can still be made. */
   $("race-make").addEventListener("click", async () => {
-    const { openDuelSheet } = await import("../social/duel-sheet.js");
-    openDuelSheet({ words: 25, live: true });
+    const b = $("race-make"), status = $("race-now-status");
+    b.disabled = true;
+    try {
+      const [lv, ib, od] = await Promise.all([import("../net/live-api.js"), import("../net/inbox-api.js"), import("../social/open-duels.js")]);
+      const made = await ib.makeOpenDuel("words-25");
+      await lv.makeLiveGroup(made.code);
+      let copied = false;
+      try { await navigator.clipboard.writeText(od.duelUrl(made.code, location.origin)); copied = true; } catch { /* the room has Copy link */ }
+      try { if (copied) sessionStorage.setItem("gt-live-copied", made.code); } catch { /* the room says nothing of it */ }
+      location.assign(`/practice/?live=${encodeURIComponent(made.code)}`);
+    } catch {
+      b.disabled = false;
+      status.textContent = "";
+      const { openDuelSheet } = await import("../social/duel-sheet.js");
+      openDuelSheet({ words: 25, live: true });
+    }
   });
 }
 

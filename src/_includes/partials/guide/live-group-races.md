@@ -4,7 +4,7 @@ A group race is a live race for up to eight people on one text. You choose two t
 
 ### Start a group race
 
-With **Live** on, **Duel** on a words test's results card opens the sheet. **Race several friends** lets you choose two to seven friends, and **Make the race** opens a lobby for up to eight seats, you included. Each friend you choose gets a notice, "asks you to race now", with **Join**. A friend who could not be asked is named on the lobby, and the link is there to share. **Make a race**, on [Race](/race/) under Compete, opens the same sheet.
+**Make a race**, on [Race](/race/) under Compete, makes a race of up to eight seats on 25 words in one press, copies its link, and takes you to its lobby. There, **Ask friends** lists your friends, the ones on the site now first, and a press on one sends them the notice "asks you to race now", with **Join**; and **Words**, under This race, sets the length to 10, 25, 50 or 100 before the first start. You can also start from a test: with **Live** on, **Duel** on a words test's results card opens the sheet. **Race several friends** lets you choose two to seven friends, and **Make the race** opens a lobby for up to eight seats, you included. Each friend you choose gets a notice, "asks you to race now", with **Join**. A friend who could not be asked is named on the lobby, and the link is there to share. **Make a race**, on [Race](/race/) under Compete, opens the same sheet.
 
 ### Open races
 
@@ -12,7 +12,7 @@ A group race you make is listed under **Open races** on the [Race page](/race/) 
 
 ### In the lobby
 
-Everyone presses **Ready**. You, who made the race, press **Start** once at least two of you are ready. Anyone who is not ready when the countdown ends sits that race out. They can [watch it](/guide/watching-a-race/) and join the next one.
+The race starts by itself, ten seconds after the latest person sat, once two of you are there; a line counts the seconds. You, who made the race, can press **Start** to begin sooner, or **Hold** to wait for more people, and then only **Start** begins it. Someone whose page is out of view is not waited for once two of you are there, and sits that race out. Anyone who comes after the countdown has begun can [watch](/guide/watching-a-race/) and join the next one.
 
 ### In the race
 
@@ -20,7 +20,7 @@ On a computer you see every cursor. On a phone you see the one just ahead of you
 
 ### After the race
 
-**Race again** is your **Ready** for the next round, and the person who made the race presses **Start**. If that person leaves, the next person in the list can start the next one.
+**Race again** puts you in the next round, and the person who made the race presses **Start**. If that person leaves, the next person in the list can start the next one.
 
 Beside each other racer's row, **Race** asks that person to race you now, on a new text. Beside a friend's row, **Send my run** sends them your run from this race as a duel: they type the same text against your recording, and the result reaches your inbox.
 
