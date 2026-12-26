@@ -2,6 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: the flag on You is held by a gate (2026-12-26)
+
+- No change a visitor sees. On You, where a person's picture is their character's head, the whole body stands in the picture's place and the round picture is hidden (release 968), and with it the pole beside it. The flag was feared lost. It is not: a country flag is one of the things the picture wears, the body wears the same things, and so the body flies it on a pole behind its head. Seen on the page with a flag worn.
+- `npm run flags` now holds it at 390 and 1440 px: with a flag worn, the body on You shows it, whole and inside the body's own frame; with none worn, it shows none.
+
 ## Release 980a: the keys have the letters of the words (2026-12-26)
 
 - A fault of release 980, found on the live site by the coordinating session: Russian, Ukrainian, and Greek words came over QWERTY, and the list of layouts did not offer theirs. Each game told the keyboard it needed a to z, whatever its words were.
