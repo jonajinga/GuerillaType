@@ -100,15 +100,16 @@ export function wordStart(text, pos) {
    held: a log from a page of the old rule, where nothing but Backspace
    took a wrong key out (log-rules.js).
 
-   -> { points, holes, strokes, over, rights, wrongs, ms, flags } */
+   -> { points, holes, strokes, over, card, rights, wrongs, ms, flags }
+   card: the strokes over par of each hole played, in their order. */
 export const MARK = "\u0001";
 export const MARK_SLACK_MS = 120;
 
 export function replayGolf({ holes, events, held = false }) {
-  const flags = [];
+  const flags = [], card = [];
   let h = 0, text = [...String((holes[0] || {}).text || "")], pos = 0, err = null, strokes = 0, slips = 0;
   let between = false, finishAt = 0, last = 0, points = 0, played = 0, rights = 0, wrongs = 0, overSum = 0, strokeSum = 0;
-  if (!holes.length) return { points: 0, holes: 0, strokes: 0, over: 0, rights: 0, wrongs: 0, ms: 0, flags: ["no_round"] };
+  if (!holes.length) return { points: 0, holes: 0, strokes: 0, over: 0, card, rights: 0, wrongs: 0, ms: 0, flags: ["no_round"] };
   const done = () => between && h >= holes.length - 1;
   for (const [t, k] of events) {
     if (!(t >= last)) { flags.push("bad_log"); break; }
@@ -142,7 +143,7 @@ export function replayGolf({ holes, events, held = false }) {
       if (pos >= text.length) {
         const over = Math.max(0, strokes - text.length);
         points += pointsFor(over);
-        overSum += over; strokeSum += strokes; played++;
+        card.push(over); overSum += over; strokeSum += strokes; played++;
         between = true; finishAt = t;
       }
       continue;
@@ -150,5 +151,5 @@ export function replayGolf({ holes, events, held = false }) {
     if (err === null) err = k;
     slips++; wrongs++;
   }
-  return { points, holes: played, strokes: strokeSum, over: overSum, rights, wrongs, ms: last, flags };
+  return { points, holes: played, strokes: strokeSum, over: overSum, card, rights, wrongs, ms: last, flags };
 }

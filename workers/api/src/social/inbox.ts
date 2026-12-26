@@ -100,6 +100,11 @@ import type { Env } from "../env.js";
      thing's id and what is wanted, never who listed it. It shows while
      the listing is open, and has its own switch (0118), on to begin with.
 
+   - a golf match (play/golf.ts): a friend asks you to one, or somebody you
+     finished one with makes another; and somebody has played one you made
+     or finished. It names them, since they chose to be in it with you.
+     Duels and races is its switch.
+
    - a gift from a friend, and word of one you gave (social/gifts.ts):
      thanks, or a right guess at a secret one. A secret present shows
      nothing of what it is before it is opened, nor of who gave it until
@@ -130,7 +135,7 @@ export const NOTICE_TTL_DAYS = 30;
 const MAX_NOTICES = 200;
 const MAX_WPM = 400;
 
-export const KINDS = ["race", "reaction", "run", "duel", "duel_result", "phrase", "group_invite", "partner_ask", "book_ask", "group_race", "message", "suggest", "duel_declined", "board", "shared", "bracket", "relay", "desk", "friend_ask", "lb_reset", "open_duel", "open_duel_taken", "open_duel_more", "live_duel", "welcome", "owner_friend", "trade", "wish", "gift", "gift_news", "exchange", "chat", "letter", "daily_race", "past_race", "play_ask", "camp_keeper"] as const;
+export const KINDS = ["race", "reaction", "run", "duel", "duel_result", "phrase", "group_invite", "partner_ask", "book_ask", "group_race", "message", "suggest", "duel_declined", "board", "shared", "bracket", "relay", "desk", "friend_ask", "lb_reset", "open_duel", "open_duel_taken", "open_duel_more", "golf_ask", "golf_in", "live_duel", "welcome", "owner_friend", "trade", "wish", "gift", "gift_news", "exchange", "chat", "letter", "daily_race", "past_race", "play_ask", "camp_keeper"] as const;
 export type Kind = typeof KINDS[number];
 
 /* Asks that wait for an answer elsewhere: an invitation to a group, an
@@ -375,7 +380,7 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
   /* A gift names its giver only as its own rules allow (gifts.ts): never
      while it is a secret, friend or not. */
   const gifts = await giftNotices(env, user.id, (rows.results ?? []).filter((r: any) => r.kind === "gift").map((r: any) => r.ref));
-  const named = (r: any) => r.kind === "gift" ? !!gifts.get(r.ref)?.from : (r.ties === 2 && r.kind !== "wish") || openRematch(r) || r.kind === "group_race" || r.kind === "bracket" || r.kind === "relay" || r.kind === "friend_ask" || r.kind === "trade" || r.kind === "live_duel";
+  const named = (r: any) => r.kind === "gift" ? !!gifts.get(r.ref)?.from : (r.ties === 2 && r.kind !== "wish") || openRematch(r) || r.kind === "group_race" || r.kind === "bracket" || r.kind === "relay" || r.kind === "friend_ask" || r.kind === "trade" || r.kind === "live_duel" || r.kind === "golf_ask" || (r.kind === "golf_in" && r.from_id !== user.id);
   const pics = await picturesFor(env, user.id, (rows.results ?? []).filter(named).map((r: any) => r.handle));
   for (const r of rows.results ?? []) {
     const friend = r.ties === 2;
@@ -409,6 +414,8 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
        duel's code, which is the room's. */
     if (r.kind === "live_duel") out.liveDuel = r.ref;
     if (r.kind === "play_ask") { out.playRoom = r.ref; out.playGame = data.game; }
+    /* A golf match (play/golf.ts): its code. */
+    if (r.kind === "golf_ask" || r.kind === "golf_in") out.golf = r.ref;
     if (r.kind === "past_race") out.pastRace = r.ref;
     /* The Trading Post: the offer or listing it is about. */
     if (r.kind === "trade" || r.kind === "wish") out.trade = r.ref;

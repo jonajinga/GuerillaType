@@ -47,6 +47,24 @@ export async function spendGuest(env: Env, request: Request, rule: GuestRule, to
   await env.DB.batch([up.bind(day, who, rule.kind), up.bind(day, "all", rule.kind)]);
 }
 
+/* A visitor's thing with a door that closes twice: `free` a day from one
+   network with nothing asked, then the contact form's check for each
+   (`check` is its answer), and none past `most`. Counted by the network's
+   hashed key, as above. `again` is what to press once the check is done. */
+export type VisitRule = { kind: string; free: number; most: number; refusal: string; again: string };
+export async function spendVisit(env: Env, request: Request, rule: VisitRule, check: unknown): Promise<void> {
+  const day = today();
+  const who = await networkKey(rule.kind, request.headers.get("CF-Connecting-IP"));
+  const n = (await env.DB.prepare(`SELECT n FROM help_counts WHERE day = ? AND who = ? AND kind = ?`).bind(day, who, rule.kind).first<{ n: number }>())?.n ?? 0;
+  if (n >= rule.most || (n >= rule.free && !env.TURNSTILE_SECRET)) throw new HttpError(429, "guest_limit", rule.refusal);
+  if (n >= rule.free) {
+    if (typeof check !== "string" || !check) throw new HttpError(403, "challenge", "There is one quick check first.");
+    await checkPerson(env, check, `The check that you are a person did not finish. Wait a moment, then ${rule.again}.`,
+      "The check that you are a person could not be reached. Try again shortly.");
+  }
+  await env.DB.prepare(`INSERT INTO help_counts (day, who, kind, n) VALUES (?1, ?2, ?3, 1) ON CONFLICT (day, who, kind) DO UPDATE SET n = n + 1`).bind(day, who, rule.kind).run();
+}
+
 /* A signed note, and what it holds: null when it is not this service's, not
    of this kind, or past its time. */
 export async function signNote(env: Env, kind: string, data: Record<string, unknown>, ttlMs: number, nowMs = Date.now()): Promise<string> {

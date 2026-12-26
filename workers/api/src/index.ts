@@ -84,6 +84,7 @@ import * as live from "./live/routes.js";
 import * as codes from "./live/codes.js";
 import * as competitions from "./comp/competitions.js";
 import * as compGuests from "./comp/guests.js";
+import * as golf from "./play/golf.js";
 import * as play from "./play/routes.js";
 import { withRanks, putMyRank, provenPlace } from "./social/ranks.js";
 import type { Env } from "./env.js";
@@ -757,6 +758,11 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "POST" && compRun) return compGuests.guestRun(request, env, compRun.code!);
   const compLeave = match(pathname, "/comp/:code/leave");
   if (m === "POST" && compLeave) return competitions.leave(request, env, ctx, compLeave.code!);
+  // A golf match by a link. See src/play/golf.ts.
+  if (pathname === "/golf" || pathname.startsWith("/golf/")) {
+    const golfResponse = await golf.route(request, env, ctx, pathname);
+    if (golfResponse) return golfResponse;
+  }
   // What a code is, for the page behind /d/<code>. See src/live/codes.ts.
   if (pathname.startsWith("/codes/")) {
     const codesResponse = await codes.route(request, env, ctx, pathname);
