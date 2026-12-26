@@ -12,11 +12,11 @@ const q = new URLSearchParams(location.search), seats = Math.max(2, Math.min(4, 
 const PEOPLE = [
   { name: "You", who: "gorilla", band: "red", worn: ["head-cap"] },
   { name: "BrassKestrel482", who: "orangutan", band: "teal", worn: ["neck-scarf"] },
-  { name: "QuietHeron17", who: "female-tuft", band: "gold", worn: ["head-boonie"] },
-  { name: "Seat 4", who: "gorilla", band: "purple", worn: [], game: true },
+  { name: "QuietHeron17", who: "female-tuft", band: "gold", worn: ["head-boonie"], body: new URLSearchParams(location.search).get("body") || "" },
+  { name: "Seat 4", who: "gorilla", band: "purple", worn: [], game: true, body: new URLSearchParams(location.search).get("body") || "" },
 ];
 const stage = document.getElementById("stage"), canvas = stage.querySelector("canvas"), plates = document.getElementById("plates");
-const keeperOf = (p) => (o) => { try { return figureSvgWith(outfitSvg, { who: p.who, band: p.band, worn: p.worn, ink: "#0b0f0e", paper: "#f1ead8", seed: "fire", ...o }); } catch { return null; } };
+const keeperOf = (p) => (o) => { try { return figureSvgWith(outfitSvg, { who: p.who, band: p.band, worn: p.worn, ink: "#0b0f0e", paper: "#f1ead8", seed: "fire", ...(p.body ? { frame: p.body, dark: true } : {}), ...o }); } catch (e) { console.log("FIG", String(e).slice(0, 200)); return null; } };
 const keepers = PEOPLE.slice(0, seats).map((p, n) => ({ of: keeperOf(p), at: sideOf(n, seats).mid }));
 const wood = createWood(canvas, { reduced: true, keepers, fire: "wood", place: "clearing" });
 const r = stage.getBoundingClientRect(); wood.resize(Math.round(r.width), Math.round(r.height));
@@ -28,7 +28,7 @@ const target = out.filter((c) => c.seat === 0).sort((a, b) => a.p - b.p)[0];
 if (target) target.done = 2;
 const s = { creatures: out, logs: 5 + 2 * (seats - 1), phase: "wave", target, waves: 5 };
 /* Each keeper looks to a creature of its own side; seat 2 has just thrown. */
-out.forEach((c) => { if (c !== target && !out.some((o) => o.seat === c.seat && o.p < c.p)) wood.look(c.seat, c); });
+if (!q.get("still")) out.forEach((c) => { if (c !== target && !out.some((o) => o.seat === c.seat && o.p < c.p)) wood.look(c.seat, c); });
 if (target) wood.look(0, target);
 function paint() {
   for (let i = 0; i < 40; i++) wood.step(0.05, s.logs, s.creatures);
