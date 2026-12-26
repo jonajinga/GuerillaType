@@ -11,7 +11,7 @@
 
    The state, on the root:
      data-view    room, stone, scale, ground, cham, lava, pair, cross, ignis, hill, stream, ruler, shore, sand, deep, both,
-                  gneiss, stripe, ring, eve
+                  gneiss, banded, ring, eve
      data-step    0, 1     the second part of a picture
      data-names   off      the check takes the names away */
 
@@ -145,13 +145,13 @@ const BOTH = k("ro-both", `${FULL("page")}${LENS(476, 330, 0.92, `${use("sg")}${
 
 /* ---------- Gneiss; the ring ---------- */
 const GNV = k("ro-gneiss", `${FULL("page")}${LENS(630, 315, 1.28, `${use("gn")}${GOLD(GN.gold)}`)}${ARROW(374, 315, 0)}${ARROW(886, 315, 180)}`);
-const STRIPE = k("ro-stripe", `${FULL("page")}${g("translate(630 315) scale(1.78)", `${use("sc")}${g("rotate(68) scale(1.05)", GOLD(GN.gold))}`)}`);
+const BANDED = k("ro-banded", `${FULL("page")}${g("translate(630 315) scale(1.78)", `${use("sc")}${g("rotate(68) scale(1.05)", GOLD(GN.gold))}`)}`);
 /* Two arrows between each pair, one each way, and one from each kind back to itself. */
 const TIP = (x, y, a) => g(`translate(${x} ${y}) rotate(${a})`, p("ink", "M-8-13L16 0L-8 13Z"));
 const RING = k("ro-ring", `${FULL("page")}${l("ink", 6, "M524 206L446 314M480 334L546 246M736 206L814 314M780 334L714 246M556 428H700M704 462H560")}${TIP(442, 320, 126)}${TIP(549, 242, -53)}${TIP(818, 320, 54)}${TIP(711, 242, -127)}${TIP(702, 428, 0)}${TIP(556, 462, 180)}
 ${l("ink", 6, "M594 78C590 30 666 30 666 72M352 404C314 396 314 484 346 474M908 404C946 396 946 484 914 474")}${TIP(665, 76, 92)}${TIP(350, 472, -18)}${TIP(910, 472, 198)}${ST("a", 630, 150, 0.56)}${ST("b", 446, 438, 0.56)}${g("translate(814 438) scale(.56)", `${use("sc")}${g("rotate(68) scale(1.05)", GOLD(GN.gold, 4))}`)}`);
 
-const VIEWS = { room: ROOMV, stone: STONE, scale: SCALE, ground: GROUND, cham: CHV, lava: LAVA, pair: PAIRV, cross: CROSS, ignis: IGNIS, hill: HILL, stream: STREAM, ruler: RULER, shore: SHORE, sand: SANDV, deep: DEEP, both: BOTH, gneiss: GNV, stripe: STRIPE, ring: RING, eve: EVE };
+const VIEWS = { room: ROOMV, stone: STONE, scale: SCALE, ground: GROUND, cham: CHV, lava: LAVA, pair: PAIRV, cross: CROSS, ignis: IGNIS, hill: HILL, stream: STREAM, ruler: RULER, shore: SHORE, sand: SANDV, deep: DEEP, both: BOTH, gneiss: GNV, banded: BANDED, ring: RING, eve: EVE };
 const TAGN = (x, y, t, c = "ink") => T(x, y, 28, t, c), TO = (d) => l("ink", 3.4, d);
 const NAMES = { stone: `${TAGN(452, 548, "quartz")}${TAGN(630, 548, "feldspar")}${TAGN(808, 548, "mica")}`,
   scale: `${TAGN(HX(1), 134, "talc")}${TAGN(HX(6.5), 116, "nail")}${TAGN(HX(10) - 24, 146, "diamond")}${MORE(`${TAGN(HX(2.5) + 34, 116, "fingernail")}${TAGN(HX(2.5), 534, "mica")}${TAGN(HX(7), 534, "quartz")}`)}`,
@@ -225,7 +225,7 @@ export const story = {
       b(0, 13, { view: "both" }, "Metamorphic means changed in form. New minerals grow out of the old ones, and the rock stays solid. The grains of quartz grow into one another, and lose their round shapes.", "", "bright")] },
     { lines: ["In gneiss, heat and pressure have sorted the minerals into light and dark stripes."], beats: [
       b(0, 8, { view: "gneiss" }, "Gneiss is said like the word nice. Flakes of mica have grown in it, and the squeezing has made them lie side by side, all one way.", "", "turn"),
-      b(0, 13, { view: "stripe" }, "The gold grain is in a light stripe, with quartz and feldspar. The dark stripes have more mica. Sandstone that is nearly all quartz becomes quartzite, which has no such stripes.", "", "bright")] },
+      b(0, 13, { view: "banded" }, "The gold grain is in one of the light stripes, with quartz and feldspar. The dark stripes have more mica. Sandstone that is nearly all quartz becomes quartzite, which has no such stripes.", "", "bright")] },
     { lines: ["Any kind of rock can become another, but most changes are very slow."], beats: [
       b(0, 6, { view: "ring" }, "The arrows go every way, for there is no set order. Gneiss can wear away to sand, or melt. If it melts, the gold grain will be gone, and new crystals may grow.", "", "turn"),
       b(0, 12, { view: "eve" }, "A rock may also stay as it is, and some gneiss is 2.7 billion years old. The armadillo's three stones look as if they had always been so. But each was something else once.", "The burrow at evening, with a lamp lit. The armadillo sits below her shelf and looks up at the three stones, the speckled one, the sandy one, and the striped one. Small bits of quartz glint in all three. Through the round window a stream runs down from a hill of granite.", "bright")] },
