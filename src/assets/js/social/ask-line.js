@@ -82,12 +82,21 @@ export async function bootAskLine() {
 
   const running = () => document.body.hasAttribute("data-running");
   let waiting = null, shown = null, gone = 0;
-  const clear = () => { clearTimeout(gone); shown = null; box.replaceChildren(); box.hidden = true; };
+  /* The line goes. During a run it only goes out of sight and keeps its
+     room, so that the text being typed does not move; the room is given
+     back when the run ends. */
+  let empty = false;
+  const clear = () => {
+    clearTimeout(gone); shown = null;
+    if (running() && !box.hidden) { box.style.visibility = "hidden"; box.setAttribute("aria-hidden", "true"); empty = true; return; }
+    empty = false; box.style.visibility = ""; box.removeAttribute("aria-hidden"); box.replaceChildren(); box.hidden = true;
+  };
   function show(ask) {
     if (shown || quiet(ask.from)) return;
     const left = FRESH_MS - (Date.now() - Date.parse(ask.at));
     if (!(left > 0)) return;
     if (running()) { waiting = ask; return; }
+    if (empty) clear();
     waiting = null; shown = ask;
     keep(ask.from, Date.now() + ONCE_MS);
     const line = document.createElement("p");
@@ -130,7 +139,7 @@ export async function bootAskLine() {
   }
 
   /* A run ends: an ask that came during it shows now, if it is fresh; the count is asked for once, since none was asked during the run. */
-  new MutationObserver(() => { if (running()) return; if (waiting) { const a = waiting; waiting = null; show(a); } else look(); }).observe(document.body, { attributes: true, attributeFilter: ["data-running"] });
+  new MutationObserver(() => { if (running()) return; if (empty) clear(); if (waiting) { const a = waiting; waiting = null; show(a); } else look(); }).observe(document.body, { attributes: true, attributeFilter: ["data-running"] });
   let timer = 0;
   const start = (back) => { clearInterval(timer); look(back); timer = setInterval(look, EVERY_MS); };
   document.addEventListener("visibilitychange", () => (document.hidden ? clearInterval(timer) : start(true)));
