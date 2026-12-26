@@ -2,6 +2,12 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release TBA (facts-250): 255 long facts in six sets (2026-12-26)
+
+- The sets pages-2 to pages-7, signed by the coordinating session (notes/long-facts/), are built into src/data/long-facts/, which now holds 1,017. None is rated and none has a board. No migration.
+- The way of making them changed on the way (plans/facts.md): the reader no longer rewrites a fact but cuts or drops it, and a last reader checks every fact that was changed.
+- A year with BC or AD takes no comma. `voice` knows such a year, and tries the rule on eleven sentences.
+
 ## Two mends from the look at releases 995 to 1008 (2026-12-26)
 
 - On the page behind a race's link, Join the race stands clear of the list of racers. It lay two pixels over it since release 995.
