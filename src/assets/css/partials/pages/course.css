@@ -38,6 +38,13 @@
   .unit-card > .unit-card__pic{grid-column:1/-1;border-radius:var(--radius-lg)}
 }
 @media (forced-colors:active){[data-unit-state="next"]::before{background:CanvasText;forced-color-adjust:none}}
+/* Two folded subjects to a row, in the order they are read; an open one has the whole row. */
+@media (min-width:1024px){
+  .subjects__list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-4);margin:var(--space-4) 0 var(--space-6)}
+  .subject{margin:0}
+  .subject[open]{grid-column:1/-1;margin-bottom:var(--space-4)}
+  .subject:not([open]) > .subject__card{height:100%}
+}
 .subjects__set{max-width:30rem}
 .subjects__set[hidden]{display:none}
 

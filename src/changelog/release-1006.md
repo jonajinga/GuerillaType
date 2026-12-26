@@ -1,7 +1,7 @@
 ---
-release: tba
+release: 1006
 date: 2026-12-26
-order: tba
+order: 1047
 title: "Undo a shuffle, and kits keep your look"
 labels: [profiles]
 ---

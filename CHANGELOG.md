@@ -12,7 +12,43 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The guide's page on achievements draws the five grades in a row, with one name for a screen reader, in place of a sentence for each.
 - The gate `badges` is new (24 checks): every achievement has a badge; the grade is the place on the ladder; each emblem is its icon, word for word, at 3 to 1 or better; nothing a theme could change; and, in a browser, no two grades of one family and no two families at one grade draw alike at 48 or 32 px. The steps were made larger twice. As first drawn, grades two and three of one family differed in 1.6 percent of the box and the gate failed; with larger beads the closest pair stood at 4.5 percent, which the coordinating session called a step one must look at twice. The rim now has a dark line and the beaded rim is the darker brass, the gate's floor is 6 percent at both sizes, and the closest two grades differ in 8.9 percent at 48 px and 9.2 at 32.
 
-## Release tba: a way back after a shuffle, and a set keeps the whole look (2026-12-26)
+## Release 1012: one gold molecule goes around with the water (2026-12-26)
+
+- The fourth unit of The Earth, Water, for age 11 and up (art/stories/water.mjs, art/subjects/earth-water.mjs). Twelve lines, six terms, and six questions, from seven pages of three public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-water.md). One gold bead stands for one molecule, and is followed from the sea to the sea again by a cloud, a glacier, a stream, the ground, and a tree. The thousand cups, the liter of sea water with its salt, and the two drops are each at one scale. The second group of the subject, Water and air, begins with it.
+
+## Release 1011: a gecko, a small cone, and a block on a spring (2026-12-26)
+
+- The third unit of The Earth, Volcanoes and earthquakes, for age 11 and up (art/stories/volcano.mjs, art/subjects/earth-volcanoes.mjs). Twelve lines, six terms, and six questions, from ten pages of three public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-volcano.md). The cone keeps to 32 degrees at each of its four heights, the three kinds of volcano stand at one scale, and of the sixty dots on the ball 57 lie on the edges of the plates. It takes its ball, and two of its views, from Inside the Earth.
+
+## Release 1010 (low stage): the race on a phone held sideways (2026-12-26)
+
+- Found by the keyboard's checks: on a phone held sideways, with the site's keys up, Typing Race's stage is 62 to 122 px tall. The line that shows the way lay over the driver's head, and at keys of 140 percent only wheels could be seen. The road's scale never went under 0.6, so 62 px was 103 units, and the line and a car need 246.
+- Where the stage cannot hold the line over the cars (`low`, `games/course/road.js`), the line lies along the foot, before the wheels, and the road is as small as it must be for a whole car: 192 units, by the tallest hat there is at the top of a hop, or 214 where the other car's driver may wear one too. The welcome's race and the race of two do not ask for it, and are as they were.
+- The photograph at the end sees a low stage taller, so that the car that won is whole in it.
+- Typing Golf puts its scene away on a stage this low, and the race of two is 170 px tall there with its cars clear of the line: neither needed a mend.
+- `race-road` reads the cars' own paint at 844 by 390 and 667 by 375, keys at 100 and 140 percent, in both themes, and at twelve heights from 56 to 300 px.
+
+## Release 1009: 51 more books, 2,058 in all (2026-12-26)
+
+- The next 51 books from Project Gutenberg. First books by 43 authors the library lacked, among them Aldrich, Bell, Burroughs, Cable, Corelli, Dunne, Fabre, Garland, Glasgow, Gorky, Grossmith, Harris, Harte, Keller, Kinglake, Lennox, Levy, Marryat, Mencken, Merezhkovsky, Morrison, Ouida, Schnitzler, Stockton, and Symons; and gaps in E. F. Benson, Haggard, Hawthorne, Jacobs, Kipling, Lie, and Zangwill.
+- Every book holds every word it was given (0 missing, 0 extra). Two second readers (coding agents, not people) read samples of all, and what they found was mended in the books' rows. Two more checked the notes on the authors, and one the descriptions and the years. The books were not read whole.
+- Left out, since the bar is whole texts only: Montaigne's _Essays_, whose page has lost its four Greek phrases; Schopenhauer's _Essays_, whose page says that its accents were lost; Mary Kingsley's _Travels in West Africa_, which is her own abridgment; the shorter _Granny's Wonderful Chair_ (the fuller page is used); Santayana's _The Sense of Beauty_, whose page marks no chapters; and three whose translation or parts were in doubt.
+- _Uncle Remus_ is among the short fiction and the myths, not on the children's shelf.
+- `child-start` counts Today's six picks without the daily picture, which stands beside them since release 938.
+- plans/library-growth.md says what a book's page from a function would cost, corrects two points of the older design, and recommends raising the limit of files sent instead.
+
+## Release 1008: Subjects, two to a row (2026-12-26)
+
+- The page of subjects (/courses/) grew with every subject. From 1024 pixels up, two folded cards now share a row, in the order they are read, and an open one spans both columns with its units under it (src/courses.njk, partials/pages/course.css). The markup's order, and so the Tab key's and a screen reader's, is as it was. A phone and a tablet held upright keep one card to a row.
+- An open card that stood on the right leaves the place beside the one before it empty. Filling it would put a later subject before an earlier one on the page and not for a screen reader.
+- With seven cards the page is 2 screens tall at 1440, from 2.5, and its ceilings go down to what was measured (plans/quiet.md).
+
+## Release 1007: achievements, the coach, and the course's stages, in fewer words (2026-12-26)
+
+- About 530 words out of the interface, which stood at 66,125 on the train. What an achievement asks was said in many ways ("Spend ten hours actively typing", "Type for 10 hours total"); one condition has one sentence now, so a translator meets it once. No condition changed. The asides after a speed ("Almost no one gets here") are gone, since the names say as much.
+- The words gate no longer counts what a script hands to the page's styles or a canvas, a transform, a gradient, a font, or a row of lengths. That takes 76 words off the count, which are not among the 530.
+
+## Release 1006: a way back after a shuffle, and a set keeps the whole look (2026-12-26)
 
 - Release 5 of `plans/avatar-engine.md`, decided by the coordinating session in the owner's place. On a branch from the colors.
 - No gallery of ready-made looks. The plan should carry this line with its reasons: the free parts make 480 heads, and twelve presets would show a fortieth of them; the Character and Face tabs already show every character and every face at once, each one press away; a preset cannot hold what a person does not hold, so it could only be what the shuffle gives; and a gallery would cost a tab or a sheet, a heading, and a dozen names. The one real want a gallery would meet is a way back to a picture already seen, and a smaller thing meets it. (The plan's file is on its own branch, `task/avatar-engine-plan`, and is not changed here.)
@@ -21,6 +57,70 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - On Your items a set's card is drawn as its own character in its own coat and colors, "Wearing it" means the whole look is on, and Put it back undoes the whole of what a set changed. The large picture there repaints when a color or the body changes.
 - The guide's page on kits says what a kit keeps. The site's word for a set is "kit" and stays.
 - Gates: `you-picture` gains a section of twelve checks (100 in all without accounts); `sync-merge` gains one test (111).
+
+## Release 1005: 117 long facts from good pages (2026-12-26)
+
+- The set pages-1, signed by the coordinating session (notes/long-facts/pages-1.md), is built into src/data/long-facts/. It is not rated and has no board. No migration.
+- /data/fact-sources.json lists the sources of the long facts too. The reader's line "Every fact's source" stands under a long fact as well, and the list had only the short facts'. The count on the license page is taken from the list, and the page counts the long facts beside the short.
+- The guide says that a fact about something that changes gives its year, and names the sources used most.
+
+## The round's proof, for games made on the base (2026-12-26)
+
+- T1 of `plans/games-together.md`. When a round ends, a browser posts its seat's keys (`together/keylog.js`) to `POST /play/room/<code>/proof`, by the seat's token, once a seat a round. The room plays them again on the game's rules, `replay(round, seat, log)`, and compares the result with what it took from the seat's messages. The seats' marks go to everyone in a `marks` message, and the end card says "Typed by a person" for a seat that replayed.
+- A game gives `proof` in `together/acts.js` and its rules a `round()`. Boss raid and Tug of War give none (the coordinating session's decision, in the plan), so nothing changes in either, and the first user is a made-up game in `workers/api/test/play.test.ts`.
+- An `act` may answer with a small object, which the room sends to every seat with its own time (`did`): for a game whose seats apply each other's keys in one order.
+- A round the room did not hold whole in memory is not proved, and its seats say nothing.
+- Nothing a visitor sees yet. No migration and no table.
+
+## Release 1004: one end card for every game in the room (2026-12-26)
+
+- T4 of `plans/games-together.md`. The end card's table was written out in the page for the two games it had. It is now one frame, `together/end-card.js`, which every game in the room uses: a game's `result` gives its caption, its columns, and a row for each seat with the seat's number, and the frame adds the seat's mark, its pace where the game has one, and who typed it, each on its own line under the name, so eight seats and a long codename wrap.
+- A seat with nobody in it shows the pace the room played it at: the middle of the party's paces.
+- "Who typed it" has four values (`TYPED`). Today only "Played by the game" is said. A seat a person held says nothing until the round's proof (T1) can say "Typed by a person".
+- The card ends with "A round played here is on no board.", and the button reads "Again, together" when someone else is in the room.
+- Gate: `together`, section H, holds the frame: each seat's mark and pace, the game's seat named, your own claiming nothing, and the line about boards.
+
+## Release 1003: an anteater cuts an Earth of clay (2026-12-26)
+
+- The second unit of The Earth, Inside the Earth, for age 11 and up (art/stories/inside.mjs, art/subjects/earth-inside.mjs). Twelve lines, six terms, and six questions, from eleven pages of three public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-inside.md). The layers of the ball are to scale. The coasts and the edges of the plates are points in degrees, put on the ball as it is seen from above 10 south and 20 west, and South America closes on Africa by one turn.
+
+## Release 1002: an armadillo, three stones, and one grain of quartz (2026-12-26)
+
+- A seventh subject, The Earth, after Astronomy, and its first unit, Rocks, for age 11 and up (art/stories/rocks.mjs, art/subjects/earth-rocks.mjs). Twelve lines, six terms, and six questions, from twelve pages of two public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-rocks.md). The crystals are worked out by a small program, so that each stone has the second reader's share of each mineral and no gaps.
+- The six units planned are in plans/the-earth.md, and the mistakes that the sources hold are in notes/boards/stories/subject-earth.md.
+
+## Release 1001: the open track (2026-12-26)
+
+- RC4 of plans/racing.md, section 5. Two people on a young site seldom press Race now in the same second, and they need not: each racer's clock starts with their own first key, and a rival is drawn where they were that far into their own run. A Race now's text now stays open for its first 20 seconds. The next signed-in person who presses Race now in that time, near that speed where both speeds are known, with no block either way and no rated run on that text, gets the same text in a race of their own. On their track the earlier person moves as they typed, a few seconds old, and their row says "Here now, began earlier", never Recording. The earlier person does not see the later one in the race, who has not typed that far.
+- Nobody's finish waits for anybody's. A racer who ends while another on the text is typing reads "You are 1st of 4 so far. 1 more is typing.", with that person's row marked Still typing; the row fills in with their result when they end, and the verdict becomes final. The earlier racer's finish lists the later one the same way. Two real runs are placed by time, as in any race.
+- How it is built: rooms do not change how they seat or start anyone. The later person's page watches the earlier person's race over a second socket, as anyone may watch a race, and draws that racer among its own seats. The one thing a room gains is that a watcher who comes to a race under way is sent the round's positions so far, as the position messages they were, so an older page reads them as it always read a position (`hist` in `live/room.ts`, kept in memory, 600 a seat). `live/open-track.ts`: `trackFor` finds the text, `noteTrack` writes the row, `GET /live/now/<code>` adds `ahead` for the race's own person, `GET /live/now/<code>/track` lists the others on the text as typing, done or out, and the sweep takes a row an hour on. Migration 0131, `race_open_texts`. Three reads and one room call more for a Race now.
+- Nobody is shown as here who is not: a person is put behind another only while that person's room says their seat is here (`here` in `live/room.ts`), a row says Here now only while their room still says so and they have not finished, and the track's answer says typing only on the room's word.
+- Whose leave: what the later person sees is what watching that race shows, so a person who turned off Let others watch my races is never ahead of anyone, never put behind anyone, and never listed. Show my codename on others' result cards, off, makes their row "A racer". The privacy page says it in one sentence, inside the paragraph on watching: "A person who presses Race now within 20 seconds of you may be given your text: they see your race as a watcher does, and each sees the other's result." and "To stop that" became "To stop both". The page is no longer: 27,022 words before and after. Cut from the same paragraph, none a promise: "while it is on," and "and the switch in the lobby is yours to turn off for that race" (the sentence before says where that switch is); "you make", "then" and "a ... one" from the Live switch's sentence; "as an open duel does,"; and the two sentences on what adds nothing to a duel record became one.
+- Not in this release: a visitor's Race now, which has no room to watch; more than the one person who began the text being shown to a third (each later person sees those before them, up to three); and the names "Here now" and "Recording, with its date" for the other two kinds of seat.
+- Worker tests hold the match and each refusal (not yet in the room, far in speed, a block, past 20 seconds, Let others watch off), the positions so far to a watcher, the track's answer to each, and the sweep. `live` holds it in two browsers: the same text, the row's name, the place so far, and both lists filling in.
+
+## Release 1000: Compete, a handful of links (2026-12-26)
+
+- `plans/competing.md`, release 3, its second part. Compete's page held 22 links, and nothing on it said what was on.
+- The page is now Play; Race, the quiet row under it; the sign-in line for a visitor; On now, with the Daily, the Weekly challenge and Your rival for someone signed in, and the weekly hour, each row with the time it has left in the boards' own words (`lb/compete-values.js`); Leaderboards, with the best place signed in; and Everything in Compete, which holds every other link. Seven links signed out. Signed in, the standing card of the release before is over them.
+- Its data is `navigation.js`, `front`, and its template `partials/compete/front.njk`, in the menu's own classes. The header's panel is the whole menu, as it was. The rows of On now are words alone: a run's address has no icon of its own in the family.
+- Nothing a person could do there is lost. The ranked choices by time and by words are in the header's panel, on Everything in Compete, and behind Play, which brings the kind last typed. Duels, Weekly leagues, the three named boards, and the games are in the panel and on Everything in Compete. An old link to a group of the page (`#ranked`, `#leaderboards`, `#duels`, `#week`, `#games`) lands on that group of Everything in Compete.
+- On a wide screen the page is two columns for a person signed in and a visitor alike: the standing card and Play over, or Play as the large card with the sign-in line beside it; under them On now on the left, and Race, Leaderboards, and Everything in Compete on the right at one width. The title stands in one place for both. The lines between the rows of On now start at the words. The Weekly challenge row says when its week ends, in the daily's words.
+- Gates changed with what they pin: `menu-coverage` (Compete's own list; its page is short, as Learn's is), `signin-button`, `leagues`, `rival`, `play`.
+
+## Release 999: your standing, first on Compete (2026-12-26)
+
+- `plans/competing.md`, release 3, its first part. The rating read at a glance on its own page and nowhere on Compete, and no page showed how it moved.
+- Signed in, Compete's page opens with one quiet card, a link to Rating (`src/menu.njk`, `pages/compete-stand.js`): "Your rating this season", the number, its place, the season's line, what today added, and the week's league with the person's place on its board. Play is under it. With no rating yet it says "None yet". Signed out the card is not there and the service is not asked; a child's place has none. Its room is kept from the first paint, so the menu does not move, and when the service cannot be reached the card gives the room back.
+- The season's line is worked out, not stored: `engine/rating.js`, `ratingByDay`, the rating at the end of each day a counted run was typed, each run under the day of its text's best run. `GET /rating/me` answers with it as `line`, from the rows it already reads. No migration, and nothing new for the privacy page.
+- The second part, the links of Compete brought down to a handful with On now, is a release of its own.
+- Gates: `play`, section F; `rating`, the line's numbers; Worker `rating.test.ts`.
+
+## Release 998: snow with an edge, and shadows that are shadows (2026-12-26)
+
+- Day, night, and seasons, sentences 3 and 9 (art/stories/seasons.mjs): the ground was the white of the page, so the picture had no lower edge, and the noon shadows were gray slabs that looked like pedestals. The snow now has a blue cast and low drifts, darker at the foot. A shadow is blue on snow, rounded as the thing is that casts it, as long as before for the height of the Sun, and leans away from the point under the Sun.
+- The words "day" and "night" stand on the open sea, clear of the two flags.
+- Every picture of every story and unit, at each of its beats, was drawn in the light theme and its four edges measured. One more was white at the foot, the mountain in States of matter, and it has a drift there now.
 
 ## Release 997: colors for the bandana, the hat, and the scarf (2026-12-26)
 

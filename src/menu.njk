@@ -53,6 +53,31 @@ eleventyComputed:
 <div class="section-page{% if section.id != "you" %} section-page--places{% endif %}" data-section-page="{{ section.id }}"{% if section.id == "you" %} data-everything="you"{% endif %}>
   {{ apple.title(section.label, { id: "section-page-title" }) }}
   {%- if section.id == "you" %}{% include "partials/you/header.njk" %}{% endif %}
+  {%- if section.id == "compete" %}
+  {#- Your standing, first on Compete's page (plans/competing.md, release
+      3): this season's rating, its place, how it moved through the
+      season, what today added, and the week's league, for someone signed
+      in; a link to Rating. pages/compete-stand.js fills it from two
+      answers the account service already gives (GET /rating/me, GET
+      /leagues). Its room is kept from the first paint for someone signed
+      in who had a rating at the last visit (pages/section-page.css), so
+      the menu under it does not move. With no rating yet, signed out,
+      and in a child's place it is not there, and Play is first. -#}
+  <a class="cp-stand" href="/rating/" data-compete-stand data-signed-in-only data-not-for-a-child hidden>
+    <span class="cp-stand__label">Your rating this season</span>
+    <span class="cp-stand__row"><b class="cp-stand__big" data-stand-points></b> <span class="cp-stand__of" data-stand-place></span></span>
+    <span class="cp-stand__chart" data-stand-line hidden aria-hidden="true"><svg viewBox="0 0 300 40" preserveAspectRatio="none" focusable="false"><polygon class="cp-stand__ground" points=""/><line class="cp-stand__base" x1="0" x2="300" y1="0" y2="0" vector-effect="non-scaling-stroke"/><polyline class="cp-stand__path" fill="none" vector-effect="non-scaling-stroke" points=""/></svg><span class="cp-stand__dot"></span></span>
+    <span class="cp-stand__figs"><span class="cp-stand__fig" data-stand-today hidden><span class="cp-stand__name">Today</span> <b></b></span><span class="cp-stand__fig" data-stand-league hidden>{% menuIcon "flag", false %}<span class="cp-stand__name"></span> <b></b><span class="cp-stand__move" data-stand-move="up" hidden>{% inlineSvg "trending-up" %}<span class="visually-hidden">Moves up</span></span><span class="cp-stand__move" data-stand-move="down" hidden>{% inlineSvg "trending-down" %}<span class="visually-hidden">Moves down</span></span></span></span>
+  </a>
+  {#- Before the first paint: whether this person had a rating at the last
+      visit, and whether its line was drawn (compete-stand.js keeps the
+      note), so the card's room is settled and nothing moves when the
+      answer comes. Without a note there is no card on this visit. -#}
+  <script>{% minscript %}
+(function () { try { var s = JSON.parse(localStorage.getItem("tt:session.v1") || "null"), n = JSON.parse(localStorage.getItem("gt:stand") || "null"), d = document.documentElement; if (s && s.user && n && n.id === s.user.id && (n.kind === "line" || n.kind === "plain") && !d.hasAttribute("data-child")) document.querySelector("[data-section-page]").setAttribute("data-stand", n.kind); } catch (e) {} })();
+  {% endminscript %}</script>
+  <script type="module" src="/assets/js/pages/compete-stand.js?v={{ cssVersion }}"></script>
+  {%- endif %}
   {%- if section.id == "library" %}
   {#- Continue (the section pages, third part; plans/menu-overhaul.md,
       section 10): the book this browser has open, where there is one.
@@ -71,7 +96,15 @@ eleventyComputed:
       panel shows, from the same macro. Every other link of the section
       follows under one closed row, Everything in <section>, so the
       page opens short and still holds every link, two presses away. -#}
-  {%- if section.id != "you" %}
+  {%- if section.id == "compete" %}
+  {%- import "partials/compete/front.njk" as cf with context %}
+{{ cf.front(section, page.url) }}
+  {#- The groups this page once held are groups of Everything in Compete
+      now, under the same ids: an old link to one of them lands there. -#}
+  <script>{% minscript %}
+(function () { var h = (location.hash || "").slice(1); if (/^(ranked|leaderboards|duels|week|games)$/.test(h)) location.replace("/menu/compete/all/#" + h); })();
+  {% endminscript %}</script>
+  {%- elif section.id != "you" %}
   {%- import "partials/nav/menu-contents.njk" as mc with context %}
 {{ mc.contents(section, "page", page.url) }}
   {%- endif %}

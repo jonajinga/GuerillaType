@@ -217,6 +217,77 @@ describe("540: race now", () => {
     expect(later.body.code).not.toBe(code);
   });
 
+  it("the open track: a second press within its seconds gets the same text in a room of its own, the race ahead to watch with its positions so far, and each sees the other at the finish", async () => {
+    const a = await signIn(), b = await signIn(), far = await signIn(), foe = await signIn(), late = await signIn();
+    const { OPEN_MS, sweepTracks } = await import("../src/live/open-track.js");
+    const first = await call("POST", "/live/now", { h: a.h, body: { wpm: 60 } });
+    const codeA = first.body.code as string;
+    /* Until the first person is in their room, nobody is put behind them. */
+    const tooSoon = await call("POST", "/live/now", { h: late.h, body: { wpm: 61 } });
+    const txt = async (c: string, h: Record<string, string>) => { const r = (await call("GET", `/live/now/${c}`, { h })).body; return [r.board, r.seed, r.ahead]; };
+    expect((await txt(tooSoon.body.code, late.h))[2]).toBeUndefined();
+    const A = (await seated(codeA, a)).s;
+    t += NOW_ARRIVE_MS;
+    await runDurableObjectAlarm(room(codeA));
+    const startA = await A.next("start");
+    t = startA.at + 50;
+    send(A, { t: "p", i: 3, ms: 400, e: 0 });
+    t += 500;
+    send(A, { t: "p", i: 7, ms: 900, e: 0 });
+    await settle();
+    /* Not for a person far from that speed, nor one with a block. */
+    const other = await call("POST", "/live/now", { h: far.h, body: { wpm: 140 } });
+    expect((await txt(other.body.code, far.h))[2]).toBeUndefined();
+    expect((await call("POST", `/blocks/${a.u.handle}`, { h: foe.h })).status).toBeLessThan(300);
+    const blocked = await call("POST", "/live/now", { h: foe.h, body: { wpm: 60 } });
+    expect((await txt(blocked.body.code, foe.h))[2]).toBeUndefined();
+    /* The second person: a room of their own, the same text, the race ahead named. */
+    const second = await call("POST", "/live/now", { h: b.h, body: { wpm: 64 } });
+    const codeB = second.body.code as string;
+    expect([second.body.joined, codeB === codeA]).toEqual([false, false]);
+    const [boardB, seedB, ahead] = await txt(codeB, b.h);
+    expect([boardB, seedB, ahead]).toEqual([startA.board, startA.seed, [codeA]]);
+    /* Nobody but the race's own person is told who is ahead. */
+    expect((await call("GET", `/live/now/${codeB}`, { h: far.h })).body.ahead).toBeUndefined();
+    const rows = (await env.DB.prepare("SELECT code, track FROM race_open_texts WHERE code IN (?, ?) ORDER BY began_at").bind(codeA, codeB).all<any>()).results;
+    expect(rows).toEqual([{ code: codeA, track: codeA }, { code: codeB, track: codeA }]);
+    /* Watching the race ahead: the positions so far, in order, then the ones to come. */
+    const W = await socket(`/live/race/${codeA}`, b.h);
+    expect(W.status).toBe(101);
+    send(W, { t: "hello", v: 1 });
+    const seen = await W.next("room");
+    expect([seen.you, seen.state, seen.seats.map((x: any) => x.handle)]).toEqual([null, "racing", [a.u.handle]]);
+    await until(() => W.seen.filter((m) => m.t === "p").length >= 2);
+    expect(W.seen.filter((m) => m.t === "p").map((m) => [m.n, m.i, m.ms])).toEqual([[0, 3, 400], [0, 7, 900]]);
+    t += 500;
+    send(A, { t: "p", i: 12, ms: 1400, e: 0 });
+    await until(() => W.seen.filter((m) => m.t === "p").length >= 3);
+    /* The track, to each: the other, typing, before or after. */
+    const B = (await seated(codeB, b)).s;
+    const ofA = await call("GET", `/live/now/${codeA}/track`, { h: a.h });
+    expect(ofA.body.racers).toMatchObject([{ handle: b.u.handle, state: "typing", earlier: false }]);
+    const ofB = await call("GET", `/live/now/${codeB}/track`, { h: b.h });
+    expect(ofB.body.racers).toMatchObject([{ handle: a.u.handle, state: "typing", earlier: true }]);
+    expect((await call("GET", `/live/now/${codeB}/track`, { h: a.h })).status).toBe(404);
+    /* The one ahead finishes: done, with the result the service worked out, and nobody waited. */
+    const text = rankedText(startA.board, startA.seed);
+    const run = runOf(text, startA.board, 3);
+    t = startA.at + 100;
+    tick(run.ms);
+    expect((await call("POST", `/live/race/${codeA}/run`, { h: a.h, body: { log: pack(run.log) } })).status).toBe(200);
+    const done = (await call("GET", `/live/now/${codeB}/track`, { h: b.h })).body.racers[0];
+    expect([done.state, done.wpm > 0, done.ms > 0]).toEqual(["done", true, true]);
+    /* A person who lets nobody watch is listed to nobody, and leads nobody. */
+    expect((await call("PUT", "/live/watch", { h: b.h, body: { on: false } })).status).toBe(200);
+    expect((await call("GET", `/live/now/${codeA}/track`, { h: a.h })).body.racers).toEqual([]);
+    B.ws.close();
+    /* Past its seconds a text is open to nobody; and the sweep takes a row an hour on. */
+    t += OPEN_MS + 1;
+    const after = await call("POST", "/live/now", { h: late.h, body: { wpm: 61 } });
+    expect((await txt(after.body.code, late.h))[2]).toBeUndefined();
+    expect(await sweepTracks(env as any, t + 3_600_001)).toBeGreaterThanOrEqual(2);
+  });
+
   it("still seats a second person in a Race now that waits, as a page older than the quick start may ask", async () => {
     const a = await signIn(), b = await signIn();
     const code = (await call("POST", "/live/now", { h: a.h, body: { wpm: 60 } })).body.code as string;
