@@ -207,11 +207,12 @@ export const wearing = (ops, part) => ops.some((p) => p.part === part);
       leg(ops, J, T, C) { trunkCloth(ops, () => {
         const h = -T.B.thigh * 0.02, { d, R, fv } = body(T, 4, h, { point: T.B.thigh * 0.36 }), { at, tor } = T, shirt = ops.find((p) => p.part === "shirt" && p.fill), fur = shirt ? shirt.fill : "fur", bow = shirt ? ops.filter((p) => p.part === "bow") : [];
         inked(ops, d, C.c0, { part: "coat" }, 7, C.rim);
-        /* The back panel, in the lining's color, lies between the shoulder
-           blades: from the side only its edge shows, a narrow strip just inside
-           the cloth's own back. */
-        const bu = [0.24, 0.42, 0.6, 0.76, 0.9].map((k) => tor * k), rim = (d) => bu.map((u) => at(u, R.back(u) + d));
-        inked(ops, `${curve(rim(1))}${run(rim(7).reverse())}Z`, C.c1, { part: "back" }, 3.5);
+        /* The back panel, in the lining's color: from the side it shows only as
+           an edge, along the cloth's own back line. */
+        const top = R.B[R.B.length - 1][0], hung = R.B.map((q, i) => { if (!i || i === R.B.length - 1) return q; const a = R.B[i - 1], b = R.B[i + 1], m = a[1] + ((b[1] - a[1]) * (q[0] - a[0])) / (b[0] - a[0] || 1); return m < q[1] ? [q[0], q[1] + (m - q[1]) * 0.75] : q; });
+        const back = hung.filter(([u]) => u > h + 22 && u < top - 1), edge = (d) => back.map(([u, v]) => at(u, v - 4 + d));
+        inked(ops, `${curve(edge(0))}${run(edge(7).reverse())}Z`, C.c1, { part: "back" }, 3);
+        stitch(ops, curve(edge(0)), C.rim || LINE, 6.5, 40);
         stitch(ops, curve([R.P(tor * 0.56, 0.24), R.P(tor * 0.28, 0.3), R.P(h + 6, 0.3)]), dk(C.c0), 3.6, 90);
         /* The V of the neck: the chest's fur, edged. */
         const vu = tor * 0.5, vee = [at(tor * 1.04, T.cd * 0.34), R.P(tor * 0.72, 0.74), at(vu, R.fore(vu) + 2)];
@@ -380,9 +381,11 @@ export const wearing = (ops, part) => ops.some((p) => p.part === part);
         stitch(ops, edge(-24), C.c2, 3.2, 64); stitch(ops, edge(-17) + edge(-10), C.c2, 2.4, 130);
         for (let i = 0; i < 3; i++) { const u = tor * 0.74 - i * (tor * 0.74 - us[3]) / 2.4; ops.push({ d: ball(at(u, R.fore(u) - 2), 5), fill: C.c1, stroke: LINE, w: 1.8, min: 64 }); }
         /* The collar's band round the neck, its wing, and the bow at the throat. */
-        const N = neckline(T), q = N.p;
+        /* The bow's knot lies on the chest's own line just under the throat, so
+           that half of it is on the shirt in every pose. */
+        const N = neckline(T), k = N.q(-9, -5), q = (x, y) => [k[0] + N.out[0] * (x - 5) - N.up[0] * (y - 9.5), k[1] + N.out[1] * (x - 5) - N.up[1] * (y - 9.5)];
         inked(ops, collarBand(N), C.c0, { min: 40, part: "bow" }, 5, C.rim);
-        inked(ops, poly([q(-2, -6), q(13, -9), q(-3, 9)]), C.c0, { min: 56, part: "bow" }, 4.5, C.rim);
+        inked(ops, poly([N.p(-2, -6), N.p(9, -7), N.p(-3, 9)]), C.c0, { min: 56, part: "bow" }, 4.5, C.rim);
         inked(ops, `M${pt(q(2, 6))}Q${pt(q(-9, -7))} ${pt(q(-15, -2))}Q${pt(q(-10, 8))} ${pt(q(-13, 19))}Q${pt(q(-7, 22))} ${pt(q(2, 13))}ZM${pt(q(7, 6))}Q${pt(q(17, -6))} ${pt(q(23, -1))}Q${pt(q(18, 9))} ${pt(q(22, 19))}Q${pt(q(16, 23))} ${pt(q(7, 13))}Z`, C.c1, { min: 40, part: "bow" }, 4.5, C.rim);
         ops.push({ d: ball(q(5, 9.5), 6), fill: C.c1, stroke: LINE, w: 2.6, min: 40, part: "bow" });
       }); },

@@ -229,8 +229,11 @@ const watching = (hooks) => ({ ...hooks, far(...args) { watchCoats(); hooks.far(
   const { dk, inked, stitch, ball, go, tube, poly, line, run, seg, shear, fuzz, find, frame, body, nape, round, arc, trunkCloth, sleeves, creases, cuff, cap } = S;
   const cord = (ops, d, C, w = 7, min = 56) => { stitch(ops, d, LINE, w + 4.5, min); stitch(ops, d, C.c1, w, min); };
   const piping = (ops, L, t, C) => {
-    const { u, v, e, ra, rb, rc } = t, s = line([go(L.H, v, 4, ra * 0.08), go(L.K, v, -rb * 0.45, rb * 0.1), go(L.K, u, rb * 0.45, rc * 0.08), go(e, u, -2)]);
-    stitch(ops, s, LINE, 22, 40); stitch(ops, s, C.c1, 16, 40); stitch(ops, s, C.c2, 4, 110);
+    /* A flat strip on the outer seam, a sixth of the leg wide, its ends cut
+       square. It turns the knee on a short curve, inside the leg's outline. */
+    const { u, v, e, ra, rb, rc } = t, w = (ra + rb) / 6;
+    const s = `M${pt(go(L.H, v, ra * 0.3))}L${pt(go(L.K, v, -rb * 0.55))}Q${pt(L.K)} ${pt(go(L.K, u, rb * 0.55))}L${pt(go(e, u, -4))}`;
+    stitch(ops, s, LINE, w + 4, 40, { cap: "butt" }); stitch(ops, s, C.c1, w, 40, { cap: "butt" });
     stitch(ops, `M${pt(go(e, u, -10, -rc))}Q${pt(go(e, u, -5, -rc * 0.3))} ${pt(go(e, u, -11, rc * 0.3))}`, LINE, 3.4, 110);
   };
   /* The pad and its fringe on the near shoulder, over the sleeve's head. */

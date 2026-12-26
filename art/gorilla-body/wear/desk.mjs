@@ -1,7 +1,7 @@
 /* The typist's desk: the shawl cardigan, the desk shirt with its sleeve
    garters and loose tie, the braces, the house slippers, and the fingerless
    gloves. */
-import { F, S, Z, WEAR3, WEAR_SIDE, capsule, blob, curve, f, pt, mix, rad, LINE, lo, hi } from "./shared.mjs";
+import { F, S, Z, WEAR3, WEAR_SIDE, capsule, blob, curve, f, pt, mix, rad, LINE, lo, hi, blend } from "./shared.mjs";
 import { openShell, openBody, wearing, neckline, collarBand } from "./evening.mjs";
 import { onHands, fingers, flat, edged } from "./parade.mjs";
 
@@ -16,6 +16,8 @@ const COLORS = {
   fingerless: { name: "Heather", c0: "#7c6b96", c1: "#4f4264", c2: "#d9cdea", rim: { light: LINE, dark: "#b3a4cd" } },
 };
 const way = (name, c0, c1, c2) => ({ name, c0, c1, c2 });
+/* The patches' leather, taken a little toward the knit so that it sits in it. */
+const leather = (C) => (C.c1[0] === "#" && C.c0[0] === "#" ? blend(C.c1, C.c0, 0.28) : C.c1);
 const unit = (a, b) => { const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / d, (b[1] - a[1]) / d]; };
 const go = (p, u, along, across = 0) => [p[0] + u[0] * along - u[1] * across, p[1] + u[1] * along + u[0] * across];
 /* The short upright ticks of a ribbed band between two edges. */
@@ -34,6 +36,13 @@ function garter(ops, a, C, inked, stitch, ball) {
   const v = unit(a.E, a.e), top = go(a.e, v, -18);
   inked(ops, flat(top, a.rc + 4.5, go(a.e, v, 4), a.rc + 3.5), a.far ? lo(hi(C.c0)) : hi(C.c0), { min: 48 }, 6, C.rim);
   stitch(ops, `M${pt(go(a.e, v, -7, a.rc + 3))}L${pt(go(a.e, v, -7, -a.rc - 3))}`, C.c1, 3, 80);
+}
+
+/* A pompom: a soft round tuft, with a few strands showing. */
+function tuft(ops, p, color) {
+  const d = capsule(p, 10.5, p, 10.5);
+  ops.push({ d, stroke: LINE, w: 5.5, min: 40 }, { d, fill: color, min: 40 });
+  ops.push({ d: `M${pt([p[0] - 5, p[1] - 1])}q2,-4 5,-5M${pt([p[0] + 1, p[1] + 2])}q2,-3 5,-3M${pt([p[0] - 3, p[1] + 5])}q2,-3 4,-3`, stroke: lo(color), w: 2.2, min: 110 });
 }
 
 /* ---- The gloves. ---- */
@@ -113,10 +122,10 @@ function mitt(arm, h, C) {
     cardigan: { name: "Cardigan", slot: "over", colors: COLORS.cardigan, covers: ["trunk"],
       ways: [way("Oat", "#cdbb92", "#7a4a28", "#5c3a22"), way("Navy", "#34497a", "#9a6236", "#ead9b4"), way("Rust", "#ae5a34", "#5f3b22", "#ead9b4")],
       ...sleeves(7, 0.82, (ops, a, C) => {
-        /* A leather patch at the elbow, seen round its edge. */
-        if (!a.far) { const v = unit(a.S, a.E), u = unit(a.E, a.e), o = a.far ? -1 : 1, from = off(a.E, v, -32, o * a.rb * 0.97), to = off(a.E, u, 34, o * (a.rb + a.rc) * 0.49);
-          inked(ops, `M${pt(from)}Q${pt(off(a.E, u, -2, o * a.rb * 1.14))} ${pt(to)}Q${pt(off(a.E, u, 2, o * a.rb * 0.05))} ${pt(from)}Z`, a.far ? lo(C.c1) : C.c1, { min: 56 }, 5);
-          stitch(ops, `M${pt(off(a.E, v, -20, o * a.rb * 0.82))}Q${pt(off(a.E, u, 0, o * a.rb * 0.32))} ${pt(off(a.E, u, 22, o * a.rb * 0.76))}`, C.c2, 2.4, 140); }
+        /* A leather patch at the elbow: from the front only its edge shows, a
+           thin sliver down the outer side. */
+        if (!a.far) { const v = unit(a.S, a.E), u = unit(a.E, a.e), from = off(a.E, v, -26, a.rb * 0.95), to = off(a.E, u, 34, (a.rb + a.rc) * 0.48);
+          inked(ops, `M${pt(from)}Q${pt(off(a.E, u, 0, a.rb * 1.04))} ${pt(to)}Q${pt(off(a.E, u, 2, a.rb * 0.62))} ${pt(from)}Z`, leather(C), { min: 56 }, 3.6); }
         if (a.far) creases(ops, a, lo(lo(C.c0)));
         /* The ribbed cuff. */
         const u = unit(a.E, a.e), s = off(a.e, u, -24, 0), col = a.far ? lo(lo(C.c0)) : lo(C.c0);
@@ -166,9 +175,7 @@ function mitt(arm, h, C) {
           inked(ops, `M${pt([tx - (r - 2) * dir, -26])}Q${pt([tx - (r + 8) * dir, -26])} ${pt([tx - (r + 15) * dir, -16])}Q${pt([tx - (r + 9) * dir, -10])} ${pt([tx - (r - 4) * dir, -17])}Z`, C.c1, { min: 56 }, 4.5);
           stitch(ops, `M${pt([tx - (r - 2) * dir, -26])}Q${pt([tx, -15])} ${pt([tx + (r - 2) * dir, -28])}`, C.c1, 6, 64);
           /* A pompom on the instep. */
-          const p = [X(rx * 0.86), -29];
-          inked(ops, blob(Array.from({ length: 16 }, (_, i) => { const a = (i / 16) * Math.PI * 2, k = i % 2 ? 9 : 12; return [p[0] + Math.cos(a) * k, p[1] + Math.sin(a) * k]; }), 1), C.c1, { min: 40 }, 5.5);
-          stitch(ops, `M${pt([p[0] - 4, p[1] - 2])}l3,-4M${pt([p[0] + 2, p[1] + 1])}l4,-2M${pt([p[0] - 3, p[1] + 5])}l3,-2`, lo(C.c1), 2.4, 150);
+          tuft(ops, [X(rx * 0.86), -29], C.c1);
         }
       }); },
     },
@@ -192,8 +199,7 @@ function mitt(arm, h, C) {
           /* The lining round the opening, and the heel folded down. */
           stitch(ops, curve([q(-0.62, -4), q(-0.2, -3), q(0.3, -5), q(0.66, -9)]), far ? lo(C.c1) : C.c1, 6, 56);
           inked(ops, blob([q(-0.62, -6), q(-1.02, -3), q(-1.0, 7), q(-0.74, 8), q(-0.56, 1)], 0.8), far ? lo(C.c1) : C.c1, { min: 56 }, 4.5);
-          const p = q(1.14, -12);
-          inked(ops, blob(Array.from({ length: 16 }, (_, i) => { const a = (i / 16) * Math.PI * 2, k = i % 2 ? 9 : 12; return [p[0] + Math.cos(a) * k, p[1] + Math.sin(a) * k]; }), 1), far ? lo(C.c1) : C.c1, { min: 40 }, 5.5);
+          tuft(ops, q(1.14, -12), far ? lo(C.c1) : C.c1);
         };
         return {
           far(ops, J, C) { const i = find(ops, "foot"); if (i >= 0) ops.splice(i, 2); slipper(ops, J.B, J.leg, J.foot, C, true); },
@@ -244,13 +250,14 @@ function mitt(arm, h, C) {
     cardigan: { z: Z.coat, g: 7, colors: COLORS.cardigan,
       ...sleeves(7, 0.82, (ops, a, C) => {
         creases(ops, a, dk(C.c0), 90);
-        /* The leather patch round the point of the elbow. */
-        const p = unit(a.E, a.S), q = unit(a.E, a.e); let out = [-(p[0] + q[0]), -(p[1] + q[1])];
-        out = Math.hypot(...out) < 0.3 ? [-q[1], q[0]] : unit([0, 0], out);
-        const c = [a.E[0] + out[0] * a.rb * 0.44, a.E[1] + out[1] * a.rb * 0.44], t = [-out[1], out[0]], rx = a.rb * 0.78, ry = a.rb * 0.46;
-        const ring = (k) => blob(Array.from({ length: 8 }, (_, i) => { const th = (i / 8) * Math.PI * 2; return go(c, t, Math.cos(th) * rx * k, Math.sin(th) * ry * k); }), 1);
-        inked(ops, ring(1), a.far ? lo(C.c1) : C.c1, { min: 56 }, 5);
-        stitch(ops, ring(0.66), lo(C.c1), 2.4, 140);
+        /* The leather patch: an oval lying along the back of the elbow and the
+           forearm, stitched round its edge, half of it round the far side. */
+        const p = unit(a.E, a.S), q = unit(a.E, a.e); let n = [-q[1], q[0]];
+        if (n[0] * p[0] + n[1] * p[1] > 0.05 || (Math.abs(n[0] * p[0] + n[1] * p[1]) <= 0.05 && n[0] > 0)) n = [-n[0], -n[1]];
+        const c = [a.E[0] + q[0] * a.rb * 0.5 + n[0] * a.rb * 0.52, a.E[1] + q[1] * a.rb * 0.5 + n[1] * a.rb * 0.52];
+        const oval = (k) => blob(Array.from({ length: 10 }, (_, i) => { const th = (i / 10) * Math.PI * 2, long = Math.cos(th) * a.rb * 0.98 * k, wide = Math.sin(th) * a.rb * 0.38 * k; return [c[0] + q[0] * long + n[0] * wide, c[1] + q[1] * long + n[1] * wide]; }), 1);
+        inked(ops, oval(1), a.far ? lo(leather(C)) : leather(C), { min: 56 }, 4.2);
+        stitch(ops, oval(0.7), lo(leather(C)), 2.2, 140);
         const u = q, s = go(a.e, u, -24), col = a.far ? lo(lo(C.c0)) : lo(C.c0);
         inked(ops, flat(s, a.rc + 1, go(a.e, u, 2), a.rc - 1.5), col, { min: 48 }, 6, C.rim);
         stitch(ops, ribs((k) => go(s, u, 2, a.rc * (2 * k - 1)), (k) => go(a.e, u, 0, (a.rc - 3) * (2 * k - 1)), 6), lo(col), 2.8, 96);
