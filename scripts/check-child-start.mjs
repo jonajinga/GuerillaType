@@ -362,19 +362,23 @@ else {
       chk(frames.length > 60 && sum.light.most <= 2 && sum.red.most === 0, `${theme}: a lesson mashed through and its end never flash more than twice in a second, and no red flashes`, J({ light: sum.light.most, red: sum.red.most, frames: frames.length }));
       await c.close();
     }
-    /* A slow phone: the processor slowed four times, at a phone's size. From a key to the picture that answers it. */
+    /* A slow phone: the processor slowed four times, at a phone's size. From a key to the picture that answers it, since a child may press the next key while the last is still being drawn. Three lessons are timed and the middle one is judged, so that one stumble of the machine does not decide; the gate runs alone (ALONE in scripts/release-check.mjs). The key that ends the lesson is left out: nothing is pressed after it. */
     {
-      const { p, c } = await open({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
-      const cdp = await c.newCDPSession(p);
-      await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
-      await p.tap('[data-stop="find-nirldh"]'); await until(p, "Find the N.");
-      await p.evaluate(() => { window.__ms = []; addEventListener("keydown", () => { const t = performance.now(); requestAnimationFrame(() => requestAnimationFrame(() => window.__ms.push(performance.now() - t))); }, true); });
-      for (let i = 0; i < 12; i++) { const k = await readUntil(() => p.textContent("#fk-small"), (t) => !!t); await p.keyboard.press(k); await p.waitForTimeout(900); }
-      const ms = (await p.evaluate(() => window.__ms)).sort((a, b) => a - b), mid = ms[Math.floor(ms.length / 2)], slowest = ms[ms.length - 1], paint = await p.getAttribute("#fk", "data-paint");
-      console.log(`        a phone slowed four times: a key reaches the picture in ${mid.toFixed(0)} ms at the median and ${slowest.toFixed(0)} ms at the slowest of ${ms.length}; drawn ${paint}`);
-      /* Run alone it is about 45 ms at the median and 70 at the slowest. Beside five other gates the machine itself is slow, so the line here is one that load does not cross; the figure printed above is the one to read. */
-      chk(ms.length === 12 && mid <= 200, "on a phone slowed four times a key reaches the picture within 200 ms at the median, whatever else the machine is doing", J({ mid: Math.round(mid), slowest: Math.round(slowest), paint }));
-      await c.close();
+      const runs = [];
+      for (let run = 0; run < 3; run++) {
+        const { p, c } = await open({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+        const cdp = await c.newCDPSession(p);
+        await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+        await p.tap('[data-stop="find-nirldh"]'); await until(p, "Find the N.");
+        await p.evaluate(() => { window.__ms = []; addEventListener("keydown", () => { const t = performance.now(); requestAnimationFrame(() => requestAnimationFrame(() => window.__ms.push(performance.now() - t))); }, true); });
+        for (let i = 0; i < 12; i++) { const k = await readUntil(() => p.textContent("#fk-small"), (t) => !!t); await p.keyboard.press(k); await p.waitForTimeout(900); }
+        const all = await p.evaluate(() => window.__ms), ms = all.slice(0, 11).sort((a, b) => a - b);
+        runs.push({ n: all.length, first: all[0], mid: ms[Math.floor(ms.length / 2)], slowest: ms[ms.length - 1], paint: await p.getAttribute("#fk", "data-paint") });
+        await c.close();
+      }
+      const middle = (k) => runs.map((r) => r[k]).sort((a, b) => a - b)[1], mid = middle("mid"), slowest = middle("slowest"), first = middle("first");
+      console.log(`        a phone slowed four times, the middle of three lessons: a key reaches the picture in ${mid.toFixed(0)} ms at the median, ${first.toFixed(0)} ms for the first key, and ${slowest.toFixed(0)} ms at the slowest before the last; drawn ${runs[1].paint}`);
+      chk(runs.every((r) => r.n === 12) && mid <= 100 && slowest <= 100, "on a phone slowed four times every key before the last reaches the picture within 100 ms, the first key too", J(runs.map((r) => ({ first: Math.round(r.first), mid: Math.round(r.mid), slowest: Math.round(r.slowest), paint: r.paint }))));
     }
   }
   console.log("\n## H. A child's page");

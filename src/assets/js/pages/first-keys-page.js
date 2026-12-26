@@ -49,11 +49,14 @@ function flyTo(el, above = false) {
 /* ---- the sounds: one low note for each thing found, made here; never the only sign of anything ---- */
 const NOTES = [261.63, 293.66, 329.63, 392, 440, 523.25, 587.33, 659.25];
 let ac = null;
-function note(i, high = false) {
+/* The sound is made ready when a lesson opens, which a press or a key did, so that the first key of the lesson does not wait for it. */
+function readySound() {
   if (!$("fk-sound").checked) return;
+  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume(); } catch { /* no sound on this device */ }
+}
+function note(i, high = false) {
+  if (!$("fk-sound").checked || !ac) return;
   try {
-    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-    if (ac.state === "suspended") ac.resume();
     const t = ac.currentTime, g = ac.createGain(), hz = NOTES[i % NOTES.length] * (high ? 2 : 1);
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(high ? .05 : .08, t + .015); g.gain.exponentialRampToValueAtTime(.0008, t + .9);
     g.connect(ac.destination);
@@ -179,7 +182,9 @@ function press(ch) {
     if (pet) { pet.classList.add("is-glad"); setTimeout(() => pet.classList.remove("is-glad"), 420); }
     flyTo(s.lit ? held : opens || held);
   }
-  note(Number.isInteger(s.at) ? s.at : at, !s.lit);
+  /* The picture first: the note is made once the change is on its way to the screen. */
+  const n = Number.isInteger(s.at) ? s.at : at, high = !s.lit;
+  setTimeout(() => note(n, high), 0);
   const tile = $("fk-tiles").children[s.at];
   if (tile) tile.classList.add("is-done");
   setTimeout(() => {
@@ -250,6 +255,7 @@ function startFind() {
 }
 function begin(list, who) {
   steps = list; at = 0; name = who; resting = false; told = new Set();
+  readySound();
   go("play");
   makeVoice();
   $("fk-hear").hidden = false;
