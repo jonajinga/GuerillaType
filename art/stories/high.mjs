@@ -45,15 +45,15 @@ const PX0 = 372, PX1 = 888, WAVE = 58, UP = 468, DOWN = 538, SOLO = 506;
 const PAPER = (top = 426, h = 152, w = 580) => `${rect("paperd", 345, top + 6, w, h, 5)}${rect("paper", 340, top, w, h, 5)}`;
 const sine = (y, w, a) => { let d = ""; for (let x = 0; x <= PX1 - PX0 + 0.01; x += w / 8) d += `${d ? "L" : "M"}${r1(PX0 + x)} ${r1(y - a * Math.sin((x / w) * 2 * Math.PI))}`; return d; };
 const RULE = (y) => l("rule", 2, `M356 ${y}H904`, ' stroke-dasharray="2 9"');
-const WAVES = `${PAPER()}${k("one", `${RULE(SOLO)}${Object.keys(AT).map((id) => k(`w${id}`, l("red", 5, sine(SOLO, WAVE * part(AT[id]), 28)))).join("")}`)}${k("two", `${RULE(UP)}${RULE(DOWN)}${l("blue", 5, sine(UP, WAVE, 22))}${Object.keys(AT).filter((id) => id !== "0").map((id) => k(`w${id}`, l("red", 5, sine(DOWN, WAVE * part(AT[id]), 22)))).join("")}`)}`;
+const WAVES = `${PAPER()}${k("one", `${RULE(SOLO)}${Object.keys(AT).map((id) => k(`w${id}`, l("red", 5, sine(SOLO, WAVE * part(AT[id]), 28)))).join("")}`)}${k("two", `${RULE(UP)}${RULE(DOWN)}${l("soft", 5, sine(UP, WAVE, 22))}${Object.keys(AT).filter((id) => id !== "0").map((id) => k(`w${id}`, l("red", 5, sine(DOWN, WAVE * part(AT[id]), 22)))).join("")}`)}`;
 const HALF = { D4: 0, E4: 2, F4: 3, G4: 5, A4: 7, B4: 9, C5: 10, D5: 12 }, HX = (n) => 384 + HALF[n] * 41;
 const arc = (a, b2, c, w, h) => l(c, w, `M${HX(a) + 5} 516C${HX(a) + 8} ${516 - h} ${HX(b2) - 8} ${516 - h} ${HX(b2) - 5} 516`);
 const PAIRS = NAMED.slice(1).map(([, n], i) => [NAMED[i][1], n]);
-const STEPS = k("steps", `${PAPER(410, 172)}${NAMED.map(([, n]) => o("ink", HX(n), 526, 6)).join("")}${k("names", NAMED.map(([c, n]) => T(HX(n), 568, 30, c)).join(""))}
+const STEPS = k("steps", `${PAPER(410, 172)}${l("dim", 3, [...Array(13)].map((_, i) => `M${384 + i * 41} 517V535`).join(""))}${NAMED.map(([, n]) => o("ink", HX(n), 526, 6)).join("")}${k("names", NAMED.map(([c, n]) => T(HX(n), 568, 30, c)).join(""))}
 ${k("h1", arc("E4", "F4", "red", 7, 50))}${k("h2", arc("B4", "C5", "red", 7, 50))}${k("whole", PAIRS.filter(([a, b2]) => HALF[b2] - HALF[a] === 2).map(([a, b2]) => arc(a, b2, "soft", 6, 50)).join(""))}${k("oct", `${l("ink", 6, `M${HX("D4")} 508C${HX("D4") + 30} 412 ${HX("D5") - 30} 412 ${HX("D5")} 508`)}${o("red", HX("D4"), 526, 10)}${o("red", HX("D5"), 526, 10)}`)}${k("way", `${NAMED.map(([, n]) => o("red", HX(n), 526, 10)).join("")}${l("red", 5, `M${HX("D4") + 20} 470H${HX("D5") - 20}M${HX("D5") - 38} 454L${HX("D5") - 20} 470L${HX("D5") - 38} 486`)}`)}`);
 /* The tune, from the top of the paper down, each note under the place that makes it. */
-const ROW = 5.3, at = TUNE.map(([n], i) => [X(n), 414 + i * ROW]);
-const TUNES = k("tunes", `${PAPER(398, 196, 352)}${[...new Set(TUNE.map(([n]) => n))].map((n) => l("rule", 2, `M${r1(X(n))} 402V590`, ' stroke-dasharray="2 7"')).join("")}${l("ink", 2, at.map(([x, y], i) => `${i ? "L" : "M"}${r1(x)} ${r1(y)}`).join(""), ' opacity=".55"')}${at.map(([x, y]) => o("red", x, y, 5.5)).join("")}`);
+const ROW = 5, at = TUNE.map(([n], i) => [X(n), 430 + i * ROW]);
+const TUNES = k("tunes", `${PAPER(398, 196, 352)}${[...new Set(TUNE.map(([n]) => n))].map((n) => l("rule", 2, `M${r1(X(n))} 424V590`, ' stroke-dasharray="2 7"') + k("names", T(X(n), 418, 20, n[0]))).join("")}${l("ink", 2, at.map(([x, y], i) => `${i ? "L" : "M"}${r1(x)} ${r1(y)}`).join(""), ' opacity=".55"')}${at.map(([x, y]) => o("red", x, y, 4)).join("")}`);
 
 export const svg = `<svg class="hl-pic" viewBox="0 0 1260 630" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
 ${FLOORS}${BOX}${LETTERS}${LIT}${Object.keys(AT).map(SHAPE).join("")}${HAND}${k("waves", WAVES)}${STEPS}${TUNES}</svg>`;
@@ -69,7 +69,7 @@ ${ids.map((n) => on("at", [n], `:is(.hl-a${n},.hl-w${n})`, SHOW)).join("")}${on(
 ${S} .hl-hand{transition:transform .5s ease-in-out,opacity .3s;transform:translate(${r1(X("E4"))}px,${TOP}px)}${ids.slice(1).map((n) => on("at", [n], ".hl-hand", `transform:translate(${r1(X(AT[n]))}px,${TOP}px)`)).join("")}
 ${on("pluck", [1], ".hl-swing", SHOW)}${on("pluck", [1], ".hl-still", HIDE)}${on("line", [1], ".hl-one", SHOW)}${on("line", [2], ".hl-two", SHOW)}
 ${on("marks", [1, 2], ".hl-letters", SHOW)}${on("marks", [2], ".hl-lit", SHOW)}
-${on("steps", [1, 2, 3, 4, 5, 6], ".hl-steps", SHOW)}${on("steps", [1, 2, 3], ".hl-h1", SHOW)}${on("steps", [2, 3], ".hl-h2", SHOW)}${on("steps", [3], ".hl-whole", SHOW)}${on("steps", [4], ".hl-oct", SHOW)}${on("steps", [5], ".hl-way", SHOW)}${on("tune", [1], ".hl-tunes", SHOW)}
+${on("steps", [1, 2, 3, 4, 5, 6], ".hl-steps", SHOW)}${on("steps", [1, 2, 3], ".hl-h1", SHOW)}${on("steps", [2, 3], ".hl-h2", SHOW)}${on("steps", [3], ".hl-whole", SHOW)}${on("steps", [4], ".hl-oct", SHOW)}${on("steps", [5], ".hl-way", SHOW)}${on("tune", [1], ".hl-tunes", SHOW)}${on("tune", [1], ".hl-waves", HIDE)}
 @keyframes hl-swing{0%{transform:scaleY(1)}50%{transform:scaleY(-1)}100%{transform:scaleY(1)}}
 ${S}.is-live${sel("pluck", 1)} .hl-go{animation:hl-swing .34s ease-in-out 5}
 ${S}${sel("names", "off")} .hl-names{opacity:0}${S}[data-box="narrow"] .hl-names text{font-weight:800}`;
@@ -93,27 +93,27 @@ export const story = {
     { lines: ["Let go, and the pitch falls."], beats: [
       b(0, 5, { at: 0, line: 1 }, "The whole string has been plucked again. Its waves are as far apart as they were at first.")] },
     { lines: ["Seven letters are used to name the tones: A B C D E F G."], beats: [
-      b(0, 7, { pluck: 0, marks: 1 }, "Beside each mark on the fingerboard is the letter of the tone that it gives."),
+      b(0, 7, { pluck: 0, line: 0, marks: 1 }, "Beside each mark on the fingerboard is the letter of the tone that it gives."),
       b(0, 14, { marks: 2 }, "This string begins at D. From left to right the marks are D, E, F, G, A, B, C, and D, and each is higher than the last.")] },
     { lines: ["After G the letters begin again, with A."], beats: [
-      b(0, 7, { at: "A", pluck: 1, marks: 1 }, "The next mark after G is A.")] },
+      b(0, 7, { at: "A", pluck: 1, line: 1, marks: 1 }, "The next mark after G is A.")] },
     { lines: ["From one letter to the next is a step up or down."], beats: [
       b(0, 11, { at: "B", steps: 6 }, "The finger goes from one mark to the next. How far apart two tones are in pitch is called an interval, and a step is a small one.")] },
     { lines: ["From E to F is a half step, and so is B to C."], beats: [
       b(0, 3, { at: "F", steps: 1 }, "The marks of E and F stand close together."),
       b(0, 13, { at: "C", steps: 2 }, "So do the marks of B and C.")] },
     { lines: ["The others are whole steps, each worth two half steps."], beats: [
-      b(0, 4, { at: 0, pluck: 0, steps: 3 }, "The other marks stand farther apart."),
+      b(0, 4, { at: 0, pluck: 0, steps: 3 }, "The other marks stand farther apart. On the paper below, each small line is a half step from the next."),
       b(0, 9, { marks: 2 }, "There are five whole steps here, and two half steps.")] },
     { lines: ["From a letter up to the next like it is an octave."], beats: [
-      b(0, 11, { marks: 1, steps: 4 }, "Here are eight letters, counted with the first and the last. The two at the ends are the same.")] },
+      b(0, 11, { marks: 1, steps: 4 }, "Here are eight letters, counted with the first and the last. The two at the ends are the same letter.")] },
     { lines: ["From the low D to the high D on this string there is just one octave."], beats: [
       b(0, 3, { pluck: 1 }, "No finger holds the string, and it gives its lowest tone."),
       b(0, 7, { at: "H" }, "The finger is at the last mark now. The tone has the same letter, and it is higher.")] },
     { lines: ["This string can give every letter, if a finger finds the places."], beats: [
       b(0, 11, { steps: 5, marks: 2 }, "The finger goes from mark to mark, up to the last.")] },
     { lines: ["A player who knows them can play this tune on one string."], beats: [
-      b(0, 6, { at: 0, pluck: 0, steps: 0, marks: 1, tune: 1 }, "The tune runs down the paper, each of its dots under the place that makes it. One tone, an E, lies a little past the last mark."),
+      b(0, 6, { at: 0, pluck: 0, steps: 0, marks: 0, tune: 1 }, "The tune runs down the paper, each of its dots under the place that makes it. One tone, an E, lies a little past the last mark."),
       b(0, 11, { at: "G", pluck: 1 }, "The finger goes from place to place, as the tune goes up and down.", "The long box on its table again. A finger holds the string down on the fingerboard, and the part at its right goes to and fro. On the paper below run the red dots of the tune, each under the place that makes it.")] },
   ],
   cover: { ...START, at: "A", pluck: 1, line: 1 },

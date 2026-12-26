@@ -10,6 +10,8 @@ One string, longer than the first unit's, and a finger that makes it shorter. Op
 
 The second reader read the saved copy of every page, and changed five lines before anything was drawn. Line 1 had said that only part of the string can vibrate, which no page says: it now tells what the player does. Line 2 had repeated Waves. Line 4 had called seven letters the names of the tones, and there are longer names, such as F sharp. Line 9 could have meant two octaves. Line 11 had spoken of any string.
 
+Of the pictures, the reader asked for small lines at each half step on the paper, so that a whole step can be counted as two, and for the letters of the last picture to stand over their own dots.
+
 ## The words, and the page behind each
 
 Words are counted from 0.
@@ -53,13 +55,13 @@ Opening look: "A long wooden box stands on a table, with one string stretched ov
      page: G, "A _minor second_ is one comprising one half-step. Ex. B--C"
    - Source: G, "_half-step_, as are also B--C" and "A _perfect fourth_ has one minor and two major seconds. C--F"
 8. **The others are whole steps, each worth two half steps.** (10) [G]
-   - 4: "The other marks stand farther apart."
+   - 4: "The other marks stand farther apart. On the paper below, each small line is a half step from the next."
      page: G, "A _whole-step_ consists of two half-steps. C--D is a _whole-step_"
    - 9: "There are five whole steps here, and two half steps."
      page: G, "_A perfect octave_ has two minor and five major seconds"
    - Source: G, "A _whole-step_ consists of two half-steps"
 9. **From a letter up to the next like it is an octave.** (12) [G]
-   - 11: "Here are eight letters, counted with the first and the last. The two at the ends are the same."
+   - 11: "Here are eight letters, counted with the first and the last. The two at the ends are the same letter."
      page: G, "the result is a scale of _eight_ tones (including in this number both the key-tone and its octave)"
    - Source: G, "_A perfect octave_ has two minor and five major seconds. C--C"
 10. **From the low D to the high D on this string there is just one octave.** (16) [G]
