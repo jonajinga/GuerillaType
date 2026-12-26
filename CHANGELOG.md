@@ -4,6 +4,8 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 ## Two articles of the guide are found by the words people ask with (2026-12-26)
 
+- The guide's index leaves out the list of people in Off the Earth's article: the names stand on that page alone, and `public-clean` found them in the index's files. The index's last line also no longer stops on a list that is now in parts.
+- `auto-advance` reads the words that the physical keyboard's setting has now.
 - `guide-questions` missed 2 of 625: which keys go to the lessons or the stats, and how long a race can be seen. Newer articles on starting out and on watching a race had taken their places. The two articles' `asks` hold those words now; no page of the guide changes.
 - `search` waits a second on the results card before it presses "/", since a key within a second of typing is no shortcut there (release 1057). `site-hygiene` knows how the welcome's own script adds the version to the modules it asks for.
 
