@@ -63,5 +63,5 @@
 .gw-table td:not(:first-child),.gw-table th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
 
 /* The five grades of a badge, in a row within a sentence of the guide (honors/badge-art.js). */
-.badge-row{display:inline-flex;gap:var(--space-2);align-items:center;vertical-align:middle;flex-wrap:wrap}
+.badge-row{display:inline-flex;gap:var(--space-2);align-items:center;vertical-align:middle;flex-wrap:wrap;margin-inline:var(--space-1)}
 .badge-row svg{display:block}
