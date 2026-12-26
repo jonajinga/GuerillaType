@@ -55,7 +55,7 @@ export function createRoad(host, { rival: who = { id: "toad" }, others = [], pla
      wheels, and the road is as small as it must be for a whole car, its driver
      and the tallest hat with it. A car from its wheels up, in units: the
      player's 142 with the most it hops, the creatures' 92. */
-  const CAR = NEAR + 142, tallest = Math.max(CAR, FAR + (who.id ? 92 : 123)), LINE = 56;
+  const CAR = NEAR + 142, tallest = Math.max(CAR, FAR + (who.id && others.every((o) => o.id) ? 92 : 123)), LINE = 56;
   let foot = false;
   let w = 0, h = 0, res = 1, S = 1, W = 1, planes = null, sky = null, you, rival, boats = [], g = null, fx, crowd, cloth, water, way, sp = null, films = null, seaAt = -9, wayAt = -9, fxAt = -9;
   const r = mulberry32(chars * 7 + 3), at0 = 0.33;
