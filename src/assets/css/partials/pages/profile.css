@@ -797,30 +797,52 @@ button.trading-card:focus-visible{outline:2px solid var(--ring,var(--focus));out
   .rating .rating-week:has(.wl-board > :not([hidden])) > *{grid-column:1;min-width:0}
   .rating .rating-week:has(.wl-board > :not([hidden])) > .wl-board{grid-column:2;grid-row:1 / -1;margin-top:0}
 }
-/* The stand at a competition's end (pages/competition-view.js): three
-   steps, second at the left, first in the middle and tallest, third at
-   the right. Each person stands on theirs in their own body, 7.25rem
-   tall on a phone and 10rem from 768 px, the first a little larger; a
-   person with no character stands as their round. The figure on the
-   step takes the medal's color the boards give a place. */
-.od-stand{display:flex;justify-content:center;align-items:flex-end;gap:var(--space-2);width:100%;max-width:34rem;margin:var(--space-2) auto var(--space-4);--body-h:7.25rem}
-.od-stand__col{display:flex;flex-direction:column;align-items:center;flex:1 1 0;min-width:0;max-width:11rem}
+/* The stand at a competition's end (pages/competition-view.js): a small
+   clearing painted in full color and lit by the hour (foot/light.js gives
+   every color as --st-*; the values here are a clear day's, for the frame
+   before they come). Three cut logs, second at the left, first in the
+   middle and tallest, third at the right. Each person stands on theirs,
+   feet on the cut face with a shadow under them, 7.25rem tall on a phone
+   and 10rem from 768 px, the first a little larger. The figure on the
+   bark takes the medal's color the boards give a place; from 768 px the
+   codename stands under it on a plank, light by day and dark by night as
+   the camp's signs are, so its words are plain at every hour. As it
+   opens the logs step up, last place first; with motion off they stand
+   at once. */
+.od-stand{--st-sky-1:#58a5d8;--st-sky-2:#9fd2ea;--st-sky-3:#e4f3ee;--st-far:#8fb1c6;--st-ridge:#77a0a3;--st-tree:#2f5c48;--st-tree-n:#1f4335;--st-land:#86a94f;--st-land-2:#5c843c;--st-land-l:#9cbb60;--st-wood:#7c5236;--st-wood-l:#b07f52;--st-wood-d:#523322;--st-cream:#fff3da;--st-stars:0;--st-plank:#e6c795;--st-word:#24160a;
+  position:relative;width:100%;margin:var(--space-2) 0 var(--space-4);padding:var(--space-5) var(--space-3) 0;border-radius:16px;overflow:hidden;isolation:isolate;--body-h:7.25rem}
+.od-stand__scene{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.od-stand__row{display:flex;justify-content:center;align-items:flex-end;gap:var(--space-2);max-width:34rem;margin:0 auto}
+.od-stand__col{display:flex;flex-direction:column;align-items:center;flex:1 1 0;min-width:0;max-width:11rem;animation:od-step-up .45s cubic-bezier(.2,.8,.2,1) var(--od-wait,0s) both}
 .od-stand__col[data-step="1"]{--body-h:8.25rem}
-.od-stand__who{display:flex;align-items:flex-end;justify-content:center;min-height:var(--body-h);padding-bottom:var(--space-2)}
-/* On a phone a codename would break in its middle over a step this
-   narrow; the list just under the stand names everyone, so the name
-   stands here from 768 px. */
-.od-stand__name{display:none;max-width:100%;padding:var(--space-1) var(--space-1) var(--space-2);font-size:var(--fs-200);font-weight:var(--fw-semibold);line-height:1.25;text-align:center;overflow-wrap:anywhere}
-.od-stand__step{display:grid;place-items:start center;width:100%;padding-top:var(--space-2);border-radius:12px 12px 0 0;background:var(--bg-1);box-shadow:inset 0 2px 0 color-mix(in srgb, var(--fg-0) 12%, transparent);height:2.75rem}
-.od-stand__col[data-step="1"] .od-stand__step{height:5.5rem}
-.od-stand__col[data-step="2"] .od-stand__step{height:4rem}
-.od-stand__n{display:inline-grid;place-items:center;width:1.75rem;height:1.75rem;border-radius:50%;color:var(--bg-0);font-size:var(--fs-200);font-weight:var(--fw-bold);font-variant-numeric:tabular-nums;background:color-mix(in oklab, var(--warn) 45%, var(--bad))}
-.od-stand__col[data-step="1"] .od-stand__n{background:var(--warn)}
-.od-stand__col[data-step="2"] .od-stand__n{background:var(--fg-2)}
+@keyframes od-step-up{from{transform:translateY(calc(100% + 1rem))}to{transform:none}}
+:root[data-motion="off"] .od-stand__col{animation:none}
+@media (prefers-reduced-motion:reduce){.od-stand__col{animation:none}}
+/* Feet on the cut face: the body's foot line sits a little into the face's ellipse. */
+.od-stand__who{position:relative;z-index:2;display:flex;align-items:flex-end;justify-content:center;min-height:var(--body-h);margin-bottom:-.3rem}
+.od-stand__log{position:relative;display:flex;flex-direction:column;align-items:center;gap:var(--space-1);width:100%;height:3rem;padding-top:1rem;
+  background:linear-gradient(90deg,var(--st-wood-d),var(--st-wood) 24%,var(--st-wood) 66%,var(--st-wood-d)),var(--st-wood)}
+.od-stand__log::after{content:"";position:absolute;inset:.7rem 0 0;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 9px,color-mix(in srgb,var(--st-wood-d) 45%,transparent) 9px 10px,transparent 10px 23px)}
+.od-stand__log::before{content:"";position:absolute;left:0;right:0;top:-.7rem;height:1.4rem;border-radius:50%;
+  background:radial-gradient(ellipse at 50% 50%,var(--st-wood-l) 0 16%,var(--st-wood) 17% 20%,var(--st-wood-l) 21% 42%,var(--st-wood) 43% 46%,var(--st-wood-l) 47% 70%,var(--st-wood) 71% 74%,var(--st-wood-l) 75%);box-shadow:0 1px 0 var(--st-wood-d)}
+.od-stand__col[data-step="1"] .od-stand__log{height:6rem}
+.od-stand__col[data-step="2"] .od-stand__log{height:4.5rem}
+.od-stand__shade{position:absolute;z-index:1;top:-.5rem;left:18%;right:18%;height:.9rem;border-radius:50%;background:radial-gradient(ellipse at center,rgb(0 0 0 / .42),rgb(0 0 0 / 0) 70%)}
+.od-stand__n{position:relative;z-index:1;display:inline-grid;place-items:center;width:1.75rem;height:1.75rem;border-radius:50%;color:#fff;font-size:var(--fs-200);font-weight:var(--fw-bold);font-variant-numeric:tabular-nums;background:#9a4a2a;box-shadow:0 1px 0 rgb(0 0 0 / .35)}
+.od-stand__col[data-step="1"] .od-stand__n{background:#8a6410}
+.od-stand__col[data-step="2"] .od-stand__n{background:#4b4f58}
+/* On a phone a codename would break in its middle over a log this narrow;
+   the list just under the stand names everyone, so the name stands on
+   the log's face from 768 px. */
+.od-stand__name{display:none;position:relative;z-index:1;max-width:calc(100% - .75rem);padding:.15rem .5rem;border-radius:6px;background:var(--st-plank);color:var(--st-word);font-size:var(--fs-200);font-weight:var(--fw-semibold);line-height:1.25;text-align:center;overflow-wrap:anywhere}
 @media (min-width:768px){
-  .od-stand{--body-h:10rem;gap:var(--space-3)}
-  .od-stand__name{display:block}
+  .od-stand{--body-h:10rem;padding-top:var(--space-6)}
+  .od-stand__row{gap:var(--space-3)}
   .od-stand__col[data-step="1"]{--body-h:11.5rem}
+  .od-stand__name{display:block}
+  .od-stand__log{height:4.25rem}
+  .od-stand__col[data-step="1"] .od-stand__log{height:7.5rem}
+  .od-stand__col[data-step="2"] .od-stand__log{height:5.75rem}
 }
 
 /* A competition's standings (pages/competition-view.js): the place, the

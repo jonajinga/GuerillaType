@@ -22,6 +22,8 @@ import { personRow, joinLine } from "../social/people-row.js";
 import { guestOf } from "../lb/comp-guest.js";
 import { qrSvg } from "../og/qr.js";
 import { signedInHandle } from "../social/add-friend.js";
+import { campLight } from "../foot/light.js";
+import { UNSTORED_PICTURE } from "../util/default-picture.js";
 
 const $ = (id) => document.getElementById(id);
 export const COPIED_KEY = "gt-comp-copied";
@@ -55,56 +57,94 @@ function row(r, n) {
   return li;
 }
 
-/* The stand, when a competition has ended: the first three, by the
-   standings, each on a step as tall as the place deserves. The figure
-   on the step says who won, and no pose does: each stands in the stance
-   they chose. A person whose picture is a character stands in their
-   body, in what they wear where they show it; anyone else, a guest
-   among them, stands as the round the standings give them. It is a
-   picture of the list under it, so a screen reader is told nothing
-   twice. Second stands at the left, first in the middle, third at the
-   right; with fewer than three, the steps there are. */
-function stand(list, rows, answer) {
+/* The stand, when a competition has ended: the one moment of it that
+   is meant to be kept, so it is painted (plans/games-art.md): three
+   steps of cut logs in a small clearing, the woods behind and the far
+   range behind them, lit by the hour as the camp at the foot of the page
+   is (foot/light.js), with a shadow under each pair of feet.
+
+   The first three stand on the steps, by the standings: second at the
+   left, first in the middle on the tallest log, third at the right; with
+   fewer than three, the logs there are; people level on points stand on
+   logs of one height. The figure on the log says who won, and no pose
+   does: each stands in the stance they chose, in their own body, in what
+   they wear where they show it (social/body-stand.js). A guest, and
+   anyone who shows no picture, stands as the same plain gorilla, so that
+   nobody can tell from the stand who keeps a picture to themselves; the
+   list under it keeps their letter.
+
+   As it opens the third steps up, then the second, then the first, in a
+   little over a second; with motion off they stand at once. It makes no
+   sound. It is a picture of the list under it, hidden from a screen
+   reader, so nothing is said twice. */
+const TREES = [[-8, 96, 58], [34, 84, 46], [74, 104, 62], [118, 78, 40], [156, 92, 50], [524, 90, 50], [562, 80, 42], [604, 102, 60], [646, 86, 48], [688, 98, 56]];
+const sceneSvg = () => `<svg class="od-stand__scene" viewBox="0 0 680 300" preserveAspectRatio="xMidYMax slice" focusable="false">
+<defs><linearGradient id="od-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--st-sky-1)"/><stop offset=".55" stop-color="var(--st-sky-2)"/><stop offset="1" stop-color="var(--st-sky-3)"/></linearGradient>
+<radialGradient id="od-glade" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="var(--st-land-l)"/><stop offset="1" stop-color="var(--st-land-l)" stop-opacity="0"/></radialGradient></defs>
+<rect width="680" height="300" fill="url(#od-sky)"/>
+<g fill="var(--st-cream)" opacity="var(--st-stars)"><circle cx="64" cy="30" r="1.4"/><circle cx="170" cy="58" r="1"/><circle cx="262" cy="24" r="1.2"/><circle cx="388" cy="44" r="1"/><circle cx="470" cy="20" r="1.4"/><circle cx="566" cy="52" r="1"/><circle cx="630" cy="28" r="1.2"/></g>
+<path d="M0 176 L70 132 L128 160 L206 112 L286 158 L352 124 L430 164 L512 118 L590 154 L680 126 V300 H0Z" fill="var(--st-far)"/>
+<path d="M0 196 C90 170 150 188 236 176 S400 168 470 182 S600 172 680 186 V300 H0Z" fill="var(--st-ridge)"/>
+${TREES.map(([x, h, w]) => `<path d="M${x} 222 l${w / 2} ${-h} l${w / 2} ${h}Z" fill="var(--st-tree)"/><path d="M${x + w * 0.5} ${222 - h} l${w / 2} ${h} h${-w * 0.3}Z" fill="var(--st-tree-n)"/>`).join("")}
+<path d="M0 214 C120 200 240 206 340 204 S560 200 680 212 V300 H0Z" fill="var(--st-land)"/>
+<ellipse cx="340" cy="262" rx="300" ry="44" fill="url(#od-glade)"/>
+<path d="M0 262 C160 248 520 248 680 262 V300 H0Z" fill="var(--st-land-2)" opacity=".55"/>
+</svg>`;
+
+function stand(list, rows) {
   const top = rows.filter((r) => r.typed > 0 && r.place >= 1).slice(0, 3);
   if (!top.length) return;
   const box = document.createElement("div");
   box.className = "od-stand";
   box.dataset.steps = String(top.length);
   box.setAttribute("aria-hidden", "true");
+  /* The hour's light, as the camp's: every color of the scene. */
+  try {
+    const now = new Date(), dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+    const light = campLight({ hour: now.getHours() + now.getMinutes() / 60, month: now.getMonth() + 1, weather: "clear", dark, fire: 0, south: false, date: now });
+    for (const [k, v] of Object.entries(light.vars)) box.style.setProperty(`--st-${k}`, String(v));
+  } catch { /* the styles' own day stands */ }
+  box.innerHTML = sceneSvg();
+  const line = document.createElement("div");
+  line.className = "od-stand__row";
   const order = top.length === 3 ? [top[1], top[0], top[2]] : top.length === 2 ? [top[1], top[0]] : top;
   const made = [];
   for (const r of order) {
-    const n = top.indexOf(r) + 1;
     const col = document.createElement("div");
     col.className = "od-stand__col";
-    col.dataset.step = String(n);
+    /* The log is as tall as the place; the order of stepping up is the order of the standings, last first. */
+    col.dataset.step = String(Math.min(3, r.place));
+    col.style.setProperty("--od-wait", `${(top.length - 1 - top.indexOf(r)) * 0.35}s`);
     const who = document.createElement("div");
     who.className = "od-stand__who";
     const body = document.createElement("span");
     body.className = "person-body";
     who.append(body);
+    const log = document.createElement("div");
+    log.className = "od-stand__log";
+    const shade = document.createElement("span");
+    shade.className = "od-stand__shade";
+    const fig = document.createElement("span");
+    fig.className = "od-stand__n";
+    fig.textContent = String(r.place);
     const name = document.createElement("span");
     name.className = "od-stand__name";
     name.textContent = r.handle;
-    const step = document.createElement("div");
-    step.className = "od-stand__step";
-    const fig = document.createElement("span");
-    fig.className = "od-stand__n";
-    fig.textContent = String(n);
-    step.append(fig);
-    col.append(who, name, step);
-    box.append(col);
-    made.push({ r, who, body });
+    log.append(shade, fig, name);
+    col.append(who, log);
+    line.append(col);
+    made.push({ r, body });
   }
+  box.append(line);
   list.before(box);
   (async () => {
-    const [{ standBody }, { noteWorn }, { discNode }] = await Promise.all([import("../social/body-stand.js"), import("../social/worn.js"), import("../social/person.js")]);
-    noteWorn(answer);
-    for (const { r, who, body } of made) {
-      who.append(discNode(r.handle, "disc--large", r.pic, r.rank || undefined));
-      standBody(body, r.handle, r.pic, { size: 208 });
+    const [{ standBody }, { noteWorn }] = await Promise.all([import("../social/body-stand.js"), import("../social/worn.js")]);
+    noteWorn(rows);
+    for (const { r, body } of made) {
+      /* Their own character where a picture of one is shown; the plain gorilla for everyone else. */
+      if (!(r.pic && standBody(body, r.handle, r.pic, { size: 208 }))) standBody(body, "", UNSTORED_PICTURE, { worn: [], body: "", size: 208 });
     }
-  })().catch(() => { /* the steps stand with the names alone */ });
+  })().catch(() => { /* the logs stand with their figures alone */ });
 }
 
 export async function competitionView(code, c, { show, status }) {
@@ -135,7 +175,7 @@ export async function competitionView(code, c, { show, status }) {
      character (social/body-stand.js); the standings are final; and Again
      makes another with the same settings, for whoever presses it. */
   if (!open) {
-    stand(list, rows, c);
+    stand(list, rows);
     a.href = "/menu/compete/";
     a.textContent = "Again";
     a.removeAttribute("aria-label");
