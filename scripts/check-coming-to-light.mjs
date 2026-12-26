@@ -41,6 +41,9 @@
         there the library's wide one is asked for, and if neither is, the small
         one stands and nothing is said; and a phone, and a device
         that asks to save data, ask for neither.
+    13. The small picture come late, in each way: a line is typed before it,
+        its parts are laid down one at a time and not all at once, the lines
+        typed so far show, and the end is the picture itself.
 
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-coming-to-light.mjs */
 import sharp from "sharp";
@@ -233,9 +236,19 @@ if (B) {
       chk(a.told === HOST && a.wide === 960 && !asked.length, `12. ${name} keeps the small one, on the full screen too`, JSON.stringify([a, asked])); await p.context().close();
     }
   };
+  const late = async (view, way) => {
+    const id = STORIES[0].id; let free; const held = new Promise((ok) => { free = ok; });
+    const p = await open(view, id, { way, before: (p) => p.route(new RegExp(`/coming-to-light/${id}\\.avif`), async (r) => { await held; await r.continue(); }) });
+    await p.click("#game-start"); await p.waitForFunction(() => window.__ttGame.state === "play"); await line(p); await line(p, true);
+    await p.evaluate(() => { window.__put = []; new MutationObserver((l) => { const n = l.reduce((a, m) => a + [...m.addedNodes].filter((e) => e.tagName === "CANVAS").length, 0); if (n) window.__put.push(n); }).observe(document.querySelector(".gx-ctl__sheet"), { childList: true }); });
+    const before = await snap(p); free(); await p.waitForFunction(() => window.__ttGame.snapshot().ready, null, { timeout: 15000 });
+    const put = await p.evaluate(() => window.__put), shown = await p.evaluate(() => [...document.querySelectorAll(".gx-ctl__sheet canvas:not(.gx-ctl__faint)")].filter((c) => c.style.opacity === "1" && c.style.visibility === "visible").length);
+    chk(!before.ready && before.line === 2 && put.length >= STORIES[0].lines.length && Math.max(...put) <= 2 && shown === 2, `13. ${way}, ${view.width} px: come late, its parts are laid down one at a time, and what is typed shows`, JSON.stringify([before.line, put, shown]));
+    await tell(p); await itself(p, `13. ${way}, ${view.width} px, late`); chk(!p.errors.length, `13. ${way}: no error`, p.errors.join()); await p.context().close();
+  };
   const id = STORIES.map((s) => s.id), one = (v, c, i, w) => async () => { const p = await last(v, c, i, w); chk(!p.errors.length, `   no error in ${w}`, p.errors.join()); await p.context().close(); };
   const D = { width: 1440, height: 900 }, M = { width: 390, height: 844 };
-  const jobs = [twoSizes, () => lists(D), () => lists(M), stays, enters, ways, daily, () => blurs(D, "both"), () => blurs(M, "darkroom"), one(D, "dark", id[1], "darkroom"), one(D, "light", id[2], "parts"), one(M, "light", id[1], "both"), one(M, "dark", id[2], "darkroom"), one(M, "light", id[0], "parts"), () => fits({ width: 390, height: 460 }), () => fits({ width: 320, height: 640 }), () => fits(D), () => flash(D, "both", id[0]), () => flash(M, "darkroom", id[1]), () => flash(M, "parts", id[2]), () => flash(M, "both", id[6], 240)];
+  const jobs = [twoSizes, () => late(D, "both"), () => late(M, "parts"), () => late(D, "darkroom"), () => lists(D), () => lists(M), stays, enters, ways, daily, () => blurs(D, "both"), () => blurs(M, "darkroom"), one(D, "dark", id[1], "darkroom"), one(D, "light", id[2], "parts"), one(M, "light", id[1], "both"), one(M, "dark", id[2], "darkroom"), one(M, "light", id[0], "parts"), () => fits({ width: 390, height: 460 }), () => fits({ width: 320, height: 640 }), () => fits(D), () => flash(D, "both", id[0]), () => flash(M, "darkroom", id[1]), () => flash(M, "parts", id[2]), () => flash(M, "both", id[6], 240)];
   const wide = Number(process.env.JOBS) || 3; await Promise.all(Array.from({ length: wide }, async () => { for (let j; (j = jobs.shift());) try { await j(); } catch (e) { chk(false, "a part of the gate ran to its end", e.message.split("\n")[0]); } }));
   await browser.close();
 }

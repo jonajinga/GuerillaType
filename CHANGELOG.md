@@ -2,6 +2,12 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: a late picture holds up no key in Coming to Light (2026-12-26)
+
+- plans/coming-to-light.md. On a slow line the round's small picture can come after the typing has begun. All its parts were then cut and laid down at once, and a key typed in that moment waited 688 to 888 ms on a computer four times slowed, in 7 rounds of 40. The parts' outlines are worked out in the count of three now, before the picture is here, and each part is cut and laid down by itself while the page is idle, the one being typed first. In forty rounds by turns with the old way, the slowest key was 216 ms.
+- The whole sheet is there about half a second later than before when it comes late, but the part being typed comes first.
+- Gate: `coming-to-light`, section 13, in each of the three ways.
+
 ## Release 1042: sharper pictures in Coming to Light (2026-12-26)
 
 - plans/coming-to-light.md. The large picture the live site sent was the library's wide cut, blurred a little and pressed hard to lie behind a page. The game has a cut of its own now, 1,600 by 1,000, from the photograph's own file: `scripts/light-large.mjs`, fifty files of 6,702,019 bytes in all, for the data host. The crop is shared with `fetch-pictures.mjs` in `scripts/lib/picture-cut.mjs`, and a run of that script keeps the new files.
