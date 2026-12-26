@@ -1849,6 +1849,12 @@ describe("what a code is", () => {
     expect((await call("POST", `/blocks/${a.u.handle}`, { h: d.h })).status).toBeLessThan(300);
     const blocked = await call("GET", `/codes/${g.code}`, { h: d.h });
     expect([blocked.body.maker, blocked.body.seats.map((x: any) => x.handle)]).toEqual([null, [b.u.handle]]);
+    /* A race closed to watching names nobody to somebody outside it. */
+    const shut = await makeRoom(a, "group", 4);
+    const SA = (await seated(shut.code, a)).s;
+    send(SA, { t: "watch", on: false });
+    await new Promise((r) => setTimeout(r, 40));
+    expect((await call("GET", `/codes/${shut.code}`)).body.seats).toEqual([]);
     /* Never was, and badly formed: the same small answer. */
     expect((await call("GET", "/codes/ZZZZ-ZZZ2")).body).toEqual({ kind: null });
     expect((await call("GET", "/codes/not a code")).body).toEqual({ kind: null });

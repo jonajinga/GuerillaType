@@ -2,6 +2,14 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: who is in a race, on the page behind its link (2026-12-26)
+
+- The third part of making and joining in one press (plans/racing.md, RC2), and the frame the competing plan builds into. A link to a race opened on a page that said how many people were there. It lists them: each seat as its row in the room shows it, codename, picture and rank, Guest or Away where true, above the page's one filled button, Join the race, which seats a person in a race that starts by itself (release 983).
+- Migration 0129, `play_codes`: one row for each race and each competition (code, kind, maker_id, guest, created_at, ends_at), in the shape settled for both plans, so one lookup says what stands behind /d/<code>. A race's room notes its code there as it is made (`noteRaceCode`, from `live/routes.ts`, `now.ts` and `again.ts`); a race made before has no row and is known by its open duel, as it was. Two triggers keep a code one thing: no open duel takes a code another kind holds, and no other kind takes an open duel's; each refusal reads as the UNIQUE failure the code that draws a code already tries again on. Additive: until it runs, races are made as before and the route answers from open_duels.
+- `GET /codes/<code>` (`live/codes.ts`): the kind, the maker's shown name, and who is in it, never an account's id or a guest's hash; `{ kind: null }` alike for a code that has ended, has started, or never was; nobody the asker has a block with is listed or named; and a race its maker closed to watching lists nobody, so no sentence of the privacy page changes. Another kind adds one function to `KINDS`. Three queries at most, and one call to the room.
+- Not in this release: a visitor making a race, which comes next and is the first to write a row with no maker.
+- Worker tests hold the answer's shape, the block, the nothing, and both triggers; `live` holds the list on the page for a signed-out visitor, by codename, with one filled button.
+
 ## Release 994: a finished run never reads 900,000 wpm (2026-12-25)
 
 - Seen once in the live gate, on three pages at once: each page's own row read 900,000.00 wpm at the end of a race, and no result came. The coordinating session took it for a clock read wrongly. It was two things, neither a clock.

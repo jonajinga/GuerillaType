@@ -564,6 +564,19 @@ function joinRace(code, f) {
   a.setAttribute("aria-label", "Join the race");
   const n = Math.max(0, Number(f && f.here) || 0);
   status(n === 1 ? "1 person is here." : `${n} people are here.`);
+  /* Who is in it (release tba): each seat as its row in the room shows
+     it, above the button, in place of the count. A service from before
+     the release has no such answer, and the count stands. */
+  (async () => {
+    let r = null;
+    try { r = await (await import("../net/live-api.js")).getCode(code); } catch { return; }
+    if (!r || r.kind !== "race" || !Array.isArray(r.seats) || !r.seats.length) return;
+    const { personRow } = await import("../social/people-row.js");
+    const ul = $("od-who");
+    ul.replaceChildren(...r.seats.map((s) => personRow({ handle: s.handle, pic: s.pic, rankNo: s.rank || undefined, sub: s.guest ? "Guest" : s.away ? "Away" : "" }).li));
+    ul.hidden = false;
+    status("");
+  })();
 }
 
 /* Race me (release 548): is the duel's maker online and willing to be

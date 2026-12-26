@@ -25,7 +25,9 @@ import type { Env } from "../env.js";
 
    Blocks: a signed-in asker sees no seat of a person blocked either way,
    as the room itself hides the two from each other. A race lists its
-   seats to whoever holds its code, which is what the code is for.
+   seats to whoever holds its code, which is what the code is for, unless
+   its maker closed it to watching: then nobody outside it is shown who is
+   in it, as nobody outside it can watch.
 
    Another kind adds itself to KINDS with a function of the same shape,
    and this file calls it by the row's kind. */
@@ -60,7 +62,9 @@ async function raceAnswer(env: Env, row: CodeRow, viewerId: string | null): Prom
   return {
     maker: maker && !(row.maker_id && hidden.has(row.maker_id)) ? maker.handle : null,
     board: who.board, state: who.state, cap: who.cap,
-    seats: who.seats.filter((s) => !(s.user && hidden.has(s.user))).map((s) => ({ handle: s.handle, pic: s.pic, rank: s.rank, guest: s.guest, here: s.here, away: s.away })),
+    /* A race its maker closed to watching shows its seats to nobody who
+       is not in it, here as in the room: the page keeps its count. */
+    seats: !who.watch ? [] : who.seats.filter((s) => !(s.user && hidden.has(s.user))).map((s) => ({ handle: s.handle, pic: s.pic, rank: s.rank, guest: s.guest, here: s.here, away: s.away })),
   };
 }
 

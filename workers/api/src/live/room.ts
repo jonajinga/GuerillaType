@@ -285,10 +285,10 @@ export class RaceRoom extends RoomBase<Att> {
      seat as its row shows it, with the account behind it for the Worker
      alone, which leaves out anyone the asker has a block with and passes
      no id on. Nothing of a room that has started or ended. */
-  async who(): Promise<{ open: boolean; state: string | null; board: string; cap: number; seats: (SeatView & { user: string | null })[] }> {
+  async who(): Promise<{ open: boolean; state: string | null; board: string; cap: number; watch: boolean; seats: (SeatView & { user: string | null })[] }> {
     const r = this.race();
-    if (!r || this.phase(r) !== "lobby") return { open: false, state: r ? this.phase(r) : null, board: r?.board ?? "", cap: r?.cap ?? 0, seats: [] };
-    return { open: true, state: "lobby", board: r.board, cap: r.cap, seats: this.seats().map((s) => ({ ...this.view(s), user: s.user || null })) };
+    if (!r || this.phase(r) !== "lobby") return { open: false, state: r ? this.phase(r) : null, board: r?.board ?? "", cap: r?.cap ?? 0, watch: false, seats: [] };
+    return { open: true, state: "lobby", board: r.board, cap: r.cap, watch: canWatch(r), seats: this.seats().map((s) => ({ ...this.view(s), user: s.user || null })) };
   }
 
   /* What the Worker needs to replay a seat's log: the race it is on, or
