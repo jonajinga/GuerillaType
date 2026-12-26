@@ -1461,7 +1461,7 @@ if (ONLY.has("AL") && ACCOUNTS) {
   const child = await data("childAway"), away = new RegExp(child.pattern.slice(1, -1)), kids = new Set((await data("childBooks")).mine), slugs = await data("welcomeBooks");
   chk(s.at === URL_ && s.places.length > 8 && !s.places.some((h) => away.test(h)), "no place it may not have is in Everything", s.places.join(" "));
   chk(s.books.join() === slugs.filter((x) => kids.has(x)).join() && s.gaps === s.books.length && s.books.length > 0, "the shelf holds the children's books alone, with no gap", s.books.join(" "));
-  chk(s.games.length === 12 && !s.games.some((h) => away.test(h)), "it has every game of the row, since each is a child's too", s.games.join(" "));
+  chk(s.games.length === 8 && !s.games.some((h) => away.test(h)), "it has the eight games a computer shows, since each is a child's too", s.games.join(" "));
   chk(!s.counts && !s.grown, "no figure counts what a child has not, and nothing is for parents or teachers", `${s.counts}, ${s.grown}`);
   await ctx.close();
 }
