@@ -178,7 +178,13 @@ if (B) {
   await page.waitForTimeout(1200);
   const shown = await page.evaluate(() => document.querySelector(".tt-text").textContent.replace(/\s+/g, " ").trim());
   await page.keyboard.type(plain(shown), { delay: 2 });
-  await page.waitForTimeout(1500);
+  // The run is written a moment after the last key, and a busy machine takes longer over it.
+  await page.waitForFunction((s) => {
+    const ps = JSON.parse(localStorage.getItem("tt:profiles") || "[]");
+    const p = ps.find((x) => x.id === JSON.parse(localStorage.getItem("tt:active-profile") || "null")) || ps[0] || {};
+    return !!(p.bookProgress && p.bookProgress[s] && Object.keys(p.bookProgress[s].typed || {}).length && (p.sessions || []).some((x) => x.mode === "fact"));
+  }, `fact:${fact.id}`, { timeout: 15000 }).catch(() => {});
+  await page.waitForSelector(".results__credit a", { state: "attached", timeout: 5000 }).catch(() => {});
   const prof = await page.evaluate((s) => {
     const ps = JSON.parse(localStorage.getItem("tt:profiles") || "[]");
     const id = JSON.parse(localStorage.getItem("tt:active-profile") || "null");
