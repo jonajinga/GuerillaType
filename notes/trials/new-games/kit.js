@@ -167,7 +167,7 @@ export function leaf(c, x, y, s, k, lit = null, trunk = "#4a3526") { c.fillStyle
 export function water(c, w, y, hh, t, top, deep, { lx = null, light = "#ffe9b0", seed = 3, calm = false } = {}) {
   sky(c, w, 0, [[0, top], [1, deep]], y, y + hh); const r = rng(seed);
   for (let i = 0; i < 46; i++) { const d = r(), yy = y + d * d * hh, len = (14 + r() * 60) * (0.4 + d), xx = ((r() * (w + 200) + (calm ? 0 : t * (6 + d * 14))) % (w + 200)) - 100; c.strokeStyle = alpha("#ffffff", 0.05 + d * 0.1); c.lineWidth = 1 + d; c.beginPath(); c.moveTo(xx, yy); c.lineTo(xx + len, yy); c.stroke(); }
-  if (lx !== null) for (let i = 0; i < 26; i++) { const d = i / 26, yy = y + d * hh, ww = 6 + d * 46 + Math.sin(t * 1.3 + i) * (calm ? 0 : 6); c.fillStyle = alpha(light, 0.5 * (1 - d * 0.7)); c.fillRect(lx - ww / 2 + Math.sin(i * 1.7 + t * (calm ? 0 : 0.8)) * 5 * d, yy, ww, hh / 40 + d * 2); }
+  if (lx !== null) for (let i = 0; i < 70; i++) { const d = i / 70, yy = y + d * hh, ww = (5 + d * 54) * (0.55 + 0.45 * Math.sin(i * 2.3 + (calm ? 0 : t * 1.1))); c.fillStyle = alpha(light, 0.42 * (1 - d * 0.8)); c.beginPath(); c.ellipse(lx + Math.sin(i * 1.7 + (calm ? 0 : t * 0.7)) * 9 * d, yy, Math.max(2, ww / 2), 0.8 + d * 1.4, 0, 0, TAU); c.fill(); }
 }
 /* A plate with a word on it: the word comes first, 4.5 to 1 in any place.
    done letters are dimmed; `mark` underlines the plate (a sign that is not
