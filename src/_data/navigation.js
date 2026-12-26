@@ -696,7 +696,7 @@ const sections = [
           /* Picture stories (release story-crow; plans/stories-and-courses.md): a story typed, whose picture answers each word. */
           { label: "Picture stories", href: "/picture-stories/", panel: "Lessons", at: 3, icon: "picturestories", keywords: "picture story stories crow pitcher salad owl cat poem lear ozymandias shelley aesop fable children kids beginner drawing illustrated" },
           /* Subjects (release subjects; plans/stories-and-courses.md, C1): a subject typed, whose picture grows and whose check comes back. */
-          { label: "Subjects", href: "/courses/", panel: "Lessons", at: 4, icon: "subjects", keywords: "subject subjects course courses biology chemistry body writing music grammar punctuation sentence semicolon cell science learn school study class unit check" },
+          { label: "Subjects", href: "/courses/", panel: "Lessons", at: 4, icon: "subjects", keywords: "subject subjects course courses biology chemistry body law laws government writing music grammar punctuation sentence semicolon cell science learn school study class unit check" },
           /* The tour moved to the foot of Settings (the owner, 22
              November 2026); ?tour starts it (tour/tour.js). */
         ],

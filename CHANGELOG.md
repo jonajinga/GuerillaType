@@ -2,6 +2,12 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: a new subject, How laws are made (2026-12-26)
+
+- A tenth subject, How laws are made, after The body, with its first two units, for age 11 and up (plans/how-laws-are-made.md). It tells how a law is made in the United States, and never what to do or who is right. No living person, no party, and no matter in dispute is named. Every line stands on a page of the National Archives or the Library of Congress, read by somebody who had not written it.
+- What a law is (art/stories/what.mjs): three shelves fill in turn, one for each kind of law, and the Constitution lies under all three. How a bill becomes a law (art/stories/bill.mjs): one made-up bill goes through a house that is open at the front, and the story ends in two ways.
+- A source can be named in a unit's list and not linked, where its page is not one to send a child to (`credit` in the unit's file). check-courses counts both kinds.
+
 ## Release tba: one breath, in The body (2026-12-26)
 
 - The fourth unit of The body, Breathing, for age 11 and up (art/stories/air.mjs, art/subjects/body-breathing.mjs). Twelve lines, six terms, and six questions, from four pages of public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-breathing.md). One small cloud of air is followed in by the nose, down to one air sac, and out again. No line or caption says "you", nobody is told how to breathe, and no movement in the drawing goes round.
