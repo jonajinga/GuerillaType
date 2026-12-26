@@ -80,16 +80,17 @@ const LEAFV = k("leaf", `${DESKTOP}${at(630, 322, 1.18, OPENB(`${k("lo", LEFTO)}
 ${at(630, 322, 1.18, `${k("rn", RIGHT(""))}${k("r13", RIGHT("13"))}${k("r15", RIGHT("19"))}${k("r18", RIGHT("21"))}${k("stitch", STITCH)}`)}${k("loose", LEAF(832, 340, " ", 1.02, 9))}${k("needle", `${l("ink0", 3.4, "M644 514C700 580 740 470 790 520")}${NEEDLE(790, 520, 16, 1.3)}`)}`);
 /* ---------- The way to a law and the way to an amendment ---------- */
 const HO = (x, y, z, d = 1) => at(x, y, z, `${rect("stone", -52, -74, 104, 74, 1, line("stoned", 3))}${rect("stoned", -60, -86, 120, 13, 2)}${[-32, 0, 32].map((q) => rect("sky", q - 9, -64, 18, 20, 1, line("stoned", 2.4))).join("")}${d === 2 ? rect("woodd", -26, -34, 20, 34, 2) + rect("woodd", 6, -34, 20, 34, 2) : rect("woodd", -11, -34, 22, 34, 2)}`);
-/* A state is a small house with a pointed roof, and none is unlike another. */
+/* A state is a small house with a pointed roof, and none is unlike another. **A child who counts them must come out
+   right:** 50 beside the long way and where the page is sent, and 34, two thirds of them, about the convention. */
 const ST = (x, y, z = 1) => at(x, y, z, `${rect("paper", -15, -20, 30, 20, 1, line("ink0", 2.4))}${ps("c1", "ink0", 2.4, "M-20-20L0-36L20-20Z")}${rect("ink0", -4, -12, 8, 12)}`);
 const FIELD = `${FULL("sky")}${rect("hill", -1500, 60, 4200, 1800)}`;
 const ROAD = (d, w = 26) => l("floor", w, d) + l("paper", 3, d, ' stroke-dasharray="12 12" opacity=".8"');
-const LONG = `${ROAD("M400 420C480 420 470 330 540 330S620 520 690 520S760 340 830 380")}${[[486, 286], [548, 288], [610, 300], [520, 392], [600, 420], [560, 470], [640, 474], [676, 380], [738, 334], [728, 452], [760, 560], [690, 584], [620, 560], [800, 470]].map(([x, y]) => ST(x, y, 1.05)).join("")}`;
+const LONG = `${ROAD("M400 420C480 420 470 330 540 330S620 520 690 520S760 340 830 380")}${[[371, 304], [416, 304], [461, 304], [506, 304], [551, 304], [596, 304], [641, 304], [686, 304], [731, 304], [911, 304], [348, 347], [618, 347], [664, 347], [708, 347], [754, 347], [551, 390], [641, 390], [686, 390], [731, 390], [528, 433], [574, 433], [664, 433], [708, 433], [461, 476], [506, 476], [551, 476], [686, 476], [821, 476], [866, 476], [911, 476], [348, 519], [394, 519], [438, 519], [484, 519], [528, 519], [574, 519], [798, 519], [844, 519], [371, 562], [416, 562], [551, 562], [596, 562], [641, 562], [686, 562], [731, 562], [776, 562], [821, 562], [708, 605], [754, 605], [798, 605]].map(([x, y]) => ST(x, y, 0.72)).join("")}`;
 const BOOKT = (x, y, z = 1) => at(x, y, z, `${rect("cover", -44, -34, 88, 60, 4, line("coverd", 3))}${rect("old", -38, -30, 38, 50, 1, line("oldd", 2))}${rect("leafy", 0, -30, 38, 50, 1, line("oldd", 2))}${l("oldd", 2.4, "M-32-20H-8M-32-10H-10M-32 0H-8M8-20H30M8-10H28M8 0H30")}`);
 const WAYS = k("ways", `${FIELD}${k("short", `${ROAD("M420 190H800")}${HO(396, 214, 0.86, 2)}${HO(610, 214, 0.86)}${at(836, 176, 0.36, SHEETB(1))}${l("hilld", 5, "M330 262H930")}`)}${LONG}${HO(380, 452, 0.86, 2)}${BOOKT(876, 392)}${k("marks", `${o("gold", 462, 402, 17, line("ink0", 3))}${T(462, 411, 24, "1")}${o("gold", 804, 366, 17, line("ink0", 3))}${T(804, 375, 24, "2")}`)}`);
 const VOTE = k("vote", `${FULL("wall")}${[0, 1].map((r) => SIX(36 + r * 304, [[1, 1, 0, 1, 0, 1], [0, 1, 0, 1, 1, 1]][r], [2, 9][r])).join("")}`);
-const MEET = k("meet", `${FIELD}${[...Array(22)].map((_, i) => { const a = (i / 22) * Math.PI * 2; return ST(630 + Math.cos(a) * 272, 334 + Math.sin(a) * 244, 1.15); }).join("")}${rect("ink0", 520, 392, 236, 14, 6, ' opacity=".14"')}${[[540, 7], [600, 4], [660, 9], [720, 14]].map(([x, i]) => HOLD(x, 262, 1.5, i)).join("")}${p("woodl", "M516 330H744L768 372H492Z", line("woodd", 3))}${rect("wood", 492, 372, 276, 20, 3, line("woodd", 3))}${rect("leafy", 600, 336, 60, 28, 2, line("oldd", 2.4))}`);
-const TRIP = k("trip", `${FIELD}${ROAD("M410 214C500 150 560 150 640 230S720 380 800 330", 28)}${[[700, 176], [768, 176], [836, 176], [904, 176], [734, 238], [802, 238], [870, 238], [768, 420], [836, 420], [904, 420], [734, 482], [802, 482], [870, 482], [768, 544], [836, 544], [904, 300], [866, 340], [904, 544]].map(([x, y]) => ST(x, y, 1.15)).join("")}${HO(392, 262, 1, 2)}<g transform="translate(560 172) scale(.34)">${LEAF(0, 0, " ")}</g>${HO(500, 500, 1)}${k("by", ARROW(652, 246, 58, 104, 20))}`);
+const MEET = k("meet", `${FIELD}${[...Array(34)].map((_, i) => { const a = (i / 34) * Math.PI * 2; return ST(630 + Math.cos(a) * 272, 334 + Math.sin(a) * 244, 0.92); }).join("")}${rect("ink0", 520, 392, 236, 14, 6, ' opacity=".14"')}${[[540, 7], [600, 4], [660, 9], [720, 14]].map(([x, i]) => HOLD(x, 262, 1.5, i)).join("")}${p("woodl", "M516 330H744L768 372H492Z", line("woodd", 3))}${rect("wood", 492, 372, 276, 20, 3, line("woodd", 3))}${rect("leafy", 600, 336, 60, 28, 2, line("oldd", 2.4))}`);
+const TRIP = k("trip", `${FIELD}${ROAD("M410 214C500 150 570 150 620 230S650 336 680 336", 28)}${[...Array(50)].map((_, i) => ST(716 + (i % 5) * 47, 150 + Math.floor(i / 5) * 46, 0.92)).join("")}${HO(392, 262, 1, 2)}<g transform="translate(560 172) scale(.34)">${LEAF(0, 0, " ")}</g>${HO(500, 500, 1)}${k("by", ARROW(616, 252, 58, 88, 20))}`);
 /* Fifty states, 38 of them gold, and the twelve others spread among them. */
 const PLAINQ = [3, 8, 11, 17, 20, 24, 29, 32, 38, 41, 45, 46];
 const PAGE = (s) => `${DESKTOP}${rect("ink0", 344, 34, 584, 574, 6, ' opacity=".14"')}${rect("paper", 336, 26, 584, 574, 6, line("paperd", 3))}${s}`;
@@ -164,7 +165,7 @@ export const story = {
       b(0, 9, { step: 1 }, "There are two steps. First an amendment is proposed, and then it is ratified.", "", "pop")] },
     { lines: ["Congress can propose one with two thirds of the votes in each house."], beats: [
       b(0, 6, { view: "vote", step: 0 }, "Two thirds is four out of every six.", "", "turn"),
-      b(0, 12, { view: "meet" }, "The states can also ask for a convention to propose amendments. No amendment has come about in that way so far.", "", "turn")] },
+      b(0, 12, { view: "meet" }, "When two thirds of the states ask for it, which is 34, a convention can propose amendments too. None has come about in that way so far.", "", "turn")] },
     { lines: ["Then it goes to the states, and not to the President."], beats: [
       b(0, 5, { view: "trip" }, "In each state the lawmakers vote on it, or a convention does. Congress says which.", "", "turn"),
       b(0, 10, { step: 1 }, "The Constitution gives the President no part in making an amendment.", "", "pop")] },
@@ -177,9 +178,9 @@ export const story = {
     { lines: ["The 13th Amendment abolished slavery in the United States, in 1865."], beats: [
       b(0, 2, { view: "old" }, "Until then the Constitution had not forbidden it. When seats in the House were shared out, Article I counted only three fifths of the number of enslaved people.", "", "turn"),
       b(0, 10, { view: "leaf", leaf: "a13" }, "To abolish is to put an end to something. This was 78 years after the Constitution was signed. The text keeps one exception: \"as a punishment for crime.\"", "", "bright")] },
-    { lines: ["Two others are on the right to vote, for citizens of every race, and for women."], beats: [
-      b(0, 1, { leaf: "a15" }, "They are the 15th Amendment, of 1870, and the 19th, of 1920. The one says that the vote shall not be denied for race. The other says that men and women have it alike.", "", "pop"),
-      b(0, 15, { view: "box" }, "The 26th, of 1971, is on age. It speaks of citizens who are 18 or older.", "", "turn")] },
+    { lines: ["Others protect the right to vote, for citizens of every race, and for women."], beats: [
+      b(0, 1, { leaf: "a15" }, "The 15th, of 1870, says that no citizen shall be refused the vote because of race. The 19th, of 1920, says the same of being a woman or a man.", "", "pop"),
+      b(0, 13, { view: "box" }, "The 26th, of 1971, says the same of age, for citizens who are 18 or older.", "", "turn")] },
     { lines: ["By 1992 there were 27 amendments, and each is a part of the Constitution."], beats: [
       b(0, 5, { view: "years" }, "The 27th was proposed in 1789, together with the first ten. It was ratified 203 years later.", "", "turn"),
       b(0, 9, { view: "leaf", leaf: "a18" }, "The 21st takes back what the 18th had said. Both pages are still in the book.", "", "turn"),

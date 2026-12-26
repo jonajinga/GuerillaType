@@ -47,8 +47,8 @@ Opening look: "A wooden table by a window in the morning. On it lies a large old
 6. **Congress can propose one with two thirds of the votes in each house.** (13) [A, W]
    - 6: "Two thirds is four out of every six."
      page: none. It is arithmetic.
-   - 12: "The states can also ask for a convention to propose amendments. No amendment has come about in that way so far."
-     page: C, "shall call a Convention for proposing Amendments"; A, "None of the 27 amendments to the Constitution have been proposed by constitutional convention"
+   - 12: "When two thirds of the states ask for it, which is 34, a convention can propose amendments too. None has come about in that way so far."
+     page: C, "shall call a Convention for proposing Amendments"; W, "two-thirds of the state legislatures can submit an application to Congress"; A, "None of the 27 amendments to the Constitution have been proposed by constitutional convention"
    - Sources: A, "with a two-thirds majority vote in both the House of Representatives and the Senate"; W, "two-thirds of the Senate and two-thirds of the House of Representatives"
 7. **Then it goes to the states, and not to the President.** (11) [A]
    - 5: "In each state the lawmakers vote on it, or a convention does. Congress says which."
@@ -74,10 +74,10 @@ Opening look: "A wooden table by a window in the morning. On it lies a large old
     - 10: "To abolish is to put an end to something. This was 78 years after the Constitution was signed. The text keeps one exception: "as a punishment for crime.""
       page: E, "ratified on December 6, 1865" and "except as a punishment for crime whereof the party shall have been duly convicted"
     - Source: E, "Passed by Congress on January 31, 1865, and ratified on December 6, 1865, the 13th Amendment abolished slavery in the United States"
-11. **Two others are on the right to vote, for citizens of every race, and for women.** (16) [N, A]
-    - 1: "They are the 15th Amendment, of 1870, and the 19th, of 1920. The one says that the vote shall not be denied for race. The other says that men and women have it alike."
+11. **Others protect the right to vote, for citizens of every race, and for women.** (14) [N, A]
+    - 1: "The 15th, of 1870, says that no citizen shall be refused the vote because of race. The 19th, of 1920, says the same of being a woman or a man."
       page: N, "on account of race, color, or previous condition of servitude", "Ratified February 3, 1870", "to vote shall not be denied or abridged by the United States or by any State on account of sex", and "Ratified August 18, 1920"
-    - 15: "The 26th, of 1971, is on age. It speaks of citizens who are 18 or older."
+    - 13: "The 26th, of 1971, says the same of age, for citizens who are 18 or older."
       page: N, "who are eighteen years of age or older, to vote shall not be denied or abridged" and "Ratified July 1, 1971"
     - Sources: N, "The right of citizens of the United States to vote shall not be denied or abridged"; A, "The 19th Amendment (Granting Women the Right to Vote)"
 12. **By 1992 there were 27 amendments, and each is a part of the Constitution.** (14) [N, A]
@@ -122,10 +122,11 @@ Opening look: "A wooden table by a window in the morning. On it lies a large old
 | 8, 6 and 8, 14 | fifty small squares, five rows of ten, 38 of them gold; then the needle and the page | a map of the states: nobody should ask which are gold |
 | 9, 3 and 9, 9 | ten pages sewn in, seen from the side; then the ten laid out, with plain lines and the numbers 1 to 10 | a church, a gun, a prison, a soldier, or a sign for any one of them |
 | 10, 2 and 10, 10 | the old first page, with one line of it marked by a thin gold rule; then the page with 13 on it, sewn in | chains, a whip, a ship, a field, an auction, or a kneeling figure |
-| 11, 1 and 11, 15 | the pages 15 and 19; then a plain box with a slot, and hands of every tone with a folded sheet; the page 26 | a crowd with signs; one hand that is let in and one that is kept out |
+| 11, 1 and 11, 13 | the pages 15 and 19; then a plain box with a slot, and hands of every tone with a folded sheet; the page 26 | a crowd with signs; one hand that is let in and one that is kept out |
 | 12, 5; 12, 9; and 12, 13 | the page 27, with a long thin line of years below it, from 1789 to 1992; then the pages 18 and 21, both in the book; then the table in the evening | page 18 struck through; a bottle |
 
 - **At 8, 6 the gold squares must not lie in the shape of a side.** Mix them among the rest, and count them: 38, and 12 that are plain.
+- **Houses that stand for states must come out right when a child counts them:** 50 beside the long way and where the page is sent, and 34 about the convention.
 - **At 10, 2 no figure of three fifths may be drawn,** neither as a part of a person nor as a part of a circle.
 - **Tags that are safe:** preamble, article, Congress, states, President, amendment, proposed, ratified, Bill of Rights, the numbers of the amendments, 38 of 50, and the years.
 
@@ -210,6 +211,7 @@ None of the six is a term of another unit.
 | --- | --- |
 | the text of any of the first ten | To choose one would seem to take a side. |
 | what follows from the exception in the 13th Amendment | It is argued over now. The caption of 10, 10 says only that the text keeps it. |
+| the 24th Amendment, on a tax and the vote | There was no room. The line says "others", and not how many. |
 | the 14th Amendment | Its words are at the center of cases in court now. |
 | the amendments of 1789 and later that were never ratified | The rule. |
 | why some would not sign in 1787 | H has it. There was no room. |

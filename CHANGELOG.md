@@ -2,20 +2,14 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
-## Release tba: the Constitution, in How laws are made (2026-12-26)
-
-- The Constitution and its amendments, for age 11 and up (art/stories/constitution.mjs, art/subjects/laws-constitution.mjs). An old book is never cut: a change is one more page sewn in at the back, and one page's way is followed from Congress to the states and into the book. None of the first ten amendments is quoted by itself. Slavery has a line of its own, and its picture is a page and nothing else (notes/boards/stories/unit-constitution.md).
-
-## Release tba: a third unit of How laws are made (2026-12-26)
-
-- The three branches, for age 11 and up (art/stories/branches.mjs, art/subjects/laws-branches.mjs). A mast on a hill is held upright by three ropes, one for each branch, and a check is a rope drawn tight. Each of the three houses stands in front in its turn, so that none reads as the chief. It says only what the Constitution says outright, and one decision of 1803 (notes/boards/stories/unit-three-branches.md).
-- Gate: `changelog` holds the word "branch" back from a public entry as talk of the work behind it. "The three branches" is the name of this unit, so those two words together may stand; the word alone is still held back.
-
 ## Release tba: a new subject, How laws are made (2026-12-26)
 
-- A tenth subject, How laws are made, after The body, with its first two units, for age 11 and up (plans/how-laws-are-made.md). It tells how a law is made in the United States, and never what to do or who is right. No living person, no party, and no matter in dispute is named. Every line stands on a page of the National Archives or the Library of Congress, read by somebody who had not written it.
+- A tenth subject, How laws are made, after The body, with its first four units, for age 11 and up (plans/how-laws-are-made.md). It tells how a law is made in the United States, and never what to do or who is right. No living person, no party, and no matter in dispute is named. Every line stands on a page of the National Archives or the Library of Congress, read by somebody who had not written it.
 - What a law is (art/stories/what.mjs): three shelves fill in turn, one for each kind of law, and the Constitution lies under all three. How a bill becomes a law (art/stories/bill.mjs): one made-up bill goes through a house that is open at the front, and the story ends in two ways.
 - A source can be named in a unit's list and not linked, where its page is not one to send a child to (`credit` in the unit's file). check-courses counts both kinds.
+- The three branches, for age 11 and up (art/stories/branches.mjs, art/subjects/laws-branches.mjs). A mast on a hill is held upright by three ropes, one for each branch, and a check is a rope drawn tight. Each of the three houses stands in front in its turn, so that none reads as the chief. It says only what the Constitution says outright, and one decision of 1803 (notes/boards/stories/unit-three-branches.md).
+- The Constitution and its amendments, for age 11 and up (art/stories/constitution.mjs, art/subjects/laws-constitution.mjs). An old book is never cut: a change is one more page sewn in at the back, and one page's way is followed from Congress to the states and into the book. None of the first ten amendments is quoted by itself. Slavery has a line of its own, and its picture is a page and nothing else (notes/boards/stories/unit-constitution.md).
+- Gate: `changelog` holds the word "branch" back from a public entry as talk of the work behind it. "The three branches" is the name of this unit, so those two words together may stand; the word alone is still held back.
 
 ## Release 1075: a friend's own body in a Boss raid (2026-12-26)
 
