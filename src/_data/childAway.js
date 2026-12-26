@@ -21,7 +21,7 @@ const AWAY = [
      the plays, the shelves by theme, lines of dialogue out of novels, the
      book the site types together, the first and last lines of books, and
      the pages of all books and of the ways into them. */
-  "plays", "shelves", "dialogue", "site-book", "first-lines", "last-lines", "library/page", "library/kinds", "library/lengths",
+  "plays", "shelves", "dialogue", "site-book", "first-lines", "last-lines", "library/page", "library/kinds", "library/lengths", "library/translated",
   /* Written for grown people, whole: every speech, the 1911 encyclopedia,
      and Wikipedia. */
   "speeches", "library/encyclopedia", "wikipedia",

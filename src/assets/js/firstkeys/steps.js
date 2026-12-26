@@ -85,11 +85,24 @@ export function findSteps(letters) {
 }
 /* The stops of the path, in order: play, the name, each group of letters in a place of its own, the words that three keys make, and the two bumps where there is a keyboard to feel them on. */
 export const PLACES = ["meadow", "pond", "orchard", "hill", "brook"];
+/* The eight keys the fingers rest on, by their place on the keyboard, and each one's letter in a layout. */
+export const HOME_CODES = ["KeyA", "KeyS", "KeyD", "KeyF", "KeyJ", "KeyK", "KeyL", "Semicolon"];
+export function homeKeys(layout = "qwerty") {
+  const codes = (getLayout(layout) || getLayout("qwerty")).codes;
+  return Object.fromEntries(HOME_CODES.map((c) => [c, (codes[c] || {}).base || ""]));
+}
+/* `touch` is kept for callers of old; the stops are the same with or without a keyboard, and the page says which lessons need one. */
 export function stops(layout = "qwerty", touch = false) {
+  void touch;
   const out = [{ id: "play", kind: "play" }, { id: "name", kind: "name" }, ...findGroups(layout).map((letters, i) => ({ id: `find-${letters.join("")}`, kind: "find", letters, place: PLACES[i % PLACES.length] }))];
   /* The words are English: they stand where the layout has every one of their letters. */
   const have = new Set(drawnRows(layout).flatMap((r) => r.keys).filter((k) => k.letter).map((k) => k.ch));
   for (const l of WORD_LESSONS) if ([...l.words.join("")].every((c) => have.has(c))) out.push({ id: `word-${l.id}`, kind: "word", words: l.words, letters: [...new Set(l.words.join(""))], place: `word-${l.id}` });
-  if (!touch) out.push({ id: "bumps", kind: "bumps", letters: bumpSteps(layout).slice(0, 2).map((s) => s.ch) });
+  for (const st of out) st.hill = 1;
+  /* The second hill is the hands: the two bumps, a tune of four keys, and where the hands rest. Its lessons need a keyboard to feel; on a screen without one they stand there and say so. */
+  const at = (code) => ((getLayout(layout) || getLayout("qwerty")).codes[code] || {}).base;
+  out.push({ id: "bumps", kind: "bumps", hill: 2, letters: bumpSteps(layout).slice(0, 2).map((s) => s.ch) },
+    { id: "echo", kind: "echo", hill: 2, letters: ["KeyD", "KeyF", "KeyJ", "KeyK"].map(at) },
+    { id: "rest", kind: "rest", hill: 2, letters: HOME_CODES.map(at).filter((c) => [...(c || "")].length === 1) });
   return out;
 }

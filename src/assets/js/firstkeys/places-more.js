@@ -6,12 +6,16 @@ import hill from "./places/hill.js";
 import brook from "./places/brook.js";
 
 import play from "./places/play.js";
+import echo from "./places/echo.js";
+import rest from "./places/rest.js";
 import wordMeadow from "./words/meadow.js";
 import wordFarm from "./words/farm.js";
 import wordPorch from "./words/porch.js";
 import wordWood from "./words/wood.js";
 
 addPlace("play", play);
+addPlace("echo", echo);
+addPlace("rest", rest);
 addPlace("word-meadow", wordMeadow);
 addPlace("word-farm", wordFarm);
 addPlace("word-porch", wordPorch);

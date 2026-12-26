@@ -397,7 +397,7 @@ html[data-you] .you-disc{
   /* Where the site's own keys are up from the first paint, the typing page, the
      bar stands on them until a run begins (plans/touch-keyboard.md): the way to
      the rest of the site, and the keys never move. */
-  html:not([data-results-up],[data-read-mode]) body.has-vkbd .tab-bar{bottom:calc(var(--vkbd-h, 257px) + 4px);padding:3px 4px 5px;border-radius:14px;box-shadow:none}
+  html:not([data-results-up],[data-read-mode]) body.has-vkbd .tab-bar{bottom:calc(var(--vkbd-h, var(--vkbd-room, 257px)) + 4px);padding:3px 4px 5px;border-radius:14px;box-shadow:none}
   html:not([data-results-up],[data-read-mode]) body.has-vkbd .tab-bar__tab{min-height:44px;padding:0}
   /* Room for the bar, so nothing is ever behind it, and focus is never
      hidden under it (WCAG 2.4.11). Kept while it steps aside, so the

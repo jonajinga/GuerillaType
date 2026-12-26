@@ -96,7 +96,7 @@ console.log("\n## A2. The path, in every layout");
   chk(st.length === 12 && st.slice(0, 6).every((x) => x.lit) && st.slice(6).every((x) => !x.lit) && st.slice(6).map((x) => x.ch).sort().join("") === "aemost" && st.slice(6).map((x) => x.ch).join("") !== "amoste", "a lesson is each key shown, then the same keys alone in another order");
   chk([3, 4, 5, 6].every((n) => { const l = [..."abcdef"].slice(0, n), t = findSteps(l); return t.length === 2 * n && new Set(t.slice(n).map((x) => x.ch)).size === n; }), "whatever the number of letters");
   const list = stops("qwerty"), touch = stops("qwerty", true);
-  chk(list.map((x) => x.kind).join(" ") === "play name find find find find find word word word word bumps" && !touch.some((x) => x.kind === "bumps") && !stops("russian").some((x) => x.kind === "word"), "the stops: play, a name, the letters, the words where the layout has their letters, and the two bumps where there is a keyboard to feel them on");
+  chk(list.map((x) => x.kind).join(" ") === "play name find find find find find word word word word bumps echo rest" && J(touch) === J(list) && list.map((x) => x.hill).join("") === "11111111111222" && !stops("russian").some((x) => x.kind === "word"), "the stops: play, a name, the letters, and the words where the layout has their letters, on the first hill; the two bumps, Echo, and Rest on the second");
   {
     const words = WORD_LESSONS.flatMap((l) => l.words), st = wordSteps(["sun", "owl", "bee"]);
     chk(WORD_LESSONS.every((l) => l.words.length === 3) && words.every((w) => /^[a-z]{3}$/.test(w)) && new Set(words).size === words.length && !words.some((w) => isBlocked(w)), `the words: three to a lesson, three letters each, none twice, and all through the word filter (${words.length})`, words.filter((w) => isBlocked(w)).join());
@@ -106,8 +106,8 @@ console.log("\n## A2. The path, in every layout");
     const field = place("play", drawnRows("qwerty"));
     chk((field.match(/class="fkp-h"/g) || []).length === 26 && /data-ch="q"/.test(field) && /fkp-pet/.test(field), "Play has a firefly for every letter of the layout");
   }
-  const drawn = ids.map((id) => [id, stops(id)]).filter(([id, l]) => { const h = home(l, [l[0].id], { layout: id, says: (x) => x.id }), t = home(l, [], { tall: true, layout: id, says: (x) => x.id }); return [h, t].some((svg) => (svg.match(/class="fkp-stop/g) || []).length !== l.length || !/aria-current="step"/.test(svg) || /undefined|NaN/.test(svg)); });
-  chk(!drawn.length, "the path is drawn for each layout, wide and tall, with every stop a button and one of them next", drawn.map((x) => x[0]).join());
+  const drawn = ids.map((id) => [id, stops(id)]).filter(([id, l]) => { const on = (h) => l.filter((x) => x.hill === h).length, o = { layout: id, says: (x) => x.id, ways: ["Next", "Back"] }; return [[1, home(l, [l[0].id], { ...o, hill: 1 })], [1, home(l, [], { ...o, hill: 1, tall: true })], [2, home(l, l.filter((x) => x.hill === 1).map((x) => x.id), { ...o, hill: 2 })], [2, home(l, l.filter((x) => x.hill === 1).map((x) => x.id), { ...o, hill: 2, tall: true })]].some(([h, svg]) => (svg.match(/data-stop="/g) || []).length !== on(h) || (svg.match(/data-hill="/g) || []).length !== 1 || !/aria-current="step"/.test(svg) || /undefined|NaN/.test(svg)); });
+  chk(!drawn.length, "each hill of the path is drawn for each layout, wide and tall, with every stop a button, one of them next, and a way to the other hill", drawn.map((x) => x[0]).join());
   const places = PLACES.map((k) => [k, place(k, [..."amoste"]), place(k, [..."xqz"])]);
   const wrong = places.filter(([k, six, three]) => (six.match(/class="fkp-h"/g) || []).length !== 6 || (three.match(/class="fkp-h"/g) || []).length !== 3 || (six.match(/class="fkp-b"/g) || []).length !== 6 || !/fkp-pet/.test(six) || !/aria-label="[A-Z][^"]{12,}\."/.test(six) || !new RegExp(`data-place="${k}"`).test(six) || /undefined|NaN|<image|filter=|<script/.test(six + three));
   chk(places.length === 5 && !wrong.length, "five places, each its own, with a thing for each letter, something that opens, something alive, and a sentence that tells it", wrong.map((x) => x[0]).join());
@@ -227,8 +227,10 @@ else {
   for (const [layout, keys, row] of [["qwerty", "fjfjjfdkdkfj", "QWERTYUIOP"], ["dvorak", "uhuhhuetetuh", "PYFGCRL"], ["azerty", "fjfjjfdkdkfj", "AZERTYUIOP"]]) {
     const { p, c } = await open({ layout });
     chk((await p.locator(".fk__row").first().innerText()).replace(/\s/g, "") === row || (await p.locator(".fk__row").first().locator(".fk__legend").allTextContents()).join("") === row, `${layout}, chosen in Settings: the keyboard is drawn with its letters`);
+    await p.click("[data-hill]");
     chk(await p.getAttribute('[data-stop="bumps"]', "aria-label") === `Two bumps, ${big(keys[0])} and ${big(keys[1])}`, `${layout}: the stop of the two bumps has a name`);
     await p.click('[data-stop="bumps"]');
+    chk(await p.locator("#fk-hands .fkh-hand").count() === 2 && await p.locator("#fk-hands .fkh-now").count() === 1 && await p.evaluate(() => { const k = document.querySelector(".fk__cap.is-lit").getBoundingClientRect(), f = document.querySelector("#fk-hands .fkh-now").getBoundingClientRect(); return f.left < k.right && f.right > k.left && f.top > k.top && f.top < k.bottom; }), `${layout}: two hands lie over the keys, and the marked finger's tip is on the lit key, below its top edge`);
     const first = `${big(keys[0])} has a small bump. Press ${big(keys[0])} with your left pointing finger.`;
     const ok = await until(p, first) && await p.locator(".fk__cap[data-bump]").count() === 2;
     for (const k of keys) { await readUntil(() => p.textContent("#fk-small"), (t) => t === k); await p.waitForTimeout(60); await p.keyboard.press(k); await p.waitForTimeout(720); }
@@ -246,7 +248,13 @@ else {
   console.log("\n## F. A tablet");
   {
     const { p, c } = await open({ viewport: { width: 810, height: 1080 }, hasTouch: true, isMobile: true });
-    chk(await p.locator('[data-stop="bumps"]').count() === 0, "with no keyboard of its own it does not ask for bumps");
+    /* The second hill teaches the hands, and wants keys to feel. With none, a stop there says so, and the first real key begins it. */
+    await p.tap("[data-hill]"); await p.tap('[data-stop="bumps"]');
+    chk(await ask(p) === "This one needs a real keyboard." && !(await p.isVisible("#fk-board")) && !(await p.isVisible("#fk-hands")), "with no keyboard of its own, a stop of the second hill says it needs one");
+    chk(await p.isVisible("#fk-on") && await p.textContent("#fk-on") === "Next", "and it has one large button, Next");
+    await p.keyboard.press("f");
+    chk(await until(p, "F has a small bump. Press F with your left pointing finger.") && await p.isVisible("#fk-hands") && !(await p.isVisible("#fk-on")), "and the first real key begins it");
+    await p.tap("#fk-leave"); await p.tap("[data-hill]");
     await toName(p); await p.fill("#fk-name", "Bo"); await p.tap("#fk-go"); await until(p, "Find the B.");
     const small = await p.$$eval("button.fk__cap", (e) => e.map((x) => x.getBoundingClientRect()).filter((r) => r.width < 40 || r.height < 44).length);
     await p.tap('button.fk__cap[data-ch="b"]');
@@ -269,9 +277,16 @@ else {
   console.log("\n## J. The path");
   {
     const { p, c } = await open();
-    chk(await state(p) === "home" && await p.locator(".fkp-stop").count() === 12 && await p.getAttribute(".fkp-stop.is-now", "data-stop") === "play", "the page opens on the path, with twelve stops and the first of them next");
+    chk(await state(p) === "home" && await p.locator("[data-stop]").count() === 11 && await p.getAttribute(".fkp-stop.is-now", "data-stop") === "play", "the page opens on the first hill of the path, with eleven stops and the first of them next");
     const names = await p.$$eval(".fkp-stop", (e) => e.map((x) => x.getAttribute("aria-label")));
-    chk(J(names) === J(["Play", "Letters", "A M O S T E", "N I R L D H", "U C P B G F", "W Y K V J", "X Q Z", "sun, owl, bee", "hen, egg, pig", "cat, hat, cup", "fox, log, bug", "Two bumps, F and J"]) && await p.$$eval(".fkp-stop", (e) => e.every((x) => x.getAttribute("role") === "button" && x.tabIndex === 0)), "each stop is a button with a name: its letters or its words", J(names));
+    chk(J(names) === J(["Play", "Letters", "A M O S T E", "N I R L D H", "U C P B G F", "W Y K V J", "X Q Z", "sun, owl, bee", "hen, egg, pig", "cat, hat, cup", "fox, log, bug", "Next"]) && await p.$$eval(".fkp-stop", (e) => e.every((x) => x.getAttribute("role") === "button" && x.tabIndex === 0)), "each stop is a button with a name: its letters or its words; and so is the way to the next hill", J(names));
+    /* The second hill: the hands. */
+    await p.click("[data-hill]");
+    const more = await p.$$eval(".fkp-stop", (e) => e.map((x) => x.getAttribute("aria-label")));
+    chk(J(more) === J(["Two bumps, F and J", "Echo", "Rest", "Back"]) && await p.evaluate(() => document.activeElement && document.activeElement.hasAttribute("data-hill")), "the second hill has the two bumps, Echo, and Rest, and a way back, which the keyboard is left on", J(more));
+    await p.keyboard.press("Enter");
+    chk(await p.locator("[data-stop]").count() === 11, "and Enter there goes back");
+    await p.evaluate(() => document.activeElement && document.activeElement.blur());
     chk(await p.locator('#fk a[href="/lessons/"], #fk a[href^="/lessons/"]').count() === 0 && !(await p.isVisible("#fk-leave")), "nothing there leads to the list of lessons, and the path needs no Leave");
     /* Play: any letter begins it, since it is next; in it any key wakes its own firefly, nothing is asked, and it is done from the first key. */
     await p.keyboard.press("k");
@@ -311,9 +326,14 @@ else {
     await c.close();
     const t = await open({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
     const box = await t.p.evaluate(() => { const b = document.getElementById("fk-path"), now = b.querySelector(".fkp-stop.is-now").getBoundingClientRect(), r = b.getBoundingClientRect(); return { tall: b.dataset.tall, scrolls: b.scrollHeight > b.clientHeight + 50, seen: now.top >= r.top - 1 && now.bottom <= r.bottom + 1, wide: document.documentElement.scrollWidth <= innerWidth, small: [...b.querySelectorAll(".fkp-stop")].filter((x) => { const q = x.getBoundingClientRect(); return q.width < 44 || q.height < 44; }).length }; });
-    chk(box.tall === "true" && box.scrolls && box.seen && box.wide && box.small === 0 && await t.p.locator(".fkp-stop").count() === 11, "on a phone the path is tall and is scrolled, the stop that is next is in view, each stop is as large as a finger, and there are no bumps", J(box));
+    chk(box.tall === "true" && box.scrolls && box.seen && box.wide && box.small === 0 && await t.p.locator("[data-stop]").count() === 11, "on a phone the path is tall and is scrolled, the stop that is next is in view, and each stop is as large as a finger", J(box));
     await t.p.tap('[data-stop="name"]');
     chk(await state(t.p) === "start", "and a stop is pressed there");
+    /* On a phone a stop of the second hill leads on: Next opens the next stop a phone can play. */
+    await t.p.tap("#fk-leave"); await t.p.tap("[data-hill]"); await t.p.tap('[data-stop="rest"]');
+    chk(await ask(t.p) === "This one needs a real keyboard." && await t.p.isVisible("#fk-on"), "on a phone a stop of the second hill says what it needs, with Next beneath");
+    await t.p.tap("#fk-on");
+    chk(await state(t.p) === "play" && await t.p.getAttribute("#fk-scene svg", "data-place") === "play" && !(await t.p.isVisible("#fk-on")), "and Next opens the next stop a phone can play");
     await t.c.close();
   }
   console.log("\n## K. A lesson of letters");
@@ -394,6 +414,70 @@ else {
       await until(q, "Find the C.");
       const v = await q.evaluate(() => { const r = [...document.querySelectorAll("#fk-scene,#fk-key,#fk-tiles,.fk__cap,#fk-hear")].map((e) => e.getBoundingClientRect()); return { wide: document.documentElement.scrollWidth <= innerWidth, foot: Math.round(Math.max(...r.map((x) => x.bottom))), scene: Math.round(document.getElementById("fk-scene").getBoundingClientRect().height) }; });
       chk(v.wide && v.foot <= height && v.scene >= 140, `${width} by ${height}: the place, the tiles, the key, and the keyboard are on one screen`, J(v));
+      await d.close();
+    }
+  }
+  console.log("\n## N. Echo and Rest");
+  {
+    /* Echo: the frogs sing a tune, its keys stand in the words, and the child plays it back. Five tunes, a lily for each. */
+    const { p, c } = await open({ prefs: { firstKeysVoice: false } });
+    await p.click("[data-hill]"); await p.click('[data-stop="echo"]');
+    chk(await state(p) === "play" && await p.getAttribute("#fk-scene svg", "data-place") === "echo" && !(await p.isVisible("#fk-key")) && await p.locator("#fk-scene .fkl-frog").count() === 4, "Echo opens in its place, four frogs and no large key");
+    const tune = await readUntil(() => ask(p), (t) => /^[A-Z](, [A-Z]){1,3}\.$/.test(t), { timeout: 8000 });
+    chk(tune === "F, J.", "the first tune is the two keys with bumps, and the words name them", tune);
+    /* A wrong key ends nothing, and no lily opens for it. */
+    await p.waitForTimeout(1800); await p.keyboard.press("q"); await p.waitForTimeout(300);
+    chk(await p.locator("#fk-scene .fkl-lily .is-open").count() === 0 && await state(p) === "play", "a wrong key opens no lily and ends nothing");
+    let lilies = 0;
+    for (const keys of ["fj", "jfj", "dfjk", "fdkj", "dkfj"]) {
+      /* The words name the tune as it begins. It is heard to its end before it is played back; a key too soon is not judged, so the keys are tried again until the lily opens. */
+      const said = `${[...keys].map(big).join(", ")}.`;
+      if (await readUntil(() => ask(p), (t) => t === said, { timeout: 12000 }) !== said) break;
+      for (let tries = 0; tries < 3; tries++) {
+        await p.waitForTimeout(600 + keys.length * 850);
+        for (const k of keys) { await p.keyboard.press(k); await p.waitForTimeout(220); }
+        const open = await readUntil(() => p.locator("#fk-scene .fkl-lily .is-open").count(), (x) => x > lilies, { timeout: 2000 });
+        if (open > lilies) { lilies = open; break; }
+      }
+    }
+    chk(lilies === 5 && await readUntil(() => state(p), (t) => t === "end", { timeout: 8000 }) === "end" && (await p.evaluate(() => localStorage.getItem("gt:first-keys"))).includes('"echo"'), "five tunes played back open five lilies, and Echo is done", String(lilies));
+    await p.click("#fk-out");
+    chk(await state(p) === "home" && await p.getAttribute(".fkp-stop.is-now", "data-stop") === "play", "Next goes to the hill of the stop that is next, which here is the first");
+    await p.click("[data-hill]");
+    chk(await p.getAttribute('[data-stop="echo"]', "aria-description") === "Done", "and on the second hill Echo is marked done");
+    /* Rest: keys are held. The left hand first, the bump first; then the right; then both, for five stars. */
+    await p.click('[data-stop="rest"]');
+    chk(await readUntil(() => ask(p), (t) => t === "Hold F.") === "Hold F." && !(await p.isVisible("#fk-board")) && await p.locator("#fk-live .fkl-rest-key").count() === 8 && await p.locator("#fk-live .fkl-rest-over .fkh-hand").count() === 2 && await p.locator("#fk-live .fkh-now").count() === 1, "Rest opens on its own eight keys, with two hands over them and one finger marked, and asks for the key with the bump");
+    const over = await p.evaluate(() => { const k = document.querySelector('.fkl-rest-key[data-code="KeyF"]').getBoundingClientRect(), f = document.querySelector("#fk-live .fkh-now").getBoundingClientRect(); return f.left < k.right && f.right > k.left && f.top < k.bottom && f.top > k.top; });
+    chk(over, "the marked finger's tip lies on its key, below the key's top edge");
+    await p.keyboard.down("f");
+    chk(await readUntil(() => ask(p), (t) => t === "Hold D.") === "Hold D." && await p.getAttribute('.fkl-rest-key[data-code="KeyF"]', "aria-pressed") === "true", "a key held stays held, and the next finger is asked for");
+    await p.keyboard.up("f");
+    chk(await readUntil(() => ask(p), (t) => t === "Hold F.") === "Hold F.", "a finger lifted is asked for again, and nothing is said of it");
+    for (const k of "fdsa") await p.keyboard.down(k);
+    chk(await readUntil(() => p.locator('#fk-scene .fkl-owl.is-asleep').count(), (x) => x === 1) === 1 && await readUntil(() => ask(p), (t) => t === "Hold J.", { timeout: 4000 }) === "Hold J.", "with the left hand down its owl sleeps, and the right hand is asked for");
+    for (const k of "jkl;") await p.keyboard.down(k);
+    const done = await readUntil(() => state(p), (t) => t === "end", { timeout: 16000 });
+    chk(done === "end" && await p.locator("#fk-scene .fkl-star.is-on").count() === 5 && (await p.evaluate(() => localStorage.getItem("gt:first-keys"))).includes('"rest"'), "both hands held bring out five stars, and Rest is done");
+    for (const k of "fdsajkl;") await p.keyboard.up(k);
+    await c.close();
+    /* No letter is cut by a finger: by measure, the box of each letter shown and the box of the hands (with their line) do not meet. At 1440, on a tablet's width, and at the narrowest width a real keyboard is likely at. */
+    const apart = (q, letters, within) => q.evaluate(([sel, box]) => {
+      const line = parseFloat(document.querySelector(`${box} .fkh-line`).getAttribute("stroke-width")) / 2, hands = [...document.querySelectorAll(`${box} .fkh-hand .fkh-line`)].map((h) => h.getBoundingClientRect());
+      const top = Math.min(...hands.map((h) => h.top)) - line, out = [];
+      for (const e of document.querySelectorAll(sel)) { const t = [...e.childNodes].find((x) => x.nodeType === 3 && x.textContent.trim()) || e.querySelector("svg") || e; let r; if (t.nodeType === 3) { const g = document.createRange(); g.selectNodeContents(t); r = g.getBoundingClientRect(); } else r = t.getBoundingClientRect(); if (r.width && r.bottom > top) out.push(`${e.textContent.trim()} ${Math.round(r.bottom - top)}`); }
+      return { n: document.querySelectorAll(sel).length, hands: hands.length, out };
+    }, [letters, within]);
+    for (const [width, height] of [[1440, 900], [820, 1180], [600, 800]]) {
+      const { p: q, c: d } = await open({ viewport: { width, height } });
+      await q.click("[data-hill]"); await q.click('[data-stop="bumps"]'); await until(q, "F has a small bump. Press F with your left pointing finger.");
+      const a = await apart(q, ".fk__cap.is-lit .fk__legend", "#fk-hands");
+      chk(a.n === 1 && a.hands === 2 && !a.out.length, `${width} wide, Two bumps: the lit key's letter stands whole above the fingertip`, J(a));
+      const foot = await q.evaluate(() => Math.round(document.getElementById("fk-hands").getBoundingClientRect().bottom));
+      chk(foot <= height && await q.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width} wide, Two bumps: the hands are in view to the wrist, and the page is no wider than the screen`, String(foot));
+      await q.click("#fk-leave"); await q.click('[data-stop="rest"]'); await readUntil(() => ask(q), (t) => t === "Hold F.");
+      const b = await apart(q, ".fkl-rest-cap", "#fk-live");
+      chk(b.n === 8 && b.hands === 2 && !b.out.length, `${width} wide, Rest: all eight letters stand whole above the fingertips`, J(b));
       await d.close();
     }
   }
@@ -504,7 +588,7 @@ else {
       for (const s of grown) for (const path of [`/library/${s}/`, `/practice/?book=${s}&ch=0&page=0`, `/practice/?book=${s}&ch=0&p=p0`, `/read/?book=${s}`]) { const r = await at(path); if (r.path !== "/who/") shown.push(`${path} -> ${r.path}`); }
       /* What is written for grown people, whole or in part. */
       const quotesAll = JSON.parse(readFileSync(join(ROOT, "_site", "data", "quotes.json"), "utf8")), grownQuote = quotesAll.find((x) => /\bsuicide\b/.test(x.text) && !READING.quotes.includes(x.id)).id;
-      for (const path of ["/speeches/", `/speeches/${JSON.parse(readFileSync(join(ROOT, "_site", "data", "speeches.json"), "utf8"))[0].slug}/`, "/stories/boule-de-suif/", "/practice/?book=boule-de-suif&ch=0&page=0", "/practice/?book=alcibiades-to-the-spartans&ch=0&page=0", "/library/encyclopedia/", "/read/?eb=abortion", "/practice/?book=eb:abortion", "/practice/?mode=encyclopedia", "/wikipedia/", "/read/?wiki=en:736", "/practice/?book=wiki:en:736", `/practice/?mode=quote&quote=id&qid=${grownQuote}`, `/read/?quote=${grownQuote}`, `/practice/?book=${READING.shut[0]}`, `/read/?song=${READING.shut[0].slice(5)}`, "/practice/?book=song:hanging-johnny", ...READING.dares.map((id) => `/practice/?challenge=${id}`), "/practice/?mode=quote&challenge=tx-poem-45", "/practice/?mode=poem&pid=po-whitman-myself", "/read/?poem=po-whitman-myself", "/practice/?mode=quote&quote=id&qid=book-moby-dick-1-p1-p3", "/read/?song=the-suicides-grave", "/practice/?ranked=time-60", "/s/", "/r/?x=1", "/practice/?grouprace=x", "/library/page/1/", "/library/page/2/", "/library/kinds/", "/library/lengths/", "/plays/", "/shelves/horror/", "/dialogue/", "/practice/?mode=dialogue", `/practice/?book=heidi&book=${grown[0]}`, `/library/${grown[0]}/index.html`]) { const r = await at(path); if (r.path !== "/who/") shown.push(`${path} -> ${r.path}`); }
+      for (const path of ["/speeches/", `/speeches/${JSON.parse(readFileSync(join(ROOT, "_site", "data", "speeches.json"), "utf8"))[0].slug}/`, "/stories/boule-de-suif/", "/practice/?book=boule-de-suif&ch=0&page=0", "/practice/?book=alcibiades-to-the-spartans&ch=0&page=0", "/library/encyclopedia/", "/read/?eb=abortion", "/practice/?book=eb:abortion", "/practice/?mode=encyclopedia", "/wikipedia/", "/read/?wiki=en:736", "/practice/?book=wiki:en:736", `/practice/?mode=quote&quote=id&qid=${grownQuote}`, `/read/?quote=${grownQuote}`, `/practice/?book=${READING.shut[0]}`, `/read/?song=${READING.shut[0].slice(5)}`, "/practice/?book=song:hanging-johnny", ...READING.dares.map((id) => `/practice/?challenge=${id}`), "/practice/?mode=quote&challenge=tx-poem-45", "/practice/?mode=poem&pid=po-whitman-myself", "/read/?poem=po-whitman-myself", "/practice/?mode=quote&quote=id&qid=book-moby-dick-1-p1-p3", "/read/?song=the-suicides-grave", "/practice/?ranked=time-60", "/s/", "/r/?x=1", "/practice/?grouprace=x", "/library/page/1/", "/library/page/2/", "/library/kinds/", "/library/lengths/", "/library/translated/", "/plays/", "/shelves/horror/", "/dialogue/", "/practice/?mode=dialogue", `/practice/?book=heidi&book=${grown[0]}`, `/library/${grown[0]}/index.html`]) { const r = await at(path); if (r.path !== "/who/") shown.push(`${path} -> ${r.path}`); }
       chk(grown[0] === "lady-chatterleys-lover" && grown.length > 5 && !shown.length, `the page, the typing, and the reader of ${grown.length} other books, Lady Chatterley's Lover first, and of what else is written for grown people, open Who is typing?`, shown.slice(0, 6).join(" | "));
       const said = (await q.textContent("#who-said")).trim();
       chk(said === "That is not part of a child's place.", "which says why", said);

@@ -40,6 +40,8 @@ export default SUBJECTS.map((s) => ({
           terms: u.terms.map(({ term, means, line }) => ({ term, means, line })),
           check: u.check.map(({ from, ...q }) => q),
           sources, day: u.read.day,
+          /* A line that every unit of the subject ends with, such as whom to ask about one's health. */
+          ...(s.close ? { close: s.close } : {}),
           next: s.units[i + 1] ? { title: s.units[i + 1].story.title, href: `/courses/unit/?c=${s.id}&u=${i + 2}` } : null,
         },
       }),

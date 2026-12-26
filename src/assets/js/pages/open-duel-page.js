@@ -507,7 +507,13 @@ async function offerReplay(d) {
 
 function takerView(d) {
   const them = d.maker.handle;
-  try { import("../social/person.js").then((m) => { m.fillDisc($("od-disc"), them, d.maker.pic, d.maker.rankNo, undefined, PROVEN); $("od-disc").hidden = false; }); import("../social/body-stand.js").then((m) => m.standBody(document.querySelector("[data-od-body]"), them, d.maker.pic)); } catch {}
+  try { import("../social/person.js").then((m) => { m.fillDisc($("od-disc"), them, d.maker.pic, d.maker.rankNo, undefined, PROVEN); $("od-disc").hidden = false; }); /* The two of the duel stand whole and face each other, you on the left, each with a name beneath: the maker's body alone above "You typed" could be taken for the reader's own (plans/gorilla-body.md). Where either picture is no character, the maker's round picture stands as before. */
+    Promise.all([import("../social/body-stand.js"), import("../social/my-picture.js"), import("../social/worn.js")]).then(([m, mine, w]) => {
+      const host = document.querySelector("[data-od-body]"), pair = host && m.standPair({ handle: "", name: "You", pic: mine.shownPicture(), body: mine.myBodyValue(), worn: w.ownWorn() }, { handle: them, name: them, pic: d.maker.pic }, { names: true });
+      if (!pair) return;
+      host.closest(".page-title").setAttribute("data-od-pair", "");
+      host.replaceWith(pair);
+    }).catch(() => {}); } catch {}
   fromLine(d);
   if (d.me) {
     const a = Number(d.me.wpm) || 0, b = Number(d.maker.wpm) || 0;

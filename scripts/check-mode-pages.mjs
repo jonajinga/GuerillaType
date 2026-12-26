@@ -53,6 +53,7 @@
         no row on screen: every row shown is laid out.
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-mode-pages.mjs */
+import { walkPages } from "./lib/pager-walk.mjs";
 import { chromium } from "./lib/gate-browser.mjs";
 import { pathToFileURL, fileURLToPath } from "node:url";
 import { dirname, resolve, join } from "node:path";
@@ -240,15 +241,16 @@ for (const pg of PAGES) {
        it shows, so the order in the page after it is not this. */
     pg.order = new Map(got.ids.map((id, i) => [id, i]));
     if (pg.paged) {
-      /* A hundred to a page, in the list's order, and a pager to every
-         page. */
+      /* A hundred to a page, in the list's order, and a pager that
+         reaches every page. */
       const ids = LIST_IDS[pg.key];
       pg.order = new Map(ids.map((id, i) => [id, i]));
       const want = ids.slice(0, pg.paged);
       const pages = Math.ceil(total / pg.paged);
-      const pager = await p.$$eval(`#${pg.pager}-pager a[href], #${pg.pager}-pager [aria-current]`, (els) => els.map((e) => e.getAttribute("href") || "here"));
+      const here = (await p.locator(`#${pg.pager}-pager [aria-current="page"]`).textContent()).trim();
+      const reached = await walkPages(async (at) => (await p.request.get(B + at)).text(), pg.path, pg.pager);
       chk(got.rows === pg.paged && got.shown === pg.paged && same(got.ids, want), `B1 no JavaScript: the first ${pg.paged} rows, in the list's order, are there and shown`, `${got.shown} shown, ${got.rows} rows`);
-      chk(new Set(pager.filter((h) => new RegExp(`^/${pg.pager}/page/\\d+/$`).test(h))).size === pages - 1 && pager.includes("here"), `B5 no JavaScript: the pager reaches every one of the ${pages} pages`, pager.slice(0, 6).join(" "));
+      chk(reached.size === pages && here === "1", `B5 no JavaScript: following the pager reaches every one of the ${pages} pages`, `${reached.size} reached, on page ${here}`);
       chk(got.count.trim() === `${fmt(total)} ${pg.many}, 1 to ${pg.paged} on this page`, "B3 no JavaScript: the count is the data's", got.count);
       chk(got.starts >= pg.paged, "B4 every row links to its start", `${got.starts} links`);
     } else if (pg.files) {
@@ -573,7 +575,7 @@ if (LIBRARY && (!ONLY || ONLY.has("library"))) {
 
 /* A light page: a row is drawn when it is shown, and the file of every
    row is asked for only when it is needed. */
-async function light({ name, box, file, ids, q }, errors) {
+async function light({ name, box, file, ids, q, opens = 80 }, errors) {
   if (!ids) ids = (await fetch(`${B}/data/${file}.json`).then((r) => r.json())).rows.map((r) => r[0]);
   const c3 = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: "block" });
   const f = await c3.newPage();
@@ -584,14 +586,14 @@ async function light({ name, box, file, ids, q }, errors) {
   await waitDrawn(f);
   const rowsIn = () => f.evaluate((s) => document.querySelectorAll(`${s} .lc-row`).length, box);
   const atOpen = await f.evaluate(() => document.querySelectorAll("*").length);
-  chk((await rowsIn()) === 80 && atOpen < 4000 && !asked.length, `Q5 ${name} opened plainly it holds the 80 rows it shows, and asks for no file`, `${await rowsIn()} rows, ${atOpen} elements, ${asked.length} files`);
+  chk((await rowsIn()) === opens && atOpen < 4000 && !asked.length, `Q5 ${name} opened plainly it holds the ${opens} rows it shows, and asks for no file`, `${await rowsIn()} rows, ${atOpen} elements, ${asked.length} files`);
   const more = async (n) => { await f.click("[data-lc-more]"); await f.waitForFunction(([s, k]) => document.querySelectorAll(`${s} .lc-row`).length === k, [box, n], { timeout: 15000 }).catch(() => {}); await waitDrawn(f); };
-  await more(160);
+  await more(opens * 2);
   const focus = await f.evaluate(() => { const r = document.activeElement.closest(".lc-row"); return r && r.dataset.id; });
-  chk((await rowsIn()) === 160 && focus === ids[80], `Q6 ${name} Show more goes on past the page's own rows, and focus goes to the first new one`, `${await rowsIn()} rows, focus on ${focus}`);
-  await more(240);
+  chk((await rowsIn()) === opens * 2 && focus === ids[opens], `Q6 ${name} Show more goes on past the page's own rows, and focus goes to the first new one`, `${await rowsIn()} rows, focus on ${focus}`);
+  await more(opens * 3);
   const got = await f.evaluate((s) => [...document.querySelectorAll(`${s} .lc-row`)].map((r) => r.dataset.id), box);
-  chk(same(got, ids.slice(0, 240)), `Q7 ${name} and the rows stand in the list's order, as Tab and a screen reader meet them`);
+  chk(same(got, ids.slice(0, opens * 3)), `Q7 ${name} and the rows stand in the list's order, as Tab and a screen reader meet them`);
   /* Back returns to the row that was opened, whatever Show more had shown,
      and in a search as in the plain list. */
   const backTo = async (n) => {
@@ -606,11 +608,11 @@ async function light({ name, box, file, ids, q }, errors) {
     await f.waitForTimeout(800);
     return [was, await top()];
   };
-  let at = await backTo(225);
+  let at = await backTo(opens * 3 - 15);
   chk(at[1] !== null && Math.abs(at[0] - at[1]) <= 2, `Q8 ${name} Back from a row past Show more returns to its row`, at.join(" then "));
   await f.goto(`${B}${name}?q=${q}`, { waitUntil: "load" });
   await waitDrawn(f);
-  await more(160);
+  await more(opens * 2);
   at = await backTo(140);
   chk(at[1] !== null && Math.abs(at[0] - at[1]) <= 2, `Q9 ${name} and so it does in a search`, at.join(" then "));
   await f.goto(`${B}${name}?fresh=1`, { waitUntil: "load" });
@@ -652,8 +654,8 @@ if (!ONLY || ONLY.has("quotes")) {
   chk(same(r.shown, want) && r.pager, "Q3 cleared, the page is its own hundred and fifty again");
   for (const l of [
     { name: "/quotes/", box: "#quotes-rows", file: "quotes-list", ids, q: "love" },
-    { name: "/first-lines/", box: "#lines-list", file: "first-lines", q: "the" },
-    { name: "/last-lines/", box: "#lines-list", file: "last-lines", q: "the" },
+    { name: "/first-lines/", opens: 75, box: "#lines-list", file: "first-lines", q: "the" },
+    { name: "/last-lines/", opens: 75, box: "#lines-list", file: "last-lines", q: "the" },
   ]) await light(l, errors);
   chk(errors.length === 0, "Q4 no script error", errors.slice(0, 2).join(" | "));
   await ctx.close();

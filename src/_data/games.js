@@ -399,7 +399,7 @@ export default withPlaceIcons([
     url: "/practice/star-by-star/",
     icon: "star",
     rule: "Type a line, and a firework leaves a star where it belongs.",
-    goal: "Type the story of a constellation. Each line puts one of its stars in the sky.",
+    goal: "Type a line, and a firework leaves a star where it belongs.",
     hook: "Each line of a story sends up a firework that leaves a star. Type them all, and the constellation shows itself.",
     why: "It trains you to type whole sentences steadily, because a clean line leaves a clear star.",
     modes: [
@@ -440,6 +440,27 @@ export default withPlaceIcons([
       "When the last line is typed, look for as long as you like, and press <kbd>Enter</kbd> to go on.",
       "The score is your speed from the first key to the last.",
       "Under the start screen are the worlds. One you have typed to the end shows its picture there. Press any of them to type it.",
+    ],
+  },
+  {
+    id: "offtheearth",
+    title: "Off the Earth",
+    url: "/practice/off-the-earth/",
+    icon: "offtheearth",
+    changeLabel: "Start screen",
+    rule: "Type the story.",
+    goal: "Type the story.",
+    hook: "The story of people in space, a line for each event: the dog in her window, the first walk outside, the Earth coming up past the Moon.",
+    why: "It trains you to type whole sentences steadily, because the score is your speed over the whole story.",
+    modes: [
+      { id: "chapter", key: "offtheearth-chapter", label: "One chapter", line: "The first ones, 1957 to 1969. Seventeen lines, with no clock. Nothing is lost." },
+    ],
+    aliases: {},
+    howto: [
+      "Each line brings a scene, with its date above it and the years below.",
+      "You type and correct as in a test. A line with a wrong key leaves its scene in haze.",
+      "One line is for those who died. While you type it no key makes a sound and a wrong key does nothing, and it is not in the score.",
+      "The score is your speed from the first key to the last.",
     ],
   },
   {
