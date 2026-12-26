@@ -72,9 +72,23 @@ const SERVER = {
   /* The game's own state, whole (raidState, tugState). */
   st: { r: int(0, 1e6), s: (v) => !!v && typeof v === "object" && Number.isInteger(v.v) && Array.isArray(v.seats) && v.seats.length <= MAX_SEATS },
   say: { n: int(0, MAX_SEATS - 1), k: int(0, SAYS.length - 1) },
+  /* What a seat did, as the room took it and at the room's time, sent to
+     every seat, its own too: for a game whose seats must apply each
+     other's keys in one order (acts.js, an `act` that answers with what
+     to tell). */
+  did: { r: int(0, 1e6), n: int(0, MAX_SEATS - 1), at: num(0, 1e15), d: (v) => flat(v) },
+  /* Who typed each seat, once a round is over (T1): a number of TYPED
+     (end-card.js) for each seat. */
+  marks: { r: int(0, 1e6), m: (v) => Array.isArray(v) && v.length <= MAX_SEATS && v.every(int(0, 3)) },
   err: { code: (v) => ERR_CODES.includes(v) },
 };
 
+/* A small object of plain values: no object inside it, and no long text. */
+function flat(v) {
+  if (!v || typeof v !== "object" || Array.isArray(v)) return false;
+  const keys = Object.keys(v);
+  return keys.length <= 8 && keys.every((k) => k.length <= 8 && (typeof v[k] === "number" ? Number.isFinite(v[k]) : typeof v[k] === "boolean" || (typeof v[k] === "string" && v[k].length <= 96)));
+}
 function exact(obj, spec) {
   if (!obj || typeof obj !== "object" || Array.isArray(obj)) return false;
   const keys = Object.keys(obj);
