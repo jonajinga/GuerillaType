@@ -10,13 +10,13 @@ const CODES = ["KeyA", "KeyS", "KeyD", "KeyF", "KeyJ", "KeyK", "KeyL", "Semicolo
 const FINGER = { KeyA: "pinky", KeyS: "ring", KeyD: "middle", KeyF: "index", KeyJ: "index", KeyK: "middle", KeyL: "ring", Semicolon: "pinky" };
 const CSS = `
 .fkl-rest{display:grid;justify-items:center;width:100%;touch-action:none;user-select:none;-webkit-user-select:none}
-.fkl-rest-row{position:relative;display:flex;justify-content:center;gap:var(--g);padding-bottom:calc(var(--k) * 3.1)}
+.fkl-rest-row{position:relative;display:flex;justify-content:center;gap:var(--g);padding-bottom:calc(var(--k) * 3.3)}
 .fkl-rest-over{position:absolute;z-index:2;top:0;left:calc(var(--k) * -1);right:calc(var(--k) * -1);height:100%;overflow:hidden;pointer-events:none}
 .fkl-rest-over svg{display:block;width:100%;height:100%}
 .fkl-rest-group{width:calc(var(--k) * 4)}
 .fkl-rest-keys{display:flex;position:relative;z-index:1}
 .fkl-rest-key{width:var(--k);height:calc(var(--k) * 1.16 + 6px);min-width:0;margin:0;padding:0 3px 6px;border:0;background:none;color:var(--fg-0);font:inherit;cursor:default}
-.fkl-rest-cap{position:relative;display:grid;place-items:start center;box-sizing:border-box;padding-top:7%;width:100%;height:100%;border-radius:10px;background:var(--bg-2);box-shadow:0 0 0 1px var(--rule) inset,0 5px 0 var(--rule);font-size:calc(var(--k) * .36);font-weight:800;line-height:1}
+.fkl-rest-cap{position:relative;display:grid;place-items:start center;box-sizing:border-box;padding-top:5%;width:100%;height:100%;border-radius:10px;background:var(--bg-2);box-shadow:0 0 0 1px var(--rule) inset,0 5px 0 var(--rule);font-size:calc(var(--k) * .32);font-weight:800;line-height:1}
 .fkl-rest-key[data-bump] .fkl-rest-cap::after{content:"";position:absolute;bottom:11%;left:28%;right:28%;height:5px;border-radius:3px;background:currentColor}
 .fkl-rest-key.is-next .fkl-rest-cap{background:var(--key,#E2A52B);color:var(--key-ink,#111);box-shadow:0 5px 0 var(--key-edge,#B47D18)}
 .fkl-rest-key.is-held .fkl-rest-cap{transform:translateY(4px);box-shadow:0 0 0 2px var(--fg-0) inset,0 1px 0 var(--rule)}`;

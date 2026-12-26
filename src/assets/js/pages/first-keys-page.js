@@ -140,14 +140,15 @@ function drawHands(finger = handsFor) {
   const mid = (code) => { const e = keys[code] && board.querySelector(`.fk__cap[data-ch="${CSS.escape(keys[code])}"]`); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left - box.left + r.width / 2, r.top - box.top + r.height / 2, r.width]; };
   const at = Object.fromEntries(Object.keys(keys).map((c) => [c, mid(c)])), u = at.KeyF[2];
   /* A key the drawn keyboard leaves out lies one key beyond its neighbor. */
-  if (!at.Semicolon) at.Semicolon = [at.KeyL[0] + (at.KeyL[0] - at.KeyK[0]), at.KeyL[1]];
-  if (!at.KeyA) at.KeyA = [at.KeyS[0] - (at.KeyD[0] - at.KeyS[0]), at.KeyS[1]];
+  const blank = [], lone = (x, y) => { const k = board.querySelector(".fk__cap").getBoundingClientRect(), b = parseFloat(getComputedStyle(board.querySelector(".fk__cap")).borderLeftWidth) || 0; blank.push([x - k.width / 2 + b, y - k.height / 2, k.width - 2 * b, k.height]); return [x, y]; };
+  if (!at.Semicolon) at.Semicolon = lone(at.KeyL[0] + (at.KeyL[0] - at.KeyK[0]), at.KeyL[1]);
+  if (!at.KeyA) at.KeyA = lone(at.KeyS[0] - (at.KeyD[0] - at.KeyS[0]), at.KeyS[1]);
   const first = rows[0].getBoundingClientRect(), last = rows[rows.length - 1].getBoundingClientRect(), pitch = rows.length > 1 ? (last.top - first.top) / (rows.length - 1) : u * 1.24;
   const long = [at.KeyD[0] - u / 2, last.top - box.top + pitch, at.KeyK[0] - at.KeyD[0] + u, last.height];
-  const height = long[1] + u * 2.1;
+  const height = long[1] + u * 2.2;
   /* The hands may reach a key's width past the keys on either side, where the drawn keyboard stops short of the little finger's key. */
   handsBox.style.cssText = `height:${height}px;left:${-u}px;width:${box.width + 2 * u}px`;
-  handsBox.innerHTML = over({ u, pad: u, width: box.width, height, long, L: { pinky: at.KeyA, ring: at.KeyS, middle: at.KeyD, index: at.KeyF }, R: { index: at.KeyJ, middle: at.KeyK, ring: at.KeyL, pinky: at.Semicolon } }, finger);
+  handsBox.innerHTML = over({ u, pad: u, blank, width: box.width, height, long, L: { pinky: at.KeyA, ring: at.KeyS, middle: at.KeyD, index: at.KeyF }, R: { index: at.KeyJ, middle: at.KeyK, ring: at.KeyL, pinky: at.Semicolon } }, finger);
 }
 addEventListener("resize", () => { if (handsFor) drawHands(); });
 /* The first time a letter is asked for, it shows on its key a little before the hand comes, so that a child sees the letter and then where to press. */
@@ -257,6 +258,7 @@ function go(state) {
   if (state !== "play") fly.hidden = true;
   /* A lesson of the hands that is going is told when the child leaves it. */
   if (state !== "play" && state !== "end" && live) { if (live.stop) live.stop(); live = null; }
+  $("fk-on").hidden = true;
   if (state !== "play") { drawHands(""); removeEventListener("keydown", realKey, true); }
   root.classList.toggle("fk--own", placed && stop.kind === "rest" && state === "play");
   root.classList.toggle("fk--live", placed && (stop.kind === "rest" || stop.kind === "echo"));
@@ -316,6 +318,8 @@ function realKey(e) {
   open(stop.was);
 }
 let hasKeys = !touch;
+/* The way on from a stop that wants keys: the next stop not done that needs none, or the path. */
+$("fk-on").addEventListener("click", () => { const done = readDone(), st = LIST.find((x) => (x.hill || 1) === 1 && !done.includes(x.id)); removeEventListener("keydown", realKey, true); if (st) open(st); else { hill = 1; stop = null; go("home"); } });
 function needsKeys(st) {
   scene.innerHTML = place(st.kind === "bumps" ? "echo" : st.kind, homeKeys(layout));
   scene.firstElementChild.setAttribute("viewBox", view(innerWidth));
@@ -323,6 +327,7 @@ function needsKeys(st) {
   go("play");
   fly.hidden = true; $("fk-hear").hidden = true; $("fk-tiles").hidden = true; board.hidden = true;
   $("fk-ask").textContent = "This one needs a real keyboard.";
+  $("fk-on").hidden = false;
   addEventListener("keydown", realKey, true);
 }
 function open(st) {

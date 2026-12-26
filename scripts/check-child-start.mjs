@@ -251,8 +251,9 @@ else {
     /* The second hill teaches the hands, and wants keys to feel. With none, a stop there says so, and the first real key begins it. */
     await p.tap("[data-hill]"); await p.tap('[data-stop="bumps"]');
     chk(await ask(p) === "This one needs a real keyboard." && !(await p.isVisible("#fk-board")) && !(await p.isVisible("#fk-hands")), "with no keyboard of its own, a stop of the second hill says it needs one");
+    chk(await p.isVisible("#fk-on") && await p.textContent("#fk-on") === "Next", "and it has one large button, Next");
     await p.keyboard.press("f");
-    chk(await until(p, "F has a small bump. Press F with your left pointing finger.") && await p.isVisible("#fk-hands"), "and the first real key begins it");
+    chk(await until(p, "F has a small bump. Press F with your left pointing finger.") && await p.isVisible("#fk-hands") && !(await p.isVisible("#fk-on")), "and the first real key begins it");
     await p.tap("#fk-leave"); await p.tap("[data-hill]");
     await toName(p); await p.fill("#fk-name", "Bo"); await p.tap("#fk-go"); await until(p, "Find the B.");
     const small = await p.$$eval("button.fk__cap", (e) => e.map((x) => x.getBoundingClientRect()).filter((r) => r.width < 40 || r.height < 44).length);
@@ -328,6 +329,11 @@ else {
     chk(box.tall === "true" && box.scrolls && box.seen && box.wide && box.small === 0 && await t.p.locator("[data-stop]").count() === 11, "on a phone the path is tall and is scrolled, the stop that is next is in view, and each stop is as large as a finger", J(box));
     await t.p.tap('[data-stop="name"]');
     chk(await state(t.p) === "start", "and a stop is pressed there");
+    /* On a phone a stop of the second hill leads on: Next opens the next stop a phone can play. */
+    await t.p.tap("#fk-leave"); await t.p.tap("[data-hill]"); await t.p.tap('[data-stop="rest"]');
+    chk(await ask(t.p) === "This one needs a real keyboard." && await t.p.isVisible("#fk-on"), "on a phone a stop of the second hill says what it needs, with Next beneath");
+    await t.p.tap("#fk-on");
+    chk(await state(t.p) === "play" && await t.p.getAttribute("#fk-scene svg", "data-place") === "play" && !(await t.p.isVisible("#fk-on")), "and Next opens the next stop a phone can play");
     await t.c.close();
   }
   console.log("\n## K. A lesson of letters");
@@ -455,6 +461,25 @@ else {
     chk(done === "end" && await p.locator("#fk-scene .fkl-star.is-on").count() === 5 && (await p.evaluate(() => localStorage.getItem("gt:first-keys"))).includes('"rest"'), "both hands held bring out five stars, and Rest is done");
     for (const k of "fdsajkl;") await p.keyboard.up(k);
     await c.close();
+    /* No letter is cut by a finger: by measure, the box of each letter shown and the box of the hands (with their line) do not meet. At 1440, on a tablet's width, and at the narrowest width a real keyboard is likely at. */
+    const apart = (q, letters) => q.evaluate((sel) => {
+      const line = parseFloat(document.querySelector(".fkh-line").getAttribute("stroke-width")) / 2, hands = [...document.querySelectorAll(".fkh-hand .fkh-line")].map((h) => h.getBoundingClientRect());
+      const top = Math.min(...hands.map((h) => h.top)) - line, out = [];
+      for (const e of document.querySelectorAll(sel)) { const t = [...e.childNodes].find((x) => x.nodeType === 3 && x.textContent.trim()) || e.querySelector("svg") || e; let r; if (t.nodeType === 3) { const g = document.createRange(); g.selectNodeContents(t); r = g.getBoundingClientRect(); } else r = t.getBoundingClientRect(); if (r.width && r.bottom > top) out.push(`${e.textContent.trim()} ${Math.round(r.bottom - top)}`); }
+      return { n: document.querySelectorAll(sel).length, hands: hands.length, out };
+    }, letters);
+    for (const [width, height] of [[1440, 900], [820, 1180], [600, 800]]) {
+      const { p: q, c: d } = await open({ viewport: { width, height } });
+      await q.click("[data-hill]"); await q.click('[data-stop="bumps"]'); await until(q, "F has a small bump. Press F with your left pointing finger.");
+      const a = await apart(q, ".fk__cap.is-lit .fk__legend");
+      chk(a.n === 1 && a.hands === 2 && !a.out.length, `${width} wide, Two bumps: the lit key's letter stands whole above the fingertip`, J(a));
+      const foot = await q.evaluate(() => Math.round(document.getElementById("fk-hands").getBoundingClientRect().bottom));
+      chk(foot <= height && await q.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width} wide, Two bumps: the hands are in view to the wrist, and the page is no wider than the screen`, String(foot));
+      await q.click("#fk-leave"); await q.click('[data-stop="rest"]'); await readUntil(() => ask(q), (t) => t === "Hold F.");
+      const b = await apart(q, ".fkl-rest-cap");
+      chk(b.n === 8 && b.hands === 2 && !b.out.length, `${width} wide, Rest: all eight letters stand whole above the fingertips`, J(b));
+      await d.close();
+    }
   }
   console.log("\n## L. Flashing, and a slow phone");
   {
