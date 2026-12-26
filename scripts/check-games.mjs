@@ -114,7 +114,7 @@ const timed = judging(chk);
 
 const ALL_GAMES = [
   { id: "catch", url: "/practice/game/", modes: [["classic", "catch-classic-90"], ["sprint", "catch-sprint"], ["defuse", "catch-defuse-90"], ["classic-endless", "catch-classic"], ["defuse-endless", "catch-defuse"]] },
-  { id: "race", url: "/practice/race/", modes: [["easy", "race-easy"], ["medium", "race-medium"], ["hard", "race-hard"], ["pro", "race-pro"], ["best", "race-best"]] },
+  { id: "race", url: "/practice/race/", modes: [["easy", "race-easy"], ["medium", "race-medium"], ["hard", "race-hard"], ["pro", "race-pro"], ["best", "race-best"], ["ahead", "race-ahead"]] },
   { id: "boss", url: "/practice/boss/", modes: [["battle", "boss-battle"], ["calm", "boss-calm"]] },
   { id: "storm", url: "/practice/storm/", modes: [["mixed", "storm-mixed-90"], ["prose", "storm-prose-90"], ["code", "storm-code-90"], ["numbers", "storm-numbers"], ["mixed-endless", "storm"]], rate: 8 },
   /* Release 110; its own gate is check-star-shooter.mjs. */

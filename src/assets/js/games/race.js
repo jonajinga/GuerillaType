@@ -180,7 +180,7 @@ export default {
        words lit again, the words typed in the dark, and the last word a
        screen reader was given. */
     const dim = mode === "ahead", begins = dim ? [...text].reduce((a, c, i) => (i === 0 || text[i - 1] === " " ? [...a, i] : a), []) : [];
-    let gap = 0, top = 0, run = 0, unseen = 0, said = 0; const slips = [], relit = new Set(), veiled = new Set();
+    let gap = 0, top = 0, run = 0, unseen = 0, said = 0, moved = ""; /* moved: what a screen reader is told at the next word */ const slips = [], relit = new Set(), veiled = new Set();
     const places = [];                 // [ms, characters] at each right key
 
     stage.classList.add("gx-race");
@@ -309,7 +309,6 @@ export default {
         places.push([api.gameMs, gone]);
         if (bad) { slipped = true; clean = 0; road.wrong(); } else { road.key(gone); tunes.key((road.state.you - road.state.rival) / 900); }
         const closed = row.done || (cursor > r.at && text[cursor - 1] === " ");
-        let moved = "";
         if (dim && bad) {
           /* A slip lights its word again; two such words in five bring the light a word nearer. */
           const w = row.wordAt(Math.min(r.at, N - 1));
@@ -343,7 +342,7 @@ export default {
              the way, who is ahead. */
           const q = Math.floor((gone / N) * 4);
           let line = dim ? hear(row.wordAt(Math.min(cursor, N - 1))) : text.slice(cursor).split(" ")[0];
-          if (moved) line = `${moved} ${line}`;
+          if (moved) { line = `${moved} ${line}`; moved = ""; }
           if (q > quarter) {
             quarter = q;
             const g = ghostAt();

@@ -346,6 +346,8 @@ const BOTH_BUILDS = ["child-start", "play", "touch-keyboard", "child-settings", 
   "ciphers",
   /* All Hands (plans/crew-game.md), in both builds, as asked. */
   "crew",
+  /* Eyes Ahead, Typing Race's sixth way to play (plans/new-games.md). */
+  "eyes-ahead",
   /* Boss raid and Tug of War's page, and Star by Star's board, are only in
      the build with accounts; the other half holds the rules. */
   "together", "star-by-star",

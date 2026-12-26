@@ -2,6 +2,17 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba (eyes ahead): Typing Race at night, with only the words ahead lit (2026-12-26)
+
+- The owner, December 26, 2026, on the boards and trials of `plans/new-games.md`: "You are a go for the new games/game modes." This is the first: Eyes Ahead, a sixth way to play Typing Race (`ahead`, kept as `race-ahead`), built as section 10 of that plan says.
+- Four words are lit, from the one in hand. Five clean words in a row move the light on a word, to three; a word at or past the one in hand that is not in the light is a bar of its length, and what is typed of it shows. A word with a wrong key is lit again, and two such words in five bring the light back a word. The typing and correcting are the race's own, as in a test.
+- The road is the race's, at its night hour in both themes. `games/course/road.js` gains `reach`, which lengthens the light under the player's car from its lamp, and `cars.js` a getter for where the lamp is; no other way to play calls them.
+- The pacer drives at four fifths of the player's usual speed, the middle of their last 20 runs (`util/time-fill.js`), and at 20 wpm before there are three. First written as four fifths of the fastest win, or 40 wpm: a new player at 25 wpm lost to it, so it was changed before anyone saw it.
+- A win is the mode's own best. It is on no board, and it is not among the fastest wins that Your best races.
+- A screen reader hears each word as it comes into the light, and is told when the light moves.
+- The gate is `npm run eyes-ahead` (19 checks, in a browser). `check-games` plays the new way with the other five. The mode's picture on the start screen is drawn by `scripts/draw-game-picks.mjs` from the road itself.
+- Not verified: no person has played it, on a keyboard or a phone, and no screen reader was used; the lines it would speak were read from the page.
+
 ## Two articles of the guide are found by the words people ask with (2026-12-26)
 
 - The guide's index leaves out the list of people in Off the Earth's article: the names stand on that page alone, and `public-clean` found them in the index's files. The index's last line also no longer stops on a list that is now in parts.
