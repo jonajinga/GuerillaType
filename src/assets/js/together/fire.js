@@ -160,7 +160,7 @@ export default {
     mine.end = (out) => api.end({ ...out, won: ended === "dawn" });
     const round = await game.create(mine, "short", seat);
     const s = () => round.snapshot();
-    let sides = null, told = false;
+    let sides = null, told = false, shownSides = true;
     /* Each side's mark, where its creatures come out of the dark. */
     function paintSides() {
       const st = seat.state;
@@ -180,7 +180,14 @@ export default {
       round: {
         ...round,
         afterKey() {},
-        frame(dt, ms, last) { round.frame(dt, ms, last); if (last && !sides) paintSides(); },
+        frame(dt, ms, last) {
+          round.frame(dt, ms, last);
+          if (!last) return;
+          if (!sides) paintSides();
+          /* The names stand while the wood is empty and as the night begins, and go once the words need the room. */
+          const st = seat.state, show = !!st && !st.over && (room.now() < st.from || (st.wave === 0 && room.now() - st.from < 8000));
+          if (sides && show !== shownSides) { shownSides = show; for (const e of sides) e.style.display = show ? "" : "none"; }
+        },
         resize(w, h) { round.resize(w, h); if (sides) paintSides(); },
         destroy() { if (sides) for (const e of sides) e.remove(); round.destroy(); },
       },

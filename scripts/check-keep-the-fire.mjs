@@ -47,6 +47,11 @@
         is named; snow falls, and not with motion reduced; and at the
         river what wades has rings round its feet.
    And in Node again, before the browser:
+    16. One fire kept by several people (games/fire-room-rules.js): a
+        scripted party at paces from 15 to 130 sees dawn in most nights
+        and not in all, with two seats, with four, and beside seats the
+        game plays; the pace matters; and the busiest night is within
+        what a night may send.
     13. Tonight and the watch: a date gives one night, and another date
         another; the same keys give the same night; Tonight's balance;
         the watch has no dawn, ends for every typist, draws its light in
@@ -248,6 +253,59 @@ console.log("\n## 13. Tonight and the watch");
   const old = new Set();
   for (const o of [{}, { long: true }, { calm: true }]) for (let seed = 1; seed <= 8; seed++) play({ ...o, wpm: 50, seed }, (g) => { for (const c of g.state.creatures) old.add(c.kind); });
   chk([...old].sort().join() === "beetle,boar,elder,gnats,moth", "the short night, the long night and One at a time have the five creatures they had, and no other", [...old].sort().join(" "));
+}
+
+/* 16. One fire kept by several people (games/fire-room-rules.js; plans/
+       games-together.md, F1), by a scripted party: each seat types the
+       creature nearest the fire that is its own to type, at its pace, with
+       three wrong keys in a hundred, and helps in the light when its own
+       side is clear. */
+{
+  const R = await import("../src/assets/js/games/fire-room-rules.js"), FIRE_PACES = (await import("../src/assets/js/games/fire-rules.js")).PACES;
+  const mul = (a) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  function party(seed, seats, speed = 1) {
+    const r = R.makeFireRoom({ seed, seats, start: 0, keysPerSec: 25 }), rnd = mul(seed ^ 77), night = r.night, busy = seats.map(() => 0), doing = seats.map(() => -1);
+    let t = 0, msgs = 0, refused = 0;
+    for (; !r.s.over && t < 900000; t += 50) {
+      r.to(t);
+      if (r.s.over) break;
+      const w = night.waves[r.s.wave], ms = t - r.s.from;
+      seats.forEach((x, n) => {
+        if (x.game) return;
+        if (doing[n] >= 0) {
+          if (t < busy[n]) return;
+          if (r.s.by[doing[n]] === R.ALIVE) { msgs++; if (!r.word(n, { i: doing[n] }, t)) refused++; }
+          doing[n] = -1;
+        }
+        let best = -1, left = Infinity;
+        for (let i = w.lo; i < w.hi; i++) {
+          const c = night.list[i];
+          if (r.s.by[i] !== R.ALIVE || ms < c.born + 250 || doing.includes(i) || (c.seat !== n && ms < c.ring)) continue;
+          if (c.home - ms < left) { left = c.home - ms; best = i; }
+        }
+        if (best < 0) return;
+        const c = night.list[best], keyMs = 60000 / (x.pace * speed * 5);
+        let keys = 0; for (let k = 0; k < (c.min + c.max) / 2; k++) keys += rnd() < 0.03 ? 3 : 1;
+        doing[n] = best; busy[n] = t + 180 + keys * keyMs;
+        if (c.seat !== n || ms >= c.ring) { msgs++; r.mine(n, { i: best }, t); }
+      });
+    }
+    return { dawn: r.s.over === "dawn", secs: t / 1000, msgs, refused };
+  }
+  const N = 30, of = (mk, speed) => { let dawn = 0, secs = 0, msgs = 0, refused = 0; for (let i = 0; i < N; i++) { const o = party(31 + i * 7919, mk(), speed); dawn += o.dawn ? 1 : 0; secs = Math.max(secs, o.secs); msgs = Math.max(msgs, o.msgs); refused += o.refused; } return { dawn: Math.round((100 * dawn) / N), secs: Math.round(secs), msgs, refused }; };
+  const same = (p, n = 2) => () => Array.from({ length: n }, () => ({ pace: p }));
+  const two = FIRE_PACES.map((p) => of(same(p)));
+  chk(two.every((x) => x.dawn >= 70 && x.dawn <= 97), "16. two people at their own paces see dawn in most nights and not in all, at every pace", FIRE_PACES.map((p, i) => `${p}: ${two[i].dawn}`).join(", "));
+  const four = [25, 70, 130].map((p) => of(same(p, 4)));
+  chk(four.every((x) => x.dawn >= 60), "16. so do four", four.map((x) => x.dawn).join(", "));
+  const beside = [25, 70, 130].map((p) => of(() => [{ pace: p }, { pace: p, game: true }])), three = [25, 70, 130].map((p) => of(() => [{ pace: p }, ...Array.from({ length: 3 }, () => ({ pace: p, game: true }))]));
+  chk([...beside, ...three].every((x) => x.dawn >= 60), "16. a person beside seats the game plays fares as well as beside people", `beside one ${beside.map((x) => x.dawn).join(", ")}; beside three ${three.map((x) => x.dawn).join(", ")}`);
+  const quick = [25, 70, 130].map((p) => of(same(p), 1.1)), slow = [25, 70, 130].map((p) => of(same(p), 0.85));
+  chk(quick.every((x) => x.dawn >= 95) && slow.every((x) => x.dawn <= 20), "16. the pace matters: a tenth quicker sees dawn, and well under the pace does not", `quicker ${quick.map((x) => x.dawn).join(", ")}; slower ${slow.map((x) => x.dawn).join(", ")}`);
+  const mixed = of(() => [{ pace: 110 }, { pace: 25 }]);
+  chk(mixed.dawn >= 50, "16. a quick person and a slow one keep one fire, each at their own pace", mixed.dawn);
+  const most = of(same(130, 4));
+  chk(most.msgs < 4800 && most.secs < 420 && [...two, ...four].every((x) => x.refused === 0), "16. the busiest night, four people at 130, is within what a night may send and last, and the room refuses no honest word", `${most.msgs} messages, ${most.secs} s`);
 }
 
 if (!B) { console.log(`\n(no BASE_URL: the browser half is skipped)\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0); }

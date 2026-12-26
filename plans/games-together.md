@@ -77,6 +77,19 @@ In full in `plans/keep-the-fire.md`, section 6. In short:
 - **Two camps, two fires.** The same night at both, nothing thrown across.
 - **A watch shared through the night.** One on watch, the others tending with clean lines. Tried by hand first.
 
+### As built (F1, December 26, 2026)
+
+One fire, side by side, is built: `games/fire-room-rules.js`, `together/fire.js`, and a seat for `games/fire.js`. What differs from the sketch above, and why:
+
+- **The night is laid out wholly from the seed and each side's pace.** A creature's place is a function of its wave's start and the clock, so the room needs no tick and nothing is sent to move a creature. A wave's start is set when the wave before it ends.
+- **Three messages:** a word begun (`mine`), a word done (`word`), and the flare. There is no message for gnats or cards, since the first release has neither.
+- **Left for a second release:** the cards between waves, the gnats, and the Elder. Each is a shared thing with rules of its own. The guide says a night with friends has none of them.
+- **No proof yet.** The room knows no words (they are drawn in the browser from the common English list), so it cannot play a seat's keys again without a word list in the service. The end card names the game's seats and says nothing of the people's.
+- **Two set phrases, not four:** "Help in the ring." and "Use the flare." A side goes by the seat, so "I take the left." and "I take the right." would not be true to the game.
+- **A seat the game plays** loses no log of its own and takes three in ten of a person's creatures far into the light, so that one person beside the game fares as two people do.
+- **Balance** is held by `keep-the-fire`, part 16: two people at their own paces see dawn in 80 to 93 nights of 100 at every pace. A night turns sharply on speed, as the game alone does.
+- **A doubt that stands:** with three or four people, more creatures pass through the light in one creature's time than there are first letters, so two words may begin alike; a key takes the seat's own word first, then the one nearer the fire. Hands must say whether four is too many.
+
 ## 5. Fireworks
 
 Fireworks cannot be lost, and its skill is the gap between words and the choice to hold a volley or set it off. Together, both get better. The shapes suit the endless show that is drawn and waits for the owner's word, whose measure is a crowd.
