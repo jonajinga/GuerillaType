@@ -72,6 +72,7 @@ export default function meadow() {
   const tufts = [70, 180, 300, 380, 470, 644, 930, 1040, 1140].map((x, i) => `<path fill="${v("neard")}" d="M${x} ${462 + (i % 3) * 8}l-8-20l7 11l2-23l4 23l7-13l-5 22z"/>`).join("");
   const dots = [[322, 446], [420, 470], [482, 438], [640, 478], [672, 436], [930, 452], [200, 450], [1064, 476]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="5" fill="${v(i % 2 ? "petal" : "gold")}"/><circle cx="${x}" cy="${y}" r="2" fill="${v("key-edge")}"/>`).join("");
   return { says: "A meadow just before sunrise.", body: `${sky(1200, 500, { sun: [-400, -400] })}
+    ${/* By night this place is a dawn: once the sun is up, its third key, the stars are gone and the sky is the dusky blue and rose of early morning. By day the two colors are clear, and nothing shows. */""}<g class="fkw" data-n="3" style="transform:none"><rect width="1200" height="380" fill="${v("dawn")}"/><ellipse cx="510" cy="340" rx="640" ry="230" fill="${v("dawn2")}"/></g>
     <rect class="fkp-cools" width="1200" height="300" fill="#5C6FB4" fill-opacity=".2"/>
     <ellipse class="pf fkp-warms" cx="610" cy="250" rx="520" ry="260" fill="url(#fkp-glow)"/>
     <path fill="${v("mtnd")}" d="M0 250L120 168L224 232L320 190L420 246L520 262L610 300L700 262L822 182L920 240L1040 160L1200 236V500H0Z"/>

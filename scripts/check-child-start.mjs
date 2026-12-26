@@ -370,14 +370,15 @@ else {
     const n = (await said(p)).length;
     await p.keyboard.press("x");
     chk((await said(p)).length === n && await parts() === "", "a wrong key draws nothing and the voice says nothing");
+    await p.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
     await p.keyboard.press("h"); await until(p, "Find the E.");
     chk(await parts() === "1" && await tiles() === "H+ E* N", "the first key draws the first part, and its tile is done");
     await p.keyboard.press("e"); await until(p, "Find the N."); await p.keyboard.press("n");
     chk(await until(p, "Find the E.") && await parts() === "123" && await lit(p) === "" && await tiles() === "E* G G", "three keys and the thing is whole; the next word's keys are not lit");
     for (const k of "eggpig") { await readUntil(() => p.textContent("#fk-small"), (t) => t === k); await p.waitForTimeout(80); await p.keyboard.press(k); await p.waitForTimeout(720); }
     chk(await readUntil(() => p.textContent("#fk-done"), (t) => !!t) === "You found them all!" && await parts() === "123456789" && await p.isVisible("#fk-scene"), "nine keys, and all three things stand in the place at the end");
-    const lines = await said(p);
-    chk(J(lines) === J(["hen", "egg", "pig", "You found them all!"]), "the voice said each word once as it began, and the end", J(lines));
+    const lines = await readUntil(() => said(p), (l) => l.length >= 7);
+    chk(J(lines) === J(["hen", "hen", "egg", "egg", "pig", "pig", "You found them all!"]), "the voice said each word as it began and again as its thing was whole, and then the end", J(lines));
     chk(await p.evaluate(() => localStorage.getItem("gt:first-keys")) === '{"done":["word-farm"]}', "and the stop is done");
     await c.close();
     for (const [width, height, touch] of [[1440, 900, 0], [1280, 720, 0], [390, 844, 1], [360, 640, 1]]) {

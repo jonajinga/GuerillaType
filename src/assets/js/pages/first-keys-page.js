@@ -187,6 +187,8 @@ function press(ch) {
     const pet = scene.querySelector(".fkp-pet");
     if (pet) { pet.classList.add("is-glad"); setTimeout(() => pet.classList.remove("is-glad"), 420); }
     if (newest) flyTo(newest);
+    /* The voice says the word again as its thing is whole. */
+    if (s.letter === 2) say(stop.words[s.word]);
   } else if (held) {
     if (s.lit) held.classList.add("is-lit"); else if (opens) opens.classList.add("is-open");
     pic.style.setProperty("--lit", scene.querySelectorAll(".fkp-h.is-lit").length / scene.querySelectorAll(".fkp-h").length);
@@ -338,9 +340,11 @@ function finish() {
   $("fk-done").textContent = ends(name);
   /* After three lessons in one sitting, the way on is a kind stop, which a child may pass. */
   $("fk-out").textContent = sitting >= 3 ? "Done for today" : "Next";
-  say(ends(name));
+  /* After a lesson of words the last word was just said, so the end waits a moment for it. */
+  if (stop && stop.kind === "word") setTimeout(() => { if (root.dataset.state === "end") say(ends(name)); }, WORD_SAID_MS); else say(ends(name));
   $("fk-done").focus({ preventScroll: true });
 }
+const WORD_SAID_MS = 1100;
 
 function startName() {
   const who = $("fk-name").value.trim(), list = nameSteps(asked(), layout);
