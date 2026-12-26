@@ -21,7 +21,14 @@
              strip in its place
 
    Hidden from screen readers, as the track is: the place list says who
-   is where, in words. */
+   is where, in words.
+
+   Its sounds are Typing Race's own (games/course/tunes.js), under the
+   games' switch and volume: a note for each right key, the engine by
+   your own speed, and a few bars at your line. Nothing sounds before
+   your first key, and every call is made from the frame, never from a
+   key. `prefs` are the person's own (games/sounds.js reads them); sound(v)
+   turns it, and loud says whether it is on. */
 import { createRoad } from "../games/course/road.js";
 import { LANDS } from "../games/course/lands.js";
 import { figureSvgWith } from "../og/figure.js";
@@ -29,6 +36,11 @@ import { parsePicture } from "../og/picture.js";
 import { loadDepotItems, outfitSvgLoaded } from "../og/outfit-lazy.js";
 import { ownFigure } from "../games/own-figure.js";
 import { wornBy, bodyBy } from "../social/worn.js";
+import { createTunes } from "../games/course/tunes.js";
+import { gameSoundPrefs, GAME_VOLUME } from "../games/sounds.js";
+
+/* One maker of sound for every race of a visit. */
+let tunes = null;
 
 /* A frame slower than this, on average over SLOW_OVER of them, and the
    road gives way to the strip. */
@@ -58,11 +70,12 @@ export const YOU_PAINT = "#c63a2c";
 const PAINT = [YOU_PAINT, "#1F6FB2", "#E9A21B", "#2E9E6B", "#3A2470", "#E88BB5", "#3E2C0A", "#0A4F59"];
 const paintOf = (r) => PAINT[(((Math.floor(Number(r.mark) || 0)) % 8) + 8) % 8] || "#7f97ad";
 
-export async function createRoadTrack({ shell, racers, chars, seed = 0, reduced = false, onSlow = () => {} }) {
+export async function createRoadTrack({ shell, racers, chars, seed = 0, reduced = false, onSlow = () => {}, prefs = null }) {
+  const sound = gameSoundPrefs(prefs || {});
   /* The page made the place for it before this file was asked for
      (roadShell below is its shape), so that nothing moves when the road
      arrives. */
-  const root = shell, host = shell.querySelector(".race-track__road"), named = shell.querySelector(".race-track__names");
+  const root = shell, host = shell.querySelector(".race-track__road");
   const [me, ...rest] = racers;
   let who = "gorilla";
   try { who = (parsePicture((await import("../social/my-picture.js")).shownPicture()) || {}).who || who; } catch { /* the plain gorilla */ }
@@ -73,11 +86,17 @@ export async function createRoadTrack({ shell, racers, chars, seed = 0, reduced 
   const places = Object.keys(LANDS), place = places[Math.abs(seed) % places.length] || "coast";
   const road = createRoad(host, { rival: rival ? car(rival, 0) : { id: "toad" }, others: others.map((r, i) => car(r, i + 1)), place, chars, dark: darkNow(), own, reduced, low: true });
   const share = new Map(racers.map((r) => [r.n, 0])), home = new Set();
+  let loud = sound.on, sung = false;
+  /* Made in the countdown and kept shut until your first key, so that key does not wait for it and nothing sounds before it. */
+  const voice = () => { if (!loud) return; try { if (!tunes) tunes = createTunes({ level: 0.32 * ((sound.volume || GAME_VOLUME) / GAME_VOLUME) }); tunes.set(false); tunes.on("race"); } catch { loud = false; } };
+  voice();
   let live = true, ticked = false, last = 0, lastI = 0, slow = 0, frames = 0, told = false, w = 0, h = 0;
-  const size = () => { const cw = host.clientWidth, ch = host.clientHeight; if (cw > 0 && ch > 0 && (cw !== w || ch !== h)) { w = cw; h = ch; road.resize(w, h, window.devicePixelRatio || 1); } };
+  const size = () => { const cw = host.clientWidth, ch = host.clientHeight; if (cw > 0 && ch > 0 && (cw !== w || ch !== h)) { w = cw; h = ch; road.resize(w, h, window.devicePixelRatio || 1); const z = road.size, line = `${Math.round(56 * z.S)}px`; /* where the line of progress lies, for the numeral to keep clear of (practice.css) */ root.style.setProperty("--road-top", z.foot ? "0px" : line); root.style.setProperty("--road-foot", z.foot ? line : "0px"); } };
   const where = () => ({ you: (share.get(me.n) || 0) * chars, rival: rival ? (home.has(rival.n) ? chars : (share.get(rival.n) || 0) * chars) : 0, others: others.map((r) => (home.has(r.n) ? chars : (share.get(r.n) || 0) * chars)) });
   /* Before Go: the cars are painted, one a frame, with everyone standing. */
-  const prep = () => { if (!live || ticked) return; size(); if (w) { road.step(0, where()); road.draw(); } if (++frames < 240) requestAnimationFrame(prep); };
+  /* The first step is a long one, so that each car is at its place at the line at once: a step of no time moves nothing. */
+  let stood = false;
+  const prep = () => { if (!live || ticked) return; size(); if (w) { road.step(stood ? 0 : 1, where()); stood = true; road.draw(); } if (++frames < 240) requestAnimationFrame(prep); };
   const seen = typeof ResizeObserver === "function" ? new ResizeObserver(size) : null;
   if (seen) seen.observe(host);
   requestAnimationFrame(prep);
@@ -93,25 +112,26 @@ export async function createRoadTrack({ shell, racers, chars, seed = 0, reduced 
       if (home.has(n) || !share.has(n)) return;
       const first = home.size === 0;
       home.add(n);
-      if (n === me.n) { if (rival && home.has(rival.n)) road.arrive(); else road.win(first); }
+      if (n === me.n) { if (rival && home.has(rival.n)) road.arrive(); else road.win(first); if (loud && tunes && sung) { tunes[first ? "won" : "green"](); tunes.off(); } }
       else if (rival && n === rival.n && !home.has(me.n)) road.rivalHome();
     },
     /* Once a frame, from the page's own loop. */
     tick() {
       if (!live) return;
-      /* The names over the road are for the countdown: at Go they are gone, and nothing below them moves. */
-      if (named && !named.hidden) named.hidden = true;
       if (!w) size();
       if (!w) return;
       const now = performance.now(), dt = ticked ? Math.min(100, now - last) : 16;
       ticked = true; last = now;
       const at = where();
-      if (!home.has(me.n) && Math.floor(at.you) > lastI) { lastI = Math.floor(at.you); road.key(lastI); }
+      if (!home.has(me.n) && Math.floor(at.you) > lastI) { lastI = Math.floor(at.you); road.key(lastI); if (loud && tunes) { if (!sung) { sung = true; tunes.hold(false); tunes.set(true); } tunes.key(0); } }
       road.step(dt / 1000, at);
       road.draw();
+      if (loud && tunes && sung && !home.has(me.n)) tunes.drive(Math.min(1, road.state.v / 420), road.state.near || 0);
       /* A device that falls behind gets the strip. */
       if (!told && !home.has(me.n)) { slow += dt; if (++frames % SLOW_OVER === 0) { if (slow / SLOW_OVER > SLOW_MS) { told = true; onSlow(); } slow = 0; } }
     },
-    destroy() { live = false; if (seen) seen.disconnect(); root.remove(); },
+    get loud() { return loud; },
+    sound(v) { loud = !!v; if (loud) { voice(); if (lastI > 0 && tunes) { sung = true; tunes.hold(false); tunes.set(true); } } else if (tunes) { tunes.set(false); tunes.off(); } },
+    destroy() { live = false; if (tunes) tunes.off(); if (seen) seen.disconnect(); root.remove(); },
   };
 }

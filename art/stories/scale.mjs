@@ -65,7 +65,7 @@ ${S}.is-still *{transition:none!important;animation:none!important}
 ${S} g[class]{transition:opacity .4s}
 :is(${VIEWS.map((n) => `.sc-${n}`).join()},.sc-more,.sc-ends,.sc-lit,.sc-place,.sc-band){opacity:0}
 ${VIEWS.map((n) => on("view", [n], `.sc-${n}`, SHOW)).join("")}${on("more", [1, 2, 3], ".sc-more", SHOW)}${on("more", [2], ":is(.sc-ends,.sc-place)", SHOW)}${on("more", [3], ".sc-lit", SHOW)}${on("more", [1], ".sc-not", "opacity:.3")}
-${S} .sc-band{transition:transform .16s ease-out,opacity .3s}${[...Array(32)].map((_, i) => on("beat", [i + 1], ".sc-band", `opacity:1;transform:translateX(${r1(i * BW)}px)`)).join("")}
+${S} g.sc-band{transition:transform .16s ease-out,opacity .3s}${[...Array(32)].map((_, i) => on("beat", [i + 1], ".sc-band", `opacity:1;transform:translateX(${r1(i * BW)}px)`)).join("")}
 ${S}${sel("names", "off")} .sc-names{opacity:0}${S}[data-box="narrow"] .sc-names text{font-weight:800}`;
 
 export const boxes = { wide: "0 0 1260 630", narrow: "315 0 630 630", cover: "210 0 840 630" };

@@ -7,7 +7,8 @@
 
      A. The list. Every slug in it is a real book file, each with a line
         saying why; src/_data/books.js, which every page reads, holds
-        none of them and every other book.
+        none of them and every other book. No book has the slug of a
+        story, a play, or a speech (lib/text-slugs.mjs).
      B. The build, read from _site. For a draft: no page under
         /library/, no file or parts under /data/books/, no row in
         /data/library.json (which search reads), no link-preview card,
@@ -47,6 +48,7 @@ import { join, dirname, resolve, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { pageStarts } from "../src/assets/js/engine/book-structure.js";
 import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
+import { FOLDERS, freeSlug, sharedSlugs } from "./lib/text-slugs.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -68,6 +70,12 @@ console.log(`\nA. the list: ${DRAFT.length} drafts, ${LIVE.length} books on the 
   const unexplained = DRAFT.filter((s) => typeof drafts[s] !== "string" || drafts[s].trim().length < 20);
   chk(unexplained.length === 0, "every draft says in a line what is wrong", some(unexplained));
   chk(LIVE.length > 0, "some books are on the site", String(LIVE.length));
+  const shared = sharedSlugs();
+  chk(shared.length === 0, `no slug stands in two of ${FOLDERS.join(", ")}, whose passages are known by it`, some(shared));
+  const story = readdirSync(join(ROOT, "src/data/stories")).find((f) => f.endsWith(".json")).slice(0, -5);
+  let refused = false;
+  try { freeSlug(story, "books"); } catch { refused = true; }
+  chk(refused, "and the programs that bring books in refuse a book with a story's slug", story);
   /* books.js resolves its folder from the working directory, as Eleventy
      runs it. */
   process.chdir(ROOT);

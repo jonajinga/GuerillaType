@@ -26,6 +26,7 @@
 
    Usage: node scripts/check-content-style.mjs   (needs _site served)
           BASE_URL=http://127.0.0.1:8623 node scripts/check-content-style.mjs */
+import { walkPages } from "./lib/pager-walk.mjs";
 import { GENRES } from "./lib/book-facts.mjs";
 import { chromium } from "./lib/gate-browser.mjs";
 import { GUIDE_ALL } from "./lib/guide/addresses.mjs";
@@ -193,14 +194,10 @@ for (const [path, sel] of [["/quotes/", "#quotes-list"], ["/poetry/", "#corpus-l
        /quotes/page/2/ and on, for a reader without JavaScript; the list
        controls draw the rest from /data/quotes-list.json as they are shown. Every quote is
        in the HTML of one of those pages, once. */
-    const ids = new Set(), pages = [raw];
-    for (const m of raw.matchAll(/href="?(\/quotes\/page\/\d+\/)/g)) {
-      if (pages.length > 100) break;
-      if (!pages.includes(m[1])) pages.push(m[1]);
-    }
+    const ids = new Set();
+    const pages = [...(await walkPages(async (at) => (await p.request.get(B + at)).text(), path, "quotes")).values()];
     let seen = 0;
-    for (const page of pages) {
-      const html = page === raw ? raw : await (await p.request.get(B + page)).text();
+    for (const html of pages) {
       for (const m of html.matchAll(/<li\b[^>]*>/g)) {
         const id = /\blib-item(?![\w-])/.test(m[0]) && (m[0].match(/\sdata-id="?([^"\s>]+)/) || [])[1];
         if (id) { ids.add(id); seen++; }

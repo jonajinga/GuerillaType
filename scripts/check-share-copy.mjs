@@ -592,7 +592,7 @@ chk(undocumented.length === 0, "every key validate.js accepts has a phrase this 
    it passed on the reverted build. */
 const priv = pageText("/privacy/") || "";
 const secStart = priv.indexOf("Sharing a result or a page");
-const secEnd = priv.indexOf("Aggregate analytics", secStart + 1);
+const secEnd = priv.indexOf("What a message keeps", secStart + 1);
 const shareSection = secStart === -1 ? "" : priv.slice(secStart, secEnd === -1 ? priv.length : secEnd);
 chk(shareSection.length > 800, "the sharing section is a real section, not a heading with nothing under it", `${shareSection.length} chars`);
 chk(shareSection.includes("after #") || shareSection.includes("fragment"), "the sharing section explains the part after # / the fragment");

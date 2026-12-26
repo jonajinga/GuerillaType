@@ -53,6 +53,7 @@
         no row on screen: every row shown is laid out.
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-mode-pages.mjs */
+import { walkPages } from "./lib/pager-walk.mjs";
 import { chromium } from "./lib/gate-browser.mjs";
 import { pathToFileURL, fileURLToPath } from "node:url";
 import { dirname, resolve, join } from "node:path";
@@ -240,27 +241,16 @@ for (const pg of PAGES) {
        it shows, so the order in the page after it is not this. */
     pg.order = new Map(got.ids.map((id, i) => [id, i]));
     if (pg.paged) {
-      /* A hundred to a page, in the list's order, and a pager to every
-         page. */
+      /* A hundred to a page, in the list's order, and a pager that
+         reaches every page. */
       const ids = LIST_IDS[pg.key];
       pg.order = new Map(ids.map((id, i) => [id, i]));
       const want = ids.slice(0, pg.paged);
       const pages = Math.ceil(total / pg.paged);
-      const pager = await p.$$eval(`#${pg.pager}-pager .lib-pager__list > li`, (els) => els.map((li) => li.textContent.trim()));
-      /* The pager names a few pages (partials/list-pager.njk), and Next
-         goes through them all, to the last. */
-      const next = await (async () => {
-        const seen = [];
-        for (let u = pg.path; u && seen.length <= pages; ) {
-          seen.push(u);
-          const tag = ((await (await fetch(B + u)).text()).match(/<a\b[^>]*\brel="?next\b[^>]*>/) || [""])[0];
-          u = (tag.match(/\bhref="?([^" >]+)/) || [])[1];
-        }
-        return seen;
-      })();
+      const here = (await p.locator(`#${pg.pager}-pager [aria-current="page"]`).textContent()).trim();
+      const reached = await walkPages(async (at) => (await p.request.get(B + at)).text(), pg.path, pg.pager);
       chk(got.rows === pg.paged && got.shown === pg.paged && same(got.ids, want), `B1 no JavaScript: the first ${pg.paged} rows, in the list's order, are there and shown`, `${got.shown} shown, ${got.rows} rows`);
-      const few = pages <= 9 ? Array.from({ length: pages }, (_, k) => String(k + 1)) : ["1", "2", "3", "…", String(pages)];
-      chk(new Set(next).size === pages && next.length === pages && same(pager, few), `B5 no JavaScript: the pager names a few pages and the last, and Next reaches every one of the ${pages}`, `${pager.join(" ")}; ${next.length} by Next`);
+      chk(reached.size === pages && here === "1", `B5 no JavaScript: following the pager reaches every one of the ${pages} pages`, `${reached.size} reached, on page ${here}`);
       chk(got.count.trim() === `${fmt(total)} ${pg.many}, 1 to ${pg.paged} on this page`, "B3 no JavaScript: the count is the data's", got.count);
       chk(got.starts >= pg.paged, "B4 every row links to its start", `${got.starts} links`);
     } else if (pg.files) {
