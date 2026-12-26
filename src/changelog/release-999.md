@@ -1,7 +1,7 @@
 ---
-release: tba
-date: 2026-12-25
-order: tba
+release: 999
+date: 2026-12-26
+order: 1040
 accounts: true
 title: "Your standing, first on Compete"
 labels: [compete]

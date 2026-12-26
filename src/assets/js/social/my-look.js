@@ -11,13 +11,15 @@ import { parsePicture } from "../og/picture.js";
 import { drawLook } from "../og/look.js";
 import { flagCode } from "../og/flags.js";
 import { depotItemArt } from "../og/outfit-lazy.js";
+import { withMyDyes } from "./my-outfit.js";
 
 const PLAIN = "m:head:original:own";
 
 /* The look of a profile wearing `worn` (ids; a country flag among them
    flies in the picture). */
 export function myLook(profile, worn = []) {
-  const id = shownPicture(profile), p = parsePicture(id), list = Array.isArray(worn) ? worn : [], flown = list.find((x) => flagCode(x));
+  /* With your colors on the parts that take them (og/dye.js), so a try-on shows your cap as blue as your picture does. */
+  const id = shownPicture(profile), p = parsePicture(id), list = withMyDyes(Array.isArray(worn) ? worn : [], profile), flown = list.find((x) => flagCode(x));
   return { pic: p && p.kind === "mark" ? id : PLAIN, worn: list, body: myBodyValue(profile), flag: flown ? flagCode(flown) : "" };
 }
 

@@ -1,7 +1,7 @@
 ---
-release: tba
+release: 1000
 date: 2026-12-26
-order: tba
+order: 1041
 accounts: true
 title: "Compete, in one screen"
 labels: [compete]

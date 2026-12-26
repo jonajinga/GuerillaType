@@ -111,12 +111,14 @@ export type DailyKind = "live_room" | "live_race" | "live_guest" | "race_now" | 
 
 /* One of a day's counts spent, or a refusal past its cap. Atomic: the
    count rises only while under the cap, as chat/limits.ts spendMessage. */
-export async function spendDaily(env: Env, who: string, kind: DailyKind, cap: number, message: string): Promise<void> {
-  const r = cap > 0 ? await env.DB.prepare(
-    `INSERT INTO help_counts (day, who, kind, n) VALUES (?1, ?2, ?3, 1)
-     ON CONFLICT (day, who, kind) DO UPDATE SET n = n + 1 WHERE n < ?4
+export async function spendDaily(env: Env, who: string, kind: DailyKind, cap: number, message: string, by = 1): Promise<void> {
+  /* `by` is how many to count at once, all or none: a long round of a game
+     played together is counted as more than one (play/limits.ts). */
+  const r = cap >= by ? await env.DB.prepare(
+    `INSERT INTO help_counts (day, who, kind, n) VALUES (?1, ?2, ?3, ?5)
+     ON CONFLICT (day, who, kind) DO UPDATE SET n = n + ?5 WHERE n + ?5 <= ?4
      RETURNING n`,
-  ).bind(today(), who, kind, cap).first<{ n: number }>() : null;
+  ).bind(today(), who, kind, cap, by).first<{ n: number }>() : null;
   if (!r) throw new HttpError(429, "daily_limit", message);
 }
 

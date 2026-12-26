@@ -564,7 +564,7 @@ function joinRace(code, f) {
   a.setAttribute("aria-label", "Join the race");
   const n = Math.max(0, Number(f && f.here) || 0);
   status(n === 1 ? "1 person is here." : `${n} people are here.`);
-  /* Who is in it (release tba): each seat as its row in the room shows
+  /* Who is in it (release 995): each seat as its row in the room shows
      it, above the button, in place of the count. A service from before
      the release has no such answer, and the count stands. */
   (async () => {
