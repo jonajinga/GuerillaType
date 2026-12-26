@@ -579,6 +579,8 @@ function finish({ won = false, quit = false }) {
   if (net && !quit && live.log) { const keys = live.log(); if (keys) { proof = { round: begun, keys }; sendProof(); } }
   root.dataset.state = "end";
   state = "end"; endedAt = performance.now();
+  /* The room may have said the round was over while the page still showed its end: the buttons are painted as the room stands now. */
+  if (net) paintStart();
   $("tg-input").blur();
   $("tg-again").focus({ preventScroll: true });
   $("tg-end").scrollIntoView({ block: "start", behavior: "instant" });
