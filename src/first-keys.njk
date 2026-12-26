@@ -8,31 +8,39 @@ pageSlug: first-keys
 hideBreadcrumbs: true
 hidePageHeader: true
 ---
-{#- First keys (plans/families.md, "A young child's start"; F3;
+{#- First keys (plans/young-children.md; plans/families.md, F3;
     pages/first-keys-page.js): one key at a time, for a child who cannot
-    read yet. A voice on the device says which, and a hand on the drawn
-    keyboard points to it. No clock, no speed, and no word for a mistake.
-    Nothing is kept but whether the voice is on. -#}
-<div class="fk" id="fk" data-state="start">
+    read yet. Its home is a path of stops, drawn by firstkeys/places.js:
+    the letters of a name, every letter a few at a time, and the two keys
+    with bumps. A voice on the device says a key the first time, and a
+    hand and a light show it. No clock, no speed, and no word for a
+    mistake. What is kept is which stops are done, and whether the voice
+    and the sounds are on. -#}
+<div class="fk" id="fk" data-state="home" data-paint="full">
   <header class="fk__bar">
-    <a class="btn btn--quiet btn--icon" id="fk-leave" href="/lessons/" aria-label="Leave" data-tip="Leave">{% inlineSvg "x" %}</a>
+    <button type="button" class="btn btn--quiet btn--icon" id="fk-leave" aria-label="Leave" data-tip="Leave" hidden>{% inlineSvg "x" %}</button>
     <span class="fk__room"></span>
     <button type="button" class="btn btn--big" id="fk-hear" hidden><span class="fk__speaker">{% inlineSvg "volume-2" %}</span><span class="fk__point" id="fk-point" aria-hidden="true"></span><span class="fk__word" id="fk-hear-label">Again</span></button>
     <a class="info-btn" href="{{ 'first-keys' | guideHref }}" aria-label="About First keys" aria-haspopup="dialog" data-opens="page-about">{% inlineSvg "info" %}</a>
   </header>
   {% infoSheet "page-about", "About First keys", "first-keys" %}<p class="info-sheet__lede">For a child who is new to a keyboard, with a grown-up beside them the first time.</p>{% endinfoSheet %}
 
-  <section class="fk__start" id="fk-start" aria-labelledby="fk-title">
+  <section class="fk__home" id="fk-home" aria-labelledby="fk-title">
     <h1 class="fk__title" id="fk-title" tabindex="-1">First keys</h1>
+    <div class="fk__path" id="fk-path"></div>
+    <p class="fk__switches"><label class="fk__voice"><input type="checkbox" id="fk-voice" checked> <span>Voice</span></label><label class="fk__voice"><input type="checkbox" id="fk-sound" checked> <span>Sound</span></label></p>
+  </section>
+
+  <div class="fk__scene" id="fk-scene" hidden></div>
+
+  <section class="fk__start" id="fk-start" aria-label="Name" hidden>
     <p class="fk__caps" id="fk-caps" aria-hidden="true"></p>
     <form class="fk__form" id="fk-form" novalidate>
       <label class="fk__label" for="fk-name">Name</label>
       <input type="text" id="fk-name" class="fk__name" autocomplete="off" maxlength="24" spellcheck="false">
       <p class="fk__note" id="fk-note" role="status"></p>
       <button type="submit" class="btn btn--primary btn--big btn--block" id="fk-go" disabled>Letters</button>
-      <button type="button" class="btn btn--big btn--block" id="fk-bumps" aria-label="Two bumps" disabled></button>
     </form>
-    <label class="fk__voice"><input type="checkbox" id="fk-voice" checked> <span>Voice</span></label>
   </section>
 
   <section class="fk__play" id="fk-play" aria-labelledby="fk-ask" hidden>
@@ -46,9 +54,10 @@ hidePageHeader: true
     <span class="fk__gorilla">{% mascot "proud", 200 %}</span>
     <h2 class="fk__title" id="fk-done" tabindex="-1"></h2>
     <div class="fk__acts">
-      <button type="button" class="btn btn--primary btn--big" id="fk-again">Again</button>
-      <a class="btn btn--big" id="fk-out" href="/lessons/">Done</a>
+      <button type="button" class="btn btn--primary btn--big" id="fk-out">Next</button>
+      <button type="button" class="btn btn--big" id="fk-again">Again</button>
     </div>
   </section>
+  <span class="fk__fly" id="fk-fly" aria-hidden="true" hidden></span>
 </div>
 <script type="module" src="/assets/js/pages/first-keys-page.js?v={{ cssVersion }}"></script>

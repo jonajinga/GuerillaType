@@ -1,11 +1,23 @@
-/* First keys, on the page (src/first-keys.njk). Which key comes next, and
-   the words for it, are firstkeys/steps.js. This shows the key, listens
-   for it, and says it with the device's own voice (a11y/speech.js, which
-   uses no voice that runs on a server). Nothing here counts, times, keeps,
-   or sends anything: one preference holds whether the voice is on. */
+/* First keys, on the page (src/first-keys.njk; plans/young-children.md).
+   Its home is a path of stops (firstkeys/places.js): the letters of a
+   name, every letter of the keyboard a few at a time, each in a place of
+   its own, and the two keys with bumps. Which key comes next, and the
+   words for it, are firstkeys/steps.js. This shows the key, listens for
+   it, and says it with the device's own voice (a11y/speech.js, which uses
+   no voice that runs on a server).
+
+   The voice speaks seldom: a key the first time it is asked for, once at
+   the turn, when it is called, and at the end. A right key is answered by
+   the place and a low note, and a wrong one by the hand and the light,
+   with no word. Nothing here counts, times, or sends anything. What is
+   kept is which stops are done (firstkeys/kept.js), and two preferences:
+   whether the voice is on, and whether the sounds are. */
 
 import { getActive } from "../profiles.js";
-import { asks, big, bumpSteps, drawnRows, ends, lettersOf, nameSteps, shows } from "../firstkeys/steps.js";
+import { asks, big, bumpSteps, drawnRows, ends, findSteps, lettersOf, nameSteps, shows, stops } from "../firstkeys/steps.js";
+import { markDone, readDone } from "../firstkeys/kept.js";
+import { home, place, view } from "../firstkeys/places.js";
+import "../firstkeys/places-more.js";
 import { createSpeaker, speechPrefs } from "../a11y/speech.js";
 import { createEmulator } from "../engine/layout-emulation.js";
 import { getLayout } from "../engine/layouts.js";
@@ -20,6 +32,36 @@ const touch = matchMedia("(hover: none) and (pointer: coarse)").matches;
 const HAND = `<svg class="fk__hand" aria-hidden="true" viewBox="0 0 100 120"><path fill="var(--bg-0)" stroke="var(--fg-0)" stroke-width="6" stroke-linejoin="round" d="M26 16C26 4 44 4 44 16V48C46 40 60 41 61 50C64 44 77 46 77 55C81 51 92 54 92 64V84C92 104 80 116 60 116H48C36 116 30 110 24 100L8 74C3 64 14 57 21 65L26 71Z"/><path stroke="var(--fg-0)" stroke-width="5" stroke-linecap="round" d="M44 48V66M61 52V68M77 57V70"/></svg>`;
 
 let steps = [], at = 0, name = "", lit = false, voice = null, mute = false, resting = false, last = () => {};
+/* The stop being typed, the keys the voice has named in it, the wait before help comes, and how many lessons this sitting has had. */
+let stop = null, told = new Set(), wait = 0, sitting = 0;
+const scene = $("fk-scene"), fly = $("fk-fly"), LIST = stops(layout, touch);
+const still = () => document.documentElement.getAttribute("data-motion") === "off" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---- the light: it sits on the thing to look at, and does the voice's work when the voice is quiet ---- */
+function flyTo(el, above = false) {
+  if (!el) return;
+  const r = el.getBoundingClientRect();
+  fly.hidden = false;
+  fly.style.transform = `translate(${r.left + r.width / 2}px,${above ? r.top - 4 : r.top + Math.min(r.height / 2, 60)}px)`;
+}
+
+/* ---- the sounds: one low note for each thing found, made here; never the only sign of anything ---- */
+const NOTES = [261.63, 293.66, 329.63, 392, 440, 523.25, 587.33, 659.25];
+let ac = null;
+function note(i, high = false) {
+  if (!$("fk-sound").checked) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === "suspended") ac.resume();
+    const t = ac.currentTime, g = ac.createGain(), hz = NOTES[i % NOTES.length] * (high ? 2 : 1);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(high ? .05 : .08, t + .015); g.gain.exponentialRampToValueAtTime(.0008, t + .9);
+    g.connect(ac.destination);
+    for (const [mult, type, amt] of [[1, "triangle", 1], [2, "sine", .35]]) {
+      const o = ac.createOscillator(), og = ac.createGain();
+      o.type = type; o.frequency.value = hz * mult; og.gain.value = amt; o.connect(og); og.connect(g); o.start(t); o.stop(t + 1);
+    }
+  } catch { /* no sound on this device: the place still answers */ }
+}
 
 /* ---- the voice ---- */
 function makeVoice() {
@@ -50,15 +92,6 @@ function drawCaps() {
   box.replaceChildren(...(l.length ? l : [""]).map((ch) => cap(ch)));
   box.toggleAttribute("data-empty", !$("fk-name").value.trim());
 }
-function drawBumps() {
-  const two = bumpSteps(layout).slice(0, 2).map((s) => s.ch), pair = document.createElement("span");
-  pair.className = "fk__pair";
-  pair.setAttribute("aria-hidden", "true");
-  pair.append(...two.map((ch) => cap(ch, true)));
-  $("fk-bumps").replaceChildren(pair);
-  $("fk-bumps").setAttribute("aria-label", `Two bumps, ${two.map(big).join(" and ")}`);
-}
-
 /* ---- the keyboard ---- */
 function drawBoard() {
   const rows = drawnRows(layout), wide = Math.max(...rows.map((r) => r.in + r.keys.length));
@@ -93,7 +126,7 @@ function light(on) {
     const now = on && e.dataset.ch === ch;
     e.classList.toggle("is-lit", now);
     e.querySelector(".fk__hand")?.remove();
-    if (now) e.insertAdjacentHTML("beforeend", HAND);
+    if (now) { e.insertAdjacentHTML("beforeend", HAND); flyTo(e, true); }
   }
 }
 
@@ -106,20 +139,41 @@ function show() {
   root.classList.remove("is-right");
   for (const [i, t] of [...$("fk-tiles").children].entries()) t.classList.toggle("is-now", i === s.at);
   light(s.lit);
-  say(asks(s));
+  for (const h of scene.querySelectorAll(".fkp-h")) h.classList.toggle("is-now", +h.dataset.at === s.at);
+  if (!s.lit) flyTo(scene.querySelector(`.fkp-h[data-at="${s.at}"]`) || $("fk-key"));
+  /* The voice names a key the first time it is asked for, speaks once at the turn, and then keeps quiet. */
+  const first = s.lit ? `lit ${s.ch}` : "alone";
+  if (!told.has(first)) { told.add(first); say(asks(s)); }
+  /* When a child waits, the hand and the light go to the key first. The voice comes only after that. */
+  clearTimeout(wait);
+  if (!s.lit) wait = setTimeout(() => { light(true); wait = setTimeout(() => say(shows(s)), HELP_MS); }, HELP_MS);
 }
+const HELP_MS = 7000;
 function press(ch) {
   const s = steps[at];
   if (root.dataset.state !== "play" || resting || !s) return;
   if (ch.toLowerCase() !== s.ch) {
-    /* No word for the mistake: the right key is shown again. */
+    /* No word for the mistake, written or said aloud: the key pressed dips, and the hand and the light show the right one. */
+    const was = [...board.querySelectorAll(".fk__cap")].find((e) => e.dataset.ch === ch.toLowerCase());
+    if (was) { was.classList.add("is-near"); setTimeout(() => was.classList.remove("is-near"), 500); }
     light(true);
     $("fk-ask").textContent = shows(s);
-    say(shows(s));
+    clearTimeout(wait);
     return;
   }
   resting = true;
+  clearTimeout(wait);
   root.classList.add("is-right");
+  /* The place answers: the thing lights the first time round and something opens the second, and a note sounds. */
+  const held = scene.querySelector(`.fkp-h[data-at="${s.at}"]`), opens = scene.querySelector(`.fkp-b[data-at="${s.at}"]`), pic = scene.firstElementChild;
+  if (held) {
+    if (s.lit) held.classList.add("is-lit"); else if (opens) opens.classList.add("is-open");
+    pic.style.setProperty("--lit", scene.querySelectorAll(".fkp-h.is-lit").length / scene.querySelectorAll(".fkp-h").length);
+    const pet = scene.querySelector(".fkp-pet");
+    if (pet) { pet.classList.add("is-glad"); setTimeout(() => pet.classList.remove("is-glad"), 420); }
+    flyTo(s.lit ? held : opens || held);
+  }
+  note(Number.isInteger(s.at) ? s.at : at, !s.lit);
   const tile = $("fk-tiles").children[s.at];
   if (tile) tile.classList.add("is-done");
   setTimeout(() => {
@@ -132,17 +186,60 @@ function press(ch) {
 
 function go(state) {
   root.dataset.state = state;
-  for (const s of ["start", "play", "end"]) $(`fk-${s}`).hidden = s !== state;
+  for (const s of ["home", "start", "play", "end"]) $(`fk-${s}`).hidden = s !== state;
   document.documentElement.toggleAttribute("data-story-run", state === "play");
   $("fk-hear").hidden = state !== "play";
+  $("fk-leave").hidden = state === "home";
+  /* A lesson's place stays through its end, finished. */
+  const placed = !!stop && stop.kind === "find" && (state === "play" || state === "end");
+  scene.hidden = !placed;
+  root.classList.toggle("fk--place", placed);
+  clearTimeout(wait);
+  if (state !== "play") fly.hidden = true;
+  if (state === "home") drawHome();
+}
+
+/* ---- the path ---- */
+/* What a screen reader is told of a stop: its letters, as the keys have them. */
+const says = (st) => (st.kind === "name" ? "Letters" : st.kind === "bumps" ? `Two bumps, ${st.letters.map(big).join(" and ")}` : st.letters.map(big).join(" "));
+const nextStop = () => { const done = readDone(); return LIST.find((st) => !done.includes(st.id)) || LIST[LIST.length - 1]; };
+function drawHome() {
+  const box = $("fk-path"), tall = innerWidth < 620, done = readDone();
+  box.dataset.tall = tall;
+  box.innerHTML = home(LIST, done, { tall, layout, says });
+  for (const a of box.querySelectorAll(".fkp-stop")) {
+    const st = LIST.find((x) => x.id === a.dataset.stop);
+    if (done.includes(st.id)) a.setAttribute("aria-description", "Done");
+    a.addEventListener("click", () => open(st));
+    a.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); open(st); } });
+  }
+  /* The stop that is next is in view, and the light sits on it. */
+  const now = box.querySelector(".fkp-stop.is-now");
+  if (now && tall) { const r = now.getBoundingClientRect(), b = box.getBoundingClientRect(); box.scrollTop += r.top - b.top - box.clientHeight / 2 + r.height / 2; }
+  requestAnimationFrame(() => { if (root.dataset.state === "home" && now) flyTo(now.querySelector(".fkp-mark")); });
+}
+function open(st) {
+  stop = st;
+  if (st.kind === "bumps") return startBumps();
+  if (st.kind === "find") return startFind();
+  /* A child's place knows the name. Elsewhere a grown person types it first. */
+  if (inChildRoom() && $("fk-name").value.trim()) return startName();
+  go("start");
+  $("fk-name").focus();
+}
+function startFind() {
+  last = startFind;
+  scene.innerHTML = place(stop.place, stop.letters);
+  scene.firstElementChild.setAttribute("viewBox", view(innerWidth));
+  begin(findSteps(stop.letters), "");
 }
 function begin(list, who) {
-  steps = list; at = 0; name = who; resting = false;
+  steps = list; at = 0; name = who; resting = false; told = new Set();
   go("play");
   makeVoice();
   $("fk-hear").hidden = false;
   /* The tiles are the letters of the name; the bumps have none. */
-  const tiles = steps.filter((s) => s.lit && Number.isInteger(s.at));
+  const tiles = stop && stop.kind === "find" ? [] : steps.filter((s) => s.lit && Number.isInteger(s.at));
   $("fk-tiles").replaceChildren(...tiles.map((s) => { const i = document.createElement("span"); i.textContent = big(s.ch); const l = document.createElement("small"); l.textContent = s.ch; i.append(l); return i; }));
   $("fk-tiles").hidden = !tiles.length;
   scrollTo(0, 0);
@@ -150,8 +247,13 @@ function begin(list, who) {
   $("fk-ask").focus({ preventScroll: true });
 }
 function finish() {
+  if (stop) markDone(stop.id);
+  sitting++;
   go("end");
+  if (!scene.hidden) { scene.firstElementChild.classList.add("is-done"); for (const h of scene.querySelectorAll(".fkp-h")) h.classList.remove("is-now"); [0, 2, 4, 7].forEach((n, i) => setTimeout(() => note(n, true), i * 130)); }
   $("fk-done").textContent = ends(name);
+  /* After three lessons in one sitting, the way on is a kind stop, which a child may pass. */
+  $("fk-out").textContent = sitting >= 3 ? "Done for today" : "Next";
   say(ends(name));
   $("fk-done").focus({ preventScroll: true });
 }
@@ -164,18 +266,28 @@ function startName() {
     return;
   }
   last = startName;
+  stop = LIST[0];
   begin(list, who);
 }
-function startBumps() { last = startBumps; begin(bumpSteps(layout), $("fk-name").value.trim()); }
+function startBumps() { last = startBumps; stop = LIST.find((st) => st.kind === "bumps") || null; begin(bumpSteps(layout), $("fk-name").value.trim()); }
 
 $("fk-name").addEventListener("input", drawCaps);
 $("fk-form").addEventListener("submit", (e) => { e.preventDefault(); startName(); });
-$("fk-bumps").addEventListener("click", startBumps);
+$("fk-leave").addEventListener("click", () => { if (voice) voice.stop(); go("home"); });
+$("fk-out").addEventListener("click", () => { if (sitting >= 3 && inChildRoom()) location.href = "/child/"; else go("home"); });
+$("fk-sound").addEventListener("change", (e) => { writePreference("firstKeysSound", e.target.checked); });
 $("fk-again").addEventListener("click", () => last());
-$("fk-hear").addEventListener("click", () => { light(true); say(asks(steps[at])); $("fk-ask").focus({ preventScroll: true }); });
+$("fk-hear").addEventListener("click", () => { clearTimeout(wait); light(true); say(asks(steps[at])); $("fk-ask").focus({ preventScroll: true }); });
 $("fk-voice").addEventListener("change", (e) => { writePreference("firstKeysVoice", e.target.checked); $("fk-note").textContent = ""; });
 
 const emulator = prefs().layoutEmulate ? createEmulator({ getLayoutId: () => layout, isEnabled: () => true }) : null;
+/* On the path, Enter or any letter begins the stop that is next: a child need not read or aim. */
+addEventListener("keydown", (e) => {
+  if (root.dataset.state !== "home" || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || e.target.closest("a,button,input,select,textarea,[role=dialog],[role=button]")) return;
+  if (e.key !== "Enter" && !/^\p{L}$/u.test(e.key)) return;
+  e.preventDefault();
+  open(nextStop());
+});
 addEventListener("keydown", (e) => {
   if (root.dataset.state !== "play" || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
   const ch = (emulator && emulator.translate(e)) || e.key;
@@ -187,16 +299,25 @@ addEventListener("keydown", (e) => {
 });
 
 $("fk-voice").checked = prefs().firstKeysVoice !== false;
-if (inChildRoom()) {
-  $("fk-name").value = (getActive() || {}).name || "";
-  $("fk-leave").href = $("fk-out").href = "/child/";
-}
-/* The bumps are felt, so they wait for a real keyboard. */
-$("fk-bumps").hidden = touch;
+$("fk-sound").checked = prefs().firstKeysSound !== false;
+if (inChildRoom()) $("fk-name").value = (getActive() || {}).name || "";
 $("fk-point").innerHTML = HAND;
 drawCaps();
-drawBumps();
 drawBoard();
 makeVoice();
-$("fk-go").disabled = $("fk-bumps").disabled = false;
+$("fk-go").disabled = false;
+/* A place is painted in full light, and flat where a device falls behind: if its first second of a lesson runs under thirty frames, the rest of the visit is flat. */
+try { if (sessionStorage.getItem("gt:fk-flat")) root.dataset.paint = "flat"; } catch { /* no store: painted */ }
+function watchFrames() {
+  if (root.dataset.paint === "flat" || still()) return;
+  const gaps = []; let was = 0;
+  const tick = (t) => { if (was) gaps.push(t - was); was = t; if (gaps.length < 40) requestAnimationFrame(tick); else if (gaps.sort((a, b) => a - b)[20] > 34) { root.dataset.paint = "flat"; try { sessionStorage.setItem("gt:fk-flat", "1"); } catch { /* this visit only */ } } };
+  requestAnimationFrame(tick);
+}
+scene.addEventListener("transitionstart", watchFrames, { once: true });
+let wide = innerWidth < 620;
+addEventListener("resize", () => {
+  if (!scene.hidden && scene.firstElementChild) scene.firstElementChild.setAttribute("viewBox", view(innerWidth)); if (root.dataset.state === "home" && wide !== innerWidth < 620) { wide = innerWidth < 620; drawHome(); } else if (root.dataset.state === "home") { const now = $("fk-path").querySelector(".fkp-stop.is-now .fkp-mark"); if (now) flyTo(now); } });
+$("fk-path").addEventListener("scroll", () => { const now = $("fk-path").querySelector(".fkp-stop.is-now .fkp-mark"); if (now && root.dataset.state === "home") flyTo(now); }, { passive: true });
+go("home");
 root.dataset.ready = "";
