@@ -153,7 +153,7 @@ if (!ACCOUNTS) {
   /* A page that types without a field keeps its keys: P is asked for there. */
   {
     const p = await open("/first-keys/");
-    await p.fill("#fk-name", "pip"); await p.click("#fk-go");
+    await p.click('[data-stop="find-amoste"]');
     const began = await p.waitForFunction(() => document.querySelector('[data-state="play"]'), null, { timeout: 15000 }).then(() => true, () => false);
     await p.evaluate(() => { const x = document.activeElement; if (x && x.blur) x.blur(); });
     const at = await key(p, "p", 1200);
@@ -166,6 +166,15 @@ if (!ACCOUNTS) {
     await p.click("#duo-go"); await settle(p, 1500);
     const phase = await p.evaluate(() => document.getElementById("duo").dataset.phase), at = await key(p, "p", 1200);
     chk(phase !== "start" && at === "/games/race-of-two/", "D. P in a race of two is the racers'", { phase, at });
+    await p.context().close();
+  }
+  /* Every page typed on keeps its letters, from its start to its end: with
+     nothing holding the focus, P and R go nowhere. */
+  for (const path of ["/first-keys/", "/games/race-of-two/", "/dispatcher/", "/keyboard/your-hands/", "/welcome/"]) {
+    const p = await open(path); await settle(p, 1200);
+    const at = [];
+    for (const k of ["p", "r"]) { await p.evaluate(() => { const x = document.activeElement; if (x && x.blur) x.blur(); }); at.push(await key(p, k, 900)); }
+    chk(at.every((a) => a.startsWith(path)), `D. on ${path} P and R are letters`, at);
     await p.context().close();
   }
   {

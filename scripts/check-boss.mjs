@@ -34,18 +34,25 @@
         4.2 and 4.3 ms by chance.
      L. A key is seen soon where it is hardest: 390 by 500, as a phone is
         with its keyboard up, two pixels to a point, the processor slowed
-        four times. From the
+        four times before the page loads. From the
         press to the paint, at most 40 ms at the middle and under 100 at
         the slowest twentieth (plans/games-art.md). A tall window hid a
         page that took twice as long here.
+     K and L read the machine's own pace before and after
+        (lib/yardstick.mjs): poor figures on a slow machine are NOT
+        JUDGED, which is no pass, and the gate then ends with 75. K plays
+        at double time, so its frames hold twice the work of a player's.
    SHOTS=dir keeps a picture of each boss and wind-up. */
 import { makeBattle, bossOrder, times, BOSSES, HEARTS, HEAL, STAGGER_MS, COUNTER, mult, letterWorth } from "../src/assets/js/games/boss-rules.js";
 import { GUARDS, SENTENCES, guardFor, sentencesFor } from "../src/assets/js/games/boss-words.js";
 import { isBlocked } from "../src/assets/js/engine/wordfilter.js";
 import { mulberry } from "./lib/balance/typist.mjs";
+import { judging, leave, rate as slowed, yardstick } from "./lib/yardstick.mjs";
 
 let passed = 0, failed = 0;
 const chk = (ok, what, seen = "") => { ok ? passed++ : failed++; console.log(`${ok ? "PASS" : "FAIL"}  ${what}${!ok && seen !== "" ? `: ${seen}` : ""}`); };
+/* What is timed is judged by the machine's own pace too (lib/yardstick.mjs). */
+const timed = judging(chk);
 
 /* ---- the rules ---- */
 const LIST = { 3: ["cat", "sun"], 4: ["lamp", "wind"], 5: ["bread", "table"], 6: ["garden", "winter"], 7: ["morning", "kitchen"], 8: ["mountain", "question"] };
@@ -144,13 +151,14 @@ if (!B) console.log("(no BASE_URL: the page's half is skipped)");
 else {
   const { chromium } = await import("./lib/gate-browser.mjs");
   const SHOTS = process.env.SHOTS || "";
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(), rod = await yardstick(browser), work = []; let before = await rod.read();
   const VIEWS = { phone: { width: 390, height: 500 }, desk: { width: 1440, height: 900 } };
-  async function open(view, { mode = "battle", theme = "light", reduced = false, rate = 1, touch = false, dots = SHOTS ? 2 : 1 } = {}) {
+  async function open(view, { mode = "battle", theme = "light", reduced = false, rate = 1, touch = false, dots = SHOTS ? 2 : 1, slow = 1 } = {}) {
     const ctx = await browser.newContext({ viewport: VIEWS[view], deviceScaleFactor: dots, colorScheme: theme, reducedMotion: reduced ? "reduce" : "no-preference", hasTouch: touch });
     const p = await ctx.newPage(), errors = [];
     p.on("pageerror", (e) => errors.push(String(e)));
     await p.addInitScript((r) => { window.__ttGameRate = r; }, rate);
+    if (slow > 1) { const cdp = await ctx.newCDPSession(p); await cdp.send("Emulation.setCPUThrottlingRate", { rate: slow }); }
     await p.goto(`${B}/practice/boss/?mode=${mode}`);
     await p.waitForFunction(() => window.__ttGame);
     return { ctx, p, errors };
@@ -203,7 +211,7 @@ else {
     const heard = said.join(" | ");
     chk(BOSSES.every((b) => heard.includes(b.name)) && /capital [A-Z]/.test(heard) && (opts.mode === "calm" ? /to counter, or type \w+ to guard/ : /Guard: \w+\. Or finish/).test(heard), `I. ${name}: the live region says the bosses, the capitals and both choices`, heard.slice(0, 200));
     const p95 = end.costs[Math.floor(end.costs.length * 0.95)] || 0;
-    chk(p95 < 4, `K. ${name}: a frame's own work is under 4 ms at the 95th percentile`, p95);
+    work.push([p95 < 4, `K. ${name}: a frame's own work is under 4 ms at the 95th percentile`, `${p95} ms`]);
     if (opts.reduced) chk(!moving.length, `H. ${name}: with reduced motion nothing moves`, moving.join(", "));
     await ctx.close();
   }
@@ -227,9 +235,10 @@ else {
   ]);
   /* By itself, since it times keys. */
   {
-    const { ctx, p } = await open("phone", { rate: 1, dots: 2 });
-    const cdp = await ctx.newCDPSession(p);
-    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+    let after = await rod.read(); for (const [ok, name, was] of work) timed(ok, name, was, [before, after]); before = after;
+    /* Slowed before the page loads, as a slow phone is, with uneven gaps between
+       the keys, the same each time. */
+    const { ctx, p } = await open("phone", { rate: 1, dots: 2, slow: slowed() }); let seed = 501;
     await p.click("#game-start");
     await p.waitForFunction(() => window.__ttGame.snapshot().phase === "fight", null, { timeout: 30000 });
     /* The words of the fight stand over its picture, whose layers have an
@@ -247,16 +256,17 @@ else {
       if (s.state !== "play") break;
       if (s.phase !== "fight" || !s.word) { await p.waitForTimeout(25); continue; }
       await p.keyboard.press([...s.word][s.typed]);
-      await p.waitForTimeout(80);
+      seed = (seed * 16807) % 2147483647; await p.waitForTimeout(50 + (seed / 2147483647) * 60);
     }
     /* The browser leaves out a key seen in under 16 ms. */
     const { keys, pressed } = await p.evaluate(() => ({ keys: window.__keys, pressed: window.__pressed }));
     const all = [...keys, ...Array(Math.max(0, pressed - keys.length)).fill(16)].sort((a, b) => a - b), at = (q) => all[Math.floor((all.length - 1) * q)];
-    chk(all.length > 60 && at(0.5) <= 40 && at(0.95) < 100, "L. on a slow phone with its keyboard up, a key is seen in 40 ms at the middle and under 100 at the slowest twentieth", `${at(0.5)} and ${at(0.95)} ms over ${all.length} keys`);
+    after = await rod.read();
+    timed(all.length > 60 && at(0.5) <= 40 && at(0.95) < 100, "L. on a slow phone with its keyboard up, a key is seen in 40 ms at the middle and under 100 at the slowest twentieth", `${at(0.5)} and ${at(0.95)} ms over ${all.length} keys`, [before, after]);
     console.log(`      a key to its paint: ${at(0.5)} ms at the middle, ${at(0.95)} at the slowest twentieth, ${all.length} keys`);
     await ctx.close();
   }
   await browser.close();
 }
 console.log(`${passed} passed, ${failed} failed`);
-process.exit(failed ? 1 : 0);
+leave(failed, timed.owed);

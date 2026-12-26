@@ -33,7 +33,7 @@ const P99_BUDGET_MS = Number(process.env.TYPING_P99_BUDGET || 4);
 const TEXT_BUDGET_MS = 10;
 
 /* A picture story (story/player.js): the cursor here, and its time at the end. */
-const STORY = "/picture-stories/play/?s=crow", TUNE = "/courses/unit/?c=music&u=1";
+const STORY = "/picture-stories/play/?s=crow", TUNE = "/courses/unit/?c=music&u=1", ROUND = "/courses/unit/?c=music&u=5";
 
 const CASES = [
   { name: "time  (scrolling branch)", url: "/practice/?mode=time&duration=60", type: 90 },
@@ -497,8 +497,9 @@ console.log("\na picture story — the picture never waits inside the keypress")
    frame after the key, so the keydown is held to the same 4 ms, the frame
    callbacks to the same, and the layout reads to none for a key. A unit of Music
    is held to the same, since each of its words starts a string of a tune
-   (story/tune.js): it is typed once, for after it comes its check. */
-for (const [name, url, buttons, last] of [["picture story", STORY, ["#story-go", "#story-again"], "end"], ["unit with a tune", TUNE, ["#story-go"], "study"]]) {
+   (story/tune.js): it is typed once, for after it comes its check. The last
+   lines of the unit with a round start up to three voices with one word. */
+for (const [name, url, buttons, last] of [["picture story", STORY, ["#story-go", "#story-again"], "end"], ["unit with a tune", TUNE, ["#story-go"], "study"], ["unit with a round, three voices to a word", ROUND, ["#story-go"], "study"]]) {
   const look = async () => {
     const page = await browser.newPage({ viewport: { width: 1366, height: 900 } });
     const errors = [];
@@ -557,7 +558,7 @@ for (const [name, url, buttons, last] of [["picture story", STORY, ["#story-go",
 }
 
 {
-  const cases = KB_CASES.length * (LIGHTS.length + 1) + 1, ok = again.length <= SECOND_LOOKS;
+  const cases = KB_CASES.length * (LIGHTS.length + 1) + 3, ok = again.length <= SECOND_LOOKS;
   console.log(`\nsecond looks\n  ${ok ? "PASS" : "FAIL"}  ${again.length} of ${cases} cases needed one (at most ${SECOND_LOOKS})${again.length ? `: ${again.join("; ")}` : ""}${ok ? "" : ". That many is no stray: something is slower, or the machine is not quiet."}`);
   ok ? pass++ : fail++;
 }

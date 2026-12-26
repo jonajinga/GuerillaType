@@ -35,6 +35,8 @@ import { unit as tones } from "./music-tones.mjs";
 import { unit as high } from "./music-high.mjs";
 import { unit as staff } from "./music-staff.mjs";
 import { unit as beat } from "./music-beat.mjs";
+import { unit as scale } from "./music-scales.mjs";
+import { unit as band } from "./music-instruments.mjs";
 import { unit as bits } from "./computers-bits.mjs";
 import { unit as memory } from "./computers-memory.mjs";
 import { unit as logic } from "./computers-logic.mjs";
@@ -83,6 +85,8 @@ export const SUBJECTS = [
   subject({ id: "music", title: "Music", about: "What a tone is, and how tones make a tune.", groups: [
     { title: "Tones", units: [tones, high] },
     { title: "Written music", units: [staff, beat] },
+    { title: "Tones together", units: [scale] },
+    { title: "Who plays them", units: [band] },
   ] }),
   subject({ id: "computers", title: "How computers work", about: "How a machine made of switches keeps numbers, words, pictures, and sounds.", groups: [
     { title: "Inside a computer", units: [bits, memory, logic, programs] },

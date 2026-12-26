@@ -218,7 +218,7 @@ if (fs.existsSync(HTML)) {
   chk(!/dlg-row__words|“[^”]{40,}”/.test(html.slice(html.indexOf('id="dlg-all"'), html.indexOf('id="dlg-work"'))), "no exchange's words are in the HTML: they are read when a work opens");
   chk(fs.statSync(HTML).size < 900 * 1024, "the page is under 900 KB", `${Math.round(fs.statSync(HTML).size / 1024)} KB`);
   const files = fs.readdirSync(OUT);
-  chk(files.length === DIALOGUE_SHARDS + 1, "no new data file: the 64 files and the index only", files.length);
+  chk(files.length === DIALOGUE_SHARDS + 1, `no new data file: the ${DIALOGUE_SHARDS} files and the index only`, files.length);
 } else console.log("    (no _site/dialogue/index.html: D needs a build)");
 
 if (process.env.BASE_URL) await browserHalf(process.env.BASE_URL.replace(/\/$/, ""));

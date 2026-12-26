@@ -50,6 +50,9 @@
    is a word, not a chip. */
 .u-head .disc--huge{width:160px;height:160px;font-size:3.5rem}
 @media (min-width:1024px){.u-head .disc--huge{width:200px;height:200px}}
+/* The body stands as tall as the picture did, so the page keeps its length. */
+.u-head{--body-h:160px}
+@media (min-width:1024px){.u-head{--body-h:200px}}
 .u-head__handle{margin:var(--space-3) 0 0;max-width:100%;font-family:var(--font-sans);font-size:var(--fs-600);font-weight:var(--fw-bold);line-height:1.15;letter-spacing:-.015em;overflow-wrap:anywhere}
 .u-head__handle .rank-tag{display:block;font-size:var(--fs-200);font-weight:var(--fw-regular);letter-spacing:0;line-height:1.4;color:var(--fg-1)}
 .u-head__sub,.u-head__meta{margin:0;font-size:var(--fs-200);color:var(--fg-2)}
@@ -772,6 +775,28 @@ button.trading-card:focus-visible{outline:2px solid var(--ring,var(--focus));out
    took it as quiet rows. */
 .od-page .invite__actions{width:100%;max-width:24rem}
 .od-page .invite__actions .btn{flex:1 1 0;min-width:9rem}
+/* Rating's two parts, This season and This week (src/rating.njk): the
+   switch stands over either with room under it, and the week keeps the
+   page's own column. */
+.rating-view{max-width:24rem;margin-bottom:var(--space-4)}
+.rating .rating-week{max-width:34rem;margin:0}
+.rating-week > .glist + .glist{margin-top:var(--space-4)}
+.rating-week > .glist:not(:has(> :not([hidden]))){display:none}
+/* On a wide screen a name and its figure stay within one glance: your
+   rating stands at the left and the season's list at the right, each a
+   column; a visitor's list, and the week, keep the list pages' column. */
+@media (min-width:1024px){
+  .rating #rating-season-view:has(> #rating-mine:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--space-6);align-items:start}
+  .rating #rating-season-view:has(> #rating-mine:not([hidden])) > *{grid-column:1 / -1;min-width:0}
+  .rating #rating-season-view:has(> #rating-mine:not([hidden])) > #rating-mine{grid-column:1}
+  .rating #rating-season-view:has(> #rating-mine:not([hidden])) > #rating-board{grid-column:2}
+  .rating #rating-season-view:not(:has(> #rating-mine:not([hidden]))){max-width:34rem}
+  /* The week, with a board: your league and what goes with it at the
+     left, the board's three groups at the right. */
+  .rating .rating-week:has(.wl-board > :not([hidden])){max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:var(--space-6);align-items:start}
+  .rating .rating-week:has(.wl-board > :not([hidden])) > *{grid-column:1;min-width:0}
+  .rating .rating-week:has(.wl-board > :not([hidden])) > .wl-board{grid-column:2;grid-row:1 / -1;margin-top:0}
+}
 /* A competition's standings (pages/competition-view.js): the place, the
    person, and the points at the right. A row with no run has no place.
    The person's own row is marked by a bar at its edge. */
@@ -1038,6 +1063,11 @@ a.plist__who,a.plist__who:visited,a.plist__who:hover{color:inherit;text-decorati
 .present[data-open] .present__thing{opacity:1;transform:translate(-50%,-62%)}
 .item-sheet__pic:has(.present__thing){margin-top:48px}
 .gift-to .disc--gift{width:96px;height:96px;font-size:2.5rem}
+/* Where a person stands whole (social/body-stand.js): as tall as the thing beside them, and as the picture was. */
+.gift-to{--body-h:110px}
+.gift-to--big,.exchange-hero > [data-body-alone]{--body-h:150px}
+.exchange-hero > [data-body-alone]{display:block}
+.invite-page .page-title{--body-h:7rem}
 .gift-to--big .disc--gift{width:150px;height:150px;font-size:3.5rem}
 .item-sheet__swap > .gift-to{width:auto;height:auto;display:inline-flex}
 .gift-friends .glist__rows,.gift-ask .glist__rows{list-style:none;margin:0;padding:0}

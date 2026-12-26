@@ -55,6 +55,7 @@
    Usage: node scripts/check-ciphers.mjs                (Node only)
           BASE_URL=http://127.0.0.1:8765 node scripts/check-ciphers.mjs */
 import { fastest, inTime, lateness, sharpLines } from "./lib/stage-flash.mjs";
+import { judging, leave } from "./lib/yardstick.mjs";
 import { pathToFileURL, fileURLToPath } from "node:url";
 import { dirname, resolve, join } from "node:path";
 import { readFileSync } from "node:fs";
@@ -65,6 +66,7 @@ const BASE = (process.env.BASE_URL || "").replace(/\/$/, "");
 const URL_ = "/practice/ciphers/";
 let pass = 0, fail = 0;
 const chk = (ok, name, extra = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${extra !== "" ? "  " + String(extra).slice(0, 300) : ""}`); ok ? pass++ : fail++; };
+const timed = judging(chk);
 const mod = (p) => import(pathToFileURL(resolve(ROOT, p)).href);
 globalThis.localStorage = globalThis.localStorage || { getItem: () => null, setItem() {}, removeItem() {}, key: () => null, length: 0 };
 const R = await mod("src/assets/js/games/ciphers-rules.js");
@@ -481,10 +483,10 @@ for (const scheme of ["light", "dark"]) {
    40 ms, and the slowest twentieth in under 100. */
 {
   const r = await lateness(browser, B + "/practice/ciphers/");
-  chk(r.keys > 15 && inTime(r), "at 390 by 500, slowed four times, a key is seen in time", JSON.stringify(r));
+  timed(r.keys > 15 && inTime(r), "at 390 by 500, slowed four times, a key is seen in time", JSON.stringify(r), r.reads);
   for (const [ok, what, r2] of await sharpLines(browser, B + "/practice/ciphers/")) chk(ok, what, JSON.stringify(r2));
 }
 
 await browser.close();
 console.log(`\n${pass} passed, ${fail} failed`);
-process.exit(fail ? 1 : 0);
+leave(fail, timed.owed);

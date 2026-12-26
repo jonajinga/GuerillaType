@@ -1,0 +1,548 @@
+{
+ "batch": "pages-6",
+ "facts": {
+  "lf-arts-0069": {
+   "text": "dc23e245a96b1ea67d17f8d433b7d36184d3cb0776343a151b5caee38ad67ba7",
+   "revision": "1385908137",
+   "article": "52802191e8d814d2facec9d33d225726d557387993f8fb31c86fc20fb90e4bb6",
+   "source": "109d8fad11dd6a49578c4f184e2791edb160e7936cc68984c0942f041af57be3",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-earth-0101": {
+   "text": "a09306fdb11388bde4b2c882657018bda397fce8361926354b7db3dd56c9dbc2",
+   "revision": "1393178352",
+   "article": "11dbcc3d08e5208034b77f7d40e6a15926c5dda8b620e73386a24a82f44371d7",
+   "source": "7ed2bafefa6d06f4dc25508f549a593c7827faf57571d40cead396feb310a2ed",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "2,900 kilometers",
+     "quote": "right.(Public domain.) Earth’s core lies some 2900 km below the surface. In the outer"
+    }
+   ]
+  },
+  "lf-earth-0102": {
+   "text": "c7a5920228b5a502fd2e501ccbff2573a4467513547b80724f8dbbb58b5a054f",
+   "revision": "1379078444",
+   "article": "0cb445541c155f28538a7c911e8439c9f8b098345263eaff2dfd100f3df704a2",
+   "source": "7ed2bafefa6d06f4dc25508f549a593c7827faf57571d40cead396feb310a2ed",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "two",
+     "quote": "compass points changes over time. The two maps of declination in figure 3(a)"
+    },
+    {
+     "in": "five",
+     "quote": "maps of it are updated every five years or so. Figure 3(b) shows"
+    }
+   ]
+  },
+  "lf-earth-0103": {
+   "text": "ffa4eaba13d1d4cb90149f0fb5a034dd1452560b02e6ecc012de6b9a75eff481",
+   "revision": "1386843245",
+   "article": "92f83a71f2f3a28d89730a52f8af5cbead5bd7d3769f02aefc9cff50cb309be7",
+   "source": "7ed2bafefa6d06f4dc25508f549a593c7827faf57571d40cead396feb310a2ed",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-earth-0104": {
+   "text": "39097e7f6dd407155c1fbf4f5e58268292be7dc30677dd3df97378001c2ae3fc",
+   "revision": "1346273481",
+   "article": "36d52236b32bd85dbaaaa8d5b44d8a4b2a94e0703f2d47121e220d98c8348415",
+   "source": "7ed2bafefa6d06f4dc25508f549a593c7827faf57571d40cead396feb310a2ed",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1987",
+     "quote": "network organization Intermagnet was formed in 1987. As of January 2008, 42 countries"
+    },
+    {
+     "in": "2008",
+     "quote": "formed in 1987. As of January 2008, 42 countries and 108 observatories participate"
+    },
+    {
+     "in": "108",
+     "quote": "of January 2008, 42 countries and 108 observatories participate in and follow the"
+    },
+    {
+     "in": "42",
+     "quote": "in 1987. As of January 2008, 42 countries and 108 observatories participate in"
+    }
+   ]
+  },
+  "lf-earth-0105": {
+   "text": "160e00bbd4e7d153c2698a8b8fb431a5988d9ab14bba019fb723930db20e7f24",
+   "revision": "1387577436",
+   "article": "6a98c9bee8a88ed8c145410043e5364e20e2192b1e2a8aee3b719607089fe9a3",
+   "source": "e85dcbf52e0892655ca85afe195b7e6f2cde61f07bb2457a7b1991ffffbf8a6a",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-earth-0106": {
+   "text": "a27a4b7f9d9e904b9e849fc409dc278e56ca4c902fa20a437333b0d7b21cd0ba",
+   "revision": "1377450207",
+   "article": "75dba8d99bb8e45ffd03460355e1f2dea5a8eda7e4ef2db06b2bfd12ef04f787",
+   "source": "e85dcbf52e0892655ca85afe195b7e6f2cde61f07bb2457a7b1991ffffbf8a6a",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-earth-0107": {
+   "text": "0a5103bddee068c6d42156470e91a1cce49c0207f1ff8d05ed68261fceb43b64",
+   "revision": "1390481874",
+   "article": "a3dbcbf0d6333b827128f1eb4d7bce86653665656ee79df135faaf83f8acbf02",
+   "source": "465f24d3afbba0f61f9419cb1a208f059d2126b7f47e3b24e8d437510551c20c",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "30",
+     "quote": "shoreline, reaching heights of up to 30 m as they migrate inland, downwind"
+    },
+    {
+     "in": "75 kilometers",
+     "quote": "dunes form winding chains up to 75 km long and move over 20 km"
+    }
+   ]
+  },
+  "lf-earth-0108": {
+   "text": "4e687021d13b989518b7952b55c2171951cdeebac0b4404601e8630ca0e36212",
+   "revision": "1389953070",
+   "article": "59d7487b35d125bd0437335e035f6eac20ec508e9db371c642da575f838288b2",
+   "source": "465f24d3afbba0f61f9419cb1a208f059d2126b7f47e3b24e8d437510551c20c",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "25",
+     "quote": "with a speed of up to 25 m per year. During the rainy"
+    }
+   ]
+  },
+  "lf-fossils-0049": {
+   "text": "4063e8fc010b047861ceed00fe52357b78c8032003ad32469546ebb9646f760a",
+   "revision": "1391587911",
+   "article": "0a1ce5c4da6a9768378d89ca367aa3007e6664572e584303a44de9a50a1a4f91",
+   "source": "c5a5d69512b03575b9ef90120bb4ea65f35c7d6662b125d89107e428bd76bd73",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1931",
+     "quote": "Wright first reported fossil tracks in 1931 . Wright discovered the tracks in"
+    },
+    {
+     "in": "two",
+     "quote": "bipedal animal (one that walks on two legs) created them. Wright figured a"
+    }
+   ]
+  },
+  "lf-fossils-0050": {
+   "text": "0d215a0a5619b7133269efb56f87dd96c898e915ab607dd694d98ac7a65e0204",
+   "revision": "1391587911",
+   "article": "0a1ce5c4da6a9768378d89ca367aa3007e6664572e584303a44de9a50a1a4f91",
+   "source": "c5a5d69512b03575b9ef90120bb4ea65f35c7d6662b125d89107e428bd76bd73",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-fossils-0051": {
+   "text": "adce0c89bcbb0703459e269dfe2efa9373f963bc8d139e1aecb7e501a8697682",
+   "revision": "1387561786",
+   "article": "6bea01d0fc55abe705ce63855d4d476abd81d1a9f912c31e3290b36bb1935b24",
+   "source": "c5a5d69512b03575b9ef90120bb4ea65f35c7d6662b125d89107e428bd76bd73",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "2014",
+     "quote": "finally thousands of fossil footprints. By 2014 , researchers called the large number"
+    }
+   ]
+  },
+  "lf-fossils-0052": {
+   "text": "9f0f02bf6b4086ebc61764af2f961b5a11e2471148a51e2580d339e9879cb9f8",
+   "revision": "1391587911",
+   "article": "0a1ce5c4da6a9768378d89ca367aa3007e6664572e584303a44de9a50a1a4f91",
+   "source": "c5a5d69512b03575b9ef90120bb4ea65f35c7d6662b125d89107e428bd76bd73",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-fossils-0053": {
+   "text": "6714ed5de66a7320da63f9a0adcc1dffd8083e09fe4b14d1db74644ed1f3769a",
+   "revision": "1391587911",
+   "article": "0a1ce5c4da6a9768378d89ca367aa3007e6664572e584303a44de9a50a1a4f91",
+   "source": "c5a5d69512b03575b9ef90120bb4ea65f35c7d6662b125d89107e428bd76bd73",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "2011",
+     "quote": "White Sands National Monument. But in 2011 , staff and volunteers at White"
+    },
+    {
+     "in": "2014",
+     "quote": "finally thousands of fossil footprints. By 2014 , researchers called the large number"
+    }
+   ]
+  },
+  "lf-fossils-0054": {
+   "text": "b4ef5f66ed67d2c9398a36f6d4f7524152d515a8f3cf75d7d0fbd753dce3ccf4",
+   "revision": "1391567424",
+   "article": "4870d46c35ac5628a9175ce21e2da96036473091eaddf98c7f0a09819a990bd2",
+   "source": "a654b19bda2ae016d2d7ee276c7c4948de237cdc4eca808944e3b550f8158399",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "two",
+     "quote": "that could be as much as two feet thick. Among those fossilized bones,"
+    }
+   ]
+  },
+  "lf-fossils-0055": {
+   "text": "d53ef9e4d364b4e7a9a632217dc5b190f0755efe62cc7fb5330bc65a7712de27",
+   "revision": "1391567424",
+   "article": "4870d46c35ac5628a9175ce21e2da96036473091eaddf98c7f0a09819a990bd2",
+   "source": "a654b19bda2ae016d2d7ee276c7c4948de237cdc4eca808944e3b550f8158399",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-fossils-0056": {
+   "text": "1bcaab2ce51484bbe6e1406cf9cf24c6024438756551e6fdec7708952a29a86b",
+   "revision": "1391567424",
+   "article": "4870d46c35ac5628a9175ce21e2da96036473091eaddf98c7f0a09819a990bd2",
+   "source": "a654b19bda2ae016d2d7ee276c7c4948de237cdc4eca808944e3b550f8158399",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-fossils-0057": {
+   "text": "d0e7e67acceac5d6d981b86801be0cec31983fa3a01e4f6192327ce8a44bc351",
+   "revision": "1358075803",
+   "article": "dedc0aef51b56caa94d6731492c30d0d6ea8fb48fc295d8c44d8ed48d5d681d9",
+   "source": "ccf35273aa91967d6d86f1dd59de42ac858cab71f0cb143f639dc3c7e445d0ff",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1909",
+     "quote": "the historic Carnegie Quarry, found in 1909 in Jensen, Utah. This Fossil Quarry"
+    },
+    {
+     "in": "8",
+     "quote": "first discovery of the Carnegie Quarry, 8 connected tailbones from an Apatosaurus. NPS"
+    }
+   ]
+  },
+  "lf-fossils-0058": {
+   "text": "04726610caf3c94ae221db13f5405232fd0cc77620998fd975cba097607b52c5",
+   "revision": "1387976878",
+   "article": "1e9f5176dcb8750f4cfa1033ae4f667724a3674d92e155665e4dd39ed63b8cd5",
+   "source": "ccf35273aa91967d6d86f1dd59de42ac858cab71f0cb143f639dc3c7e445d0ff",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1909",
+     "quote": "true for Earl Douglass back in 1909. Thankfully, many of the key principles"
+    }
+   ]
+  },
+  "lf-fossils-0059": {
+   "text": "b1fb6be9db988869f49198e4833e9976aa311b4a1f2619b2c96430089d33d742",
+   "revision": "1375990228",
+   "article": "82829efd28db8db8934f52550d18e766698e348484b44d0f2ad566779906f071",
+   "source": "ccf35273aa91967d6d86f1dd59de42ac858cab71f0cb143f639dc3c7e445d0ff",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1909",
+     "quote": "of the Carnegie Museum lasted from 1909 until 1922. During this time, Douglass"
+    },
+    {
+     "in": "1922",
+     "quote": "Carnegie Museum lasted from 1909 until 1922. During this time, Douglass and his"
+    },
+    {
+     "in": "300",
+     "quote": "Late Jurassic period. They extracted over 300 tons of fossils from the Carnegie"
+    },
+    {
+     "in": "10",
+     "quote": "Carnegie Quarry. Among the finds were 10 mostly-complete skeletons, an astounding 14 skulls,"
+    },
+    {
+     "in": "14",
+     "quote": "were 10 mostly-complete skeletons, an astounding 14 skulls, 2 new dinosaur species previously"
+    }
+   ]
+  },
+  "lf-geography-0022": {
+   "text": "b797117151b463dbeb4ef10ab335675bf98dab33d065e29997318cf0c8491b0a",
+   "revision": "1382277609",
+   "article": "c83c5bc5c8c6cae60730ab0f8cfc53c190199da41c42d4f0998c0ead38ea28e0",
+   "source": "e85dcbf52e0892655ca85afe195b7e6f2cde61f07bb2457a7b1991ffffbf8a6a",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-geography-0023": {
+   "text": "c3bf916fd762e1f2d37bbc4f0dc486327d099e2e328bef1646fee2048132be05",
+   "revision": "1389953070",
+   "article": "59d7487b35d125bd0437335e035f6eac20ec508e9db371c642da575f838288b2",
+   "source": "465f24d3afbba0f61f9419cb1a208f059d2126b7f47e3b24e8d437510551c20c",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-geography-0024": {
+   "text": "aeac493355c770becfbf9855a4a9524df56d1e0a4b44a4f778fe2f37cdccb630",
+   "revision": "1389953070",
+   "article": "59d7487b35d125bd0437335e035f6eac20ec508e9db371c642da575f838288b2",
+   "source": "465f24d3afbba0f61f9419cb1a208f059d2126b7f47e3b24e8d437510551c20c",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-geography-0025": {
+   "text": "9d42b462fe66b07726ec692f3c89a9c2ce31df5db1a086b2e1c4071ef277fd73",
+   "revision": "1393228908",
+   "article": "57bd201bb6042a11f3dad981a7f73b137e8b5d4e60b654913318ceb66f88c323",
+   "source": "109d8fad11dd6a49578c4f184e2791edb160e7936cc68984c0942f041af57be3",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "five",
+     "quote": "as a protective barrier. There were five historic gates, which corresponded to the"
+    },
+    {
+     "in": "five",
+     "quote": "as a protective barrier. There were five historic gates, which corresponded to the"
+    }
+   ]
+  },
+  "lf-history-0117": {
+   "text": "c0743a2a00671da998149ea33c13c4fc61680fd85f97cfd8c835b97ae128df02",
+   "revision": "1391589500",
+   "article": "9599f539a11920cb6c559469b71fc2e846efc5c946098f5c22aee46ff9f62c8c",
+   "source": "ccf35273aa91967d6d86f1dd59de42ac858cab71f0cb143f639dc3c7e445d0ff",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1909",
+     "quote": "the historic Carnegie Quarry, found in 1909 in Jensen, Utah. This Fossil Quarry"
+    },
+    {
+     "in": "five",
+     "quote": "to the Carnegie Quarry arrived just five days after the \"discovery bones\" were"
+    }
+   ]
+  },
+  "lf-history-0118": {
+   "text": "ee144f3e1f8f8abc1736dca1f954d4b1e2e8bb853c304082190376de63039b2c",
+   "revision": "1391589500",
+   "article": "9599f539a11920cb6c559469b71fc2e846efc5c946098f5c22aee46ff9f62c8c",
+   "source": "ccf35273aa91967d6d86f1dd59de42ac858cab71f0cb143f639dc3c7e445d0ff",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1931",
+     "quote": "Life and Times of Earl Douglass, 1862-1931 . BookSurge, 2009. Unknown Author. \"Bones"
+    },
+    {
+     "in": "1958",
+     "quote": "shelter the bones and the workers. 1958: The Quarry Exhibit Hall is completed"
+    }
+   ]
+  },
+  "lf-history-0119": {
+   "text": "425a783da6d9fd420ceacb6279e8e616c4b6efb3926ddc4b47c100452c9edc21",
+   "revision": "1386101770",
+   "article": "c9bed16f294a3811b6499111222e78cbd115be3f7116816ec7da9999ec30b8c4",
+   "source": "8999e6a8c8f56430bf4ee0b56e2d4690d433d68ab0e19b63e933156f81293efd",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1895",
+     "quote": "were first observed and documented in 1895 by German scientist Wilhelm Conrad Roentgen."
+    }
+   ]
+  },
+  "lf-history-0120": {
+   "text": "701a6fc2f54a98d322f706a3dd770c1bc6ac7ff4ad5813793105c04ad1c51d14",
+   "revision": "1393178352",
+   "article": "11dbcc3d08e5208034b77f7d40e6a15926c5dda8b620e73386a24a82f44371d7",
+   "source": "7ed2bafefa6d06f4dc25508f549a593c7827faf57571d40cead396feb310a2ed",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "two",
+     "quote": "and proton precession magnetometers are the two types most commonly used in magnetic"
+    }
+   ]
+  },
+  "lf-history-0121": {
+   "text": "e40d10b83408987157d0295a50510506a2ea38044029526e297c398553470a7c",
+   "revision": "1393228908",
+   "article": "57bd201bb6042a11f3dad981a7f73b137e8b5d4e60b654913318ceb66f88c323",
+   "source": "109d8fad11dd6a49578c4f184e2791edb160e7936cc68984c0942f041af57be3",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-history-0122": {
+   "text": "cdaad5eb16d3ad39bff6f8a7e6c0ddc7c14345eda726515bf7a05e3581600b51",
+   "revision": "1385908137",
+   "article": "52802191e8d814d2facec9d33d225726d557387993f8fb31c86fc20fb90e4bb6",
+   "source": "109d8fad11dd6a49578c4f184e2791edb160e7936cc68984c0942f041af57be3",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-inventions-0079": {
+   "text": "12e71f5772130ad8b0366c8e09f9b7dd29f5bf7f9c7735bf39b3d1470eddc244",
+   "revision": "1392365584",
+   "article": "5438a866d62c28f9ee0af44a1e712e9a902f0458e6a6b04f1b989e1a1237497f",
+   "source": "2bb23bf8162590ab2b338d3ecbc496a3cb2d8525a9ce11527d283efb12fc22c7",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-inventions-0080": {
+   "text": "8f37a05cd41146f86a5bb7d21b91998b01c9b1bce604cf45cf58215944c72bd7",
+   "revision": "1393181734",
+   "article": "6f5ea3236655801e5ef2d261770ddd7605938bd239d4c460f1c76cd6e8d1db5c",
+   "source": "2bb23bf8162590ab2b338d3ecbc496a3cb2d8525a9ce11527d283efb12fc22c7",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "24",
+     "quote": "New York in 1865. On May 24, 1844, Samuel Morse sent the first"
+    },
+    {
+     "in": "1844",
+     "quote": "York in 1865. On May 24, 1844, Samuel Morse sent the first message"
+    },
+    {
+     "in": "40 miles",
+     "quote": "sent the first message on the 40-mile telegraph line from the Supreme Court"
+    }
+   ]
+  },
+  "lf-language-0007": {
+   "text": "4271b423347fffdb9c8c8652c6168ad1adf495e9f26f1b42da74b1f068cace0a",
+   "revision": "1393263302",
+   "article": "4c29b293fe524ea5009ada135ce23752c4f3cca07e204edfc5606299c0e752a4",
+   "source": "2bb23bf8162590ab2b338d3ecbc496a3cb2d8525a9ce11527d283efb12fc22c7",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1851",
+     "quote": "International Morse code was introduced in 1851 for communications within Europe. The original"
+    }
+   ]
+  },
+  "lf-language-0008": {
+   "text": "2896e6ed80a959d1996aa2a0d8b1b527df26fa92d6f2b5730f2631bbe294ac2d",
+   "revision": "1390329140",
+   "article": "df72dd9d0258687d01263670f28642bdee0382d391c28cb82a4cd9d4c720e582",
+   "source": "2bb23bf8162590ab2b338d3ecbc496a3cb2d8525a9ce11527d283efb12fc22c7",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "three",
+     "quote": "Morse Code also included dashes of three varying lengths. Morse’s First Commercial Long-Distance"
+    }
+   ]
+  },
+  "lf-language-0009": {
+   "text": "57e161cbf21c15f0edd51125a7285b6dfccb0c759ed13b65fc19e1f0b063fe29",
+   "revision": "1385669831",
+   "article": "325e9bbb0ceb034ba3ae5f4059567585c8bd5d6a994010b339862c4e53daea4a",
+   "source": "2bb23bf8162590ab2b338d3ecbc496a3cb2d8525a9ce11527d283efb12fc22c7",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "three",
+     "quote": "Morse Code also included dashes of three varying lengths. Morse’s First Commercial Long-Distance"
+    },
+    {
+     "in": "three",
+     "quote": "Morse Code also included dashes of three varying lengths. Morse’s First Commercial Long-Distance"
+    },
+    {
+     "in": "three",
+     "quote": "Morse Code also included dashes of three varying lengths. Morse’s First Commercial Long-Distance"
+    }
+   ]
+  },
+  "lf-physics-0025": {
+   "text": "e634d8aa565c0a48fdebd5068baa4ee60a977d79d61a0ae449845afc1d4f0477",
+   "revision": "1386806558",
+   "article": "77152cbd58cfedd2e3de1aa3ec40a7d286931e4a109a0c96b0b777ad2b61f98e",
+   "source": "73fee669ffa318da3cb2da6bad69aa99e18833826cfa29a620b1565b5f8758b8",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-physics-0026": {
+   "text": "b57724886e89a023f5e3faed253f1bac34e529f5555ebae5d0268222aa34e19b",
+   "revision": "1346974923",
+   "article": "1545b36105e620cbbd3309dee3baa1c7ce2fcf7f2a45c6eecfe120b346ecdf46",
+   "source": "73fee669ffa318da3cb2da6bad69aa99e18833826cfa29a620b1565b5f8758b8",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-space-0101": {
+   "text": "ebe257f6b9f2495a126bf40bbfe83977d321392b762e38a7158bc0e303d7d592",
+   "revision": "1391574409",
+   "article": "47a096c3a9952fa94b1eb7ed725c0fb0127a9a214c82083d421f51571d0d2209",
+   "source": "8999e6a8c8f56430bf4ee0b56e2d4690d433d68ab0e19b63e933156f81293efd",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-space-0102": {
+   "text": "adb31b350b20ef275abdff11a78c1cfb9b66c580838a194b91795ca3471ef56d",
+   "revision": "1318578551",
+   "article": "d0cccdd4ed256f2546bb32ce76fa29eda669d3a4fb5c2c8cfc19ea9d0d5efbe9",
+   "source": "8999e6a8c8f56430bf4ee0b56e2d4690d433d68ab0e19b63e933156f81293efd",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-space-0103": {
+   "text": "427cc6ef3c7752f262501b68c7db3a6d642009cb2c711e7b36a18125324fd992",
+   "revision": "1370774186",
+   "article": "82d361fea4d65ba42505de1fdcdc9a3b7449e1a05a0a82445990ecb504e29136",
+   "source": "8999e6a8c8f56430bf4ee0b56e2d4690d433d68ab0e19b63e933156f81293efd",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "ten",
+     "quote": "and dust at speeds of about ten million miles per hour. By comparing"
+    },
+    {
+     "in": "ten",
+     "quote": "and dust at speeds of about ten million miles per hour. By comparing"
+    }
+   ]
+  },
+  "lf-space-0104": {
+   "text": "dffa04785963401bd3c66d9a6cf7203dd2cbeb0e5600fb864424ac4ed35925da",
+   "revision": "1390870851",
+   "article": "dd081b6d9d564b8d17beb4d2dd9b6980ec6e388c0d98111d3f7ad06af8afbc31",
+   "source": "73fee669ffa318da3cb2da6bad69aa99e18833826cfa29a620b1565b5f8758b8",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "10",
+     "quote": "Sun will emit in its entire 10-billion-year expected lifetime! Gamma-ray astronomy presents unique"
+    },
+    {
+     "in": "10",
+     "quote": "Sun will emit in its entire 10-billion-year expected lifetime! Gamma-ray astronomy presents unique"
+    }
+   ]
+  },
+  "lf-space-0105": {
+   "text": "66b9d774355bbdbcc262d532a291785fc95280972a3d268e32947cc04eb39f7e",
+   "revision": "1389873038",
+   "article": "f4aacfae96bbdd96dff47f70157ef460bd2d7f0189debe60cd78be20491b572d",
+   "source": "73fee669ffa318da3cb2da6bad69aa99e18833826cfa29a620b1565b5f8758b8",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-space-0106": {
+   "text": "603360156bec8bf1b229c32d760adb6cf2c5ca78038acf89f18eb71575f3f67c",
+   "revision": "1391133171",
+   "article": "3fb971fd0535a884140ec8f301f9140a5c1663ad56a6e92b3feafec504c211f7",
+   "source": "73fee669ffa318da3cb2da6bad69aa99e18833826cfa29a620b1565b5f8758b8",
+   "shared8": 0,
+   "numbers": []
+  }
+ }
+}

@@ -19,6 +19,11 @@
    over everything, whole and in its own colors, and takes the rest away, so
    no way and no wrong key leaves a mark on it.
 
+   OPENED IN SMALL PIECES. The parts' outlines are worked out in the count of
+   three, before the picture is here. When it comes, each part is cut and laid
+   down by itself in the page's idle time, the one being typed first; so if it
+   comes late, on a slow line, no key waits for all of them at once.
+
    TWO SIZES. The round opens with the game's own small picture, 960 wide, and
    waits for no other. Where the screen draws more points than that, sharpen()
    asks the data host for one of 1,600, cut from the photograph's own file, and
@@ -39,9 +44,8 @@ const saves = () => !!(navigator.connection && navigator.connection.saveData) ||
 const largeOf = (story) => dataBase().origin && !saves() && Math.min(screen.width, screen.height) >= 600 ? ["sharp", "wide"].map((k) => dataUrl(`${LIBRARY_DIR}${story.pic}-${k}.avif`)) : [];
 /* It comes as bytes, so that it can be decoded away from the page's own
    thread; null when there is none, and nothing is said. */
-export async function large(story) { for (const src of largeOf(story)) try { const r = await fetch(src); if (r.ok) return await r.blob(); } catch {} return null; }
+export const large = (story) => bytes(largeOf(story));
 const load = (src) => new Promise((ok, no) => { const i = new Image(); i.decoding = "async"; i.onload = () => (i.decode ? i.decode().then(() => ok(i), () => ok(i)) : ok(i)); i.onerror = () => no(new Error(src)); i.src = src; });
-async function first(list) { for (const src of list) try { return await load(src); } catch {} return null; }
 const canvas = (w, h) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
 
 /* The parts are outlined on a grid 900 wide and 562.5 high. They are laid
@@ -63,7 +67,7 @@ function maskOf(story, i) {
   const r = story.parts[i][3] || story.soft || 2, big = canvas(MW, MH), b = big.getContext("2d");
   for (let a = 0; a < 8; a++) b.drawImage(m, Math.cos(a * Math.PI / 4) * r, Math.sin(a * Math.PI / 4) * r); b.drawImage(m, 0, 0);
   const tiny = canvas(MW / Math.max(1, r), MH / Math.max(1, r)), t = tiny.getContext("2d"); t.imageSmoothingQuality = "high"; t.drawImage(big, 0, 0, tiny.width, tiny.height);
-  const out = canvas(MW, MH), o = out.getContext("2d"); o.imageSmoothingQuality = "high"; o.drawImage(tiny, 0, 0, MW, MH);
+  const out = canvas(MW, MH), o = out.getContext("2d", { willReadFrequently: true }); o.imageSmoothingQuality = "high"; o.drawImage(tiny, 0, 0, MW, MH);
   const px = o.getImageData(0, 0, MW, MH).data; let x0 = MW, y0 = MH, x1 = 0, y1 = 0;
   for (let k = 3, n = 0; k < px.length; k += 4, n++) if (px[k]) { const cx = n % MW, cy = (n / MW) | 0; if (cx < x0) x0 = cx; if (cx > x1) x1 = cx; if (cy < y0) y0 = cy; if (cy > y1) y1 = cy; }
   return { mask: out, box: [x0 / MW, y0 / MH, (x1 + 1 - x0) / MW, (y1 + 1 - y0) / MH] };
@@ -76,18 +80,26 @@ function tones(small, n) {
   const c = canvas(MW, MH), x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(small, 0, 0, MW, MH);
   const d = x.getImageData(0, 0, MW, MH).data, l = new Float32Array(MW * MH);
   for (let i = 0; i < l.length; i++) l[i] = 0.3 * d[i * 4] + 0.59 * d[i * 4 + 1] + 0.11 * d[i * 4 + 2];
-  const sorted = [...l].sort((a, b) => a - b);
-  return Array.from({ length: n }, (_, j) => {
+  const sorted = l.slice().sort();
+  return (j) => {
     const m = canvas(MW, MH), y = m.getContext("2d"), p = y.createImageData(MW, MH), top = j === n - 1 ? 1e4 : sorted[Math.floor(l.length * (j + 1) / n)];
     for (let i = 0; i < l.length; i++) p.data[i * 4 + 3] = 255 * Math.min(1, Math.max(0, (top + 14 - l[i]) / 28));
     y.putImageData(p, 0, 0); return { mask: m, box: [0, 0, 1, 1] };
-  });
+  };
 }
+/* A picture as bytes: an image to show and one to cut from, both decoded away
+   from the page's own thread. The address is given back with URL.revokeObjectURL. */
+async function pictureOf(blob) { const url = URL.createObjectURL(blob); try { const [bit, im] = await Promise.all([createImageBitmap(blob), load(url)]); return { bit, im, url }; } catch { URL.revokeObjectURL(url); return null; } }
+const bytes = async (list) => { for (const src of list) try { const r = await fetch(src); if (r.ok) return await r.blob(); } catch {} return null; };
+/* The next idle moment of the page, soon in any case. */
+const idle = window.requestIdleCallback ? (f) => requestIdleCallback(f) : (f) => setTimeout(f, 30);
+const moment = () => new Promise((ok) => (window.requestIdleCallback ? requestIdleCallback(ok, { timeout: 250 }) : setTimeout(ok, 20)));
 
 export function createSheet(stage, { reduced = false } = {}) {
   const box = document.createElement("div"); box.className = "gx-ctl__sheet"; box.toggleAttribute("data-still", reduced);
   stage.append(box);
-  let story = null, way = "both", parts = [], faint = null, whole = null, ready = false, gone = false, over = false, stood = false, settled = false, at = 0, begun = false, W = 0, H = 0, failed = false, asked = false, keyAt = -1e4, fresh = true, url = "";
+  let story = null, way = "both", parts = [], faint = null, whole = null, ready = false, gone = false, over = false, stood = false, settled = false, at = 0, begun = false, W = 0, H = 0, failed = false, asked = false, keyAt = -1e4, fresh = true;
+  const urls = [];
   const marks = [];                      // what each line has come to: null, "crisp", or "soft"
   const place = (c, [x, y, w, h]) => { c.style.cssText = `left:${x * 100}%;top:${y * 100}%;width:${w * 100}%;height:${h * 100}%`; return c; };
   /* A part cut from the picture at `scale` of the sheet's own size. */
@@ -98,25 +110,39 @@ export function createSheet(stage, { reduced = false } = {}) {
   function fill(c, src, { box: b }) { const x = c.getContext("2d"); x.globalCompositeOperation = "source-in"; x.drawImage(src, b[0] * src.width, b[1] * src.height, b[2] * src.width, b[3] * src.height, 0, 0, c.width, c.height); return c; }
   const cut = (src, k, w, h) => fill(outline(k, w, h), src, k);
   async function open(s, how) {
-    story = s; way = how; const im = await first([smallOf(s.id)]);
-    if (gone) return; if (!im) { failed = true; return; }
-    const w = 960, h = 600, n = s.lines.length;
-    const cuts = way === "darkroom" ? tones(im, n) : s.lines.map(([p]) => maskOf(s, s.parts.findIndex((q) => q[0] === p)));
+    story = s; way = how; const w = 960, h = 600, n = s.lines.length, coming = bytes([smallOf(s.id)]).then((b) => b && pictureOf(b)).catch(() => null), outlines = [];
+    if (way !== "darkroom") for (const [p] of s.lines) { await moment(); if (gone) return; outlines.push(maskOf(s, s.parts.findIndex((q) => q[0] === p))); }
+    const pic = await coming; if (pic) urls.push(pic.url);
+    if (gone) { urls.forEach((u) => URL.revokeObjectURL(u)); return; } if (!pic) { failed = true; return; }
+    const { bit, im } = pic; whole = im; whole.className = "gx-ctl__whole"; whole.alt = ""; box.append(whole); fit();
+    if (!over) await moment(); if (gone) return;
+    const tone = way === "darkroom" ? tones(bit, n) : null;
     /* Small and stretched is soft. */
-    const mid = canvas(w / 3, h / 3), low = canvas(w / 11, h / 11); for (const [c, from] of [[low, im], [mid, low]]) { const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(from, 0, 0, c.width, c.height); }
-    parts = cuts.map((k) => ({ k, crisp: cut(im, k, w, h), soft: cut(mid, k, w / 3, h / 3) }));
-    if (way === "both") {
-      faint = canvas(MW * 2, MH * 2); faint.className = "gx-ctl__faint"; const f = faint.getContext("2d"); f.drawImage(im, 0, 0, faint.width, faint.height); f.globalCompositeOperation = "saturation"; f.fillStyle = "#808080"; f.fillRect(0, 0, faint.width, faint.height); box.append(faint);
+    const mid = canvas(w / 3, h / 3), low = canvas(w / 11, h / 11); for (const [c, from] of [[low, bit], [mid, low]]) { const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(from, 0, 0, c.width, c.height); }
+    if (way === "both" && !over) {
+      await moment(); if (gone) return;
+      faint = canvas(MW * 2, MH * 2); faint.className = "gx-ctl__faint"; const f = faint.getContext("2d"); f.drawImage(bit, 0, 0, faint.width, faint.height); f.globalCompositeOperation = "saturation"; f.fillStyle = "#808080"; f.fillRect(0, 0, faint.width, faint.height); box.prepend(faint); if (begun) print();
     }
-    box.append(...parts.flatMap((p) => [p.soft, p.crisp]));
-    whole = im; whole.className = "gx-ctl__whole"; whole.alt = ""; box.append(whole);
-    ready = true; if (begun) print(); marks.forEach((m, i) => m && settle(i, m === "crisp")); lift(at, 0); fit(); if (stood) stand(); if (over) finish();
+    /* Each part in turn, the one being typed before the rest. */
+    const left = new Set(s.lines.keys());
+    while (left.size && !over) {
+      await moment(); if (gone) return; if (over) break;
+      const i = left.has(at) ? at : left.values().next().value, k = tone ? tone(i) : outlines[i], soft = cut(mid, k, w / 3, h / 3); left.delete(i);
+      await moment(); if (gone) return; if (over) break;
+      lay(i, { k, soft, crisp: cut(bit, k, w, h) });
+    }
+    bit.close(); ready = true; fit(); if (stood) stand(); if (over) finish();
+  }
+  /* A part takes its place among the others, since a later one lies over an
+     earlier, and shows as much as its line has come to. */
+  function lay(i, p) {
+    parts[i] = p; const above = parts.find((q, j) => j > i && q); (above ? above.soft : whole).before(p.soft, p.crisp);
+    if (marks[i]) settle(i, marks[i] === "crisp"); else if (i === at) lift(i, 0, fresh);
   }
   /* A gap: a line's end, a second with no key, or the finished picture, and
      always 300 ms since the last key. rest() runs `f` at the next one, when the
      page is idle. */
   const gap = () => performance.now() - keyAt >= (fresh || over ? 300 : 1000);
-  const idle = window.requestIdleCallback ? (f) => requestIdleCallback(f) : (f) => setTimeout(f, 30);
   const rest = (f) => { if (gone) return; if (gap()) idle(() => (gone ? 0 : gap() ? f() : rest(f))); else setTimeout(() => rest(f), 60); };
   /* A key was pressed; at the end of a line, lift() says so. */
   function touch() { keyAt = performance.now(); fresh = false; }
@@ -126,7 +152,7 @@ export function createSheet(stage, { reduced = false } = {}) {
      its end. */
   async function sharpen() {
     const blob = await large(story); if (gone || !blob) return;
-    let bit, im; url = URL.createObjectURL(blob); try { [bit, im] = await Promise.all([createImageBitmap(blob), load(url)]); } catch { return; }
+    const pic = await pictureOf(blob); if (!pic) return; const { bit, im } = pic; urls.push(pic.url); if (gone) { URL.revokeObjectURL(pic.url); return; }
     const left = parts.map((_, i) => (i + at) % parts.length), w = Math.min(1600, W * devicePixelRatio);
     const swap = () => { if (over && !settled) { setTimeout(() => rest(swap), 100); return; } im.className = whole.className; im.alt = ""; if ("on" in whole.dataset) im.dataset.on = ""; whole.replaceWith(im); whole = im; };
     const next = () => {
@@ -140,8 +166,8 @@ export function createSheet(stage, { reduced = false } = {}) {
   function print() { begun = true; if (faint) faint.style.opacity = 0.2; }
   /* How far line `i` is typed, from 0 to 1. With less motion its part is
      simply there when the line is done. */
-  function lift(i, k) { at = i; fresh = !k; if (!ready || over || !parts[i]) return; if (k) { if (!reduced) show(parts[i].crisp, k); } else { parts[i].crisp.style.visibility = "visible"; slide(); } }
-  function settle(i, clean) { marks[i] = clean ? "crisp" : "soft"; if (!ready || !parts[i]) return; const p = parts[i]; if (clean) show(p.crisp, 1); else { p.soft.style.transition = "none"; show(p.soft, 1); p.crisp.style.opacity = 0; } }
+  function lift(i, k, turn = !k) { at = i; fresh = turn; if (over || !parts[i]) return; if (k) { if (!reduced) show(parts[i].crisp, k); } else { parts[i].crisp.style.visibility = "visible"; slide(); } }
+  function settle(i, clean) { marks[i] = clean ? "crisp" : "soft"; if (!parts[i]) return; const p = parts[i]; if (clean) show(p.crisp, 1); else { p.soft.style.transition = "none"; show(p.soft, 1); p.crisp.style.opacity = 0; } }
   /* The whole sheet as it was typed, soft parts and all. */
   function stand() { stood = true; if (ready) slide(); }
   /* How much of a soft part has been put right, from 0 to 1. */
@@ -168,5 +194,5 @@ export function createSheet(stage, { reduced = false } = {}) {
     if (settled) { box.style.transform = "none"; box.style.willChange = "auto"; box.style.left = `${Math.round(x)}px`; box.style.top = `${Math.round(y)}px`; return; }
     box.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`;
   }
-  return { open, touch, print, lift, settle, stand, clear, finish, resize: fit, get ready() { return ready; }, get failed() { return failed; }, get src() { return whole ? whole.src : ""; }, remove() { gone = true; if (url) URL.revokeObjectURL(url); box.remove(); parts = []; } };
+  return { open, touch, print, lift, settle, stand, clear, finish, resize: fit, get ready() { return ready; }, get failed() { return failed; }, get src() { return whole ? whole.src : ""; }, remove() { gone = true; urls.forEach((u) => URL.revokeObjectURL(u)); box.remove(); parts = []; } };
 }

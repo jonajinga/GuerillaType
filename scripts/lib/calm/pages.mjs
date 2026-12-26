@@ -317,8 +317,9 @@ export const PAGES = [
   { slug: "most-improved", url: "/most-improved/", builds: ON },
   /* The weekly hour (release 63): Play's Weekly hour row. */
   { slug: "weekly-hour", url: "/weekly-hour/", builds: ON },
-  /* Weekly leagues (release 55): Play's Weekly leagues row. */
-  { slug: "leagues", url: "/leagues/", builds: ON },
+  /* Weekly leagues (release 55), Rating's This week since
+     plans/competing.md, release 4. */
+  { slug: "rating-week", url: "/rating/#week", builds: ON },
   { slug: "totals", url: "/totals/", builds: ON },
   /* This season's book (release 64): Library's row after Shelves. */
   { slug: "site-book", url: "/site-book/", builds: ON },
