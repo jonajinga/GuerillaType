@@ -2,6 +2,12 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 1074: the oldest long facts read again at their sources (2026-12-26)
+
+- Fifty of the 762 long facts live before release 1051, drawn by a seed written down first, and then the other 422 of the nine rated sets, were read whole at their pages by fresh readers (notes/fifty-live-facts.md). None was false in its main point. Twenty were false in a detail and 90 loosely said, and those are mended; two were cut.
+- No run stood on any board of facts on December 26, 2026, so the nine frozen files are written again, and `rating` holds the new sums and allows a set of 40 to 50. **Count the runs again just before this goes live.**
+- The rules for whoever writes the next facts are in plans/facts.md and notes/facts-helper.md.
+
 ## Release 1073: shorter notices and notes (2026-12-26)
 
 - The inbox's notices and its help, and the notes of about twenty other pages, are cut to what a person needs. A notice no longer says to press the button that stands under it. Nothing about coins, privacy, errors, or deleting is cut.

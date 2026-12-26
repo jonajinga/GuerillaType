@@ -134,7 +134,7 @@
     "id": "lf-space-0009",
     "topic": "space",
     "band": "medium",
-    "text": "On July 11, 2022, the public saw the first full color picture from the James Webb Space Telescope, known as Webb's First Deep Field. It shows a cluster of galaxies whose mass bends and magnifies the light of thousands of galaxies far behind it. The whole scene covers a patch of sky about the size of a grain of sand held at arm's length.",
+    "text": "On July 11, 2022, the public saw the first full color picture from the James Webb Space Telescope, known as Webb's First Deep Field. It shows a cluster of galaxies whose mass bends and magnifies the light of galaxies far behind it. Thousands of galaxies show in the picture, and the whole scene covers a patch of sky about the size of a grain of sand held at arm's length.",
     "article": {
       "title": "James Webb Space Telescope",
       "revision": "1390692397"
@@ -200,7 +200,7 @@
     "id": "lf-space-0013",
     "topic": "space",
     "band": "medium",
-    "text": "On September 15, 2017, the Cassini spacecraft ended its mission by diving into the atmosphere of Saturn. A gravity nudge from the moon Titan in April had set it on that path. Eight of its 12 science instruments kept working on the way down, and it sent data in near real time until contact was lost. Its camera had taken a last look around the Saturn system the day before.",
+    "text": "On September 15, 2017, the Cassini spacecraft ended its mission by diving into the atmosphere of Saturn. A gravity nudge from the moon Titan in April had set it on that path. Eight of its 12 science instruments were set to work on the way down, and it was to send data in near real time until contact was lost. Its camera was to take a last look around the Saturn system the day before.",
     "article": {
       "title": "Cassini–Huygens",
       "revision": "1388209805"
@@ -247,8 +247,8 @@
   {
     "id": "lf-space-0016",
     "topic": "space",
-    "band": "long",
-    "text": "Cassini took a long and winding road to Saturn. After its launch from Florida on October 15, 1997, it swung past Venus twice and then past Earth on August 18, 1999, at a height of 727 miles. A pass by Jupiter on December 30, 2000, came next, and each flyby added speed. It finally reached Saturn on July 1, 2004, and late in December that year it let go of the Huygens probe, which landed on the hazy moon Titan on January 14, 2005.",
+    "band": "medium",
+    "text": "Cassini took a long and winding road to Saturn. After its launch from Florida on October 15, 1997, it swung past Venus twice and then past Earth on August 18, 1999, at a height of 727 miles. A pass by Jupiter on December 30, 2000, came next. It finally reached Saturn on July 1, 2004, and late in December that year it let go of the Huygens probe, which landed on the hazy moon Titan on January 14, 2005.",
     "article": {
       "title": "Cassini–Huygens",
       "revision": "1388209805"
@@ -439,8 +439,8 @@
   {
     "id": "lf-space-0028",
     "topic": "space",
-    "band": "long",
-    "text": "A memory card on the Parker Solar Probe holds 1,137,202 names sent in by the public. The names were gathered over seven and a half weeks, and the card was put on the craft on May 18, 2018, below its main antenna, three months before launch. The card also carries photos of Eugene Parker, a professor at the University of Chicago, and a copy of his 1958 paper on the solar wind. It was the first NASA mission named for a living person.",
+    "band": "medium",
+    "text": "A memory card on the Parker Solar Probe holds 1,137,202 names sent in by the public. The names were gathered over seven and a half weeks, and the card was put on the craft on May 18, 2018, below its main antenna, three months before launch. The card also carries photos of Eugene Parker and a copy of his 1958 paper on the solar wind. Parker's was the first NASA mission named for a living person.",
     "article": {
       "title": "Parker Solar Probe",
       "revision": "1389748616"
@@ -487,8 +487,8 @@
   {
     "id": "lf-space-0031",
     "topic": "space",
-    "band": "short",
-    "text": "On Apollo 13, the crew had to use the lunar module as a lifeboat to get home. It did not carry enough lithium hydroxide, which scrubs carbon dioxide from the air, so the astronauts built a device they called the mailbox. It let them use the canisters from the command module instead.",
+    "band": "medium",
+    "text": "On Apollo 13, the crew relied on the lunar module as a lifeboat to get home. It did not carry enough lithium hydroxide, which scrubs carbon dioxide from the air, so the astronauts built a device known as the mailbox, worked out first on the ground. It let them use the canisters from the command module instead.",
     "article": {
       "title": "Apollo 13",
       "revision": "1391758333"
@@ -520,7 +520,7 @@
     "id": "lf-space-0033",
     "topic": "space",
     "band": "long",
-    "text": "On September 30, 2016, the Rosetta mission ended with a planned crash into the comet it had studied for more than two years. The night before, the craft fired its thrusters one last time from about 19 kilometers up. On the slow fall it sampled the gas, dust, and plasma close to the surface and took very sharp pictures. Its signal stopped when it struck a field of pits on the smaller of the comet's two lobes, and the team in Germany knew the mission was over.",
+    "text": "On September 30, 2016, the Rosetta mission ended with a planned crash into the comet it had studied for more than two years. The night before, the craft fired its thrusters one last time from about 19 kilometers up. On the slow fall it sampled the gas, dust, and plasma close to the surface and took very sharp pictures. Its signal stopped when it hit the smaller of the comet's two lobes, near a group of pits, and the team in Germany knew the mission was over.",
     "article": {
       "title": "Rosetta (spacecraft)",
       "revision": "1387228021"
@@ -712,7 +712,7 @@
     "id": "lf-space-0045",
     "topic": "space",
     "band": "long",
-    "text": "Until 2025, every picture of the Sun had been taken from near its equator, because Earth, the other planets, and all working spacecraft travel around it in one flat plane. Solar Orbiter changed that by tilting its orbit out of the plane. On March 23, 2025, it looked at the Sun from 17 degrees below the solar equator, enough to see the south pole straight on. Its orbit will tilt further in the years ahead, and the views will get better.",
+    "text": "Until 2025, every picture of the Sun had been taken from near its equator, because Earth, the other planets, and all other working spacecraft travel around it in one flat plane. Solar Orbiter changed that by tilting its orbit out of the plane. On March 23, 2025, it looked at the Sun from 17 degrees below the solar equator, enough to see the south pole directly. Its orbit will tilt further in the years ahead, and the views will get better.",
     "article": {
       "title": "Solar Orbiter",
       "revision": "1384652311"
@@ -744,7 +744,7 @@
     "id": "lf-space-0047",
     "topic": "space",
     "band": "medium",
-    "text": "On January 15, 2025, the Gaia space telescope stopped scanning the sky. Launched on December 19, 2013, it had made more than three trillion measurements of about two billion stars and other objects to map the Milky Way. By the end its fuel was nearly gone, after years of burning about a dozen grams of cold gas a day to keep it spinning steadily.",
+    "text": "On January 15, 2025, the Gaia space telescope stopped scanning the sky. Launched on December 19, 2013, it had made more than three trillion measurements of about two billion stars and other objects to map the Milky Way. By the end its fuel was nearly gone, after years of using about a dozen grams of cold gas a day to keep it spinning steadily.",
     "article": {
       "title": "Gaia (spacecraft)",
       "revision": "1391424106"

@@ -202,6 +202,8 @@ What is read again is charged at a lower rate, so the two rows cannot be added a
 
 What was read again came to less a fact than in the first hundred, by about a third, since the later work went to fresh helpers in larger tasks. What was new came to more than twice as much a fact. Two second looks and two last readings took about 720,000 of it, and the planning session, whose long conversation was summed up and loaded again on the way, took 930,000. A batch under the new rule from the start needs no second look: a writer, a reader, and a last reader.
 
+**The small word that says more than the page.** On December 26, 2026 the facts live longest were read again at their sources (`notes/fifty-live-facts.md`). In the first 328 of the rated sets none was false in its main point, 15 were false in a detail, and 58 were loosely said, nearly all by one or two words. Whoever writes the next facts keeps three rules: a limit on the page stays in the fact ("often", "up to", "for its class"); a memory, a claim, or an estimate is told as one, and not as an event or a count; and a figure of speech may not say more than the page. Each has its examples in `notes/facts-helper.md`.
+
 **What to watch.** A page's "now" is its writer's, not the reader's. A drawn-out ending that adds color and no fact is a fault.
 
 ## The Facts page and the data host
@@ -215,6 +217,27 @@ Phase F6, decided by the coordinating session on December 26, 2026, and built th
 5. **Topics in Facts mode.** Next and Previous stay in the fact's topic, long or short, in the reader and on the practice page, and after the last fact comes the list. A choice of topic on the practice page itself would be a new look, and waits for a drawing.
 
 `check-long-facts` holds the Facts page and each topic's page under 60 KB compressed. When a topic nears 300 long facts, its page and its file are to be split.
+
+### The split of Animals
+
+Planned on December 26, 2026, at the coordinating session's word, to be built before any more facts about animals are added. The page `/facts/animals/` is 56.3 KB compressed in the live build, with 138 facts, and the ceiling is 60. A page with no facts is about 22 KB, so a fact costs about a quarter of a KB, and some 15 more would fill it.
+
+**How they fall,** by a count of words and a look at each opening line, so within a few:
+
+| Group | Facts |
+|---|---|
+| Insects, spiders, snails, mites, and worms | about 40 |
+| The sea and fresh water: whales, seals, fish, crabs | about 25 |
+| Birds | about 20 |
+| The rest: mammals, reptiles, and frogs | about 50 |
+
+**Recommended: one new page, "Insects and other small animals".** It takes the largest group, and the line is the easiest to draw: an animal with no backbone that does not live in the sea. The two pages would then come to about 46 KB and 32 KB. Birds would take too few to help for long, and the sea has a topic of its own, Oceans, so a reader would not know which of the two to open.
+
+**What does not change.** A fact's id, its topic, and its file: `lf-animals-0070` stays in `animals.json`, since links, stored runs, and the board of animals name it so. The file is 29 KB compressed and may grow to about 60 before it must be split too.
+
+**What does.** A fact in a batch file may name a `shelf`, here `small-animals`. The Facts page shows it as a fold of its own after Animals, with its own count, and `/facts/small-animals/` is its plain page. Both folds read `animals.json`, which is fetched once. Next stays in the shelf. `check-long-facts` holds that every fact is on one shelf and that no page is over the ceiling. The guide's chart of topics is unchanged, as it counts the short facts.
+
+**The work:** a helper marks each of the 138, another checks the marks, and the code is a small change in `shorts/data.js`, `shorts/long-folds.js`, `facts.js`, and the two pages. No picture and no new look.
 
 ## Phases
 

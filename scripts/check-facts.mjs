@@ -238,8 +238,8 @@ if (B) {
   const shortNear = await page.evaluate(() => [...document.querySelectorAll('a[href^="/read/?fact="]')].map((a) => a.getAttribute("href").split("=")[1]));
   chk(shortNear.length > 0 && shortNear.every((id) => M.facts.find((f) => f.id === id).topic === "animals"), "a short fact's Next and Previous stay in its topic", shortNear.join());
   await page.goto(`${B}/practice/?book=fact:${one}`, { waitUntil: "load" });
-  await page.waitForSelector(".tt-text", { timeout: 15000 });
-  await page.waitForTimeout(800);
+  /* Waits for the fact itself, and not a moment: a busy machine takes longer. */
+  await page.waitForFunction((w) => (document.querySelector(".tt-text") || {}).textContent?.replace(/\s+/g, " ").includes(w), L.find((f) => f.id === one).text.split(" ").slice(0, 2).join(" "), { timeout: 15000 }).catch(() => {});
   chk(plain((await page.textContent(".tt-text")).replace(/\s+/g, " ")).includes(plain(L.find((f) => f.id === one).text).slice(0, 30)), "a long fact types on the practice page by its address");
 
   chk(errors.length === 0, "no page errors", errors.slice(0, 2).join(" | "));
