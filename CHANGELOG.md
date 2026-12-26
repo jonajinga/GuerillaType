@@ -2,6 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## The flag on You is held by a gate (2026-12-26)
+
+- No change a visitor sees. On You, where a person's picture is their character's head, the whole body stands in the picture's place and the round picture is hidden (release 968), and with it the pole beside it. The flag was feared lost. It is not: a country flag is one of the things the picture wears, the body wears the same things, and so the body flies it on a pole behind its head. Seen on the page with a flag worn.
+- `npm run flags` now holds it at 390 and 1440 px: with a flag worn, the body on You shows it, whole and inside the body's own frame; with none worn, it shows none.
+
 ## Release 1022: your own body in four games (2026-12-26)
 
 - The fourth release of `plans/gorilla-body.md`: the body in the games where the whole figure faces us all the time, Skyline Guard, Catch the Word, Punctuation Storm, and Ciphers. The player's own figure only. Keep the Fire and Tug of War wait for the side body, and Boss Battle for its own session's branch.
