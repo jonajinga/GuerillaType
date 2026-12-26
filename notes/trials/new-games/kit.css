@@ -1,0 +1,38 @@
+/* layout: one column; the stage is the page; words under it; keyboard last */
+:root { --paper:#f6f2e9; --ink:#17191d; --soft:#5d626b; --line:#d9d2c3; --card:#fffdf8; --mark:#17191d; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper:#14161a; --ink:#ece7da; --soft:#a2a7b0; --line:#30343b; --card:#1d2026; --mark:#ece7da; color-scheme: dark; } }
+:root[data-theme="dark"] { --paper:#14161a; --ink:#ece7da; --soft:#a2a7b0; --line:#30343b; --card:#1d2026; --mark:#ece7da; color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--paper); color: var(--ink); font: 16px/1.45 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; -webkit-text-size-adjust: 100%; }
+#game { max-width: 1180px; margin: 0 auto; padding: 10px 16px 18px; display: flex; flex-direction: column; gap: 10px; min-height: 100%; }
+.head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.head h1 { font-size: 1.3rem; margin: 0; font-weight: 600; letter-spacing: 0.01em; text-wrap: balance; }
+.head__tools { display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; }
+.hud { font: 600 0.92rem ui-monospace, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; color: var(--soft); }
+.quiet { font: inherit; font-size: 0.92rem; color: var(--ink); background: none; border: 0; padding: 6px 2px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; min-height: 32px; }
+.quiet:focus-visible, .go:focus-visible, select:focus-visible, .kb__key:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.stagebox { position: relative; border-radius: 14px; overflow: hidden; background: #223; aspect-ratio: 16 / 9; max-height: 62vh; width: 100%; }
+@media (max-width: 600px) { .stagebox { aspect-ratio: 4 / 5; max-height: 56vh; } #game { padding: 8px 12px 12px; gap: 8px; } }
+#stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.over { position: absolute; inset: 0; pointer-events: none; }
+.card { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(92%, 430px); background: var(--card); color: var(--ink); border-radius: 14px; padding: 18px 18px 16px; box-shadow: 0 10px 40px rgba(0,0,0,0.35); display: flex; flex-direction: column; gap: 12px; }
+.card[hidden] { display: none; }
+.card__rule { margin: 0; font-size: 1.02rem; text-wrap: pretty; }
+.card p { margin: 0; }
+.card .big { font: 600 1.6rem ui-monospace, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+.card .small { color: var(--soft); font-size: 0.92rem; }
+.pick { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 0.95rem; }
+select { font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; min-height: 36px; }
+.go { font: 600 1rem/1 inherit; background: var(--mark); color: var(--paper); border: 0; border-radius: 10px; padding: 13px 16px; cursor: pointer; min-height: 44px; }
+.line { min-height: 3.2em; font: 500 1.25rem/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: 0.01em; overflow-wrap: anywhere; }
+.line .done { color: var(--soft); } .line .bad { text-decoration: underline wavy; text-decoration-thickness: 2px; } .line .cur { border-bottom: 3px solid var(--ink); } .line .hid { color: transparent; background: repeating-linear-gradient(90deg, var(--line) 0 0.5em, transparent 0.5em 0.62em); border-radius: 3px; }
+.line .note { display: block; font: 0.9rem/1.4 "Iowan Old Style", Palatino, Georgia, serif; color: var(--soft); letter-spacing: 0; }
+.kb { display: none; flex-direction: column; gap: 5px; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+@media (pointer: coarse) { .kb { display: flex; } }
+:root[data-kb="on"] .kb { display: flex; }
+.kb__row { display: flex; gap: 4px; justify-content: center; }
+.kb__key { flex: 1 1 0; max-width: 46px; min-width: 0; height: 44px; border: 1px solid var(--line); border-radius: 7px; background: var(--card); color: var(--ink); font: 600 1rem ui-monospace, Menlo, monospace; padding: 0; }
+.kb__key--wide { flex: 1.6 1 0; max-width: 80px; font-size: 0.78rem; } .kb__space { flex: 6 1 0; max-width: 300px; } .kb__key.is-on { background: var(--ink); color: var(--paper); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.site { font-size: 0.85rem; color: var(--soft); }
