@@ -72,6 +72,9 @@ export function competitionView(code, c, { show, status }) {
      computer, and a square code to scan. Quiet buttons, since the page's
      one black button is the run. */
   const url = duelUrl(code, location.origin);
+  /* Under the button: the page's order is what it is, who is in it, the
+     one button, and then the link. */
+  a.parentNode.after($("od-share"));
   $("od-share").hidden = false;
   $("od-qr").innerHTML = qrSvg(url, { size: 200, ink: "#111111", paper: "#FFFFFF", margin: 4 });
   const share = $("od-share-btn"), copy = $("od-copy");

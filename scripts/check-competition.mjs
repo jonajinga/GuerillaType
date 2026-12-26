@@ -36,18 +36,25 @@ const service = await localService(ROOT, B, ["LIVE_ON:1"]);
 const browser = await chromium.launch();
 const open = async (o = {}) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block", permissions: ["clipboard-read", "clipboard-write"], ...o }), p = await ctx.newPage();
+  /* The page behind a code is served by the site's own function
+     (functions/d); a plain server has only /d/, so it is given that. */
+  await ctx.route(new RegExp(`^${B.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/d/[^/]+/?$`), (r) => r.continue({ url: `${B}/d/` }));
   return p;
 };
 const surface = (p) => p.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join("").trim());
 /* As a person types: gaps spread about their middle and lean long (the
    site's check on a run's timing rightly refuses an even band). */
 async function typeIt(p, mid) {
-  await p.waitForFunction(() => document.querySelectorAll("#tt-text .tt-char").length > 20, null, { timeout: 30000 });
+  /* The run's own text is in once its panel ("Starting…") is put away. */
+  await p.waitForFunction(() => { const w = document.querySelector("#tt-ranked"); return w && w.hidden && document.querySelectorAll("#tt-text .tt-char").length > 20; }, null, { timeout: 30000 });
   const t = await surface(p), s = 0.45;
   await p.click(".tt-stage").catch(() => {});
   const bell = () => { let u = 0; while (!u) u = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * Math.random()); };
   for (const ch of t) await p.keyboard.type(ch, { delay: Math.max(25, Math.min(4 * mid, Math.round(mid * Math.exp(s * bell() - s * s / 2)))) });
-  await p.waitForSelector("#tt-ranked-verdict[data-accepted]", { timeout: 30000 });
+  await p.waitForSelector("#tt-ranked-verdict[data-accepted]", { timeout: 30000 }).catch(async (e) => {
+    const at = await p.evaluate(() => ({ state: (document.querySelector(".tt-stage") || {}).dataset && document.querySelector(".tt-stage").dataset.state, verdict: (document.querySelector("#tt-ranked-verdict") || {}).outerHTML || "", panel: (document.querySelector("#tt-ranked") || {}).textContent || "", wrong: document.querySelectorAll("#tt-text .tt-char--wrong, #tt-text .is-wrong").length, left: document.querySelectorAll("#tt-text .tt-char").length }));
+    throw new Error(`${e.message.split("\n")[0]} ${JSON.stringify(at).slice(0, 700)} text: ${t.slice(0, 120)}`);
+  });
 }
 const card = (p) => p.evaluate(() => {
   const v = document.querySelector("#tt-ranked-verdict"), first = document.querySelector(".results__actions .btn--primary .results__btn-label"), b = document.querySelector("#tt-ranked-board");
@@ -100,7 +107,7 @@ try {
   /* B. Start, the first text, and its card. */
   await Promise.all([A.waitForURL(/\/practice\/\?ranked=q-[a-z0-9-]+&comp=/, { timeout: 20000 }), A.click("#od-join")]);
   chk(new URL(A.url()).searchParams.get("comp") === code, "Start leads straight to the first text");
-  await typeIt(A, 70);
+  await typeIt(A, 105);
   let c = await card(A);
   chk(c.accepted === "1", "the run is posted", c.said);
   chk(c.first === "Next text", "the card's first action reads Next text", c.first);
@@ -123,7 +130,7 @@ try {
   chk(v.title.length > 0 && v.button === "Join" && v.black === 1 && !v.leave, "the code typed into Have a code? lands on the same page, which reads Join", JSON.stringify([v.title, v.button, v.black]));
   chk(v.rows.length === 1 && v.rows[0].handle === a.handle && v.rows[0].place === "1" && v.rows[0].sub === "1 of 5 texts" && /^[\d,]+\.\d points$/.test(v.rows[0].points) && !v.rows[0].you, "the maker has a place and points by now", JSON.stringify(v.rows));
   await Promise.all([F.waitForURL(/\/practice\/\?ranked=q-/, { timeout: 20000 }), F.click("#od-join")]);
-  await typeIt(F, 110);
+  await typeIt(F, 135);
   c = await card(F);
   chk(c.accepted === "1" && c.first === "Next text", "their run is posted, and puts them in", JSON.stringify(c));
 

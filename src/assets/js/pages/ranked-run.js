@@ -100,6 +100,12 @@ function ordinaryUrl(spec) {
     : `/practice/?mode=words&words=${spec.words}`;
 }
 
+/* The frozen quotes, for a run on a quote's own board: boardSpec knows
+   such a board only once they are registered. */
+export async function readyQuoteBoards() {
+  if (!hasRankedQuotes()) useRankedQuotes((await import("../engine/ranked-quotes.js")).default);
+}
+
 /* createRankedRun({ board, stage, hintEl })
    -> null when `board` is not a board (the page then ignores ?ranked=),
       or the controller practice-boot.js drives:
