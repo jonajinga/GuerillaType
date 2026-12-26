@@ -228,7 +228,7 @@ const watching = (hooks) => ({ ...hooks, far(...args) { watchCoats(); hooks.far(
 {
   const { dk, inked, stitch, ball, go, tube, poly, line, run, seg, shear, fuzz, find, frame, body, nape, round, arc, trunkCloth, sleeves, creases, cuff, cap } = S;
   const cord = (ops, d, C, w = 7, min = 56) => { stitch(ops, d, LINE, w + 4.5, min); stitch(ops, d, C.c1, w, min); };
-  const stripe = (ops, L, t, C) => {
+  const piping = (ops, L, t, C) => {
     const { u, v, e, ra, rb, rc } = t, s = line([go(L.H, v, 4, ra * 0.08), go(L.K, v, -rb * 0.45, rb * 0.1), go(L.K, u, rb * 0.45, rc * 0.08), go(e, u, -2)]);
     stitch(ops, s, LINE, 22, 40); stitch(ops, s, C.c1, 16, 40); stitch(ops, s, C.c2, 4, 110);
     stitch(ops, `M${pt(go(e, u, -10, -rc))}Q${pt(go(e, u, -5, -rc * 0.3))} ${pt(go(e, u, -11, rc * 0.3))}`, LINE, 3.4, 110);
@@ -256,8 +256,8 @@ const watching = (hooks) => ({ ...hooks, far(...args) { watchCoats(); hooks.far(
       }, 1),
     },
     paradetrousers: { z: Z.legs, colors: COLORS.paradetrousers,
-      far(ops, J, C) { trousersFar(ops, J, C, stripe, 5); },
-      leg(ops, J, T, C) { trousersNear(ops, J, T, C, stripe, (ops, R, W) => inked(ops, poly([R.P(W - 2, 0.86), R.P(W - 2, 0.98), R.P(W - 17, 0.98), R.P(W - 17, 0.86)]), C.c1, { min: 90 }, 4.5), 5); },
+      far(ops, J, C) { trousersFar(ops, J, C, piping, 5); },
+      leg(ops, J, T, C) { trousersNear(ops, J, T, C, piping, (ops, R, W) => inked(ops, poly([R.P(W - 2, 0.86), R.P(W - 2, 0.98), R.P(W - 17, 0.98), R.P(W - 17, 0.86)]), C.c1, { min: 90 }, 4.5), 5); },
     },
     tunic: { z: Z.knit, g: 5, colors: COLORS.tunic,
       ...watching(sleeves(5, 0.86, (ops, a, C) => {

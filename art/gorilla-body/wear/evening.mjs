@@ -310,7 +310,7 @@ export const wearing = (ops, part) => ops.some((p) => p.part === part);
       leg(ops, J, C) { F.within(ops, J, () => {
         const { legs, P, waist, crotch } = trousersFront(ops, J, C, { to: 0.66, g: 4 });
         for (const L of legs) {
-          /* The satin stripe, just in from the outer edge. */
+          /* The satin piping, just in from the outer edge. */
           const inset = (p, k) => [p[0] - L.dir * k, p[1]], line = curve([inset(P(L.dir, waist + 4, 4), 9), inset(L.hip, 11), inset(L.out, 12), inset(L.eo, 9)]);
           stitch(ops, line, LINE, 13, 48); stitch(ops, line, C.c2, 7, 48);
           /* The crease, pressed sharp, a light edge and a dark one. */
@@ -346,7 +346,7 @@ export const wearing = (ops, part) => ops.some((p) => p.part === part);
     inked(ops, tube(go(a.e, a.u || unit(a.E, a.e), -3), a.rc - 1, go(a.e, unit(a.E, a.e), 9), a.rc - 2), C.c2, { min: 64 }, 5);
     if (!a.far) for (const k of [0, 9]) ops.push({ d: ball(go(a.e, unit(a.E, a.e), -8 - k, a.rc * 0.45), 2.8), fill: C.c1, stroke: LINE, w: 1.6, min: 150 });
   };
-  /* The satin stripe down the side, and the crease down the front. */
+  /* The satin piping down the side, and the crease down the front. */
   const pressed = (ops, L, t, C) => {
     const { u, v, e, ra, rb, rc } = t, s = line([go(L.H, v, 4, ra * 0.1), go(L.K, v, -rb * 0.5, rb * 0.12), go(L.K, u, rb * 0.5, rc * 0.12), go(e, u, -2)]);
     stitch(ops, s, LINE, 13, 48); stitch(ops, s, C.c2, 7, 48);

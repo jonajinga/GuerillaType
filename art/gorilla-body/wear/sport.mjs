@@ -146,7 +146,7 @@ const over = (set) => Object.fromEntries(Object.entries(set).map(([hook, draw]) 
         shear(ops, "leg-near", (p) => p.part === "tuft" || p.part === "plane" && !p.clip); shear(ops, "trunk", fuzz);
         inked(ops, d, C.c0, { part: "trouser" }, 7, C.rim);
         for (const L of legs) {
-          /* The side stripe. */
+          /* The side piping. */
           const s = L.dir, a = [L.hip[0] - s * 12, L.hip[1] + 2], b = [L.outer[0] - L.u[0] * 7 - s * 13, L.outer[1] - L.u[1] * 7];
           stitch(ops, `M${pt(a)}Q${pt([mix(a, b, 0.5)[0] + s * 6, mix(a, b, 0.5)[1]])} ${pt(b)}`, C.c1, 9, 40);
           stitch(ops, `M${pt([L.outer[0] - L.u[0] * 9, L.outer[1] - L.u[1] * 9])}L${pt([L.inner[0] - L.u[0] * 9, L.inner[1] - L.u[1] * 9])}`, lo(dark), 2.6, 120);
@@ -283,7 +283,7 @@ const over = (set) => Object.fromEntries(Object.entries(set).map(([hook, draw]) 
         shear(ops, 0, (p) => p.part === "hair" && !p.tone && ops.indexOf(p) < body_ && R.uv(p.d.slice(1, p.d.indexOf("C")).split(",").map(Number))[0] < T.tor * 0.45);
         const seat = curve([R.P(low, 0.12, 4), R.P(0, 0, 4), R.P(W * 0.5, 0, 2), R.P(W, 0, 2), R.P(W - 3, 0.5), R.P(W, 1, 5), R.P(W * 0.5, 1, 5), R.P(0, 1, 4), R.P(low, 0.8, 3)]) + "Z";
         inked(ops, seat + t.d, C.c0, { part: "trouser" }, 7, C.rim);
-        /* The stripe down the side, and the hem. */
+        /* The piping down the side, and the hem. */
         stitch(ops, seg(go(L.H, t.v, -2), go(t.e, t.v, -13)), C.c1, 9, 40);
         hemLine(ops, t, lo(dark));
         const tp = [R.P(W, 0, 3), R.P(W - 3, 0.5), R.P(W, 1, 7)], bt = [R.P(W - 16, 1, 8), R.P(W - 20, 0.5), R.P(W - 17, 0, 3)];

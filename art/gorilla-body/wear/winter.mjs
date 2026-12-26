@@ -124,7 +124,7 @@ function fluff(line, half, lock = 15) {
   const turnup = (ops, L, C) => { inked(ops, tube(off(L.e, L.u, -17, 0), L.c + 4.5, off(L.e, L.u, 4, 0), L.c + 4), C.c0, {}, 7, C.rim);
     stitch(ops, `M${pt(off(L.e, L.u, -12, -L.c - 2))}L${pt(off(L.e, L.u, -12, L.c + 2))}`, C.c1, 3.4, 90); };
   /* Knit mittens in place of the hands, which keep their grip: each hand's own
-     shape and thumb as one padded mitten, its fingers gone, a stripe across the
+     shape and thumb as one padded mitten, its fingers gone, a piping across the
      back of it, and a ribbed cuff at the wrist. */
   function mittenHands(ops, J, C) {
     const lines = (p) => p && p.stroke === "paper" && !p.part, line = C.rim || LINE;
@@ -153,10 +153,10 @@ function fluff(line, half, lock = 15) {
       stitch(out, [-0.55, 0, 0.55].map((k) => `M${pt(off(a, v, 4, r * k))}L${pt(off(b, v, -4, r * k))}`).join(""), C.c1, 4, 80);
       return out; };
     const hands = () => ops.map((p, i) => (p.part === "mitten" ? i : -1)).filter((i) => i >= 0);
-    const stripe = (W, t) => ({ ...(t ? { t } : {}), d: `M${[-3, -2, -1, 0, 1, 2, 3].map((k) => pt([W[0] + J.B.hand * 0.22 * k, W[1] + (k % 2 ? 4 : -4)])).join("L")}`, stroke: C.c1, w: 4.6, min: 80 });
+    const piping = (W, t) => ({ ...(t ? { t } : {}), d: `M${[-3, -2, -1, 0, 1, 2, 3].map((k) => pt([W[0] + J.B.hand * 0.22 * k, W[1] + (k % 2 ? 4 : -4)])).join("L")}`, stroke: C.c1, w: 4.6, min: 80 });
     const h = hands();
-    if (h.length > 1) ops.splice(h[1] + (ops[h[1] + 1] && ops[h[1] + 1].part === "mitten-thumb" ? 2 : 1), 0, stripe(J.Wf, ops[h[1]].t));
-    if (h.length) ops.splice(h[0] + (ops[h[0] + 1] && ops[h[0] + 1].part === "mitten-thumb" ? 2 : 1), 0, stripe(J.Wn, ops[h[0]].t));
+    if (h.length > 1) ops.splice(h[1] + (ops[h[1] + 1] && ops[h[1] + 1].part === "mitten-thumb" ? 2 : 1), 0, piping(J.Wf, ops[h[1]].t));
+    if (h.length) ops.splice(h[0] + (ops[h[0] + 1] && ops[h[0] + 1].part === "mitten-thumb" ? 2 : 1), 0, piping(J.Wn, ops[h[0]].t));
     /* The near cuff lies before its hand; the far one under the board he holds. */
     const first = hands()[0];
     if (first !== undefined) ops.splice(ops.slice(0, first).map((p) => p.d).lastIndexOf(ops[first].d), 0, ...cuffAt(J.En, J.Wn));
