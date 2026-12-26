@@ -777,7 +777,7 @@ chk(nodeSvg.includes("<svg width=\"1200\" height=\"630\""), "F. the compared SVG
     const m = await import("/assets/js/share/local-card.js");
     const out = {};
     for (const [k, fx] of Object.entries(all)) {
-      const svg = await m.renderCardSvg(fx);
+      const svg = await m.renderRunSvg(fx);
       /* The picture rides in the card as a file of its own. */
       out[k] = [...svg.matchAll(/href="(data:image\/svg\+xml[^"]*)"/g)].map((h) => {
         const u = h[1].replace(/&amp;/g, "&"), at = u.indexOf(",");
