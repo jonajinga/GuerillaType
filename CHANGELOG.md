@@ -2,6 +2,30 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 1060: World by World as sharp as the screen (2026-12-26)
+
+- `worlds-scene.js` drew one sheet as large as the stage, in every frame, at two pixels to the point at most, and at one on a slow device. The ball, its rings, and its plates now stand on a pane of their own size, which is painted only while one of them comes, dot for dot as it was made. The browser gives it the slow sway. What lives (moons, storms, craft) has a sheet of its own, there only while something is on it. The ball and the stars are at the screen's own ratio, up to 3.
+- The rule is `scenery/sharp.js` now, and `LIMIT` is gone. A slow device keeps 1.5 or more. One with a wide screen begins at 1.5, since it has five times a phone's pixels to fill.
+- A slow device makes its pictures fastest before the first key. After it, what this line or the next wants has a slice of every frame, and the rest only of the frames that draw nothing.
+- Timed by turns with the old one, 393 points wide at 3, with no graphics chip, from a key to the picture that shows it, at the median. Mercury: 13 ms against 13 at full speed, 15 against 25 at four times slower, 17 against 32 at six. Saturn: 16 against 18 at four times, 24 against 28 at six. Jupiter at 1440 points, four times slower: 24 against 40. Frames in a second are level or better.
+- A thing whose line is typed may be gone for good; that is asked of its drawing once, by a pen that only listens, so that an empty sheet is not wiped in every frame.
+- A thin dark line where the near half of the rings crossed the ball's edge was there before, faintly, and showed more at the full sharpness. The clip now reaches a pixel past the edge.
+- **The long way out** (`worlds-trip.js`) takes the same rule: 3, or 2 on a slow device, and 1.5 on a slow one with a wide screen. A key at six times slower: 16 ms against 23.
+- **The walks on the Moon** (`moon-walk.js`) scaled a large picture twice in every frame, and gave a phone four times slower 22 frames a second and a key in 48 ms. Now each ground is brought to size once, the light is moved by painting again only the upright box round it, and the browser draws the ground nearer: 59 frames and 17 ms. At 1440 points, 48 frames against 10. The partial painting equals a whole one in every pixel, on three walks at seven moments. The ground is as sharp as its picture, which has 1,200 pixels: 2.5 to the point on a phone, but under one on a wide screen, where only larger pictures would help.
+- `games-sharp` plays a walk and the long way out as well.
+- New and shared: `scenery/pane.js`, a canvas no larger than what it holds. Star by Star's are made by it too.
+- The view draws back over four seconds and not three. The sharper rings came to a hair over the gate's limit as they passed, on Saturn at 1280 points: two flashes in a second, with 0.21 of a part near a third, where 0.2 is allowed. It was 0.18 before, and is 0.14 now. The full sweep, 552 cases with the walks and the long way out, is within the limit.
+- `world-by-world` counts flashes on the stage as the browser lays it, and in the slow state. `worldbyworld` is off the list in `games-sharp.json`.
+
+## Release 1059: Star by Star as sharp as the screen (2026-12-26)
+
+- `constellations-sky.js` drew five sheets as large as the stage, at two pixels to the point at most, and at 1.25 on a slow device for the rest of the visit, with its bursts at 0.75. Now each thing has a canvas no larger than it needs. The sky behind, each star, the ring, the rocket with its tail, and the finished picture are at the screen's own ratio, up to 3; the bursts are at 2; the hill is a band at the foot, at the screen's ratio. A slow device keeps 1.5 or more for everything.
+- The one passage where a slow device is softer than that is by choice: while the finished picture comes out of the dark, for 1.9 seconds, it is laid from a smaller copy, and it is sharp when it has come.
+- Timed by turns with the old one, 393 points wide at 3, with no graphics chip. From a key to the picture that shows it, at the median: 15 ms against 17 at full speed, 16 against 22 at four times slower, 17 against 27 at six, 20 against 31 at eight. The slowest twentieth is level or better, but for eight times slower, 41 against 36. Frames of the browser in a second are 57 against 60 at four times slower and 50 against 59 at eight; the old one left every second frame undrawn there, keys and all.
+- **The finish no longer stops.** The figure's plate was cut in one stroke when the last star was placed: 200 ms at four times slower, 400 at eight. `plateBits()` in `constellations-draw.js` cuts it a body at a time while the lines are typed, and paints only the room each body takes. The longest frame at the end is now 33 ms and 83.
+- **The hill was the cost.** It is painted a few pieces in a frame, on whichever of two canvases is out of sight, by the engine's own `parts()`.
+- Shared files, additions only: `scenery/engine.js` takes `top`, for a canvas that is a band of the stage; `fx/shell-sky.js` takes `dots`, the caller's own ratio, has `frame()`, a canvas as large as what is open, and wipes an empty sky once and not in every frame, for the best show and Fireworks too; `scripts/lib/stage-picture.mjs` keeps to a box that hides what is outside it.
+- `star-by-star` counts flashes on the stage as the browser lays it, and in the slow state too (`__ttSlowShow`). `starbystar` is off the list in `games-sharp.json`.
 ## Release 1058: the first ones (2026-12-26)
 
 - Off the Earth, a game of its own (plans/off-the-earth.md; games/off-the-earth.js, off-the-earth-sky.js, and off-the-earth/first.js): people in space from 1957 to 1969, seventeen lines, each read in a page of the agency's and read again by somebody who had not written it (art/off-the-earth/sources.json). It uses Star by Star's rules of a line and the line under its stage

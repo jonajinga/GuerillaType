@@ -9,20 +9,27 @@
 import { TAU, SUN, ball, haze, mix, clamp, rings, rng, sheet, smooth } from "./worlds-art.js";
 import { smallMoon, strew } from "./worlds-pencil.js";
 import { ease } from "./worlds-scene.js";
+import { createPane } from "./scenery/pane.js";
+import { createSharp, quick } from "./scenery/sharp.js";
 
-const LIMIT = [2, 1.5, 1.25, 1], FAR = 46, chance = strew(12);
+let known = null;   // how slow this device has proved, for the next round
+const FAR = 46, chance = strew(12);
 export function createTrip(box, trip, { reduced = false } = {}) {
-  const make = () => { const c = sheet(1, 1); c.setAttribute("aria-hidden", "true"); c.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block"; box.append(c); return c; };
-  const bg = make(), cv = make(), g = cv.getContext("2d"), n = trip.length, p = new Float32Array(n), gone = new Float32Array(n), clears = [], art = [], jobs = [];
-  let line = 0, part = 0, w = 0, h = 0, dpr = 1, t = 0, r0 = 0, made = 0, grade = 0, slow = 0, pace = 0.016, row = 0, held = 0, drew = 0;
+  const bg = createPane(box, "ground"), cv = createPane(box, "near"), g = cv.g, sharp = createSharp({ gives: ["ground", "near"] }), stuck = window.__ttSlowShow || 0;
+  if (known === null) known = quick() ? 0 : 2; if (stuck || known) sharp.begin(stuck || known);
+  /* All of it may move, so it is one sheet: at the screen's own ratio, or at
+     two on a slow device, and then at one and a half. */
+  const slow = () => sharp.level > 1, dots = () => sharp.of("near", w, h, { most: !slow() ? 3 : w > 700 ? 1.5 : 2 });
+  const n = trip.length, p = new Float32Array(n), gone = new Float32Array(n), clears = [], art = [], jobs = [];
+  let line = 0, part = 0, w = 0, h = 0, dpr = 1, t = 0, r0 = 0, made = 0, row = 0, held = 0, drew = 0, seen = 0, count = 0, asked = false;
   const big = () => Math.min(h * 0.27, w * 0.24);
   function draw0() {
-    jobs.length = 0; made++; r0 = Math.min(230, big() * dpr);
+    jobs.length = 0; made++; r0 = Math.min(slow() ? 230 : 290, big() * dpr);
     trip.forEach((v, i) => { if (!v.of) return; const S = v.of, R = r0 * v.size, look = S.look(v.skin ?? S.things.filter((q) => q.skin != null).pop().skin), light = S.light || SUN, a = (art[i] = { R, roll: S.roll || 0, oblate: Math.hypot((S.flat || 1) * Math.cos(S.tilt || 0), Math.sin(S.tilt || 0)) }); if (S.wide) jobs.push({ j: rings(R, { tilt: S.tilt, flat: S.flat || 1, light, at: S.ringAt, from: 1, to: S.wide, reach: S.wide + 0.05 }), then: (c) => { a.ring = c; } }); jobs.push({ j: ball(R, { tilt: S.tilt, flat: S.flat || 1, light, ...look }), then: (c) => { a.c = c; jobs.unshift({ j: haze(c), then: (q) => { a.h = q; } }); } }); });
   }
   function work(ms) { const end = performance.now() + ms; while (jobs.length && performance.now() < end) { const v = jobs[0]; if (v.j.step(Math.max(1, end - performance.now()))) { jobs.splice(jobs.indexOf(v), 1); v.then(v.j.c); } } }
-  function stars() { const c = bg.getContext("2d"), r = rng(77), W = bg.width, H = bg.height, q = c.createLinearGradient(0, 0, W * 0.4, H); q.addColorStop(0, "#0b1022"); q.addColorStop(0.5, "#070a16"); q.addColorStop(1, "#04060d"); c.fillStyle = q; c.fillRect(0, 0, W, H); for (let i = 0, m = Math.round((w * h) / 800); i < m; i++) { const k = r(), b = r() ** 5; c.fillStyle = `rgba(${k < 0.2 ? "255,214,170" : k < 0.5 ? "190,210,255" : "255,250,240"},${0.2 + 0.75 * b})`; c.beginPath(); c.arc(r() * W, r() * H, (0.35 + 1.15 * b) * dpr, 0, TAU); c.fill(); } }
-  function resize(nw, nh) { if (!nw || !nh || (nw === w && nh === h)) return; w = nw; h = nh; dpr = Math.min(window.devicePixelRatio || 1, LIMIT[grade], Math.sqrt(1.9e6 / (w * h))); for (const c of [bg, cv]) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); } if (!r0 || big() * dpr > r0 * 1.6) draw0(); stars(); paint(0); }
+  function stars() { bg.at(0, 0, w, h, sharp.of("ground", w, h, { budget: 4e6 })); const c = bg.g, dpr = bg.k, r = rng(77), W = bg.c.width, H = bg.c.height, q = c.createLinearGradient(0, 0, W * 0.4, H); q.addColorStop(0, "#0b1022"); q.addColorStop(0.5, "#070a16"); q.addColorStop(1, "#04060d"); c.fillStyle = q; c.fillRect(0, 0, W, H); for (let i = 0, m = Math.round((w * h) / 800); i < m; i++) { const k = r(), b = r() ** 5; c.fillStyle = `rgba(${k < 0.2 ? "255,214,170" : k < 0.5 ? "190,210,255" : "255,250,240"},${0.2 + 0.75 * b})`; c.beginPath(); c.arc(r() * W, r() * H, (0.35 + 1.15 * b) * dpr, 0, TAU); c.fill(); } }
+  function resize(nw, nh) { if (!nw || !nh || (nw === w && nh === h)) return; w = nw; h = nh; if (!r0 && w > 700 && slow()) sharp.begin(sharp.last); cv.at(0, 0, w, h, (dpr = dots())); if (!r0 || big() * dpr > r0 * 1.6) draw0(); stars(); paint(0); }
 
   const foot = () => h - Math.max(14, h * 0.05), along = (at) => w * 0.05 + (w * 0.9 * at) / FAR, hazy = (i) => clears[i] === false;
   function lay(i, x, y, R, a) { const v = art[i]; if (!v || !v.c || a <= 0) return; const k = R / v.R, put = (c) => g.drawImage(c, (-c.width / 2) * k, (-c.height / 2) * k, c.width * k, c.height * k); g.save(); g.globalAlpha = a; g.translate(x, y); g.rotate(v.roll); if (v.ring) put(v.ring); put((hazy(i) && v.h) || v.c); if (v.ring) { g.beginPath(); g.ellipse(0, 0, R, R * v.oblate, 0, 0, Math.PI); g.clip(); put(v.ring); } g.restore(); g.globalAlpha = 1; }
@@ -47,12 +54,16 @@ export function createTrip(box, trip, { reduced = false } = {}) {
     family(ease(row)); strip();
   }
   function step(dt) {
-    if (reduced) { if (jobs.length) { work(9); paint(0); } return; } t += dt; const now = performance.now();
-    if (!window.__ttFullShow) { pace += (dt - pace) * 0.08; slow = pace > 0.021 ? slow + 1 : 0; if (slow > 24 && grade < 3) { grade++; slow = 0; pace = 0.016; const q = Math.min(dpr, LIMIT[grade]); if (q < dpr) { dpr = q; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); } } }
-    if (jobs.length) work(window.__ttFullShow ? 1e4 : grade ? 5 : 9); if (grade === 3 && !window.__ttFullShow && now - drew < 30) { held += dt; return; } drew = now; paint(dt + held); held = 0;
+    if (reduced) { if (jobs.length) { work(9); paint(0); } return; } t += dt; const now = performance.now(), real = (now - seen) / 1000; seen = now;
+    if (!stuck && real < 0.25 && ++count > 12 && sharp.pace(real)) { if (sharp.level > Math.max(2, known)) sharp.begin(sharp.last); known = sharp.level; cv.at(0, 0, w, h, (dpr = dots())); drew = 0; }
+    /* The pictures are made as worlds-scene.js makes them: fastest before the
+       first key, and on a slow device in the frames that draw nothing. */
+    const waits = slow() && !stuck && !asked && now - drew < 30, before = !line && !part;
+    if (jobs.length && (before || waits || !slow() || !(art[Math.min(line + 1, n - 1)] || art[line] || {}).c)) work(window.__ttFullShow || stuck ? 1e4 : before && slow() ? 24 : waits ? 9 : 5 + (sharp.level ? 0 : 4));
+    if (waits) { held += dt; return; } asked = false; drew = now; paint(dt + held); held = 0;
   }
   return {
-    resize, step, work, paint, come(k) { part = k; if (reduced) paint(0); }, done(clear) { clears[line] = clear; line++; part = 0; if (reduced) paint(0); }, remove() { jobs.length = 0; for (const c of [bg, cv]) c.remove(); },
-    get calm() { return grade; }, get made() { return made; }, get left() { return jobs.length; }, canvases: [bg, cv],
+    resize, step, work, paint, come(k) { asked = true; part = k; if (reduced) paint(0); }, done(clear) { asked = true; clears[line] = clear; line++; part = 0; if (reduced) paint(0); }, remove() { jobs.length = 0; for (const v of [bg, cv]) v.c.remove(); },
+    get calm() { return sharp.level; }, get made() { return made; }, get left() { return jobs.length; },
   };
 }
