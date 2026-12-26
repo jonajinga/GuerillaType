@@ -2,6 +2,10 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Keep the Fire's own sounds in Play together (2026-12-26)
+
+- Mends release 1038 before it goes out, so it has no entry of its own. The page made its sound player from the raid's and the tug's sounds only, so a night with friends had no scatter, no flare, no log lost, and no dawn. It now takes the sounds of every game in its list. `together` listens for one of the fire's own.
+
 ## The games' timings know how fast their machine is (2026-12-26)
 
 - No change a visitor sees. `punctuation-storm`, `ciphers`, `games-frames`, and `boss` read the machine's own pace before and after what they time (`scripts/lib/yardstick.mjs`), and say NOT JUDGED, never a pass, where poor figures come from a slow machine. No limit has moved.
