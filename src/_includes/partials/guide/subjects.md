@@ -1,6 +1,6 @@
 ## Subjects
 
-A subject is learned here by typing it. Each sentence draws a part of the picture, and a short check at the end asks what you learned. The subjects are Biology, Chemistry, Writing well, Physics, Astronomy, The Earth, Music, and How computers work. Each is made of units, and the first page of a unit gives the age it is for.
+A subject is learned here by typing it. Each sentence draws a part of the picture, and a short check at the end asks what you learned. The subjects are Biology, Chemistry, Writing well, Physics, Astronomy, The Earth, The body, Music, and How computers work. Each is made of units, and the first page of a unit gives the age it is for.
 
 ### How a unit goes
 

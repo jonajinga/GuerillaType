@@ -225,6 +225,15 @@ The rule for every course: **teach, never advise.** A course explains how a thin
 4. **A gate.** `courses` fails the build if a sentence has no source, if a source has no address or no day, if the second reader has not signed, if a character cannot be typed on a plain keyboard, if a sentence runs past 14 words, or if a course marked for care was last read more than twelve months ago. It cannot read the sources themselves: that would need the network at build time, and copies of other people's pages do not belong in this repository. Whether a number matches its source is the second reader's signature and not the gate's.
 5. **The day is shown.** Each unit says: "Checked against 6 sources on December 23, 2026." A link beside it opens the contact form: "Something wrong here? Tell me."
 6. **Claims are kept small.** "First", "only", "most", and "because" need their own support, as `notes/writing-long-facts.md` already asks.
+7. **A site's terms come first.** Before the second page of any site new to us is opened, its foot, its terms, and its robots.txt are read.
+
+**Sites closed to programs.** No session opens these, by a script or any other way:
+
+- `medlineplus.gov/ency/`, the encyclopedia. A company writes it, and its foot says "You may not use automated tools to access or extract content" and forbids storing copies. Twenty of its pages were opened on December 26, 2026, before anyone had read the foot, and some fifty more by the second reader. Every copy was deleted, and nothing from them is used. The Library's own pages on the same host (its topics, tests, and genetics) carry no such notice.
+- `www.gutenberg.org`, which is "for human users only". Its mirrors are offered to programs, and `gutenberg.pglaf.org` is one. Readers are linked to Gutenberg's own page.
+- `www.usgs.gov` and the lessons of `www.jpl.nasa.gov`, which refuse programs.
+
+The Library of Congress asks for no more than 10 requests in a minute.
 
 Open: no person with training in the subject reads a course before it ships. See the decisions.
 
