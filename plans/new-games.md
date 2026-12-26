@@ -233,3 +233,40 @@ Each is given as mended by the readers.
 13. **All Hands: The Night Run.** A call shows and goes out, and the control is set from memory. The first repeat is free.
 
 **Demos, six:** Eyes Ahead, By Heart, Fair Copy, Field by Field, Eight Oars, and Back and Forth. The last three are for several, with the others played by stand-ins that say they are the site's.
+
+## 6. The boards
+
+One private page, best first, in both themes: ADDRESS-BOARDS. Its source is `notes/boards/new-games/`: `build.mjs` makes the page, `shoot.mjs` takes its pictures, `still.js` shows a game that has no trial as it would stand in play, and the `paint-*.js` files are the painted scenes.
+
+Each board has a painted key picture, the screen in play at 1440 and at 390 in the light theme and the dark, what a round is, and how it ends. For a new way to play a game we have, the picture is that game's own stage, photographed in play, with the new play drawn on it: the stage is painted already, and that is the point of a variation. Those four and the three painted stills (Which Way, The Copy House, and Two to a Bench) do not play.
+
+The order on the page is my order of worth: Eyes Ahead, By Heart, Field by Field, Fair Copy, Eight Oars, Back and Forth, Pairs, Your Shadow, Which Way, The Week, The Copy House, The Night Run, Two to a Bench.
+
+## 7. The trials
+
+Six playable pages, in `notes/trials/new-games/`, each of four files: its own page and script, and the shared `kit.js` and `kit.css`. `README.md` there holds the rules every trial keeps. None of it is site code. Each has real typing and real scoring, a painted stage in two hours (one for each theme), low sound that starts on with a switch in the head, a keyboard on the page for a tap, which stands in for the site's own, and a card at the end.
+
+Whoever the page plays says so: "a pacer, run by the page" or "the crew, run by the page". The names Moss, Thistle, and Pebble are the cast's own (`plans/good-company.md`).
+
+| Trial | For | A round | What the stand-ins are |
+| --- | --- | --- | --- |
+| Eyes Ahead | One | A drive of 56 words. After five clean words the light begins a word farther ahead, up to three; a slip lights the word again, and two slips in five words bring the light a word nearer. | A pacer's car at the player's pace. |
+| By Heart | One | Eight lines, three words to ten. The line is covered at the first key. Enter gives a look for a second and a third: the first in a line is free and each one after costs three words. A line that needed a paid look is followed by one of the same length. | None. |
+| Fair Copy | One | A page of four, six, or eight lines by pace, with one or two flawed words a line, of four kinds: a letter doubled, two turned about, one dropped, and a wrong word of the same sound. The right word shows as soon as a flawed word is done. | None. |
+| Field by Field | Two to four | Two minutes on a map of 35 fields. Words are sized to each player's pace. A field just taken is fenced for six seconds; a home corner cannot be taken. | Three pacers at 0.8, 1, and 1.15 of the player's pace. |
+| Eight Oars | Two to eight | About forty strokes, in pieces of ten. A stroke is 3.2 seconds, or 2.6 on a call of push. Each rower's word takes about half a stroke at that rower's pace: three letters at 25 wpm, eight at 60, two words at 110. | Three of the crew, at 25, 60, and 110 wpm, and the other boat. |
+| Back and Forth | Two | First to five. Each return offers a safe word and a hard one, sized to the pace of the one who must type. | One pacer at the player's pace. |
+
+### How they were tried
+
+Every trial was played in a browser by a script that presses real keys at 25, 60, and 120 wpm with one wrong key in thirty, at 1440 by 900 and at 390 by 844, in both themes, to its end card; and again at 390 by taps on the page's keyboard with motion off. I looked at each at both sizes, at the start, in play, and at the end.
+
+What that shows: each round ends, scores, and fits; nothing is cut off; each plays from keys and from taps; and a slow typist is not shut out. What it cannot show: whether the game is worth playing twice. A script knows the words, so it cannot be fooled by a flawed draft, cannot forget a covered line, and does not need to read ahead. **No hand has played these and no ear has heard them.** That is the owner's part, and the first question below.
+
+### What the trials leave out, on purpose
+
+- **A game of running text here stops at a wrong key.** The site types such a game as a test is typed (release 984). The trials do the simpler thing to stay small; the built game would use the site's own line.
+- **Pace is chosen on the start card.** The built games of several would measure it, from the round's first words or the person's recent runs, since a declared pace can be falsely declared.
+- **No room, no friends, no proof.** The games of several run in one browser against the page.
+- **The gorilla is a stand-in,** drawn for each trial, not the person's own character.
+- **The words are few.** Fair Copy has 24 lines and By Heart three sets of messages: enough for a few rounds, not for a week.
