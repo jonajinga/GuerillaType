@@ -201,7 +201,7 @@ const normalized = lessonText.toLowerCase().replace(/\s+/g, " ");
 check("lesson 57 (Austen) loads literal text", normalized.includes("truth universally"), lessonText.slice(0, 60));
 
 console.log("\n## 11. Library — books + per-paragraph tracking\n");
-await visit("/library/");
+await visit("/library/page/1/");
 const libCards = await page.$$eval(".library-row", (els) => els.length);
 check("library: book rows render", libCards >= 5, `got ${libCards}`);
 await visit("/library/the-time-machine/");

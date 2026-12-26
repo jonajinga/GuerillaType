@@ -154,7 +154,7 @@ for (const theme of ["light", "dark"]) {
    title, linked to its own page, one quiet line, its marks and Type.
    No table, no expanding rows, and no text glyph (▸ ▾ ✓ ♥ ★) standing in
    for an icon. */
-for (const [path, sel] of [["/quotes/", "#quotes-list"], ["/poetry/", "#corpus-list"], ["/library/", "#library-list"]]) {
+for (const [path, sel] of [["/quotes/", "#quotes-list"], ["/poetry/", "#corpus-list"], ["/library/page/1/", "#library-list"]]) {
   const { ctx, p } = await open(path);
   await p.waitForSelector(`${sel} .lib-item`, { timeout: 10000 }).catch(() => {});
   const got = await p.evaluate((s) => {
@@ -187,7 +187,7 @@ for (const [path, sel] of [["/quotes/", "#quotes-list"], ["/poetry/", "#corpus-l
   const inHtml = (raw.match(/\blib-item(?![\w-])/g) || []).length;
   /* The library's HTML holds a page's hundred books; the list controls
      draw the rest from /data/library-list.json, below them. */
-  if (path === "/library/") chk(inHtml === 100 && got.rows > inHtml, `D1 ${path}: the first hundred rows are in the page's HTML`, `${inHtml} of ${got.rows}`);
+  if (path === "/library/page/1/") chk(inHtml === 100 && got.rows > inHtml, `D1 ${path}: the first hundred rows are in the page's HTML`, `${inHtml} of ${got.rows}`);
   else if (path === "/quotes/") {
     /* The quotes' HTML holds 150 to a page, /quotes/ and then
        /quotes/page/2/ and on, for a reader without JavaScript; the list
@@ -213,7 +213,7 @@ for (const [path, sel] of [["/quotes/", "#quotes-list"], ["/poetry/", "#corpus-l
     chk(ids.size === every && seen === every, `D1 ${path}: every row is in the HTML of one of its ${pages.length} pages`, `${ids.size} of ${every} (${seen} rows)`);
   }
   else chk(inHtml === got.rows, `D1 ${path}: every row is in the page's HTML`, `${inHtml} of ${got.rows}`);
-  chk(got.linked === got.rows, `D2 ${path}: every row's title links to ${path === "/library/" ? "the piece's own page" : "the text ready to type, and its Read to the reader or the piece's page"}`, `${got.linked} of ${got.rows}`);
+  chk(got.linked === got.rows, `D2 ${path}: every row's title links to ${path === "/library/page/1/" ? "the piece's own page" : "the text ready to type, and its Read to the reader or the piece's page"}`, `${got.linked} of ${got.rows}`);
   chk(got.glyphs === "", `D3 ${path}: no text glyph stands in for an icon`, got.glyphs);
   chk(/Inter/i.test(got.family) && got.tr === "none", `D4 ${path}: titles are Inter, in sentence case`, `${got.family.split(",")[0]} ${got.tr}`);
   await ctx.close();
@@ -301,7 +301,7 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
    the genre is one more fact in the line under the title: the author,
    the year when known, the genre and the length. */
 {
-  const { ctx, p } = await open("/library/");
+  const { ctx, p } = await open("/library/page/1/");
   const got = await p.evaluate(() => {
     const e = document.querySelector(".library-row .lib-item__line");
     if (!e) return null;

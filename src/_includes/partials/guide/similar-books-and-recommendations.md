@@ -1,6 +1,6 @@
 <h2 id="similar-books-and-recommendations">Similar books and recommendations</h2>
 
-Under a book's page, **Similar books** lists up to six others like it. On the [library](/library/)'s shelves, a row offers short, well-known books at first, and books like yours after you have typed or read some.
+Under a book's page, **Similar books** lists up to six others like it. On the [library](/library/)'s first page, a row offers short, well-known books at first, and books like yours after you have typed or read some.
 
 ### Similar books on a book's page
 
@@ -22,7 +22,7 @@ A short story's page lists **Similar stories**, from the same author, the same y
 
 ### Short books to start with
 
-Before you have typed or read a book, the row on the library's shelves is called **Short books to start with**. It holds six short, well-known books of different kinds, the same for everyone. It has no **See all**: the six are the whole of it.
+Before you have typed or read a book, the row is called **Short books to start with**. It holds six short, well-known books of different kinds, the same for everyone. It has no **See all**: the six are the whole of it.
 
 ### Recommended for you
 
