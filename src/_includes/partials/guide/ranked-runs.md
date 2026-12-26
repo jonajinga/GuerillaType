@@ -14,6 +14,8 @@ The Compete menu in the header has one row for the ranked runs, which opens this
 
 Compete's page opens with **[Play](/practice/?ranked=quote-medium)**. One press starts a ranked run of the kind you last typed ranked, a medium quote at first. The Daily, the Weekly challenge, and the Text of the year are not remembered, since each is one text. When you are not signed in, Play starts a medium quote unranked. The `P` key does the same from any page with no test on it, and from a results card.
 
+Under Play, Compete's page lists what is on now, each a press from its run: the [Daily](/practice/?ranked=daily), the [Weekly challenge](/practice/?ranked=weekly) when you are signed in, and the weekly hour, with the time each has left.
+
 ### More ways onto a board
 
 A test on the main page can go on a board too, as [Ranked tests on the main page](/guide/ranked-tests-on-the-main-page/) says, and [Share the Daily](/guide/share-the-daily/) says how to post a picture of the Daily.
