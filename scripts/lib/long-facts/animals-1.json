@@ -131,8 +131,8 @@
   {
     "id": "lf-animals-0009",
     "topic": "animals",
-    "band": "medium",
-    "text": "With its hooked beak and broad wings, the California condor looks like a giant bird of prey, and people have told tales of condors that killed farm animals and flew off with them. It could not be done. A condor's feet are flat, like big chicken feet, and are too weak to seize or lift even a small animal. It eats only what is already dead.",
+    "band": "short",
+    "text": "The California condor is a very large bird, but its feet are made more for walking than for gripping, with claws that are straight and blunt. It is a scavenger that feeds on the dead, and it may travel some 150 miles in a day looking for a meal.",
     "article": {
       "title": "California condor",
       "revision": "1391243137"
@@ -164,7 +164,7 @@
     "id": "lf-animals-0011",
     "topic": "animals",
     "band": "long",
-    "text": "A desert tortoise carries its water inside it. The bladder works like a canteen: it stores water, and the body draws on it when there is none to drink. In this way a grown tortoise can live for more than a year without a drink. But a frightened tortoise may empty its bladder to defend itself, and the loss of that store can kill it, so people who meet one in the desert are asked to keep their distance and never to pick one up.",
+    "text": "A desert tortoise carries its water inside it. The bladder works like a canteen: it stores water, and the body draws on it when there is none to drink. A grown tortoise also loses water so slowly that it can live for more than a year without a drink. But a frightened tortoise may empty its bladder to defend itself, and the loss of that store can kill it, so people who meet one in the desert are asked to keep their distance and not to pick one up unless it is in immediate danger.",
     "article": {
       "title": "Desert tortoise",
       "revision": "1388466970"
@@ -261,7 +261,7 @@
     "id": "lf-animals-0017",
     "topic": "animals",
     "band": "short",
-    "text": "People who hear a roadrunner often think it is a dove, for it coos. It begins with its head pointed at the ground and gives six to eight coos, each lower than the last. As the notes go down, the head goes up. By the last coo, the beak points straight at the sky.",
+    "text": "People who hear a roadrunner often think it is a dove, for it coos. It begins with its head pointed at the ground and usually gives six to eight coos, each lower than the last. As the notes go down, the head goes up. By the last coo, the beak points straight at the sky.",
     "article": {
       "title": "Greater roadrunner",
       "revision": "1390936300"
@@ -325,7 +325,7 @@
     "id": "lf-animals-0021",
     "topic": "animals",
     "band": "long",
-    "text": "The Guam rail was once a common bird on its island, until a snake brought there by ship all but ended it. In the early 1980s, biologists caught the last few and began to breed them. Beginning in 1989, they set birds free on Rota, a nearby island without the snake, and in time the birds there raised chicks of their own. At the end of 2019, the Guam rail became the second bird ever to come back after it was extinct in the wild, and the first was the California condor.",
+    "text": "The Guam rail was once a common bird on its island, until a snake, thought to have arrived by ship, all but ended it. In the early 1980s, biologists caught the last few and began to breed them. Beginning in 1989, they set birds free on Rota, a nearby island without the snake, and in time the birds there raised chicks of their own. At the end of 2019, the Guam rail became the second bird ever to come back after it was extinct in the wild, and the first was the California condor.",
     "article": {
       "title": "Guam rail",
       "revision": "1390294832"
@@ -357,7 +357,7 @@
     "id": "lf-animals-0023",
     "topic": "animals",
     "band": "long",
-    "text": "There were no mountain goats in the Olympic Mountains of Washington until the 1920s, when a group of sportsmen let 12 of them go there. By 1983 there were more than 1,000, and they were wearing away the soil and harming rare plants. They also sought out people for salt, which those mountains lack. Between 2018 and 2020, 325 goats were caught, flown out in slings, and driven in cooled trucks to the Cascade Range, where goats belong.",
+    "text": "There were no mountain goats in the Olympic Mountains of Washington until the 1920s, when a group of sportsmen turned 12 of them loose there. By 1983 there were thought to be more than 1,000, and they were wearing away the soil and harming rare plants. They also sought out people for salt, which those mountains lack. Between 2018 and 2020, 325 goats were caught, flown out in slings, and driven in cooled trucks to the Cascade Range, where goats belong.",
     "article": {
       "title": "Mountain goat",
       "revision": "1387347597"
@@ -550,7 +550,7 @@
     "id": "lf-animals-0035",
     "topic": "animals",
     "band": "medium",
-    "text": "Sea otters help forests to grow under the sea. Sea urchins graze on kelp, the tall seaweed that makes up those forests, and otters eat the urchins, so where there are otters the kelp does well. Small numbers of them reached the mouth of Glacier Bay, Alaska, by the early 1990s. By 2012 the bay had more than 8,000, a rise so fast that some of them must have come in from outside.",
+    "text": "Sea otters help forests to grow under the sea. Sea urchins graze on kelp, the tall seaweed that makes up those forests, and otters eat the urchins, so where there are otters the kelp does well. Small numbers of them reached the mouth of Glacier Bay, Alaska, by the early 1990s. By 2012 the bay had more than 8,000 by one estimate, a rise so fast that some of them had likely come in from outside.",
     "article": {
       "title": "Sea otter",
       "revision": "1391187791"
@@ -566,7 +566,7 @@
     "id": "lf-animals-0036",
     "topic": "animals",
     "band": "long",
-    "text": "A sockeye salmon is silver and blue in the sea, where it spends 2 or 3 years. When it goes back to fresh water to breed, its body turns bright red and its head turns green, and the male grows a hump and a hooked jaw. The female digs a nest in the gravel with her tail and lays between 2,000 and 4,500 eggs. Within a few weeks the parents die, and what is left of them feeds the river and helps the newly hatched salmon to grow.",
+    "text": "A sockeye salmon is silver and blue in the sea, where it usually spends 2 or 3 years. When it goes back to fresh water to breed, its body turns bright red and its head turns green, and the male grows a hump and a hooked jaw. The female digs a nest in the gravel with her tail and lays between 2,000 and 4,500 eggs. Within a few weeks the parents die, and what is left of them feeds the river and helps the newly hatched salmon to grow.",
     "article": {
       "title": "Sockeye salmon",
       "revision": "1390660817"
@@ -598,7 +598,7 @@
     "id": "lf-animals-0038",
     "topic": "animals",
     "band": "short",
-    "text": "When settlers from Europe saw a large deer in North America, they called it an elk. In Europe that is the word for a moose, and visitors have been confused ever since. The deer has another name, wapiti, which comes from the Shawnee people. It means white deer, or white-rumped deer.",
+    "text": "When settlers from Europe saw a large deer in North America, they called it an elk. In Europe that is the word for a moose, and that confuses visitors from Europe. The deer has another name, wapiti, which comes from the Shawnee people. It means white deer, or white-rumped deer.",
     "article": {
       "title": "Elk",
       "revision": "1390147146"
@@ -662,7 +662,7 @@
     "id": "lf-animals-0042",
     "topic": "animals",
     "band": "long",
-    "text": "The bowhead whale has a skull more than 16.5 feet long, about a third of its whole length, and it uses it to break ice. It can come up through sea ice 8 inches thick, and native hunters in Alaska have told of whales that broke through 2 feet. A layer of blubber 17 to 19 inches thick, more than any other whale has, keeps out the cold. The ice leaves scars on the whale's body, and scientists use them to tell the animals apart.",
+    "text": "The bowhead whale has a skull that can be more than 16.5 feet long, about a third of its whole length, and it uses it to break ice. It can come up through sea ice 8 inches thick, and native hunters in Alaska have told of whales that broke through 2 feet. A layer of blubber 17 to 19 inches thick, more than any other whale has, keeps out the cold. The ice leaves scars on the whale's body, and scientists use them to tell the animals apart.",
     "article": {
       "title": "Bowhead whale",
       "revision": "1390410398"
@@ -678,7 +678,7 @@
     "id": "lf-animals-0043",
     "topic": "animals",
     "band": "medium",
-    "text": "The giant manta ray is bigger than any other ray, wider from tip to tip than most rooms, yet it lives mostly on tiny animals that drift in the sea. It curls the fins in front of its mouth into the shape of an O and funnels the water in. Where food is thick, it may turn somersault after somersault to eat as much as it can. Each ray has its own pattern of spots on its belly.",
+    "text": "The giant manta ray is bigger than any other ray, and can be wider from tip to tip than most rooms, yet it lives mostly on tiny animals that drift in the sea. It curls the fins in front of its mouth into the shape of an O and funnels the water in. Where food is thick, it may turn somersault after somersault to eat as much as it can. Each ray has its own pattern of spots on its belly.",
     "article": {
       "title": "Giant oceanic manta ray",
       "revision": "1384755103"
@@ -726,7 +726,7 @@
     "id": "lf-animals-0046",
     "topic": "animals",
     "band": "medium",
-    "text": "A ringed seal can live where the sea is wholly covered with ice. With the strong claws on its front flippers, it keeps holes open to breathe through, even in ice 6 feet thick. In winter it digs a cave in the snow above such a hole. There the mother gives birth to a single pup of about 10 pounds, hidden from polar bears and out of the worst of the cold.",
+    "text": "A ringed seal can live where the sea is wholly covered with ice. With the strong claws on its front flippers, it keeps holes open to breathe through, even in ice 6 feet thick. In winter it digs a cave in the snow above such a hole. There the mother gives birth to a single pup of about 10 pounds, hidden from view, with some shelter from polar bears and the worst of the cold.",
     "article": {
       "title": "Ringed seal",
       "revision": "1389438096"

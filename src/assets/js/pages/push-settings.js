@@ -23,7 +23,7 @@ import { canPush, currentSubscription, needsHomeScreen, permission, saveChoices,
 export const SAY = {
   notReady: "This is not ready yet. Try again later.",
   signedOut: "Sign in to get notifications on this device.",
-  homeScreen: "On an iPhone or iPad: Share, then Add to Home Screen. Open GuerillaType from there to turn these on.",
+  homeScreen: "On an iPhone or iPad: Share, then Add to Home Screen, and turn these on there.",
   unsupported: "This browser cannot show notifications from a site.",
   blocked: "This browser blocks notifications from this site. Allow them in the browser's settings to turn these on.",
   failed: "Notifications could not be turned on. Check your connection and try again.",

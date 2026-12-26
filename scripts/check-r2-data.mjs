@@ -3,7 +3,8 @@
    owner, December 21, 2026). Node only, offline.
 
    The books' outlines and parts (/data/books/), the 1911 encyclopedia
-   (/data/eb1911/), the dictionary (/data/dictionary/) and the covers
+   (/data/eb1911/), the dictionary (/data/dictionary/), the long facts
+   (/data/long-facts/) and the covers
    (/assets/img/covers/) are served from the data host in production and
    from this site in every other build. This gate holds:
 
@@ -60,7 +61,7 @@ const rel = (p) => path.relative(ROOT, p);
 /* ── A. the sources ───────────────────────────────────────────────── */
 console.log("\nA. every address of the moved files goes through the base");
 {
-  const LIT = /["'`]\/(?:data\/(?:books|eb1911|dictionary)|assets\/img\/(?:covers|backgrounds|space|myths|moon|off-the-earth|game-loops))\/(?!sheets\/)/;
+  const LIT = /["'`]\/(?:data\/(?:books|eb1911|dictionary|long-facts)|assets\/img\/(?:covers|backgrounds|space|myths|moon|off-the-earth|game-loops))\/(?!sheets\/)/;
   const WRAP = /\b(?:dataUrl|DU|dataHref)\(/;
   const isComment = (l) => /^\s*(\/\/|\/\*|\*|\{#|#|<!--)/.test(l);
   const files = [
@@ -152,7 +153,7 @@ if (!NO_BUILD) {
 
     /* Every concrete address of a moved file. Unprefixed: a path at the
        start of a value. Prefixed: the base and the path. */
-    const PATHS = "(?:assets\\/img\\/(?:covers|(?:backgrounds|space|myths|moon|off-the-earth)(?!\\/sheets\\/|\\/[a-z0-9-]+-160\\.))\\/[A-Za-z0-9._\\/-]+\\.(?:avif|webp)|assets\\/img\\/game-loops\\/[a-z0-9-]+\\.mp4|data\\/(?:books|eb1911|dictionary)\\/[A-Za-z0-9._%\\/-]+\\.json)";
+    const PATHS = "(?:assets\\/img\\/(?:covers|(?:backgrounds|space|myths|moon|off-the-earth)(?!\\/sheets\\/|\\/[a-z0-9-]+-160\\.))\\/[A-Za-z0-9._\\/-]+\\.(?:avif|webp)|assets\\/img\\/game-loops\\/[a-z0-9-]+\\.mp4|data\\/(?:books|eb1911|dictionary|long-facts)\\/[A-Za-z0-9._%\\/-]+\\.json)";
     const BARE = new RegExp(`(?<![A-Za-z0-9.:_/-])\\/${PATHS}`, "g");
     const FULL = new RegExp(`${origin ? origin.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&") : "(?!)"}\\/${PATHS}`, "g");
     const moved = [...DATA_DIRS, COVER_DIR].map((d) => path.join(SITE, d) + path.sep);

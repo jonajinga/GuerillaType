@@ -122,7 +122,7 @@ export default {
   notCounted: (mode) => (mode === "tonight" ? "Not posted: only your first night of the date, played to its end, goes on the board." : mode === "watch" ? "Not posted: the board takes only the common English words." : ""),
   nowOf: (mode) => (mode === "tonight" ? dayText(utcDay()) : ""),
   hud: (mode) => [{ id: "wave", label: "Wave" }, ...(mode === "calm" ? [] : [{ id: "logs", label: "Logs" }]), { id: "score", label: "Score" }],
-  startSay: (mode) => (mode === "calm" ? "One creature at a time, and it waits for you. Type its word. Between waves, type the word of the card you want."
+  startSay: (mode) => (mode === "calm" ? "One creature at a time, and it waits. Type its word, and between waves the word of the card you want."
     : mode === "tonight" ? `Tonight's night, the same for everyone. ${BASE_SAY}` : mode === "watch" ? `There is no dawn. Keep the fire as long as you can. ${BASE_SAY}` : BASE_SAY),
 
   /* `seat`, when given, is a seat at one fire kept by several people

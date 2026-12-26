@@ -25,3 +25,4 @@ audit/
 .serve.pid
 # A gate's temporary copy of the Worker configuration (scripts/lib/gate-worker-config.mjs)
 workers/api/wrangler.gate-*.jsonc
+__pycache__/

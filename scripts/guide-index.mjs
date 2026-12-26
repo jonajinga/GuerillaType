@@ -34,6 +34,9 @@ if (!accounts) {
 } else {
   const passages = [];
   const asks = {};
+  /* A list of people's names stands on its own page alone (docs/rules.md),
+     and answers no question about the site. */
+  const NAMES_ONLY = new Set(["/guide/off-the-earth/#the-people-it-names-and-where"]);
   /* An article's address is /guide/<slug>/ and nothing else: a list the
      build wrote wrongly cannot let another page in. */
   const LISTS = ["topics", "a-z", "all"];
@@ -45,7 +48,7 @@ if (!accounts) {
     if (!m || LISTS.includes(m[1])) throw new Error(`[guide-index] ${a.url} is not an article's address`);
     const file = join(SITE, a.url, "index.html");
     if (!existsSync(file)) throw new Error(`[guide-index] the article ${a.url} is not in the build`);
-    passages.push(...passagesOf(a.url, readFileSync(file, "utf8"), { article: true }));
+    passages.push(...passagesOf(a.url, readFileSync(file, "utf8"), { article: true }).filter((p) => !NAMES_ONLY.has(p.url)));
     /* What people type for it (the map's `asks`): terms of every passage. */
     if (a.asks && a.asks.length) asks[a.url] = a.asks;
   }
@@ -66,5 +69,5 @@ if (!accounts) {
   parts.forEach((part, n) => { const b = JSON.stringify(part); texts += b.length; writeFileSync(join(dirname(OUT), `text-${n}.json`), b); });
   let terms = 0;
   termParts.forEach((part, n) => { const b = JSON.stringify(part); terms += b.length; writeFileSync(join(dirname(OUT), `terms-${n}.json`), b); });
-  console.log(`[guide-index] ${index.passages.length} passages, ${Object.keys(whole.terms).length} terms, ${Math.round(body.length / 1024)} KB, ${termParts.length} files of terms, ${Math.round(terms / 1024)} KB in all, and ${parts.length} files of texts, ${Math.round(texts / 1024)} KB in all`);
+  console.log(`[guide-index] ${whole.passages.length} passages, ${Object.keys(whole.terms).length} terms, ${Math.round(body.length / 1024)} KB, ${termParts.length} files of terms, ${Math.round(terms / 1024)} KB in all, and ${parts.length} files of texts, ${Math.round(texts / 1024)} KB in all`);
 }

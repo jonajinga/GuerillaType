@@ -41,6 +41,8 @@ Counted from the import lines of the built site, each file compressed as the hos
 
 Step 1, built on December 26, 2026, left 235 files and 520 KB, not 218 and 490: the depot, what is worn, and a few others are wanted at the start by the keyboard and the picture, and stayed.
 
+Step 2, built on December 26, 2026, left 228 files and 502 KB. Speech stays in the first load, since the test reader is there for every screen reader and the rest shares its files.
+
 These are what the import lines allow at most. A file that turns out to be needed at the start stays, and the table is corrected.
 
 At 1.6 Mbps, 157 KB takes about 0.8 seconds to send and 323 KB about 1.6. That is the gain to expect in when the engine starts. It is arithmetic and not a measurement.

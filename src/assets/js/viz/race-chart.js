@@ -79,7 +79,7 @@ export function createRaceChart({ id, story, unfinished = [], hidden = 0, onWord
     return [key, b];
   });
   const name = el("div", "race-chart__name-row");
-  name.innerHTML = tipButton(`Each line is one racer's speed so far at every word, and ends in their mark. A cross is a mistake.${lines.length > 1 ? " Gap shows the seconds behind whoever reached the word first." : ""}${unfinished.length ? " A racer who did not finish has no line." : ""} Point at a word, press it, or use the arrow keys to read it.`, "How to read the chart");
+  name.innerHTML = tipButton(`Each line is one racer's speed so far, and ends in their mark. A cross is a mistake.${lines.length > 1 ? " Gap shows the seconds behind whoever reached the word first." : ""}${unfinished.length ? " A racer who did not finish has no line." : ""} Point at a word, press it, or use the arrow keys to read it.`, "How to read the chart");
   name.prepend(title);
   head.append(name);
   if (lines.length > 1) head.append(seg);

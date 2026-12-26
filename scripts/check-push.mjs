@@ -443,12 +443,12 @@ console.log("\n## A. Accounts on, the service stood in by this script");
   const IOS = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1";
   const { ctx, p } = await open("/you/inbox/", { ua: IOS });
   const o = await offerOf(p);
-  chk(o.shown && o.steps === "Share, then Add to Home Screen. Open GuerillaType from there to turn these on." && o.on === null && o.later === "Not now",
+  chk(o.shown && o.steps === "Share, then Add to Home Screen, and turn these on there." && o.on === null && o.later === "Not now",
     "on an iPhone in Safari, the two steps in place of Turn on (P.5 A)", JSON.stringify(o));
   await ctx.close();
   const s = await open("/settings/#notifications", { ua: IOS });
   const st = await s.p.evaluate(() => ({ say: document.getElementById("push-status").textContent, off: document.getElementById("push-on").disabled }));
-  chk(st.say === "On an iPhone or iPad: Share, then Add to Home Screen. Open GuerillaType from there to turn these on." && st.off, "and in Settings, with On this device not offered", JSON.stringify(st));
+  chk(st.say === "On an iPhone or iPad: Share, then Add to Home Screen, and turn these on there." && st.off, "and in Settings, with On this device not offered", JSON.stringify(st));
   await s.ctx.close();
 }
 {

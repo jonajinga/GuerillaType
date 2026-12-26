@@ -1,7 +1,7 @@
 ---
-release: tba
+release: 1069
 date: 2026-12-26
-order: 0
+order: 1111
 title: "A test's text comes a little sooner on a phone"
 labels: [typing-test, lessons, library]
 ---

@@ -21,9 +21,6 @@ import { zenBestLine } from "../engine/zen-bests.js";
 import { reportService, markRunPoints } from "../service-report.js";
 import { runBookKey, cardLine, SITE_BOOK_PATH } from "../engine/site-book.js";
 import { runMissedWord, listLanguage, everyoneWords, personLanguage } from "../engine/missed-words.js";
-import { createEndurance } from "./endurance-run.js";
-import { createDictation } from "./dictation-run.js";
-import { createPuzzle } from "./puzzle-run.js";
 import { isQuizMode, hasLength, quizChoicesFromParams, quizAddress } from "../puzzles/quiz-modes.js";
 import { isPuzzleMode, KINDS as PUZZLE_KINDS } from "../puzzles/kinds.js";
 import { runLinesUp } from "../engine/word-line.js";
@@ -2766,6 +2763,7 @@ async function buildText() {
     return pickFresh(all, kind);
   }
   /* The modes on /modes/ (release 114 on): one round of the mode. */
+  if (isPuzzleMode(state.mode) && !puzzle) { state._missingText = "This did not load. Check your connection and reload the page."; return null; }
   if (puzzle && puzzle.owns(state.mode)) {
     state._missingText = "";
     const text = await puzzle.text();
@@ -3083,14 +3081,12 @@ async function buildText() {
         }
         state._short = rec;
         /* The next in the list's order (reader/siblings.js), for Next on
-           the results card: a long fact's among the long facts
-           (/data/long-facts.json), in the order /facts/ shows them, and
-           the list itself after the last. */
+           the results card: a fact's in its own topic, short or long
+           (shorts/data.js), and the list itself after the last. */
         state._shortNext = null;
-        const longOne = kind === "fact" && m.isLongId(rec.id);
-        fetch(`/data/${longOne ? m.SHORTS.fact.longDir : m.SHORTS[kind].dir}.json`, { cache: "default" }).then((r) => (r.ok ? r.json() : [])).then(async (rows) => {
+        m.siblingRows(kind, rec.id).then(async (rows) => {
           const { siblingsOf } = await import("../reader/siblings.js");
-          const ids = (Array.isArray(rows) ? rows : []).map((x) => x && x.id).filter(Boolean);
+          const ids = rows.map((x) => x && x.id).filter(Boolean);
           const sib = siblingsOf(kind, rec.id, ids, (x) => `/practice/?book=${encodeURIComponent(`${kind}:${x}`)}`, null);
           state._shortNext = sib.next ? sib.next.href : null;
         }).catch(() => {});
@@ -4684,6 +4680,22 @@ function showCard(result) {
   quickCard(result);
   loadLate().then(() => { if (resultsEl._quick === result) showCard(result); }, (err) => console.warn("[results]", err));
 }
+/* The card's own head: why a run is not kept, where it is not. In the first
+   look too, so that nothing under it moves when the whole card comes. */
+function introHtml(r) {
+  return `<header class="results__intro">
+      ${r.failed && r.failed.reason === "short" ? `
+      <h2 class="results__heading" id="tt-failed" data-reason="short">Too short to count</h2>
+      <p class="results__sub">${htmlEscape(SHORT_RUN_MESSAGE)} ${htmlEscape(shortfallText(r))}</p>` : r.failed ? `
+      <h2 class="results__heading" id="tt-failed" data-reason="${htmlEscape(r.failed.reason || "")}">Failed: ${htmlEscape(failReasonText(r.failed))}</h2>
+      <p class="results__sub">This run is not saved: it sets no best and counts toward nothing.${htmlEscape(failedScopeText())}</p>` : r._saveOff ? `
+      <h2 class="results__heading" id="tt-save-off">Not saved</h2>
+      <p class="results__sub">Save results is off, so this run is not in your stats and counts toward nothing. <button type="button" class="tt-flags__btn" id="tt-save-on" data-save-on>Turn saving on</button></p>` : r._notSaved ? `
+      <h2 class="results__heading sr-only">Here's how you did</h2>
+      <p class="results__sub results__sub--warn" id="tt-not-saved" role="alert">${htmlEscape(NO_ROOM_MESSAGE)}</p>` : `
+      <h2 class="results__heading sr-only">Here's how you did</h2>`}
+    </header>`;
+}
 /* The card's first look, before its parts have come: the figures of the top
    row, laid out by the same code in the same places, and what comes next. The
    verdict and what was earned have their room, so that nothing moves when
@@ -4698,10 +4710,12 @@ function quickCard(r, line = "") {
   dropResultsReplay();
   resultsEl._quick = r;
   resultsEl._quickLate = lateGuess(r, meta);
-  resultsEl.innerHTML = `<header class="results__intro"><h2 class="results__heading sr-only">Here's how you did</h2></header><div class="results__head"></div>${line ? `<p class="results__note" role="status">${htmlEscape(line)}</p>` : ""}
+  resultsEl._quickRoom = null;
+  resultsEl.innerHTML = `${introHtml(r)}<div class="results__head"></div>${line ? `<p class="results__note" role="status">${htmlEscape(line)}</p>` : ""}
     <div class="results__parts"><div class="results__actions" data-part="actions">${ranked ? "" : next + button("Repeat", 'id="tt-repeat" onclick="window.ttRepeat && window.ttRepeat()"', !next)}</div></div>`;
   const spot = document.createElement("div");
   spot.className = `results__room${(getActive() || profile).lifetime?.sessions ? "" : " results__room--first"}`;
+  if (!r.failed && !r._notSaved) resultsEl._quickRoom = spot;
   resultsEl._card = {
     measures: {
       speed: { value: cardSpeed(r.wpm, r._wpmExact), label: unitNow }, cpm: { value: speedValue(exactWpm(r), "cpm"), label: "cpm" },
@@ -4710,7 +4724,7 @@ function quickCard(r, line = "") {
     },
     pbHtml: verdictLine(r, meta), whyHtml: whyHtml(meta, whyLine(r, meta)),
     leadHtml: `<p class="results__meta">${htmlEscape(cardLineFor(r))}</p>`,
-    metaHtml: "", coins: r.failed ? null : spot, late: resultsEl._quickLate,
+    metaHtml: "", coins: resultsEl._quickRoom, late: resultsEl._quickLate,
   };
   layoutCard();
   resultsEl.dataset.guard = "";
@@ -7635,7 +7649,7 @@ function renderResults(r) {
     return `<span class="results__weakkey" data-tip="'${name}': ${keyNumbers(k)}" aria-label="${name}: ${k.ms ? `${k.ms} ms` : ""}${k.missed ? `, ${k.missed} missed` : ""}"><span class="results__weakkey-key" aria-hidden="true">${name}</span><span class="results__weakkey-ms" aria-hidden="true">${k.ms ? `${k.ms} ms` : "&nbsp;"}</span>${k.missed ? `<span class="results__weakkey-miss" aria-hidden="true">${k.missed} missed</span>` : ""}</span>`;
   }).join("")}</div>`;
   const slowestKey = slowKeys.all.filter((k) => k.ms && k.n >= 5 && !/\s/.test(k.ch)).sort((a, b) => b.ms - a.ms)[0];
-  const weakTip = `${weakBoard ? "The warmer the key, the more often you missed it, or the longer it took. A dashed edge means you missed it. Press a marked key for its numbers. " : ""}The average leaves out pauses over ${KEY_PAUSE_MS / 1000} seconds.${slowestKey ? " Slowest counts only keys you pressed five times or more." : ""}`;
+  const weakTip = `${weakBoard ? "The warmer the key, the more often you missed it, or the longer it took. A dashed edge is a miss. Press a marked key for its numbers. " : ""}The average leaves out pauses over ${KEY_PAUSE_MS / 1000} seconds.${slowestKey ? " Slowest counts only keys you pressed five times or more." : ""}`;
   const segHtml = (label, name, list, on) => `<div class="seg run-chart__views" role="group" aria-label="${label}">${list.map(([v, t]) => `<button type="button" class="seg__opt" aria-pressed="${v === on}" data-${name}="${v}">${t}</button>`).join("")}</div>`;
   const weakRow = weak.length && !offParts.has("keys") ? `<div class="results__row results__row--wide" id="results-keys-row"><div class="results__row-head"><h4 class="results__row-title results__weaklabel">Keys to work on</h4>${tipButton(weakTip, "About these keys")}</div><div class="results__row-body"><div class="run-chart__bar">${bothBoards ? segHtml("What the keyboard shows", "keys-view", [["missed", "Missed"], ["slow", "Slow"]], keysAs.view) : ""}<button type="button" class="btn run-chart__btn" data-keys-as-table aria-pressed="false">Table</button></div><div data-keys-board>${weakBoard}${weakList}</div><div data-keys-table hidden></div><p class="results__facts results__weakavg"><span>Average key <b class="results__fig">${slowKeys.meanMs} ms</b></span>${slowestKey ? ` <span>Slowest <b class="results__fig">${htmlEscape(keyLabel(slowestKey.ch))} ${slowestKey.ms} ms</b></span>` : ""}</p>${keysMore.length ? `<div class="results__more">${keysMore.join("")}</div>` : ""}</div></div>` : mixedKeys && !weak.length && !offParts.has("keys") ? `<div class="results__row" id="results-keys-row"><div class="results__row-body"><div class="results__more">${mixedKeys}</div></div></div>` : "";
   /* Coaching (release 408): up to three items from this run's saved
@@ -7717,7 +7731,7 @@ function renderResults(r) {
       `<div class="results__row results__row--wide" id="results-chart-row"><div class="results__row-body"><div class="results__chart" id="results-speed"></div></div></div>`,
       /* One quiet line of figures. The exact time (plans/race-results.md,
          section 2) is left out of a timed test, whose time is its clock. */
-      `<div class="results__row results__row--wide" id="results-figures-row"><div class="results__row-body results__facts"><span>Raw <b class="results__fig">${cardSpeed(r.raw, r._rawExact)}</b></span> <span id="results-consistency">Consistency <b class="results__fig">${consistencyHtml(r.consistency, showDecimals(prefs))}</b></span> <span id="results-fastest" hidden></span>${state.mode !== "time" && Number(r.ms) > 0 ? ` <span>Exact time <b class="results__fig" id="results-exact-time">${exactTime(r.ms)}</b></span>` : ""}${tipButton("Consistency is how even your speed was from word to word. The fastest second counts every key in it, as raw speed does.", "What these figures mean")}</div></div>`,
+      `<div class="results__row results__row--wide" id="results-figures-row"><div class="results__row-body results__facts"><span>Raw <b class="results__fig">${cardSpeed(r.raw, r._rawExact)}</b></span> <span id="results-consistency">Consistency <b class="results__fig">${consistencyHtml(r.consistency, showDecimals(prefs))}</b></span> <span id="results-fastest" hidden></span>${state.mode !== "time" && Number(r.ms) > 0 ? ` <span>Exact time <b class="results__fig" id="results-exact-time">${exactTime(r.ms)}</b></span>` : ""}${tipButton("Consistency is how even your speed was. The fastest second counts every key, as raw speed does.", "What these figures mean")}</div></div>`,
     ],
     compared: comparedRows(r, meta, detailRow, moreBtn),
     replay: counted ? [`<div class="results__row results__row--wide" id="results-replay-row" hidden><div class="results__row-body"><div class="results__replay" id="tt-results-replay"></div></div></div>`] : [],
@@ -7742,18 +7756,7 @@ function renderResults(r) {
     return sectionHtml({ id, title, rows, open: sectionOpen(id, r), hidden: cardSectionHidden(id) });
   }).join("");
   resultsEl.innerHTML = `
-    <header class="results__intro">
-      ${r.failed && r.failed.reason === "short" ? `
-      <h2 class="results__heading" id="tt-failed" data-reason="short">Too short to count</h2>
-      <p class="results__sub">${htmlEscape(SHORT_RUN_MESSAGE)} ${htmlEscape(shortfallText(r))}</p>` : r.failed ? `
-      <h2 class="results__heading" id="tt-failed" data-reason="${htmlEscape(r.failed.reason || "")}">Failed: ${htmlEscape(failReasonText(r.failed))}</h2>
-      <p class="results__sub">This run is not saved: it sets no best and counts toward nothing.${htmlEscape(failedScopeText())}</p>` : r._saveOff ? `
-      <h2 class="results__heading" id="tt-save-off">Not saved</h2>
-      <p class="results__sub">Save results is off, so this run is not in your stats and counts toward nothing. <button type="button" class="tt-flags__btn" id="tt-save-on" data-save-on>Turn saving on</button></p>` : r._notSaved ? `
-      <h2 class="results__heading sr-only">Here's how you did</h2>
-      <p class="results__sub results__sub--warn" id="tt-not-saved" role="alert">${htmlEscape(NO_ROOM_MESSAGE)}</p>` : `
-      <h2 class="results__heading sr-only">Here's how you did</h2>`}
-    </header>
+    ${introHtml(r)}
     <div class="results__head"></div>
     ${teasingOn ? `<p class="results__note results__tease" id="tt-tease" hidden></p>` : ""}
     ${glarsesOn ? `<p class="results__note results__glarses" id="tt-glarses">Results in the console is on. To see them here, turn it off in Settings, under After a run.</p>` : ""}
@@ -7836,6 +7839,9 @@ function renderResults(r) {
     if (r._coinNode === undefined) r._coinNode = earnedNode(r);
     if (r._coinNode) resultsEl._card.coins = r._coinNode;
   }
+  /* A run that earned nothing keeps the room its first look had for what it
+     might, so the buttons stay where they were (quickCard). */
+  if (!resultsEl._card.coins && resultsEl._quick === r) resultsEl._card.coins = resultsEl._quickRoom;
   layoutCard();
   /* The Earned section's tallies roll once, when it first shows. */
   rollWhenShown(resultsEl.querySelector("#tt-results-details"), resultsEl.querySelector("#results-sec-earned"));
@@ -11183,6 +11189,7 @@ async function boot() {
   if (bootTurn > 0 && !counted) setTextAside();
   else leaveRun();
   const turn = ++bootTurn;
+  if (isPuzzleMode(state.mode) && !puzzle) { await loadPuzzle().catch((err) => console.warn("[puzzle]", err)); if (turn !== bootTurn) return false; }
   refreshAssists();
   if (rankedParam) await loadRanked();
   syncModeBar();
@@ -12222,9 +12229,22 @@ for (const el of quoteStepEls) {
 
 /* Show the word, in words, for a screen reader (a11y/test-reader.js). */
 function sayShown(what, text) { if (srReader) srReader.describe(`The ${what} is ${text}.`); }
-puzzle = createPuzzle({ params, state, onShown: sayShown, blocked: () => !!(ranked || rankedParam || activeChallenge || challengeId), esc: htmlEscape, speed: (w) => sp(w), onMissing: (t) => { state._missingText = t; }, refuse: (mode) => (mode === "math" && mathNone ? MATH_NONE : "") });
-dictation = createDictation({ params, state, onShown: sayShown, blocked: () => !!(ranked || rankedParam || activeChallenge || challengeId || state._dictBlocked), esc: htmlEscape });
-endurance = createEndurance({ params, state, restart: () => boot(), updateActive, getActive, speedText: (w) => sp(w), speedValue: (w) => spv(w), esc: htmlEscape });
+/* What a run of its own kind needs is asked for by that kind: a puzzle, a
+   dictation, an endurance run (plans/front-page-speed.md, step 2). The
+   address names each, so it is here before the first text or not at all.
+   boot() asks for the puzzles' part again if a change made without a new
+   page ends on one. */
+let puzzleComing = null;
+function loadPuzzle() {
+  puzzleComing ||= import("./puzzle-run.js").then(({ createPuzzle }) => { puzzle = createPuzzle({ params, state, onShown: sayShown, blocked: () => !!(ranked || rankedParam || activeChallenge || challengeId), esc: htmlEscape, speed: (w) => sp(w), onMissing: (t) => { state._missingText = t; }, refuse: (mode) => (mode === "math" && mathNone ? MATH_NONE : "") }); });
+  puzzleComing.catch(() => { puzzleComing = null; });
+  return puzzleComing;
+}
+await Promise.all([
+  isPuzzleMode(state.mode) ? loadPuzzle().catch(() => { /* boot() says so */ }) : null,
+  params.get("dictation") === "1" ? import("./dictation-run.js").then(({ createDictation }) => { dictation = createDictation({ params, state, onShown: sayShown, blocked: () => !!(ranked || rankedParam || activeChallenge || challengeId || state._dictBlocked), esc: htmlEscape }); }) : null,
+  params.get("endurance") === "1" ? import("./endurance-run.js").then(({ createEndurance }) => { endurance = createEndurance({ params, state, restart: () => boot(), updateActive, getActive, speedText: (w) => sp(w), speedValue: (w) => spv(w), esc: htmlEscape }); }) : null,
+]);
 takeKeptMath();
 takeAskedLength();
 /* Read pressed while the page was still loading (the test bar keeps the

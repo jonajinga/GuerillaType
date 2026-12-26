@@ -3,7 +3,7 @@
     "id": "lf-oceans-0001",
     "topic": "oceans",
     "band": "short",
-    "text": "There is gold in the sea, but no one will grow rich on it. One study found about one gram of gold in every 100 million metric tons of water from the Atlantic and the north Pacific. More lies in the rock of the seafloor, a mile or two down, where it costs more to dig than it is worth.",
+    "text": "There is gold in the sea, but for now no one can grow rich on it. One study found about one gram of gold in every 100 million metric tons of water from the Atlantic and the north Pacific. More lies in the rock of the seafloor, a mile or two down, where it costs more to dig than it is worth.",
     "article": {
       "title": "Atlantic Ocean",
       "revision": "1391477089"
@@ -147,7 +147,7 @@
     "id": "lf-oceans-0010",
     "topic": "oceans",
     "band": "medium",
-    "text": "Mangroves are trees and shrubs that live where the tide comes in. A tangle of roots holds them up, so that they seem to stand on stilts, and most are flooded at least twice a day. The roots slow the water, the mud in it settles, and the ground builds up. Because they cannot stand a freeze, they grow only in the warm parts of the world.",
+    "text": "Mangroves are trees and shrubs that live where the tide comes in. Many are held up by a tangle of roots, so that they seem to stand on stilts, and most are flooded at least twice a day. The roots slow the water, the mud in it settles, and the ground builds up. Because they cannot stand a freeze, they grow only in the warm parts of the world.",
     "article": {
       "title": "Mangrove",
       "revision": "1392795120"
@@ -227,7 +227,7 @@
     "id": "lf-oceans-0015",
     "topic": "oceans",
     "band": "medium",
-    "text": "Every sea has a coast but one. The Sargasso Sea lies in the Atlantic Ocean with no land for its border, only four great currents, and so its edges shift a little as the currents do. It is named for the brown seaweed that floats on it in mats, where young turtles find food and a place to hide. Other seaweeds begin life on the bottom, but this one can live and spread on the open sea without ever touching it.",
+    "text": "Every sea has a coast but one. The Sargasso Sea lies in the Atlantic Ocean with no land for its border, only four great currents, and so its edges shift as the currents do. It is named for the brown seaweed that floats on it in mats, where young turtles find food and a place to hide. Other seaweeds begin life on the bottom, but this one can live and spread on the open sea without ever touching it.",
     "article": {
       "title": "Sargasso Sea",
       "revision": "1391986048"
@@ -275,7 +275,7 @@
     "id": "lf-oceans-0018",
     "topic": "oceans",
     "band": "long",
-    "text": "No chain of mountains on Earth is longer than one that few people have ever seen, because about 90 percent of it is under the sea. It is called the mid-ocean ridge, and it winds around the globe for tens of thousands of miles, like the stitching on a baseball. It rises where the great plates of the Earth's crust pull apart and melted rock comes up to fill the gap, so it is really thousands of volcanoes in a row, and new seafloor is made there.",
+    "text": "No chain of mountains on Earth is longer than one that lies mostly out of sight, for about 90 percent of it is under the sea. It is called the mid-ocean ridge, and it winds around the globe for tens of thousands of miles, like the stitching on a baseball. It rises where the great plates of the Earth's crust pull apart and melted rock comes up to fill the gap, so it is really a row of thousands of volcanoes and volcanic ridges, and new seafloor is made there.",
     "article": {
       "title": "Mid-ocean ridge",
       "revision": "1390423244"
@@ -307,7 +307,7 @@
     "id": "lf-oceans-0020",
     "topic": "oceans",
     "band": "medium",
-    "text": "A red tide is not a tide. It is a crowd of tiny algae, so many that the water often turns red, and some kinds make a poison that kills fish, spoils shellfish for the table, and can make the air near the shore hard to breathe. One comes to the Gulf Coast of Florida nearly every summer. Most blooms of algae do no harm, and they are the food on which nearly all the life of the ocean depends.",
+    "text": "A red tide is not a tide. It is a crowd of tiny algae, so many that the water often turns red, and some kinds make a poison that kills fish, spoils shellfish for the table, and can make the air near the shore hard to breathe. One comes to the Gulf Coast of Florida nearly every summer. Most blooms of algae do no harm, and they are the chief source of the energy that feeds life in the ocean.",
     "article": {
       "title": "Ocean color",
       "revision": "1388439376"
@@ -354,8 +354,8 @@
   {
     "id": "lf-oceans-0023",
     "topic": "oceans",
-    "band": "medium",
-    "text": "Sea foam is made much as suds are made in a sink. Seawater holds salts, fats, proteins, and bits of dead algae, and when the wind and the waves beat it, bubbles form and pile up on the beach. Most foam does no harm and is a sign of a sea full of life. But in 2007, foam from one kind of algae took the waterproofing off the feathers of seabirds in California, so that it was hard for them to fly, and many died of the cold.",
+    "band": "long",
+    "text": "Sea foam is made much as suds are made in a sink. Seawater holds salts, fats, proteins, and bits of dead algae, and when the wind and the waves beat it, bubbles form and pile up on the beach. Most foam does people no harm and is often a sign of a sea full of life. But in 2007, foam from one kind of algae took the waterproofing off the feathers of seabirds in California, so that it was hard for them to fly, and many died of the cold.",
     "article": {
       "title": "Sea foam",
       "revision": "1388219838"
@@ -403,7 +403,7 @@
     "id": "lf-oceans-0026",
     "topic": "oceans",
     "band": "medium",
-    "text": "Nowhere does the tide rise and fall more than in the Bay of Fundy, in Canada. In the United States the greatest tides are near Anchorage, Alaska, where the water may change by about 30 feet. Some people suppose that tides grow with the distance from the equator, but that is not so. What counts most is the shape of the land, and in the north the continents crowd the oceans together.",
+    "text": "Nowhere does the tide rise and fall more than in the Bay of Fundy, in Canada. In the United States the greatest tides are near Anchorage, Alaska, where the water may change by about 30 feet. Some people suppose that tides grow with the distance from the equator, but that is not so. The shape of the land counts for much, and in the north the continents crowd the oceans together.",
     "article": {
       "title": "Bay of Fundy",
       "revision": "1391415276"
@@ -435,7 +435,7 @@
     "id": "lf-oceans-0028",
     "topic": "oceans",
     "band": "medium",
-    "text": "The moon pulls on the sea about twice as hard as the sun does, because it is so much nearer. When the two are in line with the Earth, at the new moon and at the full moon, their pulls add up, and the tides run higher and lower than usual. These are called spring tides, but the name has nothing to do with the season. They come twice in every lunar month, all year round.",
+    "text": "The moon raises tides about twice as strongly as the sun does, because it is so much nearer. When the two are in line with the Earth, at the new moon and at the full moon, their pulls add up, and the tides run higher and lower than usual. These are called spring tides, but the name has nothing to do with the season. They come twice in every lunar month, all year round.",
     "article": {
       "title": "Tide",
       "revision": "1391860815"
@@ -466,8 +466,8 @@
   {
     "id": "lf-oceans-0030",
     "topic": "oceans",
-    "band": "medium",
-    "text": "The vampire squid sucks no blood, and it is not quite a squid or quite an octopus. It is about a foot long and lives in the dark, 2,000 to 3,000 feet down, with a web between its arms like a cloak. Ink would hide nothing there. When something comes after it, it throws out a cloud of sticky slime that glows.",
+    "band": "short",
+    "text": "The vampire squid sucks no blood, and it is not quite a squid or quite an octopus. It is about a foot long and lives in the dark, 2,000 to 3,000 feet down, with a web between its arms like a cloak. It squirts no ink. When something comes after it, it throws out a cloud of sticky slime that glows.",
     "article": {
       "title": "Vampire squid",
       "revision": "1390592716"
@@ -563,7 +563,7 @@
     "id": "lf-oceans-0036",
     "topic": "oceans",
     "band": "long",
-    "text": "Long ago, fishermen in South America noticed that in some years the sea off their coast grew warm, most of all around December. They named it El Niño de Navidad, for the child of Christmas. It comes every two to seven years, when the trade winds weaken and the warm water of the Pacific slides back to the east. Then winters in the southern United States are often wetter than usual, and those in the north are often dry and warm.",
+    "text": "Long ago, fishermen in South America noticed that in some years the sea off their coast grew warm, most of all around December. They named it El Niño de Navidad, for the child of Christmas. It comes every two to seven years, when the trade winds weaken and the warm water of the Pacific slides back to the east. Then winters in the southern United States are often wetter than usual, while around the Great Lakes there is often less snow.",
     "article": {
       "title": "El Niño–Southern Oscillation",
       "revision": "1391198868"
@@ -627,7 +627,7 @@
     "id": "lf-oceans-0040",
     "topic": "oceans",
     "band": "long",
-    "text": "In December 1853 the steamship Winfield Scott left San Francisco with hundreds of passengers, the mail, and a load of gold. To save time, its captain took the narrow way between the Channel Islands and the coast. In thick fog, late at night, he ran at full speed onto the rocks of Anacapa Island. Everyone was put ashore, and there they camped for about a week, until another ship saw the smoke of their fires and took them off.",
+    "text": "In December 1853 the steamship Winfield Scott left San Francisco with hundreds of passengers, the mail, and a load of gold. To save time, its captain took the narrow way between the Channel Islands and the coast. In thick fog, late at night, he ran at full speed onto the rocks of Anacapa Island. Everyone was put ashore, and there they camped for about a week, until another ship saw the smoke of their fires and took off the women, and then came back for the other passengers.",
     "article": {
       "title": "Channel Islands National Park",
       "revision": "1385990132"
@@ -659,7 +659,7 @@
     "id": "lf-oceans-0042",
     "topic": "oceans",
     "band": "long",
-    "text": "The men who saved shipwrecked sailors on Cape Cod had a motto: \"You have to go, but you don't have to come back.\" All night long they walked the beach, looking for ships in trouble. At a hut halfway to the next station they met the men from that one, and the two patrols traded metal tags to prove that they had come. When the wind blew hard, they held a wooden shingle up in front of their faces to keep the sand out of their eyes.",
+    "text": "The men who saved shipwrecked sailors on Cape Cod had a motto: \"You have to go, but you don't have to come back.\" All night long they walked the beach, looking for ships in trouble. At a hut halfway to the next station they met the men from that one, and the two patrols traded metal tags, or punched a time clock, to prove that they had come. When the wind blew hard, they often held a wooden shingle up in front of their faces to keep the sand out of their eyes.",
     "article": {
       "title": "Graveyard of the Atlantic",
       "revision": "1390646691"
@@ -691,7 +691,7 @@
     "id": "lf-oceans-0044",
     "topic": "oceans",
     "band": "long",
-    "text": "The United States once had a service with one task, which was to save people from the sea. Its crews kept watch from stations along the coast, and when a ship was wrecked they went out in open boats or shot a line to it. In the bad winter of 1877 and 1878, two ships were lost off North Carolina, where the stations stood far apart and some had not yet opened for the season. More stations were built, and in 1915 the service became part of the new Coast Guard.",
+    "text": "The United States once had a service whose chief task was to save people from the sea. Its crews kept watch from stations along the coast, and when a ship was wrecked they went out in open boats or shot a line to it. In the bad winter of 1877 and 1878, two ships were lost off North Carolina, where the stations stood far apart and some had not yet opened for the season. More stations were built, and in 1915 the service became part of the new Coast Guard.",
     "article": {
       "title": "United States Life-Saving Service",
       "revision": "1368563007"
@@ -740,7 +740,7 @@
     "id": "lf-oceans-0047",
     "topic": "oceans",
     "band": "medium",
-    "text": "The Florida Keys are the tops of old coral reefs. The reefs grew in a warm time between ice ages, when the sea stood much higher than it does now. When the sea fell, they were left dry, and the rock of the upper islands is full of star corals and brain corals, still whole. Nearly every kind of coral in that rock is alive today in the reefs nearby.",
+    "text": "Many of the Florida Keys are the tops of old coral reefs. The reefs grew in a warm time between ice ages, when the sea stood much higher than it does now. When the sea fell, they were left dry, and the rock of the upper islands is full of star corals and brain corals, still whole. Nearly every kind of coral in that rock is alive today in the reefs nearby.",
     "article": {
       "title": "Dry Tortugas National Park",
       "revision": "1391214141"
