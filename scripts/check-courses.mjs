@@ -20,6 +20,10 @@
         unit does not know is not called wrong.
      F. On a phone with its keyboard up nothing is cut off, and a screen
         reader is told each part, each question and each answer.
+     H. A tune: every word has its note, the last word has the last one, and
+        each string is in tune, by the one table of pitches; typed, each word
+        sounds its own note once, a wrong key sounds nothing, and with the
+        sounds off nothing of it is even loaded.
 
    A to C are node only; the rest needs a served build. It cannot read the
    sources: that a sentence is true is the second reader's signature.
@@ -30,6 +34,7 @@ import { beatsOf, countWords, linesOf, stateAt } from "../src/assets/js/story/sh
 import { momentOf } from "../src/assets/js/story/last-run.js";
 import { heard, labelOf, lineAt, mendsOf, named } from "../src/assets/js/story/mend.js";
 import { afterAnswers, afterCheck, dueUnits, mark, questionsFor, tidy, SHORT, TERM_DAYS, UNIT_DAYS } from "../src/assets/js/story/check.js";
+import { PITCH, isPitch, pluck, tuneOf } from "../src/assets/js/story/tune.js";
 import { isBlocked } from "../src/assets/js/engine/wordfilter.js";
 
 const B = process.env.BASE_URL || "", DAY = 864e5, J = JSON.stringify;
@@ -41,9 +46,10 @@ const PUBLIC = /^https:\/\/([\w-]+\.)*(gov|nih\.gov|nasa\.gov|nps\.gov|who\.int|
    text of the scans that their office had made. How computers work has one old book as well, out of copyright,
    for the rule that true is 1 and false is 0: no public body's page was found that says so. And it has the
    standards of the Internet, pages of the body that keeps the web's, and a short history of the web, each
-   by its own address. */
+   by its own address. Music has a book of 1914 on how music is written down, and a French songbook of the
+   nineteenth century, for its tune. No point about how sound behaves stands on the first alone (plans/music.md). */
 const RFC = "https://www.rfc-editor.org/rfc/rfc";
-const BOOKS = { computers: ["https://www.gutenberg.org/ebooks/15114", `${RFC}1983`, `${RFC}791`, `${RFC}9293`, `${RFC}1034`, `${RFC}9110`, `${RFC}3986`, `${RFC}8446`, "https://www.w3.org/help/", "https://www.w3.org/MarkUp/Guide/", "https://www.w3.org/TR/webarch/", "https://home.cern/science/computing/the-birth-of-the-web/short-history-web/"], writing: ["https://en.wikisource.org/wiki/The_Elements_of_Style", "https://archive.org/details/123457_1928", "https://archive.org/details/123457_1973"] };
+const BOOKS = { music: ["https://www.gutenberg.org/ebooks/19499", "https://www.gutenberg.org/ebooks/42711"], computers: ["https://www.gutenberg.org/ebooks/15114", `${RFC}1983`, `${RFC}791`, `${RFC}9293`, `${RFC}1034`, `${RFC}9110`, `${RFC}3986`, `${RFC}8446`, "https://www.w3.org/help/", "https://www.w3.org/MarkUp/Guide/", "https://www.w3.org/TR/webarch/", "https://home.cern/science/computing/the-birth-of-the-web/short-history-web/"], writing: ["https://en.wikisource.org/wiki/The_Elements_of_Style", "https://archive.org/details/123457_1928", "https://archive.org/details/123457_1973"] };
 const MOST_WORDS = 16, MOST_KB = 25;
 /* A word spoken of as a word stands in quotation marks, so that "They" comes right after a sentence is no
    mistake to the eye. In the subject about writing, a few shapes show one that is bare: a small word that opens
@@ -102,6 +108,21 @@ for (const { s, u } of UNITS) {
   const badMend = asks.filter((q) => { const no = mark(q.seen, q), odd = mark(`${q.answer} Truly`, q); return !q.mend.includes(q.answer) || !q.mend.every((m) => mark(m, q).right && mark(m[0].toLowerCase() + m.slice(1).replace(/\.$/, ""), q).right) || no.right || no.unknown || odd.right || !odd.unknown || mark("the moon", q).unknown; });
   chk(!badMend.length, "a sentence at fault is never right, each answer listed is, and one that is not known is not called wrong", badMend.map((q) => q.seen).join(" | "));
   chk(u.check.every((q) => !q.part || (q.seen || "").length > 20), "a numbered part is told in words as well");
+  if (story.tune) {
+    const { notes, words } = story.tune, all = tuneOf(story), counted = all.filter((x) => x && x.at !== undefined);
+    const lost = Object.keys(words).filter((w) => { const [l, i] = w.split("."); return !lines[l - 1] || (i !== "*" && !lines[l - 1].split(" ")[i - 1]); });
+    chk(all.length === countWords(story) && !lost.length && notes.every(([n, d]) => isPitch(n) && d > 0) && Object.values(words).every((x) => isPitch(x) || ["loud", "soft", "long", "short", "knock", "rest"].includes(x)), "H. every word has its note, or its reason for having none", lost.join());
+    chk(counted.length % notes.length === 0 && counted.at(-1) === all.at(-1), "H. the last word sounds the last note of the tune", `${counted.length} notes of a tune of ${notes.length}`);
+    /* The pitch of a string as it is heard: how long the wave takes to come round twenty times. */
+    const off = [...new Set(all.filter((x) => x && x.note).map((x) => x.note))].map((n) => {
+      const x = pluck(PITCH(n)), at = (k) => { let sum = 0; for (let i = 8820; i < 26460; i++) sum += x[i] * x[i + k]; return sum; }, turn = (44100 * 20) / PITCH(n);
+      let best = 0, k = 0;
+      for (let j = Math.floor(turn * 0.97); j <= turn * 1.03; j++) { const a = at(j); if (a > best) { best = a; k = j; } }
+      const [a, b, c] = [at(k - 1), best, at(k + 1)];
+      return [n, 1200 * Math.log2(turn / (k + (a - c) / (2 * (a - 2 * b + c))))];
+    });
+    chk(off.every(([, cents]) => Math.abs(cents) < 3), "H. each string is in tune", off.map(([n, c]) => `${n} ${c.toFixed(1)}`).join());
+  }
   chk(u.check.every((q) => !lines.some((l) => tidy(l) === tidy(q.ask)) && q.why && q.term), "no question repeats a sentence, and each says why");
 }
 {
@@ -302,6 +323,45 @@ else {
       out.push([told2.every(([q, t]) => (q.mend ? t.startsWith("One right answer:") && t.includes(q.answer) && t.includes(q.why) && t.includes("You typed: ") && t.includes(" truly ") : /^Right\./.test(t))) && end.figs[0] === `Right: ${of} of ${of}` && !end.look.length, `G. ${name}: a sentence that is not known is shown a right one, is not called wrong, and is not counted`, J([told2.map((x) => x[1]), end.figs])]);
       await c.close();
       return out;
+    })),
+    ...UNITS.filter((x) => x.u.story.tune).flatMap(({ s: s4, u: u4, n: n4 }) => [true, false].map((on) => async () => {
+      /* A tune, listened to where it leaves the page: which string starts, and when. */
+      const c = await browser.newContext({ serviceWorkers: "block" }), p = await c.newPage(), name = u4.story.title, asked = [];
+      p.on("request", (r) => { if (/story\/tune\.js/.test(r.url())) asked.push(r.url()); });
+      if (!on) { await p.goto(`${B}/courses/`, { waitUntil: "load" }); await edit(p, { preferences: { storySounds: false } }); }
+      await p.addInitScript(() => {
+        window.__heard = []; window.__key = 0;
+        addEventListener("keydown", () => { window.__key = performance.now(); }, true);
+        const start = AudioBufferSourceNode.prototype.start;
+        AudioBufferSourceNode.prototype.start = function (...a) { window.__heard.push({ print: this.buffer.getChannelData(0).slice(300, 340).join(), wait: performance.now() - window.__key }); return start.apply(this, a); };
+      });
+      await p.goto(`${B}/courses/unit/?c=${s4.id}&u=${n4}`, { waitUntil: "load" });
+      await p.waitForSelector("#story[data-ready]");
+      const all = tuneOf(u4.story), text = linesOf(u4.story).join(" "), want = all.filter(Boolean).map((x) => x.note || x.how);
+      if (on) await readUntil(() => p.evaluate(() => performance.getEntriesByType("resource").some((r) => /story\/tune\.js/.test(r.name))), Boolean);
+      await p.click("#story-go");
+      await p.waitForTimeout(600);
+      const first = text.indexOf(" ");
+      await p.keyboard.type(text.slice(0, first - 1), { delay: 8 });
+      await p.keyboard.type("#", { delay: 8 });
+      const early = await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(window.__heard.length)))));
+      await p.keyboard.type(text.slice(first - 1, first + 1), { delay: 8 });
+      for (let i = 0; i < 2; i++) await p.keyboard.press("Backspace");
+      await p.keyboard.type(text.slice(first - 1), { delay: 8 });
+      await readUntil(() => read(p), (r) => r.state === "study" && r.ask);
+      const loads = asked.length;
+      const got = await p.evaluate(async (ids) => {
+        const m = await import("/assets/js/story/tune.js"), of = new Map(ids.map((id) => [m[id === "knock" ? "knock" : "pluck"](id === "knock" ? undefined : m.PITCH(id)).slice(300, 340).join(), id]));
+        return window.__heard.map((h) => [of.get(h.print) || "?", h.wait]);
+      }, [...new Set(want)]);
+      await c.close();
+      if (!on) return [[!got.length && !loads, `H. ${name}: with the sounds off nothing sounds, and nothing of the tune is loaded`, J([got.length, asked])]];
+      const waits = got.map((g) => g[1]).sort((a, b) => a - b), half = waits[Math.floor(waits.length / 2)];
+      return [
+        [J(got.map((g) => g[0])) === J(want), `H. ${name}: typed, each word sounds its own note once, and each as it should`, J([got.map((g) => g[0]).join(" "), want.join(" ")])],
+        [early === 0, `H. ${name}: a wrong key sounds nothing`, String(early)],
+        [half < 40, `H. ${name}: a note comes with the word's last key, in the frame after it`, `half of them within ${half && half.toFixed(1)} ms`],
+      ];
     })),
     (async () => {
       const c = await browser.newContext({ serviceWorkers: "block" }), p = await c.newPage();
