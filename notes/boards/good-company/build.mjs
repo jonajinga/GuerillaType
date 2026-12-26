@@ -37,8 +37,9 @@ const fonts = [font("inter-latin-400-normal.woff2", "Inter GT", 400), font("inte
 const out = process.argv[2];
 fs.mkdirSync(out, { recursive: true });
 fs.copyFileSync(path.join(root, "notes/trials/good-company/typist.mjs"), path.join(out, "typist.mjs"));
+for (const f of fs.readdirSync(here)) if (f.endsWith(".png")) fs.copyFileSync(path.join(here, f), path.join(out, f));
 /* The road and the figure, with everything they import, as the site built them. */
-const base = path.join(root, "_site/assets/js"), seen = new Set(), todo = ["games/course/road.js", "og/figure.js", "og/outfit.js"];
+const base = path.join(process.env.GT_SITE || path.join(root, "_site"), "assets/js"), seen = new Set(), todo = ["games/course/road.js", "og/figure.js", "og/outfit.js"];
 while (todo.length) {
   const f = todo.pop();
   if (seen.has(f)) continue;
