@@ -144,6 +144,13 @@ export function fit(night, wave, has) {
    they type again, and those already out cost nothing more. Nothing is
    said of it on the stage. */
 export const AWAY_MS = 20000;
+/* A person alone beside the game's seats has the whole stack to lose and
+   nobody waiting on them, so they count as away sooner: one who leaves
+   the desk should not come back to a dead fire. Never sooner than twice
+   the time their pace takes over a long word, so that a slow hand at
+   work on one is not taken for an empty chair. */
+export const AWAY_ALONE_MS = 8000;
+export const awayAfter = (pace, alone) => (alone ? Math.min(AWAY_MS, Math.max(AWAY_ALONE_MS, Math.round(216000 / clampPace(pace)))) : AWAY_MS);
 
 /* A seat's side of the wood, as angles: seat 0 has the left, and the
    rest follow round by way of the top. */
@@ -299,6 +306,7 @@ export function makeFireRoom({ seed, seats, start = 0, keysPerSec = 25, saved = 
   function next() {
     const w = wave();
     let at = Infinity, who = -1, home = false, taker = -1, away = -1;
+    const alone = s.seats.filter((y) => !y.game).length <= 1;
     for (let i = w.lo; i < w.hi; i++) {
       if (s.by[i] !== ALIVE) continue;
       const c = night.list[i], x = s.seats[c.seat], lost = s.from + c.home + SETTLE_MS, g = gameDoes(seed, c, s.seats, s.from, holder);
@@ -307,7 +315,7 @@ export function makeFireRoom({ seed, seats, start = 0, keysPerSec = 25, saved = 
       const t = Math.min(g ? g.at : Infinity, lost, skip);
       if (t < at) { at = t; who = i; away = -1; home = skip > t && (!g || lost <= g.at); taker = skip <= t ? -2 : g ? g.by : -1; }
       /* The moment a person counts as away: so long with nothing begun or done, and this word of theirs in the light. */
-      if (!x.game && !x.away) { const a = Math.max(x.last + AWAY_MS, s.from + c.ring); if (a <= lost && a < at) { at = a; who = i; away = c.seat; } }
+      if (!x.game && !x.away) { const a = Math.max(x.last + awayAfter(x.pace, alone), s.from + c.ring); if (a <= lost && a < at) { at = a; who = i; away = c.seat; } }
     }
     return { at, who, home, by: taker, away };
   }

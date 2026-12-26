@@ -19,7 +19,7 @@ import { NO_MORE, isClientMessage, isServerMessage } from "../../../src/assets/j
 import { strikeAt } from "../../../src/assets/js/games/raid-rules.js";
 import { ARRIVE_MS } from "../../../src/assets/js/games/boss-rules.js";
 import { BEAT_MS } from "../../../src/assets/js/games/tug-rules.js";
-import { mayLose, cardsFor, fit, lightOf, mostLogs, ROOM_CARDS, REST_MS, READY_MS, LIGHT } from "../../../src/assets/js/games/fire-room-rules.js";
+import { awayAfter, AWAY_ALONE_MS, mayLose, cardsFor, fit, lightOf, mostLogs, ROOM_CARDS, REST_MS, READY_MS, LIGHT } from "../../../src/assets/js/games/fire-room-rules.js";
 import { makeFireRoom, fireState, layOut, wordsFor, shares, together, inReach, readBy, sideOf, logsFor, LEVELS, SETTLE_MS, CLAIM_MS, WAKE_MS, HOME, ALIVE, FLARED, BURNED, AWAY_MS, mostLost, LEAD_MS as LEAD_FIRE } from "../../../src/assets/js/games/fire-room-rules.js";
 
 /* Untyped: the room's own type is too deep for the checker to follow. */
@@ -529,7 +529,7 @@ describe("Keep the Fire, one fire side by side", () => {
     for (const n of [2, 3, 4]) expect(mostLost(n)).toBeLessThan(logsFor(n));
   });
   it("counts a person as away after twenty seconds with nothing begun or done and a word of theirs in the light: nothing more is lost to their side, nothing new starts from it, and a word typed brings them back", () => {
-    const r = two(15, [40, 40], [false, true]), from = r.s.from, mine = r.night.list.filter((c: any) => c.seat === 0 && c.wave === 0);
+    const r = two(15, [40, 40]), from = r.s.from, mine = r.night.list.filter((c: any) => c.seat === 0 && c.wave === 0);
     r.to(from + AWAY_MS - 1500 - 1);
     expect(r.s.seats[0].away).toBe(0);
     r.to(from + 60_000);
@@ -541,8 +541,14 @@ describe("Keep the Fire, one fire side by side", () => {
     expect(late.length).toBeGreaterThan(0);
     expect(late.every((c: any) => r.s.by[c.i] === BURNED)).toBe(true);
     /* Through the rest of the night their side costs nothing more, and the fire sees dawn. */
-    const q = two(15, [40, 40], [false, true]); q.to(1e7);
+    const q = two(15, [40, 40]); q.to(1e7);
     expect([q.s.over, q.s.seats[0].lost]).toEqual(["dawn", lost]);
+    /* A person alone beside the game's seat has the whole stack to lose and nobody waiting on them, so they
+       count as away sooner, by their pace: one who leaves the desk comes back to a fire still burning. */
+    const lone = two(15, [40, 40], [false, true]); lone.to(1e7);
+    expect([awayAfter(40, true), awayAfter(15, true), awayAfter(15, false), awayAfter(40, false)]).toEqual([AWAY_ALONE_MS, 14400, AWAY_MS, AWAY_MS]);
+    expect(lone.s.seats[0].away).toBeLessThan(since);
+    expect([lone.s.over, lone.s.seats[0].lost]).toEqual(["dawn", 0]);
     /* A word begun brings them back: the next of theirs starts as it would have. Beside a person who is
        there and lets theirs walk into the light, the one who was away begins one of those. */
     const b = two(15, [40, 40]);
@@ -557,7 +563,7 @@ describe("Keep the Fire, one fire side by side", () => {
     awake(b.s.from + next.born + 300);
     expect(b.s.by[next.i]).toBe(ALIVE);
     /* A seat the game plays is never away. */
-    expect(q.s.seats[1].away).toBe(0);
+    expect(lone.s.seats[1].away).toBe(0);
   });
   /* Both seats type every creature of the wave under way as soon as hands could, so the wave costs nothing. Returns the moment it ended. */
   const clearWave = (r: any, by = [0, 1]) => {
