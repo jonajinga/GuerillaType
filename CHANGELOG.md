@@ -2,7 +2,7 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
-## Release 998-snow-edges: snow with an edge, and shadows that are shadows (2026-12-26)
+## Release 998: snow with an edge, and shadows that are shadows (2026-12-26)
 
 - Day, night, and seasons, sentences 3 and 9 (art/stories/seasons.mjs): the ground was the white of the page, so the picture had no lower edge, and the noon shadows were gray slabs that looked like pedestals. The snow now has a blue cast and low drifts, darker at the foot. A shadow is blue on snow, rounded as the thing is that casts it, as long as before for the height of the Sun, and leans away from the point under the Sun.
 - The words "day" and "night" stand on the open sea, clear of the two flags.
