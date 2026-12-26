@@ -52,7 +52,7 @@ Speed is not in the score. What differs is how long a round takes, with 1.4 seco
 
 ### How it goes
 
-1. **Start.** On Typing Golf, **Match** stands with Short, Long, and Daily. It asks who: a friend, a camp, or anyone with the link. The maker plays first or sends it first, as they like.
+1. **Start.** On Typing Golf, **Match** stands with Short, Long, and Daily. It asks who: a friend, a camp, or anyone with the link. **Make** makes the match, copies its link, and opens it, as it does for a race. The maker then presses Start, or sends the link first.
 2. **The first round.** It is a round of the short course. Its card goes with the match.
 3. **The link waits seven days,** as an open duel's does. It opens on the match: who has played, how many places are left, and Start. It does not say the score to somebody who has not played, since that would tell them how safely to type.
 4. **The friend's round.** On each hole the others' balls lie where they came down: in the cup, beside it, in the sand, or in the water. Yours flies among them. The card at the side fills with your strokes and theirs, hole by hole, so the match is close until you know it is not.
@@ -63,7 +63,7 @@ Speed is not in the score. What differs is how long a round takes, with 1.4 seco
 - **One round each.** The first one begun is the one that counts, as on the daily course.
 - **A round broken off waits** on that device at the hole it had reached, until the match closes. One never finished is "Not finished" on the card, and has no place.
 - **Two to four people.** When four have a round, the link says the match is full and offers a new one on other holes.
-- **After it,** Play again plays the same holes for practice, and **New match** asks the same people.
+- **After it,** **Again** makes a match of nine other holes for the same people. The old holes are not offered for practice: that would be a second button for a small wish.
 
 ### What it rests on
 
@@ -74,7 +74,8 @@ Speed is not in the score. What differs is how long a round takes, with 1.4 seco
 | Proof that a round was typed | `replayGolf()`, which the service runs for the golf boards in `games/game-check.js` |
 | A link that waits seven days, one try each, and is swept away | open duels: `social/open-duels.ts` and `sweep.ts` |
 | Asking a friend, and telling the maker | duels between friends, `social/duels.ts`, and the inbox |
-| A guest with a codename and a signed note | `guests/rules.ts` and `live/guest-race.ts` |
+| A guest with a codename and a signed note, and its limits | racing's guest, `live/guest-token.ts`, as it is |
+| A code, its link, and its sweep | a row of the kind `golf` in `play_codes`, opened at `/d/<code>`, as a race is |
 
 A duel itself cannot hold a match: it is one text for two people, decided by speed. So the match has two small tables of its own, and borrows the rest.
 
@@ -127,14 +128,15 @@ An empty seat is not filled by the game either. A match needs two people, and on
 - **The green of the ninth hole,** with every player's own gorilla on it, in what they wear, and the winner holding the flag. In their own time, those who have not played yet are a flag in the grass.
 - **One line:** "You won by 2 strokes", "Level at 4 over", or "Otter 21 won by 1 stroke".
 - **The card:** a row for each player, the fewest strokes first, with nine holes, the total over par, and flags on the holes they took. On a phone the nine holes are two rows, the front four and the back five, and no name is cut.
-- **New match,** and Play again for practice. Together it is the shared end card of T4, with "Again, together".
+- **Again.** Together it is the shared end card of T4, with "Again, together".
 - **Nothing is on a board.** The round is kept in your history of games, counts for your time and your day as any round does, and may set your own best on the short course.
 
 ## 9. What is kept, and where
 
 | What | Where | How long |
 |---|---|---|
-| The match: its code, maker, seed, camp, and when it closes | `golf_matches`, a row | 30 days after it closes, or until the maker deletes it |
+| The match's code, its maker, and when it closes | `play_codes`, a row of the kind `golf` | until it is swept, as a race's is |
+| The match: its seed, its camp, and who may play | `golf_matches`, a row under the same code | 30 days after it closes, or until the maker deletes it |
 | A round: whose, nine counts of strokes, the total, when, and the key log | `golf_rounds`, a row for each person | with the match, or with the account |
 | A guest's round, if they send it | the same, under the codename, with no network address | with the match |
 | A round broken off | the player's own device | until it is finished or the match closes |
@@ -179,14 +181,25 @@ The sketches are on the private page.
 
 **Catch the Word, two baskets.** Two people stand under one orchard, each with a basket. Most fruit falls on one side or the other, and some in the middle, which belongs to whoever ends its word first. The two baskets are weighed together against the season, and each person's part shows. It is for two, since four baskets under one tree on a phone cannot be told apart.
 
-## 13. Decisions open
+## 13. Decided, December 26, 2026
 
-1. **In their own time first, then together.** Recommended: yes. It needs nothing that is not built, and it is good on a day when no friend is here.
-2. **The fewest strokes over the round wins,** with flags for the holes that win nothing. Recommended: yes.
-3. **The others' scores are hidden until you have played,** and their balls are seen hole by hole. Recommended: yes.
-4. **A guest's card is sent only when they press Send my card.** Recommended: yes.
-5. **A match may be on the short course alone at first.** Recommended: yes. The long course's quotes are chosen by the browser, and would need a seed of their own.
+Settled as recommended by the coordinating session, in the owner's place.
+
+1. **In their own time first, then together.** Yes. It needs nothing that is not built, and it is good on a day when no friend is here.
+2. **The fewest strokes over the round wins,** with flags for the holes that win nothing. Yes.
+3. **The others' scores are hidden until you have played,** and their balls are seen hole by hole. Yes.
+4. **A guest's card is sent only when they press Send my card.** Yes.
+5. **A match may be on the short course alone at first.** Yes. The long course's quotes are chosen by the browser, and would need a seed of their own.
 6. **Seven days.** Recommended: yes, as an open duel.
+
+And, the same day, so that the site has one way to play with somebody:
+
+7. **One kind of code and one address.** A match is a row of `play_codes` and opens at `/d/<code>`, as a race does, and soon a competition.
+8. **Five words:** Make, Join, Start, Leave, and Again.
+9. **One kind of guest:** racing's, with its limits.
+10. **Migration 0132.** 0130 is competing's, and 0131 the open track's.
+11. **At most 60 new words** in the whole interface. The count is reported with G1.
+12. **G1 is built after step 1 of the front page,** on the group that holds competing's release 5. Its drawing is shown before its gates: a hole for four and the end card, at 390 and 1440, in both themes.
 
 ## 14. Not verified
 

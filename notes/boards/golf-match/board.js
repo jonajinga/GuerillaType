@@ -87,7 +87,7 @@ const boards = {
         <button type="button" class="row" aria-pressed="false"><b>A friend</b><span>${mark(PEOPLE[1])}Otter 21 ${mark(PEOPLE[2])}Fern 8, and 6 more</span></button>
         <button type="button" class="row" aria-pressed="false"><b>A camp</b><span>Everyone in it may play</span></button>
       </div>
-      <button type="button" class="main">Start</button><button type="button" class="quiet wide">Copy the link and play later</button>
+      <button type="button" class="main">Make a match</button>
       <h2>Your matches</h2>
       <div class="rows"><button type="button" class="row"><b>${mark(PEOPLE[2])}Fern 8 has played</b><span>Your turn, 5 days left</span></button><button type="button" class="row"><b>${mark(PEOPLE[1])}Otter 21 won by 1 stroke</b><span>December 23</span></button></div></main>`;
     root.querySelectorAll(".rows").forEach((g) => g.addEventListener("click", (e) => { const b = e.target.closest("[aria-pressed]"); if (b) g.querySelectorAll("[aria-pressed]").forEach((x) => x.setAttribute("aria-pressed", x === b)); }));
@@ -144,7 +144,7 @@ function sketch(title, say, paint) {
 /* The green with everybody on it: the best holds the flag. */
 function end(overs, line) {
   const rows = overs.map((o, i) => ({ p: PEOPLE[i], over: o, sum: o.reduce((a, b) => a + b, 0) })).sort((a, b) => a.sum - b.sum);
-  root.className = "page"; root.innerHTML = `<main class="end"><canvas class="green" role="img" aria-label="The ninth green, with all of you on it"></canvas><h1>${line}</h1>${cardHtml(rows)}<p class="after">A flag marks a hole taken alone.</p><div class="acts"><button type="button" class="main">New match</button><button type="button" class="quiet wide">Play these holes for practice</button></div></main>`;
+  root.className = "page"; root.innerHTML = `<main class="end"><canvas class="green" role="img" aria-label="The ninth green, with all of you on it"></canvas><h1>${line}</h1>${cardHtml(rows)}<p class="after">A flag marks a hole taken alone.</p><div class="acts"><button type="button" class="main">Again</button></div></main>`;
   const c = root.querySelector("canvas"), k = Math.min(2, devicePixelRatio || 1), host = document.createElement("div");
   const go = () => {
     const w = c.clientWidth, h = c.clientHeight, W = Math.round(w * 2.2), H = Math.round(h * 2.2); host.style.cssText = `position:fixed;left:-9999px;top:0;width:${W}px;height:${H}px`; document.body.append(host); host.replaceChildren();
