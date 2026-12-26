@@ -30,6 +30,7 @@ Topics are `space animals plants fossils earth oceans physics chemistry numbers 
 Reread each against its page, only for words that the page does not support, before you write the file.
 - No fact may lean on another: each must make sense to a reader who sees it alone, and name its subject and place.
 - What can change with time (who holds a post, what is the largest or the last, how many there are, what is planned, what a machine is doing now) is left out, or the sentence carries the year for which the page says it, and the entry has "year". Prefer to leave it out.
+- A reference book of a century ago holds legends told as events, dates since put right, and judgments of peoples and of women. Every claim from one is held to the whole modern article, and what that does not bear out is left out. Nothing of the judgments comes over, even softened.
 - War, slavery, and death may be told plainly where history needs them, never for their own sake. No violence dwelt upon.
 - A legend is told as a legend, and a theory as somebody's theory.
 - The three faults most often found in the facts already live. **A dropped limit:** keep the page's "often", "usually", "about", "up to", "in level flight", "for its class", "in northern Colorado". **A memory told as an event:** what somebody recalled, claimed, or estimated is told so ("she remembered", "by one estimate"). **A figure of speech that says too much:** "no sun" for less sun, "far below the reach of any swimmer" for 25 yards, "to everyone's surprise".
