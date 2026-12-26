@@ -183,7 +183,7 @@ export function createWorld(box, world, { reduced = false } = {}) {
   function paint(dt) {
     if (!w || !art.r) return; const all = showAll, set = reduced ? 1 : 1 - Math.exp(-dt * 7);
     for (let i = 0; i < n; i++) { const want = all || i < line ? 1 : i === line ? part * 0.985 : 0; p[i] += (want - p[i]) * (all ? 1 : set); if (Math.abs(want - p[i]) < 0.002) p[i] = want; const g1 = all || i < line ? 1 : 0; gone[i] = reduced || all ? g1 : g1 ? Math.min(1, gone[i] + dt / 4.6) : 0; }
-    const back = all || line >= away ? 1 : 0; drawn = reduced || all ? back : Math.min(back, drawn + dt / 3); far = ease(drawn);
+    const back = all || line >= away ? 1 : 0; drawn = reduced || all ? back : Math.min(back, drawn + dt / 4); far = ease(drawn);
     const base = mix(Rbig(), Rfar(), far), grow = calm() ? 1 : 1 + 0.006 * Math.sin(t * 0.21), turn = roll + (calm() ? 0 : 0.012 * Math.sin(t * 0.17)); R = base; cx = w / 2 + (calm() ? 0 : Math.sin(t * 0.13) * w * 0.004) + (w > 700 && away < n ? w * 0.03 * far : 0); cy = h * mix(0.5, away === n || w > 700 ? 0.51 : 0.6, far);
     const drifts = S.drift && !hazy(S.drift.line) && p[S.drift.line] > 0, passes = lives("through") || T.some((v, i) => v.plate && v.layer === "through" && p[i] > 0.001), split = drifts || passes, ways = moons.some((m) => gone[m.i] * 1.6 > 0.6), rears = ways || lives("back"), all_ = [split, rears], moves = far > 0 && far < 1;
     solid(body, `${all_}`, moves, (g) => { if (!rears) plates(g, "back"); T.forEach((v, i) => v.ring && half(g, i, true)); planet(g); if (!split) before(g); });

@@ -11,6 +11,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A thing whose line is typed may be gone for good; that is asked of its drawing once, by a pen that only listens, so that an empty sheet is not wiped in every frame.
 - A thin dark line where the near half of the rings crossed the ball's edge was there before, faintly, and showed more at the full sharpness. The clip now reaches a pixel past the edge.
 - New and shared: `scenery/pane.js`, a canvas no larger than what it holds. Star by Star's are made by it too.
+- The view draws back over four seconds and not three. The sharper rings came to a hair over the gate's limit as they passed, on Saturn at 1280 points: two flashes in a second, with 0.21 of a part near a third, where 0.2 is allowed. It was 0.18 before, and is 0.14 now. The full sweep, 391 cases, finds nothing else over one but Saturn on a wide screen.
 - `world-by-world` counts flashes on the stage as the browser lays it, and in the slow state. `worldbyworld` is off the list in `games-sharp.json`.
 
 ## Release tba-sharp-star-by-star: Star by Star as sharp as the screen (2026-12-26)
