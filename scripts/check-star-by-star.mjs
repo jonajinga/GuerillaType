@@ -46,6 +46,7 @@
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-star-by-star.mjs */
 import { chromium } from "./lib/gate-browser.mjs";
 import { counter } from "./lib/flash.mjs";
+import { pictureOf } from "./lib/stage-picture.mjs";
 import { pathToFileURL, fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 import { readFileSync } from "node:fs";
@@ -241,7 +242,7 @@ if (B) {
       const box = document.createElement("div"); box.style.cssText = `position:fixed;left:0;top:0;width:${w}px;height:${h}px;z-index:9999`; document.body.append(box); const sky = createHeavens(box, { reduced: true }), bad = []; let ground = null, n = 0; sky.resize(w, h);
       for (const con of Object.keys(COUNTS)) { await fetchFigure(con); const f = FIGURE[con], go = storyOf(con).lines.map(([l]) => f.stars.findIndex((v) => v[4] === l)); for (let d = -180; d < 180; d += 12) {
         sky.open(f, go, (d * Math.PI) / 180);
-        if (!ground) { sky.step(0.016); const k = document.createElement("canvas"); k.width = w; k.height = h; const g = k.getContext("2d"); g.drawImage(sky.canvases[3], 0, 0, w, h); const e = g.getImageData(0, 0, w, h).data; ground = Array.from({ length: w }, (_, x) => { for (let y = 0; y < h; y++) if (e[(y * w + x) * 4 + 3] > 100) return y; return h; }); }
+        if (!ground) { sky.step(0.016); const k = document.createElement("canvas"); k.width = w; k.height = h; const g = k.getContext("2d"); const f = sky.front; g.drawImage(f, 0, new DOMMatrix(f.style.transform).f, w, parseFloat(f.style.height)); const e = g.getImageData(0, 0, w, h).data; ground = Array.from({ length: w }, (_, x) => { for (let y = 0; y < h; y++) if (e[(y * w + x) * 4 + 3] > 100) return y; return h; }); }
         n++; if (sky.outline.some(([x, y]) => x < 0 || x > w || y < 0 || y > ground[Math.min(w - 1, Math.max(0, Math.round(x)))])) bad.push(`${con} ${d}`);
       } }
       return { n, bad, crest: Math.min(...ground) };
@@ -271,11 +272,11 @@ if (B) {
        FLASH=all npm run star-by-star             every size, speed and hour
        FLASH="CMa 1440 640 130 dark" npm run star-by-star */
   const flash = async (what) => {
-    const [con, w, h, wpm, hour] = what.split(" ").map((v, i) => (i && i < 4 ? Number(v) : v));
+    const slow = / slow$/.test(what), [con, w, h, wpm, hour] = what.split(" ").map((v, i) => (i && i < 4 ? Number(v) : v));
     const p = await open({ width: w, height: h + 100 }, con), base = `${B}/assets/js/games/`, z = 8;
-    const r = await p.evaluate(async ([con, w, h, wpm, hour, z, base, src]) => {
-      window.__ttFullShow = true;
-      const counter = (0, eval)(`(${src})`), { createHeavens } = await import(`${base}constellations-sky.js`), { fetchFigure, storyOf } = await import(`${base}constellations-figures.js`), { FIGURE } = await import(`${base}constellation-field.js`), { telling, fold } = await import(`${base}constellations-rules.js`);
+    const r = await p.evaluate(async ([con, w, h, wpm, hour, z, base, src, pic, slow]) => {
+      if (slow) window.__ttSlowShow = 4; else window.__ttFullShow = true;
+      const counter = (0, eval)(`(${src})`), { createHeavens } = await import(`${base}constellations-sky.js`), { fetchFigure, storyOf } = await import(`${base}constellations-figures.js`), { FIGURE } = await import(`${base}constellation-field.js`), seen = (0, eval)(`(${pic})`), { telling, fold } = await import(`${base}constellations-rules.js`);
       const box = document.createElement("div"); box.style.cssText = `position:fixed;left:0;top:0;width:${w}px;height:${h}px;z-index:9999`; document.body.append(box);
       await fetchFigure(con); const st = storyOf(con), f = FIGURE[con], sky = createHeavens(box, {}), g = telling(st), cw = Math.round(w / z), ch = Math.round(h / z), c = document.createElement("canvas"); c.width = cw; c.height = ch; const x = c.getContext("2d", { willReadFrequently: true }), n = counter(cw, ch, z);
       sky.open(f, st.lines.map(([l]) => f.stars.findIndex((v) => v[4] === l))); if (hour !== "dark") sky.light(hour === "dusk" ? 0.5 : 0.78);
@@ -283,18 +284,18 @@ if (B) {
       while (tail < 8) {
         t += 1 / 60;
         if (g.state.done) tail += 1 / 60; else while (t >= due && !g.state.done) { due += gap * (0.75 + rand() * 0.5); const s = g.state, l = s.line, res = g.key(fold(g.want())); if (res === "star" || res === "whole") { sky.place(1); if (res === "whole") sky.finish(); } else { sky.lift(s.at / s.lines[l].length); if (res === "word") sky.word(); } }
-        sky.step(1 / 60); for (const v of sky.canvases) x.drawImage(v, 0, 0, cw, ch); n.see(x.getImageData(0, 0, cw, ch).data, t);
+        sky.step(1 / 60); seen(box, x, 1 / z); n.see(x.getImageData(0, 0, cw, ch).data, t);
         if (++frames % 120 === 0) await new Promise((d) => setTimeout(d));
       }
       return { ...n.sum(t), calm: sky.calm };
-    }, [con, w, h, wpm, hour, z, base, counter.toString()]);
+    }, [con, w, h, wpm, hour, z, base, counter.toString(), pictureOf.toString(), slow]);
     const near = (v) => v.most > 2 || (v.most === 2 && v.next > 0.2);
-    chk(!near(r.light) && !near(r.red) && r.calm === 0, `9. ${con}, ${w} by ${h}, ${wpm} wpm, ${hour}: ${Math.max(r.light.most, r.red.most)} flashes at most in a second, with nothing left out`, `${r.light.next} of a part goes through one more, at ${r.light.at} s; red ${r.red.most}, ${r.red.next}${r.calm ? "; THE SKY WAS LIGHTENED" : ""}`); await p.context().close();
+    chk(!near(r.light) && !near(r.red) && r.calm === (slow ? 4 : 0), `9. ${con}, ${w} by ${h}, ${wpm} wpm, ${hour}: ${Math.max(r.light.most, r.red.most)} flashes at most in a second, ${slow ? "on a slow device" : "with nothing left out"}`, `${r.light.next} of a part goes through one more, at ${r.light.at} s; red ${r.red.most}, ${r.red.next}${slow || !r.calm ? "" : "; THE SKY WAS LIGHTENED"}`); await p.context().close();
   };
   const SIZES = [[390, 610], [768, 700], [1280, 640], [1440, 640]], every = (cons, speeds, hours) => cons.flatMap((c) => SIZES.flatMap(([w, h]) => speeds.flatMap((s) => hours.map((o) => `${c} ${w} ${h} ${s} ${o}`))));
   /* Slowly, a firework is by itself, so the short figures stand for all. */
-  const ALL_FLASHES = [...every(STORIES.map((s) => s.con), [130, 180], ["dark"]), ...every(["Cru", "Cas", "Ari", "Del", "CrB", "CMa"], [25, 60], ["dark"]), ...every(["CMa", "Del", "Per", "Cru"], [60, 180], ["dusk", "dawn"])];
-  const FLASHES = !process.env.FLASH ? ["CMa 1440 640 180 dark", "Cru 390 610 60 dusk"] : process.env.FLASH === "all" ? ALL_FLASHES : process.env.FLASH.split(",");
+  const ALL_FLASHES = [...every(STORIES.map((s) => s.con), [130, 180], ["dark"]), ...every(["Cru", "Cas", "Ari", "Del", "CrB", "CMa"], [25, 60], ["dark"]), ...every(["CMa", "Del", "Per", "Cru"], [60, 180], ["dusk", "dawn"]), ...every(["CMa", "Del", "Per", "Cru"], [60, 180], ["dark slow"])];
+  const FLASHES = !process.env.FLASH ? ["CMa 1440 640 180 dark", "Cru 390 610 60 dusk", "CMa 1440 640 180 dark slow"] : process.env.FLASH === "all" ? ALL_FLASHES : process.env.FLASH.split(",");
 
   /* A visit brings only the figures it wants, and one that does not come is
      said and another offered. */

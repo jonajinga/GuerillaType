@@ -2,6 +2,16 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba-sharp-star-by-star: Star by Star as sharp as the screen (2026-12-26)
+
+- `constellations-sky.js` drew five sheets as large as the stage, at two pixels to the point at most, and at 1.25 on a slow device for the rest of the visit, with its bursts at 0.75. Now each thing has a canvas no larger than it needs. The sky behind, each star, the ring, the rocket with its tail, and the finished picture are at the screen's own ratio, up to 3; the bursts are at 2; the hill is a band at the foot, at the screen's ratio. A slow device keeps 1.5 or more for everything.
+- The one passage where a slow device is softer than that is by choice: while the finished picture comes out of the dark, for 1.9 seconds, it is laid from a smaller copy, and it is sharp when it has come.
+- Timed by turns with the old one, 393 points wide at 3, with no graphics chip. From a key to the picture that shows it, at the median: 15 ms against 17 at full speed, 16 against 22 at four times slower, 17 against 27 at six, 20 against 31 at eight. The slowest twentieth is level or better, but for eight times slower, 41 against 36. Frames of the browser in a second are 57 against 60 at four times slower and 50 against 59 at eight; the old one left every second frame undrawn there, keys and all.
+- **The finish no longer stops.** The figure's plate was cut in one stroke when the last star was placed: 200 ms at four times slower, 400 at eight. `plateBits()` in `constellations-draw.js` cuts it a body at a time while the lines are typed, and paints only the room each body takes. The longest frame at the end is now 33 ms and 83.
+- **The hill was the cost.** It is painted a few pieces in a frame, on whichever of two canvases is out of sight, by the engine's own `parts()`.
+- Shared files, additions only: `scenery/engine.js` takes `top`, for a canvas that is a band of the stage; `fx/shell-sky.js` takes `dots`, the caller's own ratio, has `frame()`, a canvas as large as what is open, and wipes an empty sky once and not in every frame, for the best show and Fireworks too; `scripts/lib/stage-picture.mjs` keeps to a box that hides what is outside it.
+- `star-by-star` counts flashes on the stage as the browser lays it, and in the slow state too (`__ttSlowShow`). `starbystar` is off the list in `games-sharp.json`.
+
 ## Release 1022: your own body in four games (2026-12-26)
 
 - The fourth release of `plans/gorilla-body.md`: the body in the games where the whole figure faces us all the time, Skyline Guard, Catch the Word, Punctuation Storm, and Ciphers. The player's own figure only. Keep the Fire and Tug of War wait for the side body, and Boss Battle for its own session's branch.
