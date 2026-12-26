@@ -27,5 +27,7 @@ Verdict on each of the 20: sound.
 - lf-oceans-0018, Mountains few have seen: sound.
 - lf-oceans-0031, Set adrift: sound.
 
+**Do not mend lf-oceans-0028 back to its page.** The page, NOAA's on the tides, says of the moon that "its gravitational pull is about twice as strong as that of the sun". That is wrong. The sun's pull on the Earth is about 179 times the moon's. What the moon does about twice as strongly is raise tides, because a tide comes of the difference in pull between the near side of the Earth and the far, and the moon is so much nearer. The encyclopedia says so (its article on the tide), and the fact was changed to agree with it on December 26, 2026.
+
 Signed off: 2026-12-22
 Faults in the sample of 20: 0
