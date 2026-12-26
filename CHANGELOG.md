@@ -2,6 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release TBA (typing past the end): a letter is no shortcut while you type on (2026-12-26)
+
+- The results card's guard lets go after 2.5 seconds at most. A person still typing then could strike P or R in a word and be taken to Play or to a race, and / or ? opened a window. On the card a one-key shortcut now waits for a second with nothing typed (`typingOn` in `shortcuts.js`). Found because the coach gate, which types on past the end, stopped with accounts now and then.
+- `results-guard` types on for 3.6 seconds and then strikes a ?, and proves that the shortcuts come back after a pause.
+
 ## Release 1056: the end of a run comes after its start (2026-12-26)
 
 - `/` and `/practice/` asked for 282 scripts, 648 KB as sent, before the engine could start. What only the end of a run needs is now one part, `pages/practice-end.js`, asked for once the engine runs: 235 scripts, 520 KB (`plans/front-page-speed.md`, step 1). The plan reckoned 218; the depot and a few others are wanted at the start by something else, and stay.
