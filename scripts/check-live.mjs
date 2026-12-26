@@ -2218,6 +2218,8 @@ async function browserHalf() {
             chk(!off.before.road && off.before.strip && off.ended, "with The road in a race turned off, the strip stands as it did", JSON.stringify(off.before));
             /* A device that saves data: held by the rule's own line. */
             chk(/const lean = !!\(navigator\.connection && navigator\.connection\.saveData\);\s+let road = trackPrefs\.raceRoad !== false && !lean/.test(lr), "a device that asks to save data is given the strip");
+            /* The road's races each took a sign-in link; the sections after this one have the day's count afresh. */
+            wr(["d1", "execute", "guerillatype", "--local", "--persist-to", stateDir, "--command", "DELETE FROM mail_networks"]);
           }
           console.log("  The open track");
           {
