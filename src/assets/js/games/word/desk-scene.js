@@ -8,7 +8,8 @@ import { TAU } from "../scenery/kit.js";
 
 export function openDesk(box, { dark = false, reduced = false } = {}) {
   const st = createStage(box, { place: (o) => ({ ...deskPlace(dark)(o), after: (g, paint) => { const q = room(o.half, o.H); paintDesk(g, paint, q, o.half, o.H, 1); pile(g); } }), reduced }), k = st.k, T = 212, lit = "#ffbf6a";
-  const me = { sit: gorilla(T, { view: "front", lit }), up: gorilla(T, { view: "front", pose: "throw", lit }), glad: gorilla(T, { view: "front", pose: "throw", face: "grin", lit }) };
+  /* The green lamp stands on the desk to the right: its warmth along that side. */
+  const me = { sit: gorilla(T, { view: "front", lit, litFrom: "right" }), up: gorilla(T, { view: "front", pose: "throw", lit, litFrom: "right" }), glad: gorilla(T, { view: "front", pose: "throw", face: "grin", lit, litFrom: "right" }) };
   const win = st.layer(), pane = st.patch(), sit = st.layer(), alive = st.patch(), fore = st.layer(); let r = room(200, 700), t = 0, fires, read, nod, done, piled, barsWere = "";
   function reset() { fires = 0; read = -9; nod = 0; done = null; piled = 0;  st.forget(); }
   reset();

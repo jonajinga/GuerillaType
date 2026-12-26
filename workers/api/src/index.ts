@@ -751,9 +751,12 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "POST" && pathname === "/comp") return competitions.make(request, env, ctx);
   // Guests in a competition, and one made with no account. See src/comp/guests.ts.
   if (m === "POST" && pathname === "/comp/guest-make") return compGuests.guestMake(request, env);
-  if (m === "POST" && /^\/comp\/[^/]+\/guest-ticket$/.test(pathname)) return compGuests.guestTicket(request, env, decodeURIComponent(pathname.split("/")[2]!));
-  if (m === "POST" && /^\/comp\/[^/]+\/guest-run$/.test(pathname)) return compGuests.guestRun(request, env, decodeURIComponent(pathname.split("/")[2]!));
-  if (m === "POST" && /^\/comp\/[^/]+\/leave$/.test(pathname)) return competitions.leave(request, env, ctx, decodeURIComponent(pathname.split("/")[2]!));
+  const compTicket = match(pathname, "/comp/:code/guest-ticket");
+  if (m === "POST" && compTicket) return compGuests.guestTicket(request, env, compTicket.code!);
+  const compRun = match(pathname, "/comp/:code/guest-run");
+  if (m === "POST" && compRun) return compGuests.guestRun(request, env, compRun.code!);
+  const compLeave = match(pathname, "/comp/:code/leave");
+  if (m === "POST" && compLeave) return competitions.leave(request, env, ctx, compLeave.code!);
   // What a code is, for the page behind /d/<code>. See src/live/codes.ts.
   if (pathname.startsWith("/codes/")) {
     const codesResponse = await codes.route(request, env, ctx, pathname);

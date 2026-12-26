@@ -84,9 +84,11 @@ export function createKeeper(figureOf, { view = "front", crop = "whole", came = 
     if (Math.abs(size - px) > 1) { kept.clear(); px = size; }
     let f = kept.get(face); if (f) return f.ready ? f : null;
     f = { ready: false }; kept.set(face, f);
-    const made = figureOf({ view, crop, face, pose: "sit" }); if (!made) return null; const im = new Image(), k = size / made.box[3];
+    /* The whole figure from the front is the player's own body, in a frame that holds every build and what it wears (og/figure.js). It is mostly room, so it is kept taller, and the body stands as tall as the old figure sat. */
+    const made = figureOf({ view, crop, face, pose: "sit", ...(view === "front" && crop === "whole" ? { frame: true } : {}) }); if (!made) return null; const framed = !!made.grow, im = new Image(), k = (size * (made.grow || 1)) / made.box[3];
     /* Room over the head and at the sides for a tall hat, antlers, or a flag. */
-    const [bx, by, bw, bh] = crop === "whole" ? [made.box[0] - 50, made.box[1] - 90, made.box[2] + 100, made.box[3] + 90] : made.box, svg = made.svg.replace(/viewBox="[^"]*" width="[^"]*" height="[^"]*"/, `viewBox="${bx} ${by} ${bw} ${bh}" width="${Math.ceil(bw * k)}" height="${Math.ceil(bh * k)}"`);
+    /* A framed figure is cut to its own room in the frame (made.fit), so that the pictures kept, and made anew at each lean, are no larger than the body needs. */
+    const [bx, by, bw, bh] = framed && made.fit ? made.fit : crop === "whole" ? [made.box[0] - 50, made.box[1] - 90, made.box[2] + 100, made.box[3] + 90] : made.box, svg = made.svg.replace(/viewBox="[^"]*" width="[^"]*" height="[^"]*"/, `viewBox="${bx} ${by} ${bw} ${bh}" width="${Math.ceil(bw * k)}" height="${Math.ceil(bh * k)}"`);
     im.onload = () => { const mk = (fill) => { const o = canvas(bw * k, bh * k), q = o.getContext("2d"); q.drawImage(im, 0, 0, o.width, o.height); if (fill) { q.globalCompositeOperation = "source-in"; q.fillStyle = fill; q.fillRect(0, 0, o.width, o.height); } return o; }; Object.assign(f, { ready: true, made: new Map(), pic: mk(), rim: mk("#ffd9a0"), cool: mk("#9fc0ff"), w: bw * k, h: bh * k, fx: (made.points.feet[0] - bx) * k, fy: (made.points.feet[1] - by) * k }); if (came) came(); };
     im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
     return null;
@@ -114,6 +116,22 @@ export function plate(g, b, text, done, on, k, { fs, faint = false, shake = 0 })
   const a = L.slice(0, done).join(""), z = L.slice(done).join(""), ty = b.y + b.h / 2 + 1; let tx = x + (b.w - g.measureText(text).width) / 2;
   if (a) { g.fillStyle = k.soft; g.fillText(a, tx, ty); const dw = g.measureText(a).width; g.fillStyle = k.on; g.fillRect(tx, ty + fs * 0.52, dw, 2.4); tx += dw; }
   g.fillStyle = k.ink; g.fillText(z, tx, ty);
+}
+
+/* One plate on a small canvas of its own, over the stage: what a key changes,
+   seen in the frame after it, while the large sheet waits for the next. */
+export function createCap(box) {
+  const cv = document.createElement("canvas"), g = cv.getContext("2d"), PAD = 10; let up = false;
+  cv.setAttribute("aria-hidden", "true"); cv.dataset.sharp = "near"; cv.dataset.is = "plate"; cv.style.cssText = "position:absolute;inset:auto;left:0;top:0;visibility:hidden;pointer-events:none"; cv.width = cv.height = 1;
+  return {
+    show(o, look, fs, shake) {
+      const k = Math.min(3, window.devicePixelRatio || 1), b = o.box, w = Math.ceil((b.w + PAD * 2) * k), h = Math.ceil((b.h + PAD * 2) * k); if (!cv.parentNode) box.append(cv);
+      if (cv.width < w || cv.height < h) { cv.width = Math.max(w, cv.width); cv.height = Math.max(h, cv.height); cv.style.width = cv.width / k + "px"; cv.style.height = cv.height / k + "px"; } else { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); }
+      g.setTransform(k, 0, 0, k, (PAD - b.x) * k, (PAD - b.y) * k); plate(g, b, o.text, o.typed, true, look, { fs, faint: o.spent, shake }); cv.style.transform = `translate(${b.x - PAD}px,${b.y - PAD}px)`; if (!up) cv.style.visibility = "visible"; up = true;
+    },
+    hide() { if (up) cv.style.visibility = "hidden"; up = false; },
+    remove() { cv.remove(); },
+  };
 }
 
 /* A letter with its shade, kept as a picture: a word throws the same few. */

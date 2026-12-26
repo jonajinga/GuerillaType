@@ -193,6 +193,12 @@
   ],
   "commit": "734fb8ed52baf3868a142007aa879a986b601658"
  },
+ "a-hungarian-nabob": {
+  "paras": [
+   "In the 1820s John Kárpáthy, an old squire of huge size and huge wealth, keeps jesters, bears, and gypsies, and has a nephew who can hardly wait for him to die and leave it all. So he marries a poor girl, to spoil the nephew’s hopes, and finds that he has something to live for. It gives the old Hungary at the top of its voice."
+  ],
+  "ours": true
+ },
  "a-journal-of-the-plague-year": {
   "paras": [
    "The Plague is a disease that has a long and tragic history alongside humanity’s development of tightly packed cities. <i>A Journal of a Plague Year</i> is a first-person narrative account of London’s last great plague outbreak in 1665, which killed an estimated 100,000 people in just 18 months.",
@@ -883,6 +889,12 @@
   ],
   "commit": "403da45b1e345b287830c02263a5d988e4a99685"
  },
+ "arne": {
+  "paras": [
+   "Arne is the son of a fiddler who drinks and is cruel to his wife. He makes songs, and dreams of what lies over the high mountains, and his mother is so afraid that he will leave that she hides the letters that come for him. Six short tales of the Norwegian farms and forests come after it, and one is the well-known story The Father."
+  ],
+  "ours": true
+ },
  "around-the-world-eighty-days": {
   "paras": [
    "Jules Verne’s most-acclaimed novel remains a cultural cornerstone to this day. The story of Phileas Fogg’s spectacular journey by then-novel technologies is a fast-paced, colorful, and thoroughly enjoyable portrait of the British empire at the height of its power.",
@@ -913,6 +925,12 @@
    "Though Dr. Lionel Giles was not the first to translate Sun Tzu into English, he was the first to do so in a systematic and scholarly manner. His translation was unequaled until the mid-20th century, and remains relevant today due to his copious notes."
   ],
   "commit": "995fe956468cb2a6cbc659143192957e2a7952fe"
+ },
+ "artists-wives": {
+  "paras": [
+   "Ought an artist to marry? A painter and a poet argue it out over their cigars, and then come a dozen cases. One man weds a peasant beauty from Rome, whose temper is as strong as her stew. Two singers marry and are soon counting each other’s applause. Daudet is not fair to the wives, nor very kind to the artists."
+  ],
+  "ours": true
  },
  "as-a-man-thinketh": {
   "paras": [
@@ -950,6 +968,12 @@
   ],
   "commit": "d6b70d931179823233d4e9b9b3431f12a380ba90"
  },
+ "asmodeus": {
+  "paras": [
+   "A student climbs in at a garret window in Madrid and lets a small lame devil out of a bottle. To thank him, Asmodeus carries him to the top of a church, lifts off all the roofs of the city, and tells him what the people in the rooms are doing, and why. What they are doing does them little credit."
+  ],
+  "ours": true
+ },
  "aspects-of-the-novel": {
   "paras": [
    "“I am annoyed when people laugh at me for loving <i>The Swiss Family Robinson</i>, and I hope that I have annoyed some of you over Scott!” Anyone attempting an analysis and evaluation of novels inevitably runs the risk of upsetting those with different literary tastes. E. M. Forster, in his 1927 Clark Lectures, embraced this challenge in this personal yet seminal account of the English novel.",
@@ -982,6 +1006,12 @@
  "atala": {
   "paras": [
    "An old blind man of the Natchez tells a Frenchman what happened when he was young. He was a prisoner, tied to a stake, and the chief’s daughter cut him loose. They fled together through the forests of America, she a Christian with a vow that she would not explain. France had read nothing like it."
+  ],
+  "ours": true
+ },
+ "atlantida": {
+  "paras": [
+   "Two French officers ride into the Sahara, and only one of them comes out. Behind the mountains is Antinea, the last queen of Atlantis, to whom men are brought from the desert. Each one has died of love for her, and stands in a hall of red marble with a number and a label. The man who came out tells it, and wishes to go back."
   ],
   "ours": true
  },
@@ -1303,12 +1333,24 @@
   ],
   "ours": true
  },
+ "brazilian-tales": {
+  "paras": [
+   "Six stories by four Brazilians, chosen and put into English by Isaac Goldberg. A man paid to nurse a hateful old colonel tells what happened one night. Another, who is in love with a friend’s wife, stops on his way to them to have his fortune told, and is told that all is well."
+  ],
+  "ours": true
+ },
  "brewsters-millions": {
   "paras": [
    "Twenty-five-year old Montgomery Brewster, after being orphaned at a young age, was taken under the wing of his elderly and extremely rich grandfather. So it’s not a total surprise to Monty that after receiving the news of his grandfather’s death, he finds himself richer to the tune of a million dollars. What <i>is</i> surprising, however, is a letter from attorneys Grant &amp; Ripley with notification of a second and dramatically larger legacy, this time from an uncle he had completely forgotten about. Even more surprising is the condition attached: he’ll only receive this fortune if he can be absolutely penniless within the year.",
    "<i>Brewster’s Millions</i> was George Barr McCutcheon’s second novel, but today it’s perhaps better known as the story behind many film and stage adaptions. The story of a rich young man vying for even greater riches is perhaps more aligned with the Gilded Age than the eras that followed, but the situations Monty finds himself in retain their inherent comedy."
   ],
   "commit": "c301c0c0c334c238e1bdd9e04c38fbd43ba9f08f"
+ },
+ "brigadier-frederick": {
+  "paras": [
+   "Frederick is an old forest keeper of the Vosges who asks for nothing but his woods, his daughter, and his pipe. In 1870 the Prussians take Alsace, and he is told to swear an oath to them or go. He tells the story himself, some years after, without raising his voice. A second and shorter tale, The Dean’s Watch, is of a murder."
+  ],
+  "ours": true
  },
  "brigadier-gerard-stories": {
   "paras": [
@@ -2037,6 +2079,12 @@
   ],
   "ours": true
  },
+ "diaries-of-court-ladies-of-old-japan": {
+  "paras": [
+   "Three women wrote these diaries a thousand years ago. One, whose name is lost, longed as a girl to read all of The Tale of Genji. One had written it, and here says what she thinks of the other ladies at court. The third tells of a prince who sends her a branch of orange blossom, and of the poems that go back and forth by night."
+  ],
+  "ours": true
+ },
  "dick-sands-the-boy-captain": {
   "paras": [
    "After an accident on board a whaling ship the captain is lost at sea, making the fifteen-year-old apprentice Dick Sands the acting captain. Through traitorous scheming by the ship’s cook, and bad weather, the ship is blown from the South Pacific around Cape Horn and onto the west coast of Africa. Dick continues to lead the survivors through various trials among the slave traders of Angola.",
@@ -2442,6 +2490,12 @@
   ],
   "ours": true
  },
+ "essays-and-dialogues": {
+  "paras": [
+   "Fashion tells Death that they are sisters. Nature, met in the desert as a giant woman, says to a man from Iceland that she never gave a thought to his happiness. A goblin and a gnome find that mankind has died out and that nothing is the worse for it. Leopardi was ill all his life, and as clear as cold water."
+  ],
+  "ours": true
+ },
  "essays-malatesta": {
   "paras": [
    "Active in the late 19th and early 20th centuries, Errico Malatesta was a leader in the Italian anarchist movement. A prolific theoretician and propagandist, Malatesta outlined his anarchist views in articles and pamphlets like “Anarchy,” in which he defines anarchy as “society without government,” a situation that will equate to “complete liberty with complete solidarity.” Besides addressing general theoretical issues in his essays, Malatesta also commentated on contemporary events of his lifetime like World War I, during which he penned articles like “Pro-Government Anarchists” criticizing fellow anarchists who took the side of the Entente against the German-led Central Powers."
@@ -2567,6 +2621,12 @@
    "Gabriel Oak, the faithful man and aspiring farmer; Bathsheba Everdene, the young and independent lady farmer; William Boldwood, the lonely neighbour; and Sergeant Troy, the dashing military man, all lead intertwined lives which are full of love and loss."
   ],
   "commit": "5c52cc20577bc0935777d8ba481916f1d6c45b95"
+ },
+ "farewell-love": {
+  "paras": [
+   "Anna Acquaviva, rich, young, and an orphan, loves a poor man who loves her a good deal less. Later she loves her guardian, Cesare Dias, who is cold, correct, and tired of feeling. He tells her plainly that he has nothing to give her. She is one of those who cannot believe it, and Serao does not spare her."
+  ],
+  "ours": true
  },
  "father-and-son": {
   "paras": [
@@ -2886,6 +2946,12 @@
    "Agatha Christie, already famous for her Poirot crime stories among others, had determined that a pen name would give her the freedom to pursue other types of literature. <i>Giant’s Bread</i>, originally published in 1930 under the name of Mary Westmacott, was the first of six of these non-crime novels. The press, while stymied over which author had adopted the pen name, were enthusiastic, praising in particular the characterizations."
   ],
   "commit": "ab9983410101cbb62a5c2c85bfa0681ad82e02ad"
+ },
+ "giants-in-the-earth": {
+  "paras": [
+   "In 1873 Per Hansa and his wife Beret, who come from Norway, drive an ox wagon out onto the empty prairie of Dakota. He is never so happy as when he is building. She looks for something to hide behind, and there is nothing. Locusts come, and winters, and what is the making of him slowly undoes her."
+  ],
+  "ours": true
  },
  "gil-blas": {
   "paras": [
@@ -4046,6 +4112,12 @@
   ],
   "commit": "ad98331228a88d2d8306943d50166d021d49eec9"
  },
+ "la-gaviota": {
+  "paras": [
+   "The name means the sea gull, and they give it to Marisalada, a fisherman’s daughter who has a wild temper and a wonderful voice. A German surgeon cures her, teaches her, and marries her. A duke takes them to Seville and Madrid, where she becomes a famous singer, and where there is a bullfighter."
+  ],
+  "ours": true
+ },
  "lad-a-dog": {
   "paras": [
    "Lad was a collie who lived with the Terhunes in New Jersey, and these stories are about him. He fights for his mate, finds his way home from New York with a muzzle on, and keeps guard over a child who cannot walk. The author loved him past all reason, and says so. An afterword tells which parts are true."
@@ -4572,6 +4644,12 @@
   ],
   "commit": "b94c32f18e1626bfdae0d59fadf25dcf51a892d0"
  },
+ "major-frank": {
+  "paras": [
+   "Leopold will come into a fortune if he marries a cousin whom he has never seen. The country people call her Major Frank, for she rides, swears, and fights with everyone who calls at her grandfather’s ruined house. He goes to look at her, and says nothing about the will, which is a mistake."
+  ],
+  "ours": true
+ },
  "malleus-maleficarum": {
   "paras": [
    "<i>Malleus Maleficarum</i>, often translated as <i>The Hammer of Witches</i>, is a treatise on witchcraft by Heinrich Kramer published in 1486. At that time, witchcraft was not widely believed to be real, and prosecutions were rare. Many churchmen considered it to be a fairly harmless superstition and any actual punishment was light. Kramer felt the danger from witches must be taken more seriously, and so he responded with this manual on witch hunting.",
@@ -4734,6 +4812,12 @@
    "May Sinclair was the pen name of Mary Amelia St. Clair, a pioneer of modernist poetry and prose, with the autobiographical <i>Mary Olivier: A Life</i> being a particular example of the latter."
   ],
   "commit": "55db6c6a43102b5eebb331b0b9892196e4121b29"
+ },
+ "mashi": {
+  "paras": [
+   "Fourteen stories from Bengal. A dying young man wants his wife beside him, and the aunt who brought him up must keep telling him why she does not come. A girl who cannot speak has two cows for friends. A village postmaster teaches an orphan to read, and then goes home to the city without her."
+  ],
+  "ours": true
  },
  "master-flea": {
   "paras": [
@@ -5050,6 +5134,12 @@
    "This edition of <i>Moribund Society and Anarchy</i> was translated in 1899 by Voltairine de Cleyre, a notable American anarchist author and theorist in her own right."
   ],
   "commit": "5a74e81345b6339caa5e9bd9eb9a3388c3c54229"
+ },
+ "morrina": {
+  "paras": [
+   "Morriña is the homesickness of people from Galicia. A widow of that country, living in Madrid, takes a Galician girl into her house because she likes to hear her speak. The girl is quiet and well mannered, and will not say who her father was. The widow has a son who is a student, and thinks of everything but that until too late."
+  ],
+  "ours": true
  },
  "mosses-from-an-old-manse": {
   "paras": [
@@ -5435,6 +5525,12 @@
   ],
   "commit": "106f888cf65f98c8e097bb07f11f5af0d9cb7f36"
  },
+ "norse-tales-and-sketches": {
+  "paras": [
+   "A dinner, a dog named Trofast who has cutlets for his breakfast, a servant girl at a lonely inn, and ships that lie waiting for a wind. Kielland says what he sees and lets the reader be angry. The last pieces are of old dances and of autumn, and there he forgets the rich and the poor and writes about the weather."
+  ],
+  "ours": true
+ },
  "north-and-south": {
   "paras": [
    "By the mid-nineteenth century, the transition of textile production in England from a cottage craft to mechanized factories was complete. Still, the effects of the industrial revolution remain distant from the idyllic rural parish in the New Forest where Margaret Hale grows up. But with her father’s crisis of conscience in ministry, the country lanes of Hampshire give way to the crowded urban streets of the industrial North of England. Mr. Hale’s new role as a private tutor brings Margaret into contact not only with her father’s favorite student—one of the “masters” of a factory—but also leads to her meeting, and caring for, the poor families of factory workers.",
@@ -5567,6 +5663,12 @@
   ],
   "commit": "f6b964c3679aa15b4770afebe0e41381953b8e1b"
  },
+ "old-french-fairy-tales": {
+  "paras": [
+   "Five long tales. Blondine is driven by her greedy little page into the Forest of Lilacs, from which no one comes back, and is taken in by a white hind and a white cat. A small boy climbs a mountain for a plant that will cure his mother. Rosalie is told not to open a little house in the garden. A boy called Ourson is covered with fur."
+  ],
+  "ours": true
+ },
  "old-indian-legends": {
   "paras": [
    "<i>Old Indian Legends</i> is a collection of Dakota legends, retold by the 19th and early 20th-century Dakota author Zitkála-Šá. The collection was compiled in 1901 when Zitkála-Šá returned to her birthplace in the Yankton reservation to take care of her mother, after she had spent several years in the assimilationist Indian residential school system, both as a student and as an educator. While taking care of her mother, she gathered traditional tales from Dakota storytellers which were retold in English for <i>Old Indian Legends</i>. The stories revolve around various spirits and heroes from Dakota myth, especially Iktomi, a shapeshifting spider trickster."
@@ -5576,6 +5678,12 @@
  "old-mortality": {
   "paras": [
    "In 1679 the Covenanters of the west of Scotland rise against the king’s church and the king’s dragoons. Henry Morton gives a night’s lodging to a man who has just killed an archbishop, and is drawn in. He can see what is just and what is mad on each side, which is a dangerous thing to see in a war."
+  ],
+  "ours": true
+ },
+ "old-people-and-the-things-that-pass": {
+  "paras": [
+   "Ottilie is ninety-seven, and Takma, who was her lover, is ninety-three. They sit together by a window in The Hague and wait for the thing to pass, for sixty years ago in the Indies there was a murder. They think that no one knows. The children, who are old themselves, know more than they say."
   ],
   "ours": true
  },
@@ -5704,6 +5812,12 @@
  "on-war": {
   "paras": [
    "Clausewitz fought Napoleon and spent the rest of his life thinking about it. War, he says, is a continuation of politics by other means. It is the province of chance, and in it the simplest thing is hard. His widow printed what he left, which he had not finished revising."
+  ],
+  "ours": true
+ },
+ "one-of-cleopatras-nights": {
+  "paras": [
+   "Six tales of beautiful women who are mostly dead. A young priest loves Clarimonde, who drinks a drop of his blood at a time. A young traveler in Pompeii walks out one night into the living town. A man buys a mummy’s foot for a paperweight, and the princess comes to ask for it. The English is by Lafcadio Hearn."
   ],
   "ours": true
  },
@@ -5973,6 +6087,12 @@
  "peter-schlemihl": {
   "paras": [
    "A man in a gray coat rolls up Peter Schlemihl’s shadow, puts it in his pocket, and gives him a purse that is never empty. Peter soon finds that people will forgive a rich man anything but having no shadow. The man in gray will sell it back, for something else."
+  ],
+  "ours": true
+ },
+ "petrarchs-secret": {
+  "paras": [
+   "Petrarch, the poet of Laura, calls up Saint Augustine and lets himself be scolded for three days, while Truth sits by and listens. Is he unhappy because he wishes to be? Is it Laura’s soul he loves, or fame? He gives the saint the better arguments and does not quite give in. He did not mean the book to be published."
   ],
   "ours": true
  },
@@ -6915,6 +7035,12 @@
   ],
   "commit": "8db578c63a8c01e499f03d7348fbf3224ba15564"
  },
+ "romantic-legends-of-spain": {
+  "paras": [
+   "A hunter follows a pair of green eyes into a fountain. A lady sends a man back to the haunted mountain on All Souls’ Night for a blue scarf that she has dropped. An organist who has died plays at the midnight Mass. Bécquer wrote these for newspapers, in poverty, and his friends made a book of them after his death at thirty-four."
+  ],
+  "ours": true
+ },
  "romeo-and-juliet": {
   "paras": [
    "Over four hundred years after it was first published, <i>Romeo and Juliet</i> remains one of Shakespeare’s most famous and most frequently performed plays. During the late 1500s many playwrights loved to base their plays off of Italian stories, and Shakespeare was no different; he was heavily influenced by the Italian tale “The Goodly History of the True and Constant Love of Romeo and Juliett.” Today <i>Romeo and Juliet</i> continues to spread its influence within literature and performing arts. It has been adapted into 24 operas, numerous films, a ballet, and has also been referenced in law. The play has entertained generations with its romance, deception, revenge, sword-fighting, creative verse, comedic relief, and tragic fate.",
@@ -7851,6 +7977,12 @@
   ],
   "commit": "7a10f2ded45f86aecca387b67f636a719f08c994"
  },
+ "siebenkas": {
+  "paras": [
+   "Siebenkäs, a poor man’s lawyer, writes satires at one end of the room while his good wife Lenette sweeps at the other, and each stroke of the broom goes through him. His friend Leibgeber, who is his double, has a plan: Siebenkäs shall die, be buried, and start again. The author puts in dreams, jokes, and anything else he likes."
+  ],
+  "ours": true
+ },
  "sign-of-four": {
   "paras": [
    "<i>The Sign of the Four</i>, initially titled just <i>The Sign of Four</i>, is the second of Doyle’s novels to feature the analytical detective Sherlock Holmes and his faithful companion and chronicler Dr. Watson. The action takes place not long after the events in <i>A Study in Scarlet</i>, the first Holmes novel, and that prior case is referred to frequently at the beginning of this one.",
@@ -8059,6 +8191,12 @@
   ],
   "ours": true
  },
+ "st-peters-umbrella": {
+  "paras": [
+   "A poor young priest is sent his baby sister to bring up, and sets her basket down on the veranda. When the rain is over he finds that someone has put an old red umbrella over her. The village decides that it was Saint Peter. The umbrella works wonders, and the parish grows rich. Meanwhile a young lawyer is hunting for his father’s fortune, which was hidden in the handle of an umbrella."
+  ],
+  "ours": true
+ },
  "stand-by-for-mars": {
   "paras": [
    "Inspired by Robert A. Heinlein’s 1948 novel <i>Space Cadet</i>, the Tom Corbett series started as a TV show in 1950. It stayed on the air for five years and, among other things, spawned a series of novels published by Grosset &amp; Dunlap. Written by unknown authors, they were published under the pseudonym Carey Rockwell, with Willy Ley (the TV show’s technical director) listed as technical advisor.",
@@ -8096,6 +8234,12 @@
    "In particular, the architecture of a society embodies specific values and encourages certain kinds of relationships between people. Mumford claims that mass-produced, mechanical architecture has led to an increasingly uniform urban society that has lost touch with nature and tends to minimize genuine human contact. The most visible effect of this are the sprawling suburbs and commuter lifestyle that were becoming increasingly larger and more common in the early twentieth century. Mumford concludes by imploring the need for a new, human-centered kind of architectural framework, including urban design, that could encourage a better, healthier, society."
   ],
   "commit": "ad3b5c2b2397f74d13bf905ac39c4ac631a8411d"
+ },
+ "stories-and-pictures": {
+  "paras": [
+   "Peretz wrote in Yiddish of the small towns of Poland. A rabbi is missed every Friday morning before the holy days, and his people say that he goes up to heaven. A doubter hides under his bed to see where he does go. There are poor wives here, scholars, matchmakers, and children who are cold, and he is on their side."
+  ],
+  "ours": true
  },
  "stories-from-tagore": {
   "paras": [
@@ -8227,6 +8371,12 @@
   ],
   "ours": true
  },
+ "sylvie": {
+  "paras": [
+   "A line in a newspaper sends a man out of Paris in the middle of the night to the village where he was a boy. There had been a dance on the grass there, with Sylvie, whom he knew, and Adrienne, whom he saw once and never forgot. He finds that Sylvie is now a glove maker and sings opera airs, and that he has come too late."
+  ],
+  "ours": true
+ },
  "sylvie-and-bruno": {
   "paras": [
    "In <i>Sylvie and Bruno</i>, the titular characters serve as the connection between the novel’s two settings: Outland, a fictional land in which the children’s father is the Warden, and the real world, Victorian England. After their father is betrayed by their uncle, the family leaves their home and travels to different places to meet interesting and unusual characters.",
@@ -8255,9 +8405,33 @@
   ],
   "ours": true
  },
+ "tales-of-the-caravan-inn-and-palace": {
+  "paras": [
+   "Merchants cross a desert, travelers sit up at night in an inn full of robbers, and slaves wait to be set free, and all of them tell stories. A caliph forgets the word that would change him back from a stork. Little Muck has slippers that run. A charcoal burner trades his heart for a stone one and for a great deal of gold."
+  ],
+  "ours": true
+ },
  "tales-of-the-punjab": {
   "paras": [
    "Steel lived in the Punjab for twenty years and sat with the village children while they told stories. Here are the Rat who trades a stick for a bride, the Lambikin in his drum, a Tiger who cannot see how he came to be in the cage, and Sir Buzz, who is a span high with a beard a span and a quarter long."
+  ],
+  "ours": true
+ },
+ "tales-of-the-samurai": {
+  "paras": [
+   "Eight stories of the knights of old Japan, as its storytellers gave them night after night to crowded halls. A lord wrestles, a boy will not betray his master, a man is tied to a cross before his own castle, and a woman avenges her betrothed. The author told them in English himself."
+  ],
+  "ours": true
+ },
+ "tales-of-two-countries-gorky": {
+  "paras": [
+   "The two countries are Italy and Russia. Gorky lived for years in exile on Capri, and in the Italian tales a tunnel is cut through the Alps, and a mother goes out to stop her own son from burning her city. The Russian tales are short, sour jokes about professors, poets, and liberals."
+  ],
+  "ours": true
+ },
+ "tales-of-two-countries-kielland": {
+  "paras": [
+   "The two countries are Norway and France. A rich lady on her way to a ball hears a hungry crowd outside her carriage and remembers that she was once of it. A wise old raven flies over a peat moor and thinks of what men have done to it. Kielland was a rich man himself, and wrote of his own kind with cold politeness."
   ],
   "ours": true
  },
@@ -8767,6 +8941,12 @@
   ],
   "commit": "141e3d29336cab3e662f2a7e960bfae7513ece83"
  },
+ "the-birch-and-the-star": {
+  "paras": [
+   "Two children carried off to a far country in time of war remember only that a birch tree stood in the yard at home, and that a star shone through its leaves, and they set out to walk back to it. The other stories are of Viggo, Beate, and an old soldier in Norway, and of a poor Finnish boy who does a kindness on the road."
+  ],
+  "ours": true
+ },
  "the-birds": {
   "paras": [
    "Two Athenians, lead by a crow and a jay sold to them as guides, have walked a long way away from their homeland because they’re fed up with its constant lawsuits. Finding the noble Epops, a talking hoopoe bird, they hatch a plan to join the birds in building a new city in the clouds where society will be better. The city, though, floating as it does in the sky, stops the smoke of the burnt sacrifices on the ground from reaching the gods in the heavens, and incurs their wrath.",
@@ -9005,6 +9185,12 @@
   ],
   "ours": true
  },
+ "the-cabin": {
+  "paras": [
+   "In the rich farmland around Valencia one field lies choked with weeds, because the neighbors have sworn that nobody shall work it. A tenant was ruined there and killed the landlord. Then Batiste, who has a wife, children, and an old horse, comes and starts to dig. Nobody in the fields will speak to him, and soon they do worse."
+  ],
+  "ours": true
+ },
  "the-canary-murder-case": {
   "paras": [
    "Philo Vance, the snobbish art collector who happens to be the longtime friend of District Attorney John Markham, once more finds himself drawn into a criminal investigation. Margaret Odell, the beautiful and talented theatrical singer nicknamed “The Canary,” has been strangled during the night, and from the very beginning there are signs that nothing in the case is quite what it appears to be. Accompanied once more by Sergeant Heath, the unlikely trio struggle to make sense of the evidence.",
@@ -9194,6 +9380,12 @@
    "<i>The City of God</i> is a wide-ranging book of history, apologetics, and political and moral philosophy. It also covers many important topics in theology, such as the problem of evil, and issues regarding free will, and divine omniscience and omnipotence. It’s one of the most influential books in Western history, and continues to have an impact to the present day."
   ],
   "commit": "0ad026aedbfd7020295ce4fc1fba39ed63a92556"
+ },
+ "the-city-of-the-discreet": {
+  "paras": [
+   "Quentin comes home to Cordova from school in England with one plan, which is to get on without scruple or work. He drinks with bandits, writes for a newspaper, carries off a countess, and is always about to be found out. The city itself, white, hot, and silent, keeps what it knows to itself."
+  ],
+  "ours": true
  },
  "the-civilization-of-the-renaissance-in-italy": {
   "paras": [
@@ -9593,6 +9785,12 @@
   ],
   "commit": "ab7f4c8c9b9e806156456f8b39c08f522c0b3fa0"
  },
+ "the-dead-command": {
+  "paras": [
+   "Jaime Febrer is the last of a great family of Majorca, and owns a palace, a housekeeper, and his debts. He might marry money, but the dead of his house forbid the match. He goes to live in a tower on Ibiza, among peasants who court their girls with pistols in their belts, and must see whether the dead will let him alone there."
+  ],
+  "ours": true
+ },
  "the-dead-letter": {
   "paras": [
    "Written by Metta Victor under the pseudonym Seeley Regester in 1866, <i>The Dead Letter</i>, a wide-ranging “American Romance,” is considered to be the first full-length American detective novel.",
@@ -9908,6 +10106,12 @@
   ],
   "commit": "cb839cc2ad959458e2b406d858018f5dacee6414"
  },
+ "the-exemplary-novels": {
+  "paras": [
+   "Twelve stories, and Cervantes boasts that he is the first to write such things in Spanish. Two boys join a school for thieves in Seville that is run with great piety. A scholar thinks that he is made of glass. A nobleman turns gypsy for a girl, and two dogs find one night that they can talk, and use it to tell the truth."
+  ],
+  "ours": true
+ },
  "the-expedition-of-humphry-clinker": {
   "paras": [
    "Tobias Smollett’s last novel is told in letters. Matthew Bramble, who is bad-tempered and kind, takes his family through England and Scotland, and each of them writes home about the same places in a different way. On the road they pick up a ragged young man named Humphry Clinker."
@@ -10160,9 +10364,21 @@
   ],
   "ours": true
  },
+ "the-girl-from-the-marsh-croft": {
+  "paras": [
+   "Helga has had a child by her master, and takes him to court for its keep. When she sees that he is about to swear a false oath on the Bible, she drops the case, to save his soul. A young farmer who is watching thinks of her afterward, and his mother takes her on as a servant. Eight more tales follow, one of them about how Lagerlöf came to write her first book."
+  ],
+  "ours": true
+ },
  "the-glimpses-of-the-moon": {
   "paras": [
    "Nick and Susy have no money and many rich friends. They agree to marry and live on the wedding presents and borrowed villas for a year, and to let each other go if a better match comes along. Then one of the friends asks for something in return for a house. What was a bargain has turned into something else."
+  ],
+  "ours": true
+ },
+ "the-gods-are-athirst": {
+  "paras": [
+   "Évariste Gamelin is a young painter in the Paris of the Terror, poor, gentle, and good to his mother. He gives his bread to a hungry woman. Then he is made a juror of the tribunal that sends people to the guillotine, and he is as honest there as he was at home, which is the horror of it."
   ],
   "ours": true
  },
@@ -10231,6 +10447,12 @@
    "The novel is now frequently ranked by critics as one of the great pieces of twentieth-century literature. Ford Madox Ford, already published many times over by this novel’s release, and along with collaborations with both Joseph Conrad and Ernest Hemingway, went on to create and edit the influential literature journals <i>The English Review</i> and <i>The Transatlantic Review</i>."
   ],
   "commit": "af89c688e6cb82943a67133c0da89453061e3fde"
+ },
+ "the-goose-man": {
+  "paras": [
+   "The Goose Man is a small bronze fountain in Nuremberg, a peasant with a goose under each arm. His enemies give the name to Daniel Nothafft, a composer, when he goes about with two sisters. He is hard, honest, and cruel to those who love him. When he has lost nearly all that he has, the bronze man speaks to him."
+  ],
+  "ours": true
  },
  "the-grand-babylon-hotel": {
   "paras": [
@@ -10356,6 +10578,12 @@
    "<i>The Hidden Staircase</i> is the second of the Nancy Drew Mystery Stories. Carolyn Keene was a pseudonym used by the series’ authors; this particular book was written by Mildred Wirt Benson, who claimed it was her favorite Nancy Drew story that she wrote. It was first published in 1930, and later revised in 1959. This Standard Ebooks edition follows the text of the first edition."
   ],
   "commit": "cd4f6db6e6a24875ee52b20cb28c48afd6240028"
+ },
+ "the-high-deeds-of-finn": {
+  "paras": [
+   "The old tales of Ireland, told again. The children of Lir are turned into swans for nine hundred years. Finn burns his thumb on the Salmon of Knowledge, gathers the Fianna around him, and grows old. His son Oisín rides over the sea to the Land of Youth, and is told on no account to get down from his horse."
+  ],
+  "ours": true
  },
  "the-hill-of-dreams": {
   "paras": [
@@ -10692,6 +10920,12 @@
    "Though not widely read today, it earned immediate praise and generated strong sales. In the years since it has garnered much additional critical praise, with one more recent reviewer comparing it to the diaries of Franz Kafka, and another calling it simply “the greatest diary a man has written.”"
   ],
   "commit": "7229f80f9d256f747dc8eb997ef923b59a08e73a"
+ },
+ "the-joy-of-captain-ribot": {
+  "paras": [
+   "Captain Ribot, who commands a steamer out of Barcelona, goes ashore for a dish of tripe and pulls an old lady out of the harbor. Her daughter has a husband, who becomes his friend. Ribot falls in love with her, cannot hide it, and is ashamed. It is a novel about a man who behaves well, and is the happier for it."
+  ],
+  "ours": true
  },
  "the-joyful-wisdom": {
   "paras": [
@@ -11569,6 +11803,12 @@
   ],
   "commit": "708b4f7d5d9f33159f960edbd79afff8dc0175d4"
  },
+ "the-nameless-castle": {
+  "paras": [
+   "A veiled lady and a gentleman come to live in a lonely castle in Hungary, and no one is allowed to know who they are. She was carried out of Paris as a child, and there are people in France who would pay to find her. Napoleon’s armies come nearer year by year, and in the end they reach the lake."
+  ],
+  "ours": true
+ },
  "the-napoleon-of-notting-hill": {
   "paras": [
    "<i>The Napoleon of Notting Hill</i>, like so many Chesterton novels, deftly straddles the fence between humor and philosophy. The place is London, in the far-future year of 1984. Inexplicably, not too much has changed since the turn of the century—except that the king is chosen at random. Things quickly take a turn for the worse when the people randomly select an imbecile who only cares about a good joke.",
@@ -12221,6 +12461,12 @@
  "the-renaissance": {
   "paras": [
    "Walter Pater writes on Botticelli, Leonardo, Michelangelo, and others, less to inform than to say what each made him feel. The page on the Mona Lisa, older than the rocks among which she sits, was learned by heart. The last pages, on burning with a hard, gemlike flame, he once took out, for fear of the young."
+  ],
+  "ours": true
+ },
+ "the-republic-of-the-southern-cross": {
+  "paras": [
+   "A great city stands under a dome at the South Pole, where all is provided and everyone is watched. Then its people fall ill of a new disease. They say yes when they mean no, and turn left when they wish to go right. Eight more tales follow it, of mirrors, dreams, and a woman who may or may not be someone else."
   ],
   "ours": true
  },
@@ -13130,6 +13376,12 @@
   ],
   "ours": true
  },
+ "the-triumph-of-death": {
+  "paras": [
+   "George Aurispa and Hippolyte have loved each other for two years, and he cannot forgive her for being a person apart from him. They go to live above the Adriatic, among peasants, pilgrims, and the sound of the sea. He has always been half in love with dying, and by now he does not want to go alone."
+  ],
+  "ours": true
+ },
  "the-triumph-of-the-scarlet-pimpernel": {
   "paras": [
    "At one of Robespierre’s “Fraternal Suppers,” a young man denounces Robespierre but is saved by an asthmatic vagabond. The young man flees to the home of his friend Theresia Cabarrus, who is engaged to one of the most important men in the government, and who is also desired by Robespierre himself. When the young man disappears from her home, allegedly at the hands of the Scarlet Pimpernel, the ever-present Chauvelin enlists her help in trying to capture the elusive Pimpernel. Events lead to the Pimpernel’s wife being kidnapped, and once again the Pimpernel has to use all of his wits to escape Chauvelin’s clutches with his life, and wife, intact.",
@@ -13210,6 +13462,12 @@
   ],
   "commit": "0b6af42ad83596470d84810d178903ceb7106c9d"
  },
+ "the-usurper": {
+  "paras": [
+   "In 1615 the young Shogun of Japan reigns in the castle of Osaka, and Hieyas, his guardian, does not mean to give up the power. The Prince of Nagato, who is loyal, brave, and in love with the queen, stands between them. Judith Gautier had never seen Japan. She knew its poems, and made up a country out of them."
+  ],
+  "ours": true
+ },
  "the-vampire": {
   "paras": [
    "Aubrey, a young gentleman moving in London society of the early 1800s, meets the mysterious Lord Ruthven, recently arrived to London, at a party. Aubrey finds himself intrigued by the cold and expressionless Ruthven, and soon finds himself agreeing to travel with him on a trip across the continent. As their trip progresses, Aubrey is shocked at Ruthven’s sadistic and degenerate behavior, and can’t help but note how anyone who Ruthven meets ends up debauched and ruined.",
@@ -13226,6 +13484,12 @@
    "This work is one of the foundational texts of the field of psychology of religion, which developed alongside modern approaches to experimental psychology dating to the 1890s. <i>The Varieties of Religious Experience</i> has been in print since its publication and has an established place in the western canon."
   ],
   "commit": "f5c33277fa5e3168e5b246b6259d96cc055a54ca"
+ },
+ "the-vatican-swindle": {
+  "paras": [
+   "Swindlers go about France saying that the pope is a prisoner in a cellar and that a false one sits in his chair, and pious ladies pay to have him freed. Poor Fleurissoire sets out for Rome to do it himself. In the train he meets Lafcadio, who is young, charming, and wondering what it is like to do a thing for no reason."
+  ],
+  "ours": true
  },
  "the-velveteen-rabbit": {
   "paras": [
@@ -13487,6 +13751,12 @@
    "<i>The Wolf-Leader</i>, written in 1857, isn’t considered to be one of Dumas’ classic works, but it remains of interest as an early example of werewolf fiction. Many of the werewolf tropes modern readers are familiar with aren’t present in this work: rather, the werewolf is primarily an agent of the devil, sent to tempt Christians away from the moral life. Dumas’ portrayal builds on the 15th-century French legend of the <i>loup-garou</i>: a werewolf who’s as much wizard as shapeshifter, and who has magical powers like invulnerability and the ability to disappear at will."
   ],
   "commit": "4a936d8ef2ba87906626bc3e1f3729bbc22e4334"
+ },
+ "the-woman-and-the-priest": {
+  "paras": [
+   "An old servant has scrubbed floors for years to make her son a priest. Now he has a parish in the mountains of Sardinia, and one night she hears him go out, and follows, and sees him go in at a woman’s door. It all happens in two days. The Italian title is The Mother, and it is she who pays."
+  ],
+  "ours": true
  },
  "the-woman-of-andros": {
   "paras": [
@@ -14043,6 +14313,12 @@
   ],
   "commit": "c2860b7507230ed1f88230460dde5396c4861c09"
  },
+ "uarda": {
+  "paras": [
+   "Thebes, in the reign of Rameses II. A princess drives her chariot over a poor girl, Uarda, whose people open the bodies of the dead and are held unclean. The princess goes to beg pardon, and a young priest, Pentaur, says there what no priest should say. Ebers was a professor who had spent weeks in one of the tombs he describes."
+  ],
+  "ours": true
+ },
  "ukridge-stories": {
   "paras": [
    "Stanley Featherstonehaugh Ukridge is one of P. G. Wodehouse’s less famous characters. He first appears in <i>Love Among the Chickens</i> in 1906 and then continues to make appearances in another 19 short stories until as late as 1966, making him Wodehouse’s longest running character.",
@@ -14106,6 +14382,12 @@
  "under-the-greenwood-tree": {
   "paras": [
    "The old men and boys of the church band play their fiddles in the gallery, as their fathers did, until a new vicar wants an organ. The new schoolmistress can play one, and Dick Dewy, whose father drives the cart, has fallen in love with her. It is Hardy’s sunniest novel."
+  ],
+  "ours": true
+ },
+ "under-the-shadow-of-etna": {
+  "paras": [
+   "Five stories of the poor of Sicily. Jeli herds horses, sleeps in the fields, and cannot see what everyone else has seen about his wife. A soldier comes home to find his girl married, and there is a fight with knives. A donkey is sold from one master to the next, each a little poorer than the last. Verga adds no comment."
   ],
   "ours": true
  },
@@ -14182,6 +14464,12 @@
    "<i>Up from Slavery</i> was originally published as a serialized work in <i>The Outlook</i>, a Christian magazine based in New York, before being collected in a single volume in 1901. This edition includes an introduction by Walter H. Page, a future U.S. ambassador to the United Kingdom."
   ],
   "commit": "843cbb40a9a63511316a485be31907d9bd039ff4"
+ },
+ "urania": {
+  "paras": [
+   "The muse of astronomy, a small bronze figure on a scientist’s clock, takes a boy of seventeen on a flight among the stars. Later he tells of his friend Spero, who asked what becomes of the soul, and who fell from a balloon to his death, and the woman he was to marry with him. Flammarion was an astronomer, and wished very much to know."
+  ],
+  "ours": true
  },
  "ursule-mirouet": {
   "paras": [
@@ -14322,6 +14610,12 @@
    "<i>Walden</i> is broken into sections that meditate on single themes: economy, reading, sounds, solitude, visitors, and so on. The style is complex, weaving back and forth between simple, home-spun prose and complex allegory, metaphor, and allusion. This makes <i>Walden</i> an interesting read because while it may seem accessible on the surface, it’s a book that requires deep and repeated reading to fully appreciate its many complexities."
   ],
   "commit": "0cb96af03d98c3051d73966ff6e24f82d39e836d"
+ },
+ "wanderers": {
+  "paras": [
+   "Knut Pedersen has had enough of cafés, and goes out on the roads of Norway to work with his hands. He digs wells, invents a saw, sleeps in barns, and falls in love with a captain’s wife, who does not need him. The two books here are Under the Autumn Star and A Wanderer Plays on Muted Strings, in which he is six years older."
+  ],
+  "ours": true
  },
  "war-and-peace": {
   "paras": [

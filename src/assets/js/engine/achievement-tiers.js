@@ -4,7 +4,7 @@
    speed unit's page code. */
 import { ALL_ACHIEVEMENTS, ACHIEVEMENTS, shownTo } from "./achievements.js";
 import { ribbonGains } from "./ribbons.js";
-import { tierValue, ladderOfId, familyOfAchievement, FAMILIES, LADDERS } from "./achievement-families.js";
+import { tierValue, ladderOfId, familyOfAchievement, FAMILIES, LADDERS, badgeOf } from "./achievement-families.js";
 import { ruleText, inUnit } from "../util/speed-unit.js";
 
 const fmt = (n) => Number(n).toLocaleString("en-US");
@@ -62,7 +62,8 @@ export function runLines(ids, UNIT, max = 3) {
   const shown = all.slice(0, max);
   const left = all.slice(max).reduce((n, r) => n + r.ids.length, 0);
   return {
-    lines: shown.map((r) => ({ text: r.hit ? ladderText(r.hit.ladder, r.a, UNIT) : inUnit(r.a.name, UNIT), desc: inUnit(r.a.desc || "", UNIT), count: r.ids.length })),
+    /* `badge` is the family and the grade of the achievement named, for its badge (honors/badge-art.js). */
+    lines: shown.map((r) => ({ text: r.hit ? ladderText(r.hit.ladder, r.a, UNIT) : inUnit(r.a.name, UNIT), desc: inUnit(r.a.desc || "", UNIT), count: r.ids.length, badge: badgeOf(r.a) })),
     more: left,
   };
 }

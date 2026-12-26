@@ -20,11 +20,14 @@
    only shrinks: a game on it that passes must be taken off, and a game that is
    not on it must pass.
 
+   In the build with accounts (GT_ACCOUNTS=1) it plays only what that build
+   alone has: Boss raid with four, and Tug of War with two and four a side.
+
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-games-sharp.mjs
           ONLY=catch,race   those games alone; SHOW=1  print every sheet */
 import { readFileSync } from "node:fs";
 import { chromium } from "./lib/gate-browser.mjs";
-import { GAMES, play, read, watch } from "./lib/games-sharp.mjs";
+import { GAMES, SHARED, play, read, watch } from "./lib/games-sharp.mjs";
 
 const B = (process.env.BASE_URL || "http://127.0.0.1:8765").replace(/\/$/, ""), only = (process.env.ONLY || "").split(",").filter(Boolean);
 const STILL = JSON.parse(readFileSync(new URL("./lib/games-sharp.json", import.meta.url), "utf8")).still;
@@ -39,20 +42,21 @@ const soft = (r, dots, slow = false) => [...r.sheets, ...r.pictures.filter((q) =
 
 const browser = await chromium.launch(), known = new Set(GAMES.map(([id]) => id));
 chk(STILL.every((id) => known.has(id)), "the list of games still to come names only games", STILL.join(", "));
-for (const [id, url] of GAMES) {
+for (const [id, url, seats] of process.env.GT_ACCOUNTS === "1" ? SHARED : GAMES) {
   if (only.length && !only.includes(id)) continue; const bad = [], held = [];
   for (const [view, dots, v] of VIEWS) {
     const ctx = await browser.newContext({ ...v, deviceScaleFactor: dots, serviceWorkers: "block" }), p = await ctx.newPage(); p.on("pageerror", (e) => bad.push(`${view}: ${e.message.slice(0, 120)}`));
     await p.addInitScript(watch); await p.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, (r) => r.abort());
-    await p.goto(B + url, { waitUntil: "load" }); await p.waitForFunction(() => window.__ttGame);
+    await p.goto(B + url, { waitUntil: "load" }); await p.waitForFunction(() => window.__ttGame || window.__ttRaid);
     await p.evaluate(() => { window.DRAG = 0; const f = () => { const end = performance.now() + window.DRAG; while (performance.now() < end) { /* a slow device */ } requestAnimationFrame(f); }; requestAnimationFrame(f); });
-    await p.click("#game-start"); await p.waitForFunction(() => window.__ttGame.state === "play", null, { timeout: 30000 });
+    if (seats) { await p.click(`[data-tg-seats="${seats}"]`); await p.click("#tg-go"); await p.waitForFunction(() => { const s = window.__ttRaid.snapshot(); return s.art && (s.pair || s.phase === "fight"); }, null, { timeout: 40000 }); }
+    else { await p.click("#game-start"); await p.waitForFunction(() => window.__ttGame.state === "play", null, { timeout: 30000 }); }
     const say = (when, l) => { if (l.length) bad.push(`${view}, ${when}: ${l.slice(0, 4).join("; ")}${l.length > 4 ? `; and ${l.length - 4} more` : ""}`); };
     const settle = async (ms) => { let r, l; for (const end = Date.now() + ms; ; ) { await play(p, 1500, 200); r = await read(p); l = soft(r, dots); if (!l.length || Date.now() > end) return [r, l]; } };
     const [first, l1] = await settle(STILL.includes(id) ? 0 : 20000); say("as the round begins", l1); held.push(...first.sheets.map((s) => s.mark)); if (process.env.SHOW) console.log(id, view, JSON.stringify(first.sheets.map((s) => `${s.name} ${s.mark} ${s.at} ${s.r}`)));
     /* One that fails already is not tried further: it is on the list, or it
        has failed. */
-    if (!l1.length) { await p.evaluate(() => { window.DRAG = 45; }); await play(p, 14000, 200); say("in a slow spell", soft(await read(p), dots, true)); await p.evaluate(() => { window.DRAG = 0; }); if (await p.evaluate(() => window.__ttGame.state === "play")) say("when it is quick again", (await settle(24000))[1]); }
+    if (!l1.length) { await p.evaluate(() => { window.DRAG = 45; }); await play(p, 14000, 200); say("in a slow spell", soft(await read(p), dots, true)); await p.evaluate(() => { window.DRAG = 0; }); if (await p.evaluate(() => (window.__ttRaid ? window.__ttRaid.snapshot().state !== "end" : window.__ttGame.state === "play"))) say("when it is quick again", (await settle(24000))[1]); }
     await ctx.close();
   }
   if (!held.includes("near")) bad.push("no canvas is marked near");

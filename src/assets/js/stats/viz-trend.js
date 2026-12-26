@@ -1,3 +1,4 @@
+import { isLine } from "../engine/run-counts.js";
 import { modeName } from "./mode-names.js";
 import { speedUnit, speedText, toUnit, unitValueText, runWpm, ruleText, tickText } from "../util/speed-unit.js";
 import { wholeAccuracy, axisFloor } from "../util/number-look.js";
@@ -19,13 +20,15 @@ export const TREND_RUNS = 100;
    run into a strip at the foot of the chart; a run with no speed has
    nothing to plot. Both are left out BEFORE the runs are numbered, so
    the x axis is sized to what is drawn and the newest run is always on
-   it, and both are counted, so the page can say what it left out. */
+   it, and both are counted, so the page can say what it left out. A line
+   of the welcome is no test, and is left out too. */
 export function trendRuns(sessions, n = TREND_RUNS) {
   const kept = [];
   let flagged = 0, empty = 0;
   for (const s of Array.isArray(sessions) ? sessions : []) {
     if (kept.length >= n) break;
     if (!s || typeof s !== "object") continue;
+    if (isLine(s)) continue;
     if (s.suspect) { flagged++; continue; }
     if (!(Number(s.wpm) > 0)) { empty++; continue; }
     kept.push(s);

@@ -13,7 +13,8 @@ export function openOrchard(box, { dark = false, reduced = false } = {}) {
   const st = createStage(box, { place: orchard(dark), reduced }), k = st.k;
   /* What hangs near the eye keeps most of its color after sunset. */
   const near = new Map(), kn = (c) => { const id = c + Math.round(st.amount("last") * 6); let v = near.get(id); if (!v) { const q = k(c).match(/\d+/g).slice(0, 3).map(Number); near.set(id, (v = css(mix(q, rgb(c), dark || st.amount("last") ? 0.5 : 0)))); } return v; };
-  const lit = "#ffb45e", me = { sit: gorilla(TALL, { view: "front", lit }), left: gorilla(TALL, { view: "front", pose: "throw", turn: "left", lit }), right: gorilla(TALL, { view: "front", pose: "throw", lit }), glad: gorilla(TALL, { view: "front", pose: "throw", face: "grin", lit }), low: gorilla(TALL, { view: "front", face: "tired", lit }) };
+  /* The orchard's sun stands to the left: a pale gold along that side of the keeper. */
+  const lit = "#ffe7a6", litFrom = "left", me = { sit: gorilla(TALL, { view: "front", lit, litFrom }), left: gorilla(TALL, { view: "front", pose: "throw", turn: "left", lit, litFrom }), right: gorilla(TALL, { view: "front", pose: "throw", lit, litFrom }), glad: gorilla(TALL, { view: "front", pose: "throw", face: "grin", lit, litFrom }), low: gorilla(TALL, { view: "front", face: "tired", lit, litFrom }) };
   let passed = 0, blown = 0, cart, heap, crates, lost, crows, bits, flying, streak, done, wind, t = 0, frost = 0, last = 0, sky = null, skyAt = 5, seen = Math.floor(Math.random() * 3);
   const unit = () => (st.S < 0.72 ? 0.72 / st.S : st.half > 460 ? 1.22 : 1);
   function reset() { cart = { x: 0, v: 0, go: 0, turned: -9, roll: 0, tilt: 0, reach: 0, side: "right", nod: 0 }; heap = []; crates = []; lost = []; crows = []; bits = []; flying = []; streak = 0; done = null; wind = 0; frost = 0; last = 0; st.forget(); }

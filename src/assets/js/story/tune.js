@@ -1,0 +1,164 @@
+/* The tune of a unit of Music (art/subjects/, plans/music.md): each word, as it
+   is finished, sounds the next note of one melody.
+
+     story.tune = {
+       notes: [["G4", 1], ["A4", 1], ...],   the melody, and each note's beats
+       words: { "3.7": "knock", ... },       a word that does something else
+     }
+
+   `words` names a word as line.word, both from 1, or a whole line as "6.*".
+   What it does:
+
+     loud, soft, long, short    the next note of the melody, in that way
+     knock                      a noise, and the melody waits
+     drum                       one beat of a drum, and the melody waits
+     rest                       nothing, and the melody waits
+     G4 (any pitch)             that note, and the melody waits
+
+   PITCH is the one table of pitches: the sound, the drawing and the gate all
+   read it. A at 440 a second, twelve even steps to an octave.
+
+   A note is a plucked string, worked out here (Karplus and Strong's way, a
+   burst of noise that goes round a loop and loses a little each time), so
+   nothing is downloaded. Every pitch the unit needs is worked out before the
+   first key, a few milliseconds at a time, and only where sounds are on: this
+   module is not even loaded where they are off (pages/story-boot.js). A new
+   note ends the one before it softly, so fast typing makes a tune and no smear. */
+
+const STEP = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+export const PITCH = (name) => {
+  const m = /^([A-G])(\d)$/.exec(name);
+  if (!m) throw new Error(`no such pitch: ${name}`);
+  return 440 * 2 ** ((STEP[m[1]] - STEP.A) / 12 + (Number(m[2]) - 4));
+};
+export const isPitch = (name) => /^[A-G]\d$/.test(name || "");
+
+/* What each word of the story sounds, by its number from 0: { note, how, at }
+   with `at` its place in the melody; { how: "knock" }; or null for silence. */
+export function tuneOf(story) {
+  const { notes, words = {} } = story.tune, out = [];
+  let at = 0, line = 0;
+  for (const p of story.pages) for (const l of p.lines) {
+    line++;
+    l.split(" ").forEach((_, i) => {
+      const how = words[`${line}.${i + 1}`] || words[`${line}.*`] || "";
+      if (how === "rest") out.push(null);
+      else if (how === "knock" || how === "drum") out.push({ how });
+      else if (isPitch(how)) out.push({ note: how, how: "bare" });
+      else out.push({ note: notes[at % notes.length][0], beats: notes[at++ % notes.length][1], how, at: (at - 1) % notes.length });
+    });
+  }
+  return out;
+}
+
+const RATE = 44100, SECONDS = 2.6, DULL = 0.3;
+
+/* One plucked string, as samples. The loop's length is not a whole number of
+   samples, so it is read between two of them, and the note is in tune. */
+export function pluck(hz, seconds = SECONDS, rate = RATE) {
+  const n = Math.round(seconds * rate), out = new Float32Array(n);
+  const loop = rate / hz - DULL, size = Math.floor(loop), part = loop - size, line = new Float32Array(size + 2);
+  /* The pluck: noise from a seed, so that every device plays the same string, with its edge taken off. */
+  let seed = 20261226, last = 0;
+  for (let i = 0; i < size; i++) {
+    seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+    last += 0.42 * ((seed / 0x40000000 - 1) - last);
+    line[i] = last;
+  }
+  /* A string plucked away from its end lacks some of its overtones, and its middle is at rest. */
+  const near = Math.floor(size * 0.21), dry = line.slice(0, size);
+  for (let i = 0; i < size; i++) line[i] = dry[i] - 0.8 * dry[(i + size - near) % size];
+  let mean = 0;
+  for (let i = 0; i < size; i++) mean += line[i] / size;
+  for (let i = 0; i < size; i++) out[i] = line[i] - mean;
+  const keep = 0.001 ** (1 / (hz * seconds * 1.6));        // how much is left after each turn
+  for (let i = size; i < n; i++) {
+    const at = (k) => (k >= 0 ? out[k] : 0), j = i - size;
+    /* a little of each neighbor, which dulls the string as it rings, read `part` of a sample back */
+    const a = at(j), b = at(j - 1), c = at(j - 2);
+    out[i] = keep * ((1 - part) * ((1 - DULL) * a + DULL * b) + part * ((1 - DULL) * b + DULL * c));
+  }
+  let most = 0;
+  for (let i = 0; i < n; i++) most = Math.max(most, Math.abs(out[i]));
+  for (let i = 0; i < n; i++) out[i] = (out[i] / most) * Math.min(1, i / (0.0015 * rate)) * Math.min(1, (n - i) / (0.05 * rate));
+  return out;
+}
+
+/* A stone on boards: a noise, with no pitch. */
+export function knock(rate = RATE) {
+  const n = Math.round(0.16 * rate), out = new Float32Array(n);
+  let seed = 7, low = 0, most = 0;
+  for (let i = 0; i < n; i++) {
+    seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+    low += 0.16 * ((seed / 0x40000000 - 1) - low);
+    out[i] = low * Math.exp(-i / (0.028 * rate));
+    most = Math.max(most, Math.abs(out[i]));
+  }
+  for (let i = 0; i < n; i++) out[i] = (out[i] / most) * Math.min(1, i / (0.001 * rate)) * Math.min(1, (n - i) / (0.02 * rate));
+  return out;
+}
+
+/* One beat of a drum: a low sound that falls a little as it dies, under the tap of the stick. */
+export function drum(rate = RATE) {
+  const n = Math.round(0.42 * rate), out = new Float32Array(n);
+  let seed = 11, low = 0, turn = 0, most = 0;
+  for (let i = 0; i < n; i++) {
+    const t = i / rate;
+    seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+    low += 0.3 * ((seed / 0x40000000 - 1) - low);
+    turn += (2 * Math.PI * (118 + 62 * Math.exp(-t / 0.03))) / rate;
+    out[i] = Math.sin(turn) * Math.exp(-t / 0.11) + 0.5 * Math.sin(turn * 1.59) * Math.exp(-t / 0.05) + 0.9 * low * Math.exp(-t / 0.012);
+    most = Math.max(most, Math.abs(out[i]));
+  }
+  for (let i = 0; i < n; i++) out[i] = (out[i] / most) * Math.min(1, i / (0.0012 * rate)) * Math.min(1, (n - i) / (0.04 * rate));
+  return out;
+}
+
+const HITS = { knock, drum };
+const LEVEL = { "": 0.42, loud: 0.85, soft: 0.16, long: 0.42, short: 0.42, bare: 0.42, knock: 0.6, drum: 0.8 };
+const GIVE_WAY = 0.045, SHORT = 0.16;
+
+/* `sounds` is the page's player (games/sounds.js), whose switch, volume and way
+   out the tune shares. */
+export function createTune(story, sounds) {
+  const list = tuneOf(story), made = new Map();
+  const wants = [...new Set(list.filter(Boolean).map((x) => x.note || x.how))];
+  const buffer = (data) => { const b = new AudioBuffer({ length: data.length, numberOfChannels: 1, sampleRate: RATE }); b.copyToChannel(data, 0); return b; };
+  const make = (id) => { if (!made.has(id)) made.set(id, buffer(HITS[id] ? HITS[id]() : pluck(PITCH(id)))); return made.get(id); };
+  /* One at a time, with room for the page between them. */
+  const ready = (async () => { for (const id of wants) { await new Promise((r) => setTimeout(r, 0)); make(id); } })().catch((err) => console.warn("[story] the tune is silent", err));
+  let now = null;
+  const stats = { played: 0, last: "" };
+
+  function end(at, c, over) {
+    if (!now) return;
+    const { src, gain } = now;
+    gain.gain.cancelScheduledValues(at);
+    gain.gain.setTargetAtTime(0, at, over / 3);
+    try { src.stop(at + over * 2); } catch { /* it had ended */ }
+    now = null;
+  }
+  return {
+    ready, stats,
+    /* Word `i`, from 0, is finished. */
+    word(i) {
+      const x = list[i], way = sounds.bus();
+      if (!way) return false;
+      const { c, out } = way, at = c.currentTime;
+      if (!x) { end(at, c, 0.09); stats.last = "rest"; return false; }
+      const id = x.note || x.how;
+      if (!made.has(id)) return false;                // not worked out yet: never late, and never under a key
+      end(at, c, GIVE_WAY);
+      const src = c.createBufferSource(), gain = c.createGain();
+      src.buffer = made.get(id);
+      gain.gain.value = LEVEL[x.how];
+      src.connect(gain); gain.connect(out);
+      src.start(at);
+      now = { src, gain };
+      if (x.how === "short") { gain.gain.setTargetAtTime(0, at + SHORT, 0.025); src.stop(at + SHORT + 0.2); }
+      stats.played++; stats.last = id + (x.how && x.note ? ` ${x.how}` : "");
+      return true;
+    },
+    stop() { const c = now && now.gain.context; if (c) end(c.currentTime, c, 0.2); },
+  };
+}

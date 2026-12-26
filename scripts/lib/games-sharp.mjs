@@ -12,7 +12,15 @@ export const GAMES = [
   ["stars", "/practice/star-shooter/"], ["golf", "/practice/typing-golf/"], ["skyline", "/practice/guard/"], ["fireworks", "/practice/fireworks/"], ["fire", "/practice/keep-the-fire/"],
   ["starbystar", "/practice/star-by-star/"], ["worldbyworld", "/practice/world-by-world/"], ["crew", "/practice/all-hands/"], ["comingtolight", "/practice/coming-to-light/"],
 ];
+/* The two played together, on the page that only the build with accounts has:
+   its game, and how many seats. */
+export const SHARED = [["raid", "raid", 4], ["tug", "tug", 2], ["tug4", "tug", 4]].map(([id, game, seats]) => [id, `/games/together/?game=${game}`, seats]);
 export const next = () => {
+  if (window.__ttRaid) {
+    const s = window.__ttRaid.snapshot(); if (s.pair) { const i = s.mine ? s.mine - 1 : 1100 + s.pair[1].length * 260 < s.left ? 1 : 0; return [...s.pair[i]][s.typed]; }
+    if (s.phase !== "fight" || !s.word || !(s.hearts > 0)) return null;
+    return s.rally && !s.wind && (s.rally.typed || !s.typed) ? s.rally.word[s.rally.typed] : s.target === "guard" || (s.wind && [...s.word].length - s.typed > 3) ? [...s.guard][s.guarded] : [...s.word][s.typed];
+  }
   const s = window.__ttGame.snapshot(), chars = (t) => [...(t || "")]; if (s.state !== "play") return null; const low = (l) => l.slice().sort((a, b) => b.p - a.p)[0], n = chars(s.buffer).length;
   if (s.game === "race") return s.next;
   if (s.game === "boss") return s.phase !== "fight" || !s.word ? null : s.guard && (s.target === "guard" || chars(s.word).length - s.typed > 1) ? chars(s.guard)[s.guarded] : chars(s.word)[s.typed];

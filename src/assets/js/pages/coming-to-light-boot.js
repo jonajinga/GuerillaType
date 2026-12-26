@@ -32,6 +32,7 @@ const short = (figures, said) => `<span aria-hidden="true">${figures}</span><spa
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 function words() {
   const found = foundNow(), n = Object.keys(found).length;
+  if ($("ctl-all") && ORDER.slice(FIRST).some((id) => found[id])) showAll();
   word.textContent = `Start with ${nameOf(alone() ? picture() : dayPicture())}`;
   $("ctl-found").innerHTML = short(`${n}/${ORDER.length}`, `${n} of ${ORDER.length} pictures typed`);
   for (const b of list.querySelectorAll("[data-id]")) {
@@ -39,8 +40,14 @@ function words() {
     b.querySelector("small").innerHTML = f ? `${short(`${f.c}/${COUNTS[b.dataset.id]}`, `${f.c} of ${COUNTS[b.dataset.id]} lines clear`)} <b>${speedText(f.w)}</b>` : "";
   }
 }
-const rows = Math.ceil(ORDER.length / 5);
-list.innerHTML = ORDER.map((id, i) => `<li><button type="button" data-id="${id}"><i class="ctl__thumb" style="background-position:${(i % 5) * 25}% ${rows > 1 ? (Math.floor(i / 5) / (rows - 1)) * 100 : 0}%" aria-hidden="true"></i><span>${esc(nameOf(id))}</span><small></small></button></li>`).join("");
+/* The first of them, and in the last place a press that shows the rest, so
+   the page is no longer than it was with twenty. The rest are on a sheet of
+   their own (scripts/light-pictures.mjs), which is fetched when they show. */
+const SHEET = 20, FIRST = SHEET - 1;
+const at = (i) => { const k = i < SHEET ? i : i - SHEET, rows = i < SHEET ? SHEET / 5 : Math.ceil((ORDER.length - SHEET) / 5); return `${(k % 5) * 25}% ${rows > 1 ? (Math.floor(k / 5) / (rows - 1)) * 100 : 0}%`; };
+list.innerHTML = ORDER.map((id, i) => `<li${i < FIRST ? "" : " hidden"}><button type="button" data-id="${id}"><i class="ctl__thumb${i < SHEET ? "" : " ctl__thumb--more"}" style="background-position:${at(i)}" aria-hidden="true"></i><span>${esc(nameOf(id))}</span><small></small></button></li>`).join("") + '<li><button type="button" class="ctl__all" id="ctl-all">Show all</button></li>';
+function showAll() { for (const li of list.children) li.hidden = false; $("ctl-all").parentNode.remove(); }
+$("ctl-all").addEventListener("click", () => { showAll(); list.children[FIRST].firstChild.focus(); });
 list.addEventListener("click", (e) => { const b = e.target.closest("[data-id]"); if (!b) return; if (!alone()) single.click(); choose(b.dataset.id); start.click(); });
 const fresh = () => { words(); paintWays(); paintBlur(); };
 onPicture(fresh); fresh();

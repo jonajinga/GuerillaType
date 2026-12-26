@@ -24,6 +24,7 @@
    runs the profile keeps, and each achievement on the date it was
    earned. Newest first. */
 
+import { isLine } from "../engine/run-counts.js";
 import { runWpm } from "../util/speed-unit.js";
 import { totalsFor, monthKey } from "../engine/periodic.js";
 import { testKey, setupOfRun, TEST_MODES } from "../engine/test-rules.js";
@@ -31,7 +32,7 @@ import { keptCover, rangeCut, rangeEnd, speedDays, periodSeries, periodKey } fro
 
 const pad = (n) => String(n).padStart(2, "0");
 const localDay = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-const counted = (s) => s && !s.suspect && Number.isFinite(Number(s.wpm)) && Number(s.chars) > 0 && s.at;
+const counted = (s) => s && !s.suspect && !isLine(s) && Number.isFinite(Number(s.wpm)) && Number(s.chars) > 0 && s.at;
 const mean = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
 
 export function lastMonthKey(now = new Date()) {

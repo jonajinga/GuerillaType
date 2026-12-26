@@ -232,6 +232,15 @@ else {
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
     await p.click("#game-start");
     await p.waitForFunction(() => window.__ttGame.snapshot().phase === "fight", null, { timeout: 30000 });
+    /* The words of the fight stand over its picture, whose layers have an
+       order of their own (.gx-boss__lair, isolation). */
+    const under = await p.evaluate(() => {
+      const css = document.createElement("style"); css.textContent = ".gx-stage *{pointer-events:auto!important}"; document.head.append(css);
+      const shout = document.querySelector(".gx-boss__shout"), was = [shout.hidden, shout.textContent]; shout.hidden = false; shout.textContent = "Guarded";
+      const out = [".gx-boss__shout", ".gx-boss__name", ".gx-boss__hp"].filter((c) => { const e = document.querySelector(c), r = e.getBoundingClientRect(), t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return !(t && (e === t || e.contains(t))); });
+      [shout.hidden, shout.textContent] = was; css.remove(); return out;
+    });
+    chk(!under.length, "L. the shout, the boss's name, and its health stand over the picture", under.join(", "));
     await p.evaluate(() => { window.__keys = []; window.__pressed = 0; addEventListener("keydown", () => { window.__pressed++; }, true); new PerformanceObserver((l) => { for (const e of l.getEntries()) if (e.name === "keydown") window.__keys.push(e.duration); }).observe({ type: "event", durationThreshold: 16 }); });
     for (const t0 = Date.now(); Date.now() - t0 < 25000;) {
       const s = await snap(p);
