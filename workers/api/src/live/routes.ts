@@ -32,7 +32,9 @@ import { KINDS } from "../../../../src/assets/js/live/messages.js";
 import { keptAnswer } from "../kept.js";
 import type { Env } from "../env.js";
 import { mine } from "./mine.js";
-import { GUEST_TOKEN_MS, KEEP_DAYS, guestWho, liveCaps, liveOn, seatsFor, spendDaily } from "./limits.js";
+import { GUEST_JOIN_TIMES, GUEST_TOKEN_MS, KEEP_DAYS, guestWho, liveCaps, liveOn, seatsFor, spendDaily } from "./limits.js";
+import { today as dayNow } from "../help/limits.js";
+import { checkPerson } from "../person-check.js";
 
 /* Live races: the routes (plans/duels-and-live-races.md, B13), all under
    /live/. Seen by visitors from release 479 (L2), when LIVE_ON is "1".
@@ -361,16 +363,26 @@ async function ask(request: Request, env: Env, ctx: ExecutionContext, rawCode: s
   return json({ ok: true }, request, env, { headers: NO_STORE });
 }
 
-/* POST /live/guest */
+/* POST /live/guest { code, token? }: a seat's token for a person with no
+   account. Counted by network (limits.ts): free up to the day's joins,
+   then the contact form's check for each (`token`), then no more. */
 async function guest(request: Request, env: Env): Promise<Response> {
   assertTrustedOrigin(request, env);
   await limitClient(env, request);
-  const body = await readJsonObject(request, MAX_BODY, "That is too much to send.");
-  if (Object.keys(body).some((k) => k !== "code")) throw new HttpError(400, "bad_request", "That is not a race.");
+  const body = await readJsonObject(request, 8192, "That is too much to send.");
+  if (Object.keys(body).some((k) => k !== "code" && k !== "token")) throw new HttpError(400, "bad_request", "That is not a race.");
   const code = cleanCode(body.code);
   if (!(await roomOf(env, code).facts()).open) throw notOpen();
   const who = await guestWho(request.headers.get("CF-Connecting-IP"));
-  await spendDaily(env, who, "live_guest", liveCaps(env).guestRooms, `You can join ${liveCaps(env).guestRooms} live races a day without signing in. Try again tomorrow, or sign in.`);
+  const free = liveCaps(env).guestJoins, most = env.TURNSTILE_SECRET ? free * GUEST_JOIN_TIMES : free;
+  const message = `You can join ${most} live races a day without signing in. Try again tomorrow, or sign in.`;
+  const n = (await env.DB.prepare(`SELECT n FROM help_counts WHERE day = ? AND who = ? AND kind = 'live_guest'`).bind(dayNow(), who).first<{ n: number }>())?.n ?? 0;
+  if (n >= free && n < most) {
+    if (typeof body.token !== "string" || !body.token) throw new HttpError(403, "challenge", "There is one quick check first.");
+    await checkPerson(env, body.token, "The check that you are a person did not finish. Wait a moment, then press Join the race again.",
+      "The check that you are a person could not be reached. Try again shortly.");
+  }
+  await spendDaily(env, who, "live_guest", most, message);
   const exp = Date.now() + GUEST_TOKEN_MS;
   const g: GuestToken = { r: code, id: b64url(crypto.getRandomValues(new Uint8Array(9))), h: generateHandle(), exp };
   return json({ token: await signGuest(env, g), handle: g.h, expiresAt: new Date(exp).toISOString() }, request, env, { headers: NO_STORE });

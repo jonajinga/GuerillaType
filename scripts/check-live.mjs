@@ -127,7 +127,7 @@ console.log("## A. The account service");
 {
   const w = read("workers/api/wrangler.jsonc");
   chk(/"LIVE_ON":\s*"[01]"/.test(w), 'LIVE_ON is "0" or "1" in wrangler.jsonc ("1" from release 479): "0" turns every room off at once');
-  chk(/"LIVE_ROOMS_DAILY":\s*"30"/.test(w) && /"LIVE_RACES_DAILY":\s*"100"/.test(w) && /"LIVE_GUEST_DAILY":\s*"10"/.test(w), "the three daily counts are vars: 30 rooms, 100 races, 10 rooms for a signed-out browser");
+  chk(/"LIVE_ROOMS_DAILY":\s*"30"/.test(w) && /"LIVE_RACES_DAILY":\s*"100"/.test(w) && /"LIVE_JOIN_DAILY":\s*"40"/.test(w), "the three daily counts are vars: 30 rooms, 100 races, 40 seats for a signed-out browser");
   chk(/\{\s*"name":\s*"RACE_ROOM",\s*"class_name":\s*"RaceRoom"\s*\}/.test(w), "the RACE_ROOM binding names RaceRoom");
   const chat = w.indexOf('"tag": "chat-v1"'), live = w.indexOf('"tag": "live-v1"');
   chk(chat > 0 && live > chat && /"tag":\s*"live-v1",\s*"new_sqlite_classes":\s*\["RaceRoom"\]/.test(w), "the migration live-v1 makes RaceRoom a SQLite class, after chat-v1, and changes no earlier tag");
@@ -233,7 +233,7 @@ console.log("\n## C. The limits (B11)");
   has(/TIME_ALLOWANCE_MS = 2_000;/, "the room's time check allows two seconds (B8)");
   has(/DEFAULT_ROOMS = 30;/, "30 rooms an account may open in a day");
   has(/DEFAULT_RACES = 100;/, "100 races an account may type in a day");
-  has(/DEFAULT_GUEST_ROOMS = 10;/, "10 rooms a signed-out browser may join in a day");
+  has(/DEFAULT_GUEST_JOINS = 40;/, "40 seats a day in live races for a network with no account, before the check");
 }
 
 console.log("\n## D. Nothing in a first load");
@@ -291,7 +291,7 @@ console.log("\n## F. The words");
   chk(has(run, ["`${waitsOn.handle} is away. The race starts when they are back.`", "<span>Away</span>", "`${handle} is here to race | GuerillaType`", "playBell()", 'Notification.permission === "granted"']) && !run.includes("requestPermission") && /seats\.every\(\(s\) => !s\.away\)/.test(read("workers/api/src/live/room.ts")), "a page out of view: the room starts no race on it, the other page reads Away and why it waits, and the hidden one is called back with its title, the bell, and a notice only where notices were already allowed");
   chk(has(run, ["`${m.join.handle} joined.`", "`The race starts in ${secs} seconds.`", 'say("Go.")', "`You are ${ordinal(mine.place)} of ${rows.length}.`", "`You ${(myRow || mine).tied ? \"tied for\" : \"finished\"} ${ordinal((myRow || mine).place)} of ${rows.length}.`", "`${t.handle} wants to race again.`"]) && !run.includes("Both ready"), "the live region says B10's sentences: joined, the race starts in 5 seconds, Go, You are 2nd of 2, You finished 2nd of 2: 84 wpm, and wants to race again");
   chk(has(run, ["The live race could not open", "You can still take the duel as a recording."]) && /Type it now" : "Open the duel"/.test(run) && !run.includes("Live races need an account"), "a room that cannot open says so in a line and offers the recorded duel, Type it now for its maker and Open the duel for anyone else; a signed-out visitor is no longer sent away to sign in");
-  chk(has(run, ["No more live races today", '"Sign in"', '"Take a test"', "S.api.liveErrorText(e)"]) && /You can join \$\{liveCaps\(env\)\.guestRooms\} live races a day without signing in\. Try again tomorrow, or sign in\./.test(read("workers/api/src/live/routes.ts")), "a signed-out browser past the day's joins is told what happened and what to do next, with Sign in and Take a test, in the service's own sentence");
+  chk(has(run, ["No more live races today", '"Sign in"', '"Take a test"', "S.api.liveErrorText(e)"]) && /You can join \$\{most\} live races a day without signing in\. Try again tomorrow, or sign in\./.test(read("workers/api/src/live/routes.ts")), "a signed-out browser past the day's joins is told what happened and what to do next, with Sign in and Take a test, in the service's own sentence");
   const say = read("src/assets/js/live/say.js");
   const sayCode = say.replace(/\/\*[\s\S]*?\*\//g, "");
   chk(/from "\.\.\/social\/phrases\.js"/.test(say) && /PHRASES\.forEach\(\(text, k\)/.test(sayCode) && /onSay\(k\)/.test(sayCode) && !/<input|<textarea|contenteditable/i.test(sayCode), "Say lists the site's own phrases (social/phrases.js, the inbox's list) and hands the page a number; it has no field to write in");
@@ -709,7 +709,16 @@ async function browserHalf() {
   async function typeIt(p, lo, hi) {
     const t = await surface(p);
     await p.click(".tt-stage").catch(() => {});
-    for (const ch of t) await p.keyboard.type(ch, { delay: lo + Math.floor(Math.random() * (hi - lo)) });
+    /* As a person types: the gaps between keys spread widely about their
+       middle and lean long, with a pair of letters now and then quick and
+       a reach now and then slow. Gaps drawn evenly from a narrow band,
+       as this once drew them, are what a script makes, and the site's
+       own check on a run's timing may rightly refuse them, the more
+       often the busier the machine. The middle of lo and hi is kept, so
+       who is faster than whom is as it was. */
+    const mid = (lo + hi) / 2, s = 0.45;
+    const bell = () => { let u = 0; while (!u) u = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * Math.random()); };
+    for (const ch of t) await p.keyboard.type(ch, { delay: Math.max(25, Math.min(4 * mid, Math.round(mid * Math.exp(s * bell() - s * s / 2)))) });
     return t;
   }
   /* Is anything cut off, or running sideways? */
@@ -1709,7 +1718,7 @@ async function browserHalf() {
     watchErrors("L", pL);
     await pL.goto(`${BASE}/practice/`, { waitUntil: "load" });
     let limited = null;
-    for (let i = 0; i < 12 && !limited; i++) {
+    for (let i = 0; i < 45 && !limited; i++) {
       const r = await apiCall(pL, "POST", "/live/guest", { code: made3.code });
       if (r.status === 429) limited = r;
     }

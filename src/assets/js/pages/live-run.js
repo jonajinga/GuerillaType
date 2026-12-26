@@ -2238,8 +2238,25 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     paintWatch();
   }
   /* A codename for this visit, kept in the tab for the token's two hours. */
+  /* A seat with no account. Past the day's free joins from one network
+     the service asks for the contact form's check first: it is drawn
+     here, above whatever the page shows, and the join is asked again
+     with its answer. A check nobody answers within two minutes is a
+     refusal, and the page says what happened as for any other. */
   async function joinGuest() {
-    const g = await S.api.joinLiveAsGuest(S.code);
+    let g;
+    try { g = await S.api.joinLiveAsGuest(S.code); } catch (e) {
+      if (!e || e.code !== "challenge") throw e;
+      const box = el("div", "live-check");
+      box.id = `${P}-check`;
+      show("", "There is one quick check first.");
+      panel.append(box);
+      const check = (await import("../util/person-check.js")).personCheck(box, (document.getElementById("tt-stage") || stage).dataset.turnstile || "");
+      let token = await check.token();
+      for (let i = 0; i < 110 && !token && check.asking; i++) token = await check.token();
+      box.remove();
+      g = await S.api.joinLiveAsGuest(S.code, token);
+    }
     sessionPut(GUEST_KEY + S.code, JSON.stringify(g));
     return g;
   }

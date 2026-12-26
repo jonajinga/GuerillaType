@@ -651,7 +651,7 @@ describe("the switch and the routes", () => {
     const third = await makeRoom(a, "duel", 2, cap);
     expect([third.made.status, third.made.body.error]).toEqual([200, undefined]);
     const { liveCaps } = await import("../src/live/limits.js");
-    expect(liveCaps(env as any)).toEqual({ rooms: 30, races: 100, guestRooms: 10 });
+    expect(liveCaps(env as any)).toEqual({ rooms: 30, races: 100, guestRooms: 10, guestJoins: 40 });
   });
 });
 
@@ -919,7 +919,7 @@ describe("watching, seats and the dropped socket", () => {
     const a = await signIn(), b = await signIn();
     const { code } = await makeRoom(a);
     await seated(code, a); await seated(code, b);
-    const over = { LIVE_GUEST_DAILY: "100" };
+    const over = { LIVE_JOIN_DAILY: "100" };
     const watchers: Sock[] = [];
     for (let i = 0; i < 21; i++) {
       const tok = (await call("POST", "/live/guest", { body: { code }, envOver: over })).body.token;
@@ -1286,20 +1286,50 @@ describe("a signed-out guest", () => {
     expect((await call("POST", "/live/guest", { body: { code: "NOPE-NOPE" } })).status).toBe(404);
   });
 
-  it("lets a signed-out browser join 10 rooms a day", async () => {
+  it("lets a signed-out network take 40 seats a day", async () => {
     const a = await signIn();
     const { code } = await makeRoom(a);
     const h = { "CF-Connecting-IP": "203.0.113.9" };
-    for (let i = 0; i < 10; i++) expect((await call("POST", "/live/guest", { h, body: { code } })).status).toBe(200);
-    const eleventh = await call("POST", "/live/guest", { h, body: { code } });
-    expect([eleventh.status, eleventh.body.error]).toEqual([429, "daily_limit"]);
+    for (let i = 0; i < 40; i++) expect((await call("POST", "/live/guest", { h, body: { code } })).status).toBe(200);
+    const next = await call("POST", "/live/guest", { h, body: { code } });
+    expect([next.status, next.body.error]).toEqual([429, "daily_limit"]);
     expect((await call("POST", "/live/guest", { h: { "CF-Connecting-IP": "203.0.113.10" }, body: { code } })).status).toBe(200);
+  });
+
+  it("counts joins by a code apart from making: free to the day's joins, then the check for each, then no more; and with no check, the day's joins are all", async () => {
+    const a = await signIn();
+    const { code } = await makeRoom(a);
+    const { DEFAULT_GUEST_JOINS, GUEST_JOIN_TIMES } = await import("../src/live/limits.js");
+    const h = { "CF-Connecting-IP": "203.0.113.90" };
+    const join = (envOver?: Record<string, unknown>) => call("POST", "/live/guest", { h, body: { code }, envOver });
+    /* The last free one, by the count the service keeps. */
+    expect((await join()).status).toBe(200);
+    const row = await env.DB.prepare("SELECT who FROM help_counts WHERE kind = 'live_guest'").first<any>();
+    const set = (n: number) => env.DB.prepare("UPDATE help_counts SET n = ? WHERE kind = 'live_guest' AND who = ?").bind(n, row.who).run();
+    await set(DEFAULT_GUEST_JOINS - 1);
+    expect((await join()).status).toBe(200);
+    /* One past: with no check's secret, refused in the plain sentence, with the number that held. */
+    const over = await join();
+    expect([over.status, over.body.error, over.body.message]).toEqual([429, "daily_limit", `You can join ${DEFAULT_GUEST_JOINS} live races a day without signing in. Try again tomorrow, or sign in.`]);
+    /* With the secret: the check is asked, and nothing is counted for asking. */
+    const asked = await join({ TURNSTILE_SECRET: "x" });
+    expect([asked.status, asked.body.error]).toEqual([403, "challenge"]);
+    expect((await env.DB.prepare("SELECT n FROM help_counts WHERE kind = 'live_guest' AND who = ?").bind(row.who).first<any>()).n).toBe(DEFAULT_GUEST_JOINS);
+    /* At the most, no check is asked: no more that day. */
+    await set(DEFAULT_GUEST_JOINS * GUEST_JOIN_TIMES);
+    const done = await join({ TURNSTILE_SECRET: "x" });
+    expect([done.status, done.body.error, done.body.message]).toEqual([429, "daily_limit", `You can join ${DEFAULT_GUEST_JOINS * GUEST_JOIN_TIMES} live races a day without signing in. Try again tomorrow, or sign in.`]);
+    /* Making is counted apart: a race is still made from that network. */
+    expect((await call("POST", "/live/guest-make", { h, body: {} })).status).toBe(200);
+    /* And a made race's count does not spend a join. */
+    expect((await env.DB.prepare("SELECT n FROM help_counts WHERE kind = 'guest_make'").first<any>()).n).toBe(1);
+    expect((await call("POST", "/live/guest", { h, body: { code, more: 1 } })).status).toBe(400);
   });
 
   it("counts a signed-out browser by its network, so a fresh address on one IPv6 network is the same visitor", async () => {
     const a = await signIn();
     const { code } = await makeRoom(a);
-    const over = { LIVE_GUEST_DAILY: "2" };
+    const over = { LIVE_JOIN_DAILY: "2" };
     const from = (ip: string) => call("POST", "/live/guest", { h: { "CF-Connecting-IP": ip }, body: { code }, envOver: over });
     expect((await from("2001:db8:5:6::1")).status).toBe(200);
     expect((await from("2001:db8:5:6:aaaa::2")).status).toBe(200);
