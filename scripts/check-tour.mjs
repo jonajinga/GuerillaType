@@ -52,7 +52,7 @@ console.log("\n## A. The steps");
   /* A phone has no Tab, Esc or Ctrl, and starts with a tap. */
   const keys = /\b(Tab|Enter|Esc|Ctrl)\b|press \//;
   chk(STEPS.every((s) => !keys.test(s.phoneText || s.text)), "no step on a phone names a computer's key", STEPS.filter((s) => keys.test(s.phoneText || s.text)).map((s) => s.id).join());
-  chk(STEPS.filter((s) => s.types).every((s) => /^#tt-text$/.test(s.targets[0]) && /Tap the words/.test(s.phoneText || "")) && STEPS.filter((s) => s.types).length >= 2, "each step beside the text says to tap the words on a phone");
+  chk(STEPS.filter((s) => s.types).every((s) => /^#tt-text$/.test(s.targets[0]) && /\bType\b/.test(s.phoneText || "") && !/[Tt]ap the words/.test(s.phoneText)) && STEPS.filter((s) => s.types).length >= 2, "each step beside the text says to type on a phone, whose keys are up already");
   chk(!dashes.length, "no em or en dash in the tour's words", dashes.map((s) => s.id).join());
   chk(STEPS.every((s) => s.id === "guide" || s.guide), "every step but the last links a section of the guide");
   chk(STEPS[STEPS.length - 1].id === "guide", "the guide is the last step");

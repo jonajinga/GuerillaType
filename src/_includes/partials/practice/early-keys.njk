@@ -1,0 +1,79 @@
+{#- The site's keyboard in the first paint (plans/touch-keyboard.md, release
+    two): on a phone or a tablet the keys are drawn, and take a tap, before any
+    script of the page has loaded. The tap goes to the text's box as a key, where
+    the early script keeps it with its time for the engine (typing-shell.njk).
+    engine/virtual-keyboard.js puts its own in their place, the same size in the
+    same place, once it is here. `k` is what practice-boot.js kept of the
+    person's (keyboards/touch-choice.js firstKeys), or nothing: QWERTY as it
+    comes. Shift and Backspace work here; 123 waits for the engine. A computer
+    runs none of it. -#}
+<template id="tt-early-icons">{% inlineSvg "chevron-down" %}{% inlineSvg "settings" %}{% inlineSvg "keyboard-off" %}{% inlineSvg "arrow-big-up" %}{% inlineSvg "delete" %}{% inlineSvg "corner-down-left" %}</template>
+<script>{% minscript %}
+window.__ttEarlyKeys = function (k, inp) {
+  try {
+    var d = document, up = false, pics = d.getElementById("tt-early-icons").content.children, keys = [];
+    if (!k || !Array.isArray(k.r)) k = { n: "QWERTY (US)", r: ["qwertyuiop", "asdfghjkl", "zxcvbnm"], b: 0, w: 10, z: 100, f: "full", p: [] };
+    d.body.classList.add("has-vkbd");
+    /* The keys that take their place, asked for once this frame is drawn. */
+    requestAnimationFrame(function () { setTimeout(function () { ["engine/virtual-keyboard", "engine/touch-keys", "keyboards/tapped"].forEach(function (m) { var l = d.createElement("link"); l.rel = "modulepreload"; l.href = "/assets/js/" + m + ".js?v={{ cssVersion }}"; d.head.appendChild(l); }); }, 0); });
+    if (k.f === "split") return;
+    var make = function (tag, cls, text, to) { var e = d.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; if (to) to.appendChild(e); return e; };
+    var pic = function (i) { return pics[i].cloneNode(true); };
+    var host = make("aside", "vkbd"), bar = make("div", "vkbd__bar", "", host), name = make("span", "vkbd__layout", "", bar), tools = make("span", "vkbd__tools", "", bar), close;
+    host.id = "tt-vkbd"; host.setAttribute("role", "group"); host.setAttribute("aria-label", "Typing keyboard, " + k.n); host.setAttribute("translate", "no");
+    host.style.setProperty("--size", String(Math.min(140, Math.max(80, +k.z || 100)) / 100)); host.style.setProperty("--w", String(+k.w || 10));
+    host.setAttribute("data-form", k.f === "left" || k.f === "right" ? k.f : "full"); host.setAttribute("data-layer", "letters");
+    ["profile", "legend-size", "legend-at"].forEach(function (a, i) { if (k.p && /^[a-z-]{1,12}$/.test(k.p[i] || "")) host.setAttribute("data-" + a, k.p[i]); });
+    make("span", "vkbd__name", String(k.n), name); name.appendChild(pic(0));
+    make("span", "vkbd__tool", "", tools).appendChild(pic(1));
+    close = make("span", "vkbd__close", "", tools); close.appendChild(pic(2)); make("span", "", "Close", close);
+    try {
+      var skin = JSON.parse(localStorage.getItem("tt:kb-skin") || "null"), n = 0;
+      if (skin && skin.v === 3 && /^[a-z0-9-]{1,60}$/.test(skin.id || "")) for (var v in skin.vars) if (/^--kbs-[a-z-]+$/.test(v) && /^[#a-zA-Z0-9(),. -]+$/.test(String(skin.vars[v]))) { host.style.setProperty(v, skin.vars[v]); n++; }
+      if (n) host.setAttribute("data-skin", skin.id);
+    } catch (e1) {}
+    var set = make("div", "vkbd__set", "", make("div", "vkbd__keys", "", host));
+    var key = function (row, ch, u, cls, what) {
+      var b = make("button", "vkbd__key " + (cls || ""), "", row), cap = make("span", "vkbd__cap", "", b);
+      b.type = "button"; b.style.setProperty("--u", String(u || 1));
+      if (typeof what === "number") cap.appendChild(pic(what)); else cap.textContent = what || (ch === " " ? "space" : ch);
+      b.setAttribute("aria-label", ch === " " ? "Space" : ch === "," ? "Comma" : ch === "." ? "Period" : ch === "123" ? "Numbers and symbols" : ch);
+      if (ch.length === 1) { b.setAttribute("data-k", ch); keys.push(b); }
+      b._k = ch; return b;
+    };
+    var mod = "vkbd__key--mod vkbd__key--", w = +k.w || 10, last = k.r.length - 1, side = Math.max(1, (w - Array.from(k.r[last]).length) / 2), far = side >= 1.4 ? " vkbd__key--apart" : "";
+    k.r.forEach(function (r, i) {
+      var row = make("div", "vkbd__row", "", set);
+      if (i === last && !k.b) key(row, "Shift", side, mod + "shift" + far, 3);
+      Array.from(String(r)).forEach(function (c) { key(row, c); });
+      if (i === last && !k.b) key(row, "Backspace", side, mod + "backspace" + far, 4);
+    });
+    var foot = make("div", "vkbd__row", "", set);
+    key(foot, "123", k.b ? 1.2 : 1.5, mod + "layer", "123");
+    if (k.b) key(foot, "Shift", 1.3, mod + "shift", 3);
+    key(foot, ","); key(foot, " ", k.b ? w - 7 : w - 5, "vkbd__key--space"); key(foot, ".", 1, "vkbd__key--alts");
+    if (k.b) key(foot, "Backspace", 1.3, mod + "backspace", 4);
+    key(foot, "Return", k.b ? 1.2 : 1.5, mod + "return", 5);
+    var shift = function (on) {
+      up = on;
+      keys.forEach(function (b) { if (b._k.toUpperCase().length === 1 && b._k !== " ") { var c = on ? b._k.toUpperCase() : b._k; b.setAttribute("data-k", c); b.firstChild.textContent = c; } });
+      var s = host.querySelector(".vkbd__key--shift"); if (s) s.setAttribute("data-state", on ? "once" : "off");
+    };
+    host.addEventListener("touchstart", function (e) { if (e.target.closest(".vkbd__keys")) e.preventDefault(); }, { passive: false });
+    host.addEventListener("pointerdown", function (e) {
+      var b = e.target.closest("button"), c = b && b._k;
+      e.preventDefault();
+      if (!b || c === "123" || c === "Return") return;
+      b.classList.add("is-down"); setTimeout(function () { b.classList.remove("is-down"); }, 90);
+      if (c === "Shift") { shift(!up); return; }
+      var ev = new KeyboardEvent("keydown", { key: up && c.length === 1 ? b.getAttribute("data-k") : c, code: "", bubbles: true, cancelable: true });
+      if (e.timeStamp) Object.defineProperty(ev, "timeStamp", { value: e.timeStamp });
+      if (d.activeElement !== inp) inp.focus({ preventScroll: true });
+      inp.dispatchEvent(ev);
+      if (up && c.length === 1) shift(false);
+    });
+    d.body.appendChild(host);
+    d.documentElement.style.setProperty("--vkbd-h", host.offsetHeight + "px");
+  } catch (e2) {}
+};
+{% endminscript %}</script>

@@ -19,6 +19,12 @@
    over everything, whole and in its own colors, and takes the rest away, so
    no way and no wrong key leaves a mark on it.
 
+   TWO SIZES. The round opens with the game's own small picture, 960 wide, and
+   waits for no other. Where the screen draws more points than that, sharpen()
+   asks the data host for one of 1,600, cut from the photograph's own file, and
+   lays it in part by part between lines or at a pause, never near a key. A
+   phone, and a device that asks to save data, keep the small one.
+
    A phone is too narrow for the whole picture, so the sheet fills the stage
    and slides to the part being typed, and shows itself whole at the end. */
 import { dataUrl, dataBase } from "../engine/data-url.js";
@@ -27,12 +33,13 @@ import { LIBRARY_DIR } from "../engine/daily-picture.js";
 const OWN = "/assets/img/coming-to-light/";
 export const smallOf = (id) => `${OWN}${id}.avif`;
 const saves = () => !!(navigator.connection && navigator.connection.saveData) || matchMedia("(prefers-reduced-data: reduce)").matches;
-/* The library's large picture where a data host has it and the screen can
-   use it; else the game's own small one. */
-export function sourcesOf(story, wide) {
-  const own = smallOf(story.id);
-  return dataBase().origin && wide && !saves() ? [dataUrl(`${LIBRARY_DIR}${story.pic}-wide.avif`), own] : [own];
-}
+/* The large picture, where there is a data host to ask and the device should
+   have it: the cut made for this game (scripts/light-large.mjs), or, if that
+   is not there, the one that lies behind the pages. */
+const largeOf = (story) => dataBase().origin && !saves() && Math.min(screen.width, screen.height) >= 600 ? ["sharp", "wide"].map((k) => dataUrl(`${LIBRARY_DIR}${story.pic}-${k}.avif`)) : [];
+/* It comes as bytes, so that it can be decoded away from the page's own
+   thread; null when there is none, and nothing is said. */
+export async function large(story) { for (const src of largeOf(story)) try { const r = await fetch(src); if (r.ok) return await r.blob(); } catch {} return null; }
 const load = (src) => new Promise((ok, no) => { const i = new Image(); i.decoding = "async"; i.onload = () => (i.decode ? i.decode().then(() => ok(i), () => ok(i)) : ok(i)); i.onerror = () => no(new Error(src)); i.src = src; });
 async function first(list) { for (const src of list) try { return await load(src); } catch {} return null; }
 const canvas = (w, h) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
@@ -63,7 +70,8 @@ function maskOf(story, i) {
 }
 /* The darkroom's masks: the picture's tones cut at as many places as it has
    lines, dark first. Each holds all before it, and the last is the whole.
-   Read from the game's own small picture, never from another host's. */
+   Read from the game's own small picture, never from another host's, whose
+   points a page may not read. */
 function tones(small, n) {
   const c = canvas(MW, MH), x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(small, 0, 0, MW, MH);
   const d = x.getImageData(0, 0, MW, MH).data, l = new Float32Array(MW * MH);
@@ -79,22 +87,21 @@ function tones(small, n) {
 export function createSheet(stage, { reduced = false } = {}) {
   const box = document.createElement("div"); box.className = "gx-ctl__sheet"; box.toggleAttribute("data-still", reduced);
   stage.append(box);
-  let story = null, way = "both", parts = [], faint = null, whole = null, ready = false, gone = false, over = false, stood = false, settled = false, at = 0, begun = false, W = 0, H = 0, failed = false;
+  let story = null, way = "both", parts = [], faint = null, whole = null, ready = false, gone = false, over = false, stood = false, settled = false, at = 0, begun = false, W = 0, H = 0, failed = false, asked = false, keyAt = -1e4, fresh = true, url = "";
   const marks = [];                      // what each line has come to: null, "crisp", or "soft"
   const place = (c, [x, y, w, h]) => { c.style.cssText = `left:${x * 100}%;top:${y * 100}%;width:${w * 100}%;height:${h * 100}%`; return c; };
   /* A part cut from the picture at `scale` of the sheet's own size. */
-  function cut(src, { mask, box: b }, w, h) {
+  function outline({ mask, box: b }, w, h) {
     const c = canvas(w * b[2], h * b[3]), x = c.getContext("2d"); x.imageSmoothingQuality = "high";
-    x.drawImage(mask, b[0] * MW, b[1] * MH, b[2] * MW, b[3] * MH, 0, 0, c.width, c.height);
-    x.globalCompositeOperation = "source-in"; x.drawImage(src, b[0] * src.width, b[1] * src.height, b[2] * src.width, b[3] * src.height, 0, 0, c.width, c.height);
-    return place(c, b);
+    x.drawImage(mask, b[0] * MW, b[1] * MH, b[2] * MW, b[3] * MH, 0, 0, c.width, c.height); return place(c, b);
   }
+  function fill(c, src, { box: b }) { const x = c.getContext("2d"); x.globalCompositeOperation = "source-in"; x.drawImage(src, b[0] * src.width, b[1] * src.height, b[2] * src.width, b[3] * src.height, 0, 0, c.width, c.height); return c; }
+  const cut = (src, k, w, h) => fill(outline(k, w, h), src, k);
   async function open(s, how) {
-    story = s; way = how; const wide = stage.clientWidth * Math.min(2, devicePixelRatio || 1) > 1100;
-    const [im, small] = await Promise.all([first(sourcesOf(s, wide)), way === "darkroom" ? first([smallOf(s.id)]) : null]);
+    story = s; way = how; const im = await first([smallOf(s.id)]);
     if (gone) return; if (!im) { failed = true; return; }
-    const w = im.naturalWidth > 1200 ? 1600 : 960, h = w * 0.625, n = s.lines.length;
-    const cuts = way === "darkroom" ? tones(small || im, n) : s.lines.map(([p]) => maskOf(s, s.parts.findIndex((q) => q[0] === p)));
+    const w = 960, h = 600, n = s.lines.length;
+    const cuts = way === "darkroom" ? tones(im, n) : s.lines.map(([p]) => maskOf(s, s.parts.findIndex((q) => q[0] === p)));
     /* Small and stretched is soft. */
     const mid = canvas(w / 3, h / 3), low = canvas(w / 11, h / 11); for (const [c, from] of [[low, im], [mid, low]]) { const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(from, 0, 0, c.width, c.height); }
     parts = cuts.map((k) => ({ k, crisp: cut(im, k, w, h), soft: cut(mid, k, w / 3, h / 3) }));
@@ -105,27 +112,54 @@ export function createSheet(stage, { reduced = false } = {}) {
     whole = im; whole.className = "gx-ctl__whole"; whole.alt = ""; box.append(whole);
     ready = true; if (begun) print(); marks.forEach((m, i) => m && settle(i, m === "crisp")); lift(at, 0); fit(); if (stood) stand(); if (over) finish();
   }
+  /* A gap: a line's end, a second with no key, or the finished picture, and
+     always 300 ms since the last key. rest() runs `f` at the next one, when the
+     page is idle. */
+  const gap = () => performance.now() - keyAt >= (fresh || over ? 300 : 1000);
+  const idle = window.requestIdleCallback ? (f) => requestIdleCallback(f) : (f) => setTimeout(f, 30);
+  const rest = (f) => { if (gone) return; if (gap()) idle(() => (gone ? 0 : gap() ? f() : rest(f))); else setTimeout(() => rest(f), 60); };
+  /* A key was pressed; at the end of a line, lift() says so. */
+  function touch() { keyAt = performance.now(); fresh = false; }
+  /* The large picture, laid in one part at a time, the part being typed first,
+     each no larger than the screen draws it and in two steps; then the whole,
+     which the end shows. A round with no gap in it keeps the small one until
+     its end. */
+  async function sharpen() {
+    const blob = await large(story); if (gone || !blob) return;
+    let bit, im; url = URL.createObjectURL(blob); try { [bit, im] = await Promise.all([createImageBitmap(blob), load(url)]); } catch { return; }
+    const left = parts.map((_, i) => (i + at) % parts.length), w = Math.min(1600, W * devicePixelRatio);
+    const swap = () => { if (over && !settled) { setTimeout(() => rest(swap), 100); return; } im.className = whole.className; im.alt = ""; if ("on" in whole.dataset) im.dataset.on = ""; whole.replaceWith(im); whole = im; };
+    const next = () => {
+      if (over || !left.length) { bit.close(); im.decode().catch(() => {}).then(() => rest(swap)); return; }
+      const p = parts[left.shift()], c = outline(p.k, w, w * 0.625);
+      rest(() => { if (over) return next(); fill(c, bit, p.k); c.style.cssText = p.crisp.style.cssText; p.crisp.replaceWith(c); p.crisp = c; rest(next); });
+    };
+    rest(next);
+  }
   const show = (c, v) => { c.style.visibility = v > 0 ? "visible" : "hidden"; c.style.opacity = v; };
   function print() { begun = true; if (faint) faint.style.opacity = 0.2; }
   /* How far line `i` is typed, from 0 to 1. With less motion its part is
      simply there when the line is done. */
-  function lift(i, k) { at = i; if (!ready || over || !parts[i]) return; if (k) { if (!reduced) show(parts[i].crisp, k); } else { parts[i].crisp.style.visibility = "visible"; slide(); } }
+  function lift(i, k) { at = i; fresh = !k; if (!ready || over || !parts[i]) return; if (k) { if (!reduced) show(parts[i].crisp, k); } else { parts[i].crisp.style.visibility = "visible"; slide(); } }
   function settle(i, clean) { marks[i] = clean ? "crisp" : "soft"; if (!ready || !parts[i]) return; const p = parts[i]; if (clean) show(p.crisp, 1); else { p.soft.style.transition = "none"; show(p.soft, 1); p.crisp.style.opacity = 0; } }
   /* The whole sheet as it was typed, soft parts and all. */
   function stand() { stood = true; if (ready) slide(); }
   /* How much of a soft part has been put right, from 0 to 1. */
   function clear(i, k) { if (ready && parts[i]) show(parts[i].crisp, k); }
   function finish() {
-    over = true; if (!ready) return; whole.dataset.on = ""; slide();
+    over = true; if (!ready) return; slide();
     /* Then the sheet comes off its moving layer, so that the browser draws the
        picture as it draws any other. */
     const tidy = () => { if (gone) return; for (const c of [faint, ...parts.flatMap((p) => [p.soft, p.crisp])]) if (c) c.remove(); box.dataset.still = ""; settled = true; slide(); };
-    if (reduced) tidy(); else setTimeout(tidy, 900);
+    /* The picture comes a moment after the last key, so that the key does not
+       wait while it is drawn. */
+    setTimeout(() => { if (gone) return; whole.dataset.on = ""; if (reduced) tidy(); else setTimeout(tidy, 900); }, 300);
   }
   let sw = 0, sh = 0;
   function fit(w = stage.clientWidth, h = stage.clientHeight) {
     sw = w; sh = h; if (!w || !h) return; const all = Math.min(w, h * 1.6), k = over || stood || w > h * 1.25 ? all : Math.max(w, h * 1.6);
     W = Math.round(k); H = Math.round(k * 0.625); box.style.width = `${W}px`; box.style.height = `${H}px`; slide();
+    if (ready && !asked && W * (devicePixelRatio || 1) > 960) { asked = true; sharpen(); }
   }
   function slide() {
     if (!sw) return; if ((over || stood) && (W > sw + 1 || H > sh + 1)) { fit(); return; }
@@ -134,5 +168,5 @@ export function createSheet(stage, { reduced = false } = {}) {
     if (settled) { box.style.transform = "none"; box.style.willChange = "auto"; box.style.left = `${Math.round(x)}px`; box.style.top = `${Math.round(y)}px`; return; }
     box.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`;
   }
-  return { open, print, lift, settle, stand, clear, finish, resize: fit, get ready() { return ready; }, get failed() { return failed; }, get src() { return whole ? whole.src : ""; }, remove() { gone = true; box.remove(); parts = []; } };
+  return { open, touch, print, lift, settle, stand, clear, finish, resize: fit, get ready() { return ready; }, get failed() { return failed; }, get src() { return whole ? whole.src : ""; }, remove() { gone = true; if (url) URL.revokeObjectURL(url); box.remove(); parts = []; } };
 }

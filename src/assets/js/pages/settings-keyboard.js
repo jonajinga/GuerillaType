@@ -16,9 +16,8 @@
    typing keyboard, which takes the drawing's place: k is whether the
    first paint keeps the room at all. */
 
-import { tapChoice } from "../util/pref-write.js";
 import { getActive } from "../profiles.js";
-import { writePreference } from "../util/pref-write.js";
+import { writePreference, tapChoice, rememberTap } from "../util/pref-write.js";
 import { keyboardLook, viewBoxFor, boxKey, drawnLayout } from "../viz/keyboard-geometry.js";
 import { keepsPlain } from "../keyboards/build.js";
 import { lookFor } from "../keyboards/shown.js";
@@ -42,9 +41,10 @@ export function patchKeyboardBox() {
     const had = localStorage.getItem("tt:first-test");
     const rec = (had ? JSON.parse(had) : null) || {};
     const taps = tapChoice(pr.mobileKeyboard) === "on", k = pr.showVirtualKeyboard === true && !taps;
-    if (!had && !k && !taps) return;
+    if (!had && !k && !taps) { if (tapChoice(pr.mobileKeyboard) === "off") rememberTap("off"); return; }
     rec.k = k ? 1 : 0;
-    if (taps) rec.tk = 1; else delete rec.tk;
+    const tap = tapChoice(pr.mobileKeyboard);
+    if (taps) rec.tk = 1; else if (tap === "off") rec.tk = 0; else delete rec.tk;
     if (k) {
       /* The board of the active build and its form, or the shape it chose (keyboards/build.js). */
       const look = lookFor(p, undefined, wornFor(p));

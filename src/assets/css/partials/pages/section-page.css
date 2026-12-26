@@ -448,7 +448,7 @@ html:not([data-signed-in]) .ev .mc-rows > [data-signed-in-only]:first-child + li
 .cf .cf-make:hover{background:color-mix(in srgb, var(--fg-0) 7%, transparent)}
 .cf .cf-make:disabled{opacity:.6;cursor:default}
 .cf-code{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);min-height:52px;padding:.4rem .9rem}
-html[data-signed-in] .cf-make + .cf-code::before{content:"";position:absolute;top:0;left:.9rem;right:0;height:1px;background:var(--rule-soft)}
+.cf-make + .cf-code::before{content:"";position:absolute;top:0;left:.9rem;right:0;height:1px;background:var(--rule-soft)}
 .cf-code__label{flex:none;font-size:1rem;font-weight:var(--fw-medium);color:var(--fg-0)}
 .cf-code__input{flex:1 1 6rem;min-width:0;min-height:44px;font:inherit;font-size:max(16px,1rem);padding:0 var(--space-3);border:1px solid var(--rule);border-radius:12px;background:var(--bg-0);color:var(--fg-0)}
 .cf-code__input:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}

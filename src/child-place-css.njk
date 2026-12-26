@@ -17,10 +17,13 @@ li:has(> :is({{ L | safe }})):not(:has(> a:not({{ L | safe }}))){display:none!im
 :is(section,.glist__group):has(a[href]):not(:has(a[href]:not({{ L | safe }}))):not(:has(button,input,select)){display:none!important}
 li:has(> :is({{ childAway.shares | safe }})){display:none!important}
 }
-/* The Library's front: the shelves by theme hold every kind of book, and a
-   row with none of the child's books in it goes. The count of the page as
-   it was built is not the child's. */
-[id^="library-shelf-"]{display:none!important}
+/* The Library's front: the child's own books are listed on it, where the
+   ways into the whole library stand. A shelf by theme holds every kind of
+   book, and a row with none of the child's books in it goes. The count of
+   the page as it was built is not the child's. */
+[id^="library-shelf-"],.lib-ways{display:none!important}
+html .lib-page--front:not([data-list]) .lc-summary{display:flex}
+html .lib-page--front:not([data-list]) .lc-results{display:block}
 @supports selector(:has(a)){ #library-rec:not(:has(a[href^="/library/"]:not({{ childBooks.links | safe }}))){display:none!important}}
 [data-lc]:not([data-child-books]) [data-lc-count]{visibility:hidden}
 /* An author's line counts books a child has not. */

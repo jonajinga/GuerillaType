@@ -45,6 +45,7 @@
           (npm run cursor-fit; needs _site served, an OG_SKIP=1 build is fine)
    CURSOR_FIT_ONLY=a,b limits it to those font ids. */
 import { chromium } from "./lib/gate-browser.mjs";
+import { ownKeyboard } from "./lib/own-keyboard.mjs";
 import { TYPING_FONTS } from "../src/assets/js/engine/typing-fonts.js";
 import { CURSOR_SHAPES, CURSOR_HEIGHTS } from "../src/assets/js/util/cursor-look.js";
 
@@ -457,6 +458,7 @@ const F_MODES = [["words", "/practice/?mode=time&duration=60"], ["quote", "/prac
 for (const [w, h, kb] of F_CASES) {
   for (const [mode, url] of F_MODES) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, serviceWorkers: "block" });
+    await ownKeyboard(ctx, BASE);
     await ctx.addInitScript(() => {
       const real = window.visualViewport;
       const fake = new EventTarget();

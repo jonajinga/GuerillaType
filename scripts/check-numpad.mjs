@@ -40,6 +40,7 @@ import { pageSource } from "./lib/page-source.mjs";
 import { counter, openBrowser, ready, card, session, overflow } from "./lib/puzzle-gate.mjs";
 import { mergePuzzleBests } from "../src/assets/js/sync/merge.js";
 import fs from "node:fs";
+import { ownKeyboard } from "./lib/own-keyboard.mjs";
 
 const B = process.env.BASE_URL || "";
 const { chk, done } = counter();
@@ -279,6 +280,7 @@ if (B) {
     const iphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1";
     const modeOf = async (ua, url) => {
       const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, userAgent: ua, isMobile: true, hasTouch: true, serviceWorkers: "block" });
+      await ownKeyboard(ctx, B);
       const p = await ctx.newPage();
       await p.goto(B + url, { waitUntil: "load" });
       await ready(p);

@@ -55,4 +55,4 @@ A one-line strip above the text says how the run you skipped went, such as the p
 
 ### Starting the next run on a touch screen
 
-On a phone or tablet, the next run takes your next key if the device's keyboard is still up. Otherwise one tap on the text starts it. If you type on a physical keyboard there, turn on [**This device has a physical keyboard**](/settings/keyboard/#pref-physicalKeyboard) and no tap is needed. [A physical keyboard on a phone or tablet](/guide/physical-keyboard-on-a-phone/) explains it.
+On a phone or tablet, the next run takes your next key on the site's own keys. If you chose your device's keyboard and it has closed, one tap on the text starts the run. On a physical keyboard, turn on [**This device has a physical keyboard**](/settings/keyboard/#pref-physicalKeyboard) and no tap is needed. [A physical keyboard on a phone or tablet](/guide/physical-keyboard-on-a-phone/) explains it.
