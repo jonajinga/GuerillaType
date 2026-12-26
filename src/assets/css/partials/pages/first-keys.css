@@ -7,7 +7,7 @@
 /* The path that is its home (firstkeys/places.js). It fills the height there is; on a phone it is tall, and is scrolled. */
 .fk__home{display:grid;justify-items:center;gap:var(--space-3);text-align:center}
 .fk__path{width:min(100%,calc((100svh - 15rem) * 1.6));min-width:min(100%,20rem);border-radius:1.125rem;overflow:hidden}
-.fk__path[data-tall="true"]{width:100%;height:calc(100svh - 17rem);min-height:20rem;overflow-y:auto;overscroll-behavior:contain}
+.fk__path[data-tall="true"]{width:100%;height:calc(100svh - 22rem);min-height:20rem;overflow-y:auto;overscroll-behavior:contain}
 .fk__switches{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-4);max-width:none;margin:0}
 /* A lesson's place. It has the larger share of the height, since a child looks to it for what a key did. */
 .fk__scene{width:min(100%,calc((100svh - 25rem) * 2.4),60rem);min-width:min(100%,20rem);margin-inline:auto;border-radius:1.125rem;overflow:hidden}

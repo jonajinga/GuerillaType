@@ -200,11 +200,13 @@ function go(state) {
 }
 
 /* ---- the path ---- */
+/* A phone, and a tablet held upright, have a tall path that is scrolled, a few stops at a time. */
+const isTall = () => innerWidth < 620 || (innerWidth < 1000 && innerHeight > innerWidth);
 /* What a screen reader is told of a stop: its letters, as the keys have them. */
 const says = (st) => (st.kind === "name" ? "Letters" : st.kind === "bumps" ? `Two bumps, ${st.letters.map(big).join(" and ")}` : st.letters.map(big).join(" "));
 const nextStop = () => { const done = readDone(); return LIST.find((st) => !done.includes(st.id)) || LIST[LIST.length - 1]; };
 function drawHome() {
-  const box = $("fk-path"), tall = innerWidth < 620, done = readDone();
+  const box = $("fk-path"), tall = isTall(), done = readDone();
   box.dataset.tall = tall;
   box.innerHTML = home(LIST, done, { tall, layout, says });
   for (const a of box.querySelectorAll(".fkp-stop")) {
@@ -306,18 +308,24 @@ drawCaps();
 drawBoard();
 makeVoice();
 $("fk-go").disabled = false;
-/* A place is painted in full light, and flat where a device falls behind: if its first second of a lesson runs under thirty frames, the rest of the visit is flat. */
+/* A place is painted in full light, and flat where a device falls behind: if the middle frame of a lesson's first second takes longer than 45 ms, about 22 a second, the rest of the visit is flat. The first frames are left out, since a page that is starting stumbles on any device. */
+export const SLOW_FRAME_MS = 45;
 try { if (sessionStorage.getItem("gt:fk-flat")) root.dataset.paint = "flat"; } catch { /* no store: painted */ }
 function watchFrames() {
   if (root.dataset.paint === "flat" || still()) return;
-  const gaps = []; let was = 0;
-  const tick = (t) => { if (was) gaps.push(t - was); was = t; if (gaps.length < 40) requestAnimationFrame(tick); else if (gaps.sort((a, b) => a - b)[20] > 34) { root.dataset.paint = "flat"; try { sessionStorage.setItem("gt:fk-flat", "1"); } catch { /* this visit only */ } } };
+  const gaps = []; let was = 0, skip = 10;
+  const tick = (t) => {
+    if (was && skip-- <= 0) gaps.push(t - was);
+    was = t;
+    if (gaps.length < 41) requestAnimationFrame(tick);
+    else if (gaps.sort((a, b) => a - b)[20] > SLOW_FRAME_MS) { root.dataset.paint = "flat"; try { sessionStorage.setItem("gt:fk-flat", "1"); } catch { /* this visit only */ } }
+  };
   requestAnimationFrame(tick);
 }
 scene.addEventListener("transitionstart", watchFrames, { once: true });
-let wide = innerWidth < 620;
+let wide = isTall();
 addEventListener("resize", () => {
-  if (!scene.hidden && scene.firstElementChild) scene.firstElementChild.setAttribute("viewBox", view(innerWidth)); if (root.dataset.state === "home" && wide !== innerWidth < 620) { wide = innerWidth < 620; drawHome(); } else if (root.dataset.state === "home") { const now = $("fk-path").querySelector(".fkp-stop.is-now .fkp-mark"); if (now) flyTo(now); } });
+  if (!scene.hidden && scene.firstElementChild) scene.firstElementChild.setAttribute("viewBox", view(innerWidth)); if (root.dataset.state === "home" && wide !== isTall()) { wide = isTall(); drawHome(); } else if (root.dataset.state === "home") { const now = $("fk-path").querySelector(".fkp-stop.is-now .fkp-mark"); if (now) flyTo(now); } });
 $("fk-path").addEventListener("scroll", () => { const now = $("fk-path").querySelector(".fkp-stop.is-now .fkp-mark"); if (now && root.dataset.state === "home") flyTo(now); }, { passive: true });
 go("home");
 root.dataset.ready = "";
