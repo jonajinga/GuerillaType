@@ -1268,7 +1268,36 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
        road in a race is turned off, where a track is wanted at all. It
        gives way to the strip, for this race, on a device that falls
        behind. */
-    let road = trackPrefs.raceRoad !== false && trackKit.trackForm(choice, racers.length, wide.matches) !== "";
+    /* Not for a person who asked their device to save data: the road is
+       drawings and code that the strip does without. */
+    const lean = !!(navigator.connection && navigator.connection.saveData);
+    let road = trackPrefs.raceRoad !== false && !lean && trackKit.trackForm(choice, racers.length, wide.matches) !== "";
+    /* The car drawn in full beside yours is one racer from Go to the end:
+       the first of the others, a person before a recording; and where
+       every other is a recording, the one whose speed is nearest your own
+       average, which is known for them. */
+    let onRoad = racers;
+    if (road && racers.length > 2 && racers.slice(1).every((r) => r.rec)) {
+      let avg = 0;
+      try { avg = Number(await (await import("../social/my-average.js")).browserAverage()) || 0; } catch { avg = 0; }
+      if (seq !== S.startSeq) return;
+      const speedOf = (r) => { const t = others().find((x) => x.n === r.n); return t && Number(t.wpm) > 0 ? Number(t.wpm) : 0; };
+      if (avg > 0) { const rest = racers.slice(1).sort((a, b) => Math.abs(speedOf(a) - avg) - Math.abs(speedOf(b) - avg)); onRoad = [racers[0], ...rest]; }
+    }
+    /* The road's place, made at once and of its full height, so that the
+       text does not move when the drawing arrives a moment later: the
+       stage, the names beneath it on a wide screen, and the names over it
+       until Go, which is where a phone learns who is racing. */
+    const roadShell = () => {
+      const root = el("div", "race-track race-track--road");
+      root.id = `${P}-track`;
+      root.setAttribute("aria-hidden", "true");
+      const stageBox = el("div", "race-track__road");
+      const who = (cls) => { const ul = el("ul", cls); for (const r of racers) { const li = el("li"); const mk = markNode(r.mark); if (r.you) mk.style.color = "#c63a2c"; li.append(mk, el("span", "", r.you ? "You" : r.name)); ul.append(li); } return ul; };
+      const over = who("race-track__who");
+      root.append(stageBox, over, who("race-track__key"));
+      return root;
+    };
     const build = () => {
       const form = road ? "road" : trackKit.trackForm(choice, racers.length, wide.matches);
       if (trk && trk.form === form) return;
@@ -1276,10 +1305,14 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
       trk = null;
       trkAt = 0;
       if (form === "road") {
-        const at = S.startSeq;
-        import("../live/road-track.js").then((k) => k.createRoadTrack({ id: `${P}-track`, racers, chars: Math.max(1, (S.text || "").length), seed: [...String(S.code || "")].reduce((a, c) => a + c.charCodeAt(0), 0), reduced: reducedMotion(), onSlow: () => { road = false; build(); } }))
-          .then((t) => { if (at !== S.startSeq || trackBuild !== build || !road) { t.destroy(); return; } trk = t; trackHost.replaceChildren(t.el); t.measure(); moveTrack(); })
-          .catch(() => { road = false; build(); });
+        const at = S.startSeq, shell = roadShell();
+        trackHost.replaceChildren(shell);
+        /* If the road cannot come, or falls behind, the strip takes its
+           place in the same room, so the text stays where it is. */
+        const giveWay = () => { if (!road) return; road = false; trackHost.style.minHeight = `${trackHost.offsetHeight}px`; if (trackBuild === build) build(); };
+        import("../live/road-track.js").then((k) => k.createRoadTrack({ shell, racers: onRoad, chars: Math.max(1, (S.text || "").length), seed: [...String(S.code || "")].reduce((a, c) => a + c.charCodeAt(0), 0), reduced: reducedMotion(), onSlow: giveWay }))
+          .then((t) => { if (at !== S.startSeq || trackBuild !== build || !road) { t.destroy(); return; } trk = t; t.measure(); moveTrack(); })
+          .catch(giveWay);
         return;
       }
       trk = form ? trackKit.createTrack({ id: `${P}-track`, racers, form, reduced: reducedMotion() }) : null;
@@ -1294,7 +1327,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     for (const r of racers) if (!r.rec) (r.you ? m.myKeys() : m.keysOf(r.name)).then((k) => { if (k && trk === t) t.keys(r.n, k); });
   }
   let trackBuild = null;
-  function dropTrack() { if (trk) trk.destroy(); trk = null; trackBuild = null; trackHost.replaceChildren(); }
+  function dropTrack() { if (trk) trk.destroy(); trk = null; trackBuild = null; trackHost.replaceChildren(); trackHost.style.minHeight = ""; }
   if (wide.addEventListener) wide.addEventListener("change", () => { if (trackBuild) trackBuild(); });
   /* Everyone on your own run's clock, as their cursors are. A rival takes
      the flag when the room has said they finished, and not before. */

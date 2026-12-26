@@ -995,8 +995,14 @@ html.is-live-boot #tt-mode-summary,body.is-live-room #tt-mode-summary,html.is-li
 /* The road in a live race (live/road-track.js): the painted stage of Typing
    Race above the text. Its height is fixed, so nothing below it moves when
    it comes; the drawing fills it. */
-.race-track--road{margin-bottom:var(--space-3)}
-.race-track__road{position:relative;height:clamp(150px,24vw,260px);border-radius:var(--radius-2,12px);overflow:hidden;contain:strict}
-.race-track__key{display:none;list-style:none;margin:var(--space-2) 0 0;padding:0;gap:var(--space-1) var(--space-4);flex-wrap:wrap;font-size:var(--text-sm,.875rem);color:var(--fg-1)}
-.race-track__key li{display:inline-flex;align-items:center;gap:var(--space-1);overflow-wrap:anywhere}
+.race-track--road{position:relative;margin-bottom:var(--space-3)}
+.race-track__road{position:relative;height:clamp(150px,24vw,260px);border-radius:var(--radius-2,12px);overflow:hidden;contain:strict;background:var(--bg-1)}
+.race-track__key,.race-track__who{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:var(--space-1) var(--space-4);font-size:var(--text-sm,.875rem);color:var(--fg-1)}
+.race-track__key li,.race-track__who li{display:inline-flex;align-items:center;gap:var(--space-1);overflow-wrap:anywhere}
+/* Beneath the road on a wide screen, where the lanes gave the names. */
+.race-track__key{display:none;margin-top:var(--space-2)}
 @media (min-width:640px){.race-track__key{display:flex}}
+/* Over the road until Go, on a phone, which has no room beneath. */
+.race-track__who{position:absolute;inset:var(--space-2) var(--space-2) auto;padding:var(--space-1) var(--space-2);border-radius:var(--radius-1,8px);background:color-mix(in oklab,var(--bg-0) 88%,transparent);color:var(--fg-0);z-index:1}
+.race-track__who[hidden]{display:none}
+@media (min-width:640px){.race-track__who{display:none}}

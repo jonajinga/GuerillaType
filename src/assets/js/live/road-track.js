@@ -14,7 +14,7 @@
    key is never answered here: where everyone is goes in from the page's
    frame (tick), as the track's marks do.
 
-   createRoadTrack({ id, racers, chars, seed, reduced, onSlow }) -> the
+   createRoadTrack({ shell, racers, chars, seed, reduced, onSlow }) -> the
    track's calls, and tick().
      racers  [{ n, name, mark, you, rec, pic, handle }], you first
      onSlow  called once if frames fall behind, for the page to put the
@@ -29,7 +29,6 @@ import { parsePicture } from "../og/picture.js";
 import { loadDepotItems, outfitSvgLoaded } from "../og/outfit-lazy.js";
 import { ownFigure } from "../games/own-figure.js";
 import { wornBy, bodyBy } from "../social/worn.js";
-import { markNode } from "../util/racer-mark.js";
 
 /* A frame slower than this, on average over SLOW_OVER of them, and the
    road gives way to the strip. */
@@ -48,25 +47,22 @@ async function figureFor(r) {
 
 const darkNow = () => { const t = document.documentElement.dataset.theme; return t === "dark" || (t !== "light" && matchMedia("(prefers-color-scheme: dark)").matches); };
 /* A car's paint, by the racer's mark, so the car and the mark in the list are one color. */
-/* The marks' colors as racer-mark.css has them for a light ground: a stage is painted, so a car keeps one paint in both themes. */
-const PAINT = ["#c63a2c", "#1F6FB2", "#C2491D", "#1E7F5C", "#7A4FB0", "#B8387A", "#8A6500", "#0E7C8C"];
+/* A car's paint, by its racer's mark: your own red, then the hue of each
+   mark (racer-mark.css), a stage being painted and so one paint in both
+   themes. The shades are chosen so that every pair of the eight stands
+   apart to a person who does not tell red from green as to one who does:
+   the nearest two are as far apart as any two were before (measured in
+   CIE Lab, as seen plainly and with either kind of red-green blindness;
+   the rust beside your red, and the blue beside the purple, were not). */
+export const YOU_PAINT = "#c63a2c";
+const PAINT = [YOU_PAINT, "#1F6FB2", "#E9A21B", "#2E9E6B", "#3A2470", "#E88BB5", "#3E2C0A", "#0A4F59"];
 const paintOf = (r) => PAINT[(((Math.floor(Number(r.mark) || 0)) % 8) + 8) % 8] || "#7f97ad";
 
-export async function createRoadTrack({ id, racers, chars, seed = 0, reduced = false, onSlow = () => {} }) {
-  const root = document.createElement("div");
-  root.className = "race-track race-track--road";
-  root.id = id;
-  root.setAttribute("aria-hidden", "true");
-  const host = document.createElement("div");
-  host.className = "race-track__road";
-  root.append(host);
-  /* Who is who, in words: each racer's mark, in the color of their car, and
-     their name. On a wide screen, where the lanes gave the names; a phone
-     has the road alone, as it had the strip. */
-  const key = document.createElement("ul");
-  key.className = "race-track__key";
-  for (const r of racers) { const li = document.createElement("li"); const name = document.createElement("span"); name.textContent = r.you ? "You" : r.name; li.append(markNode(r.mark), name); key.append(li); }
-  root.append(key);
+export async function createRoadTrack({ shell, racers, chars, seed = 0, reduced = false, onSlow = () => {} }) {
+  /* The page made the place for it before this file was asked for
+     (roadShell below is its shape), so that nothing moves when the road
+     arrives. */
+  const root = shell, host = shell.querySelector(".race-track__road"), named = shell.querySelector(".race-track__who");
   const [me, ...rest] = racers;
   let who = "gorilla";
   try { who = (parsePicture((await import("../social/my-picture.js")).shownPicture()) || {}).who || who; } catch { /* the plain gorilla */ }
@@ -103,6 +99,8 @@ export async function createRoadTrack({ id, racers, chars, seed = 0, reduced = f
     /* Once a frame, from the page's own loop. */
     tick() {
       if (!live) return;
+      /* The names over the road are for the countdown: at Go they are gone, and nothing below them moves. */
+      if (named && !named.hidden) named.hidden = true;
       if (!w) size();
       if (!w) return;
       const now = performance.now(), dt = ticked ? Math.min(100, now - last) : 16;
