@@ -2,6 +2,16 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 1006: a way back after a shuffle, and a set keeps the whole look (2026-12-26)
+
+- Release 5 of `plans/avatar-engine.md`, decided by the coordinating session in the owner's place. On a branch from the colors.
+- No gallery of ready-made looks. The plan should carry this line with its reasons: the free parts make 480 heads, and twelve presets would show a fortieth of them; the Character and Face tabs already show every character and every face at once, each one press away; a preset cannot hold what a person does not hold, so it could only be what the shuffle gives; and a gallery would cost a tab or a sheet, a heading, and a dozen names. The one real want a gallery would meet is a way back to a picture already seen, and a smaller thing meets it. (The plan's file is on its own branch, `task/avatar-engine-plan`, and is not changed here.)
+- Undo on Your picture (`pages/picture-boot.js`): after the first shuffle, a second icon button under the shuffle, out of the flow, so nothing moves when it comes. Each press goes one picture further back, ten at most. A picture chosen by hand after a shuffle is on the trail too. A shuffle shows its own bandana, so a color held on the bandana leaves it, and Undo brings that color back with the picture. Focus stays on the button while there is more behind; when there is none it goes away and focus goes to the shuffle. The trail is the page's own and is gone when the page is left.
+- A set keeps the whole look (`social/my-sets.js`): the things, as before, and with them the character, the face, the bandana, the colors on the parts, and the body. The look is kept beside the set, in `preferences.kitLooks`, a map from a set's name to its look, and not in the set, because an older page rewrites every set as a name and its things whenever it saves one. It never writes a preference it does not know, and each preference goes to the device that changed it last, so the look is not lost to it; `sync-merge` holds that with a test of an old page saving after a new one. A look names the things it was saved with, so a set saved again on an older page with other things no longer answers to its old look and wears as sets always did. A set from before wears the things alone. A thing or a color sold or given away since is left bare.
+- On Your items a set's card is drawn as its own character in its own coat and colors, "Wearing it" means the whole look is on, and Put it back undoes the whole of what a set changed. The large picture there repaints when a color or the body changes.
+- The guide's page on kits says what a kit keeps. The site's word for a set is "kit" and stays.
+- Gates: `you-picture` gains a section of twelve checks (100 in all without accounts); `sync-merge` gains one test (111).
+
 ## Release 1005: 117 long facts from good pages (2026-12-26)
 
 - The set pages-1, signed by the coordinating session (notes/long-facts/pages-1.md), is built into src/data/long-facts/. It is not rated and has no board. No migration.
