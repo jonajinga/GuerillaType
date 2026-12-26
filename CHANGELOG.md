@@ -7,7 +7,24 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A seventh subject, The Earth, after Astronomy, and its first unit, Rocks, for age 11 and up (art/stories/rocks.mjs, art/subjects/earth-rocks.mjs). Twelve lines, six terms, and six questions, from twelve pages of two public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-rocks.md). The crystals are worked out by a small program, so that each stone has the second reader's share of each mineral and no gaps.
 - The six units planned are in plans/the-earth.md, and the mistakes that the sources hold are in notes/boards/stories/subject-earth.md.
 
-## Release tba-snow-edges: snow with an edge, and shadows that are shadows (2026-12-26)
+## Release 1000: Compete, a handful of links (2026-12-26)
+
+- `plans/competing.md`, release 3, its second part. Compete's page held 22 links, and nothing on it said what was on.
+- The page is now Play; Race, the quiet row under it; the sign-in line for a visitor; On now, with the Daily, the Weekly challenge and Your rival for someone signed in, and the weekly hour, each row with the time it has left in the boards' own words (`lb/compete-values.js`); Leaderboards, with the best place signed in; and Everything in Compete, which holds every other link. Seven links signed out. Signed in, the standing card of the release before is over them.
+- Its data is `navigation.js`, `front`, and its template `partials/compete/front.njk`, in the menu's own classes. The header's panel is the whole menu, as it was. The rows of On now are words alone: a run's address has no icon of its own in the family.
+- Nothing a person could do there is lost. The ranked choices by time and by words are in the header's panel, on Everything in Compete, and behind Play, which brings the kind last typed. Duels, Weekly leagues, the three named boards, and the games are in the panel and on Everything in Compete. An old link to a group of the page (`#ranked`, `#leaderboards`, `#duels`, `#week`, `#games`) lands on that group of Everything in Compete.
+- On a wide screen the page is two columns for a person signed in and a visitor alike: the standing card and Play over, or Play as the large card with the sign-in line beside it; under them On now on the left, and Race, Leaderboards, and Everything in Compete on the right at one width. The title stands in one place for both. The lines between the rows of On now start at the words. The Weekly challenge row says when its week ends, in the daily's words.
+- Gates changed with what they pin: `menu-coverage` (Compete's own list; its page is short, as Learn's is), `signin-button`, `leagues`, `rival`, `play`.
+
+## Release 999: your standing, first on Compete (2026-12-26)
+
+- `plans/competing.md`, release 3, its first part. The rating read at a glance on its own page and nowhere on Compete, and no page showed how it moved.
+- Signed in, Compete's page opens with one quiet card, a link to Rating (`src/menu.njk`, `pages/compete-stand.js`): "Your rating this season", the number, its place, the season's line, what today added, and the week's league with the person's place on its board. Play is under it. With no rating yet it says "None yet". Signed out the card is not there and the service is not asked; a child's place has none. Its room is kept from the first paint, so the menu does not move, and when the service cannot be reached the card gives the room back.
+- The season's line is worked out, not stored: `engine/rating.js`, `ratingByDay`, the rating at the end of each day a counted run was typed, each run under the day of its text's best run. `GET /rating/me` answers with it as `line`, from the rows it already reads. No migration, and nothing new for the privacy page.
+- The second part, the links of Compete brought down to a handful with On now, is a release of its own.
+- Gates: `play`, section F; `rating`, the line's numbers; Worker `rating.test.ts`.
+
+## Release 998: snow with an edge, and shadows that are shadows (2026-12-26)
 
 - Day, night, and seasons, sentences 3 and 9 (art/stories/seasons.mjs): the ground was the white of the page, so the picture had no lower edge, and the noon shadows were gray slabs that looked like pedestals. The snow now has a blue cast and low drifts, darker at the foot. A shadow is blue on snow, rounded as the thing is that casts it, as long as before for the height of the Sun, and leans away from the point under the Sun.
 - The words "day" and "night" stand on the open sea, clear of the two flags.
@@ -909,7 +926,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 ## Release 896: a squirrel in the snow, and a wombat in the shade (2026-12-24)
 
-- A fifth subject, Astronomy, and its first unit, Day, night, and seasons, for age 11 and up (art/stories/seasons.mjs, art/subjects/astronomy-seasons.mjs). Twelve lines, six terms, and six questions, from twelve pages of two public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-seasons.md). The axis leans the same way in every picture, and only the Sun changes sides.
+- A fifth subject, Astronomy, and its first unit, Day, night, and seasons, for age 11 and up (art/stories/seasons.mjs, art/subjects/astronomy-seasons.mjs). Twelve lines, six terms, and six questions, from twelve pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-seasons.md). The axis leans the same way in every picture, and only the Sun changes sides.
 - The six units planned, their sources, and the mistakes those sources hold are in notes/boards/stories/subject-astronomy.md.
 - A subject's card shows its count of units only once one is done (src/courses.njk, src/assets/js/pages/courses-page.js): "0/6" told a newcomer little, and the fifth card needed the room under the page's ceiling. The courses gate looks for it.
 
