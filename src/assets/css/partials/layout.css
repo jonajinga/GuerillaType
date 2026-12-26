@@ -90,7 +90,9 @@ body:is([data-page="library"],[data-page="poetry"],[data-page="parables"],[data-
 .page__head{border-bottom-color:var(--rule-soft)}
 
 /* An ask to race, at the top of the page you are on (social/ask-line.js): one line, the sentence and its two buttons, which wrap. */
-.ask-line{display:flex;align-items:center;gap:var(--space-3);flex-wrap:wrap;padding:var(--space-3);margin-bottom:var(--space-3);border:1px solid var(--fg-0);border-radius:var(--radius-md,12px);background:var(--bg-0)}
+.ask-line{display:flex;align-items:center;gap:var(--space-3);flex-wrap:wrap;padding:var(--space-3);margin-bottom:var(--space-5);border:1px solid var(--fg-0);border-radius:var(--radius-md,12px);background:var(--bg-0)}
 .ask-line[hidden]{display:none}
 .ask-line__say{margin:0;flex:1 1 12rem;font-weight:var(--fw-semibold);overflow-wrap:anywhere}
+/* The buttons stand at the line's end on a wide screen, by the frame's own padding, and under the sentence where they wrap. */
 .ask-line__acts{display:flex;gap:var(--space-2);flex-wrap:wrap}
+@media (min-width:640px){.ask-line__acts{margin-inline-start:auto}}
