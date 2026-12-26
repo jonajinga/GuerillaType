@@ -444,7 +444,16 @@ if (!B) {
     await p.reload({ waitUntil: "networkidle" });
     await p.waitForSelector("[data-you-disc] > svg[data-outfit]", { timeout: 15000 }).catch(() => {});
     await p.waitForSelector("[data-you-rack]:not([hidden]) svg", { timeout: 15000 }).catch(() => {});
-    await p.waitForTimeout(900);
+    /* The copy kept is the head as it stands now. The page keeps its head
+       a moment after each thing it draws (pages/you-head.js, keepSoon),
+       and on a wide page the body is drawn last, after its things have
+       loaded. A fixed wait here sometimes read a copy kept before the
+       body and the background had come; the next visit then put that
+       older head back and shifted as the rest arrived, which is a fault
+       of the wait and not of the page. So this waits for the copy to be
+       the head on the page, however long the last drawing takes. */
+    const caughtUp = await p.waitForFunction(() => { try { const k = JSON.parse(localStorage.getItem("tt:you-head-kept") || "null"), h = document.querySelector("[data-you-head]"); return !!k && !!h && k.html === h.innerHTML.replace(/\saria-describedby="[^"]*"/g, ""); } catch { return false; } }, null, { timeout: 15000 }).then(() => true, () => false);
+    chk(caughtUp, `${width} px: the copy kept is the head as it now stands on the page`);
     const kept = await p.evaluate(() => { try { const k = JSON.parse(localStorage.getItem("tt:you-head-kept") || "null"); return { ok: !!k && /data-outfit/.test(k.html) && /you-rack__grid/.test(k.html), size: k ? k.html.length : 0 }; } catch { return { ok: false }; } });
     chk(kept.ok && kept.size < 400000, `${width} px: the head as drawn is kept for the next visit, under 400,000 characters`, JSON.stringify(kept));
     await p.addInitScript(WATCH);
