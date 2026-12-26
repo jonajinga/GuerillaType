@@ -2,6 +2,12 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: the road in a race has sounds (2026-12-26)
+
+- The road in a live race takes Typing Race's own sounds (`games/course/tunes.js`, unchanged): a note for each right key, the engine by the racer's own speed, and a few bars at their line. The maker is laid in the countdown and kept shut until the first key, and every sound is made from the page's frame, never from a key (`live/road-track.js`).
+- The games' switch (`gameSounds`) governs it, with the games' volume and Mute all sounds. A quiet switch, Game sounds, stands beside Leave while the road is the track; the code that saves the choice is asked for at the press, so the typing page carries none of it.
+- `scripts/check-live.mjs`: three checks of the sounds, and the watchers' check of the race's bar now allows the switch.
+
 ## Release 1065: the two of a duel by name, and first load under its ceiling (2026-12-26)
 
 - **First load.** The typing page reached 284 files where the ceiling is 282. The cause was one import: `share/share.js`, which every page loads, took `myBodyValue` from `social/my-picture.js` for the shared picture's body, and that module brought `og/picture.js` and `og/characters.js` with it. The value is one short field of the open profile, so `social/worn.js`, already in every first load, now gives it as `ownBody`, and `share.js` reads it there. Three files leave the first load: `first-load` passes in both builds.
