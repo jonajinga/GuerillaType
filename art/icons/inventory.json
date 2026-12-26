@@ -2038,7 +2038,7 @@
     },
     {
      "label": "Weekly leagues",
-     "href": "/leagues/",
+     "href": "/rating/#week",
      "source": "src/_data/navigation.js:373"
     },
     {

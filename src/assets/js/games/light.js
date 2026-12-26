@@ -101,6 +101,9 @@ export default {
     act("on", () => leave()); act("full", () => full(story, sheet.src || smallOf(story.id)));
     act("use", (b) => { writePreference("background", LIBRARY_PREFIX + story.pic, { quiet: true }); b.textContent = "It is your background"; b.disabled = true; api.say(b.textContent); });
     line.append(tale);
+    /* While the credit shows there is nothing to pause. A class on the arena: a
+       :has() there costs every word added in it, in every game. */
+    const arena = stage.closest(".gx-arena"), tell = (on) => { tale.hidden = !on; if (arena) arena.classList.toggle("is-told", on); };
     typed.addEventListener("click", () => { if (fix) { try { document.getElementById("game-input").focus({ preventScroll: true }); } catch {} } });
 
     /* ---- the line. The letters are changed in place, so a key touches two of them. */
@@ -128,7 +131,7 @@ export default {
     const words = (n) => `${n} ${n === 1 ? "word" : "words"}`, part = (k) => tale.querySelector(k);
     /* What the end offers: the clear picture, or the words still to put right. */
     function offer() {
-      const n = left.length; tale.hidden = false; typed.hidden = true;
+      const n = left.length; tell(true); typed.hidden = true;
       part(".gx-ctl__left").hidden = !n; part(".gx-ctl__left").textContent = n ? `${words(n)} still blurred` : "";
       const b = part("[data-ctl=fix]"); b.hidden = !n; b.textContent = `Correct ${words(n)}`; part("[data-ctl=see]").hidden = !n;
       for (const k of ["full", "use"]) if (part(`[data-ctl=${k}]`)) part(`[data-ctl=${k}]`).hidden = !!n;
@@ -144,7 +147,7 @@ export default {
     function clearAll() { left = []; fix = null; sheet.finish(); api.sound("whole"); looked = 0; offer(); api.nextKey(null); api.say(`The whole picture is clear: ${part(".gx-ctl__credit").textContent}.`); }
     /* A word again, in its sentence: the rest stands quiet around it. */
     function correct() {
-      if (!left.length) return; fix = { ...left[0], n: 0, bad: false }; tale.hidden = true; typed.hidden = false; next.textContent = "";
+      if (!left.length) return; fix = { ...left[0], n: 0, bad: false }; tell(false); typed.hidden = false; next.textContent = "";
       now.innerHTML = s.lines[fix.line].split(" ").map((w, k) => `<span class="gx-sbs__w${k === fix.at ? "" : " is-rest"}">${[...w].map((c) => `<i>${esc(c)}</i>`).join("")}<i class="is-gap"> </i></span>`).join("");
       cells = [...now.children[fix.at].querySelectorAll("i:not(.is-gap)")]; drawn = -1; mend(); try { document.getElementById("game-input").focus({ preventScroll: true }); } catch {}
       api.say(`${fix.word.replace(/[.,]+$/, "")}, in: ${s.lines[fix.line]}`);
@@ -217,7 +220,7 @@ export default {
           keep: (p) => { if (done) p.gameStats.comingtolight = { figures: found }; },
         };
       },
-      destroy() { sheet.remove(); stage.classList.remove("gx-ctl"); line.classList.remove("gx-sbs-line", "gx-ctl-line"); line.removeAttribute("data-bad"); tale.remove(); typed.hidden = false; typed.replaceChildren(); },
+      destroy() { sheet.remove(); stage.classList.remove("gx-ctl"); line.classList.remove("gx-sbs-line", "gx-ctl-line"); line.removeAttribute("data-bad"); tell(false); tale.remove(); typed.hidden = false; typed.replaceChildren(); },
       snapshot() { return { id, line: s.line, at: s.at, text: s.done ? "" : s.lines[s.line], slips: s.slips, clears: s.clears.slice(), done: s.done, looked, typedMs, ready: sheet.ready, failed: sheet.failed, src: sheet.src, way: wayNow(), left: left.map((v) => v.word), fixing: fix ? fix.word.slice(fix.n) : "" }; },
     };
   },

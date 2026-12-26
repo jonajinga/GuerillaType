@@ -50,6 +50,11 @@ const ALLOWED = [
 
 const MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December";
 
+/* A four-digit number is a year when BC or AD stands with it, or with the other end of its span: "1300 to 1046 BC",
+   "AD 1054". Such a year takes no comma. A year of five digits, "10,000 BC", keeps one. */
+const ERA = "(?:BCE?|CE|AD)\\b", SPAN = "(?: (?:to|and|or) (?:about )?\\d{1,4})?";
+const eraYear = (t, at) => new RegExp(`^\\d{4}${SPAN} ?${ERA}`).test(t.slice(at)) || new RegExp(`\\b(?:AD|BCE?|CE) (?:\\d{1,4} (?:to|and|or) (?:about )?)?$|\\d ${ERA} (?:to|and|or) (?:about )?$`).test(t.slice(0, at));
+const COMMA_YEAR = new RegExp(`(?<![\\d,])\\d,\\d{3}(?: (?:to|and|or) (?:about )?\\d?,?\\d{1,3})? ?${ERA}|\\bAD \\d,\\d{3}(?![\\d,])`);
 export function problems(text) {
   const out = [];
   let t = String(text);
@@ -69,8 +74,10 @@ export function problems(text) {
   if (new RegExp(`\\b\\d{1,2} (?:${MONTHS}) \\d{4}\\b`).test(t)) out.push("date as day month year: write \"November 7, 2026\"");
   for (const m of t.matchAll(/(?<![\d,.#:/x-])\d{4,}(?![\d,.:-]|px|ms|p\b)/g)) {
     const n = Number(m[0]);
+    if (m[0].length === 4 && eraYear(t, m.index)) continue;
     if (m[0].length > 4 || n < 1500 || n > 2099) { out.push(`"${m[0]}": a number of four digits or more takes commas`); break; }
   }
+  if (COMMA_YEAR.test(t)) out.push("a year takes no comma: write \"1300 BC\"");
   if (/(?<![\d.:/#-])\d{1,3}-\d{1,3}(?![\d-])/.test(t)) out.push("a hyphen for a range: write \"5 to 15\"");
   if (/\bvs\b(?!\.)/.test(t)) out.push("\"vs\" without its period");
   if (/\be\.g\.|\bi\.e\./.test(t)) out.push("\"e.g.\" or \"i.e.\": write \"for example\" or \"that is\"");

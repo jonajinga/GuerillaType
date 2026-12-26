@@ -71,7 +71,13 @@ const FACE = { calm: "calm", worried: "surprised", dawn: "proud", tired: "tired"
 const SIZE = { moth: 0.56, beetle: 0.78, boar: 0.4, elder: 0.58, gnats: 1, fox: 0.46, wolf: 0.44, hedgehog: 0.62, toad: 0.62 }, FOOT = { moth: 6, beetle: 16, boar: 24, elder: 48, gnats: 0, fox: 18, wolf: 24, hedgehog: 12, toad: 10 };
 const ell = (g, x, y, rx, ry, rot = 0) => { g.beginPath(); g.ellipse(x, y, rx, ry, rot, 0, TAU); g.fill(); };
 
-export function createWood(canvas, { reduced = false, keeperOf = null, fire: fireId = "wood", place: placeId = "clearing" } = {}) {
+/* `keepers`, at a fire kept by several people (together/fire.js): one for
+   each seat, [{ of, at }], `of` drawing that seat's own character as
+   `keeperOf` does and `at` the angle of the seat's side of the wood. Each
+   sits on its own side of the fire, looks out over it, turns to the word
+   its person types and throws at what its person scatters. Without it
+   there is the one keeper, left of the fire, as there always was. */
+export function createWood(canvas, { reduced = false, keeperOf = null, keepers = null, fire: fireId = "wood", place: placeId = "clearing" } = {}) {
   const FIRE = FIRES[fireId] || FIRES.wood, WARM = FIRE.light, PL = PLACES[placeId] || PLACES.clearing, WET = PL.water === "shallows", NIGHT = lightOf({ hour: "night" }), DUSK = lightOf({ hour: "dusk" });
   /* The hour the painter paints in: night, or day's end where a place has hours. */
   let L = NIGHT, AMB = PL.moon;
@@ -86,7 +92,10 @@ export function createWood(canvas, { reduced = false, keeperOf = null, fire: fir
   const shadeEl = under(document.createElement("div"), ""), dawnEl = under(document.createElement("div"), "background:#d9b0a4;mix-blend-mode:soft-light;opacity:0"), glowEl = under(document.createElement("div"), "mix-blend-mode:screen;opacity:0");
   let w = 0, h = 0, dpr = 1, k = 1, t = 0, cx = 0, cy = 0, rx = 0, ry = 0, light = 0.45, burn = 0, shake = 0, flare = 0, ready = false, sprites = [], lights = [], ringWas = -1, dawnWas = -1, glowWas = -1;
   const X = new Float32Array(SPARKS), Y = new Float32Array(SPARKS), VX = new Float32Array(SPARKS), VY = new Float32Array(SPARKS), LEFT = new Float32Array(SPARKS), HUE = new Uint8Array(SPARKS);
-  let next = 0, throws = [], fading = [], kept = 0, thrown = -9, facing = "side-left", turned = 0;
+  let next = 0, throws = [], fading = [], kept = 0, lag = 0.016, behind = false;
+  /* Which way a keeper looks toward a point that lies (dx, dy) from it. */
+  const wayTo = (dx, dy) => `${Math.abs(dx) > Math.abs(dy) * 0.9 ? "side" : dy > 0 ? "front" : "back"}-${dx >= 0 ? "right" : "left"}`;
+  const KEEP = (keepers && keepers.length ? keepers : [{ of: keeperOf, at: null }]).map((q) => ({ of: q.of, at: q.at, own: !!q.own, facing: q.at == null ? "side-left" : wayTo(Math.cos(q.at), Math.sin(q.at)), turned: 0, thrown: -9, figs: new Map() }));
 
   /* ---- where a creature stands, as before ---- */
   const outTo = new WeakMap();
@@ -354,7 +363,7 @@ export function createWood(canvas, { reduced = false, keeperOf = null, fire: fir
 
   function spark(x, y, n, hue, force = 1) { if (reduced) return; for (let i = 0; i < n; i++) { next = (next + 1) % SPARKS; const a = Math.random() * TAU, v = (30 + Math.random() * 130) * k * force; X[next] = x; Y[next] = y; VX[next] = Math.cos(a) * v; VY[next] = Math.sin(a) * v - 30 * k; LEFT[next] = 0.35 + Math.random() * 0.45; HUE[next] = hue; } }
   const fireAt = () => [cx, cy - 14 * k];
-  function scatter(c, late = 0) { const { x, y } = place(c); throws.push({ x, y, t0: t + late, n: c.kind === "elder" ? 40 : c.kind === "boar" ? 20 : 12, hue: c.gnats || c.kind === "gnats" ? 3 : 1 }); fading.push({ c: { ...c }, t0: t + late + 0.12, was: walk.get(c) }); thrown = t + late; faceTo(x, y); }
+  function scatter(c, late = 0, who = 0) { const { x, y } = place(c); throws.push({ x, y, t0: t + late, n: c.kind === "elder" ? 40 : c.kind === "boar" ? 20 : 12, hue: c.gnats || c.kind === "gnats" ? 3 : 1 }); fading.push({ c: { ...c }, t0: t + late + 0.12, was: walk.get(c) }); const q = KEEP[who] || KEEP[0]; q.thrown = t + late; faceTo(x, y, q); }
 
   /* ---- the creatures: how each is walking, kept from frame to frame ---- */
   const walk = new WeakMap();
@@ -393,26 +402,62 @@ export function createWood(canvas, { reduced = false, keeperOf = null, fire: fir
   }
 
   /* ---- the keeper ---- */
-  const figs = new Map();
-  function figOf(mood, pose) { if (!keeperOf) return null; const id = `${mood}|${facing}|${pose}`; let f = figs.get(id); if (f) return f.ready ? f : null; const [view, turn] = facing.split("-"), made = keeperOf({ face: FACE[mood] || "calm", view, turn, pose }); f = { ready: false }; figs.set(id, f); if (!made) return null;
-    const im = new Image(); im.onload = () => { const unit = (76 * k) / 412, bw = made.box[2], bh = made.box[3], cw = Math.ceil(bw * unit * 2), ch = Math.ceil(bh * unit * 2), mk = (fill, grad) => { const o = document.createElement("canvas"); o.width = cw; o.height = ch; const q = o.getContext("2d"); q.drawImage(im, 0, 0, cw, ch); if (fill || grad) { q.globalCompositeOperation = "source-in"; if (grad) { const gr = q.createLinearGradient(grad[0] * cw, 0, grad[1] * cw, 0); gr.addColorStop(0, grad[2]); gr.addColorStop(1, grad[3]); q.fillStyle = gr; } else q.fillStyle = fill; q.fillRect(0, 0, cw, ch); } return o; };
-      Object.assign(f, { ready: true, k, pic: mk(), rim: mk(css(WARM)), moon: mk("#8fb0ff"), warm: mk(null, [1, 0, css(WARM.map((v) => v * 0.56), 0.78), css(WARM.map((v) => v * 0.56), 0)]), cold: mk(null, [0, 1, "rgba(10,16,44,.5)", "rgba(10,16,44,0)"]), w: bw * unit, h: bh * unit, fx: (made.points.feet[0] - made.box[0]) * unit, fy: (made.points.feet[1] - made.box[1]) * unit }); };
+  function figOf(q, mood, pose) { if (!q.of) return null; const id = `${mood}|${q.facing}|${pose}`; let f = q.figs.get(id); if (f) return f.ready ? f : null; const [view, turn] = q.facing.split("-"), made = q.of({ face: FACE[mood] || "calm", view, turn, pose }); f = { ready: false }; q.figs.set(id, f); if (!made) return null;
+    const im = new Image(); im.onload = () => { /* A person's own body comes in a frame that is mostly room, and that much larger in the figure's own units (its `grow`), so one unit is the same size here for both, and the body stands about as tall as the old figure sits. */ const unit = (76 * k) / 412, bw = made.box[2], bh = made.box[3], cw = Math.ceil(bw * unit * 2), ch = Math.ceil(bh * unit * 2), mk = (fill, grad) => { const o = document.createElement("canvas"); o.width = cw; o.height = ch; const q = o.getContext("2d"); q.drawImage(im, 0, 0, cw, ch); if (fill || grad) { q.globalCompositeOperation = "source-in"; if (grad) { const gr = q.createLinearGradient(grad[0] * cw, 0, grad[1] * cw, 0); gr.addColorStop(0, grad[2]); gr.addColorStop(1, grad[3]); q.fillStyle = gr; } else q.fillStyle = fill; q.fillRect(0, 0, cw, ch); } return o; };
+      Object.assign(f, { ready: true, k, own: !!made.grow, pic: mk(), rim: mk(css(WARM)), moon: mk("#8fb0ff"), warm: mk(null, [1, 0, css(WARM.map((v) => v * 0.56), 0.78), css(WARM.map((v) => v * 0.56), 0)]), cold: mk(null, [0, 1, "rgba(10,16,44,.5)", "rgba(10,16,44,0)"]),
+        /* for a keeper that sits right of the fire: the warm side and the cold side changed over */
+        ...(q.at == null ? {} : { warmL: mk(null, [0, 1, css(WARM.map((v) => v * 0.56), 0.78), css(WARM.map((v) => v * 0.56), 0)]), coldL: mk(null, [1, 0, "rgba(10,16,44,.5)", "rgba(10,16,44,0)"]) }), w: bw * unit, h: bh * unit, fx: (made.points.feet[0] - made.box[0]) * unit, fy: (made.points.feet[1] - made.box[1]) * unit }); };
     im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(made.svg); return null; }
-  /* It stands left of the fire and turns to what it throws at. */
-  const keepAt = () => [cx - 82 * k, cy + 34 * k];
-  function faceTo(x, y) { const [kx, ky] = keepAt(), dx = x - kx, dy = y - ky, v = Math.abs(dx) > Math.abs(dy) * 0.9 ? "side" : dy > 0 ? "front" : "back", want = `${v}-${dx >= 0 ? "right" : "left"}`; if (want !== facing) { facing = want; turned = reduced ? 0 : 1; } }
-  function keeper(mood) {
-    if (h < 230) return; const throwing = t - thrown < 0.42 && t >= thrown && facing.slice(0, 4) !== "side", f = (throwing && figOf(mood, "throw")) || figOf(mood, "sit") || figOf("calm", "sit"); if (!f || f.k !== k) { if (f) figs.clear(); return; }
-    kept++; const [x, y] = keepAt(), lean = reduced ? 0 : Math.max(0, 1 - Math.max(0, t - thrown) / 0.45) * (t >= thrown ? 0.1 : 0) * (facing.endsWith("left") ? -1 : 1), br = reduced ? 0 : Math.sin(t * 1.6) * 0.008, glowK = Math.min(1, 0.3 + burn * 0.14);
+  /* The one keeper stands left of the fire and turns to what it throws at.
+     Several sit round the fire, each on its own side of it; one behind the
+     fire or before it sits a little aside, so that the flames hide nobody. */
+  const keepAt = (q = KEEP[0]) => (q.at == null ? [cx - 82 * k, cy + 34 * k] : [cx + Math.cos(q.at) * 112 * k + Math.sin(q.at) * 50 * k, cy + 6 * k + Math.sin(q.at) * 84 * k]);
+  /* On a device that falls behind, the friends are stills that do not turn: each new way a sitter looks is a
+     picture to make, and four of them turning would cost the keys their answer. The person's own still turns,
+     and a throw is still thrown. */
+  function faceTo(x, y, q = KEEP[0]) { if (behind && q.at != null && !q.own) return; const [kx, ky] = keepAt(q), want = wayTo(x - kx, y - ky); if (want !== q.facing) { q.facing = want; q.turned = reduced ? 0 : 1; } }
+  function keeper(q, mood) {
+    /* Only the person's own character wears the night's mood on its face; a friend's is calm, which is one picture and not three. */
+    if (q.at != null && !q.own) mood = "calm";
+    const thrown = q.thrown, facing = q.facing, turned = q.turned;
+    if (h < 230) return; const throwing = t - thrown < 0.42 && t >= thrown && facing.slice(0, 4) !== "side", made = (throwing && figOf(q, mood, "throw")) || figOf(q, mood, "sit") || figOf(q, "calm", "sit"), /* round a fire kept by several, a sitter whose next picture is still being made is drawn as it last was, and never left out */ f = made || (q.at != null && q.shown && q.shown.k === k ? q.shown : null); if (!f || f.k !== k) { if (f) q.figs.clear(); return; }
+    q.shown = f;
+    kept++; const [x, y] = keepAt(q), lean = reduced ? 0 : Math.max(0, 1 - Math.max(0, t - thrown) / 0.45) * (t >= thrown ? 0.1 : 0) * (facing.endsWith("left") ? -1 : 1), br = reduced ? 0 : Math.sin(t * 1.6) * 0.008, glowK = Math.min(1, 0.3 + burn * 0.14);
     ctx.fillStyle = "rgba(3,5,16,.45)"; ell(ctx, x, y, 30 * k, 8 * k); ctx.save(); ctx.translate(x, y); ctx.rotate(lean); ctx.scale(1 - turned * 0.4, 1 + br);
-    ctx.globalAlpha = 0.9 * glowK; ctx.drawImage(f.rim, -f.fx + 1.8 * k, -f.fy - 0.6, f.w, f.h); ctx.globalAlpha = 0.5; ctx.drawImage(f.moon, -f.fx - 1.3 * k, -f.fy - 1, f.w, f.h); ctx.globalAlpha = 1; ctx.drawImage(f.pic, -f.fx, -f.fy, f.w, f.h);
-    ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = glowK; ctx.drawImage(f.warm, -f.fx, -f.fy, f.w, f.h); ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1; ctx.drawImage(f.cold, -f.fx, -f.fy, f.w, f.h); ctx.restore();
+    /* The fire lights the side that faces it. */
+    const far = q.at != null && x > cx + 4 * k, way = far ? -1 : 1, warm = far ? f.warmL : f.warm, cold = far ? f.coldL : f.cold;
+    const lay = (c, ox, oy, g) => {
+      c.globalAlpha = 0.9 * g; c.drawImage(f.rim, ox + 1.8 * k * way, oy - 0.6, f.w, f.h); c.globalAlpha = 0.5; c.drawImage(f.moon, ox - 1.3 * k * way, oy - 1, f.w, f.h); c.globalAlpha = 1; c.drawImage(f.pic, ox, oy, f.w, f.h);
+      /* A coat of a person's own may be pale, and the fire's warmth laid over it whole would wash it out: it takes a third. */
+      c.globalCompositeOperation = "lighter"; c.globalAlpha = g * (f.own ? 0.33 : 1); c.drawImage(warm, ox, oy, f.w, f.h); c.globalCompositeOperation = "source-over"; c.globalAlpha = 1; c.drawImage(cold, ox, oy, f.w, f.h);
+    };
+    if (q.at == null) lay(ctx, -f.fx, -f.fy, glowK);
+    else {
+      /* Round a fire kept by several, each sitter is one still picture, its five layers laid down once: made
+         only when it first turns a way, throws, or the fire's light changes by a step. So four cost a frame
+         four pictures and not twenty. */
+      const step = Math.round(glowK * 8) / 8, id = `${facing}|${throwing ? 1 : 0}|${mood}|${step}|${f.k}`, pad = Math.ceil(3 * k);
+      /* Each picture made is kept, so a sitter that turns back to where it looked a moment ago makes nothing. */
+      const kept = q.flats || (q.flats = new Map());
+      let o = kept.get(id);
+      if (!o || o.of !== f) {
+        if (kept.size > 40) kept.clear();
+        const sc = Math.max(1, Math.min(3, dpr)), cw = Math.ceil((f.w + pad * 2) * sc), ch = Math.ceil((f.h + pad * 2) * sc);
+        o = document.createElement("canvas"); o.width = cw; o.height = ch; o.of = f;
+        const c = o.getContext("2d"); c.setTransform(sc, 0, 0, sc, 0, 0); lay(c, pad, pad, step);
+        kept.set(id, o);
+      }
+      ctx.drawImage(o, -f.fx - pad, -f.fy - pad, f.w + pad * 2, f.h + pad * 2);
+    }
+    ctx.restore();
   }
 
   const gold = "#f3c65a";
   function step(dt, logs, creatures = []) {
+    /* How the device is keeping up: the time between frames, smoothed. Under about 25 a second it has fallen behind. */
+    if (dt > 0) { lag += (Math.min(0.2, dt) - lag) * 0.04; behind = lag > 0.04; }
     t += dt; settle(dt, creatures); for (const c of creatures) stride(c, dt);
-    burn += (logs - burn) * Math.min(1, dt * 4); shake = Math.max(0, shake - dt * 2.5); flare = Math.max(0, flare - dt * 1.9); turned = Math.max(0, turned - dt * 6);
+    burn += (logs - burn) * Math.min(1, dt * 4); shake = Math.max(0, shake - dt * 2.5); flare = Math.max(0, flare - dt * 1.9); for (const q of KEEP) q.turned = Math.max(0, q.turned - dt * 6);
     for (let i = 0; i < SPARKS; i++) if (LEFT[i] > 0) { LEFT[i] -= dt; const d = Math.exp(-3 * dt); VX[i] *= d; VY[i] = VY[i] * d + 60 * k * dt; X[i] += VX[i] * dt; Y[i] += VY[i] * dt; }
   }
 
@@ -430,7 +475,7 @@ export function createWood(canvas, { reduced = false, keeperOf = null, fire: fir
     ctx.beginPath(); ctx.ellipse(cx, cy, rx * ring, ry * ring, 0, 0, TAU); ctx.lineWidth = 1.4; ctx.strokeStyle = gold; ctx.globalAlpha = 0.34; ctx.stroke(); ctx.globalAlpha = 1;
     if (flare > 0) { const q = 1 - flare; ctx.beginPath(); ctx.ellipse(cx, cy, rx * ring * (reduced ? 1 : q), ry * ring * (reduced ? 1 : q), 0, 0, TAU); ctx.lineWidth = 7 * k; ctx.strokeStyle = gold; ctx.globalAlpha = flare; ctx.stroke(); ctx.globalAlpha = 1; }
     /* what moves, from the back to the front, and any kept thing something has gone behind */
-    const list = [{ z: cy + 7 * k, f: () => fire(s.logs), x: cx - 40 * k, y: cy - 90 * k, w: 80 * k, h: 110 * k }, { z: keepAt()[1], f: () => keeper(mood), x: cx - 120 * k, y: cy - 60 * k, w: 76 * k, h: 100 * k }];
+    const list = [{ z: cy + 7 * k, f: () => fire(s.logs), x: cx - 40 * k, y: cy - 90 * k, w: 80 * k, h: 110 * k }, ...KEEP.map((q) => { const [x, y] = keepAt(q); return { z: y, f: () => keeper(q, mood), x: x - 38 * k, y: y - 94 * k, w: 76 * k, h: 100 * k }; })];
     const add = (c, alpha, target, m) => { if (!m) return; const { x, y } = place(c), r = 50 * k * (c.kind === "elder" ? 1.6 : 1); list.push({ z: y + (FOOT[c.kind] || 0) * k, f: () => creature(c, alpha, target, m), x: x - r, y: y - r * 1.5, w: r * 2, h: r * 2.2 }); };
     /* A creature on another person's side, at a fire kept by several, is dim until it is in the light. */
     for (const c of s.creatures) add(c, c.dim ? 0.5 : 1, c === s.target, walk.get(c) || stride(c, 0));
@@ -447,6 +492,12 @@ export function createWood(canvas, { reduced = false, keeperOf = null, fire: fir
 
   return {
     resize, prepare, step, draw, place, gnatPlaces, scatter,
+    /* Where each keeper sits, at its feet, and the room its body takes: for a seat's mark on the ground, and for the plates to keep clear of. */
+    /* Whether the device has fallen behind, so that the friends stay as stills. */
+    get behind() { return behind; },
+    get sitters() { return KEEP.map((q) => { const [x, y] = keepAt(q); return { x, y, w: 62 * k, h: 86 * k, way: q.facing }; }); },
+    /* A keeper turns to the word its person has begun. */
+    look(who, c) { const q = KEEP[who]; if (q) { const { x, y } = place(c); faceTo(x, y, q); } },
     pop(x, y) { spark(x, y, 5, 3, 0.6); },
     lost() { shake = 1; const [x, y] = fireAt(); spark(x, y, 26, 2, 1.5); },
     flare() { flare = 1; },

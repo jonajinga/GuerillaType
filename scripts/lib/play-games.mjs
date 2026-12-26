@@ -33,7 +33,7 @@ export function nextText(s) {
   }
   /* A little at a time: a day's story can be short, and once it is whole there is no round left to quit. */
   if (s.game === "comingtolight") return s.done ? "" : s.text.slice(s.at, s.at + 30).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-  if (s.game === "starbystar" || s.game === "worldbyworld") return s.done ? "" : s.text.slice(s.at).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  if (s.game === "starbystar" || s.game === "worldbyworld" || s.game === "offtheearth") return s.done ? "" : s.text.slice(s.at).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   /* All Hands: the word for all hands, or the order in hand, called. */
   if (s.game === "crew") {
     if (s.hands && !s.hands.landed) return s.hands.word.slice(s.hands.typed);

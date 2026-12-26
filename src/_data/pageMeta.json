@@ -244,11 +244,6 @@
   "description": "Find the leaderboard for each game and mode, this week and of all time.",
   "accounts": true
  },
- "/leagues/": {
-  "title": "Weekly leagues",
-  "description": "Join a weekly board of typists near your rating, in leagues from Lowland to Summit, where the top move up and the bottom move down.",
-  "accounts": true
- },
  "/lessons/": {
   "title": "Typing lessons",
   "description": "Work through lessons in stages, from the home row to numbers, symbols, and poetry, or train on your own letters, with nothing locked."
@@ -527,6 +522,10 @@
  "/practice/world-by-world/": {
   "title": "World by World typing game",
   "description": "Type a world's story. Each line brings a part of it out of the dark: its clouds, its rings, a moon, or a craft on its way past."
+ },
+ "/practice/off-the-earth/": {
+  "title": "Off the Earth typing game",
+  "description": "Type the story of people in space. Each line brings a scene, from the first satellite to the last flight before the Moon landing."
  },
  "/practice/coming-to-light/": {
   "title": "Coming to Light typing game",

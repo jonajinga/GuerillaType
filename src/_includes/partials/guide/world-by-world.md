@@ -59,4 +59,4 @@ When your device asks for less motion, or [Motion](/settings/accessibility/#pref
 
 {% if site.gameSounds %}The sounds are few and low: a small note after each word, and a soft chord for each line. They start on. The speaker button on the start screen, and **Game sounds** in the pause menu, turn them off.{% endif %}
 
-[Star by Star](/guide/star-by-star/) tells the stories of the constellations in the same way.
+[Star by Star](/guide/star-by-star/) tells the stories of the constellations in the same way, and [Off the Earth](/guide/off-the-earth/) the story of people in space.

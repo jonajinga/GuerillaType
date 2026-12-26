@@ -14,10 +14,10 @@
    scripts of the practice page and the book reader write the same
    address by hand (partials/practice/early-data.njk, typing-shell.njk,
    book-reader.njk), so a file fetched early is the one asked for later. */
-const MOVED = /^\/(?:data\/(?:books|eb1911|dictionary|poems)|assets\/img\/(?:covers|backgrounds|space|myths|moon|pictures)|audio)\//;
+const MOVED = /^\/(?:data\/(?:books|eb1911|dictionary|poems)|assets\/img\/(?:covers|backgrounds|space|myths|moon|off-the-earth|pictures)|audio)\//;
 /* The small pictures a page shows at once stay on this site
    (lib/data-origin.js, STAYS). */
-const STAYS = /^\/assets\/img\/(?:backgrounds|space|myths|moon)\/(?:sheets\/|[a-z0-9-]+-160\.webp$)/;
+const STAYS = /^\/assets\/img\/(?:backgrounds|space|myths|moon|off-the-earth)\/(?:sheets\/|[a-z0-9-]+-160\.webp$)/;
 const ORIGIN = /^(?:https:\/\/[a-z0-9.-]+(?::\d+)?|http:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?)$/i;
 let origin = "", v = "";
 
