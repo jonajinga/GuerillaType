@@ -110,7 +110,7 @@ chk(/href="\/board\/\?status=live"/.test(tpl), "Everything live, under Live late
 chk(!/"\/roadmap\/"/.test((/const REMOVED = \[[\s\S]*?\];/.exec(src("scripts/check-menu-coverage.mjs")) || [""])[0]), "menu-coverage no longer counts /roadmap/ as removed");
 const nav = (await mod("src/_data/navigation.js")).default;
 chk(!nav.footer.some((i) => i.href === "/roadmap/"), "the footer does not link the roadmap (49.2 A)", nav.footer.map((i) => i.href).join(" "));
-chk(/href: "\/roadmap\/", label: "Roadmap"/.test(src("src/changelog.njk")) && /href="\/roadmap\/"/.test(src("src/board.njk")) && /\]\(\/roadmap\/\)/.test(src("src/_includes/partials/guide/contact-and-suggestions.md")),
+chk(/href="\/roadmap\/">Roadmap</.test(src("src/changelog.njk")) && /href="\/roadmap\/"/.test(src("src/board.njk")) && /\]\(\/roadmap\/\)/.test(src("src/_includes/partials/guide/contact-and-suggestions.md")),
   "What's new, the board and the guide link the roadmap (49.2 A)");
 chk(existsSync(join(ROOT, "src/changelog/release-49.md")), "49 has its entry for What's new");
 
@@ -153,7 +153,7 @@ chk(!!footer && !linksRoadmap(footer), "the footer does not (49.2 A)");
    title and heading say so, and the links to it in the site's words. */
 chk(/<h1 class="?page-title__heading"?>Roadmap<\/h1>/.test(read("roadmap/index.html") || "") && /<title>Roadmap/.test(read("roadmap/index.html") || ""), "the page is Roadmap, in its title and its heading");
 chk(/<a\b[^>]*href="?\/roadmap\/"?[^>]*>Roadmap<\/a>/.test(read("changelog/index.html") || "") && /<a href="?\/roadmap\/"?[^>]*>what I build next<\/a>/.test(board || ""), "What's new links it with a button, Roadmap, and the board's line links it as what I build next (the owner, 22 November 2026)");
-chk(/id="?release-49"?/.test(read("changelog/index.html") || ""), "49's entry is on What's new");
+chk(/id="?release-49"?/.test(read("changelog/2026-11-16/index.html") || ""), "49's entry is on What's new, on its week's page");
 
 if (!BASE) {
   console.log(`\n${pass} passed, ${fail} failed   (node only; set BASE_URL for the browser half)`);
