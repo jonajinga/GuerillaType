@@ -325,7 +325,9 @@ export const lineFor = (share) => (share >= 1 ? "set-piece" : LINE[Math.max(0, M
    Broad shells of gold fill a sky without a flash, which is why they carry
    it. Gives back the events, how long it lasts, and `swell`: [time, how full
    the show is, 0 to 1], by which the town dims its windows. */
-export function finale(typed, { w, h, u, rand, t = 0, foot = h, at: put = null, place = "square" }) {
+/* `stands`: for several people, where each one's rockets rise and in what colors,
+   [[x, colors]]: the ground then opens from every stand. */
+export function finale(typed, { w, h, u, rand, t = 0, foot = h, at: put = null, place = "square", stands = null }) {
   const out = [], word = typed.map((v) => String(v.word || "").replace(/[^A-Za-z]/g, "")).filter((v) => v.length <= 9).sort((a, b) => b.length - a.length)[0] || "";
   let one = 0;
   const send = (id, at, x, y, o = {}) => { one++; out.push(...throwShell(id, { t: Math.max(0, at), x: x * w, y: y * h, w, h, u, rand, foot, at: put, ...o }).map((e) => ({ ...e, group: one }))); };
@@ -333,7 +335,7 @@ export function finale(typed, { w, h, u, rand, t = 0, foot = h, at: put = null, 
   const wide = Math.max(1, Math.min(2.1, w / u)), thin = wide < 1.3, GOLDS = [[C.AMBER, C.GOLD, C.WHITE], [C.GOLD, C.WHITE, C.WHITE], [C.SILVER, C.WHITE, C.BLUE]];
   let at = t;
   /* On a narrow stage they stand close, so they open further apart in time. */
-  for (const [i, x] of [0.08, 0.92, 0.24, 0.76].entries()) send("mine", at + i * (thin ? 0.34 : 0.16), x, 1, { colors: SETS[(i * 5) % SETS.length] });
+  for (const [i, [x, colors]] of (stands || [0.08, 0.92, 0.24, 0.76].map((v, q) => [v, SETS[(q * 5) % SETS.length]])).entries()) send("mine", at + i * (thin ? 0.34 : 0.16), x, 1, { colors });
   send((OWN[place] || OWN.square).find((i) => LOW.has(i)), at + (thin ? 1.1 : 0.3), 0.5, 1);
   send("silver-willow", at + 0.2, 0.3, 0.3, { size: 1.15, lift: 0.7 }); send("willow", at + 0.55, 0.7, 0.28, { size: 1.15, lift: 0.7 });
   at += thin ? 1.7 : 2;

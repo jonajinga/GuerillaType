@@ -108,7 +108,7 @@ export function createShow(box, { place, id = place.id, hour = "night", season =
     throw(o) {
       const { w, h, u, foot, at } = stage.size, rand = mulberry32(o.seed), low = SHELL[o.id] && SHELL[o.id].group === "ground", one = group();
       const x = o.x * w, y = o.y * h, lift = o.lead || 0.5;
-      const events = throwShell(o.id, { t: o.wait || 0, x, y, w, h, u, foot, at, rand, colors: o.colors, size: o.size || 1, letter: o.letter || "g", word: o.word || "", wind: 8, lift, from: o.from == null ? null : o.from * w }).map((e) => ({ ...e, group: one, ...(o.held && !low && e.kind === "shell" && !e.holds ? { held: true } : null) }));
+      const events = throwShell(o.id, { t: o.wait || 0, x, y, w, h, u, foot, at, rand, colors: o.colors, size: o.size || 1, letter: o.letter || "g", word: o.word || "", wind: 8, lift, from: o.from == null ? null : o.from * w }).map((e) => ({ ...e, group: one, ...(o.trail ? { trail: o.trail } : null), ...(o.held && !low && e.kind === "shell" && !e.holds ? { held: true } : null) }));
       if (o.held) hangs++;
       if (low || LOW.has(o.id)) burning.push({ id: o.id, x: o.x, until: stage.now + (o.wait || 0) + (o.id === "set-piece" ? 3.4 : BURNS_S) });
       up(events);
@@ -127,9 +127,17 @@ export function createShow(box, { place, id = place.id, hour = "night", season =
       const { w, h, u, foot, at } = stage.size;
       if (reduced) { up(throwShell("brocade", { x: w / 2, y: h * 0.34, w, h, u, foot, at, rand: mulberry32(o.seed), size: 2 })); return 3.9; }
       show.release(false);
-      const f = finaleOf(o.typed, { w, h, u, foot, at, place: here, rand: mulberry32(o.seed) });
+      const f = finaleOf(o.typed, { w, h, u, foot, at, stands: o.stands, place: here, rand: mulberry32(o.seed) });
       opened = []; up(f.events, { room: false }); stage.swell(f.swell);
       return f.lasts;
+    },
+    /* Everyone's word at once, in a show for several people: a rocket from each
+       stand, and a ring for each, one in another. It counts as one shell, or
+       the rule that gives shells room would part them. `stands`: [[x, color]]. */
+    rings(o) {
+      const { w, h, u, foot, at } = stage.size, one = group(), n = o.stands.length;
+      up(o.stands.flatMap(([x, color], i) => throwShell("hoop", { t: 0, x: w / 2, y: h * 0.3, w, h, u, foot, at, rand: mulberry32(o.seed), colors: [color, color, color], size: 0.5 + (i * 1.1) / Math.max(1, n - 1), lift: 0.65, from: x * w }).filter((e) => e.kind === "shell").map((e) => ({ ...e, group: one, trail: color, held: !!o.held, glow: e.glow && !i }))));
+      if (o.held) hangs++;
     },
     release(outward) { hangs = 0; if (!reduced) stage.release(outward); },
   };

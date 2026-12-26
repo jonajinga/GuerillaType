@@ -35,6 +35,7 @@
      faint    under half as bright, with half its sparks, for a shell
               more than a crowded sky has room for
      smoke    a night burst leaves smoke, and the next bursts light it
+     trail    the rocket's own color, one of the palette's; gold when left out
 
    And one more kind, "spray": sparks that each start at a place and a time of
    their own (a fountain, a waterfall, a shell that splits). `list` is flat,
@@ -209,7 +210,7 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
         crackle: e.crackle, puffs: Array.from({ length: 7 }, (_, i) => { const a = (i / 7) * TAU + rand(); return [Math.cos(a) * (0.3 + rand() * 0.35), Math.sin(a) * (0.3 + rand() * 0.35), 0.4 + rand() * 0.25, i % 3 === 2 ? 1 : 0]; }),
       });
       if (e.smoke && night) parts.push({ kind: "smoke", t: e.t + e.lift, x: e.x, y: e.y, r: e.r, wind: (e.wind || 0) * 0.6 + 5, life: 5.5, puffs: Array.from({ length: 6 }, () => [(rand() - 0.5) * 1.3, (rand() - 0.5) * 1.1, 0.42 + rand() * 0.4]) });
-      if (!e.bare) parts.push({ kind: "rocket", t: e.t, lift: e.lift, x: e.x, y: e.y, from: e.from, bend: (rand() - 0.5) * 0.05 * g.u, big: e.loud > 0.6, extra: e.extra, seed: rand() });
+      if (!e.bare) parts.push({ kind: "rocket", t: e.t, lift: e.lift, x: e.x, y: e.y, from: e.from, bend: (rand() - 0.5) * 0.05 * g.u, big: e.loud > 0.6, extra: e.extra, seed: rand(), c: e.trail || 0 });
     } else if (e.kind === "mine") {
       const n = 26, list = [];
       for (let i = 0; i < n; i++) { const a = -TAU / 4 + (rand() - 0.5) * 0.62, k = 0.4 + rand() * 0.75; list.push(Math.cos(a) * e.r * k, Math.sin(a) * e.r * k, i % 3 ? 0 : 1, 0.7 + rand() * 0.4, rand()); }
@@ -412,7 +413,7 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
     const at = (v) => { v = Math.max(0, Math.min(1, v)); const e = 1 - (1 - v) ** 1.9; return [r.from + (r.x - r.from) * v + Math.sin(v * Math.PI) * r.bend, h + 6 + (r.y - h - 6) * e]; };
     const gone = Math.max(0, q - 1) / 0.45;
     if (gone >= 1) return;
-    ctx.strokeStyle = css(colors[0]);
+    const c = r.c || 0; ctx.strokeStyle = css(colors[c]);
     const seg = 9, long = r.big ? 0.62 : 0.4;
     for (let i = 0; i < seg; i++) {
       const [x1, y1] = at(q - (i / seg) * long), [x2, y2] = at(q - ((i + 1) / seg) * long);
@@ -420,7 +421,7 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
       ctx.globalAlpha = (1 - i / seg) ** 1.4 * (1 - gone) * 0.85; ctx.lineWidth = thick * (r.big ? 2 : 1.4) * (1 - (i / seg) * 0.6);
       ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
     }
-    if (q < 1) { const [x, y] = at(q); if (night) spot(0, x, y, thick * (r.big ? 13 : 8), 0.75); ctx.globalAlpha = 1; ctx.fillStyle = css(hot || colors[0]); ctx.beginPath(); ctx.arc(x, y, thick * (r.big ? 1.7 : 1.2), 0, TAU); ctx.fill(); }
+    if (q < 1) { const [x, y] = at(q); if (night) spot(c, x, y, thick * (r.big ? 13 : 8), 0.75); ctx.globalAlpha = 1; ctx.fillStyle = css(hot || colors[c]); ctx.beginPath(); ctx.arc(x, y, thick * (r.big ? 1.7 : 1.2), 0, TAU); ctx.fill(); }
     /* Embers shed on the way up. */
     ctx.globalAlpha = 0.75 * (1 - gone); ctx.lineWidth = thick; ctx.beginPath();
     for (let i = 0; i < (r.big ? 22 : 8); i++) {

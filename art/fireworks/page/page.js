@@ -1,5 +1,6 @@
 import { SHELLS, SHELL, SETS, C, throwShell, lights, shellFor, lineFor, space, figureOf, FIGURE, LOW, finale } from "../../../src/assets/js/games/fireworks-shells.js";
 import { createStage } from "../../../src/assets/js/games/fireworks-stage.js";
+import { together } from "./together.js";
 import { shellSounds } from "../../../src/assets/js/fx/shell-sound.js";
 import square from "../../../src/assets/js/games/scenery/places/square.js";
 import rooftops from "../../../src/assets/js/games/scenery/places/rooftops.js";
@@ -123,11 +124,10 @@ const stopPass = () => { clearInterval(passing); passing = 0; $("pass").textCont
 $("pass").onclick = () => { if (passing) { stopPass(); return; } const P = PLACES.endless.passes; pass = 0; const next = () => { const p = P[pass++ % P.length]; go({ place: "endless", weather: "clear", ...p }); say(`${p.hour[0].toUpperCase() + p.hour.slice(1)}, ${p.season}${p.weather ? ", " + p.weather : ""}.`); one(["willow", "harlequin", "crossette", "peony"][pass % 4]); }; next(); passing = setInterval(next, 6500); $("pass").textContent = "Stop passing"; };
 $("named").onclick = () => { named = !named; $("named").setAttribute("aria-pressed", String(named)); one("sky-gorilla"); };
 $("setpiece").onclick = () => one("set-piece");
-$("tocomet").onclick = () => { visit("comet"); $("box").scrollIntoView({ block: "start" }); };
 $("sound").onclick = () => { sound = !sound; if (!sound) hush(); $("sound").setAttribute("aria-pressed", String(sound)); };
 $("less").onclick = () => { reduced = !reduced; hush(); $("less").setAttribute("aria-pressed", String(reduced)); build(); one(last || "peony"); };
 $("less").setAttribute("aria-pressed", String(reduced));
 $("full").onclick = () => { const p = document.fullscreenElement ? document.exitFullscreen() : $("box").requestFullscreen && $("box").requestFullscreen(); if (p && p.catch) p.catch(() => say("This window does not allow full screen.")); };
 new ResizeObserver(() => { if (stage && box.clientWidth && (stage.size.w !== box.clientWidth || stage.size.h !== box.clientHeight)) stage.resize(box.clientWidth, box.clientHeight); }).observe(box);
-build(); setLine(); alive(); $("book").textContent = `0 of ${SHELLS.length} seen`; $("count").textContent = String(SHELLS.length); $("many").textContent = NEW ? "twenty-two" : "four";
+together($("tg"), PLACES); build(); setLine(); alive(); $("book").textContent = `0 of ${SHELLS.length} seen`; $("count").textContent = String(SHELLS.length); $("many").textContent = NEW ? "twenty-two" : "four";
 window.__fw = { one, word: (v, c = 1) => { chain = c; sendWord(v, c % 5 === 0); }, place: (v) => document.querySelector(`[data-place="${v}"]`).click(), finale: () => $("finale").click(), get stage() { return stage; }, SHELLS };
