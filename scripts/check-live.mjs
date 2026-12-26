@@ -2035,7 +2035,10 @@ async function browserHalf() {
             await pV.waitForFunction(() => /10 words/.test((document.getElementById("tt-lr") || document.body).innerText), null, { timeout: 10000 }).catch(() => {});
             chk((await apiCall(pV, "GET", `/live/race/${mv.code}`)).body.board === "words-10" || /10 words/.test(await pV.evaluate(() => document.body.innerText)), "the visitor who made it sets its length", "");
             chk((await fits(pV, "#tt-lr")).length === 0, "and the room fits at 390 px", (await fits(pV, "#tt-lr")).join(", "));
-            /* The second visitor, from the page behind the link. */
+            /* The second visitor, from the page behind the link. The day's
+               joins without an account were spent above, on purpose, so
+               the count is cleared for this one. */
+            wr(["d1", "execute", "guerillatype", "--local", "--persist-to", stateDir, "--command", "DELETE FROM help_counts WHERE kind = 'live_guest'"]);
             const ctxW = await newCtx();
             const pW = await ctxW.newPage();
             watchErrors("W", pW);
