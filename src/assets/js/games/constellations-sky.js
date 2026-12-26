@@ -22,7 +22,7 @@ import hill from "./scenery/places/hill.js";
 import { mulberry32 } from "../util/rng.js";
 import { FIELD } from "./constellation-field.js";
 import { lens, lay as flat } from "./constellations-place.js";
-import { plate, lay, roomOf } from "./constellations-draw.js";
+import { plate, lay, pointsOf } from "./constellations-draw.js";
 import { pictureOf } from "./constellations-figures.js";
 
 const TAU = Math.PI * 2, D = Math.PI / 180, TINT = [[255, 249, 234], [255, 200, 150], [184, 208, 255]], BURST = [[C.SILVER, C.WHITE, C.GOLD], [C.ORANGE, C.GOLD, C.RED], [C.BLUE, C.SILVER, C.WHITE]];
@@ -59,11 +59,11 @@ export function createHeavens(box, { reduced = false, still = false, later = fal
   }
   /* The part of the sky a figure stands in, so that its picture fits above
      the hill. */
-  const floor = () => h - Math.min(158 * (land ? land.S : 1), h * 0.32);
+  /* The highest of its mountains stands 196 (scenery/places/hill.js). */
+  const floor = () => h - 198 * (land ? land.S : 1);
   function frameOf(f) {
-    /* The four sides of the figure and its picture, as they lean. */
-    const l = flat(f), co = Math.cos(lean), si = Math.sin(lean), pic = pictureOf(f.con), room = pic ? roomOf(pic) : null;
-    const round = room ? Array.from({ length: 24 }, (_, i) => { const x = Math.cos((i / 24) * TAU), y = Math.sin((i / 24) * TAU); return lean ? [x * (x > 0 ? room[1] : room[3]) * 1.18, y * (y > 0 ? room[2] : room[0]) * 1.18] : [x * (x > 0 ? room[1] : room[3]), y * (y > 0 ? room[2] : room[0])]; }) : [];
+    /* How far the figure and its picture reach on each side, as they lean. */
+    const l = flat(f), co = Math.cos(lean), si = Math.sin(lean), pic = pictureOf(f.con), round = pic ? pointsOf(pic) : [];
     const X = [...l.stars, ...round].map(([x, y]) => [x * co - y * si, x * si + y * co]), far = (q, s) => Math.max(...X.slice(0, l.stars.length).map((v) => v[q] * s + 0.07), ...X.slice(l.stars.length).map((v) => v[q] * s));
     const R = [far(1, -1), far(0, 1), far(1, 1), far(0, -1)], top = Math.max(14, h * 0.035), high = floor() - top - 4, wide = Math.min(w - 28, 760), r = Math.min(wide / (R[1] + R[3]), high / (R[0] + R[2]));
     return { ra: f.ra, dec: f.dec, cx: l.cx, cy: l.cy, lean, scale: r / l.far, r, x: w / 2 + ((R[3] - R[1]) / 2) * r, y: top + R[0] * r + (high - (R[0] + R[2]) * r) / 2 };
@@ -205,5 +205,5 @@ export function createHeavens(box, { reduced = false, still = false, later = fal
   /* A sky is dear to build. `later`: whoever asked for it gives its size
      once the page has settled, and it is built then, once. */
   if (!later) resize(box.clientWidth, box.clientHeight);
-  return { resize, light, open, lift, word, slip, place, finish, show, step, starAt: (q) => starAt(order[q]), remove() { for (const c of [back, hang, air, front, glow]) if (c) c.remove(); }, get turning() { return !!from; }, get whole() { return whole ? t - whole : 0; }, get size() { return { w, h, floor: floor() }; }, get now() { return t; }, get next() { return next; }, get calm() { return calm; }, get builds() { return builds; }, canvases: [back, hang, air, front], cheer() { land.cheer(1.6); }, picture: () => cut };
+  return { resize, light, open, lift, word, slip, place, finish, show, step, starAt: (q) => starAt(order[q]), remove() { for (const c of [back, hang, air, front, glow]) if (c) c.remove(); }, get outline() { const co = Math.cos(view.lean) * view.r, si = Math.sin(view.lean) * view.r; return (pictureOf(fig.con) ? pointsOf(pictureOf(fig.con)) : []).map(([x, y]) => [view.x + x * co - y * si, view.y + x * si + y * co]); }, get turning() { return !!from; }, get whole() { return whole ? t - whole : 0; }, get size() { return { w, h, floor: floor() }; }, get now() { return t; }, get next() { return next; }, get calm() { return calm; }, get builds() { return builds; }, canvases: [back, hang, air, front], cheer() { land.cheer(1.6); }, picture: () => cut };
 }

@@ -95,11 +95,14 @@ export function plate(draw, { r, dpr = 1, look = NIGHT, stars = [], fine = true 
 function T0(c, L) { const a = T(L); c.beginPath(); a.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); c.fill(); }
 
 /* How far a picture reaches from its middle, worked out once. */
-const rooms = new WeakMap();
+const rooms = new WeakMap(), edges = new WeakMap();
+/* The points a picture is drawn through, out of 1: what a picture that leans
+   is measured by, since its corners may be empty or hold a foot. */
+export const pointsOf = (draw) => { roomOf(draw); return edges.get(draw); };
 export function roomOf(draw) {
   let v = rooms.get(draw); if (v) return v;
-  v = [0, 0, 0, 0]; const see = (s) => { for (const [x, y] of s) { v[0] = Math.max(v[0], -y / 100); v[1] = Math.max(v[1], x / 100); v[2] = Math.max(v[2], y / 100); v[3] = Math.max(v[3], -x / 100); } };
-  draw({ solid: (s) => s.forEach(see), ink: (l) => (Array.isArray(l) ? l : [l]).forEach((s) => see(typeof s === "string" ? nums(s) : s)), dot: () => {}, r: 1, T, P, E }); rooms.set(draw, v); return v;
+  const all = []; v = [0, 0, 0, 0]; const see = (s) => { for (const [x, y] of s) { all.push([x / 100, y / 100]); v[0] = Math.max(v[0], -y / 100); v[1] = Math.max(v[1], x / 100); v[2] = Math.max(v[2], y / 100); v[3] = Math.max(v[3], -x / 100); } };
+  draw({ solid: (s) => s.forEach(see), ink: (l) => (Array.isArray(l) ? l : [l]).forEach((s) => see(typeof s === "string" ? nums(s) : s)), dot: () => {}, r: 1, T, P, E }); rooms.set(draw, v); edges.set(draw, all); return v;
 }
 
 /* Lays a plate down at x, y. `k`, 0 to 1, is how far it has come out of the

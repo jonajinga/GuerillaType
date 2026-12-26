@@ -144,10 +144,10 @@ if (B) {
     const near = (v) => v.most > 2 || (v.most === 2 && v.next > 0.2);
     chk(!near(r.light) && !near(r.red) && r.calm === 0, `10. ${world}, ${w} by ${h}, ${wpm} wpm: ${Math.max(r.light.most, r.red.most)} flashes at most in a second, with nothing left out`, `${r.light.next} of a part goes through one more, at ${r.light.at} s; red ${r.red.most}, ${r.red.next}${r.calm ? "; THE SKY WAS LIGHTENED" : ""}`); await p.context().close();
   };
-  const SIZES = [[390, 400], [390, 610], [768, 700], [1280, 640], [1440, 640]], ALL = ORDER.flatMap((c) => SIZES.flatMap(([w, h]) => [25, 60, 130, 180].map((s) => `${c} ${w} ${h} ${s}`))), FLASHES = !process.env.FLASH ? ["saturn 1440 640 180", "uranus 390 610 130"] : process.env.FLASH === "all" ? ALL : process.env.FLASH.split(",");
+  const SIZES = [[390, 400], [390, 610], [768, 700], [1280, 640], [1440, 640]], ALL = ORDER.flatMap((c) => SIZES.flatMap(([w, h]) => [25, 60, 130, 180].map((s) => `${c} ${w} ${h} ${s}`))), FLASHES = !process.env.FLASH ? ["saturn 1440 640 180", "uranus 390 610 130", "io 390 610 60"] : process.env.FLASH === "all" ? ALL : process.env.FLASH.split(",");
 
   console.log("\nIn a browser");
-  const jobs = [...(process.env.FLASH ? [] : [fetched, () => ends({ width: 1440, height: 900 }, "dark", "sun", 0, "mercury"), () => ends({ width: 390, height: 844 }, "light", "saturn", 2, "uranus"), () => fits({ width: 390, height: 460 }), () => fits({ width: 320, height: 568 }), () => fits({ width: 1440, height: 900 }), still]), ...FLASHES.map((f) => () => flash(f))];
+  const jobs = [...(process.env.FLASH ? [] : [fetched, () => ends({ width: 1440, height: 900 }, "dark", "sun", 0, "mercury"), () => ends({ width: 390, height: 844 }, "light", "saturn", 2, "enceladus"), () => fits({ width: 390, height: 460 }), () => fits({ width: 320, height: 568 }), () => fits({ width: 1440, height: 900 }), still]), ...FLASHES.map((f) => () => flash(f))];
   const one = async (j) => { try { await j(); } catch (e) { chk(false, "a part of the gate ran to its end", e.message.split("\n")[0]); } };
   await Promise.all(Array.from({ length: Number(process.env.JOBS) || 3 }, async () => { for (let j; (j = jobs.shift());) await one(j); }));
   /* By themselves, since they are timed. */

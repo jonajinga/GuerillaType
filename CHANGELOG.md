@@ -2,6 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba-great-moons: six great moons (2026-12-26)
+
+- World by World: Io, Europa, Ganymede, Enceladus, Titan, and Triton, ten lines each, so seventeen worlds in all, each moon after its planet (plans/worlds.md). A moon's planet stands in the sky behind it, painted once on the ground of the sky (`behind` in games/worlds-scene.js). Every line was read again against its page by a reader who had not written it (art/worlds/sources.json).
+- Star by Star: at 1440 the Herdsman's left foot went behind a mountain, found by the coordinating session. A picture that leans was measured by an oval, and is now measured by its own points. The sky also kept less room for the hill than its highest mountain takes, so upright pictures dipped behind a peak too: the room is now the highest mountain's. The gate tries every figure at thirty leans, at 390 and 1440.
+
 ## Release 980a: the keys have the letters of the words (2026-12-26)
 
 - A fault of release 980, found on the live site by the coordinating session: Russian, Ukrainian, and Greek words came over QWERTY, and the list of layouts did not offer theirs. Each game told the keyboard it needed a to z, whatever its words were.
