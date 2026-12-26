@@ -2,6 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release TBA (facts-fifty): eleven long facts mended (2026-12-26)
+
+- Fifty of the 762 long facts live before release 1051, drawn by a seed written down first, were read at their sources (notes/fifty-live-facts.md): 39 true, nine loosely said, two false in a detail. All eleven are mended on the pages.
+- Ten stand in rated sets. A mended fact there keeps its old words as `boardText` in its set's file, and the frozen board files are as they were; `rating` checks them against those words.
+
 ## Release TBA (facts-topics): the long facts by topic, from the data host (2026-12-26)
 
 - plans/facts.md, "The Facts page and the data host". The long facts are kept a file to a topic and served from the data host. **Run `npm run r2-sync` before the deploy.**
