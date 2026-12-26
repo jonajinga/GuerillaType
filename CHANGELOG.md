@@ -8,7 +8,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 ## Release tba: one tune, three voices (2026-12-26)
 
-- The fifth unit of Music, Scales, melody, and harmony, for age 11 and up (art/stories/scale.mjs, art/subjects/music-scales.mjs). Twelve lines, six terms, and six questions, from two old books and an old dictionary of music, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-scale.md). Its last two lines are a round: each word is a beat of the tune, and three voices come in eight beats apart, in the sound and in the picture alike (`round` in story/tune.js). A word can sound a chord, and PITCH knows F sharp.
+- The fifth unit of Music, Scales, melody, and harmony, for age 11 and up (art/stories/scale.mjs, art/subjects/music-scales.mjs). Twelve lines, six terms, and six questions, from two old books and an old dictionary of music, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-scale.md). Its last two lines are a round: each word is a beat of the tune, and three voices come in eight beats apart, in the sound and in the picture alike (`round` in story/tune.js). "Hear the round", on the last page, plays it again in even time, with the picture following (story/hear-round.js). A word can sound a chord, and PITCH knows F sharp.
 
 ## Release tba: one strong drumbeat (2026-12-26)
 

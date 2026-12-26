@@ -16,7 +16,7 @@ The drawings are our own, from the described arrangement and by the lengths in t
 
 Words are counted from 0.
 
-Opening look: "A room with a strip of paper along the bottom. A line runs along the strip in even waves. No instrument is there yet."
+Opening look: "A room with a strip of paper along the bottom. A line runs along the strip in even waves. No instrument of the orchestra is there yet."
 
 1. **The four families of an orchestra are strings, woodwinds, brass, and percussion, with its drums.** (15) [G]
    - 5: "An orchestra is a company of musicians who play together. Their instruments stand here in four groups."

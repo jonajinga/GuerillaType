@@ -23,7 +23,8 @@
      H. A tune: every word has its note, the last word has the last one, and
         each string is in tune, by the one table of pitches; typed, each word
         sounds its own note once, a wrong key sounds nothing, and with the
-        sounds off nothing of it is even loaded.
+        sounds off nothing of it is even loaded. A round is heard again from
+        the last page in even time, and can be stopped.
 
    A to C are node only; the rest needs a served build. It cannot read the
    sources: that a sentence is true is the second reader's signature.
@@ -383,6 +384,45 @@ else {
         [half < 40, `H. ${name}: a note comes with the word's last key, in the frame after it`, `half of them within ${half && half.toFixed(1)} ms`],
       ];
     })),
+    ...UNITS.filter((x) => x.u.story.tune && x.u.story.tune.round).map(({ s: s5, u: u5, n: n5 }) => async () => {
+      /* The round once more, in even time, from the last page (story/hear-round.js). */
+      const c = await browser.newContext({ serviceWorkers: "block" }), p = await c.newPage(), name = u5.story.title;
+      await p.goto(`${B}/courses/`, { waitUntil: "load" });
+      await edit(p, { courseUnits: { [u5.id]: { typed: "2026-12-01T00:00:00.000Z" } } });
+      await p.addInitScript(() => {
+        window.__heard = [];
+        const start = AudioBufferSourceNode.prototype.start;
+        AudioBufferSourceNode.prototype.start = function (at) { window.__heard.push([this.buffer.getChannelData(0).slice(300, 340).join(), at]); return start.call(this, at); };
+      });
+      await p.goto(`${B}/courses/unit/?c=${s5.id}&u=${n5}`, { waitUntil: "load" });
+      await p.waitForSelector("#story[data-ready]");
+      await p.click("#unit-again");
+      for (let r = await read(p); r.state === "study"; r = await read(p)) await answer(p, u5.check.find((x) => x.ask === r.ask).answer);
+      const button = p.locator("#unit-hear"), beat = () => p.evaluate(() => Number(document.querySelector("#story-picture svg").dataset.beat));
+      const there = await readUntil(() => button.isVisible(), Boolean), all = tuneOf(u5.story).filter((x) => x && x.how === "round"), last5 = await beat();
+      await button.click();
+      const says = await button.textContent(), begun = await readUntil(beat, (v) => v === 1);
+      await readUntil(() => button.textContent(), (v) => v !== "Stop", { timeout: (all.length + 12) * 500 });
+      const after = [await button.textContent(), await beat()], want = all.flatMap((x) => strikes(x).map((y) => [y.id, (x.beat + y.late) * 0.5]));
+      const got = await p.evaluate(async (ids) => {
+        const m = await import("/assets/js/story/tune.js"), of = new Map(ids.map((id) => [m.render(id).slice(300, 340).join(), id]));
+        return window.__heard.map(([print, at]) => [of.get(print) || "?", at - window.__heard[0][1]]);
+      }, [...new Set(want.map((x) => x[0]))]);
+      await button.click();
+      await readUntil(beat, (v) => v === 2);
+      await button.click();
+      const stopped = [await button.textContent(), await readUntil(beat, (v) => v === last5), await p.evaluate(() => window.__heard.length)];
+      await p.waitForTimeout(900);
+      const quiet = await p.evaluate(() => window.__heard.length);
+      await p.click("#story-sound");
+      const off = await button.isVisible();
+      await c.close();
+      return [
+        [there && says === "Stop" && begun === 1 && J(after) === J(["Hear the round", last5]), `H. ${name}: the round is heard again from the last page, and the picture follows and comes back`, J([there, says, begun, after, last5])],
+        [got.length === want.length && got.every(([id, at], i) => id === want[i][0] && Math.abs(at - want[i][1]) < 0.002), `H. ${name}: each voice in even time, half a second to a beat`, J(got.filter(([id, at], i) => !want[i] || id !== want[i][0] || Math.abs(at - want[i][1]) >= 0.002).slice(0, 4))],
+        [stopped[0] === "Hear the round" && stopped[1] === last5 && quiet === stopped[2] && !off, `H. ${name}: it can be stopped, and with the sounds off it is not offered`, J([stopped, quiet, off])],
+      ];
+    }),
     (async () => {
       const c = await browser.newContext({ serviceWorkers: "block" }), p = await c.newPage();
       await p.goto(`${B}/courses/unit/?c=biology&u=99`, { waitUntil: "load" });

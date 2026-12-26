@@ -18,7 +18,8 @@
 
    A story may end as a round, `round: { line, enter: [0, 8, 16] }`: from that
    line on each word is one beat of the melody, and not one note, and a voice
-   comes in at each of the beats of `enter`.
+   comes in at each of the beats of `enter`. How even it is, is the typist's:
+   `even` plays it again in even time (story/hear-round.js).
 
    The melody may change its tone on the way, `tones: [["3.1", "bow"], ...]`,
    each from that word on: string, bow, reed, flute, horn. They are made
@@ -167,7 +168,7 @@ const HITS = { knock, drum };
 export const render = (id) => { const [a, b] = id.split(" "); return HITS[id] ? HITS[id]() : b ? hold(PITCH(b), HELD[a]) : pluck(PITCH(a)); };
 const LEVEL = { "": 0.42, loud: 0.85, soft: 0.16, long: 0.42, short: 0.42, bare: 0.42, knock: 0.6, drum: 0.8, chord: 0.27, round: 0.3 };
 const HELD_LEVEL = { bow: 0.5, reed: 0.5, flute: 0.62, horn: 0.5 };          // beside a string's
-const GIVE_WAY = 0.045, SHORT = 0.16, SIDE = [0, -0.45, 0.45];
+const BEAT = 0.5, AHEAD = 0.1, GIVE_WAY = 0.045, SHORT = 0.16, SIDE = [0, -0.45, 0.45];
 
 /* What a word strikes: [{ voice, id, late }], with `late` in beats. */
 export const strikes = (x) => (x.all ? x.all.map((y, i) => (x.how === "round" ? { voice: y[0], id: y[1], late: y[2] } : { voice: i, id: y, late: 0 })) : [{ voice: 0, id: x.tone ? `${x.tone} ${x.note}` : x.note || x.how, late: 0 }]);
@@ -193,33 +194,58 @@ export function createTune(story, sounds) {
     now[voice] = null;
   }
   const hush = (at, over) => now.forEach((_, voice) => end(voice, at, over));
+  /* `x` of the list sounds at `at`, where every note of it has been worked out. */
+  function strike({ c, out }, x, at, beat) {
+    const all = strikes(x);
+    if (!all.every((y) => made.has(y.id))) return false;        // not worked out yet: never late, and never under a key
+    /* In a round each voice goes on with what it sounds until it has something new. */
+    if (x.how !== "round") hush(at, GIVE_WAY);
+    for (const { voice, id, late } of all) {
+      const when = at + late * beat, src = c.createBufferSource(), gain = c.createGain();
+      end(voice, when, GIVE_WAY);
+      src.buffer = made.get(id);
+      gain.gain.value = LEVEL[x.how] * (x.tone ? HELD_LEVEL[x.tone] : 1);
+      src.connect(gain);
+      if (x.how === "round" && voice && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = SIDE[voice] || 0; gain.connect(p); p.connect(out); } else gain.connect(out);
+      src.start(when);
+      now[voice] = { src, gain };
+      if (x.how === "short") { gain.gain.setTargetAtTime(0, at + SHORT, 0.025); src.stop(at + SHORT + 0.2); }
+      stats.played++;
+    }
+    stats.last = all.map((y) => y.id).join("+") + (x.how && x.how !== all[0].id ? ` ${x.how}` : "");
+    return true;
+  }
   return {
     ready, stats,
     /* Word `i`, from 0, is finished. */
     word(i) {
       const x = list[i], way = sounds.bus();
       if (!way) return false;
-      const { c, out } = way, at = c.currentTime, beat = Math.max(0.2, Math.min(0.5, at - last));
+      const at = way.c.currentTime, beat = Math.max(0.2, Math.min(0.5, at - last));
       last = at;
       if (!x) { hush(at, 0.09); stats.last = "rest"; return false; }
-      const all = strikes(x);
-      if (!all.every((y) => made.has(y.id))) return false;      // not worked out yet: never late, and never under a key
-      /* In a round each voice goes on with what it sounds until it has something new. */
-      if (x.how !== "round") hush(at, GIVE_WAY);
-      for (const { voice, id, late } of all) {
-        const when = at + late * beat, src = c.createBufferSource(), gain = c.createGain();
-        end(voice, when, GIVE_WAY);
-        src.buffer = made.get(id);
-        gain.gain.value = LEVEL[x.how] * (x.tone ? HELD_LEVEL[x.tone] : 1);
-        src.connect(gain);
-        if (x.how === "round" && voice && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = SIDE[voice] || 0; gain.connect(p); p.connect(out); } else gain.connect(out);
-        src.start(when);
-        now[voice] = { src, gain };
-        if (x.how === "short") { gain.gain.setTargetAtTime(0, at + SHORT, 0.025); src.stop(at + SHORT + 0.2); }
-        stats.played++;
-      }
-      stats.last = all.map((y) => y.id).join("+") + (x.how && x.how !== all[0].id ? ` ${x.how}` : "");
-      return true;
+      return strike(way, x, at, beat);
+    },
+    /* The round once through in even time. `each` is told of every word as its
+       beat comes, and `done` once, at the end or where the sound is switched
+       off. What comes back stops it. */
+    even(each, done) {
+      const from = list.findIndex((x) => x && x.how === "round");
+      let i = from, start = 0, timer = 0;
+      const finish = (over) => { if (!timer) return; clearInterval(timer); timer = 0; if (over) this.stop(); done(); };
+      timer = setInterval(() => {
+        const way = sounds.bus();
+        if (!way) { finish(true); return; }
+        if (way.c.state !== "running") return;                   // still waking from the press
+        start ||= way.c.currentTime + AHEAD;
+        /* The clock of the sound keeps the time, and the timer only looks ahead. */
+        while (i < list.length && start + (i - from) * BEAT <= way.c.currentTime + AHEAD) {
+          strike(way, list[i], start + (i - from) * BEAT, BEAT);
+          each(i++);
+        }
+        if (way.c.currentTime > start + (list.length - from + 1) * BEAT) finish(false);
+      }, 30);
+      return () => finish(true);
     },
     stop() { const on = now.find(Boolean); if (on) hush(on.gain.context.currentTime, 0.2); },
   };

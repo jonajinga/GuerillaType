@@ -35,22 +35,22 @@ const FID = 314, IN = 4.5, tall = (inches, y) => { const z = (inches * IN) / FID
 const FIDDLES = [[23.5, 404, "violin"], [26, 508, "viola"], [46, 640, "cello"], [78, 816, "bass"]].map(([n, x, name]) => { const [z, y] = tall(n, 412); return { x, z, y, name }; });
 const BOWS = [[29.5, 452], [28, 562], [28, 716], [23.5, 904]];
 const STRINGS = k("strings", `${FIDDLES.map(({ x, z, y }) => at(x, y, z, B.FIDDLE)).join("")}${BOWS.map(([n, x]) => at(x, 412 - (n * IN) / 2, (n * IN) / 250, B.BOW, -90)).join("")}${k("lit", [FIDDLES[0], FIDDLES[3]].map(({ x, z, y }) => l("red", 5, `M${r1(x)} ${r1(y - 112 * z)}V${r1(y + 82 * z)}`)).join(""))}${k("names", FIDDLES.map(({ x, name }) => TAG(x, 452, name)).join(""))}`);
-const PLAY = k("bowing", `${at(600, 226, 1.12, B.FIDDLE)}<g class="ob-arm">${at(618, 304, 1.7, B.BOW, -8)}</g>${k("names", TAG(806, 330, "bow", 32))}`);
+const PLAY = k("bowing", `${at(600, 226, 1.12, B.FIDDLE)}<g class="ob-arm">${at(618, 284, 1.7, B.BOW, -8)}</g>${k("names", TAG(806, 330, "bow", 32))}`);
 
 const WI = 7.2;                                                             // points to an inch, for the woodwinds
 const long = (inches, high) => (inches * WI) / high;
 const WOODS = k("woods", `${k("glow", rect("gold", 372, 42, 214, 76, 16))}${at(478, 80, long(26.5, 340), B.FLUTE)}${at(414, 298, long(24.5, 304), B.OBOE)}${at(566, 286, long(28, 306), B.CLARINET)}${at(770, 214, long(51.5, 336), B.BASSOON)}${k("names", TAG(478, 148, "flute") + TAG(414, 432, "oboe") + TAG(566, 432, "clarinet") + TAG(770, 442, "bassoon"))}`);
-const REED = k("reed", `${g("translate(650 236) rotate(-62)", `${p("woodd", "M-34-190C-20-206 26-206 34-190L52 190H-52Z")}${p("wood", "M-34-190C-26-200 0-202 8-198L16 190H-52Z")}${rect("metald", -56, 60, 112, 26, 5)}${rect("metal", -56, 60, 112, 16, 4)}${rect("metald", -58, 122, 116, 26, 5)}${rect("metal", -58, 122, 116, 16, 4)}`)}${g("translate(650 236) rotate(-62)", k("cane", `${p("copd", "M-46-196C-34-204-14-204-4-196L4 160H-54Z")}${p("copl", "M-42-192C-32-199-16-199-8-192L-2 156H-49Z")}${rect("metald", -58, 60, 66, 14, 4)}${rect("metald", -60, 122, 70, 14, 4)}`))}${k("names", `${l("ink", 4, "M558 404L596 288")}${TAG(548, 440, "reed", 34)}`)}`);
+const REED = k("reed", `${g("translate(640 236) rotate(-62)", `${rect("copd", -28, 180, 66, 40, 5)}${p("woodd", "M-44-192C-40-198-32-198-28-190C-2-120 46-60 54 10V148H62V190H-44Z")}${p("wood", "M-44-192C-42-196-38-196-36-190C-18-110 8-50 14 10V190H-44Z")}`)}${g("translate(640 236) rotate(-62)", k("cane", `${p("copd", "M-43-196L-48-196C-52-90-66-10-66 50V160H-43Z")}${p("copl", "M-45-188L-48-188C-51-90-61-10-61 50V155H-45Z")}${[50, 106].map((y0) => rect("metald", -72, y0, 134, 26, 5) + rect("metal", -72, y0, 134, 15, 4)).join("")}`))}${k("names", `${l("ink", 4, "M558 404L596 288")}${TAG(548, 440, "reed", 34)}`)}`);
 
-const BRASSV = k("brass", `${at(440, 142, 0.8, B.HORN)}${at(748, 92, 0.8, B.TRUMPET)}${at(530, 356, 0.9, B.TROMBONE())}${at(842, 330, 0.6, B.TUBA)}${k("names", TAG(440, 272, "horn") + TAG(748, 180, "trumpet") + TAG(530, 440, "trombone") + TAG(842, 440, "tuba"))}`);
+const BRASSV = k("brass", `${at(430, 118, 0.578, B.HORN)}${at(610, 112, 0.479, B.TRUMPET)}${at(500, 346, 0.812, B.TROMBONE())}${at(826, 296, 0.878, B.TUBA)}${k("names", TAG(430, 230, "horn") + TAG(610, 176, "trumpet") + TAG(500, 440, "trombone") + TAG(822, 446, "tuba"))}`);
 const MOUTH = k("mouth", `${p("brassd", "M330 206H470L520 236H700C716 236 716 276 700 276H520L470 306H330Z")}${p("metald", "M396 150C440 150 470 214 520 230H640V282H520C470 298 440 362 396 362Z")}${p("metal", "M396 158C434 158 462 216 512 230H640V262H512C462 262 434 330 396 330Z")}${rect("brassd", 640, 224, 280, 64, 6)}${rect("brass", 640, 224, 280, 46, 6)}${el("metald", 396, 256, 26, 106)}${el("hole", 396, 256, 18, 88)}`.replace(/^<path[^>]*>/, ""));
 const SLIDE = k("slide", `${k("in", at(560, 220, 1.1, B.TROMBONE()))}${k("out", at(560, 220, 1.1, B.TROMBONE(100)) + l("red", 6, "M784 330H890M872 314L890 330L872 346"))}`);
-const DRUMS = k("drums", `${at(470, 274, 0.84, B.KETTLE)}${at(790, 136, 0.8, B.SIDEDRUM)}${at(640, 372, 0.8, B.TRIANGLE)}${at(824, 366, 0.8, B.BELLS)}${k("cym", at(616, 92, 0.72, B.CYMBALS) + k("names", TAG(616, 186, "cymbals")))}${k("names", TAG(470, 456, "kettledrum") + TAG(790, 226, "drum") + TAG(646, 456, "triangle") + TAG(820, 456, "bells"))}`);
+const DRUMS = k("drums", `${at(470, 274, 0.84, B.KETTLE)}${at(796, 136, 0.55, B.SIDEDRUM)}${at(640, 396, 0.56, B.TRIANGLE)}${at(824, 366, 0.8, B.BELLS)}${k("cym", at(584, 92, 0.7, B.CYMBALS) + at(650, 98, 0.7, B.CYMBALS) + k("names", TAG(618, 186, "cymbals")))}${k("names", TAG(470, 456, "kettledrum") + TAG(796, 206, "side drum") + TAG(646, 456, "triangle") + TAG(820, 456, "bells"))}`);
 
 /* One note over two instruments, and the end. */
 const ONE = (x) => `${rect("paperd", x - 108, 42, 220, 150, 6)}${rect("paper", x - 112, 36, 220, 150, 6)}${LINES(152, 11, 3, x - 100, x + 96)}${CLEF(x - 70, 152, 11)}${NOTE(x + 28, "G4", 152, 11, 1, "red")}`;
-const TWO = k("two", `${ONE(470)}${ONE(776)}${at(470, 324, 0.72, B.FIDDLE)}${at(772, 314, 1, B.HORN)}`);
-const SMALL = (y, z) => `${at(366, y + 24 * z, z * 0.44, B.FIDDLE)}${at(424, y - 24 * z, z * 0.8, B.FIDDLE)}${at(504, y + 10 * z, z * 0.52, B.CLARINET)}${at(552, y - 14 * z, z * 0.66, B.BASSOON)}${at(630, y + 34 * z, z * 0.5, B.HORN)}${at(714, y + 4 * z, z * 0.56, B.TUBA)}${at(812, y + 20 * z, z * 0.5, B.KETTLE)}${at(890, y + 62 * z, z * 0.36, B.SIDEDRUM)}`;
+const TWO = k("two", `${ONE(470)}${ONE(776)}${at(470, 324, 0.72, B.FIDDLE)}${at(772, 326, 0.88, B.HORN)}`);
+const SMALL = (y, z) => `${at(366, y + 24 * z, z * 0.44, B.FIDDLE)}${at(424, y - 24 * z, z * 0.8, B.FIDDLE)}${at(504, y + 10 * z, z * 0.52, B.CLARINET)}${at(552, y - 14 * z, z * 0.66, B.BASSOON)}${at(618, y + 34 * z, z * 0.46, B.HORN)}${at(702, y + 4 * z, z * 0.56, B.TUBA)}${at(824, y + 20 * z, z * 0.48, B.KETTLE)}${at(890, y + 62 * z, z * 0.36, B.SIDEDRUM)}`;
 const ALL = k("all", `${SMALL(262, 1.05)}${k("names", TAG(398, 436, "strings", 23) + TAG(530, 436, "woodwinds", 23) + TAG(676, 436, "brass", 23) + TAG(844, 436, "percussion", 23))}`);
 const END = k("end", `${rect("paperd", 352, 18, 570, 236, 6)}${rect("paper", 344, 12, 570, 236, 6)}${TUNEROWS(5.2, [[0, 10, 72, 41, 456, 0], [10, 24, 146, 33, 440, 14], [24, 32, 222, 42, 440, 0]], () => "red").join("")}${SMALL(364, 0.78)}`);
 
@@ -71,7 +71,7 @@ ${S} g[class]{transition:opacity .4s}
 :is(${VIEWS.map((n) => `.ob-${n}`).join()},.ob-lit,.ob-glow,.ob-out,.ob-cym,.ob-ttwo,${Object.keys(PARTS).map((n) => `.ob-t${n}`).join()}){opacity:0}
 ${VIEWS.map((n) => on("view", [n], `.ob-${n}`, SHOW)).join("")}${on("more", [1], ":is(.ob-lit,.ob-glow,.ob-out,.ob-cym)", SHOW)}${on("more", [1], ".ob-in", HIDE)}
 ${[...Object.keys(PARTS), "two"].map((n) => on("tone", [n], `.ob-t${n}`, SHOW)).join("")}
-@keyframes ob-bow{0%{transform:translateX(-46px)}50%{transform:translateX(46px)}100%{transform:none}}
+@keyframes ob-bow{0%{transform:translate(-46px,6.5px)}50%{transform:translate(46px,-6.5px)}100%{transform:none}}
 ${S}.is-live${sel("view", "bowing")} .ob-arm{animation:ob-bow 1.5s ease-in-out 1}
 ${S}${sel("names", "off")} .ob-names{opacity:0}${S}[data-box="narrow"] .ob-names text{font-weight:800}`;
 
@@ -83,7 +83,7 @@ const START = { view: "none", more: 0, tone: "string" };
 export const story = {
   id: "band", title: "The instruments", after: "", ages: "Age 11 and up", grain: "line",
   about: "One tune is handed from family to family of an orchestra.",
-  start: { set: { ...START }, look: "A room with a strip of paper along the bottom. A line runs along the strip in even waves. No instrument is there yet." },
+  start: { set: { ...START }, look: "A room with a strip of paper along the bottom. A line runs along the strip in even waves. No instrument of the orchestra is there yet." },
   pages: [
     { lines: ["The four families of an orchestra are strings, woodwinds, brass, and percussion, with its drums."], beats: [
       b(0, 5, { view: "all" }, "An orchestra is a company of musicians who play together. Their instruments stand here in four groups."),
