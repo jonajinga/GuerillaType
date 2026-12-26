@@ -2,12 +2,19 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: Tug of War as sharp as the screen (2026-12-26)
+
+- `bout/tug-stage.js` had the bosses' old rule: 2 pixels to the point, down to 0.85 after a slow spell, for good. It is on `games/scenery/sharp.js` now: both its sheets at the screen's ratio, up to 3. One step down it draws every second frame; from the second step, where a slow device begins, the moving sheet is at 1.5 and drawn in one frame of three, and it comes back.
+- It stays on two sheets. Layers would cost more here than they save, since rope, fists, and river touch everywhere.
+- `games-sharp` plays only the games with a page of their own, so it does not look at this one.
+
 ## Release tba: the bosses as sharp as the screen (2026-12-25)
 
 - The second game on the rule of `games/scenery/sharp.js`, with Boss raid on the same stage. All that moved was on one sheet as large as the stage at 2 pixels to the point, which fell to 0.85 after a slow spell and never came back, in that lair or the next.
 - `bout/boss-stage.js` is in layers now: the lair at the screen's ratio, up to 3; the beast on a sheet cut to the room it takes (`FIVE` in `battle-stage.js` says how much, in every pose); the players and the word in hand as small pictures that the browser moves; and what flies on one sheet at 1.5.
 - One step down, the beast, the players, and what flies are drawn in turn, one to a frame. From the second step, where a slow device begins, all that moves is on the one sheet at 1.5, drawn in one frame of three, without the embers and the breath, over a ground at 2; the layers come back when it is quick again. Layers cost a slow device more than they save, since every sheet laid over another is laid again when either changes.
 - `boss-flash` lays each layer where it stands.
+
 ## The sync card keeps its reason (2026-12-26)
 
 - When a profile is removed because it was deleted on another device, the card's sentence stays, though the same cycle's upload comes a moment later. "1 uploaded" used to take its place, which `sync-e2e` saw on a busy machine.
