@@ -23,7 +23,7 @@
 
    side() returns what body() in rig.mjs returns, and paint() draws it. It
    takes o.shape and o.own as body() does. */
-import { BUILDS, KINDS, ofKind, shaped, rad, f, pt, mix, capsule, blob, curve, tufts, drape, grounds, LINE } from "./rig.mjs";
+import { BUILDS, KINDS, ofKind, shaped, rad, f, pt, mix, capsule, blob, curve, tufts, drape, grounds, LINE, DRESSER } from "./rig.mjs";
 
 const TAU = Math.PI * 2;
 export const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -244,7 +244,7 @@ function slung(ops, T, g) {
   ops.push({ d: strap, stroke: LINE, w: 14, part: "strap" }, { d: strap, stroke: STRAP, w: 7, part: "strap" });
   ops.push({ d: ground(slabD, 5), fill: "board", stroke: LINE, w: 5, part: "board" });
   const mark = (k) => Math.round(k * (n - 1));
-  ops.push({ d: [0, 1, 2, 3, 4].map((i) => `M${pt(lay(mark((i + 0.3) / 5), -4))}L${pt(lay(mark((i + 0.66) / 5), -4))}`).join(""), stroke: LINE, w: 4.5, cap: "butt", part: "keys", min: 120 });
+  ops.push({ d: [0, 1, 2, 3, 4].map((i) => `M${pt(lay(mark((i + 0.3) / 5), -4))}L${pt(lay(mark((i + 0.66) / 5), -4))}`).join(""), stroke: "key", w: 4.5, cap: "butt", part: "keys", min: 120 });
 }
 /* A silver back: the back's upper surface, its lower edge broken like fur. */
 function saddle(ops, line, deep) {
@@ -289,7 +289,7 @@ export function side(build = "oak", pose = "stand", o = {}) {
   const K0 = KINDS[o.kind] || KINDS.gorilla, own = o.own || {}, K = K0.hair ? { ...K0, hair: K0.hair * ({ short: 0.55, long: 1, longest: 1.45 }[own.hair] || 1) } : K0;
   const raw = typeof build === "string" ? BUILDS[build] || BUILDS.oak : build, plain = ofKind(raw, K), B = shaped(plain, o.shape), G = B.g || {};
   const P = typeof pose === "string" ? (SIDE_POSES[pose] || SIDE_POSES.stand)(o.t || 0, o) : pose;
-  const ops = [], wear = o.wear || [], tk = (K.tuft ?? 1) * ({ short: 0.35, shaggy: 1.7 }[own.shag] || 1), hs = B.hs || 1;
+  const ops = [], wear = DRESSER.dress ? DRESSER.dress(o.wear || []) : o.wear || [], tk = (K.tuft ?? 1) * ({ short: 0.35, shaggy: 1.7 }[own.shag] || 1), hs = B.hs || 1;
   const worn = wear.map((w) => (typeof w === "string" ? { id: w } : w)).filter((w) => WEAR_SIDE[w.id]).sort((a, b) => WEAR_SIDE[a.id].z - WEAR_SIDE[b.id].z);
   const dress = (hook, ...args) => { for (const w of worn) { const def = WEAR_SIDE[w.id]; if (def[hook]) def[hook](ops, ...args, grounds({ ...def.colors, ...w })); } };
   /* From the side the legs show their whole length, a little more than the
