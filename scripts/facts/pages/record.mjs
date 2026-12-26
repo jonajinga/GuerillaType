@@ -8,6 +8,9 @@ fs.mkdirSync(`.cache/long-facts/${name}`, { recursive: true }); fs.mkdirSync(".c
 const own = new Set();
 for (const f of B) for (const kind of ["article", "source"]) {
   const key = h(kind === "article" ? f.article.revision : f.source.url), at = cacheFile("shared", key, kind), other = cacheFile("shared", key, kind === "article" ? "source" : "article");
+  // An abstract is short, and the copy the batch's reader opened is the one kept in the end, so the library is not asked twice.
+  const kept = `.cache/long-facts/own/${key}.txt`;
+  if (kind === "source" && !fs.existsSync(at) && f.source.url.startsWith("https://pubmed.") && fs.existsSync(kept)) { fs.copyFileSync(kept, at); own.add(f.source.url); }
   if (!fs.existsSync(at)) {
     fs.writeFileSync(other, "x\n");
     try { await fetchFact("shared", { ...f, id: key }); await wait(1200); }

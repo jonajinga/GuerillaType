@@ -1,0 +1,508 @@
+{
+ "batch": "pages-13",
+ "facts": {
+  "lf-animals-0162": {
+   "text": "c5c6ebab64ecc2983fd6b7ea23c045b2528c1846a739ac8382073a7ef9890a34",
+   "revision": "1390236575",
+   "article": "baa3c732d820fb5dabbc20d370508c681d48727eeb04200fb491041fc93bc12d",
+   "source": "f13b3adf6f7a040d8ab2bf65daa74b71b06fdcafe3a50b6a6a6ef9b3f8907401",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "four",
+     "quote": "produce variable numbers of one to four vocalizations in response to arbitrary cues"
+    }
+   ]
+  },
+  "lf-animals-0163": {
+   "text": "c29c1b3b3d38c0ae2f4823af7c245c4325b215ca184e42329811760024a00b0b",
+   "revision": "1369644940",
+   "article": "7822b9d17152f270711fbae83c395dee61b06b193c912be8f7f0cf13ceeca69e",
+   "source": "ba66e979f4f74e7f492eb8ffc17f57bd37cecb96f0ea97ac0325f940669b1b45",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0164": {
+   "text": "9eca47441d8e62bcc42f2fba90f3c4c96d8d46f7b47b8594d2de521a93aadd54",
+   "revision": "1314460474",
+   "article": "cf79e5dd3139c72b0f6c288ec35003d25c9e03037de0d2a54b1deb4dbf8f9037",
+   "source": "e88da637d3d6d8159229e40a7bf95c2c31f542470dea31debdf625500ff68f26",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "3",
+     "quote": "recovered to individual original values within 3 d. We measured forced perspective over"
+    }
+   ]
+  },
+  "lf-animals-0165": {
+   "text": "982a256c733a14d6c2081ae46074baf820b4539d866f41d28e1f2a76d839aef9",
+   "revision": "1379926209",
+   "article": "c96036d1f34ac84f33066e2de9a6824b1706bc58a527d83d0b346c4aa3c2ac11",
+   "source": "7f2af9f4f8a104ae6deb79ab41ccfc52174285bcdfedcb031d34aa63d8d9c665",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "73",
+     "quote": "object (light or heavy) first in 73% of experimental trials, and were at"
+    }
+   ]
+  },
+  "lf-animals-0166": {
+   "text": "4c9f7eac1b93da6b1ed977963a3bd1880b2544346eac5d2e38af7003f1a16295",
+   "revision": "1392722362",
+   "article": "e78832bccbd5d26e99b7e0a715c7234f4a2a35d373113a355bcf0ba630b28424",
+   "source": "42b30e361472c855fd905305e6eaf6f6443ac2693a5e2d3376b5747f99752449",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0167": {
+   "text": "71100197b1372b767aca0b85fc08f1092bc8fcaab0f3cb8a6b714ec43db638a1",
+   "revision": "1387927972",
+   "article": "8acc50172666715d96bfd5a542574cff0f611a5554dd959e180028ebfa5a7cd9",
+   "source": "002198842ebff05d9fc362662793c14ea906d4d14d61c5c94cf2f214961a394f",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0168": {
+   "text": "33dfaebff552908c9e62b67e38d6c6970f9f7d6104cc98571873269cfed0032e",
+   "revision": "1382152656",
+   "article": "af8028f4650c19f1a217a36210788a6ee912cf47c26ed52a9e3e3278d92d9cd2",
+   "source": "5bf4df43cfd01cafd0c2bd9f5837a31d010e93117811aee6b15b85bd5217d16f",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "33",
+     "quote": "tracking to characterize the shakes of 33 animals (16 animals species and five"
+    }
+   ]
+  },
+  "lf-animals-0169": {
+   "text": "b0dc9e5e2eec91303f94a1b93bb2ce58986499f4ba81b3760929b5a481227725",
+   "revision": "1390962123",
+   "article": "2134370b3398767556fdbf1fb7ceec30755ae49f56b1f7288a7160da1e0f4292",
+   "source": "7b9e901f46662f0d5592b6f8fc6d57b1a9a752822f761691e67a5152f271c22f",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0170": {
+   "text": "b2f898830035f2e516effe12bd081406f3d1a05dfba203ece2cb3ffdc91fa234",
+   "revision": "1383853954",
+   "article": "a0727595c0a0f5a0a6c78d3281aed10a7f4031ea55279da7756012a3a46be208",
+   "source": "1bf0cacd0e9b0dbef90913cca16a09465cc8afe6d8cd214239803a9122e1657a",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0171": {
+   "text": "5653a3631cab4737a6ea230560a0c8656059e5dbe49551634fd96866985ef385",
+   "revision": "1369644940",
+   "article": "7822b9d17152f270711fbae83c395dee61b06b193c912be8f7f0cf13ceeca69e",
+   "source": "a267cb7ce20304c3bad1428b01deb7c1e7cc15d5aa56f9a4a07f1978db71a226",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "30",
+     "quote": "seafloor in water depths less than 30 m. A survey of oil field"
+    },
+    {
+     "in": "21",
+     "quote": "high-resolution video and bathymetric data of 21 circular formations with similar features to"
+    },
+    {
+     "in": "129",
+     "quote": "were observed in water depths between 129 and 137 m. The HAUV also"
+    },
+    {
+     "in": "137",
+     "quote": "in water depths between 129 and 137 m. The HAUV also recorded high-resolution"
+    }
+   ]
+  },
+  "lf-chemistry-0021": {
+   "text": "4c6f12dcbae7cd87e7d7a655ea14b0030c410d36dccb02e6f891b91d460bd1d5",
+   "revision": "1357736002",
+   "article": "ab0356f27acacdbff6ffffe5d5a5a9bb48c03625d9b9feb7ce6b9076f7d315e6",
+   "source": "68b7c550071f32dc484a0e2a4daaef47f35c6aee87b33a2618bf74d0e9a24f6d",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "75",
+     "quote": "by heating the complex to from 75 degrees to 150 degrees C for"
+    },
+    {
+     "in": "150 degrees Celsius",
+     "quote": "complex to from 75 degrees to 150 degrees C for several days. An"
+    }
+   ]
+  },
+  "lf-fossils-0061": {
+   "text": "34ceffd312aa33c572317b09bf11da556ba57eaecfc61f27dfacf1c80dcd7a24",
+   "revision": "1391671293",
+   "article": "53a502fa55301695bd6b4e88b5a01755b9aa90e1f3959efb40f062c2e104f1c9",
+   "source": "663ded8391a09295e67b0eb044a2d8767990dccf7f0743bf5f2285a2c1128f95",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "515 million",
+     "quote": "eyes from the early Cambrian (approximately 515 million years old) Emu Bay Shale of"
+    },
+    {
+     "in": "2",
+     "quote": "of adequate fossils. Here we report 2-3-cm paired eyes from the early Cambrian"
+    },
+    {
+     "in": "3",
+     "quote": "of adequate fossils. Here we report 2-3-cm paired eyes from the early Cambrian"
+    },
+    {
+     "in": "16,000",
+     "quote": "surfaces are composed of at least 16,000 hexagonally packed ommatidial lenses (in a"
+    }
+   ]
+  },
+  "lf-fossils-0062": {
+   "text": "bebc826f5157ea8be38a34cab54604734ae590da7d78c101048671a07acaf8b6",
+   "revision": "1388301992",
+   "article": "6f2805a3dbd931259997bdb3088e6cf6e8a0cb6c328a64ebc7626b6b3b44c0e3",
+   "source": "48fa4239ef1a6f5cf92f7f855def8d3fec11a1dc85c0b3ea472d49ea79906ab4",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-fossils-0063": {
+   "text": "48225592fca52617a1f4701c3f8ee443886a03c1294f85a0a431e10cbfc64544",
+   "revision": "1393285722",
+   "article": "ff5bdbddf13c944a1a6483e0156bb0b195e7b91812c45c3f81f1daa1287dee85",
+   "source": "691afec072462a339a96403eb4d54dab42c0324c2188f966cdf6a53c6b77ead9",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-fossils-0064": {
+   "text": "4f123431d5c13a19bb2a369aba7616bd56d8f05996981f14404e80cca93d9b92",
+   "revision": "1391671293",
+   "article": "53a502fa55301695bd6b4e88b5a01755b9aa90e1f3959efb40f062c2e104f1c9",
+   "source": "0b4f85596de2b9fcb1131a8326d318d59f91a919654c127f48859cf2c929d8ed",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-fossils-0065": {
+   "text": "38e86c715a5cd3c344272e54a1c3c5603a59592cb3aa92d5cf3b4e2207393d65",
+   "revision": "1393336446",
+   "article": "eafbe984b8f117ed55ea0ea1ad528276f6d5d1a1f07a4098e6b1c53d05d3e86c",
+   "source": "c04af63218c8479e5643349572f280a943444abe4432430d599ca36f53173cb2",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "268",
+     "quote": "important evolutionary conundrums. Here, we describe 268 specimens of Stanleycaris hirpex from the"
+    },
+    {
+     "in": "three",
+     "quote": "A three-eyed radiodont with fossilized neuroanatomy informs the"
+    },
+    {
+     "in": "two",
+     "quote": "has up to 17 segments plus two pairs of filiform caudal blades. The"
+    }
+   ]
+  },
+  "lf-fossils-0066": {
+   "text": "0997f48c4d11bb5b3de66a210e6a8d13fd62ba4de924b28d0e03635de0c2416d",
+   "revision": "1390107950",
+   "article": "8eec7305c8a3f528a1ae46e7dccd009b3904e8f3497f1b1ab7529f84c119c8b6",
+   "source": "a60dedd6024e6597b6c0dcee90a5cabd424a52c4421919f89459879c4d46a217",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-inventions-0104": {
+   "text": "0fac2705958bdb26ae5c54139c3e1a797401760542e3934cc3f271a55cde7fef",
+   "revision": "1391705509",
+   "article": "762e8033859c2b62401f8cc0f9a4bfc684aec61d4b0dc56b49640db4bd2d78ca",
+   "source": "353e8e1e4ebb9922593bedfb2bd9028b10abcea711e1047f55ce06b924dece40",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-inventions-0105": {
+   "text": "cf62dff630eecc99f0233695b32ca11f8e71ce8dde346d3eddb8a485b68725fa",
+   "revision": "1389002265",
+   "article": "b258b2f397f64bff3340c8c9912d59f87d0f274463eddf4e767eb3db773be652",
+   "source": "fbf9d68e66ab9b309876d40a9d45781e3b670a21e5f1c7556197e23d03c24fcd",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "76",
+     "quote": "upper subsidiary dial is not a 76-year Callippic dial as previously thought, but"
+    },
+    {
+     "in": "four",
+     "quote": "as previously thought, but follows the four-year cycle of the Olympiad and its"
+    }
+   ]
+  },
+  "lf-language-0018": {
+   "text": "2ab3b03a9c30ce967dc160432c0eb25818a42301548ece03ba84c5519168ef9b",
+   "revision": "1393335069",
+   "article": "dd65f4c84773e895ca14980a23ad40320cc645cf8c0d28707cabbf66d90dfb0c",
+   "source": "4636be132797833e9b09eea7603735134479f30f61afdadd5bf6f1f27b2531ca",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-language-0019": {
+   "text": "a2dcd5eb4fbe28cf5b8a408f74b85e2c6dd244ae6b964c121fe6dba313117d5c",
+   "revision": "1393314406",
+   "article": "6f4c4410aeb09e6ad7518484bdbc448b40e0ebd0ac6b90ee07b0c28c1dafd3b5",
+   "source": "6076e939e4e2e0959b1e337a4b92576d489e0214af2cbef14649785b2857171f",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "17",
+     "quote": "on a large cross-linguistic corpus of 17 languages, that the coupling between language-level"
+    },
+    {
+     "in": "39",
+     "quote": "in languages encoding similar information rates (~39 bits/s) despite wide differences in each"
+    }
+   ]
+  },
+  "lf-numbers-0006": {
+   "text": "8e565ba97d971d33591ee488167a2ca956387c3a58dffa2c3d20bdaf12963839",
+   "revision": "1389895872",
+   "article": "52ceb8c842a423254cd59bc99b4dfbcab44e8fb3c77bd50dd41973fd30159a62",
+   "source": "4b894242d6af41ae36bf305a08c384005618bf93e98236f1eb0ce3b9709b9d9a",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-numbers-0007": {
+   "text": "6e0e9522ab20909efbcb335cfe0bcabbc26991303c5abb7c49abd5cd21d00608",
+   "revision": "1391360856",
+   "article": "4263bfe2435b9030f7c42d5da3a25c7b2c7f8133f04e7baf88d11add7081e2a0",
+   "source": "3d7b4742352d813cfa7d3e2068a32e5a8f32b3f2ee266d0396a2e260bd7afced",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "five",
+     "quote": "Mundurukú lack words for numbers beyond 5, they are able to compare and"
+    },
+    {
+     "in": "four",
+     "quote": "exact arithmetic with numbers larger than 4 or 5. Our results imply a"
+    },
+    {
+     "in": "five",
+     "quote": "Mundurukú lack words for numbers beyond 5, they are able to compare and"
+    }
+   ]
+  },
+  "lf-numbers-0008": {
+   "text": "eb779cd964d2627fa4897087d64ea361beb6ee1e51e6064ea0368f13eb421cb6",
+   "revision": "1387789585",
+   "article": "87e355378dfd46ba897adccf4cd6ad4fa45cc01b320cb6f9522fcbff1adfceab",
+   "source": "1fbf4aa25b964bae55c13a409f28a30ccdad78aec6567faec3f529dbee83d8eb",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-numbers-0009": {
+   "text": "42892047418916163864c3f46ce2b0c029f1e6ef5017113af51d66acec0a9485",
+   "revision": "1391372904",
+   "article": "26e8003adb33a417585b57b5710e6c419199b95fff6f02dfb79d02146dd14ea5",
+   "source": "a54145a034f66d294d58b74d64aebabed92524fd3a64e80bca78fb732457527c",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "five",
+     "quote": "that Awetý counting is limited to five or ten terms, we show that"
+    },
+    {
+     "in": "ten",
+     "quote": "counting is limited to five or ten terms, we show that Awetý has"
+    },
+    {
+     "in": "twenty",
+     "quote": "shared conventional counting system consisting of twenty complex verbal expressions. Twelve Awetý speakers"
+    },
+    {
+     "in": "Twelve",
+     "quote": "consisting of twenty complex verbal expressions. Twelve Awetý speakers were tested using a"
+    }
+   ]
+  },
+  "lf-physics-0037": {
+   "text": "88a27f5c341ea8723116ffd6dceee3dd6f1375d070dac90bbc3202878d3c467d",
+   "revision": "1392477408",
+   "article": "e8233941d1c499dadc80f64bb7c87e3a91c06429ab2b69839e2b42688e8f4499",
+   "source": "b95c2dfce78122dfed3c7b3143075bf13a3036269bff2036fd60c077a9666861",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-physics-0038": {
+   "text": "6dd539e2155042d88ab43af547e992fb53361823120e6fe35c0f1ab45adc554c",
+   "revision": "1350298610",
+   "article": "4c6cfead294f383a1d16c238a31613073a3b8937e57d19af5b51156e73acaf55",
+   "source": "d8f8d565dd74f61eac34094071e655507d0c69a1759ea972002a8617fe7b7ff4",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-physics-0039": {
+   "text": "9f7e33c73502863958d838316e0b0d6620e1f4672a91a49346fae94b752cef37",
+   "revision": "1390145545",
+   "article": "92dbc5f1dbf990642f47a401aa5ec210efa462134c6c4bf86e8878033990e212",
+   "source": "5dd1da4d6e3f6e347baa408301ae22c1d724c1b007db17a78ffc603128291741",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "3,415",
+     "quote": "up to 11, were observed in 3,415 trials. All prime knots with up"
+    },
+    {
+     "in": "120",
+     "quote": "all were identified as prime knots: 120 different types, having minimum crossing numbers"
+    }
+   ]
+  },
+  "lf-physics-0040": {
+   "text": "36db21f6b128111cac56618bd3afe3b1cd55574c0bf11cdb3b9b18eb940fc3f1",
+   "revision": "1384669250",
+   "article": "d17dff4db55a147ab3689806447ad6c69bee0b438d03a02af211d4d0383f5170",
+   "source": "ff5bca6be0eb7259e41406147c5a5783be06e3d0d1e05dafef66c4904e824e67",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-physics-0041": {
+   "text": "3c0d124b0b46db771fb48c4c372d76d39f54baa6ea0e3c81e5528ffdf0c0ec01",
+   "revision": "1378295058",
+   "article": "d312d4e396bd6621550643a7dcb5c3e5f37e3953ef983d371705f05ed1e027ec",
+   "source": "adba90d5788db379c72549bec834a08baa66c7ce60a9c1a0bee2551a0055739d",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1",
+     "quote": "low liquid volume fraction of about 1%. Knowing the modulus we can quantitatively"
+    }
+   ]
+  },
+  "lf-physics-0042": {
+   "text": "39dfc9df1cdd078447a254f60f9d8f802cf88333c968697add642c7adabeb870",
+   "revision": "1390530394",
+   "article": "45378125be3252b8c96bb195d934d796cd8a3d475191f47a0b9e3f490ac8affe",
+   "source": "eb6262efb02a9643c4816265ca206a6c9d5451cad8a35a62f209e0086a411584",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-physics-0043": {
+   "text": "167089e4466bf5b28827acbee41491972c293ab2040c340002615f19d306b65d",
+   "revision": "1387898910",
+   "article": "6aecc8366478bc6e7e44b487cafe5a35687b933c7c6f3297c107857be5f452a6",
+   "source": "f8f1bc0429808d63473c3daa9534aab07b5bf4371b5f22525c0585aedf5b84c3",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-physics-0044": {
+   "text": "5a99a077bd2d4ccb5c9bb4266f2a799a4ef6dd6e20eaee509f0eef0a0501e358",
+   "revision": "1390796643",
+   "article": "cd978a0513c360a2d1acebaed47047bfda848dda3b3ef5d8d40d05884afc1e02",
+   "source": "e293ab9774c99520b473eb1d6f9168d1c4423b3bd1c8f172a026b21da11280bc",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-plants-0080": {
+   "text": "7506a2dd572ca39f298a809890dbcb6b5b90145abe9ed849925f4f88f5c4f136",
+   "revision": "1386905518",
+   "article": "1a71396cac3e8dd3ab51a2b9aaaf688dcb7ba2a44f26c7af4ecc0aaa2cf61a8b",
+   "source": "d97bbb29078d323521eebb76e0c2ada70270cda3dfea6980edace5cb9b3c6a4d",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "three",
+     "quote": "the second stimulus, while more than three APs are required to trigger an"
+    }
+   ]
+  },
+  "lf-plants-0081": {
+   "text": "a204cce1460e43fbc661132ca29d84dc00f72cfe76a448d9cb61edaddbc8ad2e",
+   "revision": "1386828228",
+   "article": "067a8469b922f6ce2c7ef2c35c52414c1f3720537605e5c3c2995ccb65f01e95",
+   "source": "8dab228990ef5593c7314a27da888bf2629250f61997c4b8024b44306e26b28b",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-plants-0082": {
+   "text": "98f662491a3f980f3db074960cdfc59a73aef960806f3756bad2ac702ffc6597",
+   "revision": "1388796732",
+   "article": "7633e17a0b573236483440e7824c89216bf9d213dd3048d44798073aaba5366a",
+   "source": "73d8363500a7e90826cee8a98aeb7ca4654ecfe348455a9c45fba6de11d6d527",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "three",
+     "quote": "damage by grasshoppers and cutworms during three field seasons compared to unclipped controls."
+    }
+   ]
+  },
+  "lf-plants-0083": {
+   "text": "92b56d05c97cc391482080f1997dcc82a51aefd8a43c16c421affdbd682b14b7",
+   "revision": "1392998823",
+   "article": "05b3242810fb9493c94751473e0c2ea3efb09bb7cdcc8c293b46cab03d4a183c",
+   "source": "7d239c0cc1fbe530e20f6a980851265c775d82d958b6e09feef0f76bcfddee63",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-plants-0084": {
+   "text": "bb0d17c7fefde1657d37b432ef762d71831431aca819fcac9acfd2b897057a3e",
+   "revision": "1392510838",
+   "article": "7d8dae16f151810d84c76fa148d50e2a6667384ab6b49657597512abd7bdee04",
+   "source": "2c57683e1e9c8536209c0409c48bb2b8588073a25361ad872fe33d3faef69498",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-plants-0085": {
+   "text": "1d9055f8331bc3cae8224dbd2a7491a0b9fdc81b649bf41176cdb4a711243515",
+   "revision": "1393201740",
+   "article": "b8459fb7ba5815ae957b06af550be36363c827f5403ba567654f88e50e32e82e",
+   "source": "d8f9e400d3916db4fef87ea9d4d523c2a0b7603493a416764c6dd318704b8500",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-plants-0086": {
+   "text": "f2d59313935b10a5b0f74955c78d53b84d0cd7955a9554d98ed4e1db9ca360bd",
+   "revision": "1385825376",
+   "article": "3820051699093c7420089904a7c6c14fe22ca871d9967040ec22602d5f541bfe",
+   "source": "e5bbbde4115e501afc2b0b917ba818d59a1de85914f101ae5629ec2232af1295",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "26",
+     "quote": "and development of the seedling over 26 months was compatible with normal date"
+    }
+   ]
+  },
+  "lf-plants-0087": {
+   "text": "173ec32bef9f42e0f8535cefdea994eaa292f4f850839850d6974c95a670c236",
+   "revision": "1390621372",
+   "article": "a4c0e3e8d94ea6a63926312796206c16081e57b84ff312204be74878fe1219b3",
+   "source": "d4a76976254b3e2e5119df9dd1d076d3cf59e1dbc11d25063ec333515a9532e4",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "993",
+     "quote": "radiocarbon analysis indicating an age of 993 CE- 1202 calCE. DNA sequencing and"
+    },
+    {
+     "in": "1202",
+     "quote": "indicating an age of 993 CE- 1202 calCE. DNA sequencing and phylogenetic analysis"
+    }
+   ]
+  },
+  "lf-plants-0088": {
+   "text": "35baedaab1e5a5ffcd5ae486a4c0f367995aa23035f26111cbbd482fc91db893",
+   "revision": "1386828228",
+   "article": "067a8469b922f6ce2c7ef2c35c52414c1f3720537605e5c3c2995ccb65f01e95",
+   "source": "cd64e292b073ec7ae998ea2d641fb5da0d378861f2bbb94d8c43df5e7d24ace3",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "4",
+     "quote": "plant models versus identical models placed 4 cm further away and between same-sized"
+    }
+   ]
+  }
+ }
+}

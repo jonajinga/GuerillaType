@@ -1,0 +1,458 @@
+{
+ "batch": "pages-15",
+ "facts": {
+  "lf-chemistry-0028": {
+   "text": "38daedfb2b31846c1b53a13ce4fe36a35800ed80cc56858b5af34bb791201c1b",
+   "revision": "1376899512",
+   "article": "9e735f7a3801d9bae30614c22d9da41776aa906375176de695a7bbd931c69cf0",
+   "source": "9f0f28ade446544917e285df1297bae41a36004a311ede117ee3660bf7d46d36",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1669",
+     "quote": "to have been first obtained in 1669 by Brand of Hamburg; Krafft bought"
+    }
+   ]
+  },
+  "lf-chemistry-0029": {
+   "text": "fed8f3c05a46974aa3a8eb6051e62f6a292b29860cf93eeadbd329a8d410b40e",
+   "revision": "1392251853",
+   "article": "e1e933a7e08f427c944a850c96023f8dc9058bd8fbf7b5a7bee32e234d4f0cbf",
+   "source": "9f0f28ade446544917e285df1297bae41a36004a311ede117ee3660bf7d46d36",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "25 degrees Celsius",
+     "quote": "is very unstable, and decomposes at −25°. Phosphorus combines with nitrogen and chlorine"
+    }
+   ]
+  },
+  "lf-chemistry-0030": {
+   "text": "3bbaee03b528cc93474e0c569c3152eb0986686a045dd1fd5054ccbf677a5efe",
+   "revision": "1391830563",
+   "article": "fd2c85b01d5990b76e798623f489a2be1a129c4c5d6e35e3960fdf5e235e56cd",
+   "source": "891d50a083735abc709b2fe1c86bd69af716e0cc78af0345f64ed755b232736d",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1808",
+     "quote": "essayed the problem in vain. In 1808 Sir Humphry Davy, fresh from the"
+    },
+    {
+     "in": "1809",
+     "quote": "to a current of electricity; in 1809, with a more powerful battery, he"
+    }
+   ]
+  },
+  "lf-earth-0137": {
+   "text": "17f50ebeeae3a3c77f28132587fd948c6038cafb36abd84e91eafa48a74f9b0e",
+   "revision": "1390356234",
+   "article": "abcee82b6d1cf23bdabee08cdaed6304c93134ab346d85d36b57bda6e3877e40",
+   "source": "b8f944d4f754de970d14270f192ee967c622c8cadb6b3a774fbfe963ecf8aec2",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-earth-0138": {
+   "text": "d0736d170c43549221d2d95fc50b9c5bb197b29f1085c3b1f158bbbd427e30d5",
+   "revision": "1391486255",
+   "article": "aca75d48757fc23d56722c6e3968105fa859adeb14effb99c5e9eb7501592815",
+   "source": "704b57eface72edf9a7e245e57a13ca3a6364f0e3cffbda68a54f5ddbac99abc",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "25 miles",
+     "quote": "structure has a diameter of about 40 kilometers (25 miles). This astronaut photo from"
+    }
+   ]
+  },
+  "lf-earth-0139": {
+   "text": "67a526aa295bf2b1c48133d7cb3b6d156cb7ff4ea50e1427c6ab7815eea67c3a",
+   "revision": "1369101391",
+   "article": "61c6b93ee1e7c9f6b0c08f8a87a2cda917d25b6f56fd0b55359cc04ec16a4d1d",
+   "source": "b60526c8a96b66838bb528d422cc5de7bef1d1885d8659bc7099875ee0df2640",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-geography-0033": {
+   "text": "8d55996d53fec6665f1e3802c27f2c0481a1bd5df418cbc35b17df49f8131ad3",
+   "revision": "1386219772",
+   "article": "1fea94d054d202abcbb0562c9ad48d9106bf4ba724ef21ebd699af253542cb6c",
+   "source": "5713306d9dbfcef5d440007a5a86452173854f0cc2cf1961b4ab4d7654622cd9",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "2",
+     "quote": "a total of 18 lakes, in two groups, displaying a variety of sizes,"
+    },
+    {
+     "in": "18",
+     "quote": "of Ounianga comprises a total of 18 lakes, in two groups, displaying a"
+    },
+    {
+     "in": "10,000",
+     "quote": "in a basin which, less than 10,000 years ago, was occupied by a"
+    }
+   ]
+  },
+  "lf-geography-0034": {
+   "text": "79d24f377ca720916151e6dc5097eaf2581b6955ab39c633887367ae22cffa18",
+   "revision": "1386219772",
+   "article": "1fea94d054d202abcbb0562c9ad48d9106bf4ba724ef21ebd699af253542cb6c",
+   "source": "5713306d9dbfcef5d440007a5a86452173854f0cc2cf1961b4ab4d7654622cd9",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-geography-0035": {
+   "text": "44ceaf75611d5472dbb9e92fa3738ca27e272eff1c19d62ebab3701ba6c386ab",
+   "revision": "1384248655",
+   "article": "f68aa87fa38cb40a805127c8398b0fdc25f5360f97d60d840430551582108e4d",
+   "source": "395d5cd094a278be4cffcfdfdc7202c766e569a4f89802ce0d5cfc67a4988796",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-geography-0036": {
+   "text": "657300c757d51fdf7d89184980268e70a5ebb8dc48705a4e9d5950de003b314f",
+   "revision": "1392983769",
+   "article": "50683ff7238ecbc72afa53346951e587ba47d9ccf2246d00a165b68cf6729db6",
+   "source": "f419c41c633a2da2e22a8f85108badf2d7bb715fc91fffbb7a6c3620dfe2e2c5",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-geography-0037": {
+   "text": "f21438bdcea662f2d440947bccbba4c1bc774ff615b65455d3055c2456d127b4",
+   "revision": "1367388130",
+   "article": "193b716db10e0a51f3640b4f2690310409c8d00b2e6430177e5b63043177bd49",
+   "source": "3b19e493c9455caad727b6bbbce00beee3944cf8b9e175ca6bc43dd5136f00c1",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "two",
+     "quote": "a natural, navigable passage between the two largest watersheds of South America. This"
+    },
+    {
+     "in": "two",
+     "quote": "a natural, navigable passage between the two largest watersheds of South America. This"
+    }
+   ]
+  },
+  "lf-geography-0038": {
+   "text": "0cc24e3ce713a73c516e88d494119e873b52a41d0a1ec69b5e728d12d223d127",
+   "revision": "1368117378",
+   "article": "eaf0f57e49feb5e3909b3aab38be606203ba5331aba16843cd72ca4c26d8ffe6",
+   "source": "3b19e493c9455caad727b6bbbce00beee3944cf8b9e175ca6bc43dd5136f00c1",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-geography-0039": {
+   "text": "c4db20839511df792e7afd2cebb37210074629f4ce172958783efa8dcfeb2b04",
+   "revision": "1386587958",
+   "article": "eaa7d7b7ad245bbfba7b5ef043d5429787bd2c86acf3e5a87e85297ef260a4a7",
+   "source": "3af17fb0b1ca6dc3fcc83e0041d22db292a1e5c0b16d0b3e13b87e2304808f21",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "25",
+     "quote": "Earth July 15, 2014 It measures 25 meters by 45 meters (27 yards"
+    },
+    {
+     "in": "45",
+     "quote": "2014 It measures 25 meters by 45 meters (27 yards by 49 yards),"
+    },
+    {
+     "in": "1",
+     "quote": "amidst data from the new Landsat 1 satellite—originally called Earth Resources Technology Satellite"
+    },
+    {
+     "in": "1979",
+     "quote": "was officially dubbed Landsat Island in 1979, after the satellite’s name changed. The"
+    }
+   ]
+  },
+  "lf-geography-0040": {
+   "text": "de9ed586f7f76b436d44a5e6f101aa9078c69690b5354727d55181d43742de11",
+   "revision": "1385054979",
+   "article": "cffd1db18edfca31715d818e7f5278fc02d6b47dc499ff113157963da2a2badb",
+   "source": "900864f4ae6de6bafcc88f87d793f8a7de4cfeb87070e52bd2322cfaca80ec2b",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "80",
+     "quote": "or Iguaçu River, drops vertically some 80 meters in a series of cataracts."
+    },
+    {
+     "in": "three",
+     "quote": "1984. Across a width of almost three kilometres the Iguazú or Iguaçu River,"
+    }
+   ]
+  },
+  "lf-history-0191": {
+   "text": "895a4fc57bf4c830a589eca5ef819c858fdac0c547a381cf037886e17b9774bd",
+   "revision": "1385133220",
+   "article": "74a57b8545be61a4047011eeda36a20f8ec5c98d43586d705758e52c79e1ad51",
+   "source": "52a9893bfd0f2c4333ae1b397ff420fd30589d43e50c978d5776b943cb7a9137",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1872",
+     "quote": "Brandis, and others. It was in 1872, however, that Smith made the discovery"
+    },
+    {
+     "in": "1873",
+     "quote": "for the east on 20 Jan. 1873, on six months' leave of absence."
+    }
+   ]
+  },
+  "lf-history-0192": {
+   "text": "7c537aa12692daddaea76d4a7ac5a63837c2d203f2f062474889dd0c3bde5016",
+   "revision": "1392682275",
+   "article": "8a58aa20d1e5e80951af7654505722f4adee30093bc67202e76793bf08bd7d9a",
+   "source": "3dbab11ea990d333f782e0207c3bf4162ac8c164036ac4e59b26dcd804358f00",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-history-0193": {
+   "text": "5db975f633ff1f2ee770787ba954bc7e9599eb0f8b9864d6deee1530ddefb9d0",
+   "revision": "1385054417",
+   "article": "285aa12feb6538de657fb7d4440079adac48e62a0dd05c1994316a9163223bdc",
+   "source": "87fd404d8240d844179deff974a02e08df671c59d1c82ce07926c3b92302bde7",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1665",
+     "quote": "makers were sent to France in 1665, and the manufacture was begun in"
+    },
+    {
+     "in": "twenty",
+     "quote": "or four times that value. Nevertheless, twenty Venetian glass-mirror makers were sent to"
+    }
+   ]
+  },
+  "lf-history-0194": {
+   "text": "2aeb2e2613780a2f70435af7ec71fb2e26e02b1bdfbb1af441889edfd7bf6775",
+   "revision": "1391549908",
+   "article": "cb74c58acc539ef9da0acbd7ee4ed0076bf135cf0afa1d839a7bc4d234be4201",
+   "source": "c825bbf895b553e5315efd48a0b5e0048de74fc413030441f74857cd91a532a2",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "100",
+     "quote": "stone structures of the more than 100 islets that form Nan Madol off"
+    }
+   ]
+  },
+  "lf-history-0195": {
+   "text": "8441f32f8c80c79b7a3f880293908d5f338016d22437385c581d72736eb3c034",
+   "revision": "1391565503",
+   "article": "e7db4c8a6dd48658606644aae25c84ce43ab488956dc283944283cdae56fe75d",
+   "source": "f4aa722dcd03e7752a8ebfa152c9666868f79ef39f8381adcdf149bb25728d9e",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "seven",
+     "quote": "exceptional preservation of Rani-ki-Vav for over seven centuries. All components including the immediate"
+    }
+   ]
+  },
+  "lf-history-0196": {
+   "text": "c0eba787575754f10d9d53cfb28e8511e456b802ae8fe919359a80028f1aeec6",
+   "revision": "1390523096",
+   "article": "454484836dd2835f5ec38b9d2219cab9b0b8926e727a60735133d478813e35cb",
+   "source": "17f46ccb911d443ec97217476e077981653929860cd59de23d79cce5346f26b4",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-history-0197": {
+   "text": "3c55dc963f5d239066cc9c5b30f933982ef53ba10ef32eae12a6b74b06924a02",
+   "revision": "1393178908",
+   "article": "7ac0b201e6550bd8069f4e06181237a9444d295f8980712de1ceef936f02062b",
+   "source": "b5486d64a24aaa64aaec9dc816a0b43ba46826e817a15e0a3c14cc87bacbfa52",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-history-0198": {
+   "text": "f2575c5a284d1142ab5d57133b751ed0db4f8ea5fee70d2f8b797ce467a42464",
+   "revision": "1391553670",
+   "article": "6c6ef95b3db79da60d98d2a84d290453a0f9c612a80f84ed7f03d22758dfa086",
+   "source": "d19587323f1feb1a85e52227b9b02f7300094a8b77214c907e9cd3b37789ad52",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "600",
+     "quote": "the Laguna Caldera volcano c. AD 600. Because of the exceptional condition of"
+    }
+   ]
+  },
+  "lf-history-0199": {
+   "text": "37f40c04d67652fd7276e73ae076ce6f94f960965ead0ce5e6a7dd2e1a8fa54b",
+   "revision": "1391553670",
+   "article": "6c6ef95b3db79da60d98d2a84d290453a0f9c612a80f84ed7f03d22758dfa086",
+   "source": "d19587323f1feb1a85e52227b9b02f7300094a8b77214c907e9cd3b37789ad52",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1976",
+     "quote": "the construction of grain-storage silos in 1976, when a clay-built structure was exposed"
+    }
+   ]
+  },
+  "lf-inventions-0114": {
+   "text": "9eeb75d544b5be947f8157a9df5af748b3231dff9c713ff8aad4e741a067bd15",
+   "revision": "1381027849",
+   "article": "338fd41f24d9f1aeecd7097ac4cac21414d9c3767de9bb84747e790e3024b324",
+   "source": "3dbab11ea990d333f782e0207c3bf4162ac8c164036ac4e59b26dcd804358f00",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-inventions-0115": {
+   "text": "2a56205fdf97f1b5930dc84cfe3bc6fdbe44f46e43efd7037dee203dcecbfe86",
+   "revision": "1392775297",
+   "article": "dff09c643a73852d95c44a4fd778b842ce009aad6672e62642154c90965c1faf",
+   "source": "87fd404d8240d844179deff974a02e08df671c59d1c82ce07926c3b92302bde7",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-language-0021": {
+   "text": "010d1ba3acf19a3a0ee36026e87dc81e244dd033a96e13e40ae1d62ce31a9900",
+   "revision": "1380715231",
+   "article": "5e705e5e27fbec577a496bf85bfa6f1c29504ede6528fe3769189bbf6d58ed34",
+   "source": "52a9893bfd0f2c4333ae1b397ff420fd30589d43e50c978d5776b943cb7a9137",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1866",
+     "quote": "his intelligence and enthusiasm, and in 1866 gave him permission to study the"
+    }
+   ]
+  },
+  "lf-language-0022": {
+   "text": "16dac40dd42a7184890a6452847af8c9e29504a89b3466164f80c1f7210adb8f",
+   "revision": "1386275183",
+   "article": "e09e4c9e1e98ce35807864036b3653df066be3bdadb26d5268f320c3bc425449",
+   "source": "374cada1ba6976ce9c121750f70b5666a8cb8095b57313e97d5ce03a5f02e064",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1773",
+     "quote": "Thomas (1773-1829)\"}},\"i\":13}}]}'> ​ YOUNG , THOMAS (1773–1829), physician, physicist, and Egyptologist, the eldest"
+    },
+    {
+     "in": "two",
+     "quote": "his grandson began to display. At two years of age he could read"
+    },
+    {
+     "in": "six",
+     "quote": "and before he commenced Latin, at six, could repeat from memory Goldsmith's ‘Deserted"
+    }
+   ]
+  },
+  "lf-language-0023": {
+   "text": "279358b6fd3815df17169c50d8345081cd738a96af10016b487f5336a4f164ac",
+   "revision": "1391338087",
+   "article": "9bb38de044f4db190c3f329cde26d5dbb854bdd93ae9b23d43565eb43a7ba3b2",
+   "source": "12ca161c6aa20507d90d32b367a9c16821777a2f087798de11493a852fc67aed",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1942",
+     "quote": "Corps battle across the Pacific from 1942 to 1945. Until 1968, they and"
+    }
+   ]
+  },
+  "lf-language-0024": {
+   "text": "0ee5f9f8a3ca86249a3c8a0ce0c0d752e8a248eceea3c8c7e7f44c077b65be6a",
+   "revision": "1391338087",
+   "article": "9bb38de044f4db190c3f329cde26d5dbb854bdd93ae9b23d43565eb43a7ba3b2",
+   "source": "12ca161c6aa20507d90d32b367a9c16821777a2f087798de11493a852fc67aed",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-language-0025": {
+   "text": "4da1d29b646930320db4f82ec9646ea17971696b2e5ca803b1a5ca5d615c75eb",
+   "revision": "1393143487",
+   "article": "abbdf9968652afbbd04e5c98e852f8254eccb3c0162ef7edca0f1bd104f53a97",
+   "source": "6202778561f266a88e729c222269f56a44ed8945ffe449a59df1bce6e903fe71",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1911",
+     "quote": "drawn or printed. Retrieved from \" https://en.wikisource.org/w/index.php?title=1911_Encyclopædia_Britannica/Map&oldid=12776322 \" Categories : EB1911:Technology Cartography Hidden"
+    }
+   ]
+  },
+  "lf-language-0026": {
+   "text": "6194f371c20c3cd1f12d8409dbc1f8c65f63bf976cdb4fdf63e9b8b8a1bbf10f",
+   "revision": "1391353618",
+   "article": "31d8198bc2deda71e18ca06f725cd46b9fcdc377e9c12c08c395dbe1893d5135",
+   "source": "b849bff5876e216129f1729bc8f9f67f0c7e4802a66bf03bef98ebd14f346b3d",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-language-0027": {
+   "text": "9faef44e4c5aad39a68e9c0b5b3cfee0e3ee1221b697ac85c1e03a9e39e74969",
+   "revision": "1391358496",
+   "article": "a5727630afa65bc7ea5a780d63b5c026cc84b9b36a4f86d57f580b8b58fa0504",
+   "source": "512aa04417f080a11755e46463fc7c0ca647780b096b7f2629df34d798a3a685",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-numbers-0010": {
+   "text": "5cea815a060fccede86d6cb20314719ba0863dccbb3e4b6d92069ebe5fd97853",
+   "revision": "1392865204",
+   "article": "0ef03271744df30eab8970d2f386a6f278b7347544bb18d0a65e64928b8182e9",
+   "source": "607fa11e3cddc44b26f5b28db0d1223521b74a2f44a6c4ee9f01833b2cbfed46",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1911",
+     "quote": "tools Donate Create account Log in 1911 Encyclopædia Britannica/Weights and Measures Add languages"
+    }
+   ]
+  },
+  "lf-physics-0049": {
+   "text": "0b4f96398f4547ca8f7d0d82b65e1fdd1369e8024fe68daa0475df86761d7452",
+   "revision": "1390356234",
+   "article": "abcee82b6d1cf23bdabee08cdaed6304c93134ab346d85d36b57bda6e3877e40",
+   "source": "b8f944d4f754de970d14270f192ee967c622c8cadb6b3a774fbfe963ecf8aec2",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-physics-0050": {
+   "text": "47966b86b20daaf35ac0f7549446a32ba24b1cd73f79c083a2db08063100aa80",
+   "revision": "1390971877",
+   "article": "2d5430a809d0cce2a159261831ba08131961c46975919acf856f8f40e1f39857",
+   "source": "073fe3661477d4dee1dd6dfa270a46a909ad992af6ce20213fa088b80fc78ce0",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "two",
+     "quote": "fragment size. We demonstrate that generically two distinct breakup processes exist, random and"
+    }
+   ]
+  },
+  "lf-physics-0051": {
+   "text": "ce3687b0e89e685048bffc8fec2c61f4135104bd527cf009ce648ed9c06ece86",
+   "revision": "1390428276",
+   "article": "e40104ea4dfc2035a9fd1ac4879563f3f21da99c92be200b47709c0125da5a99",
+   "source": "d6a5e2725260b215b61093aec2c7cf233c0021b70ae27b8a21ff7081e596f43f",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "900 miles",
+     "quote": "off of Woods Hole, Massachusetts. Some 900 miles away, another ship lowered a four-pound"
+    },
+    {
+     "in": "four",
+     "quote": "miles away, another ship lowered a four-pound explosive to a specific depth below"
+    }
+   ]
+  },
+  "lf-space-0113": {
+   "text": "e118fa8dc4c4613ae18007b20585ab9637159bc3c5a90a62ee9112a4c6d40f18",
+   "revision": "1369101391",
+   "article": "61c6b93ee1e7c9f6b0c08f8a87a2cda917d25b6f56fd0b55359cc04ec16a4d1d",
+   "source": "b60526c8a96b66838bb528d422cc5de7bef1d1885d8659bc7099875ee0df2640",
+   "shared8": 0,
+   "numbers": []
+  }
+ }
+}
