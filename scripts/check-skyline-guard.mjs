@@ -363,9 +363,11 @@ console.log("\n## 6. Reduced motion");
     const t = s && nextOf(s);
     if (t) { await p.keyboard.type(t, { delay: 10 }); typed += t.length; }
   }
+  /* The last key's shot is held until the next frame's step: let two go by. */
+  const atOnce = (await snap(p)).fx.live; await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   const s1 = await snap(p);
   const h = await p.evaluate(() => ({ reduced: document.getElementById("gx").hasAttribute("data-reduced") }));
-  chk(!!s0 && stepOk && h.reduced && s1.destroyed >= 2 && s1.fx.turns === 0 && s1.fx.missiles === 0 && s1.fx.bursts === 0 && s1.fx.live === 0, "words are shot down with no turn, missile or burst drawn, and drawn in steps", JSON.stringify({ destroyed: s1.destroyed, fx: s1.fx, drawn: drawnAt.size, moved: trueAt.size }));
+  chk(!!s0 && stepOk && h.reduced && s1.destroyed >= 2 && s1.fx.turns === 0 && s1.fx.missiles === 0 && s1.fx.bursts === 0 && s1.fx.live === 0, "words are shot down with no turn, missile or burst drawn, and drawn in steps", JSON.stringify({ destroyed: s1.destroyed, fx: s1.fx, drawn: drawnAt.size, moved: trueAt.size, atOnce }));
   await p.keyboard.press("Escape");
   await waitState(p, "pause");
   await p.click("#gx-quit");
