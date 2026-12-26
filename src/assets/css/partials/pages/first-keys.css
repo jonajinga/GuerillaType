@@ -6,7 +6,7 @@
 /* ---- first keys ---- */
 /* The path that is its home (firstkeys/places.js). It fills the height there is; on a phone it is tall, and is scrolled. */
 .fk__home{display:grid;justify-items:center;gap:var(--space-3);text-align:center}
-.fk__path{width:min(100%,calc((100svh - 15rem) * 1.6));min-width:min(100%,20rem);border-radius:1.125rem;overflow:hidden}
+.fk__path{width:min(100%,calc((100svh - 15rem) * var(--ratio,1.6)));min-width:min(100%,20rem);border-radius:1.125rem;overflow:hidden}
 .fk__path[data-tall="true"]{width:100%;height:var(--tall,calc(100svh - 19rem));min-height:16rem;overflow-y:auto;overscroll-behavior:contain}
 .fk__switches{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-4);max-width:none;margin:0}
 /* A lesson's place. It has the larger share of the height, since a child looks to it for what a key did. */
@@ -17,6 +17,9 @@
 .fk--place.is-right .fk__key{transform:translateY(.6rem)}
 .fk--place .fk__board{--cap:min(calc((100vw - 2rem) / var(--wide,10)),calc(40rem / var(--wide,10)),5.6svh)}
 .fk--place .fk__end{padding-block:var(--space-4)}
+/* In a lesson of words the tiles are small, beside the key, so that the place keeps its height. In Play there is no key asked for. */
+.fk--place .fk__tiles > span{min-width:0;padding:.35rem .5rem;font-size:1.25rem}
+.fk--free .fk__key{display:none}
 .fk--place .fk__gorilla{display:none}
 .fk__cap.is-near{transform:translateY(6%)}
 /* A letter in the shape a school teaches (firstkeys/letters.js): its drawing stands where the face's letter would. */
