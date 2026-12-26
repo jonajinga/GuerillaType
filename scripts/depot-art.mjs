@@ -17,7 +17,7 @@
 // picture that wears the item sets (lib/og/outfit.js). Every other color
 // is the item's own and fixed (plans/boards.md, "GuerillaCoin and the
 // Supply Depot", lists them).
-import { writeFileSync, mkdirSync, readdirSync, rmSync } from "node:fs";
+import { writeFileSync, mkdirSync, readdirSync, rmSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as D from "../art/depot/draw.mjs";
@@ -417,7 +417,16 @@ export const SEASON_NAMES = Object.freeze(${j(SEASONS)});
 `;
 }
 
+/* The engine's copy of lib/og/dye.js. The pages' own modules that the
+   Node gates load (social/my-outfit.js, social/trade-sync.js) cannot
+   reach lib/og from the source tree, where it is not yet beside them, so
+   the same text is kept in the engine, word for word under a line that
+   says so; npm run dye fails if the two differ. */
+export const DYE_JS = join(ROOT, "lib/og/dye.js"), DYE_ENGINE_JS = join(ROOT, "src/assets/js/engine/dye.js");
+export const dyeEngineSource = () => `/* A copy of lib/og/dye.js, written by scripts/depot-art.mjs; do not edit. */\n${readFileSync(DYE_JS, "utf8")}`;
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  writeFileSync(DYE_ENGINE_JS, dyeEngineSource());
   writeFileSync(ART_JS, artSource());
   writeFileSync(CATALOG_JS, catalogSource());
   writeFileSync(ANCHORS_JS, anchorsSource());

@@ -24,7 +24,7 @@ import { lum } from "../lib/og/palette.js";
 import { itemFile, pictureParts, pictureAnswer } from "../lib/og/u-picture.js";
 import { ITEMS, itemById, cleanWorn, cleanKits, priceOf, NOT_WORN } from "../src/assets/js/engine/depot.js";
 import { COLORS, SOLIDS } from "../art/depot/draw.mjs";
-import { CLOTH, TRIM } from "./depot-art.mjs";
+import { CLOTH, TRIM, DYE_ENGINE_JS, dyeEngineSource } from "./depot-art.mjs";
 import { readFileSync } from "node:fs";
 
 let pass = 0, fail = 0;
@@ -53,6 +53,7 @@ console.log("1. The colors, and what gives each");
   chk(same(rows.filter((r) => !r.from).map((r) => [r.id, r.color]), free.map((b) => [b.id, b.color])), `the ${free.length} free colors are the picture's own bandanas, and nothing gives them`);
   chk(same(rows.filter((r) => r.from.startsWith("band-")).map((r) => [r.from, r.color]), SOLIDS.map((x) => [`band-${x.id}`, x.color])) && SOLIDS.every((x) => { const it = itemById(`band-${x.id}`); return it && it.slot === "bandana"; }), `each of the ${SOLIDS.length} solid bandanas sold gives its own color`);
   chk(same(rows.filter((r) => r.from.startsWith("color-")).map((r) => [r.id, r.from, r.color]), COLORS.map((c) => [c.id, `color-${c.id}`, c.color])) && COLORS.every((c) => c.line === lineOf(c.color)), `each of the ${COLORS.length} colors of the shelf is given by its own item`);
+  chk(readFileSync(DYE_ENGINE_JS, "utf8") === dyeEngineSource(), "the engine's copy, for the pages' modules that the Node gates load, is lib/og/dye.js word for word (node scripts/depot-art.mjs writes it)");
   chk(new Set(rows.map((r) => r.id)).size === rows.length && new Set(rows.map((r) => r.color)).size === rows.length && rows.every((r) => /^[a-z][a-z-]{1,24}$/.test(r.id)) && same(DYE_SOURCES, rows.map((r) => r.from).filter(Boolean)), `${rows.length} colors, each with an id and a color of its own`);
   {
     const { DYE } = await import("../art/shop/picture.mjs");

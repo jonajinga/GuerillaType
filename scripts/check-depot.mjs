@@ -788,7 +788,7 @@ if (B && built) {
   }
 
   /* G. The Depot (release 196: the redesign board, B1 to B20). */
-  const ORDER = ["Head", "Face", "Neck", "Back", "Flag", "Country flags", "Looks", "Frame", "Bandana", "Background", "Nameplate"];
+  const ORDER = ["Head", "Face", "Neck", "Back", "Flag", "Country flags", "Looks", "Frame", "Bandana", "Colors", "Background", "Nameplate"];
   /* Every shelf of the part on show to its last card, and every drawing made: a drawing is made as its card comes near the window, so the window is made tall for a moment. */
   const openAll = async (p, part) => {
     if (part) await p.click(`#depot-part [data-part="${part}"]`);

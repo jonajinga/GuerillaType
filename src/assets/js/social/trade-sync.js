@@ -21,7 +21,7 @@
      browser (social/purse-kept.js), so the Depot can show it and buy through
      the service once the ledger has started. */
 
-import { dyeOf, DYES } from "../og/dye.js";
+import { dyeOf, DYES } from "../engine/dye.js";
 import { getActive, updateActive } from "../profiles.js";
 import { depotOf, ledgerOf, cleanTrade, itemById, priceOf, ownedIds, owns, purchasesOf, withPurchase, FIRST_RUN } from "../engine/depot.js";
 import { priceOfKey, isSellableKey, sellPriceOfKey, heldKeys, withKey, purchasesQ, salesQ } from "../engine/quarters.js";

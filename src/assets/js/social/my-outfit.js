@@ -16,7 +16,7 @@
    picture id carries it, so a shared run's link names no gear. */
 
 import { getActive, updateActive } from "../profiles.js";
-import { wornWithDyes, dyeOf, dyeId, DYES, DYE_PARTS } from "../og/dye.js";
+import { wornWithDyes, dyeOf, dyeId, DYES, DYE_PARTS } from "../engine/dye.js";
 import { cleanWorn, cleanKits, ownedIds, ledgerOf, bankInto, buy, toggleWorn, KITS_MAX, sellBack, sellable, withPurchase, depotOf, owns } from "../engine/depot.js";
 
 export const OUTFIT_EVENT = "gt:outfit";
