@@ -12,7 +12,7 @@ const LEAD = 300;
 
 const CSS = `.fkl-echo .fkl-frog.is-on .fkp-on{opacity:1}
 .fkl-echo .fkp-b.is-open .fkl-bud{display:none}
-@media (prefers-reduced-motion:no-preference){.fkl-echo .fkl-frog .fkp-on{transition-duration:.15s}}`;
+@media (prefers-reduced-motion:no-preference){.fkl-echo .fkl-frog .fkp-on{transition-duration:var(--t-fast)}}`;
 
 export function start(ctx) {
   const svg = ctx.scene.querySelector("svg"), find = (s) => ctx.scene.querySelector(s);

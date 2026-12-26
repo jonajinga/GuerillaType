@@ -22,7 +22,7 @@ const CSS = `
 .fkl-rest-key.is-held .fkl-rest-cap{transform:translateY(4px);box-shadow:0 0 0 2px var(--fg-0) inset,0 1px 0 var(--rule)}`;
 const MOVES = `
 @media (prefers-reduced-motion:no-preference){
-.fkl-rest-cap{transition:transform .12s}}`;
+.fkl-rest-cap{transition:transform var(--t-fast) var(--ease)}}`;
 
 export function start(ctx) {
   const { scene, stage, keys } = ctx;

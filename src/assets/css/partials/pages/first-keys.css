@@ -26,7 +26,7 @@
 .fk__hands{position:absolute;z-index:3;left:0;top:0;width:100%;overflow:hidden;pointer-events:none}
 .fk--hands .fk__fly{display:none}
 .fk__hands svg{display:block;width:100%;height:100%}
-.fk--hands .fk__cap{place-items:start center;font-size:calc(var(--cap) * .3);line-height:1}
+.fk--hands .fk__cap{place-items:start center;padding-top:calc(var(--cap) * .07);font-size:calc(var(--cap) * .3);line-height:1}
 .fk--hands .fk__board{margin-bottom:calc(var(--cap) * 3.5)}
 .fk--hands .fk__cap .fk__hand{display:none}
 .fk__live{display:grid;justify-items:center;width:100%}
@@ -91,23 +91,24 @@
 .fkp-stop.is-done .fkp-mark .fkp-rib{fill:var(--p-key-edge)}
 .fkp-stop.is-done .fkp-mark .fkp-on{opacity:1}
 @media (prefers-reduced-motion:no-preference){
-  .fk__fly{transition:transform .7s cubic-bezier(.4,.1,.3,1)}
-  .fk__cap{transition:transform .12s var(--ease)}
-  .fkp-warms,.fkp-cools{transition:opacity .8s}
-  .fkp-body,.fkp-rib{transition:fill .4s}
-  .fkp-on{transition:opacity .5s}
-  .fkw{transition:opacity .45s,transform .5s cubic-bezier(.3,1.4,.5,1)}
-  .fkp-tentlit{transition:opacity 1s}
-  .fkp-hang{transition:transform .35s}
-  .fkp-head{transition:transform .6s cubic-bezier(.3,1.5,.5,1)}
-  .fkp-lid{transition:transform .12s}
-  .fkp-hop{transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
-  .fkp-h.is-lit .fkp-sway{animation:fkp-sway 4.2s ease-in-out infinite}
-  .fkp-twinkle{animation:fkp-twinkle 3.4s ease-in-out infinite}
-  .fkp.is-done .fkp-spark{animation:fkp-rise 5s ease-in infinite}
+  .fk__fly{--step:.7s;transition:transform var(--step) var(--ease)}
+  .fk__cap{transition:transform var(--t-fast) var(--ease)}
+  .fkp-warms,.fkp-cools{--read:.8s;transition:opacity var(--read) linear}
+  .fkp-body,.fkp-rib{transition:fill var(--t-enter) linear}
+  .fkp-on{--read:.5s;transition:opacity var(--read) linear}
+  .fkw{--step:.5s;transition:opacity var(--step) linear,transform var(--step) var(--ease-spring)}
+  .fkp-tentlit{--read:1s;transition:opacity var(--read) linear}
+  .fkp-hang{transition:transform var(--t-enter) var(--ease)}
+  .fkp-head{--step:.6s;transition:transform var(--step) var(--ease-spring)}
+  .fkp-lid{transition:transform var(--t-fast) var(--ease)}
+  .fkp-hop{--step:.25s;transition:transform var(--step) var(--ease-spring)}
+  .fkp-h.is-lit .fkp-sway{--blink:4.2s;animation:fkp-sway var(--blink) linear infinite}
+  .fkp-twinkle{--blink:3.4s;animation:fkp-twinkle var(--blink) linear infinite}
+  .fkp.is-done .fkp-spark{--blink:5s;animation:fkp-rise var(--blink) linear infinite}
 }
 :root[data-motion="off"] :is(.fk__fly,.fk__cap,.fkp *){animation:none !important;transition:none !important}
-@keyframes fkp-sway{0%,100%{transform:rotate(-2.2deg)}50%{transform:rotate(2.2deg)}}
+/* A lantern swings as a pendulum does, slow at each end: the steps between are set out by hand, since the time runs evenly. */
+@keyframes fkp-sway{0%,100%{transform:rotate(-2.2deg)}12.5%,87.5%{transform:rotate(-1.56deg)}25%,75%{transform:rotate(0deg)}37.5%,62.5%{transform:rotate(1.56deg)}50%{transform:rotate(2.2deg)}}
 @keyframes fkp-twinkle{50%{opacity:.35}}
 @keyframes fkp-rise{0%{opacity:0;transform:translateY(0)}15%{opacity:.9}100%{opacity:0;transform:translateY(-190px)}}
 
@@ -225,10 +226,10 @@ button.fk__cap:disabled{opacity:.35}
 .fkl-rest-place .fkl-feather.is-on .fkl-rest-drop{transform:scaleY(1.1)}
 .fkl-rest-place .fkl-star.is-on .fkl-rest-in{transform:scale(1)}
 @media (prefers-reduced-motion:no-preference){
-.fkl-rest-place .fkl-rest-halo,.fkl-rest-place .fkl-rest-lit{transition:opacity .6s}
-.fkl-rest-place .fkl-rest-shut{transition:opacity .3s .25s}
-.fkl-rest-place .fkl-rest-lid{transition:transform .5s}
-.fkl-rest-place .fkl-rest-sit{transition:transform .9s}
-.fkl-rest-place .fkl-rest-drop{transition:transform .3s}
-.fkl-rest-place .fkl-rest-in{transition:transform .7s cubic-bezier(.3,1.5,.5,1)}
+.fkl-rest-place .fkl-rest-halo,.fkl-rest-place .fkl-rest-lit{--read:.6s;transition:opacity var(--read) linear}
+.fkl-rest-place .fkl-rest-shut{transition:opacity var(--t-enter) linear}
+.fkl-rest-place .fkl-rest-lid{--step:.5s;transition:transform var(--step) var(--ease)}
+.fkl-rest-place .fkl-rest-sit{--read:.9s;transition:transform var(--read) var(--ease)}
+.fkl-rest-place .fkl-rest-drop{transition:transform var(--t-enter) var(--ease)}
+.fkl-rest-place .fkl-rest-in{--step:.7s;transition:transform var(--step) var(--ease-spring)}
 }

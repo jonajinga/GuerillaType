@@ -71,7 +71,7 @@ export default function echo(keys) {
   const water = "M0 276Q300 258 620 272T1200 268V500H0Z";
   /* One path to a bank: where two overlap inside one path, they leave a hole. */
   const banks = ["M0 418Q150 430 270 500H0Z", "M1200 408Q1040 428 930 500H1200Z", "M100 494Q600 456 1100 486V500H100Z"];
-  return { says: "Four frogs on stones in a brook.", body: `<g class="fkl-echo">${sky(1200, 500, { sun: [736, 168] })}
+  return { says: "Four frogs in a brook.", body: `<g class="fkl-echo">${sky(1200, 500, { sun: [736, 168] })}
     <path fill="${v("mtnd")}" d="M0 250L130 168L250 226L384 128L492 214L600 190L700 236L840 140L960 222L1080 162L1200 226V300H0Z"/>
     <path fill="${v("mtn")}" d="M384 128L420 158L404 164L456 202L492 214L396 190L348 196L362 160ZM840 140L876 168L860 174L920 212L960 222L858 198L812 204L822 170Z" opacity=".75"/>
     <rect class="pf" y="130" width="1200" height="140" fill="url(#fkp-haze)"/>

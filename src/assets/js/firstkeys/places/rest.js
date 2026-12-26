@@ -76,7 +76,7 @@ export default function rest() {
   /* The dusk is the sky's own colors drawn toward blue above and rose below, so the night theme stays night. */
   const dusk = (c, to, part) => `stop-color:color-mix(in srgb,${v(c)} ${part}%,${to})`;
   const tufts = [318, 372, 452, 528, 668, 742, 846, 892, 120, 1070].map((x, i) => `<path fill="${v("neard")}" d="M${x} ${462 + (i % 3) * 9}l-7-18l6 10l2-20l4 20l6-12l-5 20z"/>`).join("");
-  return { says: "Two owls on a branch as night comes.", body: `${sky(1200, 500, { sun: [842, 228] })}
+  return { says: "Two owls on a branch.", body: `${sky(1200, 500, { sun: [842, 228] })}
     <linearGradient id="fkl-rest-dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="${dusk("sky", "#4C5A9C", 48)}" stop-opacity=".9"/><stop offset=".45" style="${dusk("sky", "#8C86BC", 45)}" stop-opacity=".6"/><stop offset=".75" style="${dusk("sky2", "#F29C86", 62)}" stop-opacity=".72"/></linearGradient>
     <g class="fkl-rest-place">
     <rect width="1200" height="420" fill="url(#fkl-rest-dusk)"/>
