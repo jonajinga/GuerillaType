@@ -246,9 +246,21 @@ for (const pg of PAGES) {
       pg.order = new Map(ids.map((id, i) => [id, i]));
       const want = ids.slice(0, pg.paged);
       const pages = Math.ceil(total / pg.paged);
-      const pager = await p.$$eval(`#${pg.pager}-pager a[href], #${pg.pager}-pager [aria-current]`, (els) => els.map((e) => e.getAttribute("href") || "here"));
+      const pager = await p.$$eval(`#${pg.pager}-pager .lib-pager__list > li`, (els) => els.map((li) => li.textContent.trim()));
+      /* The pager names a few pages (partials/list-pager.njk), and Next
+         goes through them all, to the last. */
+      const next = await (async () => {
+        const seen = [];
+        for (let u = pg.path; u && seen.length <= pages; ) {
+          seen.push(u);
+          const tag = ((await (await fetch(B + u)).text()).match(/<a\b[^>]*\brel="?next\b[^>]*>/) || [""])[0];
+          u = (tag.match(/\bhref="?([^" >]+)/) || [])[1];
+        }
+        return seen;
+      })();
       chk(got.rows === pg.paged && got.shown === pg.paged && same(got.ids, want), `B1 no JavaScript: the first ${pg.paged} rows, in the list's order, are there and shown`, `${got.shown} shown, ${got.rows} rows`);
-      chk(new Set(pager.filter((h) => new RegExp(`^/${pg.pager}/page/\\d+/$`).test(h))).size === pages - 1 && pager.includes("here"), `B5 no JavaScript: the pager reaches every one of the ${pages} pages`, pager.slice(0, 6).join(" "));
+      const few = pages <= 9 ? Array.from({ length: pages }, (_, k) => String(k + 1)) : ["1", "2", "3", "…", String(pages)];
+      chk(new Set(next).size === pages && next.length === pages && same(pager, few), `B5 no JavaScript: the pager names a few pages and the last, and Next reaches every one of the ${pages}`, `${pager.join(" ")}; ${next.length} by Next`);
       chk(got.count.trim() === `${fmt(total)} ${pg.many}, 1 to ${pg.paged} on this page`, "B3 no JavaScript: the count is the data's", got.count);
       chk(got.starts >= pg.paged, "B4 every row links to its start", `${got.starts} links`);
     } else if (pg.files) {

@@ -245,8 +245,12 @@ main:not(:has([data-lc=recipe],[data-lc=proverb],[data-lc=songs],[data-lc=storie
 .lib-pager[hidden]{display:none}
 .lib-pager .btn{gap:var(--space-1)}
 .lib-pager .btn .icon{width:1.25rem;height:1.25rem}
-.lib-pager__list{display:flex;flex-wrap:wrap;gap:var(--space-1);list-style:none;margin:0;padding:0}
+.lib-pager__list{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-1);list-style:none;margin:0;padding:0}
 .lib-pager__list a,.lib-pager__here{display:inline-flex;align-items:center;justify-content:center;min-width:var(--tap-target);min-height:var(--tap-target);padding:0 var(--space-1);border-radius:var(--radius);font-variant-numeric:tabular-nums}
+.lib-pager__gap{display:flex;align-items:center;min-height:var(--tap-target);color:var(--fg-2)}
+/* On a phone the numbers have a line of their own, and Previous and Next
+   stand side by side under it. */
+@media (max-width:600px){.lib-pager__list{order:-1;flex:1 0 100%;gap:0}}
 .lib-pager__list a{color:var(--fg-1)}
 .lib-pager__list a:hover{background:var(--bg-1)}
 .lib-pager__here{background:var(--bg-2);color:var(--fg-0);font-weight:var(--fw-medium)}

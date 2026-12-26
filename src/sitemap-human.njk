@@ -3,6 +3,8 @@ layout: layouts/base.njk
 title: "Sitemap"
 permalink: /sitemap/
 description: "Every page and section on GuerillaType, in one list."
+eleventyImport:
+  collections: ["whatsNewWeeks"]
 ---
 
 {# The site map (plans/quiet.md, the standard, 2 and 6): sections that
@@ -154,8 +156,12 @@ description: "Every page and section on GuerillaType, in one list."
     <h3>Collections</h3>
     <ul>
       <li><a href="/library/">Books</a>: {{ books.length | num }} whole public-domain books from Standard Ebooks and Project Gutenberg, a page at a time.</li>
-      <li><a href="/library/kinds/">Books by kind</a>, <a href="/library/translated/">books in translation</a>, and <a href="/library/lengths/">books by length</a>.</li>
-      <li>All books, a hundred to a page:{% for n in libraryWays.pages %} <a href="/library/page/{{ n }}/">{{ n }}</a>{% if not loop.last %},{% endif %}{% endfor %}.</li>
+      <li><a href="/library/kinds/">Books by kind</a></li>
+      <li><a href="/library/translated/">Books in translation</a></li>
+      <li><a href="/library/lengths/">Books by length</a></li>
+      {%- for n in libraryWays.pages %}
+      <li><a href="/library/page/{{ n }}/">All books, page {{ n }}</a></li>
+      {%- endfor %}
       <li><a href="/first-lines/">First lines</a>: how {{ bookLines[0].rows.length | num }} of the books begin, one sentence each.</li>
       {% for bl in bookLinePages %}{% if bl.which == "first" and bl.at %}
       <li><a href="{{ bl.url }}">First lines, page {{ bl.at + 1 }}</a></li>
@@ -175,6 +181,9 @@ description: "Every page and section on GuerillaType, in one list."
       <li><a href="/rhymes/">Rhymes</a>: {{ rhymes.length | num }} nursery rhymes, limericks, nonsense verse, counting-out rhymes and riddles printed in {{ publicDomain.lastYear }} or earlier, opened in the reader.</li>
       <li><a href="/tongue-twisters/">Tongue twisters</a>: {{ twisters.length | num }} tongue twisters printed in {{ publicDomain.lastYear }} or earlier, opened in the reader.</li>
       <li><a href="/quotes/">Quotes</a>: {{ quotes.length | num }} quotes from books, poems, plays and speeches, opened in the reader, with your own collections.</li>
+      {%- for n in range(2, (quotes.length / 150) | round(0, "ceil") + 1) %}
+      <li><a href="/quotes/page/{{ n }}/">Quotes, page {{ n }}</a></li>
+      {%- endfor %}
       <li><a href="/poetry/">Poetry</a>: {{ poemsAll.total | num }} public-domain poems.</li>
       <li><a href="/idioms/">Idioms</a>: {{ idioms.length | num }} English idioms with their meanings.</li>
       <li><a href="/parables/">Fables and parables</a>: {{ parables.length | num }} fables and short moral stories, public domain.</li>
@@ -310,6 +319,9 @@ description: "Every page and section on GuerillaType, in one list."
       <li><a href="/guide/a-z/">A to Z</a>: every article of the guide in alphabetical order.</li>
       <li><a href="/guide/all/">The whole guide</a>: every article on one page.</li>
       <li><a href="/changelog/">What's new</a>: every change you would notice, newest first.</li>
+      {%- for w in collections.whatsNewWeeks %}
+      <li><a href="/changelog/{{ w.key }}/">What's new, {{ w.name }}</a></li>
+      {%- endfor %}
     </ul>
     <h3>Guide topics</h3>
     <ul>
