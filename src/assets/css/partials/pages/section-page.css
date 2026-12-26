@@ -376,8 +376,7 @@ html:not([data-signed-in]) .ev .mc-rows > [data-signed-in-only]:first-child + li
    a rating at the last visit and whether its line was drawn (data-stand,
    "line" or "plain"), and keeps the card's room from then, so the menu
    under it does not move when the answer comes. Its text starts where the
-   rows under it start. From 1024 px the card and Play stand on one row
-   across the page, the card two thirds and Play one third and as tall. */
+   rows under it start. */
 .cp-stand{display:flex;flex-direction:column;gap:var(--space-1);margin:0 0 var(--space-4);padding:var(--space-4) .9rem;border-radius:16px;background:var(--bg-1);color:var(--fg-0);text-decoration:none;font-family:var(--font-sans)}
 .cp-stand[hidden]{display:none}
 [data-stand] > .cp-stand{--stand-figs:1.5rem;min-height:calc(3.9rem + var(--stand-figs) + 1.05 * clamp(2.75rem,2rem + 3vw,4rem))}
@@ -403,19 +402,34 @@ html:not([data-signed-in]) .ev .mc-rows > [data-signed-in-only]:first-child + li
 .cp-stand__fig .icon{width:1.1em;height:1.1em;flex:none;color:var(--fg-1)}
 .cp-stand__move{display:inline-flex}
 .cp-stand__name{color:var(--fg-2)}
+/* From 1024 px Compete's page is two columns, two thirds and one third,
+   for a person signed in and a visitor alike. Over: the standing card and
+   Play beside it; with no card, Play is the large card and the sign-in
+   line stands beside it. Under: On now on the left, its rows a width the
+   eye crosses easily, and Race, the leaderboards, and Everything in
+   Compete on the right, one below the other at one width. The right
+   column starts level with On now's first row. */
 @media (min-width:1024px){
-  [data-section-page="compete"][data-stand]{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);column-gap:var(--space-4);row-gap:var(--space-4)}
-  [data-section-page="compete"][data-stand] > *{grid-column:1 / -1}
-  [data-section-page="compete"][data-stand] > .cp-stand{grid-column:1;grid-row:2;margin:0}
-  [data-section-page="compete"][data-stand] > .mc,[data-section-page="compete"][data-stand] > .mc > .mc-first{display:contents}
-  [data-section-page="compete"][data-stand] .mc-first > *,[data-section-page="compete"][data-stand] > .mc > *{grid-column:1 / -1}
-  [data-section-page="compete"][data-stand] .mc-first > .mc-lead{grid-column:2;grid-row:2;height:100%;max-width:none;flex-direction:column;justify-content:center;gap:var(--space-3);text-align:center}
-  [data-section-page="compete"][data-stand] .mc-lead .mc-lead__icon{width:64px;height:64px;border-radius:18px}
-  [data-section-page="compete"][data-stand] .mc-lead .mc-lead__icon .icon{width:32px;height:32px}
-  [data-section-page="compete"][data-stand] .mc-lead .mc-lead__label{font-size:var(--fs-600)}
-  [data-section-page="compete"][data-stand] .mc-lead .mc-lead__go{display:none}
+  [data-section-page="compete"]{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);grid-template-rows:auto auto auto auto auto 1fr;column-gap:var(--space-4);row-gap:var(--space-4)}
+  [data-section-page="compete"] > *{grid-column:1 / -1}
+  [data-section-page="compete"] > .mc,[data-section-page="compete"] > .mc > .mc-first{display:contents}
+  [data-section-page="compete"] .mc-first > *,[data-section-page="compete"] > .mc > *{grid-column:1 / -1}
+  [data-section-page="compete"] > .cp-stand{grid-column:1;grid-row:2;margin:0}
+  [data-section-page="compete"] .mc-first > .mc-lead{grid-column:1;grid-row:2;min-height:11rem;max-width:none;flex-direction:column;justify-content:center;gap:var(--space-3);text-align:center}
+  [data-section-page="compete"][data-stand] .mc-first > .mc-lead{grid-column:2;height:100%}
+  html[data-signed-in] [data-section-page="compete"]:not([data-stand]) .mc-first > .mc-lead{grid-column:1 / -1}
+  [data-section-page="compete"] .mc-lead .mc-lead__icon{width:64px;height:64px;border-radius:18px}
+  [data-section-page="compete"] .mc-lead .mc-lead__icon .icon{width:32px;height:32px}
+  [data-section-page="compete"] .mc-lead .mc-lead__label{font-size:var(--fs-600)}
+  [data-section-page="compete"] .mc-lead .mc-lead__go{display:none}
   /* The triangle and the word stand in the middle of the card. */
-  [data-section-page="compete"][data-stand] .mc-lead .mc-lead__text{flex:none}
+  [data-section-page="compete"] .mc-lead .mc-lead__text{flex:none}
+  [data-section-page="compete"] .mc-first > .mc-join{grid-column:2;grid-row:2;align-self:center;justify-self:start;margin:0}
+  [data-section-page="compete"] > .mc > .mc-groups{grid-column:1;grid-row:3 / span 4;align-content:start}
+  [data-section-page="compete"] .mc-first > .cf-race{grid-column:2;grid-row:3;margin-top:var(--cf-head)}
+  [data-section-page="compete"] > .mc > .cf-more{grid-column:2;grid-row:4}
+  [data-section-page="compete"] > .mc > .mc-all{grid-column:2;grid-row:5;max-width:none}
+  [data-section-page="compete"]{--cf-head:calc(.8125rem * 1.2 + .4rem)}
 }
 
 /* Compete's page (partials/compete/front.njk): the menu's own parts, fewer
@@ -425,3 +439,5 @@ html:not([data-signed-in]) .ev .mc-rows > [data-signed-in-only]:first-child + li
 .cf .mc-row__value[hidden]{display:none}
 .cf .mc-row:has(.mc-row__value:not([hidden]))::after{margin-left:.6rem}
 .cf .cf-race,.cf .cf-more{margin:0}
+/* A row of On now has no icon, so the line over it starts at its words. */
+.cf li + li .cf-run::before{left:.9rem}
