@@ -10,11 +10,13 @@
         typed, and in the picture on the end card. No part of the view flashes
         more than twice in a second, by the one counter (scripts/lib/flash.mjs).
         The picture must be at its fullest, with no finery given up. Star
-        Shooter's slow state, one sheet in one frame of three, is counted too.
+        Shooter's slow state, one sheet in every second frame, is counted too.
         A stage in layers is read as the browser lays it (lib/stage-picture.mjs).
      B. Speed. 390 px, the processor slowed four times, no graphics chip,
         110 wpm: a key reaches the paint in 40 ms at the median and 100 at the
-        slowest twentieth, with 45 frames a second or more. It times frames, so
+        slowest twentieth, with 45 frames a second or more. Star Shooter is
+        timed twice: slowed as the round begins, when it is in all its layers,
+        and slowed before the page loads, when it knows and has one sheet. It times frames, so
         release-check runs this gate with nothing beside it (ALONE). The machine's
         own pace is read before and after each place (scripts/lib/yardstick.mjs):
         poor figures on a machine below the pace the limits were set on are NOT
@@ -46,8 +48,9 @@ const { outputFiles } = await build({
 const THEMES = { light: "--bg-0:#fff;--fg-0:#111;--fg-2:#3a3a3f", dark: "--bg-0:#111;--fg-0:#ededed;--fg-2:#c8c8cc" };
 const browser = await chromium.launch();
 
-async function open(w, h, [id, hour], theme = "light", ctxOpts = {}, seed = 77, mode = "classic", full = true) {
+async function open(w, h, [id, hour], theme = "light", ctxOpts = {}, seed = 77, mode = "classic", full = true, early = false) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, ...ctxOpts }), p = await ctx.newPage(), errors = [];
+  if (early) await (await ctx.newCDPSession(p)).send("Emulation.setCPUThrottlingRate", { rate: rate() });
   p.on("pageerror", (e) => errors.push(String(e.stack || e).slice(0, 300)));
   await p.route("http://sky.test/**", (r) => (r.request().url() === "http://sky.test/" ? r.fulfill({ contentType: "text/html", body: `<!doctype html><title>Sky</title><style>:root{${THEMES[theme]};--font-typing:monospace}body{margin:0}#stage{position:relative;width:${w}px;height:${h}px;overflow:hidden}canvas{position:absolute;inset:0;width:100%;height:100%}.gx-place,.gx-place__cut{position:absolute;inset:0}.gx-place__cut{overflow:hidden;contain:strict}.gx-place .gx-place__bit{inset:0 auto auto 0;transform-origin:0 0;will-change:transform}</style><button data-gx-pick="${hour}"></button><div id="stage"></div>` }) : r.fulfill({ status: 404, body: "" })));
   await p.goto("http://sky.test/");
@@ -98,8 +101,8 @@ if (only.includes("A")) {
 if (only.includes("B")) {
   console.log("\n## B. Speed");
   const rod = await yardstick(browser); let before = await rod.read();
-  for (const pick of PICKS) {
-    const hour = pick[1], { ctx, p, errors } = await open(390, 440, pick, "light", { deviceScaleFactor: 3, isMobile: true, hasTouch: true }, 77, "classic", false);
+  for (const [pick, early] of PICKS.flatMap((v) => (v[0] === "stars" ? [[v, false], [v, true]] : [[v, false]]))) {
+    const hour = `${pick[1]}${early ? ", slow from the start" : ""}`, { ctx, p, errors } = await open(390, 440, pick, "light", { deviceScaleFactor: 3, isMobile: true, hasTouch: true }, 77, "classic", false, early);
     const cdp = await ctx.newCDPSession(p); await cdp.send("Emulation.setCPUThrottlingRate", { rate: rate() });
     const r = await p.evaluate(() => new Promise((done) => {
       const keys = [], gaps = [], t0 = performance.now(); let last = t0, due = t0, run = 0;

@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: Star Shooter as sharp as the screen (2026-12-26)
+
+- `stars-stage.js` was one canvas at 2 pixels to the point, 1.5 on a slow device. It is in layers now, by `scenery/sharp.js`: the place at the screen's ratio, up to 3; the moons, the asteroids, the ship, its glass, its shield, and the words as small pictures that the browser moves (`word/cutouts.js`); and what flies on one sheet at 1.5. An asteroid and a hull are painted in the light of the way they are turned, and the browser turns them on until that light has changed.
+- A slow device has one opaque sheet instead: at 2 as before, then at 1.5, and at last in every second frame. It has its layers back when it is quick again.
+- By turns with the old stage, uneven keys, slowed before the page loads: as quick or quicker at four, six, and eight times slower. On a quick device a key takes 1 to 2 ms more.
+- `sky-stage` reads a stage in layers as the browser lays it (`scripts/lib/stage-picture.mjs`), counts the slow state for flashes, and times Star Shooter in both states. `quick()` in `scenery/sharp.js` is the same as on the bosses' branch.
+
 ## Release 980a: the keys have the letters of the words (2026-12-26)
 
 - A fault of release 980, found on the live site by the coordinating session: Russian, Ukrainian, and Greek words came over QWERTY, and the list of layouts did not offer theirs. Each game told the keyboard it needed a to z, whatever its words were.

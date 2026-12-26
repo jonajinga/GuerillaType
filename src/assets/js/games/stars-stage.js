@@ -13,9 +13,10 @@
    in the light of the way it is turned, and the browser turns it on until the
    light has changed enough to show.
 
-   A slow device has one sheet at 1.5 for all of it, since sheets laid over each
-   other cost it more than they save: drawn in every frame, and in fewer only if
-   it still falls behind. scenery/sharp.js says when it goes and comes back.
+   A slow device has one sheet for all of it, since sheets laid over each other
+   cost it more than they save: at 2 pixels to the point, and if it still falls
+   behind at 1.5, and at last in every second frame. scenery/sharp.js says when
+   it goes and comes back.
 
    THREE SHIPS, each with a shape and a way to turn: the Dart snaps round, the
    Beetle rolls past and comes back, and the Skiff swings wide and settles. */
@@ -39,9 +40,9 @@ export const SHIPS = {
 
 export function createStarsStage(box, { ship: shipId = "dart", reduced = false, lives: most = 0, figureOf = null, came = null, look = {} } = {}) {
   const all = document.createElement("div"); all.className = "gx-place"; all.setAttribute("aria-hidden", "true"); box.append(all);
-  const sheet = (z, mark) => { const c = document.createElement("canvas"); c.style.zIndex = z; c.dataset.sharp = mark; all.append(c); return c; }, ground = sheet(0, "ground"), under = sheet(1, "wide"), cv = sheet(3, "wide"), cuts = createCutouts(all), mid = cuts.layer(), top = cuts.layer(); mid.box.style.zIndex = 2; top.box.style.zIndex = 4; all.append(mid.box, top.box);
+  const sheet = (z, mark) => { const c = document.createElement("canvas"); c.style.zIndex = z; c.dataset.sharp = mark; all.append(c); return c; }, ground = sheet(0, "ground"), under = sheet(1, "wide"), cv = sheet(3, "wide"), solo = sheet(3, "wide"), cuts = createCutouts(all), mid = cuts.layer(), top = cuts.layer(); mid.box.style.zIndex = 2; top.box.style.zIndex = 4; all.append(mid.box, top.box);
   const sharp = createSharp(), held = window.__ttSlowShow || 0; if (held) sharp.begin(held); else if (!quick()) sharp.begin(2); const lite = () => sharp.level > 1;
-  let g = cv.getContext("2d"); const main = g, low = under.getContext("2d"), rand = mulberry32(Math.floor(Math.random() * 2 ** 31)), bits = createPieces({ gravity: 0, most: 340 }), who = createKeeper(figureOf, { crop: "bust", came }), rocks = new Map(), PAD = 14;
+  let g = cv.getContext("2d"); const main = g, low = under.getContext("2d"), whole = solo.getContext("2d", { alpha: false }), /* one with nothing to see through costs the browser less */ rand = mulberry32(Math.floor(Math.random() * 2 ** 31)), bits = createPieces({ gravity: 0, most: 340 }), who = createKeeper(figureOf, { crop: "bust", came }), rocks = new Map(), PAD = 14;
   let w = 0, h = 0, dpr = 1, res = 1, wide = 1, first = 0, tick = 0, painted = false, busy = false, wash = "", back = null, L = null, moons = [], hauler = null, convoy = null, t = 0, S = 1, R = 30, spec = SHIPS[shipId];
   let turn = 0, spin = 0, want = 0, ox = 0, oy = 0, vx = 0, vy = 0, bolts = [], rings = [], waves = [], shield = most, shards = 0, charge = 0, kick = 0, mood = "calm", moodFor = 0, cough = 0, level = 0, hurt = 0, joy = 0, ended = null, glints = [], muzzle = 0, side = 1, leanX = 0, leanY = 0, fired = -9, shots = 0;
   const cx = () => w / 2 + ox, cy = () => h / 2 + oy, glintsKept = Array.from({ length: 90 }, () => ({ a: rand() * TAU, k: rand(), v: 0.012 + rand() * 0.02, s: 0.5 + rand() * 1.1 }));
@@ -63,7 +64,7 @@ export function createStarsStage(box, { ship: shipId = "dart", reduced = false, 
 
   const api = {
     get shipR() { return R; }, kindOf, get flying() { return bolts.length + bits.count + waves.length + rings.filter((b) => !b.still).length; }, colors(k) { look = k; },
-    resize(nw, nh) { if (!nw || !nh) return; w = nw; h = nh; dpr = Math.min(MOST, window.devicePixelRatio || 1); S = Math.min(w, h) / 720; R = clamp(Math.min(w, h) / 13.5, 32, 54); painted = false; back = null; cuts.size(w, h, 1); fine(); },
+    resize(nw, nh) { if (!nw || !nh) return; w = nw; h = nh; dpr = Math.min(MOST, window.devicePixelRatio || 1); S = Math.min(w, h) / 720; R = clamp(Math.min(w, h) / 13.5, 32, 54); painted = false; backs.clear(); cuts.size(w, h, 1); fine(); },
     setShip(id) { shipId = id; spec = SHIPS[id] || SHIPS.dart; },
     aim(x, y) { want = Math.atan2(y - h / 2, x - w / 2) + Math.PI / 2; want -= Math.round((want - turn) / TAU) * TAU; if (reduced) turn = want; },
     /* A right key: a bolt, the ship thrown back by it, a chip off the stone. */
@@ -81,20 +82,27 @@ export function createStarsStage(box, { ship: shipId = "dart", reduced = false, 
     /* The end: the stones broken become new bright grains of the rings, and the
        ship flies on, or drifts until a light comes for it. */
     end({ won, count }) { ended = { won, t: 0, count: Math.min(90, count) }; for (const f of rocks.values()) free(f); rocks.clear(); charge = 0; mood = won ? "proud" : "tired"; moodFor = 99; for (let i = 0; i < ended.count; i++) { const a = 0.02 + rand() * 1.8, k = 0.08 + rand() * 0.88; glints.push({ x: w / 2 + (rand() - 0.5) * w * 0.7, y: h / 2 + (rand() - 0.5) * h * 0.7, a, k, wait: reduced ? 0 : 0.2 + i * (2 / Math.max(14, ended.count)), age: reduced ? 9 : 0 }); } if (won) want = turn + (((0.95 - turn) % TAU) + TAU * 1.5) % TAU - Math.PI; },
-    get ended() { return ended; }, get spare() { return sharp.level; }, draw(dt, view) { t += dt; if (!held && dt && sharp.pace(dt)) fine(); dt = Math.min(dt, 0.25); step(dt); tick++; if (!lite()) layers(dt, view); else { owed += dt; if (dt && tick % (sharp.level - 1)) return; paint(owed, view); owed = 0; } }, remove() { all.remove(); },
+    get ended() { return ended; }, get spare() { return sharp.level; }, draw(dt, view) { t += dt; if (!held && dt) pace(dt); dt = Math.min(dt, 0.25); step(dt); tick++; if (!lite()) layers(dt, view); else { owed += dt; if (dt && sharp.level > 3 && tick % 2) return; paint(owed, view); owed = 0; } }, remove() { all.remove(); },
   };
   function paintHauler() { const s = clamp(S, 0.6, 1.3) * 1.2, k = s * res; hauler = canvas(30 * k, 6 * k); const c = hauler.getContext("2d"); c.scale(k, k); c.translate(1, 1); c.fillStyle = "#3b3a5e"; c.beginPath(); c.roundRect(0, 0, 13, 3.6, 1.4); c.fill(); c.fillStyle = "#9d9ac4"; c.fillRect(1, 0, 11, 1); c.fillStyle = "#ffd98a"; c.fillRect(1.4, 1.6, 1.4, 1.2); const gr = c.createLinearGradient(13, 0, 27, 0); gr.addColorStop(0, "rgba(140,200,255,.75)"); gr.addColorStop(1, "rgba(140,200,255,0)"); c.fillStyle = gr; c.fillRect(13, 1.1, 14, 1.4); }
   /* Each sheet's pixels, and every kept picture with them, by how quick the
      device has shown itself. The place is painted once in full; a slow device
      has it made smaller from that, or painted small if it never had it. */
-  let owed = 0; const PLACE = () => [w + PAD * 2, h + PAD * 2];
+  let owed = 0, mean = 0.016, late = 0, fell = -99, falls = 0; const backs = new Map(), PLACE = () => [w + PAD * 2, h + PAD * 2];
   function place(c, k) { const [W, H] = PLACE(); c.width = Math.round(W * k); c.height = Math.round(H * k); const q = c.getContext("2d", { alpha: false }); q.setTransform(k, 0, 0, k, 0, 0); L = paintPlace(q, W, H, k); L = { ...L, x: L.x - PAD, y: L.y - PAD }; }
+  /* The one sheet goes to 1.5 sooner than sharp.js would have it: under 51
+     frames a second for a second, by a running mean. It is not tried at 2 again
+     for a while, and longer each time. */
+  function pace(dt) {
+    const was = sharp.level; let changed = sharp.pace(dt); if (changed && sharp.level === 2 && was === 3 && t - fell < 15 * falls) { sharp.begin(3); changed = false; }
+    mean += (dt - mean) * 0.06; late = mean > 0.0195 ? late + dt : Math.max(0, late - dt); if (late > 1 && sharp.level === 2 && !window.__ttFullShow) { late = 0; fell = t; falls++; sharp.begin(3); changed = true; } if (changed) fine();
+  }
   function fine() {
-    if (!w) return; const one = lite(), [W, H] = PLACE(), k = wide = Math.min(dpr, LEAST, Math.sqrt(3.4e6 / (W * H))), size = (c, a, b) => { a = Math.round(a); b = Math.round(b); if (c.width !== a || c.height !== b) { c.width = a; c.height = b; } };
-    if (one) { back ||= canvas(W * k, H * k); if (painted) back.getContext("2d", { alpha: false }).drawImage(ground, 0, 0, back.width, back.height); else place(back, k); }
-    else if (!painted) { place(ground, sharp.of("ground", W, H)); painted = true; back = null; ground.style.cssText += `;inset:auto;left:0;top:0;width:${W}px;height:${H}px`; }
-    res = one ? k : dpr; size(cv, w * wide, h * wide); size(under, one ? 1 : w * wide, one ? 1 : h * wide);
-    for (const c of [ground, under, mid.box, top.box]) c.style.visibility = one ? "hidden" : "visible"; low.setTransform(1, 0, 0, 1, 0, 0); main.setTransform(1, 0, 0, 1, 0, 0); main.clearRect(0, 0, cv.width, cv.height); busy = true; wash = "";
+    if (!w) return; const one = lite(), [W, H] = PLACE(), k = wide = Math.min(dpr, sharp.level === 2 ? 2 : LEAST, Math.sqrt(3.4e6 / (W * H))), size = (c, a, b) => { a = Math.round(a); b = Math.round(b); if (c.width !== a || c.height !== b) { c.width = a; c.height = b; } };
+    if (one) { back = backs.get(k); if (!back) { const from = painted ? ground : [...backs.values()][0]; back = canvas(W * k, H * k); if (from && from.width > back.width) back.getContext("2d", { alpha: false }).drawImage(from, 0, 0, back.width, back.height); else place(back, k); backs.set(k, back); } }
+    else if (!painted) { place(ground, sharp.of("ground", W, H)); painted = true; ground.style.cssText += `;inset:auto;left:0;top:0;width:${W}px;height:${H}px`; }
+    res = one ? k : dpr; size(cv, one ? 1 : w * wide, one ? 1 : h * wide); size(solo, one ? w * wide : 1, one ? h * wide : 1); g = one ? whole : main; size(under, one ? 1 : w * wide, one ? 1 : h * wide);
+    for (const c of [ground, under, cv, mid.box, top.box]) c.style.visibility = one ? "hidden" : "visible"; solo.style.visibility = one ? "visible" : "hidden"; low.setTransform(1, 0, 0, 1, 0, 0); main.setTransform(1, 0, 0, 1, 0, 0); main.clearRect(0, 0, cv.width, cv.height); busy = true; wash = "";
     moons = [[26, 4, "#cdbfb4", clamp(L.R * 0.1, 9, 26), { k: 1.5, v: 0.035, at: 0.9 }], [26, 11, "#a9c0d8", clamp(L.R * 0.055, 5, 15), { k: 1.12, v: 0.062, at: 3.8 }], [150, 21, "#b9b0c4", clamp(Math.min(w, h) * 0.075, 26, 74), { fixed: [0.83, 0.2] }]].map(([q, seed, c, m, how]) => { const o = canvas(m * 2.2 * res, m * 2.2 * res), z = o.getContext("2d"); z.imageSmoothingQuality = "high"; z.drawImage(moon(Math.max(q, Math.ceil(m * res)), seed, c), 0, 0, o.width, o.height); if (how.fixed) { z.fillStyle = "rgba(38,26,84,.5)"; z.beginPath(); z.arc(o.width / 2, o.height / 2, m * res, 0, TAU); z.fill(); } return { cv: o, s: m, ...how, see: pict("moon", o) }; });
     paintHauler(); convoy = pict("hauler", hauler); rounds.clear(); for (const f of rocks.values()) f.body = f.sign = null; spares.length = 0; for (const v of [hull, glass, flame, ring]) { v.c = null; v.is = ""; } cuts.size(w, h, 1);
     if (res > first) who.warm(["calm", "determined", "grin", "surprised", "tired", "proud"], R * 1.3 * (first = res));
@@ -135,7 +143,7 @@ export function createStarsStage(box, { ship: shipId = "dart", reduced = false, 
        planet's bright bands as it does of the dark. */
     const put = (c, r) => (whole ? lay(g, c, -r, -r, res) : g.drawImage(c, -r, -r, r * 2, r * 2)); put(round("shade", q * 1.75, 0.8 / 1.75, () => [[0, "rgba(9,7,28,.9)"], [0.42, "rgba(9,7,28,.74)"], [1, "rgba(9,7,28,0)"]]), q * 1.75);
     g.save(); g.rotate(f.rot); g.strokeStyle = "#0b0820"; g.lineWidth = Math.max(5, q * 0.24); g.lineJoin = "round"; g.beginPath(); f.stone.outer.forEach(([a, b], i) => (i ? g.lineTo(a * q * 1.08, b * q * 1.08) : g.moveTo(a * q * 1.08, b * q * 1.08))); g.closePath(); g.stroke(); g.restore();
-    if (f.kind === "crystal" || f.kind === "ice") { g.globalCompositeOperation = "lighter"; put(round(f.kind, q * 2.1, 0.5 / 2.1, () => [[0, css(rgb(f.k.glow), 0.3)], [1, css(rgb(f.k.glow), 0)]]), q * 2.1); g.globalCompositeOperation = "source-over"; }
+    if (f.kind === "crystal" || f.kind === "ice") { /* added on a sheet of its own, it would hide what lies behind */ g.globalCompositeOperation = alone() ? "source-over" : "lighter"; put(round(f.kind, q * 2.1, 0.5 / 2.1, () => [[0, css(rgb(f.k.glow), alone() ? 0.36 : 0.3)], [1, css(rgb(f.k.glow), 0)]]), q * 2.1); g.globalCompositeOperation = "source-over"; }
     const bright = f.kind === "crystal" || f.kind === "ice"; drawStone(g, f.stone, q * 1.08, f.rot, f.k.c, { low: bright ? 0.4 : 0.26, high: bright ? 1.4 : 1.26, pits: !bright });
     if (f.big) drawCracks(g, [f.seam], q * 1.05, f.rot, css(mix("#ff7a3a", "#ffe0a0", 0.5 + 0.5 * Math.sin(t * 3 + f.rot))), 2.6);
     drawCracks(g, f.cracks, q * 1.02, f.rot, f.kind === "ice" ? "#ffffff" : f.kind === "crystal" ? "#fff0ff" : css(mix("#ffa860", "#fff0c8", f.hurt)), 1.5);
