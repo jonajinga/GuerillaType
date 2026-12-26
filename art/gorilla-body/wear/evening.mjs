@@ -208,9 +208,10 @@ export const wearing = (ops, part) => ops.some((p) => p.part === part);
         const h = -T.B.thigh * 0.02, { d, R, fv } = body(T, 4, h, { point: T.B.thigh * 0.36 }), { at, tor } = T, shirt = ops.find((p) => p.part === "shirt" && p.fill), fur = shirt ? shirt.fill : "fur", bow = shirt ? ops.filter((p) => p.part === "bow") : [];
         inked(ops, d, C.c0, { part: "coat" }, 7, C.rim);
         /* The back panel, in the lining's color, lies between the shoulder
-           blades: from the side only its edge shows. */
-        const bu = [h + 3, tor * 0.25, tor * 0.45, tor * 0.65, tor * 0.85, tor * 0.99], edge = bu.map((u) => R.P(u, 0, 3.5)), inner = bu.map((u) => at(u, R.back(u) + 8));
-        inked(ops, `${curve(edge)}${run(inner.reverse())}Z`, C.c1, { part: "back" }, 4);
+           blades: from the side only its edge shows, a narrow strip just inside
+           the cloth's own back. */
+        const bu = [0.24, 0.42, 0.6, 0.76, 0.9].map((k) => tor * k), rim = (d) => bu.map((u) => at(u, R.back(u) + d));
+        inked(ops, `${curve(rim(1))}${run(rim(7).reverse())}Z`, C.c1, { part: "back" }, 3.5);
         stitch(ops, curve([R.P(tor * 0.56, 0.24), R.P(tor * 0.28, 0.3), R.P(h + 6, 0.3)]), dk(C.c0), 3.6, 90);
         /* The V of the neck: the chest's fur, edged. */
         const vu = tor * 0.5, vee = [at(tor * 1.04, T.cd * 0.34), R.P(tor * 0.72, 0.74), at(vu, R.fore(vu) + 2)];
@@ -306,7 +307,7 @@ export const wearing = (ops, part) => ops.some((p) => p.part === part);
     },
     eveningtrousers: { name: "Evening trousers", slot: "legs", colors: COLORS.eveningtrousers,
       ways: [way("Black", "#2a2830", "#131217", "#615d6d"), way("Claret", "#73253a", "#3c101c", "#b0566c"), way("Ash", "#7a7d85", "#2c2e35", "#c4c7cf")],
-      leg(ops, J, C) {
+      leg(ops, J, C) { F.within(ops, J, () => {
         const { legs, P, waist, crotch } = trousersFront(ops, J, C, { to: 0.66, g: 4 });
         for (const L of legs) {
           /* The satin stripe, just in from the outer edge. */
@@ -324,15 +325,15 @@ export const wearing = (ops, part) => ops.some((p) => p.part === part);
         for (const s of [-1, 1]) stitch(ops, `M${pt([crotch[0] + s * 8, crotch[1] - 6])}q${f(s * 14)},-9 ${f(s * 30)},-9`, C.c1, 3, 140);
         inked(ops, bandPath(P, waist), C.c1, { min: 40 }, 5.5, C.rim);
         const b = bandAt(P, waist, 0.08); ops.push({ d: ball([b[0], b[1] + 8], 5.5), fill: C.c2, stroke: LINE, w: 2.4, min: 90 });
-      },
+      }); },
     },
     patentshoes: { name: "Patent shoes", slot: "feet", colors: COLORS.patentshoes,
       ways: [way("Claret", "#73253a", "#2c0c14", "#ffe3e8"), way("Ivory", "#e8e0c9", "#4a3d2a", "#ffffff"), way("Navy", "#2b3f78", "#121a33", "#dfe8ff")],
-      leg(ops, J, C) { shoesFront(ops, J, C, (ops, { X, rx, toe }) => {
+      leg(ops, J, C) { F.within(ops, J, () => shoesFront(ops, J, C, (ops, { X, rx, toe }) => {
         /* One small hard light on the toe: patent leather. */
         stitch(ops, `M${pt([X(rx * 0.62), -20])}Q${pt([X(rx * 1.02), -22])} ${pt([X(toe - 9), -15])}`, C.c2, 5, 48);
         ops.push({ d: ball([X(rx * 0.36), -19], 2.4), fill: C.c2, min: 100 });
-      }); },
+      })); },
     },
   });
 }

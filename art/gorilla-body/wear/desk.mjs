@@ -151,7 +151,7 @@ function mitt(arm, h, C) {
     },
     slippers: { name: "Slippers", slot: "feet", colors: COLORS.slippers,
       ways: [way("Moss", "#617247", "#e6d3b3", "#3b2c1c"), way("Navy", "#34497a", "#cfd8ee", "#2a2230"), way("Camel", "#b98a55", "#f4e8d0", "#5a3a20")],
-      leg(ops, J, C) {
+      leg(ops, J, C) { F.within(ops, J, () => {
         const body = ops.find((p) => p.part === "trunk"), feet = ops.slice(0, ops.indexOf(body));
         shear(ops, null, (p) => p.part === "foot" || p.part === "toe" || (p.stroke === "paper" && !p.part && feet.includes(p)));
         for (const [part, H, K, Ft, a, b] of [["leg-far", J.Hf, J.Kf, J.Ff, 1, 0.84], ["leg-near", J.Hn, J.Kn, J.Fn, 1.06, 0.9]]) { const i = ops.findIndex((p) => p.part === part), r = J.B.shin * 0.76; if (i >= 0) ops[i] = { ...ops[i], d: capsule(H, J.B.thigh * a, K, J.B.thigh * b) + capsule(K, J.B.thigh * b, [Ft[0], Math.min(Ft[1], -r - 6)], r) }; }
@@ -170,7 +170,7 @@ function mitt(arm, h, C) {
           inked(ops, blob(Array.from({ length: 16 }, (_, i) => { const a = (i / 16) * Math.PI * 2, k = i % 2 ? 9 : 12; return [p[0] + Math.cos(a) * k, p[1] + Math.sin(a) * k]; }), 1), C.c1, { min: 40 }, 5.5);
           stitch(ops, `M${pt([p[0] - 4, p[1] - 2])}l3,-4M${pt([p[0] + 2, p[1] + 1])}l4,-2M${pt([p[0] - 3, p[1] + 5])}l3,-2`, lo(C.c1), 2.4, 150);
         }
-      },
+      }); },
     },
     fingerless: { name: "Fingerless gloves", slot: "hands", colors: COLORS.fingerless,
       ways: [way("Oat", "#cdbb92", "#8f7b52", "#f4ead2"), way("Forest", "#4f6b4a", "#2f422d", "#c9dcc2"), way("Brick", "#a5523c", "#6b2f20", "#f0c9b8")],
@@ -218,7 +218,7 @@ function mitt(arm, h, C) {
         inked(ops, collarBand(N, 8), hi(C.c0), { min: 40, part: "bow" }, 4.5, C.rim);
       }); },
     },
-    braces: { z: Z.vest, g: 5, colors: COLORS.braces,
+    braces: { z: Z.vest - 0.5, g: 5, colors: COLORS.braces,
       leg(ops, J, T, C) {
         const R = frame(T), { at, tor, cd } = T, low = wearing(ops, "trouser") ? tor * 0.3 - 8 : tor * 0.2, w = Math.max(0.8, Math.min(1.1, T.B.cw / 100));
         const strap = (d) => { stitch(ops, d, C.rim || LINE, 24 * w, 40); stitch(ops, d, C.c0, 17 * w, 40, { part: "braces" }); stitch(ops, d, hi(C.c0), 3.4, 110); };
