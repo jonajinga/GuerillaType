@@ -19,15 +19,16 @@ export const markOf = (n) => `<svg class="gm-mark gm-mark--${SHAPES[n][0]}" view
 export function withMarks(rows) { let n = 0; return rows.map((r) => ({ ...r, mark: r.you ? 0 : Math.min(3, ++n) })); }
 export const nameOf = (r) => (r.you ? "You" : r.handle);
 
-/* "You won by 2 strokes", "Level at 4 over par". While somebody may still
+/* "You won by 2", "Level at 4 over par". While somebody may still
    play, nobody has won. */
 export function standing(rows, over) {
   const done = rows.filter((r) => r.done), top = done.filter((r) => r.place === 1), next = done.find((r) => r.place > 1);
   if (!top.length) return "";
   if (done.length === 1) return top[0].you ? capital(overWords(top[0].over)) : `${nameOf(top[0])}, ${overWords(top[0].over)}`;
   if (top.length > 1) return `Level at ${overWords(top[0].over)}`;
-  const by = next.over - top[0].over;
-  return `${nameOf(top[0])} ${over ? "won" : top[0].you ? "lead" : "leads"} by ${by} ${by === 1 ? "stroke" : "strokes"}`;
+  const by = next.over - top[0].over, you = top[0].you, who = top[0].handle;
+  if (over) return you ? `You won by ${by}` : `${who} won by ${by}`;
+  return you ? `You lead by ${by}` : `${who} leads by ${by}`;
 }
 const capital = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 

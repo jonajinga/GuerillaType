@@ -108,14 +108,14 @@ try {
   chk(JSON.stringify(seen.find(Array.isArray)) === JSON.stringify(["+1", "+4"]), "the plate counts both over the holes played so far", seen.find(Array.isArray));
   await ended(C, "Send my card");
   v = await look(C);
-  chk(/could not be reached/.test(v.say) && v.line === "You lead by 3 strokes", "a card that cannot be sent says so, and the round still shows", v);
+  chk(/could not be reached/.test(v.say) && v.line === "You lead by 3", "a card that cannot be sent says so, and the round still shows", v);
   await page(C, code); await ended(C, "Send my card");
   cut = false; await C.click("[data-gm-go]"); await ended(C, "Again");
   v = await look(C);
-  chk(v.line === "You lead by 3 strokes" && v.rows.map((r) => r[0]).join() === `You,${who[0]}` && !v.say, "it is kept, and sent later from the match's page", v);
+  chk(v.line === "You lead by 3" && v.rows.map((r) => r[0]).join() === `You,${who[0]}` && !v.say, "it is kept, and sent later from the match's page", v);
   await page(D, code); await start(D); await round(D, [0, 0, 2, 1, 0, 0, 0, 3, 1]); await ended(D, "Again");
   v = await look(D);
-  chk(v.line === `${who[1]} leads by 3 strokes` && v.rows[2][0] === "You", "a third is told who leads", v);
+  chk(v.line === `${who[1]} leads by 3` && v.rows[2][0] === "You", "a third is told who leads", v);
 
   /* D. */
   const G = await open();
@@ -152,7 +152,7 @@ try {
 
   /* F. */
   v = await look(G);
-  chk(v.rows.length === 4 && v.rows.map((r) => r[1][9]).join() === "+2,+3,+5,+7" && v.line === `${who[1]} won by 1 stroke`, "with four in, the card stands in order and somebody has won", v);
+  chk(v.rows.length === 4 && v.rows.map((r) => r[1][9]).join() === "+2,+3,+5,+7" && v.line === `${who[1]} won by 1`, "with four in, the card stands in order and somebody has won", v);
   await G.$$eval(".gm-card__who > span", (l, n) => { l[0].textContent = n; }, LONGEST);
   await sizes(G, "end", async (at) => {
     const s = await spills(G, ".gm-card", ".gm-card th, .gm-card td"), painted = await G.$eval(".gm-end__green", (c) => { const g = c.getContext("2d"), d = g.getImageData(0, 0, c.width, c.height).data, seen = new Set(); for (let i = 0; i < d.length; i += 4000) seen.add(d[i] + "," + d[i + 1] + "," + d[i + 2]); return seen.size; });
