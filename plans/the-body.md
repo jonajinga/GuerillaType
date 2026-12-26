@@ -42,7 +42,7 @@ The owner said yes to the subject on December 26, 2026, and let the environment 
 | `www.niddk.nih.gov` | 4. Eating | Open. Its robots.txt asks for 10 seconds between pages. "The majority of information on this site is copyright free and can be freely downloaded and reproduced." |
 | `www.nei.nih.gov` | 5. Seeing | Open. Its text is in the public domain unless a page says otherwise; its graphics are not to be used. |
 | `www.nidcd.nih.gov` | 5. Hearing | Open. In the public domain unless a page says otherwise. |
-| `www.nhlbi.nih.gov` | 3. Breathing | Open. Its page on its name and logo has the rule: "Most of the information on the NHLBI website is in the public domain and can be used without restriction." Some of its images are not. |
+| `www.nhlbi.nih.gov` | 3. Breathing | Open. Its page on its name and logo (`/about/contact/trademark-branding-and-logo`) has the rule: "Most of the information on the NHLBI website is in the public domain and can be used without restriction." Some of its images are not. |
 | `www.ninds.nih.gov` | 6. The brain and the nerves | Answers programs with a refusal, its robots.txt too. Left alone. |
 | `www.niams.nih.gov` | 1. Bones and muscles | Its robots.txt sends the reader on to `www.nih.gov`, which the environment does not reach. Not read. |
 

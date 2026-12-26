@@ -218,7 +218,7 @@ None of the six is a term of another unit. Carbon dioxide is one, in Biology, an
 - **S: yes,** and put it first if the list has an order. It is made for a school, and The heart lists it. The doubt that I had then about its last panel stands.
 - **L: yes.** It is three short paragraphs. The last sentence names smoking, lung injury, and disease, and no more.
 - **R: yes, for an older child.** It is plain. It names bronchitis once, and says what keeps the lungs from collapsing, in one sentence.
-- **B: yes, for an older child, with a doubt.** Its middle is the best there is on why the air moves, and six lines rest on it. But its second sentence says that trouble with breathing "can be a serious health problem", and its foot lists illnesses and names smoke. The coordinating session is asked.
+- **B: yes, for an older child, with a doubt.** Its middle is the best there is on why the air moves, and six lines rest on it. But its second sentence says that trouble with breathing "can be a serious health problem", and its foot lists illnesses and names smoke. It is linked, in the list of sources like every other and with no sentence that sends a child there (the coordinating session, in the owner's place, December 26, 2026).
 
 **Read, named here, and not in the list.** Only captions use them:
 
@@ -227,7 +227,7 @@ None of the six is a term of another unit. Carbon dioxide is one, in Biology, an
 | C | How the Lungs Work: How Your Body Controls Breathing. National Heart, Lung, and Blood Institute. https://www.nhlbi.nih.gov/health/lungs/body-controls-breathing | the dome; the sponge; the balloon; that breathing usually needs no thought | **No.** It tells of damage to nerves, of respiratory failure, and of a brain that stops sending signals. |
 | M | Neurologic Diseases. MedlinePlus. https://medlineplus.gov/neurologicdiseases.html | that the brain is part of the nervous system | **No.** Illness. |
 
-**The rule on reuse:** the institute asks that its material be cited with these words: Source: National Heart, Lung, and Blood Institute; National Institutes of Health; U.S. Department of Health and Human Services. Its page on terms has them. The unit's credit has them. Its links may not be used to endorse or to advertise a thing.
+**The rule on reuse:** the institute asks that its material be cited with these words: Source: National Heart, Lung, and Blood Institute; National Institutes of Health; U.S. Department of Health and Human Services. Its page on terms has them: https://www.nhlbi.nih.gov/about/contact/trademark-branding-and-logo. It says that most of its information "is in the public domain and can be used without restriction", and its robots.txt closes none of the pages used here. The unit's credit has them. Its links may not be used to endorse or to advertise a thing.
 
 **What rests on one page:** why the air moves, on B, with C to bear it out. That the brain senses what the body needs is on L, and C bears it out.
 
