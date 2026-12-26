@@ -80,7 +80,7 @@ const line = (p) => p.evaluate(() => {
   if (!b) return null;
   return { hidden: b.hidden, role: b.getAttribute("role"), live: b.getAttribute("aria-live"), say: (b.querySelector(".ask-line__say") || {}).textContent || "", join: (b.querySelector("a.btn") || {}).textContent || "", href: (b.querySelector("a.btn") || { getAttribute: () => "" }).getAttribute("href") || "", filled: b.querySelectorAll(".btn--primary").length, no: [...b.querySelectorAll("button")].map((x) => x.textContent), focus: b.contains(document.activeElement), sideways: document.documentElement.scrollWidth > innerWidth + 1 };
 });
-const shown = (p, ms = 45000) => p.waitForFunction(() => { const b = document.querySelector(".ask-line"); return !!b && !b.hidden; }, null, { timeout: ms, polling: 250 }).then(() => true, () => false);
+const shown = (p, ms = 80000) => p.waitForFunction(() => { const b = document.querySelector(".ask-line"); return !!b && !b.hidden; }, null, { timeout: ms, polling: 250 }).then(() => true, () => false);
 
 try {
   const A = await person("a"), B = await person("b");
@@ -106,7 +106,7 @@ try {
 
   await A.p.goto(BASE + "/race/", { waitUntil: "load" });
   await ask(A, B);
-  const again = await shown(B.p, 38000);
+  const again = await shown(B.p, 70000);
   const kept = await api(B.p, "GET", "/inbox");
   const inInbox = !!(kept.body && Array.isArray(kept.body.notices) && kept.body.notices.some((n) => n.kind === "live_duel" && n.from === A.handle));
   chk(!again && inInbox, "a second ask from that person raises no line, and reaches the inbox", JSON.stringify({ again, inInbox }));
@@ -121,10 +121,10 @@ try {
   B.p.on("request", (r) => { if (/\/inbox\/count/.test(r.url())) counts.push(Date.now()); });
   await A.p.goto(BASE + "/race/", { waitUntil: "load" });
   await ask(A, B);
-  const during = await shown(B.p, 34000);
+  const during = await shown(B.p, 40000);
   const askedInRun = counts.length;
   await B.p.evaluate(() => document.body.removeAttribute("data-running"));
-  const after = await shown(B.p, 20000);
+  const after = await shown(B.p, 35000);
   chk(!during && askedInRun === 0 && after, "during a run nothing shows and the service is asked nothing; when the run ends the line shows", JSON.stringify({ during, askedInRun, after }));
 
   await B.p.evaluate(async () => { const m = await import("/assets/js/util/pref-write.js"); m.writePreference("raceAskLine", false); });
@@ -153,7 +153,8 @@ console.log("\nC. By its own lines");
   const al = read("src/assets/js/social/ask-line.js"), ib = read("src/assets/js/pages/inbox-page.js"), rt = read("workers/api/src/live/routes.ts"), mn = read("src/assets/js/main.js");
   chk(/if \(!uid \|\| !main \|\| childsPlace\(\) \|\| OWN_PAGES\.has\(document\.body\.dataset\.page\)\) return;/.test(al) && /hasAttribute\("data-signed-in"\)\) \{[\s\S]{0,400}ask-line\.js/.test(mn), "never signed out, never in a child's place, and never on the pages that show an ask themselves");
   chk(/NOT_NOW_MS = 60 \* 60_000/.test(al) && /ONCE_MS = 10 \* 60_000/.test(al) && /keep\(ask\.from, Date\.now\(\) \+ ONCE_MS\)/.test(al) && /keep\(ask\.from, Date\.now\(\) \+ NOT_NOW_MS\)/.test(al) && /if \(shown \|\| quiet\(ask\.from\)\) return;/.test(al), "one line at a time, one from a person in ten minutes whatever was answered, and Not now kept an hour");
-  chk(/if \(document\.hidden \|\| running\(\) \|\| shown\) return;/.test(al), "nothing is asked of the service out of view or during a run");
+  chk(/if \(document\.hidden \|\| running\(\) \|\| shown \|\| now - touched > HERE_MS \|\| now - asked < \(back \? FLOOR_MS : EVERY_MS - 2000\)\) return;/.test(al) && /EVERY_MS = 60_000/.test(al) && /HERE_MS = 5 \* 60_000/.test(al) && /FRESH_MS = 90_000/.test(al) && /\[\?&\]\(live\|room\|watch\)=/.test(al), "the service is asked once a minute at most, for a person who is there, never out of view, during a run, or on a page that holds a room; and an ask stands 90 seconds");
+  chk(/at most once every two minutes, or once a minute while the tab is in view, a key or a pointer has moved in the last five minutes, and Tell me when someone asks me to race is on/.test(read("src/privacy.md")) && /Tell me when someone asks me to race, in Settings under Account, turns that off/.test(read("src/privacy.md")), "the privacy page says how often the count is asked for, in one sentence, and how to turn the line off");
   chk(/ASK_OLD_MS = 10 \* 60_000/.test(ib) && /action\("Race", "race"/.test(ib) && /r\.online \|\| !r\.race/.test(ib.replace(/!r\.online/, "r.online")), "an old ask in the inbox offers Race, while its asker is online and may be asked, in the place of Join");
   chk(/UPDATE notices SET seen = 1 WHERE user_id = \? AND kind = 'live_duel' AND ref = \? AND seen = 0/.test(rt) && /if \(held\.meta\.changes\) await roomOf\(env, code\)\.declined\(user\.handle\);/.test(rt), "only the one who holds the ask may say Not now to a race, and once");
 }
