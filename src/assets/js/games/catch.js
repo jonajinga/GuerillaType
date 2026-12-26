@@ -47,7 +47,8 @@ export default {
   id: "catch",
   /* The basket's own knock; the notes are the scene's. */
   sounds: { catch: { ms: 160, make: (v) => { v.noise({ band: 620, ms: 60, peak: 0.16 }); v.tone({ from: 392, to: 400, ms: 140, peak: 0.16, wave: "triangle" }); } } },
-  needed: "abcdefghijklmnopqrstuvwxyz",
+  /* The two bonus words are English in every language. */
+  needed: (mode, lang = "en") => (lang === "en" ? "abcdefghijklmnopqrstuvwxyz" : POWER.MODES.includes(mode) ? Object.values(POWER.WORDS).join("") : ""),
   lineHint: "Type a falling word",
   consts: { POWER, SPRINT_MS, ROUND_MS, LIVES },
   hud: (mode) => [

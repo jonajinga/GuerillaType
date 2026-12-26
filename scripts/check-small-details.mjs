@@ -434,7 +434,7 @@ const PARTS = {
     const { readFileSync } = await import("node:fs"), src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), "utf8");
     chk(/^\s*noToc: true,$/m.test(src("support.njk")) && /<h2 class="gift-other" id="other-ways-to-help">/.test(src("support.njk")), "The support page asks for no contents list, and its heading keeps its address");
     chk(/<a class="btn btn--primary" href="\/">\{\{ T\.back \}\}<\/a>/.test(src("support-thanks.njk")), "The page after a gift: the way back is a button");
-    if ((await fetch(`${B}/support/`)).ok) for (const width of [390, 1440]) for (const scheme of ["light", "dark"]) {
+    if ((await fetch(`${B}/support/`, { method: "HEAD" })).ok) for (const width of [390, 1440]) for (const scheme of ["light", "dark"]) {
       const { p, done } = await open("/support/", { width, scheme });
       const r = await p.evaluate(() => ({ toc: !!document.querySelector(".article-toc"), first: document.querySelector("main .article-body").firstElementChild.querySelector("h1") !== null, id: !!document.getElementById("other-ways-to-help"), wide: document.documentElement.scrollWidth > innerWidth }));
       await p.goto(`${B}/support/thanks/`, { waitUntil: "load" });

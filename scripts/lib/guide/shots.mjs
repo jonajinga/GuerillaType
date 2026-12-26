@@ -54,7 +54,9 @@ export const SHOTS = [
   { name: "game-crew", url: "/practice/all-hands/", sizes: ["phone", "computer"], frame: "#gx-start", pad: 8, steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },
   { name: "game-comingtolight", url: "/practice/coming-to-light/", sizes: ["phone", "computer"], frame: "#gx-start", pad: 8, steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },
   { name: "game-fireworks", url: "/practice/fireworks/", sizes: ["phone", "computer"], frame: "#gx-start", pad: 8, steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },
-  { name: "race-of-two", url: "/games/race-of-two/", sizes: ["phone", "computer"], frame: "#duo", pad: 8, steps: [["waitFor", "#duo[data-ready]"], ["settle"]] },
+  /* The scenery is painted on canvases, and each is changed for a still of
+     itself a moment later (games/course/paint.js): the picture waits for all. */
+  { name: "race-of-two", url: "/games/race-of-two/", sizes: ["phone", "computer"], frame: "#duo", pad: 8, steps: [["waitFor", "#duo[data-ready]:not(:has(.duo__scene > * canvas, .duo__scene > canvas[style*='bottom: auto']))"], ["settle"]] },
   { name: "game-ciphers", url: "/practice/ciphers/", sizes: ["phone", "computer"], frame: "#gx-start", pad: 8, steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },
   { name: "endurance", url: "/endurance/", sizes: ["phone", "computer"] },
   { name: "dispatcher", url: "/dispatcher/", sizes: ["phone", "computer"], out: "section[aria-labelledby=\"dispatcher-voice-title\"]" },

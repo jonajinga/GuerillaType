@@ -49,7 +49,8 @@ export function baseOf(c) {
 }
 
 /* Can a layout type a text by touch? Every letter has a key, or lies under a
-   long press of one, and no key holds more than MOST_UNDER of them: past that,
+   long press of one, in the case it is asked for (the Hebrew layout has only
+   Latin capitals), and no key holds more than MOST_UNDER of them: past that,
    as in Vietnamese, or where a letter is put together from marks, the device's
    own keyboard serves better. */
 const MOST_UNDER = 8;
@@ -57,19 +58,24 @@ export function layoutFits(id, needed) {
   const lay = getLayout(id);
   if (!lay) return false;
   const have = new Set();
-  for (const t of [lay.codes, lay.extra]) for (const k of Object.values(t || {})) for (const c of [k.base, k.shift]) if (c) have.add(c.toLowerCase());
+  for (const t of [lay.codes, lay.extra]) for (const k of Object.values(t || {})) for (const c of [k.base, k.shift]) if (c) have.add(c);
   const under = {};
-  for (const c of new Set(Array.from(String(needed || "").toLowerCase()))) {
+  for (const c of new Set(Array.from(String(needed || "")))) {
     if (/\p{M}/u.test(c)) { if (!have.has(c)) return false; continue; }
     if (!/\p{L}/u.test(c) || have.has(c) || /[ºª]/.test(c)) continue;
     const b = baseOf(c);
-    if (!b || !have.has(b) || (under[b] = (under[b] || 0) + 1) > MOST_UNDER) return false;
+    if (!b || !have.has(b)) return false;
+    (under[b] = under[b] || new Set()).add(c.toLowerCase());
+    if (under[b].size > MOST_UNDER) return false;
   }
   return true;
 }
 const BY_SCRIPT = ["qwerty", "russian", "ukrainian", "belarusian", "serbian", "macedonian", "bulgarian", "greek", "arabic", "persian", "urdu", "hebrew"];
-/* The first layout here that types a text, or "" where none does. */
-export const layoutFor = (needed) => BY_SCRIPT.find((id) => layoutFits(id, needed)) || "";
+/* The layout made for a language, by the code its word lists carry. */
+const OF_LANG = { be: "belarusian", bg: "bulgarian", bs: "croatian", cs: "czech", da: "danish", de: "qwertz", el: "greek", eo: "esperanto", es: "spanish", et: "estonian", fr: "azerty", hr: "croatian", hu: "hungarian", is: "icelandic", it: "italian", lt: "lithuanian", mk: "macedonian", nn: "norwegian", no: "norwegian", pl: "polish", pt: "portuguese", ro: "romanian", ru: "russian", sk: "slovak", sl: "croatian", sq: "albanian", sr: "serbian", sv: "nordic", tr: "turkish-q", uk: "ukrainian" };
+/* The first layout here that types a text, its own language's before the
+   others, or "" where none does. */
+export const layoutFor = (needed, lang = "") => [OF_LANG[lang], ...BY_SCRIPT].find((id) => id && layoutFits(id, needed)) || "";
 /* What a long press of the period holds: the marks a sentence needs most. */
 const UNDER_PERIOD = Array.from("?!'\":;-");
 
