@@ -2,6 +2,18 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 1041: a competition with no account (2026-12-26)
+
+- `plans/competing.md`, release 6, its first part: guests, a visitor's making, and the end. Until now a visitor with the link was asked to sign in.
+- A guest: with no account, Join leads straight to the text. The run's page asks for a guest's ticket (`POST /comp/<code>/guest-ticket`, `comp/guests.ts`), which makes a codename for the visit and a row in `competition_guests` (migration 0133), and gives the browser a token it keeps under the code (`lb/comp-guest.js`). The run is replayed as a posted run is, with the same judge of timing, no run shorter than its note has existed, and no copy of a log a board holds (`POST /comp/<code>/guest-run`); it is scored by the rating's points (`pointsOfFixed`) and kept only on the guest's row. A guest is on no board and in no rating, so no run of a guest's waits for review.
+- The standings hold guests and accounts together, a guest marked Guest, with no picture and no rank. Places count both.
+- A visitor makes one: Make a competition on Compete's page shows without an account too (`POST /comp/guest-make`). Its code keeps a scrambled mark of the visit's token and no account. By network, as a race's limits are: ten made a day with nothing asked, then the contact form's check for each, none past sixty; forty guests a day with nothing asked, so that a class behind one address is not turned away, then the check, none past two hundred. The check is drawn where the press was: on Compete's page, on the competition's page, and on the run's panel. The plan's one open competition for a visitor is not held: a visitor has nothing to be known by.
+- The end: when its day is over the page keeps the final standings and its one button reads Again, which makes another with the same settings, for whoever presses it.
+- The hourly sweep deletes a guest's row, and a visitor's competition whole, 30 days after it ends.
+- Sign in stays on the page for a visitor, as the quiet button, and comes back to the competition.
+- Not in this release: the painted stand, and the mark on the page of each who placed.
+- Gates: `competition` (two browsers signed out: made, joined by the code, played, refused once, ended). Worker tests: `competitions.test.ts`.
+
 ## Release 1040: the Books page, 27 screens to under 3 (2026-12-26)
 
 - The Books page showed eight shelves and then every book, 27 screens of a phone. It is now the search, the books you have begun, the ways into the library, and one shelf (`src/library.njk`). The coordinating session approved the drawing in the owner's place (plans/quiet.md, December 26, 2026).

@@ -257,7 +257,10 @@ To run the service on your own machine, read `workers/api/README.md`.
 | Method | Path | What it does |
 |---|---|---|
 | POST | `/comp` | Makes a competition: five quotes for a day, with a code to send. |
+| POST | `/comp/:code/guest-run` | comp/<code>/guest-run |
+| POST | `/comp/:code/guest-ticket` | comp/<code>/guest-ticket |
 | POST | `/comp/:code/leave` | Takes the person out of a competition. |
+| POST | `/comp/guest-make` | comp/guest-make |
 
 ### Live races
 

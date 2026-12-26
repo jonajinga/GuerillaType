@@ -15,11 +15,15 @@
         points by now. Their run puts them in.
      D. In it, the page marks their row, reads Next text, and has Leave;
         Leave takes the row out and the button reads Join again.
-     E. A visitor with the link sees the name and the standings, and one
-        black button, Sign in, which comes back to the same competition
-        with the account made, where it reads Join; and no Make a
-        competition on Compete's page. A code that is no code is answered
-        in the field's own words.
+     E. A visitor with the link sees the name and the standings, one
+        black button, Join, and Sign in beside it, quiet, which comes back
+        to the same competition with the account made. A code that is no
+        code is answered in the field's own words.
+     F. With no account, whole, in two browsers: one makes it in a press
+        and is in it as a guest; the other joins by the code; each plays
+        a text and the card says the place; a run the service refuses
+        says so on the card; both are in the standings as
+        guests; ended, the standings stay and Again makes another.
 
    BASE_URL on localhost (127.0.0.1 is another site to a cookie).
      BASE_URL=http://localhost:8765 npm run competition */
@@ -154,16 +158,18 @@ try {
   v = await page(V);
   const back = `/you/account/?from=${encodeURIComponent(`/d/${code}`)}`;
   chk(v.title.length > 0 && v.rows.length === 1 && !v.leave && !v.sideways, "a visitor with the link sees its name and standings", JSON.stringify([v.title, v.rows.length]));
-  chk(v.button === "Sign in" && v.href === back && v.black === 1, "and the one black button reads Sign in, to the account page with the way back", JSON.stringify([v.button, v.href, v.black]));
+  const quiet = await V.evaluate(() => { const q = document.querySelector("#od-comp-signin"); return { shown: !!q && q.getClientRects().length > 0, href: q && q.getAttribute("href"), text: q && q.textContent.trim(), black: q && q.classList.contains("btn--primary") }; });
+  chk(v.button === "Join" && /\/practice\/\?ranked=q-/.test(v.href) && v.black === 1, "the one black button reads Join, and leads to the text", JSON.stringify([v.button, v.href, v.black]));
+  chk(quiet.shown && quiet.text === "Sign in" && quiet.href === back && !quiet.black, "and Sign in stands beside it, quiet, to the account page with the way back", JSON.stringify(quiet));
   await V.goto(`${B}/menu/compete/`, { waitUntil: "load" });
   const out = await V.evaluate(() => { const vis = (e) => !!e && e.getClientRects().length > 0; return { make: vis(document.querySelector("[data-compete-make]")), code: vis(document.querySelector("#cf-code")) }; });
-  chk(!out.make && out.code, "and on Compete's page has the field, and no Make a competition", JSON.stringify(out));
+  chk(out.make && out.code, "and on Compete's page has the field and Make a competition", JSON.stringify(out));
   await V.goto(`${B}/d/${code}`, { waitUntil: "load" });
   await settled(V);
   /* The walk: signed out, the code, an account made, back on the
      competition, Join. The account page asks for the link with the way
      back it was given; the local service hands the link over. */
-  await Promise.all([V.waitForURL(/\/you\/account\/\?from=/, { timeout: 20000 }), V.click("#od-join")]);
+  await Promise.all([V.waitForURL(/\/you\/account\/\?from=/, { timeout: 20000 }), V.click("#od-comp-signin")]);
   const from = await V.evaluate(async () => (await import("/assets/js/pages/account-panel.js")).returnPath());
   chk(from === `/d/${code}`, "the account page keeps the way back", String(from));
   const { devLink } = await V.evaluate(async ([api, r]) => (await fetch(`${api}/auth/email`, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: "comp-v@example.com", redirect: r, token: "" }) })).json(), [service.api, from]);
@@ -180,6 +186,63 @@ try {
   await settled(V);
   v = await page(V);
   chk(v.button === "Join" && /\/practice\/\?ranked=q-/.test(v.href) && v.black === 1, "with the account made, the visitor is back on the competition, and the button reads Join", JSON.stringify([v.button, v.href]));
+
+  /* F. With no account, whole: made, joined by the code, played,
+     refused once, and ended. Two browsers, neither signed in. */
+  const G = await open(), H = await open({ viewport: { width: 1440, height: 900 } });
+  await G.goto(`${B}/menu/compete/`, { waitUntil: "load" });
+  await Promise.all([G.waitForURL(/\/d\/[A-Z0-9]{4}-[A-Z0-9]{4}/, { timeout: 20000 }), G.click("[data-compete-make]")]);
+  const code2 = decodeURIComponent(new URL(G.url()).pathname.split("/")[2]);
+  await settled(G);
+  v = await page(G);
+  chk(v.rows.length === 1 && v.rows[0].you && v.rows[0].sub === "Guest · Not typed" && v.rows[0].place === "" && /^[A-Z][a-z]+[A-Z][a-z]+\d{3}$/.test(v.rows[0].handle), "a visitor makes one in a press, and is in it as a guest under a codename", JSON.stringify(v.rows));
+  chk(v.button === "Start" && v.black === 1 && !v.leave && v.share && v.status === "Link copied.", "its one black button reads Start, and the link was copied", JSON.stringify([v.button, v.black, v.leave, v.status]));
+  await Promise.all([G.waitForURL(/\/practice\/\?ranked=q-/, { timeout: 20000 }), G.click("#od-join")]);
+  await typeIt(G, 120);
+  c = await card(G);
+  chk(c.accepted === "1" && /^1st of 1\.$/.test(c.said) && c.first === "Next text" && c.board === `/d/${encodeURIComponent(code2)}`, "the guest's run is counted: the card says the place, Next text, and leads back", JSON.stringify(c));
+
+  await H.goto(`${B}/menu/compete/`, { waitUntil: "load" });
+  await H.fill("#cf-code", code2);
+  await Promise.all([H.waitForURL(new RegExp(`/d/${code2}`), { timeout: 20000 }), H.click("[data-compete-code] button[type=submit]")]);
+  await settled(H);
+  v = await page(H);
+  chk(v.button === "Join" && v.rows.length === 1 && !v.rows[0].you && v.rows[0].sub === "Guest · 1 of 5" && v.rows[0].place === "1", "a second visitor joins by the code, and sees the first as a guest with a place", JSON.stringify([v.button, v.rows]));
+  await Promise.all([H.waitForURL(/\/practice\/\?ranked=q-/, { timeout: 20000 }), H.click("#od-join")]);
+  await typeIt(H, 150);
+  c = await card(H);
+  chk(c.accepted === "1" && /^(1st|2nd) of 2\.$/.test(c.said), "the second guest's run is counted among the two", JSON.stringify(c));
+  /* Refused once, by the service: the next text is typed honestly, and
+     its note reaches the service spoiled, as one that is not this run's
+     would. The card says so, and the standings do not move. */
+  await H.route(`${service.api}/comp/${code2}/guest-run`, async (r) => {
+    const sent = JSON.parse(r.request().postData() || "{}");
+    await r.continue({ postData: JSON.stringify({ ...sent, note: String(sent.note).slice(0, -3) + "AAA" }) });
+  });
+  await Promise.all([H.waitForURL((u) => /ranked=q-/.test(u.search), { timeout: 20000 }), H.click(".results__actions .btn--primary")]);
+  await typeIt(H, 140);
+  c = await card(H);
+  chk(c.accepted === "0" && /^Not posted\. .*ticket was not accepted/.test(c.said), "a run the service refuses says so on the card, and what to do", JSON.stringify(c));
+  await H.unroute(`${service.api}/comp/${code2}/guest-run`);
+  await H.goto(`${B}/d/${code2}`, { waitUntil: "load" });
+  await settled(H);
+  v = await page(H);
+  chk(v.rows.length === 2 && v.rows.every((r) => /^Guest · 1 of 5$/.test(r.sub)) && v.rows.filter((r) => r.you).length === 1 && v.button === "Next text", "both guests are in the standings with one text each, the viewer's row marked", JSON.stringify(v.rows));
+  /* Ended: the service's own answer with its day over. */
+  await H.route(`${service.api}/codes/${code2}`, async (r) => {
+    const res = await r.fetch(), body = await res.json();
+    await r.fulfill({ response: res, json: { ...body, open: false, endsAt: new Date(Date.now() - 60000).toISOString() } });
+  });
+  await H.goto(`${B}/d/${code2}`, { waitUntil: "load" });
+  await settled(H);
+  v = await page(H);
+  chk(v.lede === "It has closed." && v.rows.length === 2 && v.button === "Again" && v.black === 1 && !v.share, "ended, the standings stay, and the one button reads Again", JSON.stringify([v.lede, v.rows.length, v.button, v.black, v.share]));
+  await H.unroute(`${service.api}/codes/${code2}`);
+  await Promise.all([H.waitForURL((u) => /\/d\/[A-Z0-9]{4}-[A-Z0-9]{4}/.test(u.pathname) && !u.pathname.includes(code2), { timeout: 20000 }), H.click("#od-join")]);
+  await H.goto(H.url(), { waitUntil: "load" });
+  await settled(H);
+  v = await page(H);
+  chk(v.button === "Start" && v.rows.length === 1 && v.rows[0].you, "Again makes another, with its maker in it", JSON.stringify([v.button, v.rows]));
 } catch (e) {
   chk(false, "the gate ran to its end", String((e && e.stack) || e).slice(0, 600));
 } finally {
