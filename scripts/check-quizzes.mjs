@@ -75,6 +75,7 @@ import { maxByField, puzzleRank } from "../src/assets/js/sync/merge.js";
 import { buildChainWords } from "./build-chain-words.mjs";
 import { pageSource } from "./lib/page-source.mjs";
 import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
+import { whatsNew } from "./lib/whats-new.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -432,7 +433,7 @@ else {
   const guide = text(site(GUIDE_ALL_FILE));
   const at = guide.indexOf("a letter is drawn and shown above the area");
   const chainGuide = guide.slice(at, at + 1600);
-  const changes = existsSync(join(SITE, "changelog/index.html")) ? text(site("changelog/index.html")) : "";
+  const changes = text(whatsNew(SITE));
   chk(at > 0, "the guide's Word chain section is built");
   if (API) chk(/Word chain board/.test(chainGuide) && /Word chain has a board/.test(changes), "accounts on: the guide and What's new name the board");
   else chk(!/Word chain board/.test(chainGuide) && !/Word chain has a board/.test(changes), "accounts off: no word of the board in the guide or What's new");

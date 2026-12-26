@@ -76,6 +76,7 @@ import { leftShort } from "../src/assets/js/lb/reset-text.js";
 import { periodOf } from "../src/assets/js/engine/ranked.js";
 import { FLAG_WPM } from "../src/assets/js/engine/limits.js";
 import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
+import { whatsNew } from "./lib/whats-new.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = resolve(ROOT, process.env.SITE_DIR || "_site");
@@ -309,7 +310,7 @@ if (!built) {
   API = apiOf(site("index.html"));
   console.log(`\n## E. The build, with accounts ${API ? "on" : "off"}`);
   const text = (h) => h.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, " ").replace(/&#39;|&rsquo;|&#8217;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ");
-  const guide = site(GUIDE_ALL_FILE), stats = site("stats/index.html"), privacy = site("privacy/index.html"), changes = site("changelog/index.html");
+  const guide = site(GUIDE_ALL_FILE), stats = site("stats/index.html"), privacy = site("privacy/index.html"), changes = whatsNew(SITE);
   chk(/id="?service"?/.test(stats) && /id="?service-tiles"?/.test(stats) && /data-svc="?week"?/.test(stats), "Stats has its Service section");
   chk(/<h2[^>]*id="?service"?/.test(guide) && text(guide).includes("One point for each second you type."), "the guide has its Service section");
   chk(text(guide).includes(`Every ${MILESTONE_POINTS.toLocaleString("en-US")} service points in a week`) && text(guide).includes(`up to ${WEEK_COIN_CAP} coins a week`), "the guide's numbers are the engine's");
