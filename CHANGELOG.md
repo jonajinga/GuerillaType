@@ -2,6 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 1002-earth-rocks: an armadillo, three stones, and one grain of quartz (2026-12-26)
+
+- A seventh subject, The Earth, after Astronomy, and its first unit, Rocks, for age 11 and up (art/stories/rocks.mjs, art/subjects/earth-rocks.mjs). Twelve lines, six terms, and six questions, from twelve pages of two public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-rocks.md). The crystals are worked out by a small program, so that each stone has the second reader's share of each mineral and no gaps.
+- The six units planned are in plans/the-earth.md, and the mistakes that the sources hold are in notes/boards/stories/subject-earth.md.
+
 ## Release 1001: the open track (2026-12-26)
 
 - RC4 of plans/racing.md, section 5. Two people on a young site seldom press Race now in the same second, and they need not: each racer's clock starts with their own first key, and a rival is drawn where they were that far into their own run. A Race now's text now stays open for its first 20 seconds. The next signed-in person who presses Race now in that time, near that speed where both speeds are known, with no block either way and no rated run on that text, gets the same text in a race of their own. On their track the earlier person moves as they typed, a few seconds old, and their row says "Here now, began earlier", never Recording. The earlier person does not see the later one in the race, who has not typed that far.
