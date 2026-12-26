@@ -458,9 +458,14 @@ export function body(build = "oak", stance = "ready", o = {}) {
   if (own.second && held !== "back") ops.push({ d: curve([[sc[0] + sf * 0.56, yc + 2], [sc[0] + sf * 0.34, yc + 8], [sc[0] + 16, yc + 5]]) + curve([[sc[0] - 8, yc + 6], [sc[0] - sw * 0.32, yc + 12], [Sn[0] + B.ur * 1.0, yc + 2]]), stroke: "paper", w: 4, clip: "trunk", min: 44 });
   /* Legs' and feet's clothing: over the fur of the legs and the hips, under every coat, arm and hand. */
   cloth("leg", { B, sc, hc, yc, yw, belly, trunk, tor, Hn, Kn, Fn, Hf, Kf, Ff, K });
-  ops.push({ slot: "trunk" });
+  /* What is worn at the hip or across the chest (live.mjs's worn items) goes
+     here: under the seven old garments, as ever, and over any garment with a
+     layer, so that a canteen or a strap is not lost under a coat. */
+  const over = wear.some((w) => WEAR3[typeof w === "string" ? w : w.id]?.z !== undefined);
+  if (!over) ops.push({ slot: "trunk" });
   if (held === "back") ops.push({ d: curve([[Sn[0] + 10, sc[1] - B.trap * 0.2], [sc[0] + 6, yc + 10], [hc[0] + B.ww * 0.8 + belly, yw + 10]]), stroke: "#7a5a2e", w: 10, clip: "trunk", cap: "butt", part: "strap" });
   cloth("trunk", { B, sc, hc, yc, yw, Sn, Sf, sw, sf, belly, trunk, tor, legs: { Kn, Kf } });
+  if (over) ops.push({ slot: "trunk" });
   /* The far forearm comes round to the board's far end. */
   const forearm = ops.length;
   ops.push({ d: capsule(Ef, B.er * 0.92, Wf, B.wr * 0.95), fill: "fur", tone: "far", part: "forearm-far" });
