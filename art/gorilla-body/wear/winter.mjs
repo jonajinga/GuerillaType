@@ -10,11 +10,11 @@ export const FAMILY = Object.freeze({ id: "winter", name: "Winter", garments: ID
 const rim = (dark) => ({ light: LINE, dark });
 const way = (name, c0, c1, c2, dark) => Object.freeze({ name, c0, c1, ...(c2 ? { c2 } : {}), rim: rim(dark) });
 const COLORS = {
-  fisherman: { c0: "#e9dfc8", c1: "#b9ab8c", rim: rim("#b9ab8c") },
-  parka: { c0: "#2f4e73", c1: "#1d3049", c2: "#d9ccb0", rim: rim("#8faacb") },
-  wooltrousers: { c0: "#62666e", c1: "#3c3f46", c2: "#d1a93c", rim: rim("#a2a7b0") },
-  furboots: { c0: "#8a5a34", c1: "#3a2616", c2: "#e6d8bd", rim: rim("#c79a70") },
-  mittens: { c0: "#a8392e", c1: "#ecdfc2", rim: rim("#e08a7c") },
+  fisherman: { name: "Cream", c0: "#e9dfc8", c1: "#b9ab8c", rim: rim("#b9ab8c") },
+  parka: { name: "Navy", c0: "#2f4e73", c1: "#1d3049", c2: "#d9ccb0", rim: rim("#8faacb") },
+  wooltrousers: { name: "Grey", c0: "#62666e", c1: "#3c3f46", c2: "#d1a93c", rim: rim("#a2a7b0") },
+  furboots: { name: "Brown", c0: "#8a5a34", c1: "#3a2616", c2: "#e6d8bd", rim: rim("#c79a70") },
+  mittens: { name: "Red", c0: "#a8392e", c1: "#ecdfc2", rim: rim("#e08a7c") },
 };
 const WAYS = {
   fisherman: [way("Navy", "#34496e", "#8fa3c6", null, "#8fa3c6"), way("Rust", "#a9542c", "#e0a57c", null, "#e0a57c"), way("Forest", "#3f6247", "#93b597", null, "#93b597")],
@@ -119,7 +119,7 @@ function fluff(line, half, lock = 15) {
 
 /* ---- The parka, wool trousers, fur boots, and mittens, from the front. ---- */
 {
-  const { inked, stitch, ball, unit, off, tube, run, poly, frame, neck, girth, sleeves, under, creases, cuff, legsCut, tallBoots } = F;
+  const { inked, stitch, ball, unit, off, tube, run, poly, frame, neck, girth, sleeves, under, creases, cuff, legsCut, tallBoots, within } = F;
   /* A turn-up: the hem folded back on itself. */
   const turnup = (ops, L, C) => { inked(ops, tube(off(L.e, L.u, -17, 0), L.c + 4.5, off(L.e, L.u, 4, 0), L.c + 4), C.c0, {}, 7, C.rim);
     stitch(ops, `M${pt(off(L.e, L.u, -12, -L.c - 2))}L${pt(off(L.e, L.u, -12, L.c + 2))}`, C.c1, 3.4, 90); };
@@ -142,7 +142,10 @@ function fluff(line, half, lock = 15) {
       /* A fist is a ball: its thumb is added, on the side toward the body. */
       if (!thumbed && /^M[^C]*a/.test(p.d)) { const [x0, cy, r] = nums, cx = x0 + r, s = cx < J.Wn[0] + 20 ? 1 : -1; thumb = capsule([cx + s * r * 0.55, cy - r * 0.35], r * 0.44, [cx + s * r * 0.95, cy + r * 0.25], r * 0.34); }
       let end = i + (thumbed ? 2 : 1); while (lines(ops[end])) end++;
+      /* A hand resting on the ground is lifted whole, so that the mitten stops at it. */
+      const ys = /^M[^C]*a/.test(p.d) ? [nums[1] + nums[2]] : nums.filter((v, k) => k % 2), up = Math.max(0, Math.max(...ys) + 7.5);
       const out = [{ d: p.d, stroke: line, w: 10 }, ...(thumb ? [{ d: thumb, stroke: line, w: 8 }] : []), { d: p.d, fill: C.c0, part: "mitten" }, ...(thumb ? [{ d: thumb, fill: C.c0, part: "mitten-thumb" }] : [])];
+      if (up) for (const o of out) o.t = `translate(0 ${f(-up)})`;
       ops.splice(i, end - i, ...out);
     }
     const cuffAt = (E, W) => { const v = unit(E, W), len = Math.hypot(W[0] - E[0], W[1] - E[1]), a = off(E, v, len - 38, 0), b = off(E, v, len - 14, 0), r = J.B.wr + 3, out = [];
@@ -150,10 +153,10 @@ function fluff(line, half, lock = 15) {
       stitch(out, [-0.55, 0, 0.55].map((k) => `M${pt(off(a, v, 4, r * k))}L${pt(off(b, v, -4, r * k))}`).join(""), C.c1, 4, 80);
       return out; };
     const hands = () => ops.map((p, i) => (p.part === "mitten" ? i : -1)).filter((i) => i >= 0);
-    const stripe = (W) => ({ d: `M${[-3, -2, -1, 0, 1, 2, 3].map((k) => pt([W[0] + J.B.hand * 0.22 * k, W[1] + (k % 2 ? 4 : -4)])).join("L")}`, stroke: C.c1, w: 4.6, min: 80 });
+    const stripe = (W, t) => ({ ...(t ? { t } : {}), d: `M${[-3, -2, -1, 0, 1, 2, 3].map((k) => pt([W[0] + J.B.hand * 0.22 * k, W[1] + (k % 2 ? 4 : -4)])).join("L")}`, stroke: C.c1, w: 4.6, min: 80 });
     const h = hands();
-    if (h.length > 1) ops.splice(h[1] + (ops[h[1] + 1] && ops[h[1] + 1].part === "mitten-thumb" ? 2 : 1), 0, stripe(J.Wf));
-    if (h.length) ops.splice(h[0] + (ops[h[0] + 1] && ops[h[0] + 1].part === "mitten-thumb" ? 2 : 1), 0, stripe(J.Wn));
+    if (h.length > 1) ops.splice(h[1] + (ops[h[1] + 1] && ops[h[1] + 1].part === "mitten-thumb" ? 2 : 1), 0, stripe(J.Wf, ops[h[1]].t));
+    if (h.length) ops.splice(h[0] + (ops[h[0] + 1] && ops[h[0] + 1].part === "mitten-thumb" ? 2 : 1), 0, stripe(J.Wn, ops[h[0]].t));
     /* The near cuff lies before its hand; the far one under the board he holds. */
     const first = hands()[0];
     if (first !== undefined) ops.splice(ops.slice(0, first).map((p) => p.d).lastIndexOf(ops[first].d), 0, ...cuffAt(J.En, J.Wn));
@@ -187,7 +190,7 @@ function fluff(line, half, lock = 15) {
       },
     },
     wooltrousers: { colors: COLORS.wooltrousers, ...meta("wooltrousers"),
-      leg(ops, J, C) { const { d, legs, R, crotch, waist, at, band } = legsCut(ops, J, { to: 0.86, g: 8 }), { P } = R;
+      leg(ops, J, C) { within(ops, J, () => { const { d, legs, R, crotch, waist, at, band } = legsCut(ops, J, { to: 0.86, g: 8 }), { P } = R;
         inked(ops, d, C.c0, { part: "trouser" }, 7, C.rim);
         for (const L of legs) {
           /* The sharp crease, down the middle of each leg. */
@@ -198,10 +201,10 @@ function fluff(line, half, lock = 15) {
         inked(ops, band(17), C.c0, { min: 40 }, 6, C.rim);
         /* The buttons for braces, two pairs. */
         for (const u of [-0.62, -0.4, 0.4, 0.62]) ops.push({ d: ball(at(u, 9), 5.6), fill: C.c2, stroke: LINE, w: 2.6, min: 70 });
-      },
+      }); },
     },
     furboots: { colors: COLORS.furboots, ...meta("furboots"),
-      leg(ops, J, C) { for (const b of tallBoots(ops, J, { tall: 0.62, wide: 6 })) {
+      leg(ops, J, C) { within(ops, J, () => { for (const b of tallBoots(ops, J, { tall: 0.62, wide: 6 })) {
         const { X, rx, back, toe, top, u, rt } = b;
         inked(ops, b.d, C.c0, { part: "boot" }, 8, C.rim);
         /* The lug sole. */
@@ -213,10 +216,10 @@ function fluff(line, half, lock = 15) {
         stitch(ops, strap, LINE, 12, 80); stitch(ops, strap, C.c1, 6.5, 80);
         /* The turned-down fur cuff. */
         inked(ops, fluff([off(top, u, 3, rt + 3), off(top, u, 9, 0), off(top, u, 3, -rt - 3)], 10, 13), C.c2, { part: "trim" }, 7);
-      } },
+      } }); },
     },
     mittens: { colors: COLORS.mittens, ...meta("mittens"), z: Z.coat + 1,
-      over(ops, J, C) { mittenHands(ops, J, C); },
+      over(ops, J, C) { within(ops, J, () => mittenHands(ops, J, C)); },
     },
   });
 }

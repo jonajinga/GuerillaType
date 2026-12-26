@@ -10,10 +10,10 @@ export const FAMILY = Object.freeze({ id: "rain", name: "Rain", garments: IDS })
 const rim = (dark) => ({ light: LINE, dark });
 const way = (name, c0, c1, dark) => Object.freeze({ name, c0, c1, rim: rim(dark) });
 const COLORS = {
-  raincoat: { c0: "#d9a514", c1: "#7a5a0a", rim: rim("#f0cd6a") },
-  wellingtons: { c0: "#3f6b4f", c1: "#22382a", rim: rim("#8fbfa0") },
-  raintrousers: { c0: "#48698a", c1: "#27405a", rim: rim("#93b2d1") },
-  poncho: { c0: "#2b7f80", c1: "#154a4c", rim: rim("#7fc4c4") },
+  raincoat: { name: "Yellow", c0: "#d9a514", c1: "#7a5a0a", rim: rim("#f0cd6a") },
+  wellingtons: { name: "Green", c0: "#3f6b4f", c1: "#22382a", rim: rim("#8fbfa0") },
+  raintrousers: { name: "Blue", c0: "#48698a", c1: "#27405a", rim: rim("#93b2d1") },
+  poncho: { name: "Teal", c0: "#2b7f80", c1: "#154a4c", rim: rim("#7fc4c4") },
 };
 const WAYS = {
   raincoat: [way("Red", "#bd432f", "#6c2015", "#ea9383"), way("Blue", "#3a6ca6", "#1e3d63", "#92b6e0"), way("Green", "#527d46", "#2b4824", "#a3c796")],
@@ -130,10 +130,10 @@ const meta = (id) => ({ name: NAMES[id][0], slot: NAMES[id][1], ways: WAYS[id] }
 
 /* ---- Rubber boots, rain trousers, and the poncho, from the front. ---- */
 {
-  const { inked, stitch, ball, unit, off, tube, run, shear, fuzz, tuck, neck, girth, legsCut, tallBoots } = F;
+  const { inked, stitch, ball, unit, off, tube, run, shear, fuzz, tuck, neck, girth, legsCut, tallBoots, reach, within } = F;
   Object.assign(WEAR3, {
     wellingtons: { colors: COLORS.wellingtons, ...meta("wellingtons"),
-      leg(ops, J, C) { for (const b of tallBoots(ops, J, { tall: 0.52, wide: 6 })) {
+      leg(ops, J, C) { within(ops, J, () => { for (const b of tallBoots(ops, J, { tall: 0.52, wide: 6 })) {
         const { X, rx, back, toe, top, u, rt, len } = b;
         inked(ops, b.d, C.c0, { part: "boot" }, 8, C.rim);
         /* The moulded sole, standing a little proud, with its tread's line. */
@@ -145,10 +145,10 @@ const meta = (id) => ({ name: NAMES[id][0], slot: NAMES[id][1], ways: WAYS[id] }
         /* The ridge round the top. */
         inked(ops, tube(off(top, u, -2, 0), rt + 3, off(top, u, 11, 0), rt + 2.5), C.c0, { part: "ridge" }, 7, C.rim);
         stitch(ops, `M${pt(off(top, u, 5, rt))}Q${pt(off(top, u, 11, 0))} ${pt(off(top, u, 5, -rt))}`, C.c1, 4, 60);
-      } },
+      } }); },
     },
     raintrousers: { colors: COLORS.raintrousers, ...meta("raintrousers"),
-      leg(ops, J, C) { const { d, legs, R, crotch, waist, band } = legsCut(ops, J, { to: 0.8, g: 10, loose: 8 }), { P } = R;
+      leg(ops, J, C) { within(ops, J, () => { const { d, legs, R, crotch, waist, band } = legsCut(ops, J, { to: 0.8, g: 10, loose: 8 }), { P } = R;
         inked(ops, d, C.c0, { part: "trouser" }, 7, C.rim);
         for (const L of legs) {
           /* The loose cloth falls in long creases, and is gathered in at the ankle. */
@@ -162,16 +162,18 @@ const meta = (id) => ({ name: NAMES[id][0], slot: NAMES[id][1], ways: WAYS[id] }
         inked(ops, band(17), C.c1, { min: 40 }, 6, C.rim);
         /* The drawcord at the waist. */
         for (const [dx, len] of [[-7, 30], [8, 22]]) { const a = P(0, waist + 24), str = `M${pt(a)}q${dx},${len * 0.4} ${dx * 1.3},${len}`; stitch(ops, str, LINE, 8, 80); stitch(ops, str, C.c0, 3.6, 80); }
-      },
+      }); },
     },
     poncho: { colors: COLORS.poncho, covers: ["trunk"], ...meta("poncho"),
-      trunk(ops, T, C) { tuck(ops, T);
+      trunk(ops, T, C) { within(ops, T, () => { tuck(ops, T);
         /* No fur of the trunk or the upper arms stands out past it. */
         const body = ops.findIndex((p) => p.part === "trunk");
         shear(ops, null, (p) => fuzz(p) && (ops.indexOf(p) > body || !p.tone || ops.indexOf(p) < ops.findIndex((q) => q.part === "leg-far")));
+        /* On a broad body with a long reach, the hem keeps to the box. */
+        const [least, most] = reach(T), held = (p) => [Math.max(least + 6, Math.min(most - 6, p[0])), p[1]];
         const n = neck(T), w = girth(T), [sx, sy] = T.sc, B = T.B, low = Math.min(-34, T.hc[1] + B.thigh * 1.15), wide = Math.max(B.hw, B.ww + T.belly * 0.6) + 24;
-        const l = [[sx - T.sw * 0.5, sy - B.trap - 8], [sx - T.sw - 6, sy + 12], [sx - T.sw - 18, T.yc + 20], [T.hc[0] - wide, low - 24]];
-        const r = [[sx + T.sf * 0.6, sy - B.trap * 0.5 - 8], [sx + T.sf + 10, sy + 10], [sx + T.sf + 24, T.yc + 20], [T.hc[0] + wide + T.belly * 0.3, low - 24]];
+        const l = [[sx - T.sw * 0.5, sy - B.trap - 8], [sx - T.sw - 6, sy + 12], [sx - T.sw - 18, T.yc + 20], [T.hc[0] - wide, low - 24]].map(held);
+        const r = [[sx + T.sf * 0.6, sy - B.trap * 0.5 - 8], [sx + T.sf + 10, sy + 10], [sx + T.sf + 24, T.yc + 20], [T.hc[0] + wide + T.belly * 0.3, low - 24]].map(held);
         /* The hem dips to a point in the middle, as a square of cloth hangs. */
         const hem = [l[3], [T.hc[0] - wide * 0.55, low - 2], [T.hc[0] - 4, low + 20], [T.hc[0] + wide * 0.55, low - 2], r[3]];
         inked(ops, `${curve(l)}${run(hem)}${run([...r].reverse())}Q${pt([sx + 6, sy - B.trap - 26])} ${pt(l[0])}Z`, C.c0, { part: "coat" }, 8, C.rim);
@@ -190,8 +192,8 @@ const meta = (id) => ({ name: NAMES[id][0], slot: NAMES[id][1], ways: WAYS[id] }
         inked(ops, `M${q(-120, -14)}C${q(-126, 14 - up)} ${q(-80, -12 - up)} ${q(-40, -4 - up)}L${q(42, -4 - up)}C${q(84, -12 - up)} ${q(114, 14 - up)} ${q(108, -16)}C${q(84, -6)} ${q(60, 14)} ${q(34, 22)}Q${q(0, 34)} ${q(-36, 22)}C${q(-66, 6)} ${q(-92, -10)} ${q(-120, -14)}Z`, C.c0, { part: "hood" }, 7, C.rim);
         stitch(ops, `M${q(-100, -30)}C${q(-92, 0)} ${q(-40, 24)} ${q(0, 24)}C${q(38, 24)} ${q(84, 2)} ${q(90, -30)}`, C.c1, 6, 56);
         for (const [x, len] of [[-16, 46], [18, 36]]) { const d = `M${q(x, 22)}Q${q(x * 1.5, 22 + len * 0.5)} ${q(x * 1.2, 22 + len)}`; stitch(ops, d, LINE, 8, 90); stitch(ops, d, C.c1, 3.6, 90); }
-      },
-      arm(ops, J, C) {
+      }); },
+      arm(ops, J, C) { within(ops, J, () => {
         /* The cloth falls over the near shoulder; the arm comes out under it. */
         const i = ops.findIndex((p) => p.part === "arm-near"), first = (part) => { const k = ops.findIndex((p, n) => n > i && p.part === part); if (k > 0) ops.splice(k, 1); };
         first("tuft"); first("hair"); shear(ops, "arm-near", (p) => p.part === "armline" || p.part === "plane");
@@ -201,7 +203,7 @@ const meta = (id) => ({ name: NAMES[id][0], slot: NAMES[id][1], ways: WAYS[id] }
         /* Its outline runs round the outer side and along the edge only. */
         ops.push({ d: `M${pt(off(J.Sn, u, -r * 0.75, r * 0.55))}Q${pt(off(J.Sn, u, -r * 0.3, r * 1.02))} ${pt(a)}L${pt(b)}Q${pt(sag)} ${pt(c)}`, stroke: C.rim || LINE, w: 5 });
         stitch(ops, `M${pt(off(J.Sn, u, len * 0.8, r * 0.9))}Q${pt(off(J.Sn, u, len * 0.58, -r * 0.08))} ${pt(off(J.Sn, u, len * 0.26, -r * 0.8))}`, C.c1, 3.6, 100);
-      },
+      }); },
     },
   });
 }

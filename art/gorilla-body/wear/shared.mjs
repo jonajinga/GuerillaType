@@ -156,7 +156,27 @@ export const F = (() => {
       return { K, F: Ft, dir, far: dir > 0, x, X, rx, back, toe, u, top, ankle, rt, rb, len, d: shaft + wound };
     });
   }
-  return { inked, stitch, ball, unit, off, tube, poly, run, shear, fuzz, tucked, tuck, frame, neck, girth, setIn, sleeves, under, creases, cuff, downward, legsCut, tallBoots };
+  /* A front figure's box always holds this much either side (body() takes its
+     box from the feet, the head, and the arms, not from what is worn), and
+     nothing goes under y = 0. So cloth that hangs or stands wide keeps to it. */
+  const reach = (J) => {
+    const B = J.B, hx = J.headC[0];
+    let lo = Math.min(-B.stance - B.foot - 22, hx - 150 * J.hs);
+    if (J.En) lo = Math.min(lo, J.En[0] - B.er - 26);
+    return [lo, Math.max(B.stance + 12 + B.foot + 22, hx + 150 * J.hs)];
+  };
+  /* Draw, then hold what was added inside the box and above the ground: each
+     point stops half a line short of them. Fur is the body's own and is left. */
+  function within(ops, J, draw) {
+    const had = new Set(ops), [lo, hi] = reach(J);
+    draw();
+    for (const p of ops) {
+      if (had.has(p) || !p.d || p.fill === "fur") continue;
+      const half = Math.max(3.5, (p.w || 0) / 2);
+      p.d = p.d.replace(/([MLCQ])([^MLCQAahvZ]+)/g, (m, c, rest) => c + rest.replace(/(-?\d*\.?\d+),(-?\d*\.?\d+)/g, (q, x, y) => `${f(Math.max(lo + half, Math.min(hi - half, +x)))},${f(Math.min(+y, -half))}`));
+    }
+  }
+  return { inked, stitch, ball, unit, off, tube, poly, run, shear, fuzz, tucked, tuck, frame, neck, girth, setIn, sleeves, under, creases, cuff, downward, legsCut, tallBoots, reach, within };
 })();
 
 /* ---- From the side. ---- */
