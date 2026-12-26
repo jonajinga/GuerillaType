@@ -31,10 +31,15 @@
         table names its rows and columns. */
 import { existsSync } from "node:fs";
 import { mock } from "node:test";
-import { netRoom } from "../src/assets/js/together/net-room.js";
 import { makeRaid, raidState, strikeAt, SETTLE_MS as RAID_SETTLE } from "../src/assets/js/games/raid-rules.js";
 import { ARRIVE_MS, HEARTS } from "../src/assets/js/games/boss-rules.js";
 import { makeTug, tugState, wordsOf, lengths, measure, newMeasure, BEAT_MS, SETTLE_MS, WARM } from "../src/assets/js/games/tug-rules.js";
+import { registerHooks } from "node:module";
+/* The room's net reads how a seat looks (social/name-flags.js), which
+   imports the flags from where the build serves lib/og. Node is shown
+   the same file where it lives. */
+registerHooks({ resolve: (spec, ctx, next) => next(/\/og\/[\w-]+\.js$/.test(spec) && /\/src\/assets\/js\//.test(ctx.parentURL || "") ? new URL("../lib/og/" + spec.split("/").pop(), import.meta.url).href : spec, ctx) });
+const { netRoom } = await import("../src/assets/js/together/net-room.js");
 
 let passed = 0, failed = 0;
 const chk = (ok, what, seen = "") => { ok ? passed++ : failed++; console.log(`${ok ? "PASS" : "FAIL"}  ${what}${!ok && seen !== "" ? `: ${seen}` : ""}`); };
@@ -134,7 +139,7 @@ else {
     }, root);
     (await cut("#tg-start")).forEach((x) => faults.add(x));
     await p.click("#tg-go");
-    const t0 = Date.now(), lairs = new Set(), heard = new Set(), fire = { dim: false, lit: false, logs: 99, waves: 0 }; let s = {}, n = 0;
+    const t0 = Date.now(), lairs = new Set(), heard = new Set(), fire = { dim: false, lit: false, logs: 99, waves: 0, sitters: 0, marks: 0, mine: 0, looks: 0, onFace: new Set() }; let s = {}, n = 0;
     while (Date.now() - t0 < (game === "fire" ? 150000 : 100000)) {
       s = await p.evaluate(() => window.__ttRaid.snapshot());
       if (s.state === "end") break;
@@ -149,6 +154,11 @@ else {
         if (s.phase === "wave" && next) key = [...next.text][next.done];
         if (all.some((c) => c.dim)) fire.dim = true; if (all.some((c) => c.seat !== 0 && !c.dim)) fire.lit = true;
         if (s.room) { fire.logs = Math.min(fire.logs, s.room.logs); fire.waves = Math.max(fire.waves, s.room.wave + 1); }
+        /* The friends at the fire: a sitter for each seat, its mark under it, and no plate on a sitter. */
+        if (s.phase === "wave" && n % 6 === 0) {
+          const at = await p.evaluate((sit) => { const st = document.getElementById("gx-stage").getBoundingClientRect(); const hit = [...document.querySelectorAll(".gx-fire__plate")].filter((e) => { const r = e.getBoundingClientRect(); return sit.some((q) => r.left < st.left + q.x + q.w * 0.3 && r.right > st.left + q.x - q.w * 0.3 && r.top < st.top + q.y - q.h * 0.45 && r.bottom > st.top + q.y - q.h * 0.95); }).map((e) => e.textContent); return { hit, marks: document.querySelectorAll(".gx-fire__seat").length, mine: document.querySelectorAll(".gx-fire__seat.is-mine").length }; }, s.sitters || []);
+          fire.sitters = Math.max(fire.sitters, (s.sitters || []).length); fire.marks = at.marks; fire.mine = at.mine; fire.looks++; for (const w of at.hit) fire.onFace.add(w);
+        }
       }
       if (game === "tug" && s.pair) { const i = s.mine ? s.mine - 1 : 1100 + s.pair[1].length * 260 < s.left ? 1 : 0; key = [...s.pair[i]][s.typed]; }
       if (game === "raid" && s.phase === "fight" && s.word && s.hearts > 0) key = s.rally && !s.wind && (s.rally.typed || !s.typed) ? s.rally.word[s.rally.typed] : s.target === "guard" || (s.wind && [...s.word].length - s.typed > 3) ? [...s.guard][s.guarded] : [...s.word][s.typed];
@@ -169,6 +179,7 @@ else {
       chk([...lairs].join() === "", `D. ${name}: the wood is painted and the keeper sits by the fire (games/fire-stage.js)`, [...lairs].join("; "));
       chk(fire.dim && fire.lit && fire.waves === 5, `D. ${name}: another side's creatures are dim among the trees and plain in the light, through five waves`, JSON.stringify(fire));
       chk(heard.has("scatter") || heard.has("spark"), `D. ${name}: the fire's own sounds play here as they do in the game alone`, [...heard].join(" "));
+      chk(fire.sitters === size && fire.marks === size && fire.mine === 1 && fire.looks > 20 && !fire.onFace.size, `D. ${name}: each seat's own character sits by the fire with the seat's mark under it, the person's own the plainest, and no word stands on a face`, `${fire.sitters} sitters, ${fire.marks} marks, ${fire.mine} own, looked at ${fire.looks} times; on a face: ${[...fire.onFace].slice(0, 5).join(", ") || "none"}`);
       const card = await p.evaluate(() => ({ head: [...document.querySelectorAll("#tg-end-card thead th")].map((e) => e.textContent).join(), mine: Number((document.querySelector("#tg-end-card tbody td") || {}).textContent), big: document.getElementById("tg-end-big").textContent }));
       chk(card.head === "Seat,Scattered,For others,Logs lost" && card.mine > 20 && /logs? left|Wave \d of 5/.test(card.big), `D. ${name}: the end card says what each seat scattered, how many for others, and the logs its side cost`, JSON.stringify(card));
     } else if (game === "raid") chk([...lairs].join() === "", `D. ${name}: each boss is in its own painted lair (games/bout/)`, [...lairs].join("; "));

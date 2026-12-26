@@ -22,14 +22,16 @@ const chk = (ok, n, x = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${n}${x
 if (!existsSync(join(ROOT, "index.html"))) { console.log(`  FAIL  ${ROOT} has no build in it: build first`); process.exit(1); }
 
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".webp": "image/webp", ".png": "image/png", ".xml": "application/xml" };
-const MOTION = "/assets/js/util/motion.js", MAIN = "/assets/js/main.js";
+/* What the typing page cannot start without, and what only the end of a run
+   there asks for (pages/practice-end.js) and Settings at once. */
+const ENGINE = "/assets/js/engine/typing-engine.js", MOTION = "/assets/js/util/motion.js", MAIN = "/assets/js/main.js";
 /* What the network answers: `old` is how many times the file `file` comes
    from the build before; `gone` is a script that does not come at all. */
 let net = {};
-const mend = (o) => { net = { old: 0, file: MOTION, gone: "", asked: 0, ...o }; };
+const mend = (o) => { net = { old: 0, file: ENGINE, gone: "", asked: 0, ...o }; };
 mend();
 const before = (p, b) => {
-  const s = b.toString(), name = p === MOTION ? "motionToken" : "bootStarted";
+  const s = b.toString(), name = p === MOTION ? "motionToken" : p === ENGINE ? "SHORT_RUN_MESSAGE" : "bootStarted";
   /* The built file is minified: one export list at its end. */
   const out = s.replace(/export\s*\{([^}]*)\}/, (m, l) => `export{${l.split(",").filter((x) => !new RegExp(`(^|\\s)${name}\\s*$`).test(x)).join(",")}}`);
   if (out === s) throw new Error(`${p} has no ${name} to lose`);
@@ -77,19 +79,20 @@ const comes = (p, fn, ms = 15000) => p.waitForFunction(fn, null, { timeout: ms }
 const note = (p) => p.evaluate(() => { const n = document.getElementById("boot-note"); if (!n) return null; const r = n.getBoundingClientRect(); return { text: n.querySelector("p").textContent, role: n.getAttribute("role"), top: r.top, fits: n.scrollWidth <= innerWidth, button: n.querySelector("button").textContent, tall: n.querySelector("button").getBoundingClientRect().height, room: innerWidth - n.querySelector("button").getBoundingClientRect().right, first: document.body.firstElementChild === n }; });
 const OFF = () => { Object.defineProperty(window, "gtBoot", { configurable: true, get: () => undefined, set() {} }); };
 
+const late = (path, file) => (file === MOTION && path !== "/settings/" ? ", in the part a run ends with" : "");
 console.log("\n## A. The fault itself, and the way out of it");
-for (const path of ["/", "/practice/?mode=words&words=10", "/settings/"]) {
-  mend({ old: 1 });
+for (const [path, file] of ["/", "/practice/?mode=words&words=10", "/settings/", "/practice/?mode=words&words=10"].map((x, i) => [x, i > 1 ? MOTION : ENGINE])) {
+  mend({ old: 1, file });
   let o = await open(path, { init: OFF, wait: 2500 });
   await o.p.reload({ waitUntil: "load" }); await o.p.waitForTimeout(2500);
-  chk(o.p.said.length > 0, `${path}: with nothing to recover it, a wrong copy stops the page's scripts, and a reload does not help`, JSON.stringify(o.p.said));
+  chk(o.p.said.length > 0, `${path}${late(path, file)}: with nothing to recover it, a wrong copy stops the page's scripts, and a reload does not help`, JSON.stringify(o.p.said));
   await o.ctx.close();
-  mend({ old: 1 });
+  mend({ old: 1, file });
   o = await open(path);
   for (let i = 0; i < 100 && o.p.loads < 2; i++) await o.p.waitForTimeout(200);
   const up = await comes(o.p, UP[path], 25000);
   await o.p.waitForTimeout(1500);
-  chk(up && o.p.loads === 2 && !(await note(o.p)), `${path}: it fetches its scripts again, loads once more, and starts`, JSON.stringify({ up, loads: o.p.loads, note: await note(o.p), said: o.p.said }));
+  chk(up && o.p.loads === 2 && !(await note(o.p)), `${path}${late(path, file)}: it fetches its scripts again, loads once more, and starts`, JSON.stringify({ up, loads: o.p.loads, note: await note(o.p), said: o.p.said }));
   await o.ctx.close();
 }
 
