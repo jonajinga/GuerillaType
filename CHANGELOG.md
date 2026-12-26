@@ -2,6 +2,10 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Keep the Fire's own sounds in Play together (2026-12-26)
+
+- Mends release 1038 before it goes out, so it has no entry of its own. The page made its sound player from the raid's and the tug's sounds only, so a night with friends had no scatter, no flare, no log lost, and no dawn. It now takes the sounds of every game in its list. `together` listens for one of the fire's own.
+
 ## Release 1047: other people stand whole (2026-12-26)
 
 - The first release of other people's bodies (`plans/gorilla-body.md`), in the places the coordinating session named: the public profile, the open duel, a duel's finish, a gift and the gift exchange, and a live race's lobby. **Nothing new is read or sent.** The body already came with the picture in every one of these answers (`looksByHandle`, release 986), and a live room's second look message carries it.

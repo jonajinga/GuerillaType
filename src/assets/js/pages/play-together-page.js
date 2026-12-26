@@ -337,7 +337,8 @@ $("tg-friends").addEventListener("click", async (e) => {
 paintStart();
 
 /* ---- sound ---- */
-const player = gamePlayer({ ...raid.sounds, ...tug.sounds }, prefs), music = gameMusic(prefs);
+/* The sounds of every game in the list, so a new game's play without a line here. */
+const player = gamePlayer(Object.assign({}, ...GAMES.map((g) => g.sounds)), prefs), music = gameMusic(prefs);
 /* One switch for the sounds and the music, as on a game's start screen. What it
    turned off it turns on again, and no more. */
 let turnedOff = null;

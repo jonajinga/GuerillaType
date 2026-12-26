@@ -134,10 +134,11 @@ else {
     }, root);
     (await cut("#tg-start")).forEach((x) => faults.add(x));
     await p.click("#tg-go");
-    const t0 = Date.now(), lairs = new Set(), fire = { dim: false, lit: false, logs: 99, waves: 0 }; let s = {}, n = 0;
+    const t0 = Date.now(), lairs = new Set(), heard = new Set(), fire = { dim: false, lit: false, logs: 99, waves: 0 }; let s = {}, n = 0;
     while (Date.now() - t0 < (game === "fire" ? 150000 : 100000)) {
       s = await p.evaluate(() => window.__ttRaid.snapshot());
       if (s.state === "end") break;
+      if (game === "fire") heard.add(await p.evaluate(() => window.__ttRaid.sounds().last));
       if (game === "tug" && s.room) lairs.add(s.art ? s.art.place : "none");
       if (game === "raid" && s.phase === "fight") lairs.add(s.art && s.art.lair === s.bossId ? "" : `${s.bossId} in ${s.art ? s.art.lair : "no lair"}`);
       let key = null;
@@ -167,6 +168,7 @@ else {
     if (game === "fire") {
       chk([...lairs].join() === "", `D. ${name}: the wood is painted and the keeper sits by the fire (games/fire-stage.js)`, [...lairs].join("; "));
       chk(fire.dim && fire.lit && fire.waves === 5, `D. ${name}: another side's creatures are dim among the trees and plain in the light, through five waves`, JSON.stringify(fire));
+      chk(heard.has("scatter") || heard.has("spark"), `D. ${name}: the fire's own sounds play here as they do in the game alone`, [...heard].join(" "));
       const card = await p.evaluate(() => ({ head: [...document.querySelectorAll("#tg-end-card thead th")].map((e) => e.textContent).join(), mine: Number((document.querySelector("#tg-end-card tbody td") || {}).textContent), big: document.getElementById("tg-end-big").textContent }));
       chk(card.head === "Seat,Scattered,For others,Logs lost" && card.mine > 20 && /logs? left|Wave \d of 5/.test(card.big), `D. ${name}: the end card says what each seat scattered, how many for others, and the logs its side cost`, JSON.stringify(card));
     } else if (game === "raid") chk([...lairs].join() === "", `D. ${name}: each boss is in its own painted lair (games/bout/)`, [...lairs].join("; "));
