@@ -548,7 +548,7 @@ for (const [name, url, buttons, last] of [["picture story", STORY, ["#story-go",
     if (!(raf99 <= P99_BUDGET_MS)) why.push(`frame callbacks p99 ${raf99.toFixed(2)} over ${P99_BUDGET_MS}`);
     if (looks.some((l) => l.reads >= 0.5)) why.push("the layout was read for a key");
     if (looks.some((l) => l.keys < 400 || l.timed < l.keys * 0.9)) why.push(`only ${r.timed} keys were timed`);
-    if (looks.some((l) => l.sets < 60)) why.push("the picture did not follow the words");
+    if (looks.some((l) => l.sets < 30 * buttons.length)) why.push("the picture did not follow the words");
     why.push(...looks.flatMap((l) => l.errors));
     const ok = !why.length;
     console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}, ${r.keys} keys: keydown p50=${r.p50.toFixed(2)} p99=${p99.toFixed(2)} ms (must be <= ${P99_BUDGET_MS})${ms3(looks.map((l) => l.p99))}, frame callbacks p99=${raf99.toFixed(2)} ms, layout reads ${r.reads.toFixed(2)}/key, ${r.sets} changes to the picture${ok ? "" : "  WHY: " + why.join("; ")}`);
