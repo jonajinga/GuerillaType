@@ -134,6 +134,7 @@ Built, each on a branch of its own from the release train, and joined by the coo
 | RC2, a visitor makes | Make a race with no account: a row with a scrambled mark of the visit, ten a day from a network, then the check | 1.3 s from the press to the room |
 | RC4, the open track | A Race now's text stays open 20 seconds to the next person near that speed; the earlier racer is on the later one's track by their own clock, named as here and begun earlier; no finish waits | Works in two browsers; migration 0131 |
 | RC3, the road, release 1046 | A live race is on Typing Race's painted stage: your car, the land going by at your own speed, every other racer on the same road in their own character, and a small car for each on a line of progress. On from the start, with a switch in Settings; the strip takes its place for a device that saves data, falls behind, or cannot load it | First key 21 to 25 ms with two cars or eight at four times slowdown, as the strip; a frame 16.7 ms; the text holds one place from the moment it shows |
+| RC3, three mends at the countdown, joined | The numeral stands on the road, in its open half, clear of the line of progress, in cream with a dark edge; on a phone the names stand under the text until Go; the first three cars stand apart at the line | Held at 320, 390, 820, and 1440, with two racers and with eight |
 | RC3, the sounds, built and waiting to be joined | Typing Race's own sounds on that road, unchanged: a note for each right key, the engine by your own speed, a few bars at your line. Under the games' switch, with a quiet switch beside Leave; nothing sounds before the first key | The typing page carries none of the code |
 
 RC2 is whole with the last row. What changed from the table above as it was built: the page behind the link took a migration (0129), which the table said RC2 would not need; a visitor's race has no open duel behind it, so the room's facts say so and the page offers Race now in place of the recorded duel; and the visitor's count is ten free and sixty in all, with the check between.
@@ -142,11 +143,20 @@ RC4 was built otherwise than section 5 and the table say. The later person does 
 
 RC3 was built as the table says, with these differences. One other racer is drawn in full from Go to the end, the first of the others, a person before a recording, and where every other is a recording, the one nearest your own average; the rest are still pictures in their true places, and nobody is swapped during a race. The cars' paints are chosen so that every pair stands apart to a person who does not tell red from green. On a phone the racers are named over the road until Go and not after; on a wide screen, beneath it. At the end the road gives way to the results.
 
-Not yet built of section 5: a visitor's Race now on the open track, and Asking. Asking has its board, on the private page: one press from a person's page, the friends list, and the end of a race; one line under the header for the one asked, never while they type; the Inbox as today; and nothing of it in a child's place. Three questions on it wait for an answer before it is built.
+Not yet built of section 5: a visitor's Race now on the open track.
+
+**Asking**, as decided by the coordinating session in the owner's place (December 26, 2026), written on `task/asking` and waiting for its gates:
+
+- One press from a person's page, the friends list (a friend who is online), and the end of a race. The one asked sees one line at the top of the page they are on, never during a run: the inbox's sentence, Join, and Not now. A polite status for a screen reader, and nothing takes the focus. Nothing of it in a child's place.
+- The words are the ones the site has: "<name> asks you to race now.", Join, Not now, Race, Race now. One sentence is new, "<name> cannot race now.", and it serves both for Not now and for a person who does not come within the ask's 90 seconds, so the asker never learns which.
+- A switch of its own, Tell me when someone asks me to race, on from the start, in Settings under Account.
+- The count that carries it is asked for sparingly, since each asking is a call to the service: once a minute, only in a tab in view where a key or a pointer has moved in the last five minutes; at once when a tab comes back into view; nothing on a page that holds a socket for a room or a race. The privacy page says so in one sentence.
+- One line at a time; one from a person in ten minutes, whatever was answered; Not now kept an hour. These are kept in the browser of the one asked. The service still takes a second ask, which reaches the inbox quietly, since Race again between two friends uses the same ask.
+- An ask in the inbox older than ten minutes offers Race, to ask back, in the place of Join.
 
 RC1's remainder is built: R is Race now, under the rule P keeps, and Live is said only of a race with a person in it. **The results card has no Race button: the key works on the card, and that is all** (the coordinating session in the owner's place, December 26, 2026). The card after ten words holds 32 words at 390 px and 33 at 1440, which are its ceilings exactly; it is full by design, a phone has Race one tab away on its bar, and a button that came on some cards and not others would be worse than none.
 
-Next, in order: Asking, once its questions are answered, and RC5 to RC9.
+Next, in order: Asking through its gates; the live gate split into two that run beside each other; a race in which one person ran only against recordings or pacers gives no place and is not a rated live race; the road's side of the site's pacers, when their session's change reaches the track; then RC5 to RC9.
 
 ## 7. What a cheat or an attacker would try
 
