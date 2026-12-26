@@ -806,9 +806,11 @@ button.trading-card:focus-visible{outline:2px solid var(--ring,var(--focus));out
 .od-stand{display:flex;justify-content:center;align-items:flex-end;gap:var(--space-2);width:100%;max-width:34rem;margin:var(--space-2) auto var(--space-4);--body-h:7.25rem}
 .od-stand__col{display:flex;flex-direction:column;align-items:center;flex:1 1 0;min-width:0;max-width:11rem}
 .od-stand__col[data-step="1"]{--body-h:8.25rem}
-.od-stand__who{display:flex;align-items:flex-end;justify-content:center;min-height:var(--body-h)}
-.od-stand__who > .disc{margin-bottom:var(--space-2)}
-.od-stand__name{max-width:100%;padding:var(--space-1) var(--space-1) var(--space-2);font-size:var(--fs-200);font-weight:var(--fw-semibold);line-height:1.25;text-align:center;overflow-wrap:anywhere}
+.od-stand__who{display:flex;align-items:flex-end;justify-content:center;min-height:var(--body-h);padding-bottom:var(--space-2)}
+/* On a phone a codename would break in its middle over a step this
+   narrow; the list just under the stand names everyone, so the name
+   stands here from 768 px. */
+.od-stand__name{display:none;max-width:100%;padding:var(--space-1) var(--space-1) var(--space-2);font-size:var(--fs-200);font-weight:var(--fw-semibold);line-height:1.25;text-align:center;overflow-wrap:anywhere}
 .od-stand__step{display:grid;place-items:start center;width:100%;padding-top:var(--space-2);border-radius:12px 12px 0 0;background:var(--bg-1);box-shadow:inset 0 2px 0 color-mix(in srgb, var(--fg-0) 12%, transparent);height:2.75rem}
 .od-stand__col[data-step="1"] .od-stand__step{height:5.5rem}
 .od-stand__col[data-step="2"] .od-stand__step{height:4rem}
@@ -817,6 +819,7 @@ button.trading-card:focus-visible{outline:2px solid var(--ring,var(--focus));out
 .od-stand__col[data-step="2"] .od-stand__n{background:var(--fg-2)}
 @media (min-width:768px){
   .od-stand{--body-h:10rem;gap:var(--space-3)}
+  .od-stand__name{display:block}
   .od-stand__col[data-step="1"]{--body-h:11.5rem}
 }
 
