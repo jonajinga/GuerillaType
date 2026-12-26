@@ -2,6 +2,10 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba-earth-sea: a pelican, a float, and a very long line (2026-12-26)
+
+- The sixth and last unit of The Earth, The sea, for age 11 and up (art/stories/ocean.mjs, art/subjects/earth-sea.mjs). Twelve lines, six terms, and six questions, from sixteen pages of two public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-ocean.md). An orange line is followed down to the deepest known place, and its float is followed on the waves and the tide. The two cuts through the sea are at one scale of depth. The shore, the tide, and the full Moon agree with the Sun, the Earth, and the Moon of the line before. The Earth has all its six units.
+
 ## Release tba-earth-weather: a donkey, a washing line, and one red sock (2026-12-26)
 
 - The fifth unit of The Earth, Weather, for age 11 and up (art/stories/weather.mjs, art/subjects/earth-weather.mjs). Twelve lines, six terms, and six questions, from eight pages of three public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-weather.md). One red sock shows the wind through a day in which a cold front goes by. Left is northwest in every picture of the hill, so the wind blows it one way before the front and the other way after.
