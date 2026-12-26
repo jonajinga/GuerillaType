@@ -264,6 +264,30 @@ console.log("\nE. the end of a run, before its parts have come");
   }
 }
 
+console.log("\nF. a run of its own kind asks for its own part, and no other run does");
+if (want("kinds")) {
+  const PARTS = ["puzzle-run", "dictation-run", "endurance-run"], { ctx, p, errors } = await open();
+  let asked = [], cut = false;
+  await p.route(new RegExp(`/pages/(${PARTS.join("|")})\\.js`), (r) => { asked.push(/([a-z]+-run)\.js/.exec(r.request().url())[1]); return cut ? r.abort() : r.continue(); });
+  for (const [name, url, part, see] of [
+    ["the timed test", "/", null, "#tt-text .tt-char"],
+    ["a quote", "/practice/?mode=quote", null, "#tt-text .tt-char"],
+    ["mental math", "/practice/?mode=math", "puzzle-run", ".tt-puzzle__item"],
+    ["a proverb", "/practice/?mode=proverb", "puzzle-run", "#tt-text .tt-char"],
+    ["a dictation", "/practice/?mode=quote&dictation=1", "dictation-run", "html[data-dictation]"],
+    ["an endurance run", "/practice/?mode=time&duration=1800&endurance=1", "endurance-run", "html[data-endurance]"],
+  ]) {
+    asked = []; await p.goto(B + url, { waitUntil: "load" });
+    const seen = await p.waitForFunction((q) => window.__ttBooted && window.__tt && window.__tt.target && document.querySelector(q), see, { timeout: 30000 }).then(() => true, () => false);
+    await p.waitForTimeout(1500);
+    chk(seen && [...new Set(asked)].join() === (part || ""), `kinds, ${name}: ${part ? "its own part and no other" : "none of the three"}`, JSON.stringify([seen, asked]));
+  }
+  chk(!errors.length, "kinds: no page error", errors.join(" | "));
+  cut = true; await p.goto(`${B}/practice/?mode=proverb`, { waitUntil: "load" });
+  chk(await p.waitForFunction(() => /did not load/.test(document.body.innerText), null, { timeout: 15000 }).then(() => true, () => false), "kinds: a puzzle whose part cannot come says so");
+  await ctx.close();
+}
+
 await browser.close();
 server.kill();
 console.log(`\n${pass} passed, ${fail} failed`);

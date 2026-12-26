@@ -2,6 +2,12 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba (front page, step 2): puzzles, dictation, and endurance come when asked for (2026-12-26)
+
+- `pages/puzzle-run.js`, `dictation-run.js`, and `endurance-run.js` are asked for by the address that names them, before its first text, and by no other run: 228 scripts in place of 234 (`plans/front-page-speed.md`, step 2). Speech stays: the test reader is there for every screen reader, and the rest shares its files.
+- `boot()` asks again for the puzzles' part if a change without a new page ends on a puzzle. If it cannot come, the page says so in the words it has.
+- Gate: `first-load`, section F.
+
 ## Release 1065: the two of a duel by name, and first load under its ceiling (2026-12-26)
 
 - **First load.** The typing page reached 284 files where the ceiling is 282. The cause was one import: `share/share.js`, which every page loads, took `myBodyValue` from `social/my-picture.js` for the shared picture's body, and that module brought `og/picture.js` and `og/characters.js` with it. The value is one short field of the open profile, so `social/worn.js`, already in every first load, now gives it as `ownBody`, and `share.js` reads it there. Three files leave the first load: `first-load` passes in both builds.
