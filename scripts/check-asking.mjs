@@ -111,11 +111,15 @@ try {
   const inInbox = !!(kept.body && Array.isArray(kept.body.notices) && kept.body.notices.some((n) => n.kind === "live_duel" && n.from === A.handle));
   chk(!again && inInbox, "a second ask from that person raises no line, and reaches the inbox", JSON.stringify({ again, inInbox }));
 
-  /* During a run: the line's own memory of this person is cleared, as if an hour had passed. */
+  /* During a run. The ask before this one is let grow stale first, and
+     the line's own memory of this person is cleared, as if an hour had
+     passed. */
+  await B.p.waitForTimeout(25000);
   await B.p.evaluate(() => { localStorage.removeItem("gt:ask-line"); });
   await B.p.goto(BASE + "/library/", { waitUntil: "load" });
   await B.p.waitForSelector(".ask-line", { state: "attached", timeout: 15000 }).catch(() => {});
   await B.p.waitForTimeout(1500);
+  const stale = await line(B.p);
   await B.p.evaluate(() => document.body.setAttribute("data-running", ""));
   const counts = [];
   B.p.on("request", (r) => { if (/\/inbox\/count/.test(r.url())) counts.push(Date.now()); });
@@ -125,14 +129,14 @@ try {
   const askedInRun = counts.length;
   await B.p.evaluate(() => document.body.removeAttribute("data-running"));
   const after = await shown(B.p, 35000);
-  chk(!during && askedInRun === 0 && after, "during a run nothing shows and the service is asked nothing; when the run ends the line shows", JSON.stringify({ during, askedInRun, after }));
+  chk(!!stale && stale.hidden && !during && askedInRun === 0 && after, "an ask older than 90 seconds raises no line; during a run nothing shows and the service is asked nothing; when the run ends the line shows", JSON.stringify({ stale: stale && stale.hidden, during, askedInRun, after }));
 
   await B.p.evaluate(async () => { const m = await import("/assets/js/util/pref-write.js"); m.writePreference("raceAskLine", false); });
   await B.p.goto(BASE + "/library/", { waitUntil: "load" });
   await B.p.waitForTimeout(2500);
   chk(!(await B.p.$(".ask-line")), "with Tell me when someone asks me to race off, there is no line and no place for one");
-  const sw = await B.p.goto(BASE + "/settings/account/", { waitUntil: "load" }).then(() => B.p.evaluate(() => { const x = document.getElementById("pref-raceAskLine"), lab = x && (document.querySelector('label[for="pref-raceAskLine"]') || x.closest("label") || x.closest(".glist__row")); return x ? { on: x.checked ?? x.getAttribute("aria-checked"), label: lab ? lab.textContent.replace(/\s+/g, " ").trim() : "" } : null; }));
-  chk(!!sw && /Tell me when someone asks me to race/.test(sw.label) && (sw.on === false || sw.on === "false"), "the switch stands in Settings under Account, by its name, and shows what was chosen", JSON.stringify(sw));
+  const sw = await B.p.goto(BASE + "/settings/account/", { waitUntil: "load" }).then(() => B.p.waitForTimeout(2000)).then(() => B.p.evaluate(() => { const x = document.getElementById("pref-raceAskLine"), lab = x && document.getElementById(x.getAttribute("aria-labelledby")); return x ? { on: x.checked, label: lab ? lab.textContent.replace(/\s+/g, " ").trim() : "" } : null; }));
+  chk(!!sw && /Tell me when someone asks me to race/.test(sw.label) && sw.on === false, "the switch stands in Settings under Account, by its name, and shows what was chosen", JSON.stringify(sw));
 
   await A.p.goto(BASE + "/library/", { waitUntil: "load" });
   await A.p.waitForTimeout(2500);
@@ -151,7 +155,7 @@ try {
 console.log("\nC. By its own lines");
 {
   const al = read("src/assets/js/social/ask-line.js"), ib = read("src/assets/js/pages/inbox-page.js"), rt = read("workers/api/src/live/routes.ts"), mn = read("src/assets/js/main.js");
-  chk(/if \(!uid \|\| !main \|\| childsPlace\(\) \|\| OWN_PAGES\.has\(document\.body\.dataset\.page\)\) return;/.test(al) && /hasAttribute\("data-signed-in"\)\) \{[\s\S]{0,400}ask-line\.js/.test(mn), "never signed out, never in a child's place, and never on the pages that show an ask themselves");
+  chk(/if \(!uid \|\| !main \|\| childsPlace\(\) \|\| OWN_PAGES\.has\(document\.body\.dataset\.page\) \|\| /.test(al) && /hasAttribute\("data-signed-in"\)\) \{[\s\S]{0,400}ask-line\.js/.test(mn), "never signed out, never in a child's place, and never on the pages that show an ask themselves");
   chk(/NOT_NOW_MS = 60 \* 60_000/.test(al) && /ONCE_MS = 10 \* 60_000/.test(al) && /keep\(ask\.from, Date\.now\(\) \+ ONCE_MS\)/.test(al) && /keep\(ask\.from, Date\.now\(\) \+ NOT_NOW_MS\)/.test(al) && /if \(shown \|\| quiet\(ask\.from\)\) return;/.test(al), "one line at a time, one from a person in ten minutes whatever was answered, and Not now kept an hour");
   chk(/if \(document\.hidden \|\| running\(\) \|\| shown \|\| now - touched > HERE_MS \|\| now - asked < \(back \? FLOOR_MS : EVERY_MS - 2000\)\) return;/.test(al) && /EVERY_MS = 60_000/.test(al) && /HERE_MS = 5 \* 60_000/.test(al) && /FRESH_MS = 90_000/.test(al) && /\[\?&\]\(live\|room\|watch\)=/.test(al), "the service is asked once a minute at most, for a person who is there, never out of view, during a run, or on a page that holds a room; and an ask stands 90 seconds");
   chk(/at most once every two minutes, or once a minute while the tab is in view, a key or a pointer has moved in the last five minutes, and Tell me when someone asks me to race is on/.test(read("src/privacy.md")) && /Tell me when someone asks me to race, in Settings under Account, turns that off/.test(read("src/privacy.md")), "the privacy page says how often the count is asked for, in one sentence, and how to turn the line off");
