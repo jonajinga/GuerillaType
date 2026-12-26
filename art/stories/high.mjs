@@ -66,7 +66,7 @@ ${S}.is-still *{transition:none!important;animation:none!important}
 ${S} g[class]{transition:opacity .3s}
 :is(${ids.map((n) => `.hl-a${n},.hl-w${n}`).join()},.hl-swing,.hl-hand,.hl-letters,.hl-lit,.hl-one,.hl-two,.hl-steps,.hl-h1,.hl-h2,.hl-whole,.hl-oct,.hl-way,.hl-tunes){opacity:0}
 ${ids.map((n) => on("at", [n], `:is(.hl-a${n},.hl-w${n})`, SHOW)).join("")}${on("at", ids.slice(1), ".hl-hand", SHOW)}
-${S} .hl-hand{transition:transform .5s ease-in-out,opacity .3s;transform:translate(${r1(X("E4"))}px,${TOP}px)}${ids.slice(1).map((n) => on("at", [n], ".hl-hand", `transform:translate(${r1(X(AT[n]))}px,${TOP}px)`)).join("")}
+${S} g.hl-hand{transition:transform .5s ease-in-out,opacity .3s;transform:translate(${r1(X("E4"))}px,${TOP}px)}${ids.slice(1).map((n) => on("at", [n], ".hl-hand", `transform:translate(${r1(X(AT[n]))}px,${TOP}px)`)).join("")}
 ${on("pluck", [1], ".hl-swing", SHOW)}${on("pluck", [1], ".hl-still", HIDE)}${on("line", [1], ".hl-one", SHOW)}${on("line", [2], ".hl-two", SHOW)}
 ${on("marks", [1, 2], ".hl-letters", SHOW)}${on("marks", [2], ".hl-lit", SHOW)}
 ${on("steps", [1, 2, 3, 4, 5, 6], ".hl-steps", SHOW)}${on("steps", [1, 2, 3], ".hl-h1", SHOW)}${on("steps", [2, 3], ".hl-h2", SHOW)}${on("steps", [3], ".hl-whole", SHOW)}${on("steps", [4], ".hl-oct", SHOW)}${on("steps", [5], ".hl-way", SHOW)}${on("tune", [1], ".hl-tunes", SHOW)}${on("tune", [1], ".hl-waves", HIDE)}

@@ -64,6 +64,7 @@ import { getLayout, keyCellFor } from "../src/assets/js/engine/layouts.js";
 import { keyFor } from "../src/assets/js/engine/plain-keys.js";
 import { chromium } from "./lib/gate-browser.mjs";
 import { ownKeyboard } from "./lib/own-keyboard.mjs";
+import { holdScript } from "./lib/hold-script.mjs";
 
 const BASE = (process.env.BASE_URL || "http://127.0.0.1:8765").replace(/\/$/, "");
 const PAGES = ["/", "/privacy/", "/practice/", "/settings/"];
@@ -390,7 +391,8 @@ try {
     const look = async (held) => {
       const ctx = await browser.newContext({ viewport, hasTouch: viewport.width < 768, serviceWorkers: "block" });
       const p = await ctx.newPage();
-      if (held) await p.route(/\/assets\/js\/pages\/practice-boot\.js/, (r) => r.abort());
+      /* Held, not failed: a script of ours that fails sets the page's recovery off, which loads the page again (lib/hold-script.mjs). */
+      if (held) await holdScript(p, /\/assets\/js\/pages\/practice-boot\.js/);
       await p.goto(BASE + "/", { waitUntil: "load" });
       await p.waitForSelector("#tt-text .tt-char", { timeout: 15000 });
       if (!held) await p.waitForFunction(() => window.__tt && window.__tt.renderer, null, { timeout: 15000 });

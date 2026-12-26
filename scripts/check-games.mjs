@@ -76,7 +76,8 @@
                           and pages (J, and How to play in the guide)
      check-games-sky      storm, stars and skyline
      check-games-more     golf, ciphers, fireworks, fire, starbystar,
-                          worldbyworld, crew and comingtolight
+                          worldbyworld, offtheearth, crew and
+                          comingtolight
      check-games-frames   frames (I), which times frames and runs alone
 
    A game's part is A to F and K for that game, in every mode and view.
@@ -89,6 +90,7 @@
           (and games-words, games-sky, games-more, games-frames;
           GAMES=catch,race on any of them runs those games only) */
 import { fastest, inTime, lateness, sharpLines } from "./lib/stage-flash.mjs";
+import { judging, leave } from "./lib/yardstick.mjs";
 import { readFileSync, readdirSync } from "node:fs";
 import { chromium, THIRD_PARTY_HOSTS } from "./lib/gate-browser.mjs";
 import sharp from "sharp";
@@ -97,17 +99,18 @@ import { GUIDE_ALL, guideHrefAt } from "./lib/guide/addresses.mjs";
 
 const B = (process.env.BASE_URL || "http://127.0.0.1:8765").replace(/\/$/, "");
 /* The games whose score is a speed, so the card has no second one. */
-const bySpeed = (g, mode) => g.id === "race" || (g.id === "starbystar" && ["figure", "daily"].includes(mode)) || g.id === "worldbyworld" || g.id === "comingtolight";
+const bySpeed = (g, mode) => g.id === "race" || (g.id === "starbystar" && ["figure", "daily"].includes(mode)) || g.id === "worldbyworld" || g.id === "offtheearth" || g.id === "comingtolight";
 /* The guide's ids, for the information button on each start screen. */
 /* A game's article. One written since the guide was split into pages is
    in no table of old addresses: its address is its own page. */
-const NEW_ARTICLES = new Set(["fireworks", "keep-the-fire", "star-by-star", "world-by-world", "all-hands", "coming-to-light"]);
+const NEW_ARTICLES = new Set(["fireworks", "keep-the-fire", "star-by-star", "world-by-world", "off-the-earth", "all-hands", "coming-to-light"]);
 const articleOf = async (id) => (NEW_ARTICLES.has(id) ? `/guide/${id}/` : guideHrefAt(id, B));
 const guideIds = new Set([...(await (await fetch(B + GUIDE_ALL)).text()).matchAll(/\sid="?([\w-]+)/g)].map((m) => m[1]));
 /* The parts this gate takes, when no other gate has named its own. */
 process.env.GAMES_PARTS ||= "catch, boss";
 let pass = 0, fail = 0;
 const chk = (ok, name, detail = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${detail !== "" ? "  " + String(detail).slice(0, 260) : ""}`); ok ? pass++ : fail++; };
+const timed = judging(chk);
 
 const ALL_GAMES = [
   { id: "catch", url: "/practice/game/", modes: [["classic", "catch-classic-90"], ["sprint", "catch-sprint"], ["defuse", "catch-defuse-90"], ["classic-endless", "catch-classic"], ["defuse-endless", "catch-defuse"]] },
@@ -141,6 +144,9 @@ const ALL_GAMES = [
   /* World by World (plans/worlds.md); its own gate is
      check-world-by-world.mjs. */
   { id: "worldbyworld", url: "/practice/world-by-world/", modes: [["world", "worldbyworld-world"]], quit: true },
+  /* Off the Earth (plans/off-the-earth.md); its own gate is
+     check-off-the-earth.mjs. */
+  { id: "offtheearth", url: "/practice/off-the-earth/", modes: [["chapter", "offtheearth-chapter"]], quit: true },
   /* All Hands (plans/crew-game.md); its own gate is check-crew.mjs. A run
      of five legs takes six minutes. */
   { id: "crew", url: "/practice/all-hands/", modes: [["mail", "crew-mail"]], quit: true, rate: 4 },
@@ -910,7 +916,7 @@ if (has("pages")) {
     icons: document.querySelectorAll(".game-grid .icon").length,
   }));
   const GAMES = (await import("../src/_data/games.js")).default;
-  chk(j.cards.join() === GAMES.map((g) => g.id).join() && j.cards.join() === "catch,race,boss,storm,stars,golf,skyline,ciphers,fireworks,fire,starbystar,worldbyworld,crew,comingtolight" && j.links.join() === GAMES.map((g) => g.url).join() && j.inside === 0 && !j.retired && !j.overflowX, "J. every game, in the games' own order; each tile one link to its game, and nothing else to press in the grid; no retired game", JSON.stringify(j));
+  chk(j.cards.join() === GAMES.map((g) => g.id).join() && j.cards.join() === "catch,race,boss,storm,stars,golf,skyline,ciphers,fireworks,fire,starbystar,worldbyworld,offtheearth,crew,comingtolight" && j.links.join() === GAMES.map((g) => g.url).join() && j.inside === 0 && !j.retired && !j.overflowX, "J. every game, in the games' own order; each tile one link to its game, and nothing else to press in the grid; no retired game", JSON.stringify(j));
   /* The page no longer links each mode, so the search does. */
   const found = JSON.parse(await (await fetch(B + "/data/search-pages.json")).text()).pages.map((x) => x.url);
   const unfound = GAMES.flatMap((g) => g.modes.slice(1).map((m) => `${g.url}?mode=${m.id}`)).filter((u) => !found.includes(u));
@@ -936,7 +942,7 @@ if (has("pages")) {
   const { ctx, p } = await newPage(VIEWS[0]);
   await p.goto(B + GUIDE_ALL, { waitUntil: "load" });
   await p.waitForTimeout(300);
-  const shut = await p.evaluate(() => ["catch-the-word", "typing-race", "boss-battle", "punctuation-storm", "star-shooter", "typing-golf", "skyline-guard", "ciphers", "fireworks", "keep-the-fire", "star-by-star", "world-by-world", "all-hands", "coming-to-light"].map((id) => { const h = document.getElementById(id), d = h && h.nextElementSibling; return !!(d && d.matches("p") && d.textContent.trim().length > 40); }));
+  const shut = await p.evaluate(() => ["catch-the-word", "typing-race", "boss-battle", "punctuation-storm", "star-shooter", "typing-golf", "skyline-guard", "ciphers", "fireworks", "keep-the-fire", "star-by-star", "world-by-world", "off-the-earth", "all-hands", "coming-to-light"].map((id) => { const h = document.getElementById(id), d = h && h.nextElementSibling; return !!(d && d.matches("p") && d.textContent.trim().length > 40); }));
   await p.goto(B + GUIDE_ALL + "#typing-race", { waitUntil: "load" });
   await p.waitForTimeout(900);
   const opened = await p.evaluate(() => { const h = document.getElementById("typing-race"); const r = h.getBoundingClientRect(); return { top: Math.round(r.top) }; });
@@ -1009,6 +1015,7 @@ const TARGETS = { catch: [".gx-fall", 1], storm: [".gx-fall", 2], boss: [".gx-bl
   /* Star by Star: the letters of the line under the sky. */
   starbystar: [".gx-sbs__w i:not(.is-cur):not(.is-gap)", 2],
   worldbyworld: [".gx-sbs__w i:not(.is-cur):not(.is-gap)", 2],
+  offtheearth: [".gx-sbs__w i:not(.is-cur):not(.is-gap)", 2],
   comingtolight: [".gx-sbs__w i:not(.is-cur):not(.is-gap)", 2],
   /* Ciphers: the cipher letters, the puzzle itself. The key is drawn anew
      each round, so the sentence set below holds all 26 letters, and with
@@ -1107,14 +1114,14 @@ if (has("catch")) {
    since they are measured alone. */
 if (has("frames")) {
   const r = await lateness(browser, B + "/practice/game/");
-  chk(r.keys > 15 && inTime(r, 50), "I. catch: at 390 by 500, slowed four times, a key is seen in time", JSON.stringify(r));
+  timed(r.keys > 15 && inTime(r, 50), "I. catch: at 390 by 500, slowed four times, a key is seen in time", JSON.stringify(r), r.reads);
   /* The same on a screen with three pixels to the point, and how sharp the
      stage is there: the cart and its rider were once drawn at 1.2. */
   const s3 = await lateness(browser, B + "/practice/game/", { dots: 3 });
-  chk(s3.keys > 15 && inTime(s3, 50), "I. catch: and at three pixels to the point", JSON.stringify(s3));
+  timed(s3.keys > 15 && inTime(s3, 50), "I. catch: and at three pixels to the point", JSON.stringify(s3), s3.reads);
   for (const [ok, what, r2] of await sharpLines(browser, B + "/practice/game/")) chk(ok, `I. catch: ${what}`, JSON.stringify(r2));
 }
 
 await browser.close();
 console.log(`\n${pass} passed, ${fail} failed`);
-process.exit(fail ? 1 : 0);
+leave(fail, timed.owed);

@@ -129,6 +129,22 @@ console.log("\n4. One call");
     figs = figs && same(a.svg, b.svg) && a.box.join() === b.box.join() && JSON.stringify(a.points) === JSON.stringify(b.points);
   }
   chk(figs, "on the figure it draws what the games' figure draws, in each view and pose");
+  /* A stage asks for the person's own body with frame: true, and the look's
+     body is the frame; dark is the stage's to say. */
+  {
+    const o = { surface: "figure", view: "front", size: 300 }, eq = (x, y) => !!x && !!y && same(x.svg, y.svg) && x.box.join() === y.box.join();
+    let framed = true;
+    for (const dark of [false, true]) {
+      const a = drawLook(artOf, look, { ...o, frame: true, dark }), b = figureSvgWith(headOf, { ...p, view: "front", size: 300, frame: BODY, dark });
+      framed = framed && eq(a, b) && a.grow === b.grow;
+    }
+    const lit = drawLook(artOf, look, { ...o, frame: true, dark: false }), night = drawLook(artOf, look, { ...o, frame: true, dark: true }), bare = drawLook(artOf, look, o);
+    chk(framed && !same(lit.svg, bare.svg), "a figure asked for its frame is drawn in the look's own body, as the games' figure draws that body");
+    chk(!same(lit.svg, night.svg), "and the stage says whether its ground is dark: the call does not choose");
+    chk(eq(drawLook(artOf, { pic: look.pic, worn: look.worn }, { ...o, frame: true }), figureSvgWith(headOf, { ...p, view: "front", size: 300, frame: "" })) && !same(drawLook(artOf, { pic: look.pic, worn: look.worn }, { ...o, frame: true }).svg, lit.svg), "a look with no body stands in the same frame as the plain body");
+    const other = bodyId({ build: BUILD_IDS[0], coat: Object.keys(COATS)[1] });
+    chk(eq(drawLook(artOf, look, { ...o, frame: other }), figureSvgWith(headOf, { ...p, view: "front", size: 300, frame: other })) && !same(drawLook(artOf, look, { ...o, frame: other }).svg, lit.svg), "and a frame given as a value stands as given");
+  }
 }
 
 console.log("\n4b. No second way of drawing a person");

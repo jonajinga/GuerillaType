@@ -289,6 +289,10 @@ Release 2 shipped as release 973. With it a person's round picture stood in the 
 - **Link cards and shared runs.** A shared run names its picture in its link, which carries no body, so the card and the page it opens draw the head in ink.
 - **The camp at the foot, the artisan key, and the games' figures** still draw the head in ink; the camp is its own session's to change.
 
+### Keep the Fire with friends waits on the side view (December 26, 2026)
+
+At a fire kept by several people each seat's own character sits by the fire (`games/fire-stage.js`, `keepers`). A person's own body there is written and held back behind one line, `BODIES` in `games/fire.js` (the coordinating session, in the owner's place): the figure draws a body from the front only, and a person who changed coat, build and posture as they turned would look like two people. When the figure draws the body from the side and the back, that line turns it on **for every seat and for the player at the same time**, so nobody at one fire is drawn two ways. The stage already takes the framed figure at the sitters' size, with `dark: true`, and gives a pale coat a third of the fire's warm light.
+
 ## 12. The making of it
 
 Four steps, named, with pictures in place of every other word: **Character** (six figures), **Build** (six figures of that character), **Shape** (five sliders and the kind's own choice), **Look** (the coats as swatches and the stance as four small figures). On a phone they are four tabs, and the figure stays in view while a slider moves; on a computer all four stand beside the figure. Clothing is not in the maker: it is worn from the place the site already has for what is worn, so that one thing is worn from one place.

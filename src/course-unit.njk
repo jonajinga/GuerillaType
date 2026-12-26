@@ -97,7 +97,7 @@ hidePageHeader: true
 
     <section class="story__end" id="story-end" aria-labelledby="story-end-title" hidden>
       <h2 class="story__title" id="story-end-title" tabindex="-1">Done</h2>
-      {% set look = "Look at again" %}{% include "partials/story-last.njk" %}
+      {% set look = "Look at again" %}{% set hear = true %}{% include "partials/story-last.njk" %}
       <section class="story-look" id="unit-known" aria-labelledby="unit-known-title" hidden>
         <h3 class="story-look__title" id="unit-known-title">Known</h3>
         <ul class="unit-known" id="unit-known-list"></ul>

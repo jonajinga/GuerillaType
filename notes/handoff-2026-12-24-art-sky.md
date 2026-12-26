@@ -25,10 +25,11 @@ Branch `task/art-sky`, level with `task/train-16` at release 931. The brief is `
 
 - Star Shooter is as sharp as the screen (December 26, 2026): layers on a quick device, one opaque sheet on a slow one, at 2 and then at 1.5. `window.__ttSlowShow = 4` holds the slow state, for counting flashes. Skyline Guard's sharpness is the word games' session's.
 - Light added on a layer of its own also makes the layer more solid, and hides what lies behind it. Lay a glow over, a little stronger.
+- Star by Star is as sharp as the screen (December 26, 2026), on canvases of their own size. Look for what is dear by taking one part away at a time, on a slowed machine: here it was the hill alone, then an empty sky wiped in every frame. A key's time counts only from the key to a frame that was drawn; a skipped frame looks quick and shows nothing.
+- World by World is as sharp as the screen (December 26, 2026), with the long way out and the walks on the Moon. The pictures of the ground have 1,200 pixels, too few for a wide screen; larger ones are the constellation session's to paint. `scenery/pane.js` is the small canvas both games are made of. On a slow device the making of a world's pictures cost more than the drawing of its sky: look at when work is done, and not only at how much.
 
 ## Open
 
 - The start screen's shared part is the race's and the bouts'. One line in `game.css` is this branch's: a game with exactly two modes shows them in two columns on a phone.
-- Release 932 on this branch mends the race's end card on a phone, and has still to join the train.
 - Nobody has listened to the sounds, played on a real phone, or gone through either game by hand with a screen reader.
 - Several players in Guard: the stage takes any list of words, but it draws one launcher.

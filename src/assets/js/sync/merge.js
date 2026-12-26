@@ -1844,6 +1844,7 @@ function mergeGameStats(a, b) {
     ...(a.fireworks || b.fireworks ? { fireworks: mergeFireworks(a.fireworks, b.fireworks) } : {}),
     ...(a.starbystar || b.starbystar ? { starbystar: mergeFound(a.starbystar, b.starbystar) } : {}),
     ...(a.worldbyworld || b.worldbyworld ? { worldbyworld: mergeFound(a.worldbyworld, b.worldbyworld) } : {}),
+    ...(a.offtheearth || b.offtheearth ? { offtheearth: mergeFound(a.offtheearth, b.offtheearth) } : {}),
     ...(a.comingtolight || b.comingtolight ? { comingtolight: mergeFound(a.comingtolight, b.comingtolight) } : {}),
   };
 }

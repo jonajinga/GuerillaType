@@ -30,6 +30,12 @@ export function netRoom({ code, url, pace, storage = null, Sock = WebSocket }) {
   let ws = null, status = "connecting", wanted = true, tries = 0, down = 0, timer = 0, syncing = 0, token = null, best = null, info = null, st = null, why = "", hear = null, heardAt = 0, askedAt = 0, opening = 0;
   try { token = storage && storage.getItem(key); } catch { /* none kept */ }
   const fire = (name, x) => (fns[name] || []).forEach((fn) => fn(x));
+  /* Where a person's look is remembered, asked for as the room is made, so
+     it is there before the first message; in a page only, since the rules
+     of a room are also run where there is no page. A page has these loaded
+     already, for its own pictures. */
+  const noting = typeof document === "undefined" ? null : Promise.all([import("../social/name-flags.js"), import("../social/worn.js")]);
+  if (noting) noting.catch(() => {});
   const set = (s) => { if (s !== status) { status = s; fire("status", s); } };
   const write = (m) => { if (!ws || ws.readyState !== 1) return false; try { ws.send(JSON.stringify(m)); return true; } catch { return false; } };
 
@@ -45,6 +51,12 @@ export function netRoom({ code, url, pace, storage = null, Sock = WebSocket }) {
     if (m.t === "sync") {
       const back = Date.now(), rtt = back - m.c;
       if (rtt >= 0 && rtt < 10_000 && (!best || rtt < best.rtt)) best = { rtt, offset: m.s + rtt / 2 - back };
+      return;
+    }
+    if (m.t === "look") {
+      /* Remembered where every place reads a person's look (social/worn.js), so whoever draws a seat finds it there. */
+      if (noting) noting.then(([flags, worn]) => { flags.noteFlags(m.list); worn.noteWorn(m.list); }).catch(() => { /* the seats show without them */ });
+      fire("look", m);
       return;
     }
     if (m.t === "room") {

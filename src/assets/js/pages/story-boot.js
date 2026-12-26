@@ -45,7 +45,7 @@ const prefs = () => (getActive() || {}).preferences || {};
 
 let unit = null;                             // a unit of a subject: pages/unit-boot.js
 let story = null, scene = null, player = null, tell = null, reader = null, sounds = null, book = null, reached = 0;
-let last = null, presses = [], saving = null, tune = null;      // the last page; each press of this run; story/save-run.js
+let last = null, presses = [], saving = null, tune = null, hear = null;      // the last page; each press of this run; story/save-run.js; the button of story/hear-round.js
 
 /* ---- the person's choices ---- */
 function paintView() {
@@ -60,7 +60,7 @@ for (const b of root.querySelectorAll("[data-story-view]")) b.addEventListener("
 function readyTune() {
   if (!story || !story.tune || tune || !sounds.on) return;
   tune = import("../story/tune.js").then((m) => m.createTune(story, sounds)).catch((err) => { console.warn("[story] the tune did not load", err); return null; });
-  tune.then((t) => { tune = t; });
+  tune.then((t) => { tune = t; if (hear) hear(); });
 }
 
 /* The games' player and volume, with a switch of the stories' own. Mute
@@ -70,6 +70,7 @@ function paintSound() {
   const on = !!sounds && sounds.on;
   $("story-sound").setAttribute("aria-pressed", String(on));
   $("story-sound-icon").innerHTML = icon(on ? "volume-2" : "volume-x");
+  if (hear) hear();
 }
 $("story-sound").addEventListener("click", () => {
   if (!sounds) return;
@@ -329,6 +330,7 @@ async function boot() {
   if (data.unit) unit = (await import("./unit-boot.js")).openUnit({ root, unit: data.unit, story, scene, go, last, full, whole: story.cover });
   else if (data.next) { $("story-on").textContent = `Next: ${data.next.title}`; $("story-on").href = data.next.href; $("story-on").hidden = false; }
   else if (!book) $("story-all").classList.add("btn--primary");
+  if (unit && story.tune && story.tune.round) import("../story/hear-round.js").then((m) => { hear = m.mountHear({ button: $("unit-hear"), story, scene, whole: { ...full, names: "on" }, tune: () => (tune && tune.word ? tune : null), sounds }); }).catch((err) => console.warn("[story] the round has no button", err));
   $("story-go").disabled = false;
   root.dataset.ready = "";
 }

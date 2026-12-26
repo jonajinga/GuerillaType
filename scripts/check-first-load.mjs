@@ -20,12 +20,22 @@
      D. With accounts on: a ranked run shows no words before Start, so
         there is nothing to type too early.
 
+     E. The end of a run comes after the page (pages/practice-end.js). A run
+        that ends first shows its figures at once, and when the rest has come
+        nothing has moved: the first run, a new best, and an ordinary one, on
+        a phone and a computer. With the line cut after the last key the run
+        is kept, and the next page that opens records it, whole: its place in
+        the history, its keys, its achievements, its coins, and its replay,
+        the same as a run that was not cut, and once, however often a page
+        opens, and in how many tabs. Two runs in a row are two; a run typed
+        yesterday counts for yesterday.
+
    When the engine starts is printed and not judged, since it goes by the
    machine as much as by the page.
 
    Usage: node scripts/check-first-load.mjs     (it serves _site itself)
      PORT=8790       its port
-     FL_ONLY=quote   only the cases of B, C, and D whose name has this in it
+     FL_ONLY=quote   only the cases of B, C, D, and E whose name has this in it
      FL_TRY=1        A prints its count and judges nothing */
 import { spawn } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
@@ -134,6 +144,8 @@ const cases = [
   ["timed test, phone", "/", { phone: true }, { gap: 150, slips: true }],
   ["timed test, computer", "/", {}, { gap: 60 }],
   ["quote", "/practice/?mode=quote", {}, {}],
+  ["lesson 1", "/practice/?lesson=1", { phone: true }, { gap: 150 }],
+  ["lesson 5", "/practice/?lesson=5", {}, {}],
   ...(api ? [["timed test, signed in", "/", { signed: true }, { slips: true }], ["quote, signed in", "/practice/?mode=quote", { signed: true, phone: true }, { gap: 150 }]] : []),
 ];
 for (const [name, url, how, type] of cases) if (want(name)) {
@@ -195,6 +207,61 @@ if (api && want("ranked")) {
   chk(words === 0, "ranked: no words show before Start", `${words} letters`);
   chk(!errors.length, "ranked: no page error", errors.join(" | "));
   await ctx.close();
+}
+
+console.log("\nE. the end of a run, before its parts have come");
+{
+  const RUN = "/practice/?mode=words&words=10";
+  const end = async (how, { phone = false } = {}) => {
+    const o = await open({ phone }), line = { how };
+    await o.p.route(/\/practice-end\.js/, async (r) => { if (line.how === "cut") return r.abort(); if (line.how) await line.how; return r.continue().catch(() => {}); });
+    return { ...o, line };
+  };
+  const type = async (p) => {
+    await p.waitForFunction(() => window.__ttBooted && window.__tt && window.__tt.target && !window.__tt.finished, null, { timeout: 30000 });
+    await p.waitForTimeout(200);
+    /* As uneven as a hand: a run whose keys come too evenly is taken for a
+       program's and earns nothing (engine/active-time.js), and then its card
+       has no line for what was earned. */
+    let i = 0; for (const c of await p.evaluate(() => window.__tt.target)) await p.keyboard.type(c, { delay: 0 }).then(() => p.waitForTimeout([95, 60, 130, 75, 110, 50, 150][i++ % 7]));
+  };
+  const kept = (p) => p.evaluate(async () => {
+    const q = JSON.parse(localStorage.getItem("tt:profiles"))[0], held = JSON.parse(localStorage.getItem("tt:held-runs") || "[]"), s = q.sessions || [];
+    const ids = !(await indexedDB.databases()).some((d) => d.name === "tt-replays") ? [] : await new Promise((done) => { const r = indexedDB.open("tt-replays"); r.onerror = () => done([]); r.onsuccess = () => { const db = r.result, names = [...db.objectStoreNames]; if (!names.length) return done([]); const g = db.transaction(names[0]).objectStore(names[0]).getAllKeys(); g.onsuccess = () => { db.close(); done(g.result); }; g.onerror = () => done([]); }; });
+    return { held: held.length, n: s.length, ids: new Set(s.map((x) => x.id)).size, runs: q.lifetime.sessions, chars: q.lifetime.chars, days: Object.fromEntries(Object.entries(q.daily || {}).map(([d, v]) => [d, v.sessions])), bests: Object.keys(q.testBests || {}).length, ach: (q.achievements || []).filter((a) => !/^(wpm|acc|consistency)-|^variety-fingers$/.test(a)).sort(), keys: Object.keys(q.perKey || {}).length, banked: Object.keys((q.depot || {}).banked || {}).filter((b) => !/^ach:(wpm|acc|consistency)-|^ach:variety-fingers$/.test(b)).sort(), fields: Object.keys(s[0] || {}).sort().join(), replays: s.filter((x) => ids.includes(x.id)).length };
+  });
+  const places = (p) => p.evaluate(() => { const card = document.getElementById("tt-results") || document.querySelector(".results"), top = card.getBoundingClientRect().top, at = (q) => { const e = card.querySelector(q); return e ? Math.round(e.getBoundingClientRect().top - top) : null; }; return { speed: at(".results__title"), accuracy: at('[data-measure="accuracy"]'), next: at(".results__actions .results__btn"), whole: !!card.querySelector("#tt-results-details"), said: (card.querySelector('.results__note[role="status"]') || {}).textContent || "" }; });
+  const whole = (p) => p.waitForFunction(() => document.querySelector("#tt-results-details"), null, { timeout: 30000 });
+  const near = (a, b) => ["speed", "accuracy", "next"].every((k) => a[k] !== null && Math.abs(a[k] - b[k]) <= 4);
+
+  for (const phone of [false, true]) if (want("end, slow")) {
+    const { ctx, p, errors, line } = await end(0, { phone }), where = phone ? "phone" : "computer";
+    for (const n of [1, 2, 3, 4, 5]) {
+      let come; line.how = new Promise((f) => { come = f; }); await p.goto(B + RUN, { waitUntil: "load" }); await type(p); await p.waitForTimeout(600);
+      const early = await places(p), held = (await kept(p)).held; come(); await whole(p); await p.waitForTimeout(900); const late = await places(p), k = await kept(p);
+      chk(!early.whole && held === 1 && near(early, late) && k.held === 0 && k.n === n && k.runs === n, `end, slow, ${where}, run ${n}: its figures at once, and nothing moves when the rest comes`, JSON.stringify([early, late, held, k.n, k.runs]));
+    }
+    chk(!errors.length, `end, slow, ${where}: no page error`, errors.join(" | ")); await ctx.close();
+  }
+  if (want("end, cut")) {
+    const right = await end(0); await right.p.goto(B + RUN, { waitUntil: "load" }); await type(right.p); await whole(right.p); await right.p.waitForTimeout(1200); const as = await kept(right.p); await right.ctx.close();
+    const { ctx, p, errors, line } = await end("cut");
+    await p.goto(B + RUN, { waitUntil: "load" }); await type(p); await p.waitForTimeout(800);
+    const a = await places(p), h = await kept(p);
+    chk(a.speed !== null && a.next !== null && /kept/.test(a.said) && h.held === 1 && h.n === 0, "end, cut: the figures show, it says the run is kept, and it is", JSON.stringify([a, h.held, h.n]));
+    line.how = 0;
+    const tabs = [p, await ctx.newPage(), await ctx.newPage()]; await Promise.all(tabs.map((t) => t.goto(`${B}/about/`, { waitUntil: "load" }))); await p.waitForTimeout(4000);
+    const k = await kept(p), same = (f) => JSON.stringify(k[f]) === JSON.stringify(as[f]);
+    chk(k.held === 0 && k.n === 1 && k.runs === 1 && ["days", "bests", "ach", "banked", "fields", "replays"].every(same) && Math.abs(k.keys - as.keys) <= 8 && k.keys > 5, "end, cut: the next page records it, in three tabs once, as it would have been", JSON.stringify(["days", "bests", "ach", "banked", "fields", "replays"].filter((f) => !same(f)).map((f) => [f, k[f], as[f]])) + ` keys ${k.keys} and ${as.keys}`);
+    await p.reload({ waitUntil: "load" }); await p.waitForTimeout(2500); const again = await kept(p);
+    chk(again.n === 1 && again.runs === 1 && again.held === 0, "end, cut: and never again", JSON.stringify([again.n, again.runs]));
+    /* Two in a row, the second begun from the card of the first. */
+    line.how = "cut"; await p.goto(B + RUN, { waitUntil: "load" }); await type(p); await p.waitForTimeout(700); await p.click(".results__actions .results__btn"); await p.waitForTimeout(500); await type(p); await p.waitForTimeout(700);
+    const two = await kept(p); await p.evaluate(() => { const l = JSON.parse(localStorage.getItem("tt:held-runs")); l[0].at = new Date(Date.parse(l[0].at) - 864e5).toISOString(); localStorage.setItem("tt:held-runs", JSON.stringify(l)); });
+    line.how = 0; await p.goto(`${B}/stats/`, { waitUntil: "load" }); await p.waitForTimeout(4000); const three = await kept(p);
+    chk(two.held === 2 && three.held === 0 && three.n === 3 && three.ids === 3 && three.runs === 3 && Object.values(three.days).sort().join() === "1,2" && await p.evaluate(() => { const s = JSON.parse(localStorage.getItem("tt:profiles"))[0].sessions.map((x) => Date.parse(x.at)); return s.every((t, i) => !i || s[i - 1] >= t); }), "end, cut: two runs in a row are two, and yesterday's counts for yesterday, in its place", JSON.stringify([two.held, three.n, three.days]));
+    chk(!errors.length, "end, cut: no page error", errors.join(" | ")); await ctx.close();
+  }
 }
 
 await browser.close();

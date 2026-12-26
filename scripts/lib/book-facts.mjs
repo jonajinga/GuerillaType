@@ -36,6 +36,9 @@ export const GENRES = [
    onto those, the first that a book carries winning: a book tagged
    Poetry is poetry whatever else it is, a play a play, and so on. */
 const FROM_SE = [
+  /* Three that only the books from Project Gutenberg carry
+     (scripts/lib/gutenberg-books.json). */
+  ["Fables", "fables"], ["Science", "science"], ["Essays", "essay"],
   ["Poetry", "poetry"], ["Drama", "play"], ["Children's", "children"], ["Children’s", "children"],
   ["Science Fiction", "scifi"], ["Fantasy", "fantasy"], ["Horror", "gothic"], ["Mystery", "mystery"],
   ["Shorts", "stories"], ["Adventure", "adventure"],

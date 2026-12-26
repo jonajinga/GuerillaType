@@ -48,20 +48,26 @@ export function stripOn(g, W) {
   for (let i = 0; i < 2; i++) for (let j = 0; j < 5; j++) { g.fillStyle = (i + j) % 2 ? "#f6eedd" : "#141218"; g.fillRect(x1 + i * 4, y - 10 + j * 4, 4, 4); }
 }
 
-export function createRoad(host, { rival: who = { id: "toad" }, place = "coast", chars = 160, dark = false, own, reduced = false, low = false, onEvent = () => {} }) {
+export function createRoad(host, { rival: who = { id: "toad" }, others = [], place = "coast", chars = 160, dark = false, own, reduced = false, low = false, onEvent = () => {} }) {
   const land = LANDS[place] || LANDS.coast, L = light(land.hours[dark ? 1 : 0], land.season), k = (q) => css(L.paint(q)), len = chars * STEP;
   /* `low`: on a stage too low for the line along the top and the cars under it,
      as on a phone held sideways, the line lies along the foot, before the
      wheels, and the road is as small as it must be for a whole car, its driver
      and the tallest hat with it. A car from its wheels up, in units: the
      player's 142 with the most it hops, the creatures' 92. */
-  const CAR = NEAR + 142, tallest = Math.max(CAR, FAR + (who.id ? 92 : 123)), LINE = 56;
+  const CAR = NEAR + 142, tallest = Math.max(CAR, FAR + (who.id && others.every((o) => o.id) ? 92 : 123)), LINE = 56;
   let foot = false;
   let w = 0, h = 0, res = 1, S = 1, W = 1, planes = null, sky = null, you, rival, boats = [], g = null, fx, crowd, cloth, water, way, sp = null, films = null, seaAt = -9, wayAt = -9, fxAt = -9;
   const r = mulberry32(chars * 7 + 3), at0 = 0.33;
   /* where each car is, in units along the road */
   const START = { t: 0, you: 0, want: 0, v: 0, rv: 0, rival: 0, tilt: 0, hop: 0, hopV: 0, slip: 0, key: 0, finger: 0, clean: 0, glad: 0, sad: 0, over: 0, cam: 0, ahead: 0, roll: 0, rroll: 0, side: 0, near: 0, haste: 0, quick: false, home: 0, out: 0 }, st = { ...START };
   const dust = [], bits = [], gulls = [];
+  /* The other cars of a race of many (a live race, pages/live-run.js): the
+     rival is one person from Go to the end, on film as ever, and each of
+     these is a still picture in its true place, with a pip on the line. It
+     is painted once, and a frame only moves it. Each is { id?, own?, paint? }
+     as the rival is, with an `own.id` of its own. */
+  const more = others.map((o, i) => ({ o, i, at: 0, car: null, sp: null, pip: null, done: false }));
 
   function resize(width, height, dpr = 1) {
     if (planes && width === w && height === h) return;
@@ -88,6 +94,8 @@ export function createRoad(host, { rival: who = { id: "toad" }, place = "coast",
     way = sheet(host, w, h, 1); way.cv.style.height = 56 * S + "px"; way.cv.className = "gx-race__line"; way.cv.style.bottom = foot ? 0 : "auto"; way.cv.style.top = foot ? "auto" : 0; way.cv.height = Math.round(56 * S * res); way.cv.width = Math.round(w * res); seaAt = wayAt = -9;
     boats = [{ x: W * 0.36, y: -SEA + 46, s: 0.42, go: 5, kind: "sail" }, { x: W * 0.9, y: -SEA + 20, s: 0.24, go: -3, kind: "trawler" }, { x: W * 1.25, y: -SEA + 58, s: 0.5, go: 4, kind: "sail" }, { x: W * 0.1, y: -SEA + 14, s: 0.18, go: 3, kind: "sail" }];
     you = makeCar("own", { L, k: S * res * 1.05, own }); rival = makeCar(who.id || "own", { L, k: S * res, own: who.own || null, paint: who.paint || null });
+    /* Behind the rival, the dust, the player's car and the gate, and a little farther off. Their pips are made before the player's and the rival's, which lie over them on the line. */
+    for (const o of more) { o.car = makeCar(o.o.id || "own", { L, k: S * res, own: o.o.own || null, paint: o.o.paint || null }); o.sp = sprite(host, box, S * 0.9, res); host.insertBefore(o.sp.cv, sp.rival.cv); o.sp.show(false); o.pip = sprite(host, [-26, -34, 52, 38], S, res); o.pip.show(false); o.done = false; }
     folk = Array.from({ length: 16 }, (_, i) => ({ x: len - 190 + i * 30 + r() * 16, o: { coat: COATS[Math.floor(r() * 9)], hair: HAIR[Math.floor(r() * 6)], skin: SKIN[Math.floor(r() * 5)], hat: r() < 0.3 ? "#d9b04c" : null, does: r() < 0.75 ? "cheers" : "lifts", turn: -1 }, s: 50 + r() * 9, at: r() * 6, up: 0 }));
     sp.gate.paint((c) => gate(c, k, 0, 0.6, true)); for (const [q, car] of [["youUnder", you], ["rivalUnder", rival]]) sp[q].paint((c) => car.draw(c, 0, 0, 1, { under: true })); for (const q of ["youUnder", "rivalUnder"]) sp[q].show(L.night); sp.youPip = sprite(host, [-26, -34, 52, 38], S, res); sp.rivalPip = sprite(host, [-26, -34, 52, 38], S, res); strip(); pips(); draw(); setTimeout(pips, 350); for (const q of ["gate", "youUnder", "rivalUnder"]) sp[q].keep();
   }
@@ -109,15 +117,17 @@ export function createRoad(host, { rival: who = { id: "toad" }, place = "coast",
     arrive() { st.over = 3; },
     /* Back at the start, on the same land, for a text as long as the last
        (pages/welcome-race-worker.js): nothing is painted again. */
-    again() { Object.assign(st, START); dust.length = bits.length = gulls.length = 0; for (const f of folk) f.up = 0; },
+    again() { Object.assign(st, START); dust.length = bits.length = gulls.length = 0; for (const f of folk) f.up = 0; for (const o of more) o.at = 0; },
   };
 
-  function step(dt, { you: n, rival: m }) {
+  function step(dt, { you: n, rival: m, others: list }) {
     st.t += dt; st.moved = true; const wide = 1 - Math.exp(-dt * 7);
     let want = n * STEP; if (st.over) want = st.over === 2 ? Math.min(len - 90, n * STEP + 40) : len + 118;
     const was = st.you; /* smoothed twice, so that a key's push is no shiver */ const soon = 1 - Math.exp(-dt * 13); st.want += (want - st.want) * (st.over ? 1 : soon); st.you += (st.want - st.you) * (st.over ? 1 - Math.exp(-dt * 2.6) : soon); const v = dt > 0 ? (st.you - was) / dt : 0; st.v += (v - st.v) * Math.min(1, dt * 9);
     if (st.home && st.out < 2600) st.out += dt * Math.max(0, Math.min(420, (st.t - st.home - 0.6) * 220));
     const gone = m * STEP + (st.over === 2 || m >= chars ? 104 : 0) + st.out, wasR = st.rival; st.rival += (gone - st.rival) * (m >= chars ? 1 - Math.exp(-dt * 3) : 1 - Math.exp(-dt * 12)); st.rv += ((dt > 0 ? (st.rival - wasR) / dt : 0) - st.rv) * Math.min(1, dt * 9);
+    /* The others: each stands back in a row at the start and comes to its true place within the first words, so that seven are not drawn on one spot; and those who are home stand along the road past the gate. */
+    if (list) for (const o of more) { const c = Math.min(chars, list[o.i] || 0), to = c * STEP + (c >= chars ? 104 + (o.i % 4) * 46 : 0) - (o.i + 1) * 26 * Math.max(0, 1 - c / 20); o.at += (to - o.at) * (1 - Math.exp(-dt * 12)); }
     st.roll += st.you - was + (st.slip > 0.4 ? dt * 260 : 0); st.rroll += st.rival - wasR; st.key -= dt; st.slip = Math.max(0, st.slip - dt * 3.2);
     st.hop += st.hopV * dt; st.hopV -= 520 * dt; if (st.hop < 0) { st.hop = 0; st.hopV = 0; }
     st.tilt += ((Math.max(-1, Math.min(1, (v - st.v) / 420)) * -0.035 + (reduced ? 0 : Math.sin(st.t * 34) * 0.03 * st.slip)) - st.tilt) * Math.min(1, dt * 16);
@@ -153,6 +163,7 @@ export function createRoad(host, { rival: who = { id: "toad" }, place = "coast",
     if (!films && you.ready) films = shoot();
     if (L.night) { sp.youUnder.at(yx, -NEAR); const lit = seen || on(rx + 200, 120); sp.rivalUnder.show(lit); if (lit) sp.rivalUnder.at(rx, -FAR); }
     const gate1 = on(end, 120); sp.gate.show(gate1); if (gate1) sp.gate.at(end, 0);
+    for (const o of more) { const x = X0 + o.at, v = o.done && on(x, 160); o.sp.show(v); if (v) o.sp.at(x, -FAR - 4 - (o.i % 3) * 5); }
     if (films) {
       const mood = st.glad ? "glad" : st.slip > 0.25 ? "slip" : st.v > 110 ? "fast" : "slow", theirMood = joy() ? "glad" : st.rv > 110 ? "fast" : "slow";
       for (const q in films.you) films.you[q].show(q === mood); const f = films.you[mood]; f.frame(mood === "glad" ? st.t * 10 : mood === "slip" ? st.t * 16 : st.roll / 13 + st.t * 2); f.at(yx, -NEAR + st.slip * 4 - st.hop - jolt(15, st.v) + (st.key > 0 ? st.key * 9 : 0), st.tilt);
@@ -161,11 +172,13 @@ export function createRoad(host, { rival: who = { id: "toad" }, place = "coast",
       films.gulls.forEach((f, i) => { const b = gulls[i]; f.show(!!b); if (b) { f.frame(reduced ? 1 : st.t * 11 + i * 3); f.at(yx + b.x, b.y + (reduced ? 0 : Math.sin(st.t * 2 + b.at) * 5)); } });
       sp.you.show(false); sp.rival.show(false);
     } else { sp.you.paint((c) => you.draw(c, 0, 0, 1, { ...mine(), hop: 0, tilt: 0, bare: true })); sp.rival.paint((c) => rival.draw(c, 0, 0, 1, { ...theirs(), hop: 0, bare: true })); sp.you.at(yx, -NEAR); sp.rival.at(rx, -FAR); }
-    if (Math.abs(st.t - wayAt) > 0.1) { wayAt = st.t; way.cv.style.display = st.over ? "none" : ""; for (const [q, u] of [["youPip", st.you], ["rivalPip", st.rival]]) { sp[q].show(!st.over); sp[q].at(48 + (W - 96) * Math.min(1, u / len), (foot ? -LINE : -h / S) + 10 + (q === "youPip" ? 24 : 38)); } }
+    if (Math.abs(st.t - wayAt) > 0.1) { wayAt = st.t; way.cv.style.display = st.over ? "none" : ""; for (const [q, u] of [["youPip", st.you], ["rivalPip", st.rival]]) { sp[q].show(!st.over); sp[q].at(48 + (W - 96) * Math.min(1, u / len), (foot ? -LINE : -h / S) + 10 + (q === "youPip" ? 24 : 38)); } for (const o of more) { o.pip.show(!st.over && o.done); if (o.done) o.pip.at(48 + (W - 96) * Math.min(1, Math.max(0, o.at) / len), (foot ? -LINE : -h / S) + 48); } }
     /* The key comes first: a frame that answers one only moves things, and so
        do most. What is still painted is the sea, and the end. */
     if (!st.moved) { if (land.sea) sea(units(water), from); return; }
     st.moved = false; if (st.quick) { st.quick = false; return; }
+    /* One of the others is painted, once, and never in a frame that answers a key: one car a frame, so no frame paints two. */
+    for (const o of more) if (!o.done && o.car.ready) { o.sp.paint((c) => o.car.draw(c, 0, 0, 1, { t: 0, v: 200, roll: 0, hop: 0, bare: true })); o.pip.paint((c) => o.car.draw(c, 0, 0, 0.23, { t: 0, v: 200, roll: 0, plain: true })); o.done = true; return; }
     if (land.sea && from < len * 0.6 && Math.abs(st.t - seaAt) > 0.15) { seaAt = st.t; sea(units(water), from); return; }
     const near = on(end, 300), high = bits.length > 0;
     if (near !== crowd.on) { crowd.on = near; crowd.cv.style.display = near ? "" : "none"; } if (high !== fx.on) { fx.on = high; fx.cv.style.display = high ? "" : "none"; }

@@ -69,10 +69,13 @@ function unlessUsed(e, go) {
   setTimeout(() => { if (!e.defaultPrevented) go(); });
 }
 /* A page whose keys belong to a test or a game: any letter begins or
-   goes on with the run there, until the results card shows. */
+   goes on with the run there, until the test's results card shows. */
 function keysTaken() {
   if (document.body && document.body.hasAttribute("data-running")) return true;
-  if (![...TYPING_INPUTS].some((id) => document.getElementById(id))) return false;
+  /* Every page typed on says so (`typed: true` in its front matter), its
+     start and its end among them: a letter there may be the child's name, or
+     the last of a race. */
+  if (!document.documentElement.hasAttribute("data-typing-page") && ![...TYPING_INPUTS].some((id) => document.getElementById(id))) return false;
   const card = document.getElementById("tt-results");
   return !(card && !card.hidden);
 }
@@ -214,11 +217,26 @@ function close() {
 window.openShortcuts = open;
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]))}
 
+/* A person who types on past the end of a run, after the card's own guard
+   has let go (pages/practice-boot.js holds it 2.5 seconds at most), means
+   no shortcut: a "p" or an "r" in a word took them to another page. So on
+   the card a letter is a shortcut only after a second with none typed. */
+const TYPING_ON_MS = 1000;
+let typedAt = -Infinity;
+function typingOn(e) {
+  if (typeof e.key !== "string" || e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey) return false;
+  const before = typedAt, card = document.getElementById("tt-results");
+  typedAt = performance.now();
+  return !!card && !card.hidden && typedAt - before < TYPING_ON_MS;
+}
+
 document.addEventListener("keydown", (e) => {
+  const more = typingOn(e);
   /* A key the person gave a job (keyboards/jobs.js), before all else. */
   if (jobKey(e)) return;
   const tag = (e.target && e.target.tagName) || "";
   const editable = tag === "INPUT" || tag === "TEXTAREA" || (e.target && e.target.isContentEditable);
+  if (more && !editable && tag !== "SELECT") return;
 
   // Ctrl/Cmd+/ opens the list from anywhere — including while typing.
   const isCtrlSlash = e.key === "/" && (e.ctrlKey || e.metaKey);

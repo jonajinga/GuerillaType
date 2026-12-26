@@ -21,6 +21,7 @@ One file for each larger effort, written before the work and kept as its record.
 - [compare-sources.md](compare-sources.md): the sources behind the comparison pages. See the plan.
 - [compare.md](compare.md): the comparison pages and the About page's small table. See the plan.
 - [worlds.md](worlds.md): World by World, a game in which a typed story brings a world out of the dark, a thing for each line. The first five worlds are built; the rest of the planets, the great moons, and one long trip come next.
+- [off-the-earth.md](off-the-earth.md): Off the Earth, a game that tells the story of people in space, a scene for each line, a chapter at a time. The first chapter is built.
 - [constellations.md](constellations.md): Star by Star, a game in which a typed story puts the stars of a constellation up, one line at a time. Phase 1 is built; a night's sky and the day's constellation come next.
 - [content-modes.md](content-modes.md): plans for growing what there is to type. See the plan.
 - [copy.md](copy.md): the voice and every word on the site. In work: phases 1 and 2 are done; `npm run voice -- --report` lists the rest.
@@ -71,7 +72,7 @@ One file for each larger effort, written before the work and kept as its record.
 - [support.md](support.md): one gift link, once a year. See the plan.
 - [test-coins.md](test-coins.md): coins for testing, an owner's desk tool. See the plan.
 - [the-earth.md](the-earth.md): The Earth, a subject in six units. All six are drawn (December 26, 2026).
-- [music.md](music.md): Music, a subject in six units, with one tune that the words play. The first four are drawn (December 26, 2026).
+- [music.md](music.md): Music, a subject in six units, with one tune that the words play. All six are drawn (December 26, 2026).
 - [todays-picks.md](todays-picks.md): the Today page. See the plan.
 - [transcription.md](transcription.md): typing books from page scans. Waiting: held, an idea only.
 - [wave-quarters-words.md](wave-quarters-words.md): draft words for the Quarters wave and the keyboards. See the plan.

@@ -48,6 +48,7 @@ import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { findsSetting } from "./lib/settings-pages.mjs";
+import { holdScript } from "./lib/hold-script.mjs";
 
 const ROOT = resolve(".");
 const BASE = process.env.BASE_URL || "";
@@ -284,7 +285,8 @@ console.log("\nA. Opposite-hand Shift");
   const u = await page.evaluate(() => JSON.parse(localStorage.getItem("tt:first-test") || "{}").u);
   const early = await newPage();
   await early.context().addInitScript(([k, v]) => { try { localStorage.setItem(k, v); } catch {} }, ["tt:first-test", JSON.stringify({ u: "strict" })]);
-  await early.route(/practice-boot\.js/, (r) => r.abort());
+  /* Held, not failed: a script of ours that fails sets the page's recovery off, which loads the page again (lib/hold-script.mjs). */
+  await holdScript(early, /practice-boot\.js/);
   await early.goto(BASE + "/practice/?mode=time&duration=30");
   await early.waitForTimeout(400);
   const word = await early.evaluate(() => document.getElementById("tt-rules-word").textContent);
@@ -452,7 +454,8 @@ console.log("\nC. British spelling");
   const early = await newPage();
   const store = await page.evaluate(() => JSON.stringify(Object.fromEntries(Object.keys(localStorage).map((k) => [k, localStorage.getItem(k)]))));
   await early.context().addInitScript((s) => { try { const o = JSON.parse(s); for (const k of Object.keys(o)) localStorage.setItem(k, o[k]); } catch {} }, store);
-  await early.route(/practice-boot\.js/, (r) => r.abort());
+  /* Held, not failed: a script of ours that fails sets the page's recovery off, which loads the page again (lib/hold-script.mjs). */
+  await holdScript(early, /practice-boot\.js/);
   await early.goto(BASE + "/practice/?mode=words&words=1000");
   await early.waitForTimeout(500);
   const firstWords = await early.evaluate(() => [...document.querySelectorAll("#tt-text .tt-word")].map((w) => w.textContent.replace(/ /g, "").trim()));
@@ -508,7 +511,8 @@ console.log("\nD. Highlight");
   const early = await newPage();
   const store = await page.evaluate(() => JSON.stringify(Object.fromEntries(Object.keys(localStorage).map((k) => [k, localStorage.getItem(k)]))));
   await early.context().addInitScript((s) => { try { const o = JSON.parse(s); for (const k of Object.keys(o)) localStorage.setItem(k, o[k]); } catch {} }, store);
-  await early.route(/practice-boot\.js/, (r) => r.abort());
+  /* Held, not failed: a script of ours that fails sets the page's recovery off, which loads the page again (lib/hold-script.mjs). */
+  await holdScript(early, /practice-boot\.js/);
   await early.goto(BASE + "/practice/?mode=time&duration=30");
   await early.waitForTimeout(500);
   const e = await bands(early);
