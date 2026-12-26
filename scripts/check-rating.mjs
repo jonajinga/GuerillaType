@@ -315,11 +315,11 @@ console.log("\n## E. The rated songs pool");
 const FACT_PINS = {
   "space-1": ["lf-space-0001", "lf-space-0050", "d78318fdc37cee39de997703059676b7d00b4a10153152845dc075f5b27dd7b3"],
   "earth-1": ["lf-earth-0001", "lf-earth-0050", "77b49c8aa1fb954fb2aa6e8273ab004019f650e10f7c4d294b71db35f4fd3391"],
-  "flight-1": ["lf-flight-0001", "lf-flight-0050", "9d594fb5f04980b75b4fc6e3669b0f0c36d2c26b518c47d2f60bf550e3b9dd89"],
+  "flight-1": ["lf-flight-0001", "lf-flight-0050", "4d003245864afd4c8458648f720949fde919295a1a7b843185975212a0dfd83c"],
   "animals-1": ["lf-animals-0001", "lf-animals-0050", "7a73ba8323f2102ebde659112fea70c8c9c0facf9cd37355ce6caec45bb02a43"],
   "history-1": ["lf-history-0001", "lf-history-0050", "46ea5246746f593991e1805812bcde63e9d8f79cfed3086362f8b8631e77c05e"],
   "oceans-1": ["lf-oceans-0001", "lf-oceans-0050", "9166a5fe58941249fe6379dad7efbc5a756f74c96ebc59539b87d6426eef75fa"],
-  "plants-1": ["lf-plants-0001", "lf-plants-0050", "784029b0b34f87e08eec7fd882c5207d367d501684c1aac2e83fd36cc16d25f7"],
+  "plants-1": ["lf-plants-0001", "lf-plants-0050", "754a2e5ffb258feeb24ab63e17561e64175be0e86bbcd1a2581d3d953ed6e710"],
   "inventions-1": ["lf-inventions-0001", "lf-inventions-0050", "8f3a7517e4e1491e37d36fc2b1b4503d7c98a55d4fbe25f61ceac0f996116894"],
   "arts-1": ["lf-arts-0001", "lf-arts-0050", "2b47698dfca0582e5b666043a9707309ae9c84b149e48e0d6a0d4964b18a3d5b"],
 };
