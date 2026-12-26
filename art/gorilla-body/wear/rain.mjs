@@ -69,7 +69,7 @@ const meta = (id) => ({ name: NAMES[id][0], slot: NAMES[id][1], ways: WAYS[id] }
 
 /* ---- From the side. ---- */
 {
-  const { inked, stitch, unit, go, poly, line, seg, frame, body, nape, round, arc, trunkCloth, sleeves, creases, cuff } = S;
+  const { inked, stitch, unit, go, poly, line, seg, frame, body, nape, round, arc, trunkCloth, sleeves, creases, cuff, laidHood } = S;
   /* The long coat's skirt: from the hips out over both thighs to the knees. */
   function skirt(T, g) {
     const R = frame(T), pts = [R.P(T.tor * 0.3, 0, g), R.P(T.tor * 0.3, 1, g), R.P(0, 0, g + 2), R.P(T.tor * 0.02, 1, g)];
@@ -114,10 +114,9 @@ const meta = (id) => ({ name: NAMES[id][0], slot: NAMES[id][1], ways: WAYS[id] }
         inked(ops, `${line([R.P(u1, 0.4), R.P(u1, 0.82), R.P(u0 + 8, 0.82)])}Q${pt(R.P(u0, 0.82))} ${pt(R.P(u0, 0.74))}L${pt(R.P(u0, 0.48))}Q${pt(R.P(u0, 0.4))} ${pt(R.P(u0 + 8, 0.4))}Z`, C.c0, { min: 70 }, 5);
         inked(ops, poly([R.P(u1 + 6, 0.38), R.P(u1 + 6, 0.84), R.P(u1 - 10, 0.84), R.P(u1 - 10, 0.38)]), C.c0, { min: 70 }, 5);
         /* The hood, lying on the back of the shoulders. */
-        const bk = (u, out) => at(u, R.back(u) - g - out);
-        const hood = [round(T, 200, 80), round(T, 190, 108), bk(tor * 1.0, 13), bk(tor * 0.82, 25), bk(tor * 0.62, 12), bk(tor * 0.6, -16), bk(tor * 0.72, -34), round(T, 150, 110), round(T, 120, 100), round(T, 100, 84), round(T, 150, 78)];
-        inked(ops, blob(hood, 0.8), C.c0, { part: "hood" }, 7, C.rim);
-        stitch(ops, curve([round(T, 187, 98), bk(tor * 0.86, 6), bk(tor * 0.68, -6)]), C.c1, 4.4, 56);
+        const hd = laidHood(T, g);
+        inked(ops, blob(hd.shape, 0.8), C.c0, { part: "hood" }, 7, C.rim);
+        stitch(ops, curve(hd.opening), C.c1, 4.4, 56);
         /* The collar, under the chin, and an end of the drawstring. */
         const col = curve(arc(T, 55, 150, 95)); stitch(ops, col, LINE, 25 * T.hs, 60); stitch(ops, col, C.c0, 17 * T.hs, 60);
         const k = round(T, 100, 97), str = `M${pt(k)}Q${pt([k[0] + 7, k[1] + 14])} ${pt([k[0] + 3, k[1] + 28])}`;
@@ -165,24 +164,44 @@ const meta = (id) => ({ name: NAMES[id][0], slot: NAMES[id][1], ways: WAYS[id] }
       }); },
     },
     poncho: { colors: COLORS.poncho, covers: ["trunk"], ...meta("poncho"),
-      trunk(ops, T, C) { within(ops, T, () => { tuck(ops, T);
+      trunk(ops, T) { within(ops, T, () => { tuck(ops, T);
         /* No fur of the trunk or the upper arms stands out past it. */
         const body = ops.findIndex((p) => p.part === "trunk");
         shear(ops, null, (p) => fuzz(p) && (ops.indexOf(p) > body || !p.tone || ops.indexOf(p) < ops.findIndex((q) => q.part === "leg-far")));
-        /* On a broad body with a long reach, the hem keeps to the box. */
-        const [least, most] = reach(T), held = (p) => [Math.max(least + 6, Math.min(most - 6, p[0])), p[1]];
-        const n = neck(T), w = girth(T), [sx, sy] = T.sc, B = T.B, low = Math.min(-34, T.hc[1] + B.thigh * 1.15), wide = Math.max(B.hw, B.ww + T.belly * 0.6) + 24;
-        const l = [[sx - T.sw * 0.5, sy - B.trap - 8], [sx - T.sw - 6, sy + 12], [sx - T.sw - 18, T.yc + 20], [T.hc[0] - wide, low - 24]].map(held);
-        const r = [[sx + T.sf * 0.6, sy - B.trap * 0.5 - 8], [sx + T.sf + 10, sy + 10], [sx + T.sf + 24, T.yc + 20], [T.hc[0] + wide + T.belly * 0.3, low - 24]].map(held);
-        /* The hem dips to a point in the middle, as a square of cloth hangs. */
-        const hem = [l[3], [T.hc[0] - wide * 0.55, low - 2], [T.hc[0] - 4, low + 20], [T.hc[0] + wide * 0.55, low - 2], r[3]];
-        inked(ops, `${curve(l)}${run(hem)}${run([...r].reverse())}Q${pt([sx + 6, sy - B.trap - 26])} ${pt(l[0])}Z`, C.c0, { part: "coat" }, 8, C.rim);
-        /* The open sides' edges, with their snaps, and the folds. */
-        for (const [side, e] of [[1, l], [-1, r]]) { const edge = [[e[1][0] + side * 22, e[1][1] + 30], [e[2][0] + side * 20, e[2][1] + 12], [e[3][0] + side * 22, e[3][1] - 4]];
-          stitch(ops, curve(edge), C.c1, 4, 80);
-          for (const q of [edge[1], mix(edge[1], edge[2], 0.62)]) ops.push({ d: ball(q, 5), fill: C.c1, stroke: LINE, w: 2.2, min: 90 }); }
-        stitch(ops, curve(hem.map(([x, y]) => [x * 0.97 + T.hc[0] * 0.03, y - 14])), C.c1, 3.6, 110);
-        stitch(ops, `M${pt([sx - 30, T.yw - 4])}Q${pt([sx - 40, low - 40])} ${pt([T.hc[0] - wide * 0.34, low - 6])}M${pt([sx + 44, T.yw])}Q${pt([sx + 52, low - 40])} ${pt([T.hc[0] + wide * 0.5, low - 6])}`, C.c1, 4, 90);
+        /* The sheet itself hangs to the elbows: it is drawn when both are known. */
+        ops.poncho = T;
+      }); },
+      farfore(ops, J) { ops.elbow = J.Ef; },
+      /* One sheet with a hole for the head: from both shoulders over the upper
+         arms to the elbows, and down to a point at mid-thigh. The forearms
+         come out from under its edges. */
+      arm(ops, J, C) { const T = ops.poncho; within(ops, { ...T, En: J.En }, () => {
+        const i = ops.findIndex((p) => p.part === "arm-near"), first = (part) => { const k = ops.findIndex((p, n) => n > i && p.part === part); if (k > 0) ops.splice(k, 1); };
+        first("tuft"); first("hair"); shear(ops, "arm-near", (p) => p.part === "armline" || p.part === "plane");
+        const n = neck(T), w = girth(T), [sx, sy] = T.sc, B = T.B, low = Math.min(-34, T.hc[1] + B.thigh * 1.15), point = [T.hc[0] + 2 + T.belly * 0.2, low + 18];
+        const En = J.En, Ef = ops.elbow;
+        const tn = [Math.min(En[0] - B.er - 13, sx - T.sw - 8), Math.min(point[1] - 26, En[1] + 10)], tf = [Math.max(Ef[0] + B.er + 11, sx + T.sf + 12), Math.min(point[1] - 26, Ef[1] + 10)];
+        const top = [sx - T.sw * 0.5, Math.min(sy - B.trap - 8, J.Sn[1] - B.ur * 1.08 - 12)], shoulder = [Math.min(J.Sn[0] - B.ur * 1.08 - 9, sx - T.sw - 4), Math.min(sy + 4, J.Sn[1] - B.ur * 0.55)];
+        const topF = [sx + T.sf * 0.6, sy - B.trap * 0.5 - 8], shoulderF = [sx + T.sf + 12, sy + 10];
+        const left = [tn, [mix(tn, point, 0.5)[0] - 8, mix(tn, point, 0.5)[1] + 12], point], right = [point, [mix(point, tf, 0.5)[0] + 8, mix(point, tf, 0.5)[1] + 12], tf];
+        const whole_ = `${curve([top, shoulder, tn])}${run(left)}${run(right)}${run([tf, shoulderF, topF])}Q${pt([sx + 6, sy - B.trap - 26])} ${pt(top)}Z`;
+        const sheet = [];
+        inked(sheet, whole_, C.c0, { part: "coat" }, 8, C.rim);
+        /* Snaps along each edge, the hem's stitching, and the folds. */
+        for (const [a, b] of [[tn, point], [tf, point]]) for (const k of [0.22, 0.5]) { const q = mix(a, b, k); sheet.push({ d: ball([q[0], q[1] - 3], 5), fill: C.c1, stroke: LINE, w: 2.2, min: 90 }); }
+        const hem = [[tn[0] + 16, tn[1] - 6], [left[1][0] + 8, left[1][1] - 18], [point[0], point[1] - 17], [right[1][0] - 8, right[1][1] - 18], [tf[0] - 16, tf[1] - 6]];
+        stitch(sheet, curve(hem), C.c1, 3.6, 110);
+        stitch(sheet, `M${pt([sx - 30, T.yw - 20])}Q${pt([sx - 36, low - 36])} ${pt([point[0] - 34, point[1] - 30])}M${pt([sx + 40, T.yw - 14])}Q${pt([sx + 48, low - 36])} ${pt([point[0] + 40, point[1] - 30])}`, C.c1, 4, 90);
+        const under_ = ops.findIndex((p) => p.part === "forearm-far");
+        ops.splice(under_ < 0 ? i : under_, 0, ...sheet);
+        /* Over the near upper arm, the same cloth: only its outer and lower edges show. */
+        const m = mix(tn, left[1], 0.85);
+        ops.push({ d: `${curve([top, shoulder, tn])}L${pt(m)}Q${pt([sx - T.sw * 0.3, T.yc])} ${pt([sx - T.sw * 0.3, sy + 6])}L${pt(top)}Z`, fill: C.c0, part: "flap" });
+        ops.push({ d: `${curve([top, shoulder, tn])}Q${pt(mix(tn, m, 0.5).map((v, k) => v + (k ? 7 : 0)))} ${pt(m)}`, stroke: C.rim || LINE, w: 5 });
+        stitch(ops, curve([[shoulder[0] + 18, shoulder[1] + 4], [tn[0] + 18, tn[1] - 8], [m[0], m[1] - 12]]), C.c1, 3.6, 110);
+        /* The forearm, out from under the edge. */
+        const reachOut = Math.hypot(J.Wn[0] - En[0], J.Wn[1] - En[1]) || 1, from = mix(En, J.Wn, Math.min(0.5, (B.er + 12) / reachOut));
+        ops.push({ d: capsule(from, B.er * 0.98, J.Wn, B.wr * 1.04), fill: "fur", part: "forearm-out" });
         /* The neck's placket and two snaps. */
         const pk = [[n[0] + 6, n[1] + 14], [n[0] + 12, n[1] + 66]];
         inked(ops, capsule(pk[0], 9, pk[1], 9), C.c0, { min: 60 }, 6);
@@ -193,24 +212,13 @@ const meta = (id) => ({ name: NAMES[id][0], slot: NAMES[id][1], ways: WAYS[id] }
         stitch(ops, `M${q(-100, -30)}C${q(-92, 0)} ${q(-40, 24)} ${q(0, 24)}C${q(38, 24)} ${q(84, 2)} ${q(90, -30)}`, C.c1, 6, 56);
         for (const [x, len] of [[-16, 46], [18, 36]]) { const d = `M${q(x, 22)}Q${q(x * 1.5, 22 + len * 0.5)} ${q(x * 1.2, 22 + len)}`; stitch(ops, d, LINE, 8, 90); stitch(ops, d, C.c1, 3.6, 90); }
       }); },
-      arm(ops, J, C) { within(ops, J, () => {
-        /* The cloth falls over the near shoulder; the arm comes out under it. */
-        const i = ops.findIndex((p) => p.part === "arm-near"), first = (part) => { const k = ops.findIndex((p, n) => n > i && p.part === part); if (k > 0) ops.splice(k, 1); };
-        first("tuft"); first("hair"); shear(ops, "arm-near", (p) => p.part === "armline" || p.part === "plane");
-        const u = unit(J.Sn, J.En), len = Math.hypot(J.En[0] - J.Sn[0], J.En[1] - J.Sn[1]), r = J.B.ur * 1.08 + 11;
-        const top = off(J.Sn, u, -r * 0.6, 0), a = off(J.Sn, u, 0, r), d = off(J.Sn, u, 0, -r), b = off(J.Sn, u, len * 0.94, r * 1.2), c = off(J.Sn, u, len * 0.3, -r * 1.04), sag = off(J.Sn, u, len * 0.68, -r * 0.1);
-        ops.push({ d: `M${pt(a)}Q${pt(off(J.Sn, u, -r * 1.25, r * 0.7))} ${pt(top)}Q${pt(off(J.Sn, u, -r * 1.2, -r * 0.8))} ${pt(d)}L${pt(c)}Q${pt(sag)} ${pt(b)}Z`, fill: C.c0, part: "flap" });
-        /* Its outline runs round the outer side and along the edge only. */
-        ops.push({ d: `M${pt(off(J.Sn, u, -r * 0.75, r * 0.55))}Q${pt(off(J.Sn, u, -r * 0.3, r * 1.02))} ${pt(a)}L${pt(b)}Q${pt(sag)} ${pt(c)}`, stroke: C.rim || LINE, w: 5 });
-        stitch(ops, `M${pt(off(J.Sn, u, len * 0.8, r * 0.9))}Q${pt(off(J.Sn, u, len * 0.58, -r * 0.08))} ${pt(off(J.Sn, u, len * 0.26, -r * 0.8))}`, C.c1, 3.6, 100);
-      }); },
     },
   });
 }
 
 /* ---- And from the side. ---- */
 {
-  const { inked, stitch, ball, unit, go, tube, poly, run, seg, shear, fuzz, find, frame, nape, round, arc, trunkCloth, ground, cap, hull, farLeg, nearLeg, tallBoot, footOff } = S;
+  const { inked, stitch, ball, unit, go, tube, poly, run, seg, shear, fuzz, find, frame, nape, round, arc, trunkCloth, ground, cap, hull, farLeg, nearLeg, tallBoot, footOff, laidHood } = S;
   /* A rubber boot in profile. */
   function welly(ops, J, C, far) {
     const b = tallBoot(J, J.B, J.leg, J.foot, { tall: 0.52, wide: 6 }), { q, u, T0, rt, w, top } = b, shade = (c) => (far ? lo(c) : c);
@@ -266,28 +274,30 @@ const meta = (id) => ({ name: NAMES[id][0], slot: NAMES[id][1], ways: WAYS[id] }
         stitch(ops, curve([[hb[0] + 10, hb[1] - 14], ...wave.map(([x, y]) => [x, y - 15]), [hf[0] - 10, hf[1] - 14]]), C.c1, 3.6, 110);
         stitch(ops, [0.62, 0.82].map((k) => { const a = R.P(tor * 0.5, k, 0), b = [hb[0] + (hf[0] - hb[0]) * k, hb[1] + (hf[1] - hb[1]) * k - 4]; return `M${pt(a)}Q${pt([(a[0] + b[0]) / 2 - 10, (a[1] + b[1]) / 2])} ${pt(b)}`; }).join(""), C.c1, 4, 90);
         /* The hood, lying on the back of the shoulders, and its collar. */
-        const back = (u, out) => at(u, R.back(u) - g - out);
-        const hood = [round(T, 200, 82), round(T, 189, 110), back(tor * 0.98, 16), back(tor * 0.8, 27), back(tor * 0.62, 14), back(tor * 0.58, -16), back(tor * 0.72, -34), round(T, 150, 112), round(T, 120, 100), round(T, 100, 84), round(T, 150, 78)];
-        inked(ops, blob(hood, 0.8), C.c0, { part: "hood" }, 7, C.rim);
-        stitch(ops, curve([round(T, 187, 100), back(tor * 0.86, 8), back(tor * 0.68, -6)]), C.c1, 5, 56);
+        const hd = laidHood(T, g);
+        inked(ops, blob(hd.shape, 0.8), C.c0, { part: "hood" }, 7, C.rim);
+        stitch(ops, curve(hd.opening), C.c1, 5, 56);
         const col = curve(arc(T, 55, 150, 95)); stitch(ops, col, LINE, 25 * T.hs, 60); stitch(ops, col, C.c0, 17 * T.hs, 60);
         const k = round(T, 100, 97), str = `M${pt(k)}q7,14 3,30`; stitch(ops, str, LINE, 8, 90, { clip: "trunk" }); stitch(ops, str, C.c1, 3.8, 90, { clip: "trunk" });
       }); },
       arm(ops, J, T, C) {
-        /* The cloth falls over the near shoulder; the arm comes out under it. */
+        /* The same sheet hangs over the near shoulder and upper arm down to a
+           corner under the elbow; the forearm comes out from under its edge. */
         const i = find(ops, "arm-near"), first = (part) => { const k = ops.findIndex((p, n) => n > i && p.part === part); if (k > 0) ops.splice(k, 1); };
         first("tuft"); first("hair"); shear(ops, i, (p) => p.part === "armline");
-        const u = unit(J.S, J.E), len = Math.hypot(J.E[0] - J.S[0], J.E[1] - J.S[1]), r = T.B.ur + 11;
-        /* Its edge slants: longer behind the arm than before it. */
-        const out = unit(J.S, J.E)[1] > -0.2 ? 1 : -1;
-        const a = go(J.S, u, 0, r * out), d = go(J.S, u, 0, -r * out), b = go(J.S, u, len * 0.9, r * 1.16 * out), c = go(J.S, u, len * 0.46, -r * 1.04 * out), sag = go(J.S, u, len * 0.8, -r * 0.1 * out);
-        const crown = `Q${pt(go(J.S, u, -r * 1.3, r * 0.9 * out))} ${pt(go(J.S, u, -r * 0.8))}Q${pt(go(J.S, u, -r * 1.3, -r * 0.9 * out))} ${pt(d)}`;
-        const flap = out > 0 ? `M${pt(a)}${crown}L${pt(c)}Q${pt(sag)} ${pt(b)}Z` : `M${pt(b)}Q${pt(sag)} ${pt(c)}L${pt(d)}Q${pt(go(J.S, u, -r * 1.3, -r * 0.9 * out))} ${pt(go(J.S, u, -r * 0.8))}Q${pt(go(J.S, u, -r * 1.3, r * 0.9 * out))} ${pt(a)}Z`;
+        const g = 12, R = frame(T), { tor } = T, u = unit(J.S, J.E), r = T.B.ur + 10, re = T.B.er + 10;
+        const rear = R.P(tor * 0.42, 0, g + 2), front = R.P(tor * 0.5, 1, g + 2), crest = [T.trunk[7][0], T.trunk[7][1] - g * 0.8];
+        const tip = [J.E[0] + u[0] * 6, Math.min(-12, J.E[1] + re * 1.1)];
+        const about = (c, rr) => [0, 1, 2, 3, 4, 5, 6, 7].map((k) => [c[0] + rr * Math.cos((k * Math.PI) / 4), Math.max(crest[1], Math.min(-10, c[1] + rr * Math.sin((k * Math.PI) / 4)))]);
+        const sheet = poly(hull([crest, rear, front, tip, ...about(J.S, r), ...about(J.E, re)]));
         /* Behind the body's cloth, an outline for where it stands clear. */
-        const coat = find(ops, "coat"); if (coat > 0) ops.splice(coat - 1, 0, { d: ground(flap, 8), stroke: C.rim || LINE, w: 8 });
-        ops.push({ d: ground(flap, 8), fill: C.c0, part: "flap" });
-        stitch(ops, `M${pt(a)}L${pt(b)}Q${pt(sag)} ${pt(c)}L${pt(d)}`, C.rim || LINE, 4.6);
-        stitch(ops, `M${pt(go(J.S, u, len * 0.77, r * 0.86 * out))}Q${pt(go(J.S, u, len * 0.68, -r * 0.08 * out))} ${pt(go(J.S, u, len * 0.42, -r * 0.8 * out))}`, C.c1, 3.6, 100);
+        const coat = find(ops, "coat"); if (coat > 0) ops.splice(coat - 1, 0, { d: ground(sheet, 8), stroke: C.rim || LINE, w: 8 });
+        ops.push({ d: ground(sheet, 8), fill: C.c0, part: "flap" });
+        const edge = `M${pt(rear)}Q${pt([(rear[0] + tip[0]) / 2, (rear[1] + tip[1]) / 2 + 12])} ${pt(tip)}Q${pt([(front[0] + tip[0]) / 2 + 6, (front[1] + tip[1]) / 2 + 10])} ${pt(front)}`;
+        stitch(ops, edge, C.rim || LINE, 5);
+        stitch(ops, `M${pt([rear[0] + 8, rear[1] - 12])}Q${pt([(rear[0] + tip[0]) / 2 + 8, (rear[1] + tip[1]) / 2 - 2])} ${pt([tip[0], tip[1] - 14])}`, C.c1, 3.6, 100);
+        /* The forearm, out from under the edge. */
+        ops.push({ d: cap(mix(J.E, J.W, 0.34), T.B.er * 0.96, J.W, T.B.wr * 0.94), fill: "fur", part: "forearm-out" });
       },
     },
   });

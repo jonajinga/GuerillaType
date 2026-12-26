@@ -226,7 +226,7 @@ function fluff(line, half, lock = 15) {
 
 /* ---- And from the side. ---- */
 {
-  const { dk, inked, stitch, ball, unit, go, tube, poly, run, seg, find, body, nape, round, arc, trunkCloth, sleeves, creases, cuff, ground, cap, turn, add, clamp, farLeg, nearLeg, tallBoot, footOff } = S;
+  const { dk, inked, stitch, ball, unit, go, tube, poly, run, seg, find, body, nape, round, arc, trunkCloth, sleeves, creases, cuff, ground, cap, turn, add, clamp, farLeg, nearLeg, tallBoot, footOff , laidHood } = S;
   const turnup = (ops, t, C, far) => { inked(ops, tube(go(t.e, t.u, -16), t.rc + 3.6, go(t.e, t.u, 2), t.rc + 3), far ? lo(C.c0) : C.c0, {}, 7, C.rim);
     stitch(ops, seg(go(t.e, t.u, -11, -t.rc - 1), go(t.e, t.u, -11, t.rc + 1)), C.c1, 3.4, 90); };
   /* A fur boot in profile. */
@@ -277,11 +277,11 @@ function fluff(line, half, lock = 15) {
         for (let i = 0; i < 3; i++) { const u = tor * 0.66 - ((tor * 0.66 - h - 40) * i) / 2, e = R.fore(u) + g;
           stitch(ops, seg(at(u + 2, e - 34), at(u, e - 12)), C.c1, 3.6, 110);
           inked(ops, cap(at(u + 5, e - 14), 5.5, at(u - 5, e - 2), 5.5), C.c2, { min: 56 }, 5); }
-        /* The hood, lying on the back of the shoulders, and its fur trim. */
-        const bk = (u, out) => at(u, R.back(u) - g - out);
-        const hood = [round(T, 200, 82), round(T, 189, 110), bk(tor * 0.98, 16), bk(tor * 0.8, 28), bk(tor * 0.62, 16), bk(tor * 0.58, -16), bk(tor * 0.72, -34), round(T, 150, 112), round(T, 120, 100), round(T, 100, 84), round(T, 150, 78)];
-        inked(ops, blob(hood, 0.8), C.c0, { part: "hood" }, 7, C.rim);
-        inked(ops, fluff([bk(tor * 0.72, 4), bk(tor * 0.74, -30), round(T, 152, 112), round(T, 122, 100), round(T, 96, 94), round(T, 66, 98)], 10 * T.hs, 14), C.c2, { part: "trim" }, 7);
+        /* The hood, lying on the back of the shoulders; its fur is its own edge,
+           lying round the back of the neck and under the chin. */
+        const hd = laidHood(T, g);
+        inked(ops, blob(hd.shape, 0.8), C.c0, { part: "hood" }, 7, C.rim);
+        inked(ops, fluff(hd.edge, 10 * T.hs, 14), C.c2, { part: "trim" }, 7);
       }); },
     },
     wooltrousers: { z: Z.legs, colors: COLORS.wooltrousers, ...meta("wooltrousers"),

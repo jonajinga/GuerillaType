@@ -227,6 +227,19 @@ export const S = (() => {
   /* A point round the head, deg clockwise from ahead: 90 is under the chin. */
   const round = (T, deg, r) => [T.headC[0] + Math.cos(rad(deg)) * r * T.hs, T.headC[1] + Math.sin(rad(deg)) * r * T.hs];
   const arc = (T, from, to, r) => [0, 1, 2, 3, 4, 5].map((i) => round(T, from + ((to - from) * i) / 5, r));
+  /* A hood that is down: a soft fold lying on the back of the shoulders, under
+     the back of the head, and nothing of it above the shoulder line. g is how
+     far its coat stands off the back. Returns its points, the curve of its
+     opening, and the line its own edge takes round the neck. */
+  function laidHood(T, g) {
+    const R = frame(T), { at, tor } = T, top = T.trunk[7][1] - g * 0.8;
+    const low = (p, m = 0) => [p[0], Math.max(p[1], top + m)], bk = (u, out, m) => low(at(u, R.back(u) - g - out), m), rd = (deg, r, m) => low(round(T, deg, r), m);
+    return {
+      shape: [bk(tor * 1.01, 1), bk(tor * 0.88, 9), bk(tor * 0.72, 12), bk(tor * 0.56, 4), bk(tor * 0.6, -13), bk(tor * 0.76, -24), rd(140, 102), rd(118, 94), rd(150, 80)],
+      opening: [bk(tor * 0.95, -1, 6), bk(tor * 0.8, -1), bk(tor * 0.65, -8)],
+      edge: [bk(tor * 0.6, -9), bk(tor * 0.74, -22), rd(142, 104, 12), rd(120, 96), rd(94, 94), rd(66, 98)],
+    };
+  }
   /* The board slung on the back stays on top of what is worn; only a hood,
      which lies on the shoulders, falls over it. */
   function lift(ops) {
@@ -359,5 +372,5 @@ export const S = (() => {
     const half = (l) => { const h = []; for (const p of l) { while (h.length > 1 && cr(h[h.length - 2], h[h.length - 1], p) <= 0) h.pop(); h.push(p); } h.pop(); return h; };
     return [...half(s), ...half([...s].reverse())];
   }
-  return { dk, inked, stitch, ball, unit, go, tube, poly, line, run, seg, shear, fuzz, find, frame, body, nape, round, arc, lift, trunkCloth, sleeves, creases, cuff, ground, cap, turn, add, clamp, legCut, kneeFold, farLeg, nearLeg, bareAnkle, tallBoot, footOff, hull };
+  return { laidHood, dk, inked, stitch, ball, unit, go, tube, poly, line, run, seg, shear, fuzz, find, frame, body, nape, round, arc, lift, trunkCloth, sleeves, creases, cuff, ground, cap, turn, add, clamp, legCut, kneeFold, farLeg, nearLeg, bareAnkle, tallBoot, footOff, hull };
 })();
