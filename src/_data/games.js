@@ -85,8 +85,8 @@ export default withPlaceIcons([
     aliases: {},
     howto: [
       "You and the other driver type the same 30 words. A toad drives at 40 wpm, a boar at 60, a wolf at 80, and a fox at 100. Each types at exactly its speed, counting five characters as a word, and never makes a mistake.",
-      "Your car moves with every right key. A wrong key is counted and not typed: type the right one to go on.",
-      "Finish first to win. Your speed in a win is your personal best for that speed if it is your fastest.",
+      "You type and correct as in a test. Your car moves with every right key, and back by a word left wrong.",
+      "Finish ahead to win. Your speed in a win is your personal best for that speed if it is your fastest.",
       "Your best races you, in a silver car, at the speed of your fastest win, so there is always one race you have not won yet.",
       ...(ACCOUNTS ? ["The record is a quote someone has typed for the leaderboards. The other car is the fastest posted run on it, mistakes and all, named with its speed. It is practice: your race is not posted."] : []),
     ],
@@ -315,7 +315,7 @@ export default withPlaceIcons([
     howto: [
       "A show is three acts of plain sentences and a finale, about 90 seconds. It cannot be lost.",
       "A word typed with no wrong key launches a rocket on its last letter. Press the space between words yourself.",
-      "A wrong key stands in red until you type the right one.",
+      "You correct as in a test. A word with a wrong key stays a dud.",
       "A rocket that bursts while the last one still hangs joins it, and together they are a volley. The fuse under the sky shows the time left to join.",
       "A volley's points are held, not scored. Press <kbd>Enter</kbd> or <b>Set off</b> to bank them, times a multiplier that grows with each rocket, up to 3 at ten rockets. If the fuse runs out, or a word has a wrong key in it, you keep only a quarter of them.",
       "Six clean words in a row light six fuses, and each fuse makes the next bursts worth more. A sentence's period fires a salute.",
@@ -409,7 +409,7 @@ export default withPlaceIcons([
     aliases: {},
     howto: [
       "A story has a line for each star of its constellation. The last key of a line bursts the firework and leaves the star.",
-      "A wrong key is counted and not typed. A line with no wrong key leaves a clear star, and one with a wrong key leaves its star in haze.",
+      "You type and correct as in a test. A line with no wrong key leaves a clear star, and one with a wrong key leaves it in haze.",
       "When the last star is up, the lines join and the figure shows itself. Press <kbd>Enter</kbd> to go on.",
       "The score is your speed from the first key to the last star.",
       "Daily is one constellation for everyone, and changes at midnight UTC.",
@@ -433,7 +433,7 @@ export default withPlaceIcons([
     aliases: {},
     howto: [
       "Each line of the story brings one thing: the ball itself, its clouds, a ring, a moon, or a craft. It comes as you type, and the last key of the line finishes it.",
-      "A wrong key is counted and not typed. A line with a wrong key leaves its part in haze.",
+      "You type and correct as in a test. A line with a wrong key leaves its part in haze.",
       "When the last line is typed, look for as long as you like, and press <kbd>Enter</kbd> to go on.",
       "The score is your speed from the first key to the last.",
       "Under the start screen are the worlds. One you have typed to the end shows its picture there. Press any of them to type it.",
@@ -489,7 +489,7 @@ export default withPlaceIcons([
     aliases: {},
     howto: [
       "Each story is true, and has a line for each part of its picture. As you type a line, its part comes up.",
-      "A wrong key is counted and not typed. A line with no wrong key leaves its part sharp, and one with a wrong key leaves it soft.",
+      "You type and correct as in a test. A line with no wrong key leaves its part sharp, and one with a wrong key leaves it soft.",
       "After the last line the whole picture stands clear, for as long as you like. Press <kbd>Enter</kbd> to go on.",
       "The picture can take shape in three ways: both together, the darkroom, and part by part. The choice changes no rule.",
       "Turn on Keep mistakes blurred, and the parts with a wrong key stay soft at the end, until you type their words again.",

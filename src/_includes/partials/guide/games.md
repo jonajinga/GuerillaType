@@ -40,16 +40,16 @@ Some of the games have music as well. It begins softly, a pulse joins when dange
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-The round fills the screen above the keyboard. Type on your phone's keyboard, or on the site's own typing keyboard, which you turn on under [Typing keyboard](/settings/keyboard/#pref-mobileKeyboard). Fewer words, asteroids, or fragments are on screen at once than on a computer.
+The round fills the screen above the keyboard. Type on [the site's own keyboard](/guide/physical-keyboard-on-a-phone/#typing-keyboard), which comes up with the round. Close, above its keys, brings your phone's own. Fewer words, asteroids, or fragments are on screen at once than on a computer.
 {% endguideTab %}
 {% guideTab "On a computer" %}
-The round sits under the site's header, and you type on your keyboard. <kbd>Escape</kbd> pauses and resumes. You can turn on the site's own typing keyboard under [Typing keyboard](/settings/keyboard/#pref-mobileKeyboard) here too.
+The round sits under the site's header, and you type on your keyboard. <kbd>Escape</kbd> pauses and resumes. You can type on the site's drawn keys here too: choose Everywhere under [Typing keyboard](/settings/keyboard/#pref-mobileKeyboard).
 {% endguideTab %}
 {% endguideTabs %}
 
 ### Wrong keys, accuracy, and speed in games
 
-In every game, a wrong key is counted, and the right key after it goes on. <kbd>Backspace</kbd> after a wrong key takes out that key, never a right letter. A capital you see is typed as a capital, unless [Ignore capitalization](/settings/typing-test/#pref-ignoreCapitalization) is on.{% if site.accounts.enabled %} A round it helped goes on no board, and in a round with other people capitals always count.{% endif %} Accuracy is your right keys out of all your keys. Speed is your right keys over the time of the whole round, five keys to a word, so the time you wait for the next word counts too. In Star by Star, World by World, and Coming to Light the time ends with the story's last key. The countdown, any pause, and the rests in an endless Fireworks show do not.
+Every wrong key is counted. In the games with running text, Typing Race, Fireworks, Star by Star, World by World, and Coming to Light, you type and correct as in a test, by your own [settings for mistakes](/guide/mistakes/). In the other games the cursor waits at a wrong key until you type the right one, and <kbd>Backspace</kbd> after a wrong key takes out that key, never a right letter. A capital you see is typed as a capital, unless [Ignore capitalization](/settings/typing-test/#pref-ignoreCapitalization) is on; Ciphers takes a letter in either case.{% if site.accounts.enabled %} A round it helped goes on no board, and in a round with other people capitals always count.{% endif %} Accuracy is your right keys out of all your keys. Speed is your right keys over the time of the whole round, five keys to a word (in running text, the letters of your right words, as in a test), so the time you wait for the next word counts too. In Star by Star, World by World, and Coming to Light the time ends with the story's last key. The countdown, any pause, and the rests in an endless Fireworks show do not.
 
 ### What a kept game round counts toward
 

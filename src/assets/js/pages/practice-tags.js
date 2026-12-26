@@ -124,7 +124,7 @@ export function mountPracticeTags({ counted = () => false, onClose = () => {} } 
     if (cur.includes(id)) next = cur.filter((t) => t !== id);
     else if (cur.length >= TAGS_PER_RUN) { say(`A run can carry up to ${TAGS_PER_RUN} tags. Turn one off first.`); return; }
     else next = [...cur, id];
-    if (!setRunTags(next)) { say("Not saved: this browser has no room left."); return; }
+    if (!setRunTags(next)) { say("Not saved: this browser has no room left for it."); return; }
     say("");
     paintRows();
     paintFlags();

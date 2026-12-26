@@ -12,10 +12,13 @@
    though not one in a word, so it makes no dud. A new line begins with
    its first word, and a space before it costs nothing.
 
-   A wrong key stands where it was typed until Backspace takes it out or
-   the right key takes its place. Rockets that burst while
-   the last burst still hangs join it, and the joined bursts are a
-   volley. A volley's points are held, not scored, and each rocket in it
+   The line is typed as a test is, by the person's own settings
+   (running-line.js). A word with a wrong key in it is a dud even if it is
+   put right. Its rocket goes up when the word is right to its last letter,
+   or when it is left; and Backspace goes back no further than that.
+
+   Rockets that burst while the last burst still hangs join it, and the
+   joined bursts are a volley. A volley's points are held, not scored, and each rocket in it
    raises what they will be worth. Enter sets the volley off and banks
    them. A fuse shows the time left to join: if it burns out, or a word
    has a wrong key in it (a dud), part of what was held is lost and the
@@ -34,6 +37,7 @@
 
 import { shuffle } from "../util/rng.js";
 import { typesLetter as same } from "./letters.js";
+import { runningLine } from "./running-line.js";
 import { PACE, clampPace, keyMs, paceWeight } from "./pace.js";
 
 export const ACTS = 3;
@@ -180,7 +184,7 @@ export function afterShow(career, { place, pace, noDuds, score, best }, places =
        home                           nobody is left
 
    The caller hands in keys and time, and reads the rest from the state. */
-export function show({ pace, acts, finale, places = null, rand = Math.random, on = () => {} }) {
+export function show({ pace, acts, finale, places = null, how = {}, rand = Math.random, on = () => {} }) {
   const endless = !!places;
   let P = paceTimes(pace);
   const parse = (text) => text.split(" ").map((t) => ({ text: t, letters: [...t].filter((c) => /[\p{L}\p{N}]/u.test(c)).length, bad: false, done: false }));
@@ -196,12 +200,31 @@ export function show({ pace, acts, finale, places = null, rand = Math.random, on
     clean: 0, total: 0, right: 0, wrong: 0, typed: 0, lost: 0, offs: 0, bestVolley: 0, bestMult: 0, bestOff: 0,
     joins: 0, bursts: 0, finaleAt: 0, finaleWrong: 0, finaleKeys: 0, shells: [], run: 0,
     actDuds: 0, actWords: 0, duds: 0,
-    err: null,                        // the wrong key that stands
+    err: null,                        // the last key, where it was a wrong one
+    row: null, keys: 0,               // the line as it stands, and the letters of right words in the lines before
     /* Endless: the part and its place, the crowd and what was said of it,
        and when the rest is over. */
     endless, part: 1, place: endless ? places[0].id : "", crowd: endless ? CROWD.START : 0, seen: endless ? CROWD.START : 0, restAt: 0,
   };
   const word = () => s.words[s.wi] || null;
+  /* A rocket gone up is not called back. */
+  let spill = "";
+  const typing = { ...how, back: how.back === "max" ? "max" : "on" };
+  /* A new line under the hands. */
+  function lay(text) {
+    if (s.row) s.keys += s.row.credit();
+    s.line = text; s.words = parse(text); s.wi = 0; s.ci = 0; s.gap = false; s.err = null;
+    s.row = text ? runningLine(text, typing) : null;
+  }
+  /* Where the cursor is, as a word and a letter of it; at a space, the word
+     to come. */
+  function look() {
+    if (!s.row) return;
+    const c = s.row.cursor; let from = 0, i = 0;
+    while (i < s.words.length - 1 && c > from + s.words[i].text.length) { from += s.words[i].text.length + 1; i++; }
+    s.gap = c < s.line.length && s.line[c] === " ";
+    s.wi = s.gap ? i + 1 : i; s.ci = s.gap ? 0 : c - from;
+  }
   /* The pace's weight is for rockets that joined in time, so naming a pace
      past one's hands, where nothing joins, pays no more for it. */
   const weightNow = () => (s.volley > 1 ? P.weight : Math.min(ALONE, P.weight));
@@ -221,7 +244,7 @@ export function show({ pace, acts, finale, places = null, rand = Math.random, on
      all have been used. */
   const placeAt = (part) => places[(part - 1) % places.length];
   const lineAt = (part) => ({ act: 0, text: draw("place" + placeAt(part).id, placeAt(part).lines) });
-  function setLine(n) { s.line = n.text; s.words = parse(n.text); s.wi = 0; s.ci = 0; s.run = 0; s.gap = false; s.err = null; }
+  function setLine(n) { lay(n.text); s.run = 0; }
   function watch(change) {
     if (!endless) return;
     s.crowd = Math.max(0, Math.min(CROWD.FULL, s.crowd + change));
@@ -249,7 +272,7 @@ export function show({ pace, acts, finale, places = null, rand = Math.random, on
   }
   function goHome() {
     bankHeld();
-    s.phase = "close"; s.closeAt = s.t + HOME_S; s.words = []; s.wi = 0; s.err = null;
+    s.phase = "close"; s.closeAt = s.t + HOME_S; lay("");
     on("home", {});
   }
 
@@ -260,9 +283,7 @@ export function show({ pace, acts, finale, places = null, rand = Math.random, on
     const newAct = !s.line || n.act !== s.act;
     if (newAct && s.line) endAct();
     s.act = n.act;
-    s.line = n.text;
-    s.words = parse(n.text);
-    s.wi = 0; s.ci = 0; s.run = 0; s.err = null;
+    lay(n.text); s.run = 0;
     const took = n.text.length / keysPerS();
     const until = (n.act + 1) * ACT_S;
     s.next = s.typed + took < until - took * 0.45 ? pick(n.act) : n.act < ACTS - 1 ? pick(n.act + 1) : null;
@@ -277,8 +298,8 @@ export function show({ pace, acts, finale, places = null, rand = Math.random, on
     letGo();
     on("lapse", { dud, kept, lost, volley });
   }
-  function launch() {
-    const w = word(), n = w.letters;
+  function launch(at) {
+    const w = s.words[at], n = w.letters;
     /* The fuse is read here too: a key can come before the frame that
        would have found it burnt out. */
     if (s.volley && s.t > s.deadline) lapse(false);
@@ -287,7 +308,7 @@ export function show({ pace, acts, finale, places = null, rand = Math.random, on
     w.done = true;
     /* A clean word is worth its keys and its space at the pace. */
     watch(w.bad ? -worth(CROWD.DUD) : worth([...w.text].length + 1));
-    const at = s.wi, of = s.words.length;
+    const of = s.words.length;
     if (w.bad) {
       s.duds++; s.actDuds++; s.chain = 0;
       on("launch", { word: w.text, letters: n, at, of, clean: false, volley: 0, chain: 0, lead: P.climb });
@@ -302,15 +323,14 @@ export function show({ pace, acts, finale, places = null, rand = Math.random, on
       for (const k of SHELLS) if (k.volley && s.volley >= k.volley(P.pace)) earn(k.id);
     }
     s.burstAt = s.t + P.climb;
-    const last = s.wi >= s.words.length - 1;
+    const last = at >= s.words.length - 1;
     if (last) {
       const n2 = Math.max(2, Math.min(8, 2 + Math.round(s.run * 0.7)));
       const pts = SALUTE * n2 * weightNow();
       if (s.volley) s.held += pts; else s.score += pts;
       on("salute", { n: n2 });
       advanceLine();
-    } else { s.wi++; s.ci = 0; }
-    s.gap = s.phase === "acts" && !last;
+    } else look();
     /* A new sentence takes a moment more to read. */
     if (s.phase === "acts") s.deadline = s.burstAt + P.hang(word().letters) + (last ? 0.5 + 2 * P.key : 0);
   }
@@ -338,10 +358,8 @@ export function show({ pace, acts, finale, places = null, rand = Math.random, on
     if (!s.duds && s.total) earn("lantern");
     s.phase = "wait";
     s.finaleAt = s.t + FINALE_WAIT_S;
-    s.line = finaleLine();
+    lay(finaleLine());
     s.next = { text: finaleLine() };
-    s.words = parse(s.line);
-    s.wi = 0; s.ci = 0; s.gap = false; s.err = null;
     on("finale", {});
     on("line", { text: s.line, next: s.next.text });
   }
@@ -349,50 +367,71 @@ export function show({ pace, acts, finale, places = null, rand = Math.random, on
     if (!s.finaleWrong && s.finaleKeys >= 10) earn("pinwheel");
     s.phase = "close";
     s.closeAt = s.t + CLOSE_S;
-    s.words = []; s.wi = 0; s.err = null;
+    lay("");
     on("close", {});
   }
 
-  /* Backspace takes out the wrong key that stands. A right letter is never
-     taken back: its rocket's word is under way. */
-  function backspace() { const had = s.err !== null; s.err = null; return had; }
+  /* Backspace, or a word of it: did anything change? */
+  function backspace(wide) {
+    if (!s.row || !(s.row.back(wide) || s.err !== null)) return false;
+    s.err = null; look();
+    return true;
+  }
+  /* The word at `i` is done with: its rocket, or the finale's next fuse. */
+  function close1(i) {
+    if (s.words[i].done) return;
+    if (s.phase === "acts") { launch(i); return; }
+    s.chain = s.words[i].bad ? 0 : Math.min(FUSES, s.chain + 1);
+    s.words[i].done = true;
+  }
   /* A key. "ok", "bad", or "ignore" for one that costs nothing. */
   function key(ch) {
-    if (s.phase === "close" || s.phase === "end" || s.phase === "rest" || !word()) return "ignore";
-    const inFinale = s.phase !== "acts";
-    /* While one stands, the right key goes on, and any other costs nothing. */
-    if (s.err !== null) { if (s.gap ? ch !== " " : !same(ch, word().text[s.ci])) return "ignore"; s.err = null; }
-    const wrong = () => { s.wrong++; s.err = ch; if (inFinale) s.finaleWrong++; return "bad"; };
-    if (s.gap) {
-      if (ch === " ") { s.gap = false; s.right++; return "ok"; }
-      return wrong();
-    }
-    const w = word();
-    if (ch === " " && s.ci === 0) return "ignore";
-    const want = w.text[s.ci];
-    /* The word is a dud from its first wrong key, and what is held goes
-       with it at once, so nobody can save it by setting it off after. */
-    if (!same(ch, want)) { w.bad = true; if (!inFinale) lapse(true); return wrong(); }
-    s.right++; s.ci++;
+    if (s.phase === "close" || s.phase === "end" || s.phase === "rest" || !s.row) return "ignore";
+    const row = s.row, c = row.cursor, inFinale = s.phase !== "acts";
+    /* A second space costs nothing. */
+    if (ch === " " && s.line[c] !== " " && (c === 0 || s.line[c - 1] === " ")) return "ignore";
+    /* A letter too many in a line's last word, or no space before it, leaves that
+       word's own last letter over: it is no mistake in the next line. */
+    const over = spill; spill = "";
+    if (over && c === 0 && same(ch, over) && !same(ch, s.line[0])) return "ignore";
+    const r = row.key(ch), last = s.line.at(-1);
+    if (r.res === "ignore") return "ignore";
     s.begun = true;
-    if (!inFinale) { if (s.ci >= w.text.length) launch(); return "ok"; }
-    if (s.phase === "wait") { s.phase = "finale"; s.finaleAt = s.t; }
-    const end = s.ci >= w.text.length;
-    s.finaleKeys++; s.bursts++;
-    /* The finale pays the same at every pace: ten seconds, a rocket a key,
-       so speed pays by itself. */
-    s.score += LETTER * (1 + FUSE_BONUS * s.chain) * FINALE_PAYS;
-    if (end) {
-      s.chain = w.bad ? 0 : Math.min(FUSES, s.chain + 1);
-      w.done = true; s.gap = true; s.ci = 0;
-      if (++s.wi >= s.words.length) {
-        s.line = s.next.text; s.words = parse(s.line); s.wi = 0; s.gap = false;
-        s.next = { text: finaleLine() };
-        on("line", { text: s.line, next: s.next.text });
-      }
+    s.right += r.re; s.wrong -= r.re;
+    /* A space struck inside a word gave its letters back to the one before:
+       this one is not begun. */
+    if (r.kind === "parted") s.words[row.wordAt(row.cursor)].bad = false;
+    const bad = r.res === "bad", at = row.wordAt(r.at), w = s.words[at];
+    s.err = bad ? ch : null;
+    if (bad) {
+      s.wrong++;
+      if (inFinale) s.finaleWrong++;
+      /* The word is a dud from its first wrong key, and what is held goes
+         with it at once, so nobody can save it by setting it off after. */
+      if (r.kind !== "extra" && r.kind !== "lead" && s.line[r.at] !== " " && !w.done) { w.bad = true; if (!inFinale) lapse(true); }
+    } else {
+      s.right++;
+      if (inFinale && s.phase === "wait") { s.phase = "finale"; s.finaleAt = s.t; }
     }
-    on("burst", { end, u: Math.min(1, (s.t - s.finaleAt) / FINALE_S), n: s.finaleKeys });
-    return "ok";
+    /* What is closed: every word left behind, and the one in hand once it is
+       right to its last letter. */
+    const now = row.cursor, full = now >= s.line.length || (s.line[now] === " " && row.clean(now)), here = row.wordAt(now);
+    if (inFinale && !bad && ch !== " ") {
+      const end = full && here === at && !w.done;
+      s.finaleKeys++; s.bursts++;
+      /* The finale pays the same at every pace: ten seconds, a rocket a key,
+         so speed pays by itself. */
+      s.score += LETTER * (1 + FUSE_BONUS * s.chain) * FINALE_PAYS;
+      on("burst", { end, u: Math.min(1, (s.t - s.finaleAt) / FINALE_S), n: s.finaleKeys });
+    }
+    for (let i = 0; i < here + (full ? 1 : 0) && s.row === row; i++) close1(i);
+    if (inFinale && row.done) {
+      const next = s.next.text;
+      lay(next); s.next = { text: finaleLine() };
+      on("line", { text: s.line, next: s.next.text });
+    } else if (s.row === row) look();
+    if (s.row !== row) spill = same(ch, last) ? "" : last;
+    return bad ? "bad" : "ok";
   }
   function advance(dt) {
     s.t += dt;
@@ -417,12 +456,15 @@ export function show({ pace, acts, finale, places = null, rand = Math.random, on
     else if (s.phase === "close") { if (s.t >= s.closeAt) { s.phase = "end"; on("end", {}); } }
   }
   s.next = endless ? lineAt(1) : pick(0);
+  /* The letters of whole right words, which the speed is taken from. */
+  const credit = () => s.keys + (s.row ? s.row.credit() : 0);
   return {
     state: s, key, backspace, advance, setOff,
-    /* The show's own speed: right keys over the time there was a line to
-       type, five keys to a word. A finished show at the pace or faster
+    /* The show's own speed: the letters of its right words over the time there was
+       a line to type, five keys to a word. A finished show at the pace or faster
        counts as one won at it, and the next pace is offered. */
-    speed: () => { const secs = s.typed + (s.finaleKeys ? FINALE_S : 0); return secs ? s.right / 5 / (secs / 60) : 0; },
+    speed: () => { const secs = s.typed + (s.finaleKeys ? FINALE_S : 0); return secs ? credit() / 5 / (secs / 60) : 0; },
+    credit,
     start() { advanceLine(); },
     /* The last fireworks take as long as they take, and may be cut short:
        the score is already made. */

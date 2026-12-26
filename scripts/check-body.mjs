@@ -23,15 +23,17 @@
 import fs from "node:fs";
 import { createHash } from "node:crypto";
 import { chromium } from "./lib/gate-browser.mjs";
+import { readFileSync } from "node:fs";
 import { body, paint, BUILD_IDS, KINDS, HEAD, COATS, GROUNDS, STANCE3, SLIDERS, contrast, coatTones } from "../lib/og/body.js";
 import { parseBody, bodyId, bodyOptions, BODY_RE, DEFAULT_BODY } from "../lib/og/body-record.js";
+import { OWN_FUR, COAT_IDS, coatIn, coatSvg } from "../lib/og/picture.js";
 import { bodyFigureSvgWith } from "../lib/og/body-figure.js";
 import { outfitSvg } from "../lib/og/outfit.js";
 import { markSvg, parsePicture, CHARACTERS } from "../lib/og/picture.js";
 import { DEPOT_ART } from "../lib/og/depot-art.js";
 
 let pass = 0, fail = 0;
-const chk = (ok, what, detail = "") => { ok ? pass++ : fail++; console.log(`  ${ok ? "PASS" : "FAIL"}  ${what}${detail ? "  " + String(detail).slice(0, 300) : ""}`); };
+const chk = (ok, what, detail = "") => { ok ? pass++ : fail++; console.log(`  ${ok ? "PASS" : "FAIL"}  ${what}${detail ? "  " + String(detail).slice(0, 1500) : ""}`); };
 const WHO = CHARACTERS.map((c) => c.id), ITEMS = Object.keys(DEPOT_ART).filter((i) => /^(head|face|neck|back|flag)-/.test(i));
 
 console.log("1. The value");
@@ -56,6 +58,16 @@ console.log("1. The value");
       try { const f = bodyFigureSvgWith(outfitSvg, { who, body: bodyId({ build: b, stance: st, shape: k ? { [k]: v } : {}, coat: "slate", second: "sand", hair: v > 0 ? "shaggy" : "short" }), size: 120, dark: v < 0 }); if (!f.box.every(Number.isFinite) || /NaN|undefined/.test(f.svg)) bad.push(`${who} ${b} ${st} ${k}${v}`); drawn++; } catch (e) { bad.push(`${who} ${b} ${st} ${k}${v}: ${e.message}`); }
     }
     chk(bad.length === 0 && drawn === Object.keys(KINDS).length * BUILD_IDS.length * 4 * 11, `every character in every build and stance draws at each slider's two ends, in a coat (${drawn})`, bad.slice(0, 4).join("; ")); }
+  /* The head wears the coat (release 3 of the plan): a small file every page
+     reads, held equal to the body's lists and to the site's styles. */
+  { const css = readFileSync(new URL("../src/assets/css/partials/components/social.css", import.meta.url), "utf8");
+    const want = Object.entries(COATS).map(([k, v]) => `[data-coat="${k}"]{--pic-ink:light-dark(${v.light},${v.dark})}`);
+    chk(want.every((r) => css.includes(r)) && (css.match(/\[data-coat="/g) || []).length === want.length && /@supports \(color:light-dark\(#000,#fff\)\)\{\[data-coat=/.test(css), "the styles give each coat its two furs, the very pairs of the body, and only where a browser can choose between them");
+    chk(OWN_FUR.join() === Object.keys(KINDS).filter((k) => KINDS[k].fur).join(), "the kinds that take no coat are the kinds with hair of their own", OWN_FUR.join());
+    chk(COAT_IDS.join() === Object.keys(COATS).join(), "the coats a head may wear are the body's coats, by id", COAT_IDS.join());
+    chk(coatIn("b1:oak:kkkkk:moss:-:-:ready", "gorilla") === "moss" && coatIn("b2:oak:kkkkk:plum:-:shaggy:-:ready", "chimpanzee") === "plum" && coatIn("b1:oak:kkkkk:moss:-:-:ready", "orangutan") === "" && coatIn("b1:oak:kkkkk:ink:-:-:ready", "gorilla") === "" && coatIn("b1:oak:kkkkk:teal:-:-:ready") === "" && coatIn("", "gorilla") === "" && coatIn(null) === "" && coatIn("m:head:grin:teal") === "" && coatIn("b1:oak:kkkkk:constructor:-:-:ready") === "", "a head's coat is read from the body's value: none for ink, for an orangutan, or for a value that does not read");
+    const plain = markSvg({ cut: "head", face: "grin", band: "teal", size: 64 });
+    chk(coatSvg(plain, "") === plain && coatSvg(plain, "teal") === plain && coatSvg(plain, "moss") === plain.replace("<svg ", '<svg data-coat="moss" ') && coatSvg(plain, "moss").split("data-coat").length === 2, "a head with no coat is drawn exactly as today, and a coat adds one mark to the drawing and changes nothing else"); }
   chk(parsePicture("m:head:grin:teal:orangutan").who === "orangutan" && parsePicture("b1:oak:kkkkk:ink:-:-:ready") === null, "a picture's id is still a picture's id, and a body's value is none");
 }
 
@@ -116,6 +128,56 @@ console.log("\n5. The mark and the mascot");
   const src = ["body.js", "body-record.js", "body-figure.js"].map((f) => fs.readFileSync(new URL(`../lib/og/${f}`, import.meta.url), "utf8")).join("\n");
   chk(!/from "\.\/(picture|mark|characters)\.js"/.test(src) && !/markSvg|mascotSvg|MARK_/.test(src), "and the body's code reads nothing of the mark's own drawing");
   chk(HEAD.cx === 338 && HEAD.cy === 158, "the head is laid on by its own middle, unchanged");
+}
+
+console.log("\n5b. What is drawn, at every far end");
+{
+  /* Every kind, build, and stance, with each slider alone at its two ends,
+     with all five at the lowest and all at the highest, in the longest and
+     shaggiest hair. Each is drawn in a browser and looked at as a picture:
+     nothing may touch the frame's edge (a body cut off at the foot), and no
+     limb may have a hole in it (two pieces of one path that cancel). Boxes
+     alone did not see either. */
+  const names = Object.keys(SLIDERS), shapes = [{}, ...names.flatMap((n) => [{ [n]: -1 }, { [n]: 1 }]), Object.fromEntries(names.map((n) => [n, -1])), Object.fromEntries(names.map((n) => [n, 1]))];
+  const LIMBS = new Set(["leg-far", "leg-near", "arm-near", "arm-far", "forearm-far"]);
+  const jobs = [];
+  for (const who of Object.keys(KINDS)) for (const b of BUILD_IDS) for (const st of Object.keys(STANCE3)) for (const sh of shapes) {
+    const rec = parseBody(bodyId({ build: b, stance: st, shape: sh, hair: "shaggy", own: KINDS[who].hair ? "longest" : KINDS[who].saddle ? "broad" : "" }));
+    const fig = body(b, st, bodyOptions(rec, who));
+    jobs.push({ k: `${who} ${b} ${st} ${Object.entries(sh).map(([n, v]) => `${n}${v > 0 ? "+" : "-"}`).join("") || "plain"}`, svg: bodyFigureSvgWith(outfitSvg, { who, body: rec, size: 150, ink: "#111111", paper: "#ffffff" }).svg, box: fig.box, limbs: fig.ops.filter((p) => LIMBS.has(p.part) && !p.t).map((p) => [p.part, p.d]) });
+  }
+  const browser = await chromium.launch(), page = await browser.newPage();
+  const look = (list) => page.evaluate(async (list) => {
+    const out = [];
+    for (const j of list) {
+      const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(j.svg); });
+      const c = document.createElement("canvas"); c.width = im.width; c.height = im.height; const g = c.getContext("2d"); g.drawImage(im, 0, 0);
+      const d = g.getImageData(0, 0, c.width, c.height).data, w = c.width, h = c.height, on = (x, y) => d[(y * w + x) * 4 + 3] > 60, at = [];
+      let n = 0; for (let x = 0; x < w; x++) { if (on(x, 0)) n++; } if (n) at.push(`top ${n}`);
+      n = 0; for (let x = 0; x < w; x++) { if (on(x, h - 1)) n++; } if (n) at.push(`foot ${n}`);
+      n = 0; for (let y = 0; y < h; y++) { if (on(0, y)) n++; } if (n) at.push(`left ${n}`);
+      n = 0; for (let y = 0; y < h; y++) { if (on(w - 1, y)) n++; } if (n) at.push(`right ${n}`);
+      /* A limb alone. Each of its pieces is filled by itself, and then the
+         limb is filled whole, as the page fills it. Whatever a piece covers
+         and the whole limb does not is a hole: two pieces of one path that
+         cancel where they cross. (A hole at a limb's edge is open to the
+         outside, so a search for an enclosed gap would miss it.) */
+      const [bx, by, bw, bh] = j.box, k = 0.5, W = Math.ceil(bw * k) + 4, H = Math.ceil(bh * k) + 60, holes = [];
+      const fill = (paths) => { const lc = document.createElement("canvas"); lc.width = W; lc.height = H; const lg = lc.getContext("2d"); lg.setTransform(k, 0, 0, k, -bx * k + 2, -by * k + 2); for (const q of paths) lg.fill(new Path2D(q)); return lg.getImageData(0, 0, W, H).data; };
+      for (const [part, path] of j.limbs) {
+        const pieces = path.split(/(?=M)/).filter(Boolean), whole = fill([path]), each = fill(pieces);
+        let hole = 0; for (let q = 3; q < whole.length; q += 4) if (each[q] > 200 && whole[q] < 50) hole++;
+        if (hole > 3) holes.push(`${part} ${hole}`);
+      }
+      if (at.length || holes.length) out.push({ k: j.k, at, holes });
+    }
+    return out;
+  }, list);
+  const bad = []; for (let i = 0; i < jobs.length; i += 120) bad.push(...(await look(jobs.slice(i, i + 120))));
+  await browser.close();
+  const cut = bad.filter((r) => r.at.length), holed = bad.filter((r) => r.holes.length);
+  chk(!cut.length, `nothing drawn touches the edge of its frame, in any kind, build, and stance at the far ends of every slider (${jobs.length} bodies)`, `${cut.length}: ${Object.entries(cut.reduce((t, r) => { for (const e of r.at) { const key = `${e.split(" ")[0]} in ${r.k.split(" ")[2]} ${r.k.split(" ")[3]}`; t[key] = (t[key] || 0) + 1; } return t; }, {})).map(([key, n]) => `${key} x${n}`).join(", ")}; first: ${cut.slice(0, 3).map((r) => `${r.k} [${r.at.join(", ")}]`).join("; ")}`.slice(0, 1400));
+  chk(!holed.length, "and no limb has a hole in it", `${holed.length}: ${holed.slice(0, 5).map((r) => `${r.k} [${r.holes.join(", ")}]`).join("; ")}`);
 }
 
 console.log("\n6. Each body is pinned");

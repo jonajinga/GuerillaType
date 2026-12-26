@@ -22,8 +22,6 @@ export const getLiveToday = () => apiFetch("/live/today", { quiet: true, anonymo
    browser's own average, used only to match when the service has none. */
 export const raceNow = (wpm) => apiFetch("/live/now", { method: "POST", body: JSON.stringify(Number.isFinite(Number(wpm)) && Number(wpm) > 0 ? { wpm: Math.round(Number(wpm)) } : {}) });
 export const getRaceNow = (code) => apiFetch(`/live/now/${enc(code)}`, { quiet: true });
-/* Wait longer (release 552): POST /live/now/<code>/wait -> { startsAt, more }. */
-export const waitLonger = (code) => apiFetch(`/live/now/${enc(code)}/wait`, { method: "POST", body: "{}" });
 /* Race this (release 546): POST /live/past/<code> { round } -> { code,
    startsAt }, a race of your own on a past race's text; and Races to
    watch, GET /live/recent -> { races: [{ code, round, board, endedAt, n,
@@ -62,6 +60,9 @@ export const getMyRaces = (since) => apiFetch(`/live/mine${since ? `?since=${enc
 /* Open races (release 549): the list, the lobby's Open race and Make my races open. */
 export const getOpenRaces = () => apiFetch("/live/open", { quiet: true });
 export const getRoomOpen = (code) => apiFetch(`/live/race/${enc(code)}/open`, { quiet: true });
+/* PUT /live/race/<code>/board { board } -> { board } (release 990): the
+   maker sets the race's length in its room, before the first start. */
+export const setRoomBoard = (code, board) => apiFetch(`/live/race/${enc(code)}/board`, { method: "PUT", body: JSON.stringify({ board }) });
 export const setRoomOpen = (code, on) => apiFetch(`/live/race/${enc(code)}/open`, { method: "PUT", body: JSON.stringify({ on: !!on }) });
 export const getOpenSwitch = () => apiFetch("/live/open-switch", { quiet: true });
 export const setOpenSwitch = (on) => apiFetch("/live/open-switch", { method: "PUT", body: JSON.stringify({ on: !!on }) });

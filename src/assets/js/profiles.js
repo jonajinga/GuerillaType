@@ -79,10 +79,12 @@ const DEFAULT_PREFERENCES = {
      the tap-to-start path is the safe direction to be wrong in. */
   physicalKeyboard: false,
   /* The typing keyboard (engine/virtual-keyboard.js): the site's own
-     keyboard, typed by touch, in place of the device's. Off by default
-     on every device; it stays on the device it was turned on on
+     keyboard, typed by touch, in place of the device's. "on" and "off" are a
+     person's choices, and "auto" is none yet: which places start with it then
+     is keyboards/touch-choice.js's to say. All three stay on the device
      (DEVICE_PREFERENCES in sync/merge.js). */
-  mobileKeyboard: false,
+  mobileKeyboard: "auto",
+  touchKeysSize: 100, touchKeysForm: "full",
   /* Test behaviour (Settings -> "Test behaviour"). Every default is
      "what the site did before the setting existed". Profiles written
      before these keys were added simply lack them, and every reader
@@ -688,7 +690,7 @@ function persistProfiles(json, changedId) {
 }
 /* What a person is told when the browser has no room left for the
    profiles. One sentence for every place that has to say it. */
-export const NO_ROOM_MESSAGE = "This browser has no room left for GuerillaType's data, so this was not saved. Export a backup in Settings, then delete a profile you no longer need.";
+export const NO_ROOM_MESSAGE = "Not saved: this browser has no room left for it. Export a backup in Settings, then delete a profile you no longer need.";
 
 /* The active profile's id. An id that names no stored profile is
    treated like no id at all: the first profile becomes active and the

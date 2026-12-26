@@ -64,7 +64,7 @@
    Usage: node scripts/check-pictures.mjs   (N only)
           BASE_URL=http://127.0.0.1:PORT node scripts/check-pictures.mjs
           (npm run pictures) */
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -291,23 +291,62 @@ console.log("\nO. The owner's picture is the one the owner chose (November 29, 2
 console.log("\nD. The default picture (23 November 2026)");
 {
   /* Everyone has a picture from the first visit (plans/boards.md, "Your
-     picture, front and center"): the head with the original face, in a
-     free bandana with a color picked from the profile's id. */
+     picture, front and center"), and everyone is somebody (the owner,
+     December 25, 2026; plans/avatar-engine.md, 2.1): a character and a
+     face drawn from the profile's id, in a free bandana with a color. */
   const D = await mod("src/assets/js/util/default-picture.js");
   const free = P.bandanasFor([]).filter((b) => b.color).map((b) => b.id);
   chk(JSON.stringify(D.DEFAULT_PICTURE_BANDS) === JSON.stringify(free), "its bandanas are the free ones with a color, in order", D.DEFAULT_PICTURE_BANDS.join(" "));
-  const ids = Array.from({ length: 400 }, (_, i) => `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`);
+  const ids = Array.from({ length: 4000 }, (_, i) => `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`);
   const pics = ids.map((id) => D.defaultPicture(id));
-  chk(pics.every((id) => { const x = P.parsePicture(id); return !!x && x.kind === "mark" && x.cut === "head" && x.face === "original" && x.who === "gorilla" && free.includes(x.band); }), "for a stored profile: the gorilla's head, the original face, a free bandana with a color");
-  chk(ids.every((id) => D.defaultPicture(id) === D.defaultPicture(id)) && new Set(pics).size === free.length, "the same for the same profile, and every color is used");
+  const whoPool = D.SEED_POOLS.who.map((x) => x[0]), facePool = D.SEED_POOLS.face.map((x) => x[0]);
+  chk(whoPool.every((w) => P.characterById(w)) && facePool.every((f) => P.faceById(f)) && [...D.SEED_POOLS.who, ...D.SEED_POOLS.face].every((x) => Number.isInteger(x[1]) && x[1] >= 1 && x[1] <= 8), "the seed draws only from characters and faces the site has, each with a whole weight");
+  chk(new Set(whoPool).size === whoPool.length && new Set(facePool).size === facePool.length, "and names each once");
+  chk(pics.every((id) => { const x = P.parsePicture(id); return !!x && x.kind === "mark" && x.cut === "head" && facePool.includes(x.face) && whoPool.includes(x.who) && free.includes(x.band) && P.pictureId(x) === id; }), "for a stored profile: a head from free parts alone, as the id the site itself writes");
+  chk(ids.every((id) => D.defaultPicture(id) === D.defaultPicture(id)), "the same for the same profile");
+  const count = (key) => { const n = {}; for (const id of pics) { const v = P.parsePicture(id)[key]; n[v] = (n[v] || 0) + 1; } return n; };
+  const share = (pool, n) => { const all = pool.reduce((a, x) => a + x[1], 0); return pool.every(([id, w]) => Math.abs((n[id] || 0) / pics.length - w / all) < 0.03); };
+  chk(share(D.SEED_POOLS.who, count("who")) && share(D.SEED_POOLS.face, count("face")), "each character and face comes as often as its weight says, within three in a hundred", JSON.stringify([count("who"), count("face")]));
+  chk(Object.keys(count("band")).length === free.length && new Set(pics).size > 300, `every color is used, and ${ids.length} profiles make more than 300 different pictures`, String(new Set(pics).size));
+  /* The bandana is the one a profile had before the seed chose more. */
+  chk(ids.slice(0, 200).every((id) => P.parsePicture(D.defaultPicture(id)).band === D.defaultBand(id)), "the bandana is still the one the profile's id picked before");
+  /* One choice knows nothing of another: a list with a new kind of
+     choice beside it draws the same, and an option added to a list moves
+     only the people who draw it. */
+  {
+    const seeds = ids.slice(0, 1000), grown = [...D.SEED_POOLS.who, ["a-new-one", 1]];
+    const moved = seeds.filter((s) => D.seedPick(s, "who", grown) !== D.seedPick(s, "who", D.SEED_POOLS.who));
+    chk(moved.length > 0 && moved.every((s) => D.seedPick(s, "who", grown) === "a-new-one"), "an option added to a list changes only the people who draw the new one", String(moved.length));
+    chk(seeds.some((s) => D.seedPick(s, "who", D.SEED_POOLS.who) !== D.seedPick(s, "kind", D.SEED_POOLS.who)), "and each choice is drawn under its own name");
+  }
+  /* Pinned: what a row of seeds draws today is what it drew when the
+     list was written (scripts/lib/seed-pins.json), in the page and in the
+     account service, which reads this same module. A picture changes
+     only when a commit says so: SEED_PINS_WRITE=1 writes the list. */
+  {
+    const file = join(ROOT, "scripts/lib/seed-pins.json");
+    const words = ["Crimson", "Amber", "Quiet", "Swift", "Mossy", "Brave", "Silver", "Lucky", "Tidal", "Hollow"], things = ["Cypress", "Falcon", "River", "Maple", "Otter", "Heron", "Cedar", "Comet", "Lynx", "Harbor"];
+    const seeds = [...ids.slice(0, 40), ...Array.from({ length: 60 }, (_, i) => words[i % 10] + things[(i * 7 + 3) % 10] + (100 + (i * 37) % 900)), "a", "Trail Boss", "p2", "\u00e9\u4e16\u754c"];
+    const now = Object.fromEntries(seeds.map((s) => [s, D.seededPicture(s)]));
+    if (process.env.SEED_PINS_WRITE === "1") { writeFileSync(file, JSON.stringify(now, null, 1) + "\n"); console.log("  wrote scripts/lib/seed-pins.json"); }
+    let kept = {};
+    try { kept = JSON.parse(read("scripts/lib/seed-pins.json")); } catch { kept = {}; }
+    const moved = Object.keys(now).filter((s) => kept[s] !== now[s]);
+    chk(Object.keys(kept).length === Object.keys(now).length && !moved.length, `every pinned seed draws the picture it was pinned to (${Object.keys(now).length})`, moved.slice(0, 5).join(" "));
+    chk(/seededPicture\(handle\)/.test(read("workers/api/src/social/common.ts")) && /util\/default-picture\.js/.test(read("workers/api/src/social/common.ts")), "the account service draws from this same module for an account that has sent no picture");
+  }
   chk(D.defaultPicture("") === "m:head:original:own" && D.defaultPicture() === D.UNSTORED_PICTURE, "before anything is stored: the mark's own bandana");
   const S = await mod("src/assets/js/engine/public-summary.js");
   chk(S.buildSummary({ id: ids[0], preferences: {} }).pic === D.defaultPicture(ids[0]), "a public summary carries the default for a profile that never chose");
   chk(!("pic" in S.buildSummary({ id: ids[0], preferences: { picture: "" } })), "and none for a profile that chose No picture");
   const Y = (await mod("src/_data/pictureChoices.js")).default.youDefault;
-  chk(JSON.stringify(Y.ids) === JSON.stringify(D.DEFAULT_PICTURE_BANDS) && Y.colors.every((c, i) => c === P.bandanaById(Y.ids[i]).color), "the early script's copy has the same bandanas and colors");
-  const early = Y.svg.split(Y.band).join(Y.colors[2]);
-  chk(early.includes(Y.colors[2]) && !/#BAND|data-part/.test(early) && /fill="var\(--pic-ink/.test(early), "and draws the head in the theme's ink and the bandana's color");
+  /* The early script draws only what it can draw right: the mark's own
+     gorilla for a browser with nothing stored. A stored profile's picture
+     is the kept one, and nothing changes in a page already drawn. */
+  chk(Object.keys(Y).join() === "svg" && !/data-part|#[0-9A-Fa-f]{6}/.test(Y.svg) && /fill="var\(--pic-ink/.test(Y.svg), "the early script's copy is the mark's own gorilla, in the theme's ink, with no color of its own");
+  const early = read("src/_includes/partials/nav/you-early.njk");
+  chk(/if \(!a\) d\.documentElement\.setAttribute\("data-you-new", ""\)/.test(early) && /if \(!ok && !none && !a\)/.test(early) && !/Y\.ids|Y\.colors/.test(early), "it marks a page begun with nothing stored, and draws the default for that page alone");
+  chk(/data-you-new/.test(read("src/assets/js/social/my-picture.js")) && /data-you-new|beganNew/.test(read("src/assets/js/social/you-button.js")), "and a page begun so keeps its picture until the next page");
 }
 
 console.log("\nT. The tabs (release 259)");
@@ -388,6 +427,60 @@ if (BASE) {
      no value beside it (the owner, December 20, 2026: no row on You has
      a value). */
   chk((await page.locator("#picture-name").textContent()).trim() === "Grin, teal, whole mark", "the picture page names the whole picture", await page.locator("#picture-name").textContent());
+  /* Surprise me (December 25, 2026): a fresh picture at one press, from
+     the free parts on the page, saved as any choice is. */
+  {
+    const btn = page.locator("#picture-surprise");
+    const box = await btn.boundingBox(), fig = await page.locator(".picture-page__preview").boundingBox();
+    chk(!!box && box.width >= 44 && box.height >= 44 && (await btn.getAttribute("aria-label")) === "Surprise me" && (await btn.textContent()).trim() === "" && await btn.locator("svg").count() === 1, "Surprise me is an icon button of 44 px with its name for a screen reader and no words to see", JSON.stringify(box));
+    chk(!!box && !!fig && box.x >= fig.x - 1 && box.x + box.width <= fig.x + fig.width + 1 && box.y >= fig.y - 1, "it stands inside the preview, at its corner");
+    const seen = [];
+    let was = P.parsePicture(await pref()), ok = true;
+    for (let i = 0; i < 24; i++) {
+      await btn.click();
+      const id = await pref(), now = P.parsePicture(id);
+      seen.push(id);
+      ok = ok && !!now && now.kind === "mark" && now.cut === "head" && now.who !== was.who && now.face !== was.face && now.band !== was.band && P.pictureId(now) === id && !P.bandanaById(now.band).tier;
+      was = now || was;
+    }
+    chk(ok, "each press saves a head with another character, another face, and another bandana, from free parts", seen.slice(0, 4).join(" "));
+    chk(new Set(seen).size >= 16 && new Set(seen.map((id) => P.parsePicture(id).who)).size >= 4, "and the presses do not repeat themselves", String(new Set(seen).size));
+    await page.waitForTimeout(250);
+    const shown = await page.evaluate(() => ({ name: document.getElementById("picture-name").textContent.trim(), who: document.querySelector('input[name="picture-who"]:checked')?.value, drawn: !!document.querySelector('[data-picture-preview] svg') }));
+    chk(shown.who === was.who && shown.drawn && shown.name !== "None" && shown.name !== "Grin, teal, whole mark", "the preview, its name, and the choices follow", JSON.stringify(shown));
+    await page.locator("#picture-surprise").focus();
+    await page.keyboard.press("Enter");
+    chk(await pref() !== seen.at(-1), "the keyboard presses it too");
+    /* As it was, for what follows. */
+    await page.evaluate(async () => { (await import("/assets/js/social/my-picture.js")).setMyPicture("m:whole:grin:teal"); });
+    await page.waitForTimeout(200);
+  }
+  /* Your picture as a file (plans/avatar-engine.md, section 3): Download,
+     under More, in a word the site has. The file is made on the device:
+     a PNG of 512 px, the picture with what it wears. */
+  {
+    await openTab("more");
+    const row = page.locator("#picture-save");
+    chk(await row.isVisible() && (await row.textContent()).trim() === "Download" && await row.evaluate((el) => el.tagName === "BUTTON" && el.classList.contains("glist__row")), "Download is a row under More, shown while the picture is a drawing");
+    const requests = [];
+    const hear = (r) => { if (!/^(data|blob):/.test(r.url())) requests.push(r.url()); };
+    page.on("request", hear);
+    const [file] = await Promise.all([page.waitForEvent("download", { timeout: 15000 }), row.click()]);
+    const bytes = readFileSync(await file.path());
+    page.off("request", hear);
+    const w = bytes.readUInt32BE(16), h = bytes.readUInt32BE(20);
+    chk(file.suggestedFilename() === "guerillatype-picture.png" && bytes.subarray(1, 4).toString() === "PNG" && w === 512 && h === 512 && bytes.length > 4000, "it saves a PNG of 512 px, named for the site", `${file.suggestedFilename()} ${w}x${h} ${bytes.length}`);
+    chk(requests.filter((u) => !/\/assets\/js\//.test(u)).length === 0, "and nothing is sent anywhere to make it", requests.join(" "));
+    const ACCOUNTS = await page.evaluate(() => !!document.querySelector('meta[name="gt-api"]'));
+    const link = await page.locator("#picture-link").count();
+    chk(ACCOUNTS ? link === 1 && !(await page.locator("#picture-link").isVisible()) : link === 0, ACCOUNTS ? "Copy link is there for somebody signed in with a public page, and hidden here, signed out" : "without accounts there is no address, and no Copy link");
+    /* Signed in, with the public page on, Copy link copies the address: check-you-picture holds that, with accounts. */
+    await page.evaluate(async () => { (await import("/assets/js/social/my-picture.js")).setMyPicture(""); });
+    await page.waitForTimeout(200);
+    chk(!(await row.isVisible()), "with No picture there is nothing to download");
+    await page.evaluate(async () => { (await import("/assets/js/social/my-picture.js")).setMyPicture("m:whole:grin:teal"); });
+    await page.waitForTimeout(200);
+  }
   await page.goto(BASE + "/menu/you/", { waitUntil: "networkidle" });
   const youRow = await page.evaluate(() => { const a = document.getElementById("you-picture-row"); return a ? { text: a.textContent.replace(/\s+/g, " ").trim(), values: a.querySelectorAll(".glist__value, [data-you-picture-value]").length } : null; });
   chk(!!youRow && youRow.text === "Your picture" && youRow.values === 0, "the Your picture row on You is its picture and its name, with no value beside it", JSON.stringify(youRow));

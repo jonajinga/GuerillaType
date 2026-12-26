@@ -91,6 +91,8 @@ chk(/reader who had not written it/.test(READ.second), "the stories had a second
 
 console.log("\n3. The rules");
 {
+  { const m = R.telling({ lines: [["a", "The sky at dusk."], ["b", "Go on."]] }, {}); for (const c of "The sky atdusk.") m.key(c);
+    chk(m.state.line === 1 && m.state.at === 0 && !m.state.bad, "3. a missed space before a line's last word puts no mistake in the next line", JSON.stringify([m.state.line, m.state.at, m.state.bad])); }
   const g = R.telling({ lines: [["a", "Two bé."], ["b", "Go on."], ["c", "End."]] }), put = (t) => [...t].map((c) => g.key(c));
   chk(put("Two be.").at(-1) === "star" && g.state.clears[0] === 1, "a plain letter types an accented one, and a clean line leaves a clear star");
   chk(g.key(" ") === "ignore" && g.state.at === 0 && g.state.slips === 0, "a space before a line's first letter costs nothing");
@@ -205,7 +207,7 @@ if (B) {
     });
     await p.evaluate((later) => localStorage.setItem("tt:session.v1", JSON.stringify({ user: { id: "u-1", handle: "BraveOtter42" }, expiresAt: later, lastVerifiedAt: new Date().toISOString() })), later);
     await p.goto(`${B}/practice/star-by-star/?mode=daily`, { waitUntil: "load" }); await p.waitForFunction(() => !!window.__ttGame, null, { timeout: 15000 }); await begin(p);
-    const s0 = await snap(p), story = STORIES.find((s) => s.con === s0.con); await p.keyboard.type("#");
+    const s0 = await snap(p), story = STORIES.find((s) => s.con === s0.con); await p.keyboard.type("#"); await p.keyboard.press("Backspace");
     for (const ch of R.fold(story.lines.map((l) => l[1]).join(""))) { await p.keyboard.type(ch); await p.waitForTimeout(45 + Math.random() * 90); }
     await p.waitForTimeout(3000); await p.keyboard.press("Enter"); await p.waitForFunction(() => document.getElementById("gx-end-board").dataset.state === "posted", null, { timeout: 15000 }).catch(() => {});
     const said = await p.textContent("#gx-end-board"), v = sent && checkRound({ board: "starbystar-daily", day, log: sent.log, claimed: sent.claimed, pools: { stories: STORIES }, wallMs: 1e7 });

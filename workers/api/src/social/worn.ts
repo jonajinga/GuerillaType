@@ -2,6 +2,7 @@ import { assertTrustedOrigin, HttpError, json } from "../http.js";
 import { requireUser } from "../auth/session.js";
 import { HANDLE_RE, limitUser, readJsonObject } from "./common.js";
 import { itemById, cleanWorn } from "../../../../src/assets/js/engine/depot.js";
+import { cleanBody } from "./body.js";
 import type { Env } from "../env.js";
 
 /* What a person's picture wears, beside their picture.
@@ -67,29 +68,46 @@ export const wornShown = (worn: string[], held: ReadonlySet<string>): string[] =
 const CHUNK = 90; // D1 binds at most 100 values a statement
 const parse = (s: string): unknown => { try { return JSON.parse(s); } catch { return null; } };
 
-/* Handles -> what each one's picture wears, for those that wear anything. */
-export async function wornByHandle(env: Env, handles: Iterable<string>): Promise<Map<string, string[]>> {
+/* Handles -> what each one's picture wears, and each one's body
+   (social/body.ts), for those that have either: one query for both, so a
+   body beside a picture costs an answer nothing more. Before the body's
+   column is there (migration 0127), what is worn is read as it was. */
+export async function looksByHandle(env: Env, handles: Iterable<string>): Promise<{ worn: Map<string, string[]>; body: Map<string, string> }> {
   const list = [...new Set(handles)].filter((h) => HANDLE_RE.test(h)).slice(0, 600);
-  const out = new Map<string, string[]>();
-  if (!list.length) return out;
-  const stmts = [];
-  for (let i = 0; i < list.length; i += CHUNK) {
-    const part = list.slice(i, i + CHUNK);
-    stmts.push(env.DB.prepare(
-      `SELECT u.handle AS handle, u.worn AS worn,
-              (SELECT json_group_array(h.item) FROM trade_holdings h
-                WHERE h.user_id = u.id AND h.item IN (SELECT value FROM json_each(u.worn))) AS held
-         FROM users u
-        WHERE u.worn IS NOT NULL AND u.worn <> '' AND u.handle IN (${part.map(() => "?").join(", ")})`,
-    ).bind(...part));
-  }
-  const res = await env.DB.batch<{ handle: string; worn: string; held: string | null }>(stmts);
+  const worn = new Map<string, string[]>(), body = new Map<string, string>();
+  if (!list.length) return { worn, body };
+  const read = (withBody: boolean) => {
+    const stmts = [];
+    for (let i = 0; i < list.length; i += CHUNK) {
+      const part = list.slice(i, i + CHUNK);
+      stmts.push(env.DB.prepare(
+        `SELECT u.handle AS handle, u.worn AS worn, ${withBody ? "u.body" : "NULL"} AS body,
+                (SELECT json_group_array(h.item) FROM trade_holdings h
+                  WHERE h.user_id = u.id AND h.item IN (SELECT value FROM json_each(CASE WHEN u.worn IS NULL OR u.worn = '' THEN '[]' ELSE u.worn END))) AS held
+           FROM users u
+          WHERE ((u.worn IS NOT NULL AND u.worn <> '')${withBody ? " OR u.body IS NOT NULL" : ""}) AND u.handle IN (${part.map(() => "?").join(", ")})`,
+      ).bind(...part));
+    }
+    return env.DB.batch<{ handle: string; worn: string | null; body: string | null; held: string | null }>(stmts);
+  };
+  let res;
+  try { res = await read(true); } catch (e) { if (!notReady(e)) throw e; res = await read(false); }
   for (const r of res) {
     for (const row of r.results ?? []) {
-      const held = new Set((parse(row.held ?? "[]") as string[] | null) ?? []);
-      const worn = wornShown(cleanWornIds(parse(row.worn)), held);
-      if (worn.length) out.set(row.handle, worn);
+      if (row.worn) {
+        const held = new Set((parse(row.held ?? "[]") as string[] | null) ?? []);
+        const w = wornShown(cleanWornIds(parse(row.worn)), held);
+        if (w.length) worn.set(row.handle, w);
+      }
+      /* Read again as it is sent out, so that nothing but a body leaves. */
+      const b = row.body ? cleanBody(row.body) : "";
+      if (b) body.set(row.handle, b);
     }
   }
-  return out;
+  return { worn, body };
+}
+
+/* Handles -> what each one's picture wears, for those that wear anything. */
+export async function wornByHandle(env: Env, handles: Iterable<string>): Promise<Map<string, string[]>> {
+  return (await looksByHandle(env, handles)).worn;
 }

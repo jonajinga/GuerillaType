@@ -44,7 +44,7 @@ In Classic and Sprint, words get longer every 20 seconds, and come faster and fa
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-Type on your phone's keyboard, or on the site's own typing keyboard if you turned it on under [Typing keyboard](/settings/keyboard/#pref-mobileKeyboard). The round fills the screen above the keyboard, and up to 5 words fall at once, or 3 in Sprint and Endless. A wrong key is counted and not typed. The keyboard's Return key lets go of the word you picked, so you can pick another. The Pause button at the start of the bar above the round pauses, and closing the keyboard pauses too.
+Type on the site's own keyboard, which comes up with the round. Close, above its keys, brings your phone's own. The round fills the screen above the keyboard, and up to 5 words fall at once, or 3 in Sprint and Endless. A wrong key is counted and not typed. The keyboard's Return key lets go of the word you picked, so you can pick another. The Pause button at the start of the bar above the round pauses, and closing the keyboard pauses too.
 {% endguideTab %}
 {% guideTab "On a computer" %}
 Type on your keyboard. A wrong key is counted and not typed. <kbd>Backspace</kbd> takes back your last letter, and <kbd>Enter</kbd> lets go of the word you picked so you can pick another. <kbd>Escape</kbd> pauses, and so does leaving the window. A wide window holds up to 8 words at once.

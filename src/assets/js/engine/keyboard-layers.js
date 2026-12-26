@@ -29,9 +29,10 @@
 import { layoutRows, getLayout } from "./layouts.js";
 
 export const MAX_ROW = 11;
-/* A letter with a capital and a small form: not º or ª, which the
-   Spanish number row carries and which are typed as symbols. */
-const isLetter = (c) => typeof c === "string" && /^[\p{Ll}\p{Lu}]$/u.test(c);
+/* A letter: one with a capital and a small form, or one of a script that has
+   no capitals (Arabic, Hebrew). Not º or ª, which the Spanish number row
+   carries and which are typed as symbols. */
+const isLetter = (c) => typeof c === "string" && /^(?:[\p{Ll}\p{Lu}]|(?!\p{Script=Latin})\p{Lo})$/u.test(c);
 
 /* Letters a phone keyboard keeps under another letter, where the
    alphabet has no rule to find it by. */
@@ -46,6 +47,31 @@ export function baseOf(c) {
   const stripped = lower.normalize("NFD").replace(/\p{M}+/gu, "");
   return stripped && stripped !== lower ? Array.from(stripped)[0] : null;
 }
+
+/* Can a layout type a text by touch? Every letter has a key, or lies under a
+   long press of one, and no key holds more than MOST_UNDER of them: past that,
+   as in Vietnamese, or where a letter is put together from marks, the device's
+   own keyboard serves better. */
+const MOST_UNDER = 8;
+export function layoutFits(id, needed) {
+  const lay = getLayout(id);
+  if (!lay) return false;
+  const have = new Set();
+  for (const t of [lay.codes, lay.extra]) for (const k of Object.values(t || {})) for (const c of [k.base, k.shift]) if (c) have.add(c.toLowerCase());
+  const under = {};
+  for (const c of new Set(Array.from(String(needed || "").toLowerCase()))) {
+    if (/\p{M}/u.test(c)) { if (!have.has(c)) return false; continue; }
+    if (!/\p{L}/u.test(c) || have.has(c) || /[ºª]/.test(c)) continue;
+    const b = baseOf(c);
+    if (!b || !have.has(b) || (under[b] = (under[b] || 0) + 1) > MOST_UNDER) return false;
+  }
+  return true;
+}
+const BY_SCRIPT = ["qwerty", "russian", "ukrainian", "belarusian", "serbian", "macedonian", "bulgarian", "greek", "arabic", "persian", "urdu", "hebrew"];
+/* The first layout here that types a text, or "" where none does. */
+export const layoutFor = (needed) => BY_SCRIPT.find((id) => layoutFits(id, needed)) || "";
+/* What a long press of the period holds: the marks a sentence needs most. */
+const UNDER_PERIOD = Array.from("?!'\":;-");
 
 /* The symbols a phone's first page leads with, when the layout has them. */
 const COMMON = Array.from("-/:;()$&@\".,?!'");
@@ -73,8 +99,9 @@ export function typingLayers(layoutId, needed = "") {
      Russian ё) is under its base letter instead, when the text needs it. */
   const below = new Set(rows.flat().map((k) => k.base));
   const topRow = asKeys(all[0]).filter((k) => !below.has(k.base) && !below.has(baseOf(k.base)));
-  if (topRow.length) rows.unshift(topRow);
   const homeless = [];
+  /* One or two of them are no row: they go where there is room, below. */
+  if (topRow.length > 2) rows.unshift(topRow); else homeless.push(...topRow);
   /* A row of more than eleven: the letters after the eleventh, from the
      end, move under a long press of their home key. */
   rows = rows.map((r) => {
@@ -86,6 +113,8 @@ export function typingLayers(layoutId, needed = "") {
   const flat = () => rows.flat();
   const keyFor = (ch) => flat().find((k) => k.base === ch);
   for (const k of homeless) {
+    /* A letter with no plain one to lie under has a key, where a row has room. */
+    if (!baseOf(k.base)) { const row = rows.slice().sort((a, b) => a.length - b.length)[0]; if (row.length < MAX_ROW) { row.push(k); continue; } }
     const home = keyFor(baseOf(k.base)) || rows[0][rows[0].length - 1];
     home.alts.push(k.base);
   }
@@ -162,5 +191,6 @@ export function typingLayers(layoutId, needed = "") {
     return null;
   }
 
-  return { layout: lay.id, rows, modsBelow, width, pages, reach };
+  const period = { code: "", base: ".", shift: ".", alts: UNDER_PERIOD.filter((c) => layoutChars.includes(c)) };
+  return { layout: lay.id, rows, modsBelow, width, pages, period, reach };
 }

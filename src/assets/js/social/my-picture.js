@@ -4,7 +4,7 @@
    lib/og/picture.js ("m:head:grin:teal", "bg:twilight"), or "" for none,
    which keeps the letter disc (A7). A profile that never chose has no
    key at all, and shows the default picture (23 November 2026,
-   util/default-picture.js): the gorilla's head in a bandana picked
+   util/default-picture.js): a character, a face, and a bandana picked
    for it. Nothing is written for that, so None, once chosen, stays
    none. A preference syncs on its own, with
    a time per key (profiles.js stampChanges; sync/merge.js), so the
@@ -21,7 +21,7 @@
    accounts it is shown elsewhere only in a run you share. */
 
 import { getActive, updateActive } from "../profiles.js";
-import { parsePicture } from "../og/picture.js";
+import { parsePicture, coatIn } from "../og/picture.js";
 import { defaultPicture } from "../util/default-picture.js";
 import { KEY_ACTIVE } from "../storage.js";
 
@@ -31,7 +31,16 @@ export const PICTURE_EVENT = "gt:picture";
    only once it has (profiles.js, persistProfiles). Before that, the
    Default's id is new on every page, so it picks no bandana. */
 function stored() {
+  if (beganNew()) return false;
   try { return !!JSON.parse(localStorage.getItem(KEY_ACTIVE) || "null"); } catch { return false; }
+}
+/* A page that began with nothing stored (html[data-you-new], set by the
+   early script, partials/nav/you-early.njk) keeps the picture it began
+   with, the mark's own gorilla, until the next page, whatever is stored
+   meanwhile: nobody becomes somebody else in a page already drawn. A
+   picture chosen on that page still shows at once. */
+export function beganNew() {
+  try { return document.documentElement.hasAttribute("data-you-new"); } catch { return false; }
 }
 
 /* Whether the profile ever chose a picture, None included. */
@@ -85,3 +94,15 @@ export function onMyPicture(fn) {
   window.addEventListener("gt:synced", run);
   window.addEventListener("storage", run);
 }
+
+/* The coat your own head wears: the coat of your body (social/my-body.js),
+   read here without the body's drawing, since the header and every round
+   picture on the site call this (plans/gorilla-body.md). */
+export const BODY_EVENT = "gt:body";
+/* The open profile's body as it is kept, or "". */
+export function myBodyValue(profile) {
+  const p = profile || getActive(), v = p && p.preferences && p.preferences.body;
+  return typeof v === "string" ? v : "";
+}
+/* The coat of my head, for a character; "" for the theme's own ink. */
+export const myCoat = (who, profile) => coatIn(myBodyValue(profile), who);

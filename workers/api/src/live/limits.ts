@@ -39,6 +39,23 @@ export const RECONNECT_GRACE_MS = 30_000;
 export const IDLE_MS = 20_000;
 /* B5: five seconds from the call to the start. */
 export const COUNTDOWN_MS = 5_000;
+/* Race now (now.ts) waits for nobody: its seats are recordings, so its
+   room calls the countdown NOW_ARRIVE_MS after its first person arrives,
+   and that countdown is NOW_COUNTDOWN_MS, with the text on the page from
+   its first moment and the numbers over it for the last three seconds.
+   The gap lets the page fetch its recordings before the start reaches
+   it. A room nobody has reached NOW_EMPTY_MS after it was made closes.
+   The daily race, a race made for friends and a rematch keep
+   COUNTDOWN_MS and their own waits. */
+export const NOW_COUNTDOWN_MS = 3_500;
+export const NOW_ARRIVE_MS = 500;
+export const NOW_EMPTY_MS = 30_000;
+/* A room starts by itself (release 983): nobody presses Ready. A race of
+   two starts when both are seated, by the countdown every race has. A
+   group race calls its countdown AUTO_GROUP_MS after the latest person
+   sat, once two are here, so a friend still has time to come; its maker
+   may start it sooner, or hold it. A room with one person in it waits. */
+export const AUTO_GROUP_MS = 10_000;
 /* Messages from one socket: 4 a second; a message: 256 bytes. */
 export const MESSAGES_PER_SECOND = 4;
 export const MAX_FRAME_BYTES = 256;

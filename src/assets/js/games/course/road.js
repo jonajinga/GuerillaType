@@ -53,7 +53,7 @@ export function createRoad(host, { rival: who = { id: "toad" }, place = "coast",
   let w = 0, h = 0, res = 1, S = 1, W = 1, planes = null, sky = null, you, rival, boats = [], g = null, fx, crowd, cloth, water, way, sp = null, films = null, seaAt = -9, wayAt = -9, fxAt = -9;
   const r = mulberry32(chars * 7 + 3), at0 = 0.33;
   /* where each car is, in units along the road */
-  const st = { t: 0, you: 0, want: 0, v: 0, rv: 0, rival: 0, tilt: 0, hop: 0, hopV: 0, slip: 0, key: 0, finger: 0, clean: 0, glad: 0, sad: 0, over: 0, cam: 0, ahead: 0, roll: 0, rroll: 0 };
+  const START = { t: 0, you: 0, want: 0, v: 0, rv: 0, rival: 0, tilt: 0, hop: 0, hopV: 0, slip: 0, key: 0, finger: 0, clean: 0, glad: 0, sad: 0, over: 0, cam: 0, ahead: 0, roll: 0, rroll: 0, side: 0, near: 0, haste: 0, quick: false, home: 0, out: 0 }, st = { ...START };
   const dust = [], bits = [], gulls = [];
 
   function resize(width, height, dpr = 1) {
@@ -93,15 +93,24 @@ export function createRoad(host, { rival: who = { id: "toad" }, place = "coast",
     key(i) { st.key = 0.14; st.quick = true; st.finger = i % 5; if (i % 2 === 0) puff(st.you - 56, -NEAR - 2, 1, ground()); },
     word(clean) { st.hopV = Math.max(st.hopV, 46 - 26 * (st.haste || 0)); puff(st.you - 60, -NEAR - 14, 2, L.night ? "150,146,170" : "222,218,214", 0.7); st.clean = clean ? st.clean + 1 : 0; if (st.clean && st.clean % 4 === 0 && gulls.length < 4) gulls.push({ x: -150, y: -290 - Math.random() * 30, i: gulls.length, at: Math.random() * 6, off: 0 }); },
     wrong() { st.slip = 1; st.clean = 0; puff(st.you - 44, -NEAR, 7, ground(), 1.5); for (const b of gulls) b.off = 1; },
-    win() { st.over = 1; st.glad = 1; st.wonAt = st.t; if (!reduced) for (let i = 0; i < 54; i++) bits.push({ x: len + (Math.random() - 0.5) * 420, y: -250 - Math.random() * 90, vx: (Math.random() - 0.5) * 60, vy: 20 + Math.random() * 60, a: Math.random() * 6, k: ["#d8433b", "#f2b33d", "#3f8f86", "#f3e8d2", "#4c6fb5"][i % 5], t: -Math.random() * 0.5 }); },
+    /* `paper`: whether any is thrown. */
+    win(paper = true) { st.over = 1; st.glad = 1; st.wonAt = st.t; if (paper && !reduced) for (let i = 0; i < 54; i++) bits.push({ x: len + (Math.random() - 0.5) * 420, y: -250 - Math.random() * 90, vx: (Math.random() - 0.5) * 60, vy: 20 + Math.random() * 60, a: Math.random() * 6, k: ["#d8433b", "#f2b33d", "#3f8f86", "#f3e8d2", "#4c6fb5"][i % 5], t: -Math.random() * 0.5 }); },
     lose() { st.over = 2; st.sad = 1; },
+    /* The rival is over the line first, and drives on out of sight while the
+       player still types; then the player's own car crosses. */
+    rivalHome() { st.home = st.t || 1e-3; },
+    arrive() { st.over = 3; },
+    /* Back at the start, on the same land, for a text as long as the last
+       (pages/welcome-race-worker.js): nothing is painted again. */
+    again() { Object.assign(st, START); dust.length = bits.length = gulls.length = 0; for (const f of folk) f.up = 0; },
   };
 
   function step(dt, { you: n, rival: m }) {
     st.t += dt; st.moved = true; const wide = 1 - Math.exp(-dt * 7);
-    let want = n * STEP; if (st.over) want = st.over === 1 ? len + 118 : Math.min(len - 90, n * STEP + 40);
+    let want = n * STEP; if (st.over) want = st.over === 2 ? Math.min(len - 90, n * STEP + 40) : len + 118;
     const was = st.you; /* smoothed twice, so that a key's push is no shiver */ const soon = 1 - Math.exp(-dt * 13); st.want += (want - st.want) * (st.over ? 1 : soon); st.you += (st.want - st.you) * (st.over ? 1 - Math.exp(-dt * 2.6) : soon); const v = dt > 0 ? (st.you - was) / dt : 0; st.v += (v - st.v) * Math.min(1, dt * 9);
-    const gone = m * STEP + (st.over === 2 || m >= chars ? 104 : 0), wasR = st.rival; st.rival += (gone - st.rival) * (m >= chars ? 1 - Math.exp(-dt * 3) : 1 - Math.exp(-dt * 12)); st.rv += ((dt > 0 ? (st.rival - wasR) / dt : 0) - st.rv) * Math.min(1, dt * 9);
+    if (st.home && st.out < 2600) st.out += dt * Math.max(0, Math.min(420, (st.t - st.home - 0.6) * 220));
+    const gone = m * STEP + (st.over === 2 || m >= chars ? 104 : 0) + st.out, wasR = st.rival; st.rival += (gone - st.rival) * (m >= chars ? 1 - Math.exp(-dt * 3) : 1 - Math.exp(-dt * 12)); st.rv += ((dt > 0 ? (st.rival - wasR) / dt : 0) - st.rv) * Math.min(1, dt * 9);
     st.roll += st.you - was + (st.slip > 0.4 ? dt * 260 : 0); st.rroll += st.rival - wasR; st.key -= dt; st.slip = Math.max(0, st.slip - dt * 3.2);
     st.hop += st.hopV * dt; st.hopV -= 520 * dt; if (st.hop < 0) { st.hop = 0; st.hopV = 0; }
     st.tilt += ((Math.max(-1, Math.min(1, (v - st.v) / 420)) * -0.035 + (reduced ? 0 : Math.sin(st.t * 34) * 0.03 * st.slip)) - st.tilt) * Math.min(1, dt * 16);
@@ -114,7 +123,7 @@ export function createRoad(host, { rival: who = { id: "toad" }, place = "coast",
     for (const p of dust) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy *= 1 - dt * 2; p.r += dt * 13; } while (dust.length && dust[0].t > dust[0].l) dust.shift();
     for (const p of bits) { p.t += dt; if (p.t < 0) continue; p.x += (p.vx + Math.sin(st.t * 3 + p.a) * 26) * dt; p.y = Math.min(-24, p.y + p.vy * dt); p.a += dt * 4; }
     for (let i = gulls.length - 1; i >= 0; i--) { const b = gulls[i]; if (b.off) { b.off += dt * 2.4; b.y -= dt * 150; b.x -= dt * 80; if (b.off > 3.5) gulls.splice(i, 1); } else { b.x += (-24 + b.i * 44 - b.x) * Math.min(1, dt * 1.4); b.y += (-236 - (b.i % 2) * 26 - b.y) * Math.min(1, dt * 1.6); } }
-    const near = Math.max(0, 1 - Math.abs(len - Math.max(st.you, st.rival)) / 700); for (const f of folk) f.up += ((near > 0.12 ? 1 : 0.1) - f.up) * Math.min(1, dt * 4);
+    const near = Math.max(0, 1 - Math.min(Math.abs(len - st.you), Math.abs(len - st.rival)) / 700); for (const f of folk) f.up += ((near > 0.12 ? 1 : 0.1) - f.up) * Math.min(1, dt * 4);
     if (!st.over) { const d = Math.sign(st.you - st.rival); if (Math.abs(st.you - st.rival) > 24 && d !== st.side) { if (st.side) onEvent(d > 0 ? "pass" : "passed"); st.side = d; } }
     st.near = near;
     /* The land blurs little by little from about 10 wpm, and wholly by 105, and
@@ -138,7 +147,7 @@ export function createRoad(host, { rival: who = { id: "toad" }, place = "coast",
     if (L.night) { sp.youUnder.at(yx, -NEAR); const lit = seen || on(rx + 200, 120); sp.rivalUnder.show(lit); if (lit) sp.rivalUnder.at(rx, -FAR); }
     const gate1 = on(end, 120); sp.gate.show(gate1); if (gate1) sp.gate.at(end, 0);
     if (films) {
-      const mood = st.glad ? "glad" : st.slip > 0.25 ? "slip" : st.v > 110 ? "fast" : "slow", theirMood = st.over === 2 ? "glad" : st.rv > 110 ? "fast" : "slow";
+      const mood = st.glad ? "glad" : st.slip > 0.25 ? "slip" : st.v > 110 ? "fast" : "slow", theirMood = joy() ? "glad" : st.rv > 110 ? "fast" : "slow";
       for (const q in films.you) films.you[q].show(q === mood); const f = films.you[mood]; f.frame(mood === "glad" ? st.t * 10 : mood === "slip" ? st.t * 16 : st.roll / 13 + st.t * 2); f.at(yx, -NEAR + st.slip * 4 - st.hop - jolt(15, st.v) + (st.key > 0 ? st.key * 9 : 0), st.tilt);
       for (const q in films.rival) films.rival[q].show(seen && q === theirMood); if (seen) { const o = films.rival[theirMood]; o.frame(theirMood === "glad" ? st.t * 10 : st.rroll / 13 + st.t * 2); o.at(rx, -FAR - jolt(13, st.rv)); }
       const puffs = reduced ? 0 : Math.min(0.9, st.v / 260 + st.slip); films.dust.show(puffs > 0.08); if (puffs > 0.08) { films.dust.fade(puffs); films.dust.frame(st.t * 13); films.dust.at(yx, -NEAR + 8); }
@@ -170,7 +179,8 @@ export function createRoad(host, { rival: who = { id: "toad" }, place = "coast",
   }
   const jolt = (rate, v) => (reduced ? 0 : Math.abs(Math.sin(st.t * rate)) * 0.8 * Math.min(1, v / 90) * (1 - 0.6 * (st.haste || 0)));
   const mine = () => ({ t: st.t, v: st.v, roll: st.roll, hop: st.hop + jolt(15, st.v), tilt: st.tilt, lean: st.sad * 0.12, glad: st.glad, struck: st.slip, key: st.key, finger: st.finger });
-  const theirs = () => { const gap = st.rival - st.you; return { t: st.t + 3, v: st.rv, roll: st.rroll, hop: jolt(13, st.rv), tilt: 0, lean: 0, glad: st.over === 2 ? 1 : 0, look: Math.abs(gap) < 170 && gap > 0 ? -0.6 : 0 }; };
+  const joy = () => st.over === 2 || (st.home > 0 && st.t - st.home < 1.8);
+  const theirs = () => { const gap = st.rival - st.you; return { t: st.t + 3, v: st.rv, roll: st.rroll, hop: jolt(13, st.rv), tilt: 0, lean: 0, glad: joy() ? 1 : 0, look: Math.abs(gap) < 170 && gap > 0 ? -0.6 : 0 }; };
   /* People at the rope come clear as the car slows, as the land does. */
   const clear = () => 1 - 0.88 * (st.haste || 0);
   function people(g, X0) { g.save(); g.globalAlpha = clear(); for (const f of folk) { const x = X0 + f.x, hop = reduced ? 0 : Math.abs(Math.sin(st.t * 5 + f.at)) * 5 * f.up * (st.near || 0); if (x > -30 && x < W + 30) person(g, k, x, -ROAD + 1 - hop, f.s, { ...f.o, up: f.up * (reduced ? 0.8 : 0.75 + 0.25 * Math.sin(st.t * 6 + f.at)) }); } g.restore(); planks(g, k, Math.max(-10, X0 + folk[0].x - 26), W + 10, -ROAD + 3); }
@@ -180,10 +190,14 @@ export function createRoad(host, { rival: who = { id: "toad" }, place = "coast",
     g = to;
     for (const p of bits) if (p.t > 0) { g.save(); g.translate(X0 + p.x, p.y); g.rotate(p.a); g.fillStyle = k(p.k); g.fillRect(-4, -2.6 * Math.abs(Math.cos(p.a * 1.7)) - 0.5, 8, 5.2 * Math.abs(Math.cos(p.a * 1.7)) + 1); g.restore(); }
   }
-  /* All of it on one canvas: for the photograph, and for the checks. */
-  function whole(from = st.cam, k0 = 1) {
-    const out = canvas(w * k0, h * k0), c = out.getContext("2d"); c.drawImage(sky.cv, 0, 0, out.width, out.height); c.setTransform(S * k0, 0, 0, S * k0, 0, h * k0); const lay = (q) => (st.skip || "").includes(q) || planes[q].draw(c, from * FACTORS[q], W);
-    if (land.sea) sea(c, from); lay("capes"); lay("hills"); lay("town"); lay("near"); cars(c, from); lay("grass"); return out;
+  /* All of it on one canvas, a new one or one given: for the photograph, for
+     the checks, and for a race painted in a worker (pages/welcome-race-worker.js),
+     which has the strip along the top as well. */
+  function whole(from = st.cam, k0 = 1, out = canvas(w * k0, h * k0), top = false) {
+    const c = out.getContext("2d"); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(sky.cv, 0, 0, out.width, out.height); c.setTransform(S * k0, 0, 0, S * k0, 0, h * k0); const lay = (q) => (st.skip || "").includes(q) || planes[q].draw(c, from * FACTORS[q], W);
+    if (land.sea) sea(c, from); lay("capes"); lay("hills"); lay("town"); lay("near"); cars(c, from); lay("grass");
+    if (top) { c.save(); c.translate(0, 56 - h / S); stripOn(c, W); c.restore(); for (const [car, u, y] of [[you, st.you, 24], [rival, st.rival, 38]]) car.draw(c, 48 + (W - 96) * Math.min(1, u / len), 10 + y - h / S, 0.23, { t: 0, v: 200, roll: 0, plain: true }); }
+    return out;
   }
   function cars(c, from) { const X0 = W * at0 - from, rx = X0 + st.rival, end = X0 + len; if (end < W + 260 && end > -300) people(c, X0); if (rx > -140 && rx < W + 260) rival.draw(c, rx, -FAR, 0.94, theirs()); motes(c, X0); you.draw(c, X0 + st.you, -NEAR + st.slip * 4, 1.06, mine()); if (end < W + 260) gate(c, k, end, st.t, reduced); above(c, X0); flock(X0 + st.you, 0); }
   /* The whole way, small, with both cars on it. */
@@ -191,7 +205,9 @@ export function createRoad(host, { rival: who = { id: "toad" }, place = "coast",
   const strip = () => stripOn(units({ ...way, res }), W);
   return {
     resize, step, draw, ...ev, state: st, step1: STEP, whole, get size() { return { w, h, S, W, res }; }, L,
-    /* The photograph: the line, as it is at this moment. */
-    photo() { for (const q of ["near", "town", "hills", "grass"]) planes[q].soft(0); const all = whole(len + 30 - W * (0.52 - at0), Math.max(1, 640 / w)), sw = Math.min(all.width, all.height * 1.3), sh = (sw * 500) / 760, out = canvas(760, 500); out.getContext("2d").drawImage(all, (all.width - sw) / 2, all.height * 0.98 - sh, sw, sh, 0, 0, 760, 500); return out; },
+    /* The photograph: the line, as it is at this moment, or as it was at a mark
+       made then and painted later, when no key is waiting. */
+    mark: () => ({ ...st }),
+    photo(then = null) { const now = { ...st }; if (then) Object.assign(st, then); for (const q of ["near", "town", "hills", "grass"]) planes[q].soft(0); const all = whole(len + 30 - W * (0.52 - at0), Math.max(1, 640 / w)), sw = Math.min(all.width, all.height * 1.3), sh = (sw * 500) / 760, out = canvas(760, 500); out.getContext("2d").drawImage(all, (all.width - sw) / 2, all.height * 0.98 - sh, sw, sh, 0, 0, 760, 500); Object.assign(st, now); return out; },
   };
 }

@@ -22,7 +22,7 @@ import { enabledTags, ownTagsOf, tagLabel, cleanTags, TAGS_PER_RUN, OWN_TAG_MAX,
 import { iconNode } from "./util/icons.js";
 import { menuButton } from "./util/menu-button.js";
 
-const NOT_SAVED = "Not saved: this browser has no room left.";
+const NOT_SAVED = "Not saved: this browser has no room left for it.";
 
 function note(el, cls) {
   const p = document.createElement("p");

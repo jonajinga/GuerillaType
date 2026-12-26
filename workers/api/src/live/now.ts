@@ -20,11 +20,13 @@ import type { Env } from "../env.js";
    recording: a real counted run on the same text, played from its kept
    keystroke log, and marked as a recording wherever it shows.
 
-     POST /live/now { wpm? } -> { code, joined, startsAt }
+     POST /live/now { wpm? } -> { code, joined, startsAt, open? }
+       First an open race a person made and is waiting in (`open`, its
+       maker's codename; release 983).
        Joins the waiting Race now nearest your figure (never the daily
        race), if one starts more than a second and a half from now and has
-       a seat; otherwise makes one, which starts by itself WAIT_MS from now
-       (live/room.ts, the lobby alarm). Your figure (release 584, P5) is your season's
+       a seat; otherwise makes one, which starts by itself when you reach
+       it (WAIT_MS; live/room.ts, takeSeat and the lobby alarm). Your figure (release 584, P5) is your season's
        rating's per-run average: the rating divided by the sum of the
        place weights of the runs it counts (engine/rating.js
        perRunAverage), so a typist with few runs is not matched low. With
@@ -55,7 +57,14 @@ import type { Env } from "../env.js";
    December 16, 2026). */
 
 export const SEATS = 4;
-export const WAIT_MS = 10_000;
+/* A new Race now waits for nobody (it was 10 seconds until release 978):
+   its start is due as it is made, its room calls the countdown when its
+   first person arrives (room.ts, takeSeat; limits.ts, NOW_COUNTDOWN_MS),
+   and a second person who presses Race now is given the next room, at
+   once, since a room is joined only while its start is more than
+   JOIN_MARGIN_MS away. A room that waits, by Wait longer from a page
+   older than that release, is still joined as before. */
+export const WAIT_MS = 0;
 export const RECS = 3;
 export const BAND = 0.15, BAND_WIDE = 0.30, BAND_MIN = 6;
 export const DEFAULT_NOW_DAILY = 50;
@@ -177,6 +186,15 @@ export async function raceNow(request: Request, env: Env, ctx: ExecutionContext)
       return json({ code: w.code, joined: true, startsAt: row?.starts_at ?? f.startsAt ?? now }, request, env, { headers: NO_STORE });
     }
   }
+
+  /* A person's own race comes before recordings (release 983): one that
+     somebody made, left open to everyone, and is waiting in, with a seat
+     free (open-rooms.ts). The answer names its maker, so the page can say
+     which it was; a page older than the release goes to the code all the
+     same, and finds that race's lobby. */
+  const { openRaceFor } = await import("./open-rooms.js");
+  const open = await openRaceFor(env, user.id);
+  if (open) return json({ code: open.code, joined: true, startsAt: now, open: open.handle }, request, env, { headers: NO_STORE });
 
   const since = new Date(now - 30 * DAY_MS).toISOString();
   const today = new Date(now).toISOString().slice(0, 10);

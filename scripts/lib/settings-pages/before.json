@@ -738,7 +738,6 @@
    "this-device",
    "pref-physicalKeyboard-name",
    "pref-physicalKeyboard",
-   "pref-mobileKeyboard-name",
    "pref-mobileKeyboard"
   ],
   "accessibility": [
@@ -1561,7 +1560,6 @@
    "this-device",
    "pref-physicalKeyboard-name",
    "pref-physicalKeyboard",
-   "pref-mobileKeyboard-name",
    "pref-mobileKeyboard"
   ],
   "accessibility": [

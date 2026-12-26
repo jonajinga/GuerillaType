@@ -25,6 +25,8 @@
    here, goes back to the letter disc (A7). */
 
 import { parsePicture, pictureId, markSvg, DEFAULT_MARK } from "../og/picture.js";
+import { myCoat, myBodyValue } from "../social/my-picture.js";
+import { coatSvg } from "../og/picture.js";
 import { fillDisc } from "../social/person.js";
 import { myPicture, setMyPicture, onMyPicture } from "../social/my-picture.js";
 import { pictureName } from "../social/picture-names.js";
@@ -35,9 +37,12 @@ import { myWorn, OUTFIT_EVENT } from "../social/my-outfit.js";
 /* The whole body (plans/gorilla-body.md): a build chosen for your own character. */
 import { bodyFigureSvgWith } from "../og/body-figure.js";
 import { bodyId, ownFor, OWN } from "../og/body-record.js";
-import { KINDS } from "../og/body.js";
-import { loadDepotItems, outfitSvgLoaded } from "../og/outfit-lazy.js";
+import { KINDS, COATS } from "../og/body.js";
+import { loadDepotItems, outfitSvgLoaded, depotItemArt } from "../og/outfit-lazy.js";
+/* The one call that draws a person, for the file (og/look.js). */
+import { drawLook } from "../og/look.js";
 import { myBody, setMyBody, BODY_EVENT, darkNow, onMode } from "../social/my-body.js";
+import { pageProfile, speaks } from "../social/speaks.js";
 
 wireOpens();
 
@@ -108,20 +113,21 @@ function paint(id) {
   paintBody(id);
   pictureName(id).then((n) => { if (myPicture() === id) nameEl.textContent = id ? n : "None"; });
   noneBtn.hidden = !id;
+  showFileRows();
   const p = parts(id);
   for (const k of ["who", "cut", "face", "band"]) for (const r of radios(k)) r.checked = !!p && r.value === p[k];
   const { who, face, band } = p || DEFAULT_MARK;
   if (cutSet) cutSet.hidden = who !== "gorilla";
   /* The characters with the face and bandana they would wear, and the
      faces on the character, in its bandana. */
-  const key = `${who}:${face}:${band}`;
+  const key = `${who}:${face}:${band}:${myBody().coat}`;
   if (key !== lastTiles) {
     lastTiles = key;
     for (const tile of document.querySelectorAll(".picture-tile__pic[data-who]")) {
-      tile.innerHTML = markSvg({ who: tile.dataset.who, cut: "head", face, band, size: 56 });
+      tile.innerHTML = coatSvg(markSvg({ who: tile.dataset.who, cut: "head", face, band, size: 56 }), myCoat(tile.dataset.who));
     }
     for (const tile of document.querySelectorAll(".picture-tile__pic[data-face]")) {
-      tile.innerHTML = markSvg({ who, cut: "head", face: tile.dataset.face, band, size: 56 });
+      tile.innerHTML = coatSvg(markSvg({ who, cut: "head", face: tile.dataset.face, band, size: 56 }), myCoat(who));
     }
   }
 }
@@ -139,7 +145,8 @@ for (const k of ["who", "cut", "face", "band"]) {
   for (const r of radios(k)) r.addEventListener("change", () => { if (r.checked) choose(k, r.value); });
 }
 for (const r of radios("build")) r.addEventListener("change", () => { if (r.checked) setMyBody({ build: r.value }); });
-window.addEventListener(BODY_EVENT, () => paintBody(myPicture()));
+/* The round picture and the tiles wear the coat too, so the whole page is drawn again. */
+window.addEventListener(BODY_EVENT, () => paint(myPicture()));
 /* The rest of the body (release 2 of plans/gorilla-body.md): each choice
    is saved as it is made. A slider draws as it moves and saves when let go. */
 for (const [name, part] of [["body-coat", "coat"], ["body-second", "second"], ["body-stance", "stance"], ["body-hair", "hair"], ["body-saddle", "own"], ["body-length", "own"]]) {
@@ -157,6 +164,68 @@ onMode(() => paintBody(myPicture()));
     t.addEventListener("click", () => show(t));
     t.addEventListener("keydown", (e) => { const i = bt.indexOf(t), next = e.key === "ArrowRight" ? bt[(i + 1) % bt.length] : e.key === "ArrowLeft" ? bt[(i - 1 + bt.length) % bt.length] : e.key === "Home" ? bt[0] : e.key === "End" ? bt[bt.length - 1] : null; if (!next) return; e.preventDefault(); show(next); next.focus(); });
   } }
+/* Surprise me (plans/avatar-engine.md, section 3; December 25, 2026): a
+   fresh picture at one press. Another character, another face, and
+   another bandana than the ones in the picture now, from the choices on
+   this page, so every press shows somebody new. It is saved as any
+   choice is. The body is left as the person made it. */
+const surprise = $("picture-surprise");
+if (surprise) {
+  const other = (name, not) => { const all = radios(name).filter((r) => !r.disabled && !r.closest("label[hidden], li[hidden]")).map((r) => r.value), pool = all.filter((v) => v !== not); return (pool.length ? pool : all)[Math.floor(Math.random() * (pool.length || all.length))]; };
+  surprise.addEventListener("click", () => {
+    const now = parts(myPicture()) || {};
+    const id = pictureId({ kind: "mark", cut: "head", who: other("who", now.who), face: other("face", now.face), band: other("band", now.band) });
+    if (!id || !setMyPicture(id)) return;
+    for (const el of [preview.parentElement, surprise]) { el.classList.remove("is-fresh"); void el.offsetWidth; el.classList.add("is-fresh"); }
+  });
+}
+/* Your picture as a file (plans/avatar-engine.md, section 3): the round
+   picture with what it wears, in the coat your body has, drawn here in
+   the ink and paper the page has now, as a PNG of 512 px, or as the SVG
+   where a browser will not make the PNG. Nothing is sent: the file is
+   made on this device. A country flag is left out, since its cloth is a
+   file of its own. A file stands where no page's styles reach, so the
+   coat is drawn in its fur for the ground the page has (og/look.js). */
+const saveBtn = $("picture-save"), linkBtn = $("picture-link");
+const pictureSvg = async (size) => {
+  const p = parts(myPicture());
+  if (!p) return "";
+  const worn = myWorn().filter((id) => !/^flag-cc-/.test(id));
+  try { await loadDepotItems(worn); } catch { /* without what will not load */ }
+  const cs = getComputedStyle(preview), ink = cs.getPropertyValue("--pic-ink").trim() || cs.color || "#111111", paper = cs.getPropertyValue("--pic-paper").trim() || "#ffffff";
+  const ground = darkNow() ? "dark" : "light";
+  return (drawLook((id) => depotItemArt(id) || undefined, { pic: myPicture(), worn, body: myBodyValue() }, { size, ink, paper, seed: "file", coatInk: (c) => (COATS[c] || {})[ground] || "" }) || { svg: "" }).svg;
+};
+if (saveBtn) saveBtn.addEventListener("click", async () => {
+  const svg = await pictureSvg(512);
+  if (!svg) return;
+  const { saveFile } = await import("../util/save-file.js");
+  const asSvg = () => saveFile(new Blob([svg], { type: "image/svg+xml" }), "guerillatype-picture.svg");
+  try {
+    const img = new Image();
+    img.decoding = "sync";
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    await img.decode();
+    const c = document.createElement("canvas");
+    c.width = c.height = 512;
+    c.getContext("2d").drawImage(img, 0, 0, 512, 512);
+    c.toBlob((blob) => (blob ? saveFile(blob, "guerillatype-picture.png") : asSvg()), "image/png");
+  } catch { asSvg(); }
+});
+/* The address your picture has of its own, for somebody signed in whose
+   public page is on and whose open profile speaks for the account: the
+   picture is shown there only then (lib/og/u-picture.js). */
+const pictureAddress = () => { const h = handle(); return h && pageProfile() && speaks() === "yes" && parts(myPicture()) ? `${location.origin}/u/${encodeURIComponent(h)}/picture.svg` : ""; };
+function showFileRows() {
+  if (saveBtn) saveBtn.hidden = !parts(myPicture());
+  if (linkBtn) linkBtn.hidden = !pictureAddress();
+}
+if (linkBtn) linkBtn.addEventListener("click", async () => {
+  const url = pictureAddress(), said = linkBtn.querySelector("[data-picture-link-said]");
+  if (!url) return;
+  try { await navigator.clipboard.writeText(url); said.textContent = "Copied"; } catch { said.textContent = url; }
+  setTimeout(() => { if (said.textContent === "Copied") said.textContent = ""; }, 2400);
+});
 noneBtn.addEventListener("click", () => {
   setMyPicture("");
   /* The button goes; the focus goes to the preview's name. */

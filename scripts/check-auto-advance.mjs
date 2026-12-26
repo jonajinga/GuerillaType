@@ -681,7 +681,7 @@ chk(lit.startsWith("abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwxyz"), "K.
        for the guide and the information button. */
     const copy = readFileSync(new URL("../src/assets/js/util/settings-copy.js", import.meta.url), "utf8");
     const entry = (copy.split('"pref-physicalKeyboard": {')[1] || "").split("},")[0];
-    chk(/physical keyboard/i.test(rowText) && /takes your keys at once/i.test(entry) && !/auto-advance will work/i.test(entry),
+    chk(/physical keyboard/i.test(rowText) && /type on a physical one here/i.test(entry) && !/auto-advance will work/i.test(entry),
       "P. and its words explain what turning it on does", JSON.stringify(rowText.replace(/\s+/g, " ").trim().slice(0, 120)));
     chk(!(await kb.isChecked("#pref-physicalKeyboard")), "P. the row starts unchecked");
     await kb.$eval("#pref-physicalKeyboard", (el) => el.closest("label").click());

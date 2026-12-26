@@ -28,7 +28,7 @@ import { slotOf, stateOf, remindDailyRace, DAILY_SEATS } from "../src/live/daily
 import { putEntry } from "./social-helpers.js";
 import { encodeLog } from "../../../src/assets/js/share/codec.js";
 import { lastAverages, sinceOf } from "../src/live/mine.js";
-import { COUNTDOWN_MS, IDLE_MS, LOBBY_ALONE_MS, MAX_FRAME_BYTES, RECONNECT_GRACE_MS, RUN_GRACE_MS, raceClockMs } from "../src/live/limits.js";
+import { AUTO_GROUP_MS, COUNTDOWN_MS, IDLE_MS, LOBBY_ALONE_MS, NOW_ARRIVE_MS, NOW_COUNTDOWN_MS, NOW_EMPTY_MS, MAX_FRAME_BYTES, RECONNECT_GRACE_MS, RUN_GRACE_MS, raceClockMs } from "../src/live/limits.js";
 
 let ipSeq = 0;
 const ip = () => `198.18.${(ipSeq >> 8) & 255}.${ipSeq++ & 255}`;
@@ -162,7 +162,7 @@ describe("539: online now", () => {
 /* Release 540 (plans/races-more.md, change 3): Race now. */
 describe("540: race now", () => {
   const cand = (handle: string, wpm: number, board = "words-50", seed = 1) => ({ user_id: "id-" + handle, handle, board, seed, wpm, acc: 97, ms: 15000, proof_key: "k-" + handle });
-  beforeEach(async () => { await env.DB.prepare("DELETE FROM race_now").run().catch(() => {}); await env.DB.prepare("DELETE FROM lb_entries").run().catch(() => {}); });
+  beforeEach(async () => { await env.DB.prepare("DELETE FROM race_now").run().catch(() => {}); await env.DB.prepare("DELETE FROM live_open").run().catch(() => {}); await env.DB.prepare("DELETE FROM lb_entries").run().catch(() => {}); });
 
   it("chooses the text with the most runs near the speed, skips a text already typed, and takes the nearest three, one a person", () => {
     const cands = [cand("a", 60, "words-50", 1), cand("b", 62, "words-50", 1), cand("c", 90, "words-50", 1), cand("d", 61, "daily", 2), cand("e", 59, "words-50", 1), cand("f", 58, "words-50", 1)];
@@ -174,7 +174,7 @@ describe("540: race now", () => {
     expect(chooseText([], [], 60)).toBeNull();
   });
 
-  it("makes a room on a kept run's text, seats a second person near the speed in it, serves the recordings, and starts by itself", async () => {
+  it("makes a room on a kept run's text, serves the recordings, starts a moment after its person arrives with a shorter countdown, and gives a second press the next room", async () => {
     const owner = await signIn(), a = await signIn(), b = await signIn();
     const text = rankedText("words-50", 1);
     const key = `u/${owner.u.id}/lb/words-50/x.bin`;
@@ -183,26 +183,53 @@ describe("540: race now", () => {
     const made = await call("POST", "/live/now", { h: a.h, body: { wpm: 60 } });
     expect(made.status).toBe(200);
     expect(made.body.joined).toBe(false);
+    /* It waits for nobody: its start is due as it is made. */
+    expect(NOW_WAIT).toBe(0);
+    expect(made.body.startsAt).toBe(t);
     const code = made.body.code as string;
     const recs = await call("GET", `/live/now/${code}`, { h: a.h });
     expect([recs.body.board, recs.body.seed]).toEqual(["words-50", 1]);
     expect(recs.body.recs).toHaveLength(1);
     expect(recs.body.recs[0]).toMatchObject({ handle: owner.u.handle, wpm: 61 });
     expect(typeof recs.body.recs[0].log).toBe("string");
+    /* The room's first alarm finds nobody, and waits for its person
+       rather than closing: a slow phone may take seconds to arrive. */
+    t += 2_000;
+    await runDurableObjectAlarm(room(code));
+    expect((await call("GET", `/live/race/${code}`)).body.open).toBe(true);
+    /* Somebody who presses now, before or after the first has arrived, is
+       given the next room, at once. */
+    const early = await call("POST", "/live/now", { h: b.h, body: { wpm: 64 } });
+    expect(early.body.joined).toBe(false);
+    expect(early.body.code).not.toBe(code);
     const A = (await seated(code, a)).s;
-    const joined = await call("POST", "/live/now", { h: b.h, body: { wpm: 64 } });
-    expect([joined.body.code, joined.body.joined]).toEqual([code, true]);
-    const B = (await seated(code, b)).s;
     const facts = (await call("GET", `/live/race/${code}`)).body;
-    expect([facts.cap, facts.seats, facts.kind]).toEqual([NOW_SEATS, 2, "group"]);
-    t += NOW_WAIT;
+    expect([facts.cap, facts.seats, facts.kind]).toEqual([NOW_SEATS, 1, "group"]);
+    /* The arrival sets the room's alarm half a second on, and that alarm
+       calls a countdown shorter than any other race's. */
+    t += NOW_ARRIVE_MS;
     expect(await runDurableObjectAlarm(room(code))).toBe(true);
     const start = await A.next("start");
     expect([start.board, start.seed]).toEqual(["words-50", 1]);
-    expect((await B.next("start")).seed).toBe(1);
-    /* After the start, the next press makes a new race. */
+    expect(start.at).toBe(t + NOW_COUNTDOWN_MS);
+    expect(NOW_COUNTDOWN_MS).toBeLessThan(COUNTDOWN_MS);
     const later = await call("POST", "/live/now", { h: b.h, body: { wpm: 64 } });
     expect(later.body.code).not.toBe(code);
+  });
+
+  it("still seats a second person in a Race now that waits, as a page older than the quick start may ask", async () => {
+    const a = await signIn(), b = await signIn();
+    const code = (await call("POST", "/live/now", { h: a.h, body: { wpm: 60 } })).body.code as string;
+    const A = (await seated(code, a)).s;
+    expect((await call("POST", `/live/now/${code}/wait`, { h: a.h, body: {} })).status).toBe(200);
+    await A.next("wait");
+    const joined = await call("POST", "/live/now", { h: b.h, body: { wpm: 64 } });
+    expect([joined.body.code, joined.body.joined]).toEqual([code, true]);
+    const B = (await seated(code, b)).s;
+    t += 20_000;
+    expect(await runDurableObjectAlarm(room(code))).toBe(true);
+    expect((await A.next("start")).at).toBe(t + NOW_COUNTDOWN_MS);
+    await B.next("start");
   });
 
   it("leaves out a recording whose owner blocked the viewer or turned off the boards, and closes a room nobody came to", async () => {
@@ -216,7 +243,10 @@ describe("540: race now", () => {
     expect((await call("GET", `/live/now/${code}`, { h: a.h })).body.recs).toHaveLength(0);
     expect((await call("GET", "/live/now/NOPE-NOPE", { h: a.h })).status).toBe(404);
     expect((await call("POST", "/live/now", { body: {} })).status).toBe(401);
-    t += NOW_WAIT;
+    /* Nobody came: the room stands for half a minute, then closes. */
+    await runDurableObjectAlarm(room(code));
+    expect((await call("GET", `/live/race/${code}`)).body.open).toBe(true);
+    t += NOW_EMPTY_MS;
     await runDurableObjectAlarm(room(code));
     expect((await call("GET", `/live/race/${code}`)).body.open).toBe(false);
   });
@@ -265,6 +295,30 @@ describe("549: open races", () => {
     expect((await list(c)).map((r: any) => r.code)).toContain(d.code);
     expect((await call("PUT", `/live/race/${d.code}/open`, { h: a.h, body: { on: false } })).body).toEqual({ on: false });
     expect((await list(c)).map((r: any) => r.code)).not.toContain(d.code);
+  });
+
+  it("Race now seats a person in an open race with its maker waiting, before it turns to recordings: never the maker's own, a full one, an empty one, or one across a block", async () => {
+    const a = await signIn(), b = await signIn(), c = await signIn(), d = await signIn();
+    await env.DB.prepare("DELETE FROM race_now").run().catch(() => {});
+    const g = await makeRoom(a, "group", 2);
+    /* Listed, but nobody is in its lobby yet: not a race to be sent to. */
+    const empty = await call("POST", "/live/now", { h: b.h, body: { wpm: 50 } });
+    expect(empty.body.code).not.toBe(g.code);
+    expect(empty.body.open).toBeUndefined();
+    await seated(g.code, a);
+    /* Its maker's own Race now is against recordings. */
+    expect((await call("POST", "/live/now", { h: a.h, body: { wpm: 50 } })).body.code).not.toBe(g.code);
+    /* A block either way keeps the two apart. */
+    expect((await call("POST", `/blocks/${a.u.handle}`, { h: d.h })).status).toBeLessThan(300);
+    expect((await call("POST", "/live/now", { h: d.h, body: { wpm: 50 } })).body.code).not.toBe(g.code);
+    /* Anyone else is seated there, and told whose race it is. */
+    const got = await call("POST", "/live/now", { h: b.h, body: { wpm: 50 } });
+    expect([got.body.code, got.body.joined, got.body.open]).toEqual([g.code, true, a.u.handle]);
+    await seated(g.code, b);
+    /* Full: the next person races recordings. */
+    const next = await call("POST", "/live/now", { h: c.h, body: { wpm: 50 } });
+    expect(next.body.code).not.toBe(g.code);
+    expect(next.body.open).toBeUndefined();
   });
 
   it("Make my races open, off, leaves new races unlisted and takes every listing off; a block hides a maker", async () => {
@@ -422,7 +476,7 @@ describe("542: the daily race", () => {
 
   /* The daily lobby stands open for ten minutes with a row of race_now, so
      Race now once took it for a race about to start. */
-  it("is never where Race now seats anyone: that starts within ten seconds, against the recordings that fit", async () => {
+  it("is never where Race now seats anyone: that starts at once, against the recordings that fit", async () => {
     const owner = await signIn(), a = await signIn(), b = await signIn();
     const key = `u/${owner.u.id}/lb/words-50/d.bin`;
     await env.SYNC.put(key, encodeLog(typeRun(rankedText("words-50", 1), "words-50", { seed: 3 }), { quantum: 1 }));
@@ -435,9 +489,10 @@ describe("542: the daily race", () => {
     expect(now.body.code).not.toBe(daily);
     const recs = (await call("GET", `/live/now/${now.body.code}`, { h: b.h })).body;
     expect([recs.board, recs.seed, recs.recs.map((r: any) => r.handle)]).toEqual(["words-50", 1, [owner.u.handle]]);
-    /* Somebody else's Race now is still joined, and the daily race stands. */
+    /* The next press makes a room of its own, and the daily race stands. */
     const second = await call("POST", "/live/now", { h: a.h, body: { wpm: 62 } });
-    expect([second.body.code, second.body.joined]).toEqual([now.body.code, true]);
+    expect(second.body.joined).toBe(false);
+    expect([daily, now.body.code]).not.toContain(second.body.code);
     expect((await call("GET", "/live/daily", { h: a.h })).body.code).toBe(daily);
   });
 
@@ -685,9 +740,12 @@ describe("a duel", () => {
 
     /* B is the slower typist, and sent a false position on the way. */
     send(B, { t: "p", i: 20, ms: 3000, e: 0 });
+    await A.next("p");
     tick(rb.ms - ra.ms);
     send(B, { t: "done", ms: 1 });
-    await A.next("fin");
+    /* B's page claims a run of a millisecond. The room passes on no time
+       shorter than it saw pass itself, within a log's allowance. */
+    expect((await A.next("fin")).ms).toBe(Math.max(1, rb.ms - ra.ms - 2_000));
 
     const sa = await submit(code, a, ra.log);
     expect(sa.status).toBe(200);
@@ -1666,6 +1724,110 @@ describe("L4: the live group race", () => {
     expect(parseClient(JSON.stringify({ t: "start" })).ok).toBe(true);
     expect(CLIENT_TYPES).toContain("start");
     for (const code of ["not_maker", "too_few", "busy"]) expect(isServerMessage({ t: "err", code })).toBe(true);
+  });
+});
+
+/* Release tba: nobody presses Ready, and a group starts by itself. */
+describe("a group race starts by itself", () => {
+  it("ten seconds after the latest person sat, with everyone here, ready or not, and tells each page when", async () => {
+    const a = await signIn(), b = await signIn(), c = await signIn();
+    const g = await makeRoom(a, "group", 4);
+    const A = (await seated(g.code, a)).s;
+    const B = (await seated(g.code, b)).s;
+    const w1 = await A.next("wait");
+    expect(w1).toMatchObject({ startsAt: t + AUTO_GROUP_MS, more: false });
+    expect((await B.next("wait")).startsAt).toBe(w1.startsAt);
+    /* A third person puts it off again. */
+    t += 4_000;
+    const C = (await seated(g.code, c)).s;
+    const w2 = await A.next("wait");
+    expect(w2.startsAt).toBe(t + AUTO_GROUP_MS);
+    await C.next("wait");
+    /* Nobody pressed Ready. At the time, each is made ready and all race. */
+    t += AUTO_GROUP_MS;
+    expect(await runDurableObjectAlarm(room(g.code))).toBe(true);
+    const start = await A.next("start");
+    expect(start.at).toBe(t + COUNTDOWN_MS);
+    await B.next("start"); await C.next("start");
+    const f = (await call("GET", `/live/race/${g.code}`)).body;
+    expect([f.state, f.seats]).toEqual(["countdown", 3]);
+  });
+
+  it("is held by its maker's Not ready, which only Start ends, and a person who sits then is told", async () => {
+    const a = await signIn(), b = await signIn(), c = await signIn();
+    const g = await makeRoom(a, "group", 4);
+    const A = (await seated(g.code, a)).s;
+    const B = (await seated(g.code, b)).s;
+    await A.next("wait"); await B.next("wait");
+    send(B, { t: "ready", on: true });
+    send(A, { t: "ready", on: false });
+    expect((await B.next("wait")).startsAt).toBe(0);
+    t += AUTO_GROUP_MS + 1_000;
+    await runDurableObjectAlarm(room(g.code));
+    expect((await call("GET", `/live/race/${g.code}`)).body.state).toBe("lobby");
+    const C = (await seated(g.code, c)).s;
+    expect((await C.next("wait")).startsAt).toBe(0);
+    send(A, { t: "start" });
+    expect((await B.next("start")).at).toBe(t + COUNTDOWN_MS);
+  });
+
+  it("never starts on a person whose page is out of view: a race of two waits until they are back, and a group neither waits for them nor seats them", async () => {
+    const a = await signIn(), b = await signIn(), c = await signIn();
+    /* Two: the maker's page is hidden when the friend sits and is ready. */
+    const d = await makeRoom(a);
+    const A = (await seated(d.code, a)).s;
+    send(A, { t: "ready", on: true }); send(A, { t: "away", on: true });
+    const B = (await seated(d.code, b)).s;
+    send(B, { t: "ready", on: true });
+    await new Promise((r) => setTimeout(r, 30));
+    expect((await call("GET", `/live/race/${d.code}`)).body.state).toBe("lobby");
+    send(A, { t: "away", on: false });
+    expect((await B.next("start")).at).toBe(t + COUNTDOWN_MS);
+    /* A group: with one of three hidden, two in view set the start, and
+       the hidden one is not among the racers. */
+    const g = await makeRoom(a, "group", 4);
+    const GA = (await seated(g.code, a)).s;
+    send(GA, { t: "away", on: true });
+    const GB = (await seated(g.code, b)).s;
+    await new Promise((r) => setTimeout(r, 30));
+    /* One in view: no start is set yet. */
+    const GC = (await seated(g.code, c)).s;
+    expect((await GB.next("wait")).startsAt).toBe(t + AUTO_GROUP_MS);
+    t += AUTO_GROUP_MS;
+    await runDurableObjectAlarm(room(g.code));
+    await GB.next("start"); await GC.next("start");
+    expect((await call("GET", `/live/race/${g.code}`)).body.state).toBe("countdown");
+    /* The hidden maker was not made ready: nobody was told so, and a page counts its racers by that. */
+    const rows = await env.DB.prepare("SELECT COUNT(*) AS n FROM live_races WHERE code = ?").bind(g.code).first<any>();
+    expect(rows.n).toBe(1);
+  });
+
+  it("lets its maker change the race's length before the first start, tells every page, and refuses anyone else, another kind of text, and a race under way", async () => {
+    const a = await signIn(), b = await signIn();
+    const g = await makeRoom(a, "group", 4);
+    const A = (await seated(g.code, a)).s;
+    const B = (await seated(g.code, b)).s;
+    expect((await call("PUT", `/live/race/${g.code}/board`, { body: { board: "words-50" } })).status).toBe(401);
+    expect((await call("PUT", `/live/race/${g.code}/board`, { h: b.h, body: { board: "words-50" } })).status).toBe(404);
+    expect((await call("PUT", `/live/race/${g.code}/board`, { h: a.h, body: { board: "quote-short" } })).status).toBe(400);
+    const set = await call("PUT", `/live/race/${g.code}/board`, { h: a.h, body: { board: "words-50" } });
+    expect([set.status, set.body.board]).toEqual([200, "words-50"]);
+    expect((await A.next("room")).board).toBe("words-50");
+    expect((await B.next("room")).board).toBe("words-50");
+    expect((await env.DB.prepare("SELECT board FROM open_duels WHERE code = ?").bind(g.code).first<any>()).board).toBe("words-50");
+    send(B, { t: "ready", on: true });
+    await A.next("seat");
+    send(A, { t: "start" });
+    expect((await B.next("start")).board).toBe("words-50");
+    expect((await call("PUT", `/live/race/${g.code}/board`, { h: a.h, body: { board: "words-10" } })).status).toBe(409);
+  });
+
+  it("is not for a race of two, which starts when both are ready, as it always did", async () => {
+    const a = await signIn(), b = await signIn();
+    const d = await makeRoom(a);
+    const A = (await seated(d.code, a)).s, B = (await seated(d.code, b)).s;
+    send(A, { t: "ready", on: true }); send(B, { t: "ready", on: true });
+    expect((await A.next("start")).at).toBe(t + COUNTDOWN_MS);
   });
 });
 

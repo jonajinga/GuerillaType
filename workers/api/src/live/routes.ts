@@ -5,7 +5,7 @@ import { flagsByHandle } from "../social/codename-flag.js";
 import { raceNow, recordings, recordingsOf, waitLonger } from "./now.js";
 import { racePast, recentRaces } from "./past.js";
 import { raceAgain } from "./again.js";
-import { getOpenSwitch, getRoomOpen, listIfOpen, openRaces, setOpenSwitch, setRoomOpen } from "./open-rooms.js";
+import { getOpenSwitch, getRoomOpen, listIfOpen, openRaces, setOpenSwitch, setRoomBoard, setRoomOpen } from "./open-rooms.js";
 import { dailyRace, getDailySwitch, setDailySwitch } from "./daily-race.js";
 import { online, onlineOne, getOnlineSwitch, setOnlineSwitch, getChallengeSwitch, setChallengeSwitch, spendChallenge } from "./online.js";
 import { HttpError, assertTrustedOrigin, credentialedOrigins, json } from "../http.js";
@@ -244,6 +244,9 @@ async function socket(request: Request, env: Env, ctx: ExecutionContext, rawCode
     if (pic) worn = (await wornByHandle(env, [who.handle]).catch(() => null))?.get(who.handle) ?? [];
     flag = (await flagsByHandle(env, [who.handle]).catch(() => null))?.get(who.handle) ?? "";
   }
+  /* A guest keeps the letter: at home a guest is the picture their own
+     browser draws, and a seat seeded from the given name would be another
+     (the same person everywhere, December 25, 2026). */
   const h = new Headers({ Upgrade: "websocket" });
   const set = (k: string, v: string) => h.set(k, encodeURIComponent(v));
   set("X-Live-Key", who.key); set("X-Live-User", who.user); set("X-Live-Handle", who.handle);
@@ -561,6 +564,7 @@ export async function route(request: Request, env: Env, ctx: ExecutionContext, p
   if (m === "POST" && parts[1] === "race" && parts.length === 4 && parts[3] === "ask") return ask(request, env, ctx, parts[2]!);
   if (parts[1] === "race" && parts.length === 4 && parts[3] === "open" && m === "GET") return getRoomOpen(request, env, ctx, parts[2]!);
   if (parts[1] === "race" && parts.length === 4 && parts[3] === "open" && m === "PUT") return setRoomOpen(request, env, ctx, parts[2]!);
+  if (parts[1] === "race" && parts.length === 4 && parts[3] === "board" && m === "PUT") return setRoomBoard(request, env, ctx, parts[2]!);
   if (m === "GET" && parts.length === 2 && parts[1] === "open") return openRaces(request, env, ctx);
   if (m === "GET" && parts.length === 2 && parts[1] === "mine") return mine(request, env, ctx);
   if (parts.length === 2 && parts[1] === "open-switch" && m === "GET") return getOpenSwitch(request, env, ctx);

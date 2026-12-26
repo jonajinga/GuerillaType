@@ -143,7 +143,11 @@ async function choosePicture(p) {
   await p.waitForFunction(() => { const el = document.querySelector("[data-picture-preview]"); return !!el && ("tone" in el.dataset || "pic" in el.dataset) && document.getElementById("picture-name").textContent.trim() !== "None"; }, null, { timeout: 15000 }).catch(() => {});
   /* The default picture is the page's first choice, so the face and the
      mark's own bandana make PIC whatever bandana the profile had. */
-  /* Each part is a tab since release 259. */
+  /* Each part is a tab since release 259. The default has a character of
+     its own since the seed chose one, so the gorilla is chosen too. */
+  await openTab(p, "who");
+  await p.locator("#picture-who-gorilla").check();
+  await p.waitForTimeout(200);
   await openTab(p, "face");
   await p.locator("#picture-face-grin").check();
   await p.waitForTimeout(200);
@@ -219,6 +223,10 @@ console.log("\nY. Your picture in the header, on a computer and on a phone");
     const stored = await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.saveProfiles(m.getProfiles()); return m.getActive().id; });
     const want = defaultPicture(stored);
     await p.waitForTimeout(300);
+    /* Nobody becomes somebody else in a page already drawn: the page that
+       began with nothing stored keeps the mark's own gorilla. */
+    const kept = await youState(p, sel);
+    chk(kept.key === "p:m:head:original:own" && kept.log.length === 1 && kept.box === a.box, `${where}: the page already drawn keeps its picture when the profile is stored`, JSON.stringify(kept));
     await p.goto(B + "/menu/learn/", { waitUntil: "load" });
     await p.waitForTimeout(600);
     const a2 = await youState(p, sel);
@@ -437,6 +445,26 @@ if (ON) {
         await choosePicture(A.p);
         const req = await sent;
         chk(!!req && JSON.parse(req.postData() || "{}").pic === PIC, "A's browser sends the picture to the account when it changes", req ? req.postData() : "no request");
+        /* The address A's picture has of its own (lib/og/u-picture.js): Copy
+           link, under More on Your picture, once A's public page is on,
+           which it is from the start. */
+        {
+          await A.p.waitForFunction(() => { try { const v = JSON.parse(localStorage.getItem("tt:public-profile") || "null"); return !!(v && v.on); } catch { return false; } }, null, { timeout: 20000 }).catch(() => {});
+          await A.p.goto(B + "/menu/learn/", { waitUntil: "load" });
+          await A.p.goto(B + "/you/picture/", { waitUntil: "load" });
+          await openTab(A.p, "more");
+          const lk = A.p.locator("#picture-link");
+          await lk.waitFor({ state: "visible", timeout: 10000 }).catch(() => {});
+          const shown = await lk.isVisible();
+          chk(shown && (await lk.locator(".glist__label").textContent()).trim() === "Copy link", "signed in with the public page on, Copy link is a row under More on Your picture", String(shown));
+          if (shown) {
+            await lk.click();
+            await A.p.waitForTimeout(300);
+            const copied = await A.p.evaluate(() => navigator.clipboard.readText()).catch(() => "");
+            chk(copied === `${B}/u/${a.handle}/picture.svg` && (await lk.locator("[data-picture-link-said]").textContent()).trim() === "Copied", "it copies the address of A's picture, and says Copied", copied);
+          }
+          chk(await A.p.locator("#picture-save").isVisible(), "and Download is there beside it");
+        }
         await A.p.waitForTimeout(800);
         /* A public page starts on (23 November 2026); A turns it off, so
            what follows is what others see of someone whose page is off. */

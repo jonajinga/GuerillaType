@@ -65,6 +65,13 @@ export function targetsFor(rank, rows) {
    speedText rounds to two places, as every speed on the site is. */
 const gap = (a, b, unit) => speedText(Math.max(0, Number(a) - Number(b)), unit);
 
+/* "1.20 wpm from QuietOtter." The run just above, by its codename, on a
+   ranked run's card (plans/competing.md, release 2): the gap in the
+   words gapLine has for it. Empty when nobody is above. */
+export function aboveLine(above, mine, unit = "wpm") {
+  return above && above.handle && Number(above.wpm) > Number(mine) ? `${gap(above.wpm, mine, unit)} from ${above.handle}.` : "";
+}
+
 /* "0.84 wpm from 11th, 3.10 wpm from the top ten." In first place:
    "You are first." Not on the board: what the last place there is takes,
    when the rows hold it. Empty when nothing is known. */

@@ -35,7 +35,10 @@ import { itemById, countryWorn, ownedIds } from "../engine/depot.js";
 import { flagOfText } from "../engine/countries.js";
 import { sheetCore } from "../social/item-sheet.js";
 import { parsePicture } from "../og/picture.js";
-import { loadDepotItems, outfitSvgLoaded } from "../og/outfit-lazy.js";
+/* The picture a person shows: the one chosen, or the one their profile draws (social/my-picture.js). */
+import { shownPicture } from "../social/my-picture.js";
+import { myHeadSvg } from "../social/my-look.js";
+import { loadDepotItems } from "../og/outfit-lazy.js";
 import { localDayIso } from "../util/format.js";
 import { htmlEscape } from "../util/dom.js";
 import { icon } from "../util/icons.js";
@@ -107,12 +110,10 @@ const FIELD_LINES = {
 /* Your own picture, drawn by the site's code (lib/og/outfit.js), with
    the gear you wear: the gorilla when your picture is not a character. */
 function pictureSvg(p, px) {
-  const pic = parsePicture(p && p.preferences && p.preferences.picture);
-  const w = pic && pic.kind === "mark" ? { who: pic.who, face: pic.face, band: pic.band } : { who: "gorilla", face: "original", band: "own" };
-  const svg = outfitSvgLoaded({ ...w, cut: "head", worn: myWorn(p), size: Math.max(16, Math.round(px)), seed: "qroom", tight: true });
+  const svg = myHeadSvg(p, myWorn(p), { size: Math.max(16, Math.round(px)), seed: "qroom", tight: true });
   return svg.replace(/ width="[\d.]+" height="[\d.]+"/, "").replace("<svg ", '<svg x="133" y="66" width="32" height="32" ');
 }
-const bandOf = (p) => { const pic = parsePicture(p && p.preferences && p.preferences.picture); return pic && pic.kind === "mark" && pic.band && pic.band !== "own" ? pic.band : "teal"; };
+const bandOf = (p) => { const pic = parsePicture(shownPicture(p)); return pic && pic.kind === "mark" && pic.band && pic.band !== "own" ? pic.band : "teal"; };
 
 /* Your pet, in words: "Biscuit, the field dog, asleep in its straw
    basket"; short, "Biscuit the field dog". */

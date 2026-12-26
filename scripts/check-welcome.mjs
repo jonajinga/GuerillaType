@@ -54,11 +54,30 @@
       author, the cover, and the sentences are the library's own.
    V. As E, in each room.
    W. The keyboard at 390 px: its letters are 9 px tall and more, no key is
-      over another, and the key that stands up is the next letter's.
+      over another, and the key that stands up is the next letter's. A key
+      typed is marked only on a computer.
    X. By keyboard: Enter and Space open a door, the status line says its name
       once, the open door is marked, and Escape goes back.
    Y. With motion off, by the device or the site's switch, nothing moves in
       any room, from its opening to its result.
+   The other three (W4): Play a game, which is the village by night; Race a
+   friend, with accounts, or Type a story, without; and For a child. X and Y
+   hold all six.
+   Z. As T, in each of them. The village shows in the first, awake, with its
+      pause button, and rests behind the others.
+   AA. As E, in each, with its parts loaded and moving.
+   AB. Play a game: a rocket for each word, no more than two bursts and two
+      flashes in any second at 120 wpm; paused, none; and with motion off, or
+      with no worker, the dusk's picture, which a word's end leaves as it was.
+   AC. Race a friend: the person's car goes by their right letters and not by
+      a wrong one, the other without a key, and both rest three seconds after
+      the last; at the end each is where it truly is; with motion off both
+      stand still between words; and the race flashes no more than twice in
+      any second in a room's box. With no worker the door's picture stays.
+   AD. The story: its lines are the story's own, and after each word, and
+      after Backspace, its picture is what story/shape.js says of that count.
+   AE. What a room fetches is asked for when its door is first pressed, and
+      not before; and how much it is.
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-welcome.mjs
           (npm run welcome; needs _site served; GT_ACCOUNTS=1 for the build
@@ -67,11 +86,15 @@ import { chromium, THIRD_PARTY_HOSTS } from "./lib/gate-browser.mjs";
 import { counter } from "./lib/flash.mjs";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { gzipSync } from "node:zlib";
+import { story as CROW } from "../art/stories/crow.mjs";
+import { linesOf, stateAt, wordsOf } from "../art/stories/shape.mjs";
+import { mulberry32 } from "../src/assets/js/util/rng.js";
 
 const B = (process.env.BASE_URL || "http://localhost:8765").replace(/\/$/, "");
 const SITE = resolve(process.env.SITE || join(process.cwd(), "_site"));
 const ACCOUNTS = process.env.GT_ACCOUNTS === "1";
-const ONLY = new Set(String(process.env.WELCOME_ONLY || "A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y").toUpperCase().split(",").map((s) => s.trim()).filter(Boolean));
+const ONLY = new Set(String(process.env.WELCOME_ONLY || "A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,AA,AB,AC,AD,AE").toUpperCase().split(",").map((s) => s.trim()).filter(Boolean));
 const URL_ = "/welcome/";
 const LINKS = ["/lessons/", "/practice/", "/library/", "/games/", ACCOUNTS ? "/race/" : "/picture-stories/", "/first-keys/"];
 /* H: measured on December 25, 2026. */
@@ -79,7 +102,8 @@ const WORDS = { 390: 26, 1440: 23 };
 /* D: how many scripts more than /about/ with its camp the page may ask for.
    Nine are the village's own: the page's part, the worker, the painter, five
    of the scenery's, and util/rng.js. Measured on December 25, 2026: 130
-   beside 125. The rooms add one, pages/welcome-rooms.js. */
+   beside 125. The rooms add one, pages/welcome-rooms.js; the race and the
+   story add none before their door is pressed (AE). */
 const SCRIPTS = 6;
 
 let pass = 0, fail = 0;
@@ -108,8 +132,35 @@ async function slowed(p) {
   return cdp;
 }
 const lineOf = (p) => p.evaluate(() => document.querySelector("#welcome-words .sr-only").textContent);
+const PLAIN = { "\u2018": "'", "\u2019": "'", "\u201C": "\"", "\u201D": "\"", "\u2013": "-", "\u2014": "-" };
+const plainly = (text) => Array.from(text).map((c) => PLAIN[c] || c);
+/* A person's 80 wpm, a key every 150 ms, for the parts that time a key (E,
+   M, V, AA). The gaps are uneven, 130 to 170 ms, and the same ones on every
+   run of the gate. An even 150 is nine frames of a screen to the
+   millisecond, so every key of a run fell at one point of the frame, and the
+   run's median said which point that was and not what the page costs: one
+   room, unchanged, read from 10 to 26 ms. Uneven, the keys fall all over
+   the frame, as a person's do. The times are counted from the start, so that
+   a slow key delays none. */
+async function timedKeys(p, text, seed = 1) {
+  const gap = mulberry32(seed), t0 = Date.now();
+  let at = 0;
+  for (const c of plainly(text)) {
+    await sleep(Math.max(0, t0 + at - Date.now()));
+    await p.keyboard.press(c === " " ? "Space" : c);
+    at += 130 + gap() * 40;
+  }
+}
 async function type(p, text, delay = 25) {
   for (const c of text) { await p.keyboard.press(c === " " ? "Space" : c); if (delay) await p.waitForTimeout(delay); }
+}
+
+/* The site's switch, turned off where a person turns it off. */
+async function motionOff(p) {
+  await p.goto(`${B}/settings/accessibility/`, { waitUntil: "load" });
+  await p.waitForTimeout(1500);
+  await p.evaluate(() => { const c = document.getElementById("pref-motion"); if (c.checked) c.click(); });
+  await p.waitForFunction(() => localStorage.getItem("gt:motion") === "off");
 }
 
 /* The village awake, and what is on its two canvases, drawn small. */
@@ -274,9 +325,7 @@ if (ONLY.has("E")) {
       addEventListener("keydown", () => { const t = performance.now(); requestAnimationFrame(() => requestAnimationFrame(() => window.__k.push(performance.now() - t))); }, true);
     });
     const line = (await lineOf(p)).slice(0, 40);
-    /* 80 wpm is a key every 150 ms, counted from the start so that a slow key delays none. */
-    const t0 = Date.now();
-    for (let k = 0; k < line.length; k++) { await sleep(Math.max(0, t0 + k * 150 - Date.now())); await p.keyboard.press(line[k] === " " ? "Space" : line[k]); }
+    await timedKeys(p, line);
     await p.waitForTimeout(300);
     const list = await p.evaluate(() => window.__k), typed = (await marks(p)).right;
     tries.push({ n: list.length, typed, median: median(list), worst: Math.max(...list) });
@@ -481,17 +530,16 @@ if (ONLY.has("M")) {
        quarter second after the end and has burned out 1.6 seconds later, so
        it is in the air for the first of them. */
     const line = await lineOf(p), head = line.length - 20;
-    const run = async (text) => { const t0 = Date.now(); for (let k = 0; k < text.length; k++) { await sleep(Math.max(0, t0 + k * 150 - Date.now())); await p.keyboard.press(text[k] === " " ? "Space" : text[k]); } };
-    await run(line.slice(0, head));
+    await timedKeys(p, line.slice(0, head));
     await p.evaluate(() => {
       window.__k = [];
       addEventListener("keydown", () => { const t = performance.now(); requestAnimationFrame(() => requestAnimationFrame(() => window.__k.push(performance.now() - t))); }, true);
       new MutationObserver((l, o) => { if (document.querySelector("#welcome-box[data-done]")) { o.disconnect(); setTimeout(() => document.getElementById("welcome-again").click(), 1010); } }).observe(document.getElementById("welcome-box"), { attributes: true });
     });
-    await run(line.slice(head));
+    await timedKeys(p, line.slice(head), 2);
     await p.waitForFunction(() => !document.querySelector("#welcome-box[data-done]"), null, { polling: 20 });
     const next = await lineOf(p);
-    await run(next.slice(0, 20));
+    await timedKeys(p, next.slice(0, 20), 3);
     await p.waitForTimeout(300);
     const list = await p.evaluate(() => window.__k), typed = (await marks(p)).right;
     tries.push({ n: list.length, typed, next: next !== line, median: median(list), worst: Math.max(...list) });
@@ -542,12 +590,7 @@ if (ONLY.has("O")) {
     const ctx = await browser.newContext({ ...context, serviceWorkers: "block" });
     await ctx.addInitScript(SMALL);
     const p = await ctx.newPage();
-    if (off) {
-      await p.goto(`${B}/settings/accessibility/`, { waitUntil: "load" });
-      await p.waitForTimeout(1500);
-      await p.evaluate(() => { const c = document.getElementById("pref-motion"); if (c.checked) c.click(); });
-      await p.waitForFunction(() => localStorage.getItem("gt:motion") === "off");
-    }
+    if (off) await motionOff(p);
     await p.goto(B + URL_, { waitUntil: "load" });
     const up = await awake(p);
     await p.waitForTimeout(2500);
@@ -673,9 +716,11 @@ if (ONLY.has("R")) {
 
 /* ---- The rooms ---- */
 const ROOMS = [["learn", "Learn the keys", "/lessons/"], ["faster", "Get faster", "/practice/"], ["book", "Read a book", "/library/"]];
-const PLAIN = { "\u2018": "'", "\u2019": "'", "\u201C": "\"", "\u201D": "\"", "\u2013": "-", "\u2014": "-" };
+const MORE = [["game", "Play a game", "/games/"], ACCOUNTS ? ["race", "Race a friend", "/race/"] : ["story", "Type a story", "/picture-stories/"], ["child", "For a child", "/first-keys/"]];
+/* The race and the story are up: fetched, and drawn. */
+const PART = { race: ".welcome-road[data-up]", story: "#welcome-room-story .c-pic", child: "#welcome-room-child .c-pic" };
+const partUp = async (p, id) => { if (PART[id]) { await p.waitForSelector(PART[id], { state: "attached", timeout: 60000 }); await p.waitForTimeout(2500); } };
 const doorOf = (id) => `.welcome-door[data-door="${id}"]`;
-const plainly = (text) => Array.from(text).map((c) => PLAIN[c] || c);
 const doorsUp = (p) => p.waitForSelector("button" + doorOf("learn"), { timeout: 30000 });
 const roomState = (p) => p.evaluate(() => {
   const seen = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility === "visible";
@@ -698,7 +743,7 @@ if (ONLY.has("S")) {
     const s = await p.evaluate(() => ({ links: [...document.querySelectorAll(".welcome-doors > *")].filter((e) => e.matches("a[href], button")).map((a) => (a.tagName === "A" ? a.getAttribute("href") : "a button")),
       rooms: document.querySelectorAll(".welcome-room").length, shown: [...document.querySelectorAll(".welcome-room, .welcome-room *")].filter((e) => e.getClientRects().length).length, lines: [...document.querySelectorAll("[data-room-line]")].map((e) => getComputedStyle(e).visibility) }));
     chk(s.links.join() === LINKS.join(), `${name}: the six doors are links to their addresses`, s.links.join(" "));
-    chk(s.rooms === 3 && !s.shown && s.lines.length > 8 && s.lines.every((v) => v === "hidden"), `${name}: no room's part shows`, `${s.rooms} rooms, ${s.shown} parts shown, ${s.lines.length} lines`);
+    chk(s.rooms === 6 && !s.shown && s.lines.length > 8 && s.lines.every((v) => v === "hidden"), `${name}: no room's part shows`, `${s.rooms} rooms, ${s.shown} parts shown, ${s.lines.length} lines`);
     await ctx.close();
   }
 }
@@ -706,7 +751,11 @@ if (ONLY.has("S")) {
 /* ---- T ---- */
 if (ONLY.has("T")) {
   console.log("\n## T. Each room, on a slowed phone");
-  for (const [id, name, href] of ROOMS) {
+  for (const room of ROOMS) await visit(room);
+}
+async function visit([id, name, href]) {
+  {
+    const village = id === "game";
     const ctx = await browser.newContext({ ...PHONE, serviceWorkers: "block" });
     await ctx.addInitScript(SMALL);
     await ctx.addInitScript(() => { window.__shift = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__shift += e.value; }).observe({ type: "layout-shift", buffered: true }); });
@@ -720,10 +769,12 @@ if (ONLY.has("T")) {
     const asked = async () => { const n = await worker.evaluate(() => self.__asked); await p.waitForTimeout(1000); return (await worker.evaluate(() => self.__asked)) - n; };
     await p.evaluate(() => { window.__shift = 0; });
     await p.tap(doorOf(id));
+    await partUp(p, id);
     await p.waitForTimeout(1200);
     const opened = await roomState(p), rests = await asked();
-    chk(!before.open && opened.open === id && opened.marked === id && !opened.pause && p.url() === at, `${name}: its door opens it, the door is marked, and there is no pause button`, `${opened.open}, focus on ${opened.focus}`);
-    chk(opened.focus !== "BODY" && rests === 0, `${name}: the focus is kept, and the village rests`, `${opened.focus}, ${rests} frames asked for in a second`);
+    chk(!before.open && opened.open === id && opened.marked === id && opened.pause === village && p.url() === at, `${name}: its door opens it, the door is marked, and there is ${village ? "the" : "no"} pause button`, `${opened.open}, focus on ${opened.focus}`);
+    if (village) chk(Math.max(...(await skyOf(p))) < 80, `${name}: it is night`, `${sky} to ${await skyOf(p)}`);
+    chk(opened.focus !== "BODY" && (village ? rests > 5 : rests === 0), `${name}: the focus is kept, and the village ${village ? "is awake" : "rests"}`, `${opened.focus}, ${rests} frames asked for in a second`);
     chk(opened.boxes === before.boxes && (await p.evaluate(() => window.__shift)) === 0, `${name}: nothing moves`, `shift ${await p.evaluate(() => window.__shift)}${opened.boxes === before.boxes ? "" : ` ${before.boxes} to ${opened.boxes}`}`);
     await p.tap("#game-input");
     await p.waitForTimeout(500);
@@ -737,7 +788,7 @@ if (ONLY.has("T")) {
     await p.waitForTimeout(1000);
     await p.tap("#welcome-again");
     await p.waitForTimeout(400);
-    const lines = await p.evaluate((q) => [...document.querySelectorAll(`[data-room-line="${q}"]`)].map((e) => e.textContent), id), second = await lineOf(p), again = await roomState(p);
+    const lines = await p.evaluate((q) => [...document.querySelectorAll(`[data-room-line~="${q}"]`)].map((e) => e.textContent), id), second = await lineOf(p), again = await roomState(p);
     chk(line === lines[0] && second === lines[1] && again.open === id && !again.done, `${name}: Next test brings the room's next line`, second);
     chk(await p.getAttribute(`#welcome-room-${id} a`, "href") === href, `${name}: its link goes to ${href}`);
     await p.tap(`#welcome-room-${id} [data-room-back]`);
@@ -784,7 +835,10 @@ if (ONLY.has("U")) {
 /* ---- V ---- */
 if (ONLY.has("V")) {
   console.log("\n## V. A key in each room, on a slowed phone");
-  for (const [id, name] of ROOMS) {
+  for (const room of ROOMS) await keysIn(room);
+}
+async function keysIn([id, name]) {
+  {
     const tries = [];
     for (let i = 0; i < 3; i++) {
       const ctx = await browser.newContext({ ...PHONE, serviceWorkers: "block" });
@@ -795,6 +849,7 @@ if (ONLY.has("V")) {
       const cdp = await slowed(p);
       await p.waitForTimeout(1500);
       await p.tap(doorOf(id));
+      await partUp(p, id);
       await p.waitForTimeout(1500);
       await p.tap("#game-input");
       await p.waitForTimeout(800);
@@ -803,7 +858,7 @@ if (ONLY.has("V")) {
         addEventListener("keydown", (e) => { if (e.key === "Shift") return; const t = performance.now(); requestAnimationFrame(() => requestAnimationFrame(() => window.__k.push(performance.now() - t))); }, true);
       });
       const line = await lineOf(p), n = Array.from(line).length;
-      await paced(p, line, 150);
+      await timedKeys(p, line);
       await p.waitForTimeout(300);
       const list = await p.evaluate(() => window.__k), typed = (await marks(p)).right;
       tries.push({ all: list.length === n && typed === n, n, median: median(list), worst: Math.max(...list) });
@@ -816,6 +871,7 @@ if (ONLY.has("V")) {
 }
 
 /* ---- W ---- */
+const isDown = (p, c) => p.evaluate((k) => [...document.querySelectorAll(".welcome-keys .is-down")].some((e) => e.dataset.k === k), c);
 if (ONLY.has("W")) {
   console.log("\n## W. The keyboard at 390 px");
   const { ctx, p } = await open(PHONE);
@@ -826,7 +882,8 @@ if (ONLY.has("W")) {
     const svg = document.querySelector(".welcome-keys"), scale = svg.getScreenCTM().a, g = document.createElement("canvas").getContext("2d");
     /* A label's height is a capital's own, not its line's. */
     const tall = [...svg.querySelectorAll("text")].map((t) => { const c = getComputedStyle(t); g.font = `${c.fontWeight} 100px ${c.fontFamily}`; return g.measureText("H").actualBoundingBoxAscent / 100 * parseFloat(c.fontSize) * scale; });
-    const keys = [...svg.children].map((e) => e.getBoundingClientRect()), box = document.getElementById("welcome-scene").getBoundingClientRect(), over = [];
+    /* The key that stands is drawn over its own on a touch screen, and is read in its place. */
+    const up = document.querySelector(".welcome-keys .is-wanted"), keys = [...svg.children].map((e) => (up && e.dataset.k === up.dataset.k ? up : e).getBoundingClientRect()), box = document.getElementById("welcome-scene").getBoundingClientRect(), over = [];
     keys.forEach((a, i) => keys.forEach((b, j) => { if (i < j && a.left < b.right - 0.1 && b.left < a.right - 0.1 && a.top < b.bottom - 0.1 && b.top < a.bottom - 0.1) over.push(`${i} and ${j}`); }));
     return { n: tall.length, least: Math.min(...tall), over, inside: keys.every((k) => k.left >= box.left && k.right <= box.right && k.bottom <= box.bottom) };
   });
@@ -840,11 +897,27 @@ if (ONLY.has("W")) {
     if (await wanted() !== c) bad.push(`${await wanted()} for ${c}`);
     await p.keyboard.press(c === " " ? "Space" : c);
     await p.waitForTimeout(50);
-    if (await p.evaluate((k) => [...document.querySelectorAll(".welcome-keys .is-down")].some((e) => e.dataset.k === k), c)) down++;
+    if (await isDown(p, c)) down++;
   }
   await p.waitForTimeout(300);
-  chk(!bad.length && !(await wanted()) && down > line.length * 0.8, "the key that stands up is the next letter's, and a key typed goes down", `${bad.slice(0, 3).join("; ")} ${down} of ${line.length} seen down`);
+  chk(!bad.length && !(await wanted()) && !down, "the key that stands up is the next letter's, and on a touch screen the key typed is not marked", `${bad.slice(0, 3).join("; ")} ${down} of ${line.length} seen down`);
   await ctx.close();
+  /* With a mouse a key typed goes down as well. */
+  const desk = await open(DESK), q = desk.p;
+  await doorsUp(q);
+  await q.click(doorOf("learn"));
+  await q.waitForTimeout(600);
+  const long = await lineOf(q), wrong = [];
+  let went = 0;
+  for (const c of long) {
+    const up = await q.evaluate(() => [...document.querySelectorAll(".welcome-keys .is-wanted")].map((e) => e.dataset.k).join("|"));
+    if (up !== c) wrong.push(`${up} for ${c}`);
+    await q.keyboard.press(c === " " ? "Space" : c);
+    await q.waitForTimeout(50);
+    if (await isDown(q, c)) went++;
+  }
+  chk(!wrong.length && went > long.length * 0.8, "on a computer the key that stands up is the next letter's, and a key typed goes down", `${wrong.slice(0, 3).join("; ")} ${went} of ${long.length} seen down`);
+  await desk.ctx.close();
 }
 
 /* ---- X ---- */
@@ -853,7 +926,7 @@ if (ONLY.has("X")) {
   const { ctx, p } = await open(DESK);
   await doorsUp(p);
   await p.evaluate(() => { window.__said = []; new MutationObserver(() => { const t = document.getElementById("welcome-status").textContent; if (t) window.__said.push(t); }).observe(document.getElementById("welcome-status"), { childList: true, characterData: true, subtree: true }); });
-  for (const [id, name] of ROOMS) for (const key of ["Enter", "Space"]) {
+  for (const [id, name] of [...ROOMS, ...MORE]) for (const key of ["Enter", "Space"]) {
     await p.focus(doorOf(id));
     await p.evaluate(() => { window.__said = []; });
     await p.keyboard.press(key);
@@ -889,9 +962,219 @@ if (ONLY.has("Y")) {
       const f = () => { window.__looks++; for (const x of document.getAnimations()) { const e = x.effect && x.effect.target; if (e && e.closest(".welcome-room")) window.__moves.add(`${x.animationName || x.transitionProperty} on ${e.className.baseVal ?? e.className}`); } requestAnimationFrame(f); };
       f();
     });
-    for (const [id] of ROOMS) { await p.click(doorOf(id)); await paced(p, await lineOf(p), 40); await p.waitForTimeout(1200); }
+    for (const [id] of [...ROOMS, ...MORE]) { await p.click(doorOf(id)); await partUp(p, id); await paced(p, await lineOf(p), 40); await p.waitForTimeout(1200); }
     const r = await p.evaluate(() => ({ looks: window.__looks, moves: [...window.__moves] }));
     chk(r.looks > 100 && !r.moves.length, `${name}: nothing moves in any room`, `${r.looks} looks ${r.moves.slice(0, 4).join("; ")}`);
+    await ctx.close();
+  }
+}
+
+/* ---- Z, AA ---- */
+if (ONLY.has("Z")) {
+  console.log("\n## Z. The other three rooms, on a slowed phone");
+  for (const room of MORE) await visit(room);
+}
+if (ONLY.has("AA")) {
+  console.log("\n## AA. A key in each of them, on a slowed phone");
+  for (const room of MORE) await keysIn(room);
+}
+
+/* A room opened from the page at rest; `init` runs before the page's own. */
+async function inRoom(id, context, { init, before, off } = {}) {
+  const ctx = await browser.newContext({ ...context, serviceWorkers: "block" });
+  await ctx.addInitScript(SMALL);
+  if (init) await ctx.addInitScript(init);
+  const p = await ctx.newPage();
+  if (off) await motionOff(p);
+  await p.goto(B + URL_, { waitUntil: "load" });
+  await doorsUp(p);
+  if (before) await before(p); else { await awake(p); await p.waitForTimeout(1500); }
+  await p.click(doorOf(id));
+  await partUp(p, id);
+  await p.waitForTimeout(1500);
+  if (context.hasTouch) await p.tap("#game-input");
+  return { ctx, p };
+}
+const partOf = async (p, q) => { const r = await p.evaluate((s) => { const b = document.querySelector(s).getBoundingClientRect(); return { x: b.x, y: b.y, width: b.width, height: b.height }; }, q); return (await p.screenshot({ clip: r })).toString("base64"); };
+const STILL = { ...DESK, reducedMotion: "reduce" };
+
+/* ---- AB ---- */
+if (ONLY.has("AB")) {
+  console.log("\n## AB. Play a game: the rockets");
+  for (const [name, dev] of [["computer", DESK], ["phone", PHONE]]) for (const theme of ["light", "dark"]) {
+    const { ctx, p } = await inRoom("game", { ...dev, colorScheme: theme });
+    /* A rocket on its way up is drawn with a tail 34 px long; the next one
+       starts from the foot again. */
+    const worker = p.workers().find((w) => /welcome-scene-worker/.test(w.url()));
+    await worker.evaluate(() => { const real = OffscreenCanvasRenderingContext2D.prototype.createLinearGradient; self.__up = []; let y = -1; OffscreenCanvasRenderingContext2D.prototype.createLinearGradient = function (x0, y0, x1, y1) { if (x0 === x1 && Math.abs(y1 - y0 - 34) < 1e-6) { if (y < 0 || y0 > y + 20) self.__up.push(performance.now()); y = y0; } return real.call(this, x0, y0, x1, y1); }; });
+    await p.addScriptTag({ content: "window.counter=" + counter.toString() });
+    await p.evaluate(() => {
+      const box = document.getElementById("welcome-scene"), z = 6, cw = Math.round(box.clientWidth / z), ch = Math.round(box.clientHeight / z), c = window.counter(cw, ch, z), t0 = performance.now(), me = (window.__f = { n: 0, t: 0, sum: () => c.sum(me.t) });
+      const f = () => { me.t = (performance.now() - t0) / 1000; c.see(window.__small([0, 1], cw, ch), me.t); me.n++; requestAnimationFrame(f); };
+      f();
+    });
+    const line = await lineOf(p), n = line.split(" ").length;
+    await paced(p, line, 100);
+    await p.waitForTimeout(4500);
+    const at = await worker.evaluate(() => self.__up), r = await p.evaluate(() => ({ n: window.__f.n, t: window.__f.t, ...window.__f.sum() }));
+    chk(at.length === n, `${name}, ${theme}: a rocket for each word, at 120 wpm`, `${at.length} for ${n} words`);
+    chk(at.every((v, i) => i < 2 || v - at[i - 2] > 1000), `${name}, ${theme}: no more than two bursts in any second`, at.slice(1).map((v, i) => Math.round(v - at[i])).join(", ") + " ms apart");
+    chk(r.n / r.t > 15 && r.light.most <= 2 && r.red.most <= 2, `${name}, ${theme}: no more than two flashes in any second`, `light ${r.light.most}, red ${r.red.most}; ${Math.round(r.light.next * 100)}% of a part goes through one more, a quarter being the line; ${Math.round(r.n / r.t)} looks a second`);
+    if (dev === DESK && theme === "light") {
+      await p.click("#welcome-pause");
+      await p.waitForTimeout(300);
+      await p.click("#welcome-again");
+      await p.waitForTimeout(800);
+      const a = await partOf(p, "#welcome-scene");
+      await paced(p, (await lineOf(p)).split(" ").slice(0, 3).join(" ") + " ", 60);
+      await p.waitForTimeout(900);
+      chk(a === await partOf(p, "#welcome-scene") && (await worker.evaluate(() => self.__up.length)) === n, `${name}: paused, the picture is still and no rocket goes up`);
+    }
+    await ctx.close();
+  }
+  for (const [name, context, opts] of [["motion off by the device", STILL, {}], ["motion off by the site's switch", DESK, { off: true }], ["no worker", DESK, { init: () => { delete window.Worker; }, before: (p) => p.waitForTimeout(2500) }]]) {
+    const { ctx, p } = await inRoom("game", context, opts);
+    const s = await p.evaluate(() => ({ shown: [...document.querySelectorAll(".welcome-still img")].filter((i) => i.getClientRects().length && i.naturalWidth > 0).map((i) => (/(still-[\w-]+)\.webp/.exec(i.currentSrc) || [])[1]).join(), over: [...document.querySelectorAll(".welcome-live")].some((c) => getComputedStyle(c).opacity !== "0"), pause: !document.getElementById("welcome-pause").hidden }));
+    const line = await lineOf(p), a = await partOf(p, "#welcome-scene"), seen = new Set();
+    for (const word of line.split(" ")) { await paced(p, word + (line.endsWith(word) ? "" : " "), 40); await p.waitForTimeout(250); seen.add(await partOf(p, "#welcome-scene")); }
+    const done = await roomState(p);
+    chk(s.shown === "still-wide-dusk" && !s.over && !s.pause, `${name}: the dusk's picture, and no pause button`, JSON.stringify(s));
+    chk(seen.size === 1 && seen.has(a) && done.done, `${name}: a line is typed to its end, and the picture stays as it was`, `${seen.size} pictures`);
+    await ctx.close();
+  }
+}
+
+/* ---- AC ---- */
+if (ONLY.has("AC") && ACCOUNTS) {
+  console.log("\n## AC. Race a friend: the road");
+  /* Where the cars are, in letters, as the worker that paints them has it
+     (pages/welcome-race-worker.js), and the picture. */
+  const cars = async (p) => ({ ...(await p.workers().find((w) => /welcome-race-worker/.test(w.url())).evaluate(() => self.__race())), land: await partOf(p, "#welcome-room-race .welcome-room__stage") });
+  {
+    const { ctx, p } = await inRoom("race", DESK), line = await lineOf(p);
+    const a = await cars(p); await p.waitForTimeout(700); const b = await cars(p);
+    chk(a.land === b.land && a.you === 0 && a.rival === 0, "before a key both cars stand at the start");
+    await paced(p, line.slice(0, 10), 150);
+    await p.waitForTimeout(500);
+    const c = await cars(p); await p.waitForTimeout(700); const d = await cars(p);
+    chk(Math.abs(c.you - 10) < 0.5 && c.land !== a.land, "ten right letters take the person's car on, and the road goes under it", `${a.you} to ${c.you}`);
+    chk(Math.abs(d.rival - c.rival - 0.7 * 40 * 5 / 60) < 1 && Math.abs(d.you - c.you) < 0.5, "the other car goes on without a key, and the person's does not", `${c.rival} to ${d.rival}; ${c.you} to ${d.you}`);
+    await p.keyboard.press("#"); await p.waitForTimeout(700);
+    const e = await cars(p);
+    chk(Math.abs(e.you - 10) < 0.5, "a wrong key does not take it on", `${d.you} to ${e.you}`);
+    await p.waitForTimeout(2800);
+    const f = await cars(p); await p.waitForTimeout(700); const g = await cars(p);
+    chk(f.land === g.land && !g.going, "three seconds after the last key the road rests");
+    await ctx.close();
+  }
+  for (const [name, gap] of [["fast", 50], ["slow", 420]]) {
+    const { ctx, p } = await inRoom("race", DESK), line = await lineOf(p);
+    await paced(p, line, gap);
+    await p.waitForTimeout(3200);
+    const a = await cars(p); await p.waitForTimeout(600); const b = await cars(p), ahead = a.you - a.rival;
+    chk((name === "fast" ? ahead > 1 : ahead < 0) && a.land === b.land, `${name}: at the end the person's car is ${name === "fast" ? "ahead" : "behind"}, and all is at rest`, `${a.you} and ${a.rival}`);
+    await ctx.close();
+  }
+  for (const [name, context, opts] of [["the device's setting", STILL, {}], ["the site's switch", DESK, { off: true }]]) {
+    const { ctx, p } = await inRoom("race", context, opts), line = await lineOf(p), stage = "#welcome-room-race .welcome-room__stage";
+    let was = await partOf(p, stage), between = 0, steps = 0;
+    for (const word of line.split(" ")) {
+      const last = line.endsWith(word);
+      for (const c of word.slice(0, last ? -1 : undefined)) { await p.keyboard.press(c); await p.waitForTimeout(90); }
+      if (await partOf(p, stage) !== was) between++;
+      await p.keyboard.press(last ? word.at(-1) : "Space");
+      await p.waitForTimeout(150);
+      const now = await partOf(p, stage); if (now !== was) steps++; await p.waitForTimeout(500);
+      if (await partOf(p, stage) !== now) between++;
+      was = now;
+    }
+    chk(!between && steps === line.split(" ").length, `${name}: both cars step at each word's end, and stand still between`, `${steps} steps for ${line.split(" ").length} words, ${between} moves between`);
+    await ctx.close();
+  }
+  {
+    const ctx = await browser.newContext({ ...DESK, serviceWorkers: "block" }), p = await ctx.newPage(), errors = [];
+    await ctx.addInitScript(() => { delete window.Worker; });
+    p.on("pageerror", (e) => errors.push(e.message));
+    await p.goto(B + URL_, { waitUntil: "load" });
+    await doorsUp(p);
+    await p.click(doorOf("race"));
+    await p.waitForTimeout(2500);
+    await paced(p, await lineOf(p), 40);
+    await p.waitForTimeout(300);
+    const s = await p.evaluate(() => { const i = document.querySelector(".welcome-race"); return { shown: i.naturalWidth > 0 && i.getClientRects().length > 0, road: document.querySelectorAll(".welcome-road").length, done: document.getElementById("welcome-box").hasAttribute("data-done") }; });
+    chk(s.shown && !s.road && s.done && !errors.length, "no worker: the picture on the door stands there, and a line is typed to its end", `${JSON.stringify(s)} ${errors.join()}`);
+    await ctx.close();
+  }
+  for (const [name, dev] of [["computer", DESK], ["phone", PHONE]]) for (const dark of [false, true]) for (const wpm of [42, 60, 130]) {
+    const { ctx, p } = await inRoom("race", { ...dev, colorScheme: dark ? "dark" : "light" });
+    const r = await p.evaluate(async ({ src, dark, wpm }) => {
+      const make = new Function(`return (${src})`)(), room = document.querySelector(".welcome-road"), w = room.clientWidth, h = room.clientHeight, box = document.createElement("div");
+      const { createRoad } = await import("/assets/js/games/course/road.js"), { ownFigure } = await import("/assets/js/games/own-figure.js");
+      box.style.cssText = `position:fixed;left:0;top:0;width:${w}px;height:${h}px;visibility:hidden`; document.body.append(box);
+      const N = 39, road = createRoad(box, { place: "coast", dark, chars: N, rival: { id: "toad" }, own: { id: "gate", who: "gorilla", figureOf: await ownFigure() } });
+      road.resize(w, h, 1); await new Promise((f) => setTimeout(f, 500));
+      const z = 5, cw = Math.round(w / z), ch = Math.round(h / z), c = document.createElement("canvas"); c.width = cw; c.height = ch;
+      const x = c.getContext("2d", { willReadFrequently: true }), n = make(cw, ch, z); let at = 0, f = 0, end = 0;
+      for (; f < 60 * 40 && end < 150; f++) {
+        const t = f / 60, you = Math.min(N, Math.floor((t * wpm * 5) / 60)), rival = Math.min(N, (t * 40 * 5) / 60);
+        if (you > at) { at = you; if (you % 13 === 0) road.wrong(); else road.key(you); if (you % 6 === 0) road.word(true); if (you === N) road.win(false); }
+        if (at === N) end++;
+        road.step(1 / 60, { you, rival }); x.drawImage(road.whole(undefined, 1, undefined, true), 0, 0, cw, ch); n.see(x.getImageData(0, 0, cw, ch).data, t);
+      }
+      return { ...n.sum(f / 60), w, h };
+    }, { src: counter.toString(), dark, wpm });
+    chk(r.light.most <= 2 && r.red.most <= 2, `${name}, ${dark ? "dark" : "light"}, ${wpm} wpm: no more than two flashes in any second`, `light ${r.light.most}, red ${r.red.most}; ${Math.round(r.light.next * 100)}% of a part goes through one more; ${r.w} by ${r.h} px`);
+    await ctx.close();
+  }
+}
+
+/* ---- AD ---- */
+if (ONLY.has("AD")) {
+  console.log("\n## AD. The story's picture");
+  const lines = linesOf(CROW);
+  for (const [id, name] of MORE.filter(([q]) => q === "story" || q === "child")) {
+    const { ctx, p } = await inRoom(id, DESK), bad = [];
+    const own = await p.evaluate((q) => [...document.querySelectorAll(`[data-room-line~="${q}"]`)].map((e) => e.textContent), id), label = await p.getAttribute(`#welcome-room-${id} [role="img"]`, "aria-label");
+    chk(own.join("|") === lines.join("|") && label === CROW.title, `${name}: the lines and the title are the story's own`, `${own.length} lines, ${label}`);
+    const check = async (n) => { await p.waitForTimeout(60); const got = await p.evaluate((q) => ({ ...document.querySelector(`#welcome-room-${q} .c-pic`).dataset }), id); for (const [k, v] of Object.entries(stateAt(CROW, n).set)) if (got[k] !== String(v)) bad.push(`${k} ${got[k]} for ${v} after ${n}`); };
+    let n = 0;
+    await check(0);
+    for (const line of lines) {
+      const words = wordsOf(line);
+      for (let i = 0; i < words.length; i++) {
+        await paced(p, words[i], 8); await check(++n);
+        /* The last letter taken back takes the word back. */
+        if (i === 1) { await p.keyboard.press("Backspace"); await check(n - 1); await p.keyboard.press(words[i].at(-1)); await check(n); }
+        if (i < words.length - 1) await p.keyboard.press("Space");
+      }
+      await p.waitForTimeout(1050);
+      await p.click("#welcome-again");
+    }
+    await check(0);
+    chk(!bad.length && n === wordsOf(lines.join(" ")).length, `${name}: after each word the picture is the story's for that word, and at the end it begins again`, `${n} words; ${bad.slice(0, 4).join("; ")}`);
+    await ctx.close();
+  }
+}
+
+/* ---- AE ---- */
+if (ONLY.has("AE")) {
+  console.log("\n## AE. What a room fetches");
+  const heavy = (u) => /\/pages\/welcome-(race|race-worker|story)\.js|\/games\/(course|fire-figures|own-figure)|\/story\/|\/data\/picture-stories\//.test(u);
+  for (const [id, name] of MORE) {
+    const ctx = await browser.newContext({ ...PHONE, serviceWorkers: "block" }), p = await ctx.newPage(), got = [];
+    ctx.on("requestfinished", (q) => { if (q.url().startsWith(B)) got.push(q); });
+    await p.goto(B + URL_, { waitUntil: "load" });
+    await doorsUp(p); await awake(p);
+    await p.waitForTimeout(6000);
+    const before = got.length, early = got.filter((q) => heavy(q.url())).map((q) => q.url().replace(B, ""));
+    await p.tap(doorOf(id));
+    await partUp(p, id);
+    await p.waitForTimeout(1500);
+    let raw = 0, small = 0;
+    const now = got.slice(before), names = [];
+    for (const q of now) { const b = await (await q.response()).body().catch(() => Buffer.alloc(0)); raw += b.length; small += /\.(webp|avif|png|woff2)/.test(q.url()) ? b.length : gzipSync(b).length; names.push(q.url().replace(B, "").replace(/\?.*/, "").split("/").pop()); }
+    chk(!early.length, `${name}: nothing of it is asked for before its door is pressed`, early.join(" "));
+    chk(id === "game" ? !now.some((q) => /\.js/.test(q.url())) : now.some((q) => heavy(q.url())), `${name}: ${id === "game" ? "it needs no script more" : "and it is once the door is pressed"}`, `${now.length} files, ${Math.round(raw / 1024)} KB, ${Math.round(small / 1024)} compressed: ${names.join(" ")}`);
     await ctx.close();
   }
 }

@@ -210,7 +210,7 @@ export function mountSettingsPage({ signal } = {}) {
       /* Unset is Automatic. 0 is Automatic for a size or a width, and a
          choice for the room after a paragraph (none at all). */
       const key = c.id.replace(/^pref-/, ""), v = profilePrefs()[key];
-      return key === "paraGap" ? v != null && v !== "" : !!v;
+      return key === "paraGap" ? v != null && v !== "" : !!v && v !== AUTO;
     }
     if (c.type === "checkbox") return c.checked !== d;
     if (c.type === "number") return !["", "0"].includes(String(c.value).trim()) && String(c.value).trim() !== d;
@@ -229,9 +229,9 @@ export function mountSettingsPage({ signal } = {}) {
     }
     const c = it.control;
     const d = defaultOf(c);
-    if (d === AUTO) {
-      const auto = document.querySelector(`[data-pref-auto="${c.id.replace(/^pref-/, "")}"]`);
-      if (auto) auto.click();
+    const auto = d === AUTO && document.querySelector(`[data-pref-auto="${c.id.replace(/^pref-/, "")}"]`);
+    if (auto) {
+      auto.click();
     } else if (c.type === "checkbox") {
       c.checked = d;
       fire(c);

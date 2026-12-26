@@ -5,7 +5,6 @@ import { getActive } from "../profiles.js";
 import { ownedIds, tryOn } from "../engine/depot.js";
 import { isKeyboardId, sheetPic, fillKeyboards } from "../keyboards/draw.js";
 import { hasPortrait, portraitSvg, portraitMark, fillPortraits } from "../util/shop-portrait.js";
-import { parsePicture } from "../og/picture.js";
 import { htmlEscape } from "../util/dom.js";
 import { myWorn } from "./my-outfit.js";
 
@@ -16,10 +15,10 @@ export function fillThings(host) { fillKeyboards(host); fillPortraits(host); }
 export const thingPic = (id, size = 160) => (isKeyboardId(id) ? () => sheetPic(id) : () => portraitSvg(id, size));
 export const thingWide = (id) => isKeyboardId(id);
 export const tryPic = (id) => async () => {
-  const m = await import("../og/outfit-lazy.js"), p = getActive();
-  const pic = parsePicture(p && p.preferences && p.preferences.picture);
-  const who = pic && pic.kind === "mark" ? { who: pic.who, face: pic.face, band: pic.band } : { who: "gorilla", face: "original", band: "own" };
+  /* The drawings load when a thing is tried on, and not before. */
+  const [m, { myHeadSvg }] = await Promise.all([import("../og/outfit-lazy.js"), import("./my-look.js")]), p = getActive();
   const worn = tryOn(myWorn(), id, ownedIds(p)).worn;
   await m.loadDepotItems(worn);
-  return m.outfitSvgLoaded({ ...who, cut: "head", worn, size: 200, seed: "tt" });
+  /* On you, as every page draws you (social/my-look.js). */
+  return myHeadSvg(p, worn, { size: 200, seed: "tt" });
 };
