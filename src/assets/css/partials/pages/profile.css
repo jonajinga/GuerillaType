@@ -841,9 +841,9 @@ button.trading-card:focus-visible{outline:2px solid var(--ring,var(--focus));out
   .od-stand__col{max-width:11rem}
   .od-stand__col[data-step="1"]{--body-h:11.5rem}
   .od-stand__name{display:block}
-  .od-stand__log{height:4.25rem}
-  .od-stand__col[data-step="1"] .od-stand__log{height:7.5rem}
-  .od-stand__col[data-step="2"] .od-stand__log{height:5.75rem}
+  .od-stand__log{height:5.25rem}
+  .od-stand__col[data-step="1"] .od-stand__log{height:8.25rem}
+  .od-stand__col[data-step="2"] .od-stand__log{height:6.75rem}
 }
 
 /* A competition's standings (pages/competition-view.js): the place, the

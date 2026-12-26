@@ -27,7 +27,7 @@
    row's label, and in the page for anything that reads it); and the
    figures at the row's end at every width. */
 import { discNode } from "./person.js";
-import { setCodename, PROVEN } from "./rank-tag.js";
+import { setCodename, PROVEN, breakable } from "./rank-tag.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
 import { markName, markNode } from "../util/racer-mark.js";
 import { exactTime, spokenTime } from "../util/exact-time.js";
@@ -57,15 +57,6 @@ export function placeTwo(a, b, tie, judged = null) {
   const gap = judged === "a" ? 1 : judged === "b" ? -1 : (Number(a.wpm) || 0) - (Number(b.wpm) || 0);
   if (judged ? judged === "tie" : Math.abs(gap) < tie) return [{ ...a, place: 1, tied: true, won: false }, { ...b, place: 1, tied: true, won: false }];
   return gap > 0 ? [{ ...a, place: 1, won: true }, { ...b, place: 2, won: false }] : [{ ...b, place: 1, won: true }, { ...a, place: 2, won: false }];
-}
-
-/* A codename too long for its row breaks between its words, "Wandering"
-   over "Meridian009", and not inside one. */
-function breakable(el) {
-  const t = el && el.firstChild;
-  if (!t || t.nodeType !== 3) return;
-  const parts = t.textContent.split(/(?<=[a-z])(?=[A-Z])/);
-  if (parts.length > 1) t.replaceWith(...parts.flatMap((p, k) => (k ? [document.createElement("wbr"), p] : [p])));
 }
 
 export function placeList(rows) {

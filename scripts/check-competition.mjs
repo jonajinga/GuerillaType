@@ -170,6 +170,8 @@ try {
   chk(!!st && st.cols.length === 2 && st.cols.map((x) => x.step).join() === "2,1" && st.cols[1].name === a.handle && st.cols[0].name === f.handle && st.cols[0].left < st.cols[1].left, "ended, the two stand on steps: second at the left, first beside it", JSON.stringify(st && st.cols));
   chk(!!st && st.cols.every((x) => x.body && x.h >= 110) && st.cols[1].h > st.cols[0].h && st.cols[1].stepH > st.cols[0].stepH && st.cols.map((x) => x.n).join() === "2,1", "each in their own body, no smaller than 110 px, the first taller and on the taller step, and the figure on the step says the place", JSON.stringify(st && st.cols));
   chk(!!st && st.cols.every((x) => x.feet >= 0 && x.feet <= 14 && x.shade), "their feet are on the cut face of the log, over a cast shadow, and nobody floats", JSON.stringify(st && st.cols.map((x) => x.feet)));
+  const brk = await F.evaluate(() => [...document.querySelectorAll("#od-comp .plist__name .codename")].map((c) => [c.textContent, [...c.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent)]));
+  chk(brk.length === 2 && brk.every(([whole, bits]) => bits.join("") === whole && bits.length > 1 && bits.every((b) => /^[A-Z][a-z]+$|^[0-9]+$/.test(b))), "a codename in the standings may break only where its words meet and before its figures", JSON.stringify(brk));
   chk(!!st && st.hidden === "true" && st.over && st.againUnder && st.text === "Again" && !st.sideways, "the stand is a picture over the standings, said to nobody twice, and Again stands directly under the standings", JSON.stringify(st && { hidden: st.hidden, over: st.over, againUnder: st.againUnder, text: st.text }));
   await F.unroute(`${service.api}/codes/${code}`);
   await F.goto(`${B}/d/${code}`, { waitUntil: "load" });

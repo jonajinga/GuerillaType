@@ -19,6 +19,7 @@
 import { duelUrl } from "../social/open-duels.js";
 import { leftShort } from "../lb/reset-text.js";
 import { personRow, joinLine } from "../social/people-row.js";
+import { breakable } from "../social/rank-tag.js";
 import { guestOf } from "../lb/comp-guest.js";
 import { qrSvg } from "../og/qr.js";
 import { signedInHandle } from "../social/add-friend.js";
@@ -43,6 +44,7 @@ export function nextStep(c) {
 function row(r, n) {
   const { li } = personRow({ handle: r.handle, pic: r.pic, rankNo: r.rank || undefined, sub: joinLine(r.guest ? "Guest" : "", r.typed > 0 ? `${r.typed} of ${n}` : "Not typed") });
   li.classList.add("od-comp__row");
+  breakable(li.querySelector(".plist__name .codename"));
   if (r.you) li.setAttribute("aria-current", "true");
   const place = document.createElement("span");
   place.className = "od-comp__place";

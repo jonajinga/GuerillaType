@@ -186,3 +186,13 @@ export function insigniaInLine(root, codename, rankNo) {
    node when there is a rank, or the codename as plain words when there
    is none, so a row without one is just as it was. */
 export const codenameBits = (codename, rankNo, opts) => (rankByNo(rankFor(codename, rankNo, opts)) || flagFor(codename) ? codenameNode(codename, rankNo, "", opts) : String(codename || ""));
+
+/* A codename too long for its row breaks where its words meet, "Wandering"
+   over "Meridian009", or before its figures, and never inside a word or
+   inside the figures. `el` is the codename's own element (rank-tag.js). */
+export function breakable(el) {
+  const t = el && el.firstChild;
+  if (!t || t.nodeType !== 3) return;
+  const parts = t.textContent.split(/(?<=[a-z])(?=[A-Z0-9])/);
+  if (parts.length > 1) t.replaceWith(...parts.flatMap((p, k) => (k ? [document.createElement("wbr"), p] : [p])));
+}
