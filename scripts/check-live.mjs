@@ -2129,6 +2129,41 @@ async function browserHalf() {
             chk(lastOT, "and the earlier racer's finish lists the later one, with the result the service worked out", await first.p.evaluate(() => document.getElementById("tt-lr-result").innerText.replace(/\s+/g, " ").slice(0, 300)));
             chk((await fits(second.p, "#tt-lr-result")).length === 0 && (await fits(first.p, "#tt-lr-result")).length === 0, "and both finishes fit", "");
             for (const x of two) await x.c.close();
+            /* A slow line never costs the start. The socket to the race
+               ahead is refused, then left hanging with no answer: each
+               time the later race starts all the same, within the time a
+               Race now takes with nobody ahead and the second and a half
+               the page gives a race ahead to answer, and with no person
+               drawn who could not be reached. */
+            for (const how of ["refused", "left hanging"]) {
+              const pair = [];
+              for (const who of ["ot-c", "ot-d"]) {
+                const c = await newCtx();
+                const p = await c.newPage();
+                watchErrors(`${who} ${how}`, p);
+                const u = await signIn(p, `${who}-${how === "refused" ? "r" : "h"}-${Date.now()}@example.com`);
+                pair.push({ c, p, handle: u.handle });
+              }
+              await press(pair[0].p);
+              const typing = typeIt(pair[0].p, 150, 230).catch(() => {});
+              const ahead = new URL(pair[0].p.url()).searchParams.get("live");
+              let met = 0;
+              await pair[1].p.routeWebSocket(new RegExp(`/live/race/${ahead}`), (ws) => { met++; if (how === "refused") ws.close({ code: 1006 }); /* left hanging: never joined to the service, never answered */ });
+              await pair[1].p.goto(BASE + "/race/", { waitUntil: "load" });
+              await pair[1].p.waitForSelector("#race-now:not([disabled])", { timeout: 15000 });
+              const t0 = Date.now();
+              await pair[1].p.click("#race-now");
+              const began = await pair[1].p.waitForSelector("#tt-stage[data-live-go]", { timeout: 30000 }).then(() => Date.now() - t0, () => -1);
+              const same = (await surface(pair[0].p)) === (await surface(pair[1].p));
+              const rowsNow = await pair[1].p.evaluate(() => document.getElementById("tt-lr-places").innerText);
+              chk(met >= 1 && same && began > 0 && began < 9000 && !rowsNow.includes(pair[0].handle) && !/Here now/.test(rowsNow), `with the socket to the race ahead ${how}, the later race starts on time (${began} ms) and shows nobody it could not reach`, JSON.stringify({ met, same, began }));
+              await typeIt(pair[1].p, 60, 110);
+              const ended = await pair[1].p.waitForSelector("#tt-lr-actions", { timeout: 60000 }).then(() => true, () => false);
+              chk(ended, `and it runs to its finish, ${how}`, "");
+              await pair[1].c.close();
+              await pair[0].c.close();
+              await typing;
+            }
           }
           /* Race now without an account (RR7): the Race page's one button,
              a race against the recording with no lobby, a result the

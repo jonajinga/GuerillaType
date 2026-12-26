@@ -99,24 +99,33 @@ export async function aheadOf(env: Env, code: string, userId: string): Promise<s
   return (await others(env, me, userId)).filter((t) => t.began_at <= me.began_at).reverse().slice(0, AHEAD).map((t) => t.code);
 }
 
-/* GET /live/now/<code>/track */
+/* GET /live/now/<code>/track. Five reads however many are on the text:
+   this race's row, the asker's switch, the others with their names, their
+   results, and their pictures; and a room is asked only about a person
+   with no result yet. */
 export async function track(request: Request, env: Env, ctx: ExecutionContext, rawCode: string): Promise<Response> {
   const { user } = await requireUser(request, env, ctx);
   await limitUser(env, user.id);
   const code = String(rawCode || "").toUpperCase();
   const me = await mine(env, code, user.id);
   if (!me) throw new HttpError(404, "not_open", "This race is not open.");
-  const out: { handle: string | null; pic: string | null; state: "typing" | "done" | "out"; earlier: boolean; wpm?: number; acc?: number; ms?: number }[] = [];
+  type Out = { handle: string | null; pic: string | null; state: "typing" | "done" | "out"; earlier: boolean; wpm?: number; acc?: number; ms?: number };
+  const out: Out[] = [];
   const list = (await optedOut(env, user.id, "live_watch")) ? [] : await others(env, me, user.id);
+  if (!list.length) return json({ racers: out }, request, env, { headers: NO_STORE });
+  const marks = list.map((_, i) => `?${i + 1}`).join(", ");
+  const who = await env.DB.prepare(
+    `SELECT u.id, u.handle, ${notOptedOut("u.id", "live_names")} AS named FROM users u WHERE u.id IN (${marks})`,
+  ).bind(...list.map((t) => t.user_id)).all<{ id: string; handle: string; named: number }>();
+  const runs = await env.DB.prepare(
+    `SELECT l.code, r.user_id, r.wpm, r.acc, r.ms FROM live_race_runs r JOIN live_races l ON l.id = r.race_id
+      WHERE l.code IN (${marks}) AND r.place IS NOT NULL AND r.removed_at IS NULL ORDER BY l.round`,
+  ).bind(...list.map((t) => t.code)).all<{ code: string; user_id: string; wpm: number; acc: number; ms: number }>().catch(() => ({ results: [] as { code: string; user_id: string; wpm: number; acc: number; ms: number }[] }));
   const names: string[] = [];
   for (const t of list) {
-    const u = await env.DB.prepare(`SELECT handle FROM users WHERE id = ?`).bind(t.user_id).first<{ handle: string }>();
+    const u = (who.results ?? []).find((x) => x.id === t.user_id);
     if (!u) continue;
-    const named = !(await optedOut(env, t.user_id, "live_names"));
-    const run = await env.DB.prepare(
-      `SELECT r.wpm, r.acc, r.ms FROM live_race_runs r JOIN live_races l ON l.id = r.race_id
-        WHERE l.code = ? AND r.user_id = ? AND r.place IS NOT NULL AND r.removed_at IS NULL ORDER BY l.round DESC LIMIT 1`,
-    ).bind(t.code, t.user_id).first<{ wpm: number; acc: number; ms: number }>().catch(() => null);
+    const run = (runs.results ?? []).filter((x) => x.code === t.code && x.user_id === t.user_id).pop() ?? null;
     let state: "typing" | "done" | "out" = run ? "done" : "out";
     if (!run && env.RACE_ROOM) {
       /* Typing only while their room says their seat is here, in a race
@@ -124,8 +133,8 @@ export async function track(request: Request, env: Env, ctx: ExecutionContext, r
       const at = await env.RACE_ROOM.get(env.RACE_ROOM.idFromName(t.code)).here("u:" + t.user_id).catch(() => null);
       if (at && at.here) state = "typing";
     }
-    if (named) names.push(u.handle);
-    out.push({ handle: named ? u.handle : null, pic: null, state, earlier: t.began_at <= me.began_at, ...(run ? { wpm: run.wpm, acc: run.acc, ms: run.ms } : {}) });
+    if (u.named) names.push(u.handle);
+    out.push({ handle: u.named ? u.handle : null, pic: null, state, earlier: t.began_at <= me.began_at, ...(run ? { wpm: run.wpm, acc: run.acc, ms: run.ms } : {}) });
   }
   const pics = await picturesFor(env, user.id, names);
   for (const o of out) if (o.handle) o.pic = pics.get(o.handle) ?? null;

@@ -1384,7 +1384,16 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
           state: o.state, wpm: Number(o.wpm) || 0, acc: Number(o.acc) || 0, ms: Number(o.ms) || 0 };
       });
       if (JSON.stringify(S.rn.others.map((o) => [o.handle, o.state])) !== before) renderFinish();
-      if (left > 0 && S.rn.others.some((o) => o.state === "typing")) setTimeout(() => ask(left - 1), 3000);
+      /* Asked again only while a row says Still typing, and only while
+         this page is in view: a tab put away asks nothing, and asks once
+         when it is looked at again. */
+      if (left <= 0 || !S.rn.others.some((o) => o.state === "typing")) return;
+      const next = () => {
+        if (!document.hidden) { ask(left - 1); return; }
+        const back = () => { if (document.hidden) return; document.removeEventListener("visibilitychange", back); ask(left - 1); };
+        document.addEventListener("visibilitychange", back);
+      };
+      setTimeout(next, 3000);
     };
     ask(60);
   }

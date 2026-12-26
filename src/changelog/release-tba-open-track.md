@@ -1,7 +1,7 @@
 ---
 release: tba
 date: 2026-12-26
-order: 1032
+order: 1039
 accounts: true
 title: "Race the person who pressed just before you"
 labels: [compete]
