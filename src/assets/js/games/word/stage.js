@@ -255,14 +255,27 @@ export function onDark() { const m = getComputedStyle(document.body).backgroundC
 /* A picture of a drawing, kept at the size it is shown. draw() lays it with
    its foot at x, y, `tall` units high. */
 export function keep(svg, tall) {
-  const im = new Image(); let cv = null, at = 0; const v = { made: 0, name: "own" }; im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  const im = new Image(); let cv = null, at = 0, first = null; const v = { made: 0, name: "own" };
+  /* The drawing becomes a picture in an idle moment after it has come, while
+     a round is still counting down, one pose at a time and never in a burst:
+     with filters in it, each takes long enough to make a slow moment, and a
+     stage that finds its first moments slow begins less sharp. A pose that
+     is wanted before then is made on the spot. */
+  const once = () => { if (!first && im.complete && im.naturalWidth) { const c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext("2d").drawImage(im, 0, 0); first = c; } };
+  im.addEventListener("load", () => (window.requestIdleCallback ? requestIdleCallback(once, { timeout: 3000 }) : setTimeout(once, 200)), { once: true }); im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
   return {
     get ready() { return im.complete && im.naturalWidth > 0; },
     came(f) { im.addEventListener("load", f, { once: true }); },
     draw(g, x, y, { flip = 1, turn = 0, squash = 1, scale = 0 } = {}) {
       if (!im.complete || !im.naturalWidth) return;
       const m = scale ? null : g.getTransform(), big = scale || Math.hypot(m.b, m.d) * (g.cut ? g.cut.dots : 1), px = scale ? Math.ceil(tall * big) : Math.ceil((tall * big) / 6) * 6, wide = (tall * im.naturalWidth) / im.naturalHeight;
-      if (!cv || at !== px) { at = px; cv ||= document.createElement("canvas"); cv.height = px; cv.width = Math.round((px * im.naturalWidth) / im.naturalHeight); cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height); v.c = cv; v.w = wide; v.h = tall; v.made++; }
+      /* The drawing is turned into a picture once, at the size it was made
+         (first), and every size a stage asks for after is made from that
+         picture. A drawing with filters in it (a person's own body, with its
+         rims) is slow to draw, and a stage that steps its sharpness down on
+         a slow device asks for a new size at each step: drawn from the
+         drawing each time, that made the device slower still. */
+      if (!cv || at !== px) { at = px; once(); cv ||= document.createElement("canvas"); cv.height = px; cv.width = Math.round((px * im.naturalWidth) / im.naturalHeight); const q = cv.getContext("2d"); q.imageSmoothingQuality = "high"; q.drawImage(first, 0, 0, cv.width, cv.height); v.c = cv; v.w = wide; v.h = tall; v.made++; }
       g.save(); g.translate(x, y); if (turn) g.rotate(turn); g.scale(flip / Math.sqrt(squash), squash); if (g.cut) g.cut.lay(v, -wide / 2, -tall); else g.drawImage(cv, -wide / 2, -tall, wide, tall); g.restore();
     },
   };

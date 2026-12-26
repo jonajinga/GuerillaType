@@ -173,7 +173,14 @@ if (!BASE) {
      wait for the drawing, and return every crossing of a worn item's
      box, or the patch's, with a line of text near the picture. */
   const MEASURE = async ({ sel, worn, who, rank, depot, body }) => {
-    const el = document.querySelector(sel);
+    let el = document.querySelector(sel);
+    /* The body on You is the page's to draw, and a page still settling may
+       draw it again while it is measured. So a copy stands in its place,
+       with the same class and so the same size and room, which the page
+       does not know and never draws: the measure is then the same on a
+       busy machine as on an idle one. */
+    if (body && el) { const mine = el.cloneNode(false); mine.removeAttribute("data-you-body"); mine.setAttribute("data-gr-body", ""); el.replaceWith(mine); el = mine; }
+    else if (body) el = document.querySelector("[data-gr-body]");
     if (!el) return { missing: true };
     if (body) {
       /* You's head: where the picture is the character's head, the whole
@@ -184,13 +191,8 @@ if (!BASE) {
       const [{ bodyFigureSvgWith }, { loadDepotItems, outfitSvgLoaded }] = await Promise.all([import(`/assets/js/og/body-figure.js${v}`), import(`/assets/js/og/outfit-lazy.js${v}`)]);
       await loadDepotItems(worn);
       const link = el.closest(".you-head__pic"); if (link) link.setAttribute("data-body-alone", "");
-      /* A page still settling may draw its own body there again; then this one is put back, so it is the one measured. */
-      for (let tries = 0; tries < 6; tries++) {
-        el.innerHTML = bodyFigureSvgWith(outfitSvgLoaded, { who, face: "grin", band: "teal", worn, size: 208 }).svg;
-        el.querySelector("svg").setAttribute("data-outfit", "body");
-        await new Promise((r) => setTimeout(r, 80));
-        if (el.querySelector(':scope > svg[data-outfit="body"]')) break;
-      }
+      el.innerHTML = bodyFigureSvgWith(outfitSvgLoaded, { who, face: "grin", band: "teal", worn, size: 208 }).svg;
+      el.querySelector("svg").setAttribute("data-outfit", "body");
     } else if (depot) {
       const { outfitSvgLazy } = await import("/assets/js/og/outfit-lazy.js");
       el.innerHTML = await outfitSvgLazy({ who, face: "grin", band: "teal", cut: "head", worn, size: 240, seed: "gr" });

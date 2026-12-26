@@ -13,7 +13,8 @@ const REST = 1.5;
 
 export function openStorm(box, { dark = false, reduced = false } = {}) {
   const st = createStage(box, { place: headlandPlace, reduced }), k = st.k, T = 78, lit = "#ffcf7a";
-  const me = { sit: gorilla(T, { view: "front", lit }), right: gorilla(T, { view: "front", pose: "throw", lit }), left: gorilla(T, { view: "front", pose: "throw", turn: "left", lit }), glad: gorilla(T, { view: "front", pose: "throw", face: "grin", lit }), low: gorilla(T, { view: "front", face: "tired" }) };
+  /* The lamp burns behind the keeper, to the left: its warmth along that side. */
+  const me = { sit: gorilla(T, { view: "front", lit, litFrom: "left" }), right: gorilla(T, { view: "front", pose: "throw", lit, litFrom: "left" }), left: gorilla(T, { view: "front", pose: "throw", turn: "left", lit, litFrom: "left" }), glad: gorilla(T, { view: "front", pose: "throw", face: "grin", lit, litFrom: "left" }), low: gorilla(T, { view: "front", face: "tired" }) };
   const top = st.patch(), crown = st.layer(); let sheets = null, t = 0, s = spot(200), beam, storm, fx, lamps, lampNow, bolt, lastBolt, surge, done, way, shipX, gust, smoke, warm, drift = 0, lookWas = "", still = 0;
   function reset() { beam = { a: 0.2, on: 0.35, haste: 0.7, hush: 1 }; storm = 0.5; fx = []; lamps = 3; lampNow = 1; bolt = null; lastBolt = -9; surge = 0; done = null; way = 0; shipX = null; gust = 0; smoke = []; warm = 0; st.forget(); st.light("lift", dark ? 0 : 0.4, 0); }
   reset();
