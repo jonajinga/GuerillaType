@@ -188,8 +188,8 @@ ${S} g[class]{transition:opacity .4s}
 ${all.map((n) => on("view", [n], `.wt-${n}`, SHOW)).join("")}${on("step", [1], ".wt-more", SHOW)}${on("step", [1], ".wt-less", HIDE)}
 ${on("age", [1], ":is(.wt-t1,.wt-h1)", SHOW)}${on("age", [1], ":is(.wt-t0,.wt-h0)", HIDE)}${on("bead", ["stream"], ".wt-h2", SHOW)}${S}${sel("age", 1)}${sel("bead", "stream")} .wt-h1{opacity:0}
 ${on("wet", ["cloud", "snow"], ".wt-cs", SHOW)}${on("wet", ["sea", "snow"], ".wt-cr", SHOW)}${on("wet", ["snow"], ":is(.wt-fl,.wt-lens)", SHOW)}${S}${sel("view", "land")}${sel("wet", "snow")} .wt-nlens{opacity:1}${on("wet", ["mouth"], ".wt-cm", SHOW)}${on("arr", ["two"], ".wt-two", SHOW)}${on("arr", ["all"], ".wt-all", SHOW)}
-${S} .wt-bead{transform:translate(846px,412px);transition:transform 1.4s ease-in-out,opacity .4s}${Object.entries(AT).map(([n, [x, y]]) => on("bead", [n], ".wt-bead", `transform:translate(${x}px,${y}px)`)).join("")}
-${S} .wt-sink{transform:translate(551px,328px);transition:transform 1.6s ease-in-out}${on("step", [1], ".wt-sink", "transform:translate(711px,396px)")}
+${S} g.wt-bead{transform:translate(846px,412px);transition:transform 1.4s ease-in-out,opacity .4s}${Object.entries(AT).map(([n, [x, y]]) => on("bead", [n], ".wt-bead", `transform:translate(${x}px,${y}px)`)).join("")}
+${S} g.wt-sink{transform:translate(551px,328px);transition:transform 1.6s ease-in-out}${on("step", [1], ".wt-sink", "transform:translate(711px,396px)")}
 ${S}${sel("view", "cups")}${sel("step", 0)} .wt-cr3{opacity:.45}${S}${sel("view", "cups")}${sel("step", 1)} .wt-cs9{opacity:.5}
 ${["cups", "face", "dish", "ice", "layer"].map((n) => on("view", [n], `.wt-n${n}`, SHOW)).join("")}${S}${sel("view", "land")}${sel("arr", "two")} .wt-ntwo{opacity:1}
 ${S}.is-live${sel("view", "face")}${sel("step", 0)} .wt-off{animation:wt-off 2.4s ease-out 1}@keyframes wt-off{0%{transform:translate(-60px,170px)}}

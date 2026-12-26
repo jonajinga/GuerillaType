@@ -119,6 +119,12 @@
   ],
   "commit": "a4199b891e38c0cfda4750c87f21cacffdbc788f"
  },
+ "a-dreamers-tales": {
+  "paras": [
+   "Sixteen short tales by a writer who made up his own countries. A traveler goes down the River Yann past a city asleep and others full of strange people, a king's army marches to find Carcassonne, a dead man in the mud of the Thames cannot rest, and three kingdoms that have never seen the sea lose all their young men to it."
+  ],
+  "ours": true
+ },
  "a-farewell-to-arms": {
   "paras": [
    "Frederic Henry is an American lieutenant of an ambulance corps serving in the Italian front of World War I. During his service he meets Catherine Barkley, an English nurse who goes on to work closely with him.",
@@ -234,6 +240,12 @@
    "The bulk of this short novel consists of this negotiation, as well as the aftermath of it on the relationships of all three involved: Paul, Natalie, and her mother."
   ],
   "commit": "e4733e0303b03c07b73ce38faa067d0e67dcb674"
+ },
+ "a-miscellany-of-men": {
+  "paras": [
+   "Most of these short papers are named for a person, a poet, a voter, a mad official, a gardener, a man who thinks backwards, and each comes round to an idea. Chesterton argues with rich men, reformers, and himself, and cannot see a cheese or a wet street without finding a cause in it."
+  ],
+  "ours": true
  },
  "a-modern-instance": {
   "paras": [
@@ -563,6 +575,12 @@
   ],
   "commit": "e6b950481e7a0f9f774c74a98791a40bb13f2f2e"
  },
+ "alarms-and-discursions": {
+  "paras": [
+   "Chesterton wrote these for a daily newspaper, on whatever was nearest: gargoyles, telegraph poles, a drama of dolls, a red town, a wheel, the white horses cut in the chalk hills. One is on cheese, about which, he complains, the poets of Europe have been strangely silent."
+  ],
+  "ours": true
+ },
  "albert-savarus": {
   "paras": [
    "Besançon has no use for strangers, at least until the lawyer Albert Savaron shows up. Before anyone realizes it, he’s won several cases—including a prominent one for the local diocese—and started a newspaper. Suddenly his name is on everyone’s lips, and much of the discussion revolves around why this mysterious lawyer has come to their small town.",
@@ -767,6 +785,12 @@
  "anarchism-and-other-essays": {
   "paras": [
    "Emma Goldman was a seamstress from Lithuania who became the best-known anarchist in America, and spoke to crowds and to the police in many cities. These are her lectures written down: on prisons, patriotism, marriage, the vote, and what she meant by anarchism."
+  ],
+  "ours": true
+ },
+ "and-even-now": {
+  "paras": [
+   "Beerbohm took ten years over these twenty essays. He tells of a visit to the poet Swinburne in old age, of the statue of a king that stood for years under a cloth, of hosts and guests, of going out for a walk and why he never does, and of throwing a book by a woman writer into the fire, where it would not burn."
   ],
   "ours": true
  },
@@ -981,6 +1005,12 @@
    "Contemporary reviews and reactions to his published lectures tended to decry his insights as limited to his own practice as a leading novelist. With the benefit of hindsight, more recent critics recognize the way in which Forster’s account of the novel has shaped the development of its study in the 20th century and beyond. As <i>Aspects of the Novel</i> approaches its centenary, it enjoys an established place as a classic of literary criticism."
   ],
   "commit": "32da5b543a476e94161137e8b36824596ded4f98"
+ },
+ "astronomy-for-amateurs": {
+  "paras": [
+   "Flammarion wrote this book for people who had never studied the sky, and for women first of all. He takes them from the stars and their names to the sun, the planets, the comets, the moon, and eclipses, and asks at the end whether other worlds are lived on. He was in love with his subject, and says so."
+  ],
+  "ours": true
  },
  "at-earths-core": {
   "paras": [
@@ -1262,6 +1292,12 @@
    "A picaresque novel, <i>Black No More</i> follows the misadventures of Max Disher and the ways in which he takes advantage of his new appearance in an unstable political climate. A biting satire of both white supremacist and black civil rights organizations, it has been identified as one of the first works of Afrofuturism, an aesthetic movement which explores the cultures of the African diaspora in relation to advances in science and technology."
   ],
   "commit": "c21428c0494e561a7d56aa2386580bde74ab463a"
+ },
+ "black-spirits-and-white": {
+  "paras": [
+   "Six ghost stories, most of them set in the old houses, castles, and convents of Europe, by a young man who became a well-known architect of churches. A house in Paris is watched for one night. In the last story a boy crosses a valley full of white mist in which nothing lives."
+  ],
+  "ours": true
  },
  "black-tulip": {
   "paras": [
@@ -1548,6 +1584,12 @@
  "carmen": {
   "paras": [
    "A soldier named José lets a gypsy girl go when he should have taken her to prison. After that he deserts, smuggles, robs, and kills for her, and she tells him plainly that she will always be free. He tells it all himself on the night before he is to be put to death. Bizet’s opera came from this short book."
+  ],
+  "ours": true
+ },
+ "carnacki-the-ghost-finder": {
+  "paras": [
+   "Carnacki asks four friends to dinner and tells them of his latest case. He goes into haunted rooms with a camera, a ring of chalk, and an electric pentacle, and never knows beforehand whether he is up against a trick or the real thing. Sometimes it is one, and sometimes the other."
   ],
   "ours": true
  },
@@ -1869,6 +1911,12 @@
    "Through his cunning he repeatedly attains the ever-grander victories he seeks—but he quickly discovers what so many before and after him have discovered: that achievement is not always as satisfying as the quest to achieve."
   ],
   "commit": "001897adc97176385eb6bb971eed84f27527746b"
+ },
+ "curiosities-of-the-sky": {
+  "paras": [
+   "Serviss leaves the well-known sky to others and writes about what was strange in it: the black holes in the Milky Way where no star shows, new stars that blaze and go out, the northern lights, comets, falling stones, and the scars on the moon. Some of the riddles have been answered since."
+  ],
+  "ours": true
  },
  "cymbeline": {
   "paras": [
@@ -2350,6 +2398,12 @@
   ],
   "ours": true
  },
+ "edge-of-the-jungle": {
+  "paras": [
+   "Beebe sat still in the jungle of British Guiana and wrote down what came. He watches the home of the army ants from a chair with its legs in tins of disinfectant, follows the leaf-cutting ants to their gardens, and gives a chapter to the art of sleeping in a hammock."
+  ],
+  "ours": true
+ },
  "edison-his-life-and-inventions": {
   "paras": [
    "Two men who knew Thomas Edison well wrote his life while he was alive to be asked. It goes from the train where he sold newspapers and printed his own to the telegraph, the phonograph, the lamp, the first power station, and moving pictures. It is a friend’s account, long and full of facts."
@@ -2563,6 +2617,12 @@
   ],
   "commit": "b9ce3189507fa5afeafb112e9892c2a8b084a753"
  },
+ "excursions": {
+  "paras": [
+   "Thoreau's friends put this book together in the year after he died. It holds Walking, in which he says that in wildness is the preservation of the world, and papers on a winter day, the colors of autumn leaves, wild apples, and how a forest plants itself. Emerson's memoir of him comes first."
+  ],
+  "ours": true
+ },
  "exiles": {
   "paras": [
    "Having spent nine years in Italy, writer Richard Rowan and his de facto wife Bertha have recently returned to Dublin with their eight-year-old son Archie. Beatrice Justice, who arrives at the Rowans’ house at the play’s opening, has corresponded with Richard throughout their absence, and her appointment as his son’s piano teacher is an excuse for them to see one another. The beginnings of a relationship have also formed between Bertha and Richard’s friend the journalist Robert Hand.",
@@ -2578,6 +2638,18 @@
  "extraordinary-popular-delusions": {
   "paras": [
    "Charles Mackay’s history of the follies people have fallen into together, first published in 1841. It begins with the Mississippi scheme, the South Sea bubble, and the Dutch craze for tulips, and goes on to alchemists, prophets, crusades, witch trials, haunted houses, and duels."
+  ],
+  "ours": true
+ },
+ "fables-in-slang": {
+  "paras": [
+   "Ade told fables about the Americans of his day in the talk of their streets, and gave every important word a capital letter. There is a Preacher who flew his Kite, a Slim Girl who tried to keep a Date that was never made, and a Moral at the end of each that is seldom the one you expect."
+  ],
+  "ours": true
+ },
+ "fables-stevenson": {
+  "paras": [
+   "Long John Silver and Captain Smollett stop between two chapters of Treasure Island to smoke a pipe and talk about their author. After them come nineteen more short tales, of a sinking ship, two matches, a yellow paint that is said to save a man from everything, and a king's daughter who had no thought for the morrow."
   ],
   "ours": true
  },
@@ -2600,6 +2672,12 @@
    "<i>Fanny’s First Play</i> is a satire not only of society and morals, but of the theater of the day and of specific criticisms George Bernard Shaw’s works had drawn. The characters of the theater critics are based on actual critics of the day, and Shaw’s other works are discussed dismissively by them. It was originally performed with its authorship kept secret, but attendees and critics soon recognized it as Shaw’s work. The mystery around its authorship was good publicity, and it became Shaw’s longest running and most popular work."
   ],
   "commit": "3d4dedef01c1d7090faeae41179fea4f87b206a9"
+ },
+ "fantastic-fables": {
+  "paras": [
+   "Bierce turned the fable on politicians, lawyers, editors, and everyone else who had made him angry. Most of these are a few lines long, and few of the people in them come out well. At the end he takes some of the old fables of Aesop and gives them new endings."
+  ],
+  "ours": true
  },
  "fantomas": {
   "paras": [
@@ -2977,6 +3055,12 @@
   ],
   "commit": "9cf7ea6a4b841d10e2fa730e5bf1be957e819a21"
  },
+ "glimpses-of-unfamiliar-japan": {
+  "paras": [
+   "This is Hearn's first book on Japan, written in his first years there. He rides through Yokohama in a rickshaw on his first day, visits temples and the statue of Jizō, who looks after dead children, and settles in the old town of Matsue, by its lake. He writes about foxes, charms, the dance of the dead, and a morning's sounds."
+  ],
+  "ours": true
+ },
  "glinda-of-oz": {
   "paras": [
    "Two small peoples of Oz are about to go to war, and Ozma goes with Dorothy to stop them. They end up under a glass dome on an island that has sunk to the bottom of a lake, and the only one who knew how to raise it has been turned into a swan. It is the last Oz book Baum wrote."
@@ -3188,6 +3272,12 @@
    "<i>Harry Heathcote</i> is one of Trollope’s shorter novels, but still displays his sharp psychological insight into his leading characters, and his capacity to produce natural dialog. It also draws on his first-hand knowledge of his son’s experience of farming in Australia, observed during Trollope’s extended tour of the Antipodes in 1871."
   ],
   "commit": "f9e1ef773382cabe654ec6d0687f19f75876616a"
+ },
+ "hauntings": {
+  "paras": [
+   "Four stories of people taken hold of by the past. A young historian falls in love with a cruel duchess who has been dead three hundred years. A strange girl is washed ashore in Italy, a wife grows like the ancestor in a portrait, and a composer cannot get an old singer's voice out of his head."
+  ],
+  "ours": true
  },
  "hay-fever": {
   "paras": [
@@ -3592,6 +3682,12 @@
   ],
   "commit": "2fe5a61b7e309480ce20c4260e2b170f4ae76c42"
  },
+ "if-i-may": {
+  "paras": [
+   "Before he wrote of a bear, Milne wrote for the papers. Here he is on chess, on Christmas games, on going out to dinner, on a haunted house, on the mathematical mind, on Dr. Watson, and on a state lottery. He takes nothing hard, and is good company."
+  ],
+  "ours": true
+ },
  "immensee": {
   "paras": [
    "An old man sits in his room as the light goes, and the moon falls on a small picture. He remembers Elisabeth, the strawberries they looked for in the woods when they were children, and the lake house where he found her married to his friend. It can be read in an hour."
@@ -3610,6 +3706,12 @@
  "in-ghostly-japan": {
   "paras": [
    "A pilgrim climbs a mountain by night and finds what it is made of. After that come a robe that burns a city, a ghost who walks in wooden clogs with a lantern, and quieter pages on incense, silkworms, proverbs, and the sound of the sea at a fishing town."
+  ],
+  "ours": true
+ },
+ "in-morocco": {
+  "paras": [
+   "Wharton was driven across Morocco in 1917 in an army motor, at a time when there was no guidebook to the country. She sees Rabat, Fez, Marrakesh, and the ruins of Volubilis, and is taken inside the harems, where she is sorry for the women. She admired the French who ruled there, and does not hide it."
   ],
   "ours": true
  },
@@ -3776,6 +3878,12 @@
   ],
   "ours": true
  },
+ "italian-hours": {
+  "paras": [
+   "James went back to Italy for nearly forty years, and put together here what he had written about it. He is most at home in Venice. He goes on to Rome, where he rides in the Campagna and to Florence, Siena, and Ravenna."
+  ],
+  "ours": true
+ },
  "italian-popular-tales": {
   "paras": [
    "More than a hundred stories told aloud in Sicily, Venice, Tuscany, and the places between, brought into English by an American scholar. There is a Cinderella with a bird, a cloud that must be given a girl every year, St. Peter being foolish on the road, and Giufà, who takes every order just as it is said."
@@ -3827,6 +3935,12 @@
  "japanese-fairy-tales": {
   "paras": [
    "Twenty-two old stories retold in English by Yei Theodora Ozaki. Urashima Taro goes to the palace under the sea, Momotaro comes out of a peach and sets off against the ogres, and the Bamboo-Cutter finds a child of the moon."
+  ],
+  "ours": true
+ },
+ "jataka-tales": {
+  "paras": [
+   "These are very old stories from India, told again for children. A monkey gets the better of a crocodile, a turtle who could not stop talking falls out of the sky, and a foolish, timid rabbit hears a nut fall and tells everyone that the earth is breaking up."
   ],
   "ours": true
  },
@@ -3952,6 +4066,12 @@
    "While <i>June Moon</i> is unequivocally intended for performance on stage, the script shares stylistic similarities to Lardner’s “nonsense plays,” including the use of dialect-laden spellings of character dialogue and stage directions that, at times, editorialize the onstage action in ways that offer a reader of the script some color that may not be seen in a live performance."
   ],
   "commit": "c908eaed29182a653c07f995f53652df1e1b779b"
+ },
+ "jungle-peace": {
+  "paras": [
+   "Beebe had flown over the war in France, and went back to the jungle of British Guiana for quiet. He tells of the sea on the way there, the trails and the river, the convicts who cut a trail, and four square feet of jungle floor that he carried away in a bag and searched, piece by piece, all the way."
+  ],
+  "ours": true
  },
  "jungle-tales-of-tarzan": {
   "paras": [
@@ -4928,6 +5048,12 @@
   ],
   "ours": true
  },
+ "memories-and-portraits": {
+  "paras": [
+   "Stevenson looks back at Edinburgh: the college he seldom attended, an old gardener, a shepherd, his grandfather's manse, and his father, who built lighthouses. He tells how he taught himself to write, and ends with the books and the toy theater he loved, and what he thinks a story is for."
+  ],
+  "ours": true
+ },
  "merchant-of-venice": {
   "paras": [
    "The young venetian noble Bassanio seeks to woo the beautiful heiress Portia of Belmont. He turns to his friend, a merchant named Antonio, who agrees to help him financially. They go to a Jewish moneylender, Shylock, who agrees to lend the money—but because of their mutual animosity, Shylock demands “A pound of flesh” from Antonio as collateral.",
@@ -5009,6 +5135,12 @@
    "<i>The Mill on the Floss</i> is regarded as a classic of English literature, and has been made into both a film and a television series."
   ],
   "commit": "38d2038aab9db531b7731222d0db9b7532460ab7"
+ },
+ "mince-pie": {
+  "paras": [
+   "Short pieces by a young newspaperman in love with ink, pipes, Philadelphia, and Christmas. He writes on filling an inkwell, on letters he has not answered, on sitting in the barber's chair, on setting an alarm clock, and on doors, since he thinks that to open and close a door is the most significant thing a person does."
+  ],
+  "ours": true
  },
  "mireio": {
   "paras": [
@@ -5126,6 +5258,12 @@
    "These letters have been popular and influential since their initial circulation, and were widely read from the Roman period, up through the Middle Ages, and into the Renaissance, where Michel de Montaigne used them as a model for his <i>Essays</i>. They remain highly regarded today for their practical and sage advice."
   ],
   "commit": "f5bc9a761005af19c4948d1611bfa2e607443b20"
+ },
+ "more-jataka-tales": {
+  "paras": [
+   "Twenty-one more of the old animal stories of India, told for children. A wolf tries to be a lion, a brave little bowman lends his skill to a big coward, a woodpecker, a turtle, and a deer stand by one another, and three fishes learn that it does not do to wait."
+  ],
+  "ours": true
  },
  "moribund-society-and-anarchy": {
   "paras": [
@@ -5612,6 +5750,12 @@
   ],
   "commit": "5e1f9338445073a0e99178dd78d7de122a90ebe4"
  },
+ "obiter-dicta": {
+  "paras": [
+   "An obiter dictum is what a judge says by the way. Birrell was a lawyer, and these are his remarks by the way on books: whether Browning is as hard as people say, what Carlyle was worth, what actors are, and a rogue's memoirs. There is also a life of Falstaff, told as if he had lived."
+  ],
+  "ours": true
+ },
  "oblomov": {
   "paras": [
    "Ilya Ilyich Oblomov does not get out of bed until well into the book. He is a landowner in Petersburg, gentle, honest, and unable to do anything at all, whether to answer a letter or to marry Olga. Russians made a word of his name. This translation shortens the novel."
@@ -5654,6 +5798,12 @@
    "<i>Oil!</i> inspired the 2007 film <i>There Will Be Blood</i>. The novel’s enduring relevance lies in its exploration of the interplay between wealth and morality and its scathing commentary on the oil industry."
   ],
   "commit": "d3ab0b601d395ba6cdd27a6f88aea1eea3f99d9c"
+ },
+ "old-calabria": {
+  "paras": [
+   "Douglas walked over the toe and heel of Italy when few strangers did. He writes of brigands, malaria, dragons, a monk who flew, forests that were being cut down, and the inns, some of them dreadful. He knew the place's history as well as anyone and wears it lightly."
+  ],
+  "ours": true
  },
  "old-curiosity-shop": {
   "paras": [
@@ -5747,6 +5897,12 @@
   ],
   "commit": "1b3785ce13ddff471cdcbe636c1f363c877ecb87"
  },
+ "on-everything": {
+  "paras": [
+   "After a book on nothing, Belloc wrote one on everything: songs, an empty house, a landfall from the sea, little horses, a barber, a talk in Carthage, and the silence of old battlefields. Some are jokes and some are close to poems."
+  ],
+  "ours": true
+ },
  "on-friendship-and-on-old-age": {
   "paras": [
    "Two short works that Cicero wrote near the end of his life, both as talk among Romans of an older time. In one Laelius, whose friend Scipio has just died, says what friendship is and where it must stop. In the other Cato, at eighty-four, answers the complaints made against old age."
@@ -5769,6 +5925,12 @@
  "on-love": {
   "paras": [
    "Stendhal was in love with a woman in Milan who would not have him, and tried to treat the matter as a science. He names the stages, and compares what love does to a person with what a salt mine does to a bare branch, which comes out covered in crystals. It sold seventeen copies in ten years."
+  ],
+  "ours": true
+ },
+ "on-nothing": {
+  "paras": [
+   "Belloc begins with the pleasure of taking up one's pen, which is not, he says, the pleasure of writing. He writes on ignorance, on tea, on railways, on how to be respected in an inn, on a winged horse, and on an unknown country. The fun stops now and then for something grave, and the last piece is on coming to an end."
   ],
   "ours": true
  },
@@ -6175,6 +6337,12 @@
    "<i>The Posthumous Papers of the Pickwick Club</i>, to give it its original title, was Dickens’ first novel. He had previously achieved a degree of popularity with his short pieces of journalism published in newspapers and magazines. Published as a serial by Chapman and Hall in 1836, the early chapters of <i>The Pickwick Papers</i> weren’t initially a success; but when the character of Sam Weller was introduced, the series rapidly took off and became a publishing sensation. Its success launched Dickens’ phenomenally successful writing career. The critic John Sutherland called it “the most important single novel of the Victorian era.”"
   ],
   "commit": "9b8207c697ade2039a79248e418cc76833e17f68"
+ },
+ "pictures-from-italy": {
+  "paras": [
+   "Dickens put his family in a big coach and went to live in Genoa for a year. He looks at Italy as he looked at London, for its people, its puppets, its beggars, and its bad inns. He sees a man beheaded in Rome, walks through Venice as if in a dream, and climbs Vesuvius by night to look into the fire."
+  ],
+  "ours": true
  },
  "pierre-and-jean": {
   "paras": [
@@ -7977,6 +8145,12 @@
   ],
   "commit": "7a10f2ded45f86aecca387b67f636a719f08c994"
  },
+ "side-lights-on-astronomy": {
+  "paras": [
+   "A great American astronomer explains his work to people who are not astronomers. He asks how far the universe goes, how a telescope is made and used, what a nautical almanac is, and how a planet is weighed. The last paper gives his reasons for doubting that the flying machine would ever be of much use."
+  ],
+  "ours": true
+ },
  "siebenkas": {
   "paras": [
    "Siebenkäs, a poor man’s lawyer, writes satires at one end of the room while his good wife Lenette sweeps at the other, and each stroke of the broom goes through him. His friend Leibgeber, who is his double, has a plan: Siebenkäs shall die, be buried, and start again. The author puts in dreams, jokes, and anything else he likes."
@@ -8072,6 +8246,12 @@
   ],
   "commit": "b55f90240997a57aafb70ebadee69993d057689b"
  },
+ "social-life-in-the-insect-world": {
+  "paras": [
+   "The old fable says the cigale sings all summer and begs from the ant when winter comes. Fabre looked, and found it was the ant that robbed the cigale. He goes on to the mantis, the cricket, the truffle-hunting beetle, and the great peacock moth, whose males came to his house by night from far away to find one female."
+  ],
+  "ours": true
+ },
  "society-and-solitude": {
   "paras": [
    "Twelve chapters by Emerson at his most at ease, on books, clubs, farming, eloquence, courage, success, and old age, and on how much company a person needs. Solitude is impracticable, he says, and society fatal. He gives a list of what to read."
@@ -8086,6 +8266,12 @@
    "Though the novel was a commercial failure at the time of its publication, Faulkner’s subsequent fame has ensured its long-term success."
   ],
   "commit": "6cc7b1e574ec84c50c9207d758076ffe0cbf636e"
+ },
+ "soliloquies-in-england": {
+  "paras": [
+   "Santayana, a Spaniard who had taught philosophy in America, was in England through the First World War. He walked about Oxford and talked to himself on paper, about the English weather, the English character, skylarks, dons, and deathbed manners. The later pieces go farther, to liberty, to the comic mask and the tragic, and to the use of having a mind at all."
+  ],
+  "ours": true
  },
  "some-do-not": {
   "paras": [
@@ -8521,6 +8707,12 @@
  "ten-thousand-miles-with-a-dog-sled": {
   "paras": [
    "Hudson Stuck was an archdeacon whose church was the whole of inner Alaska, and he went round it each winter behind dogs. He tells of sixty below, thin ice, and men who died of one wet foot. He speaks up for the native people against the traders, and has a chapter on what makes a good dog."
+  ],
+  "ours": true
+ },
+ "tent-life-in-siberia": {
+  "paras": [
+   "In 1865 a company set out to join America to Europe by telegraph across the Bering Strait. Kennan, twenty years old, was one of the few sent to look for a way through Kamchatka and the far northeast of Siberia. He tells of dogsleds, smoky tents, the Koryaks, and nights so cold that his mercury thermometer was of no use, and he tells it with a laugh."
   ],
   "ours": true
  },
@@ -9461,6 +9653,12 @@
   ],
   "ours": true
  },
+ "the-colour-of-life": {
+  "paras": [
+   "Meynell could fill an essay with a cloud, a patch of grass, or the reeds along a stream that belong to nobody. She looks at the color of living skin, at donkey races, at an actress she admired, and at eyes, and she never uses a word she has not weighed."
+  ],
+  "ours": true
+ },
  "the-columbiad": {
   "paras": [
    "<i>The Columbiad</i> is an epic poem that celebrates America. It opens with Christopher Columbus in prison, despondent and feeling poorly rewarded for his great achievements. He is visited by Hesper, represented as the guardian genius of the lands to the west of Europe. He leads Columbus in a vision of the western hemisphere: its physical description, its native people, and the history of North and South America. They see the Aztec and Inca empires, the settling of America by Europeans, and the development of the British colonies up through the Revolutionary War and the founding of the United States.",
@@ -9820,6 +10018,12 @@
   ],
   "ours": true
  },
+ "the-defendant": {
+  "paras": [
+   "Chesterton defends what nobody else will: penny dreadfuls, rash vows, skeletons, nonsense, ugly things, slang, and the worship of babies. He was in his twenties, and this was his first book of essays. The jokes are there to make you look again at things you had stopped seeing."
+  ],
+  "ours": true
+ },
  "the-defiant-agents": {
   "paras": [
    "The space race has gone interstellar! Western and Soviet agents vie for control of the strategic alien world of Topaz and the lost technology it conceals.",
@@ -10153,6 +10357,12 @@
   ],
   "commit": "b3ee8f9060f32b5a38f99bda4e5d096cfcc7f8dd"
  },
+ "the-fairy-land-of-science": {
+  "paras": [
+   "These are talks given to children. The fairies are the forces of nature, such as heat and gravitation, and their work is all about us: in a sunbeam, a drop of water, a primrose, a piece of coal, and a hive of bees. Buckley asks her listeners to open their eyes, and tells them what to look for."
+  ],
+  "ours": true
+ },
  "the-fairy-tales-of-charles-perrault": {
   "paras": [
    "The eight tales in prose that Perrault published in 1697, with two he had written in verse. “Little Red Riding-Hood,” “Blue Beard,” “The Sleeping Beauty,” “Puss in Boots,” and “Cinderilla” are here in an English translation of 1729, revised in 1922, and each has its moral at the end."
@@ -10239,6 +10449,12 @@
    "Published in 1920, <i>The Forerunner: His Parables and Poems</i> is the second collection of philosophical poetry and short stories by Lebanese author Kahlil Gibran. A spiritual successor to <i>The Madman</i>, <i>The Forerunner</i> consists of 25 poems and parables relating to spirituality, love, our greater selves."
   ],
   "commit": "c660ebc86409978153437e076ea102c256ac0b42"
+ },
+ "the-formation-of-vegetable-mould": {
+  "paras": [
+   "Darwin's last book is about earthworms. He kept them in pots in his study, breathed on them, tried them with a bassoon, and found out which end of a leaf they would take hold of. Then he reckoned how much earth they bring up in a year, and how in time they bury a stone, a floor, and a Roman villa."
+  ],
+  "ours": true
  },
  "the-forsyte-saga": {
   "paras": [
@@ -10350,6 +10566,12 @@
    "<i>The Getting of Wisdom</i> also has a debt to Nietzsche, made explicit in some chapter epigraphs and its major theme of truth, lies, and “stories.” Despite both this and its elements of fictionalized memoir and social criticism, it is often classified as a children’s book."
   ],
   "commit": "35e3c1e38d094d059660c30e9d3fac0603b037c4"
+ },
+ "the-ghost-pirates": {
+  "paras": [
+   "Jessop signs on in San Francisco to a ship that sailors say is unlucky. Shadows come up over the side at night, men fall from the masts, and shapes like ships lie under the water. He tells it plainly, as a sailor would, and it is much the worse for that."
+  ],
+  "ours": true
  },
  "the-giant-raft": {
   "paras": [
@@ -11027,6 +11249,12 @@
   ],
   "commit": "8fefff6ff1e5abdbbe086b333ace750c11758f33"
  },
+ "the-lair-of-the-white-worm": {
+  "paras": [
+   "Adam Salton comes from Australia to his great-uncle's house in Derbyshire. His neighbors are Edgar Caswall, who flies a huge kite and has a stare that frightens people, and Lady Arabella March, who is always in white and seems to have something to do with a very deep, very old hole in the ground. It was Stoker's last novel, and his wildest."
+  ],
+  "ours": true
+ },
  "the-land-of-little-rain": {
   "paras": [
    "<i>The Land of Little Rain</i> is a loosely connected collection of essays detailing the land and inhabitants of the American Southwest. The individual works are connected via the waterways that connect the regions they describe. The stories and essays focus on themes that contrast the supremacy of nature with the effects of humans in natural spaces. Many stories follow the animals in their daily lives, the growth of plants, the seasons, and the various human inhabitants of the region. The author creates a lyrical view of the desert and lowlands at the base of the mountains, with a focus on animal and plant life. Humans are generally viewed as interlopers in an otherwise pristine and functional system.",
@@ -11173,6 +11401,18 @@
  "the-life-of-the-bee": {
   "paras": [
    "Maeterlinck, a poet and playwright, kept bees for twenty years. He follows one hive through its year: the swarm, the building of the comb, the duel of the young queens, the flight in which one male dies, and the killing of the rest. He tells what he has seen, and then wonders what the hive wants."
+  ],
+  "ours": true
+ },
+ "the-life-of-the-fields": {
+  "paras": [
+   "Jefferies lies in the summer grass and tries to put down everything he sees and hears. Other papers follow a farm girl and her lover, the trout in a brook, birds climbing the air, and what a villager would like to read. The last four leave the country, and among them are one on the pigeons at the British Museum and one on Paris, which he calls the plainest city in Europe."
+  ],
+  "ours": true
+ },
+ "the-life-of-the-fly": {
+  "paras": [
+   "Fabre gives the fly its due: the grub that eats a mason-bee's child, the greenbottle, and the bluebottle, whose eggs a sheet of paper is enough to keep from the meat. Between them he tells of his own life, the pond he looked into as a poor boy, how he taught himself algebra, and the patch of stony ground he bought at last to study in."
   ],
   "ours": true
  },
@@ -11389,6 +11629,18 @@
   ],
   "ours": true
  },
+ "the-malay-archipelago-1": {
+  "paras": [
+   "Wallace spent eight years among the islands between Asia and Australia, collecting beetles, butterflies, and birds. In this volume he hunts the orangutan in Borneo and brings up a young one by hand, stays with the Dyaks, and crosses from Bali to Lombok, where in a few miles of sea the animals of one world give way to those of another."
+  ],
+  "ours": true
+ },
+ "the-malay-archipelago-2": {
+  "paras": [
+   "Wallace goes on to the Moluccas, the Aru Islands, and New Guinea, in small boats and with crews that run away, after the birds of paradise, which hardly anyone from Europe had seen alive in their forests. He finds them, is often ill and hungry, and ends by asking whether his own country is as civilized as it thinks."
+  ],
+  "ours": true
+ },
  "the-maltese-falcon": {
   "paras": [
    "Sam Spade and his partner Miles are private detectives in San Francisco. When the mysterious Miss Wonderly walks into their office begging them to trail a man who has run off with her sister, Sam finds himself embroiled in a complex web of violence, greed, and deceit, all revolving around a mysterious artifact—the titular Maltese Falcon.",
@@ -11487,6 +11739,12 @@
  "the-marvellous-land-of-snergs": {
   "paras": [
    "Joe and Sylvia run away with a Snerg named Gorbo, who is hardly taller than a table and not very wise, into country no one comes back from, with an ogre who says he has given up children. Tolkien’s sons loved the book, and he said it may have had a hand in the hobbits."
+  ],
+  "ours": true
+ },
+ "the-mason-bees": {
+  "paras": [
+   "A wild bee builds a nest of mortar on a pebble. Fabre carries her miles off in a paper bag to see whether she will find her way home, changes her nest for another, and watches the thieves that live on her work. He is patient, plain, and often funny, and one chapter is about his cats."
   ],
   "ours": true
  },
@@ -12182,6 +12440,12 @@
    "But as Synge himself attempts to explain in the preface to his play, rather than attack Irish Gaelic, he wanted to show the relationship between the imagination of the Irish country people and their speech, which is “rich and living,” and that his use of such language reflects reality in a way missing from other modern drama. He later insisted that his plot was not to be taken as social realism, but died in 1909 before the play finally gained broader appeal in the wider world. Since then the significance of <i>The Playboy of the Western World</i> has been recognized and celebrated both for its characterizations and its rich use of dialect."
   ],
   "commit": "c0b665eb61500b84554966fe71ac964a7a8bf8b4"
+ },
+ "the-pleasures-of-ignorance": {
+  "paras": [
+   "Lynd finds on a country walk how few people can tell one bird from another, and thinks there is a good deal to be said for not knowing. He goes on to cats, eggs, May, horse racing, New Year prophecies, weeds, beans, and the time he waited to serve on a jury."
+  ],
+  "ours": true
  },
  "the-poisoned-chocolates-case": {
   "paras": [
@@ -12939,6 +13203,12 @@
   ],
   "commit": "6170b01184699aa012aabc4a42a03ca2714707ef"
  },
+ "the-spirit-of-the-age": {
+  "paras": [
+   "Hazlitt draws the famous people of his day: Bentham, Godwin, Coleridge, Scott, Byron, Wordsworth, Malthus, and more. He gives each their due and then says what is wrong with them."
+  ],
+  "ours": true
+ },
  "the-splendid-fairing": {
   "paras": [
    "In the rural English community of Blindbeck, the elderly Simon and Sarah Thornthwaite picture what the future holds for them after facing their most recent bouts of misfortune: the need to abandon the farm that allowed them a somewhat comfortable lifestyle, Sarah’s gradual loss of her sight, and troubled finances that seem impossible to manage.",
@@ -13067,6 +13337,12 @@
    "<i>The Story of My Experiments with Truth</i> was originally serialized between 1925 and 1929 and published as two volumes in 1927 and 1929. Presented here in this Standard Ebooks edition is the 1940 revised edition."
   ],
   "commit": "5bceb752699814e617edb54f3c88c1aae41031c1"
+ },
+ "the-story-of-my-heart": {
+  "paras": [
+   "This is an autobiography with hardly a fact in it. Jefferies climbs a hill in the sun, lies on the grass, and tries to say what he prayed for there: more life, a larger soul, something beyond any god he had been told of. He had thought about the book, he says, for seventeen years."
+  ],
+  "ours": true
  },
  "the-story-of-my-life": {
   "paras": [
@@ -14018,6 +14294,12 @@
   ],
   "ours": true
  },
+ "time-and-the-gods": {
+  "paras": [
+   "More of the gods of Pegāna, who made the worlds and cannot master Time. The sea comes, a king goes looking for what is lost, prophets are asked questions, and dawn is a child who loses her golden ball. The last and longest tale is of a king's journey, and what each wise man tells him is at its end."
+  ],
+  "ours": true
+ },
  "timon-of-athens": {
   "paras": [
    "Lord Timon is known by the whole city of Athens as a very generous man. He offers to bail his friend Ventidius out of jail, hires local artists for their talents, and invites his admirers to a feast and offers them gifts. Timon’s closest friend Apemantus tries to warn him that these people are parasites, taking advantage of him. Flavius, Timon’s servant, also tries to warn his master that his finances are in dire straits due to the lavish spending, and that he owes a lot of money. Both worries are dismissed—until creditors that were once considered Timon’s “friends” demand his debts be paid.",
@@ -14156,6 +14438,12 @@
   ],
   "ours": true
  },
+ "travels-in-the-interior-districts-of-africa": {
+  "paras": [
+   "Park was a young Scottish surgeon sent to find out which way the River Niger ran. He was robbed of nearly everything and held captive by a Moorish chief for months. He got away, went on alone, and saw the great river flowing east. A woman found him sitting under a tree, took him in, and fed him, and the women of her house made a song about him."
+  ],
+  "ours": true
+ },
  "travels-with-a-donkey-in-the-cevennes": {
   "paras": [
    "In the autumn of 1878 Stevenson walked for twelve days through the mountains of southern France with a sleeping bag, an egg whisk, and a small gray donkey named Modestine, who had her own idea of pace. He slept in the open and at a monastery, and wrote one of the best accounts there is of a night among pines."
@@ -14203,6 +14491,12 @@
    "Published two volumes at a time over the course of eight years, <i>Tristram Shandy</i> was an immediate commercial success although not without some confusion among critics. Sterne’s exploration of form that pushed at the contemporary limits of what could be called a novel has been hugely influential, garnering admirers as varied as Marx, Schopenhauer, Joyce, Woolf and Rushdie. The book has been translated into many other languages and adapted for the stage, radio, and film."
   ],
   "commit": "89676643cb7dee3b46aba13868f3d92f9897998c"
+ },
+ "trivia": {
+  "paras": [
+   "These are very small essays, many of them of a few lines, in which a shy and vain man says what went through his head at a party, in church, or under an umbrella. He dreams of being great, and is soon brought down again. Each is polished like a stone."
+  ],
+  "ours": true
  },
  "troilus-and-cressida": {
   "paras": [
@@ -14591,6 +14885,12 @@
   ],
   "ours": true
  },
+ "virginibus-puerisque": {
+  "paras": [
+   "Stevenson was a young man when he wrote these, and often ill. They are on marriage and falling in love, on idleness, on old age, on walking tours, on the gas lamps of the city, and on how little people let the thought of death trouble them. He is on the side of anyone who takes a risk."
+  ],
+  "ours": true
+ },
  "voodoo-planet": {
   "paras": [
    "<i>Voodoo Planet</i> is the third in a series of novels featuring the adventures of Dane Thorson and the spaceship <i>Solar Queen</i>, written in the 1950s by Andre Norton under her male pseudonym, Andrew North. In this installment, Dane and his shipmates land on the safari planet Khatka, settled by African refugees of an atomic race war on Earth. They soon face off with a witch doctor seeking to take over the planet.",
@@ -14614,6 +14914,12 @@
  "wanderers": {
   "paras": [
    "Knut Pedersen has had enough of cafés, and goes out on the roads of Norway to work with his hands. He digs wells, invents a saw, sleeps in barns, and falls in love with a captain’s wife, who does not need him. The two books here are Under the Autumn Star and A Wanderer Plays on Muted Strings, in which he is six years older."
+  ],
+  "ours": true
+ },
+ "wandering-ghosts": {
+  "paras": [
+   "Seven ghost stories, gathered after Crawford died. In The Upper Berth something wet shares a cabin with a passenger who does not scare easily. In The Screaming Skull an old sea captain tells a friend about the thing in the cupboard. Another ghost is a doll's."
   ],
   "ours": true
  },
@@ -15004,6 +15310,12 @@
    "As the years march on, Jane struggles to come to terms with the way the next generation conducts itself. World War I brings tragedy, and the dawn of the Jazz Age changes how young people live and love in ways Jane simply can’t understand. In this way, she becomes a symbol of a bygone way of life. Jane, and thus her antecedents going back generations, made compromises in life but learned to be content with what they achieved; but does the next generation’s selfish, high-life style really lead to happiness?"
   ],
   "commit": "96b65802f4349cbe2617025d61312e94650e4f9c"
+ },
+ "yet-again": {
+  "paras": [
+   "Beerbohm writes on the fire in the grate, on seeing people off at a railway station, on a club in ruins, and on the labels of his hatbox. In the second part, Words for Pictures, he looks at paintings and makes up what they do not show."
+  ],
+  "ours": true
  },
  "you-cant-win": {
   "paras": [

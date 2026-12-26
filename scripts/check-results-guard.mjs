@@ -236,6 +236,27 @@ await Promise.all([
   await ctx.close();
 }
 
+/* Past the guard's 2.5 s: a letter of a word is still no shortcut (P, R,
+   A, / and ?), until a second has gone by with nothing typed. Timed in
+   the page, for the same reason. */
+for (const how of ["types on", "stops first"]) {
+  const { ctx, p } = await openTest();
+  await finishRun(p);
+  const r = await p.evaluate((stops) => new Promise((done) => {
+    const at = location.href, open = () => !!document.querySelector("dialog[open]");
+    const press = (key) => (document.activeElement || document.body).dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+    const word = "carpet repair "; let i = 0;
+    const id = setInterval(() => {
+      press(word[i++ % word.length]);
+      if (i < 36) return;
+      clearInterval(id);
+      setTimeout(() => { press("?"); setTimeout(() => done({ stayed: location.href === at && !document.getElementById("tt-results").hidden, list: open() }), 300); }, stops ? 1300 : 100);
+    }, 100);
+  }), how === "stops first").catch((e) => ({ gone: String(e).slice(0, 80) }));
+  chk(r.stayed && r.list === (how === "stops first"), `G. a person who ${how === "types on" ? "types on for 3.6 s keeps the card, and a ? in it opens no list" : "stops for a second has the shortcuts again"}`, JSON.stringify(r));
+  await ctx.close();
+}
+
 console.log("\nH. what stands between the last key and the card");
 {
   const { ctx, p } = await openTest();

@@ -173,6 +173,7 @@ if (B) {
       const p = await open(view, st.id, { reducedMotion: "reduce" }); await begin(p);
       for (let i = 0; i < st.lines.length; i++) { const r = await p.evaluate(() => { const out = []; for (const s of [".gx-sbs__now", ".gx-sbs__next"]) { const e = document.querySelector(s); if (!e.offsetParent) continue; const b = e.getBoundingClientRect(); if (e.scrollWidth > e.clientWidth + 1 || b.bottom > innerHeight + 0.5 || b.left < 0) out.push(s); } const g = document.getElementById("gx-stage").getBoundingClientRect(); if (g.height < 110) out.push(`the picture has ${Math.round(g.height)} px`); return out; }); if (r.length) bad.push(`${st.id} ${i + 1} ${r.join(" ")}`); await line(p); }
       const r = await p.evaluate(() => { const t = document.querySelector(".gx-ctl__tale").getBoundingClientRect(); return t.bottom > innerHeight + 0.5 || t.left < 0 || t.right > innerWidth + 0.5; }); if (r) bad.push(`${st.id} the end`);
+      if (await p.evaluate(() => getComputedStyle(document.querySelector(".gx-hud__pause")).visibility) !== "hidden") bad.push(`${st.id} the pause button at the end`);
       await p.context().close();
     }
     chk(!bad.length, `7. ${view.width} by ${view.height}: every line of every story, and its end, is whole and in view`, bad.slice(0, 6).join(", "));
