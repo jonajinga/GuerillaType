@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: sharper pictures in Coming to Light (2026-12-26)
+
+- plans/coming-to-light.md. The large picture the live site sent was the library's wide cut, blurred a little and pressed hard to lie behind a page. The game has a cut of its own now, 1,600 by 1,000, from the photograph's own file: `scripts/light-large.mjs`, fifty files of 6,702,019 bytes in all, for the data host. The crop is shared with `fetch-pictures.mjs` in `scripts/lib/picture-cut.mjs`, and a run of that script keeps the new files.
+- Every round opens with the 960 the site holds, and waited for the large one before. The large one is laid in part by part while the page is idle, and the end shows it. If it is not on the data host, the wide cut is asked for, as before.
+- Phones and devices that ask to save data keep the 960. A phone on its side was sent the wide cut before, though it draws the picture small.
+- Gate: `coming-to-light`, section 12, with a stand-in for the data host.
+
 ## Release tba: fifty pictures in Coming to Light (2026-12-26)
 
 - plans/coming-to-light.md. Thirty more stories, each from its picture's own page, opened on December 26, 2026, and read against it by a second reader (a coding agent, not a person), who found fault with 44 lines of 23 stories. Those were mended, the stories were read again, and ten more lines were mended after that.
