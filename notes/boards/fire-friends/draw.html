@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The friends at the fire: a drawing</title>
+<style>
+html, body { margin: 0; height: 100%; background: #0d1422; }
+#stage { position: fixed; inset: 0; overflow: hidden; }
+#stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#plates { position: absolute; inset: 0; pointer-events: none; }
+.plate { position: absolute; left: 0; top: 0; padding: 1px 8px; border-radius: 6px; background: #14161c; color: #f1ead8; font: 500 19px/1.4 ui-monospace, Menlo, Consolas, monospace; white-space: pre; border: 1px solid rgba(255,255,255,.25); }
+.plate b { font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+.plate.on { outline: 2px solid #f0c65a; }
+.plate.dim { opacity: .55; }
+.m { display: inline-block; width: 10px; height: 10px; margin-right: 6px; }
+.m1 { background: #8ec0f0; } .m2 { background: #f0a58a; clip-path: polygon(50% 0, 100% 100%, 0 100%); } .m3 { background: #86cdb0; transform: rotate(45deg); }
+</style></head><body><div id="stage"><canvas></canvas><div id="plates"></div></div><script src="draw.js"></script></body></html>
