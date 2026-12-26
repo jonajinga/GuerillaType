@@ -2,6 +2,12 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 1066: the road in a race has sounds (2026-12-26)
+
+- The road in a live race takes Typing Race's own sounds (`games/course/tunes.js`, unchanged): a note for each right key, the engine by the racer's own speed, and a few bars at their line. The maker is laid in the countdown and kept shut until the first key, and every sound is made from the page's frame, never from a key (`live/road-track.js`).
+- The games' switch (`gameSounds`) governs it, with the games' volume and Mute all sounds. A quiet switch, Game sounds, stands beside Leave while the road is the track; the code that saves the choice is asked for at the press, so the typing page carries none of it.
+- `scripts/check-live.mjs`: three checks of the sounds, and the watchers' check of the race's bar now allows the switch.
+
 ## The privacy and license pages under their calm ceilings (2026-12-26)
 
 - `calm` failed on three measures of the two pages, and no ceiling moves.
