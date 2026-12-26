@@ -255,7 +255,13 @@ export function onDark() { const m = getComputedStyle(document.body).backgroundC
 /* A picture of a drawing, kept at the size it is shown. draw() lays it with
    its foot at x, y, `tall` units high. */
 export function keep(svg, tall) {
-  const im = new Image(); let cv = null, at = 0, first = null; const v = { made: 0, name: "own" }; im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  const im = new Image(); let cv = null, at = 0, first = null; const v = { made: 0, name: "own" };
+  /* The drawing becomes a picture as soon as it has come, while a round is
+     still counting down, and never in the middle of play: with filters in
+     it, that takes long enough to make a slow moment, and slow moments at
+     the start of a round cost the stage its sharpness. */
+  const once = () => { if (!first && im.complete && im.naturalWidth) { const c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext("2d").drawImage(im, 0, 0); first = c; } };
+  im.addEventListener("load", once, { once: true }); im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
   return {
     get ready() { return im.complete && im.naturalWidth > 0; },
     came(f) { im.addEventListener("load", f, { once: true }); },
@@ -268,7 +274,7 @@ export function keep(svg, tall) {
          rims) is slow to draw, and a stage that steps its sharpness down on
          a slow device asks for a new size at each step: drawn from the
          drawing each time, that made the device slower still. */
-      if (!cv || at !== px) { at = px; first ||= (() => { const c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext("2d").drawImage(im, 0, 0); return c; })(); cv ||= document.createElement("canvas"); cv.height = px; cv.width = Math.round((px * im.naturalWidth) / im.naturalHeight); const q = cv.getContext("2d"); q.imageSmoothingQuality = "high"; q.drawImage(first, 0, 0, cv.width, cv.height); v.c = cv; v.w = wide; v.h = tall; v.made++; }
+      if (!cv || at !== px) { at = px; once(); cv ||= document.createElement("canvas"); cv.height = px; cv.width = Math.round((px * im.naturalWidth) / im.naturalHeight); const q = cv.getContext("2d"); q.imageSmoothingQuality = "high"; q.drawImage(first, 0, 0, cv.width, cv.height); v.c = cv; v.w = wide; v.h = tall; v.made++; }
       g.save(); g.translate(x, y); if (turn) g.rotate(turn); g.scale(flip / Math.sqrt(squash), squash); if (g.cut) g.cut.lay(v, -wide / 2, -tall); else g.drawImage(cv, -wide / 2, -tall, wide, tall); g.restore();
     },
   };
