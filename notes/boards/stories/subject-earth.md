@@ -8,7 +8,7 @@ No national park, company, or living person is named. How things work is told, a
 | --- | --- | --- |
 | 1. Rocks | minerals; hardness; magma and lava; crystals, large and tiny; igneous, sedimentary, and metamorphic rock; sand and pebbles; any kind can become another | National Park Service on rocks, minerals, hardness, weathering, and two of its parks; NOAA on sand |
 | 2. Inside the Earth | the four layers, how thick and how hot; how waves from earthquakes show them; plates, how fast they move, and their three kinds of boundary; the ocean that opened between Africa and South America | NASA on the Earth and its magnet; NASA Space Place on the layers and on earthquakes; National Park Service on plates; NOAA on plates and on the longest mountains |
-| 3. Volcanoes and earthquakes | to come | |
+| 3. Volcanoes and earthquakes | how magma rises, and where; the conduit and the vent; cinder cones, composite volcanoes, and shields, at one scale; lava and new rock; faults, how they stick and slip; the seismometer | NASA Space Place on volcanoes and on earthquakes; National Park Service on the parts of volcanoes, cinder cones, shields, lava, faults, and plates; NOAA on volcanoes under the sea |
 | 4. Water | to come | |
 | 5. Weather | to come | |
 | 6. The sea | to come | |
@@ -38,3 +38,10 @@ Those found before any unit was written are in `plans/the-earth.md`.
 - Plates "crash" and "rip", and are likened to cookies and bumper cars. All of it is far too quick.
 - Pangea is whole 250 million years ago on one page, and comes apart 200 million years ago on another. Both may be so.
 - Rising magma is said to push plates apart. It fills the gap.
+- Heat and pressure are said to melt the crust where plates meet. It is water from the lower plate, rising into hot rock, that helps some of it to melt.
+- Hot spots are said to heat magma up. They are places where hot rock rises, and a part of it melts.
+- Composite volcanoes are given as "6,500 and 20,000 ft; 2,000-3,000 m". The feet are right, and make about 6,000 meters.
+- One page has the largest shield volcano 17,000 meters tall, and another 10,211. The first counts how far its weight has pressed the floor of the sea down.
+- Every fault is given plates of its own. Most faults are small, and lie within one plate.
+- Plates are said to float on a softer layer. That layer is solid.
+- Extinct volcanoes "will likely never erupt again". We promise nothing of the kind.

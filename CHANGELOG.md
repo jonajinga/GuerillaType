@@ -2,6 +2,10 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 1011-earth-volcanoes: a gecko, a small cone, and a block on a spring (2026-12-26)
+
+- The third unit of The Earth, Volcanoes and earthquakes, for age 11 and up (art/stories/volcano.mjs, art/subjects/earth-volcanoes.mjs). Twelve lines, six terms, and six questions, from ten pages of three public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-volcano.md). The cone keeps to 32 degrees at each of its four heights, the three kinds of volcano stand at one scale, and of the sixty dots on the ball 57 lie on the edges of the plates. It takes its ball, and two of its views, from Inside the Earth.
+
 ## Release 1010 (low stage): the race on a phone held sideways (2026-12-26)
 
 - Found by the keyboard's checks: on a phone held sideways, with the site's keys up, Typing Race's stage is 62 to 122 px tall. The line that shows the way lay over the driver's head, and at keys of 140 percent only wheels could be seen. The road's scale never went under 0.6, so 62 px was 103 units, and the line and a car need 246.
