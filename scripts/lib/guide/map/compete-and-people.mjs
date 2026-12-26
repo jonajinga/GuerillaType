@@ -77,7 +77,7 @@ export default {
         slug: "notifications", title: "Notifications", accounts: true,
         summary: "How to get a notification on a device when something reaches your inbox, what each switch chooses, and quiet hours.",
         asks: ["phone tell me when a friend sends a duel", "turn on notifications", "stop notifications", "push notifications", "quiet hours", "notifications on iphone", "too many notifications"],
-        covers: ["setting:push-on", "setting:push-duels", "setting:push-replies", "setting:push-asks", "setting:push-social", "setting:push-board", "setting:push-boards", "setting:push-reminders", "setting:push-quiet", "setting:push-quiet-from", "setting:push-quiet-to"],
+        covers: ["setting:push-on", "setting:pref-raceAskLine", "setting:push-duels", "setting:push-replies", "setting:push-asks", "setting:push-social", "setting:push-board", "setting:push-boards", "setting:push-reminders", "setting:push-quiet", "setting:push-quiet-from", "setting:push-quiet-to"],
         also: ["the-inbox", "duels", "friends", "settings"],
         open: [{ label: "Open the inbox", href: "/you/inbox/" }, { label: "Open Settings, Account", href: "/settings/account/" }],
       },

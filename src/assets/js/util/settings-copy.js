@@ -141,6 +141,7 @@ const ACCOUNT = {
       guide: "your-notifications",
       controls: {
         "push-on": { label: "On this device", hint: null, guide: "your-notifications", oldNames: [], accountsOnly: true },
+        "pref-raceAskLine": { label: "Tell me when someone asks me to race", hint: null, guide: "your-notifications", oldNames: [], accountsOnly: true },
       },
     },
     {

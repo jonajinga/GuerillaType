@@ -8,9 +8,9 @@ Each person's picture, codename and rank, and the average speed of their last te
 
 ### Race someone
 
-**Race** beside a person makes a live race on a fresh text of 25 words, asks them to race now, and opens the lobby with its link. They get a notice, "asks you to race now", with **Join**. If they are on the Race page, the ask shows there within about 20 seconds.
+**Race** beside a person makes a live race on a fresh text of 25 words, asks them to race now, and opens the lobby with its link. They get a notice, "asks you to race now", with **Join**. Wherever they are on the site, the ask shows as one line at the top of their page within about half a minute, with **Join** and **Not now**; during a run it waits for the run to end. If they press **Not now**, or a minute passes and they have not come, the lobby says that they cannot race now. [Tell me when someone asks me to race](/settings/account/#pref-raceAskLine) turns the line off, and an ask then reaches the inbox alone.
 
-**Race** shows beside your friends, and beside anyone who lets anyone challenge them. You can ask the same person again after two minutes.
+**Race** shows beside your friends, here and in your list of [friends](/you/friends/) while they are online, and beside anyone who lets anyone challenge them. You can ask the same person again after two minutes.
 
 ### Who is never listed
 

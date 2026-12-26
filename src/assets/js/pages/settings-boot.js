@@ -391,6 +391,7 @@ export async function mountSettings({ signal } = {}) {
     "showVirtualKeyboard", "keyboardFingerColors", "keyboardStill", "keyboardHidden", "plainKeyboard",
     "showTicker", "hideUI", "hideToolbar", "autoScroll",
     "raceRoad",  // the road in a live race (RC3)
+    "raceAskLine",  // an ask to race, as a line on the page you are on (Asking)
     /* Auto-advance group. Not part of the per-mode autoAdvance map
        below: it is one answer about this device, and the practice page
        reads it beside isMobileLike() rather than per mode. */
