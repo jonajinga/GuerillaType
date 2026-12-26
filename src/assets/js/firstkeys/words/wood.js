@@ -4,7 +4,7 @@
    stretches up at each right key.
      fox  1 its sitting body and pale chest, 2 its bushy tail, 3 its head.
      log  4 the long round log, 5 its ringed end and a branch stub,
-          6 its moss and two mushrooms.
+          6 its moss and a small twig in leaf. (It had two toadstools, which a child might name in place of the log.)
      bug  7 a ladybug's red shell, 8 its spots and the line down its back,
           9 its head, feelers, eyes, and six legs. */
 import { v, sky, tree, pine, tent, shade, finish, sparks } from "../places.js";
@@ -95,7 +95,7 @@ const cap = (x, y, s, turn) => `<g transform="translate(${x} ${y}) rotate(${turn
 const logMoss = `
   <path fill="${MOSS}" d="M502 374C504 360 516 352 530 354Q542 346 556 354Q574 346 590 356Q608 350 620 358Q640 352 652 360Q658 368 648 368Q640 380 632 370Q614 372 604 368Q598 384 588 370Q566 372 552 368Q546 386 536 372Q518 370 514 382Q506 390 502 374Z"/>
   <path fill="${MOSSL}" d="M510 364Q516 354 530 357Q542 349 554 358Q540 362 528 362ZM562 357Q576 350 588 360Q574 360 562 357Z"/>
-  ${cap(590, 362, 1.05, -8)}${cap(629, 362, .68, 14)}`;
+  <path d="M606 366q2-20 16-30" fill="none" stroke="${v("trunkd")}" stroke-width="5" stroke-linecap="round"/><path fill="${v("leafl")}" d="M622 336q14-10 26-2q-10 12-26 2z"/><path fill="${v("leaf")}" d="M612 350q-14-6-22 4q12 8 22-4z"/>`;
 
 /* ---- bug: a ladybug seen from above, its head up and leaning left ---- */
 const lift = (inner) => `<g transform="translate(-8 -6)">${inner}</g>`;

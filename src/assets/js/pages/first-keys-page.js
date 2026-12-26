@@ -150,7 +150,7 @@ function show() {
   if (s.word == null) for (const [i, t] of [...$("fk-tiles").children].entries()) t.classList.toggle("is-now", i === s.at);
   light(s.lit, s.lit && !told.has(`lit ${s.ch}`));
   for (const h of scene.querySelectorAll(".fkp-h")) h.classList.toggle("is-now", +h.dataset.at === s.at);
-  if (!s.lit) flyTo(s.word != null ? $("fk-key") : scene.querySelector(`.fkp-h[data-at="${s.at}"]`) || $("fk-key"));
+  if (!s.lit) { if (s.word != null) flyTo($("fk-key"), true); else flyTo(scene.querySelector(`.fkp-h[data-at="${s.at}"]`) || $("fk-key")); }
   /* The voice names a key the first time it is asked for, speaks once at the turn, and then keeps quiet. */
   const first = s.word != null ? `word ${s.word}` : s.lit ? `lit ${s.ch}` : "alone";
   /* In a lesson of words the voice says the word, once, as it begins: the keys are on the tiles. */
@@ -217,6 +217,7 @@ function go(state) {
   /* A lesson's place stays through its end, finished. */
   const placed = !!stop && PLACED.has(stop.kind) && (state === "play" || state === "end");
   root.classList.toggle("fk--free", placed && stop.kind === "play");
+  root.classList.toggle("fk--word", placed && stop.kind === "word");
   scene.hidden = !placed;
   root.classList.toggle("fk--place", placed);
   clearTimeout(wait);
@@ -285,6 +286,7 @@ function startPlay() {
   makeVoice();
   $("fk-hear").hidden = true;
   $("fk-tiles").hidden = true;
+  fly.hidden = true;
   $("fk-ask").textContent = "Press any key.";
   say("Press any key.");
   $("fk-ask").focus({ preventScroll: true });

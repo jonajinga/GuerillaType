@@ -8,9 +8,13 @@ Open [First keys](/first-keys/) from the [lessons page](/lessons/). Sit beside t
 
 First keys opens on a path of stops up a hill. Each stop's sign is a small keyboard with its keys in brass, and each stop is a place of its own. Press a stop, or press Enter or any letter, and the stop that is next begins. A stop that is done has its lantern lit.
 
+### Play
+
+The first stop is a field at night. Nothing is asked there, and it has no end: every key wakes a firefly of its own, with its letter and its note. It is for a child of about four, and for anyone who wants a rest. Press **Leave** to go back to the path.
+
 ### Start with a name
 
-The first stop asks for the child's name, and its letters stand above it as keys. Press **Letters**. The letters of the name come one after another, twice. The first time each key is lit. The second time the child looks for it.
+The next stop asks for the child's name, and its letters stand above it as keys. Press **Letters**. The letters of the name come one after another, twice. The first time each key is lit. The second time the child looks for it.
 
 ### Every letter, a few at a time
 
@@ -19,6 +23,10 @@ The stops after it hold the whole keyboard, six letters at a time. Each letter h
 A lesson takes a few minutes. Short and often is best, and fifteen minutes is plenty for one day. After three lessons the button says **Done for today**, and a child may go on.
 
 A keyboard shows a child where a letter is. It does not teach the letter as well as a pencil does, so write the letters on paper too.
+
+### Words that make pictures
+
+After the letters come words of three keys, three words to a stop. Each right key draws one more part of the thing the word names, so that three keys make a hen, an egg, or a pig. The voice says each word once as it begins. These stops are for a child who is learning to read. They are in English, and stand where the keyboard layout has their letters.
 
 ### A wrong key
 
