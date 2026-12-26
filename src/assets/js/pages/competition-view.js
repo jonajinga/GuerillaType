@@ -52,7 +52,11 @@ function row(r, n) {
   return li;
 }
 
-export function competitionView(code, c, { show, status }) {
+export async function competitionView(code, c, { show, status }) {
+  /* Back from the account page with the account made (?auth=ok): the
+     sign-in is finished here before the button is chosen, so the person
+     reads Join and not Sign in a second time. */
+  try { if (new URLSearchParams(location.search).get("auth") === "ok") await (await import("../account.js")).bootAccount(); } catch { /* signed out, as the page then says */ }
   const texts = Array.isArray(c.texts) ? c.texts : [];
   const left = Date.parse(c.endsAt) - Date.now();
   const open = !!c.open && left > 0;
