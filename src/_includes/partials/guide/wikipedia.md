@@ -16,7 +16,7 @@ A long page is typed in parts, and the practice page says which: "Page 3 of 12, 
 
 ### What is left out of an article
 
-What you type is what Wikipedia wrote. Left out are the references, tables, pictures and their captions, lists that are not sentences, code, pronunciation guides, glosses in other scripts, very short paragraphs, whole sections of sources and links, and any paragraph with a formula in it. A superscript or subscript digit, as in "H₂O", is typed with the digit's own key. Common signs are written out, so "20 °C" is "20 degrees Celsius". Any other sign no key types, such as a Greek letter, stays as written, and the cursor passes over it as you type, counted neither right nor wrong. The line under each article says what was left out of it.
+What you type is what Wikipedia wrote. Left out are the references, tables, pictures, captions, lists that are not sentences, code, pronunciation guides, glosses in other scripts, very short paragraphs, whole sections of sources and links, and any paragraph with a formula in it. A superscript or subscript digit, as in "H₂O", is typed with the digit's own key. Common signs are written out, so "20 °C" is "20 degrees Celsius". Any other sign no key types, such as a Greek letter, stays as written, and the cursor passes over it as you type, counted neither right nor wrong. The line under each article says what was left out of it.
 
 ### Versions, runs, and privacy
 

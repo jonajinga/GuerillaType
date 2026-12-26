@@ -31,7 +31,7 @@ Under **Changed before you type**, the page lists each change and how many it ma
 
 ### Chapters
 
-An EPUB, a Word or OpenDocument file, a web page, and a Markdown file bring their own chapters. In a plain text, lines such as `CHAPTER I`, `Part 2`, or `Chapter One` start a chapter. A text with no headings is read as one long chapter. When you add a text, the page says how many chapters it found, or that it found none.
+An EPUB, a Word file, an OpenDocument file, a web page, and a Markdown file bring their own chapters. In a plain text, lines such as `CHAPTER I`, `Part 2`, or `Chapter One` start a chapter. A text with no headings is read as one long chapter. When you add a text, the page says how many chapters it found, or that it found none.
 
 Under **Chapters** you can:
 

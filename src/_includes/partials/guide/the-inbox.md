@@ -1,6 +1,6 @@
 ## The inbox
 
-The [inbox](/you/inbox/) holds your notices: duels, races, runs, reactions and suggestions from friends, trades, news of posts you follow, and your weekly field report. Only you see it.
+The [inbox](/you/inbox/) holds your notices: duels, races, runs, reactions, trades, suggestions from friends, news of posts you follow, and your weekly field report. Only you see it.
 
 ### Where to find it
 

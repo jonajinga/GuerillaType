@@ -8,7 +8,7 @@ The site uses a few words for its own things, and uses each in one sense everywh
 |---|---|
 | **Test** | A timed, word, quote, dialogue or dictionary run that you choose in the mode bar. A test can set a personal best. See [Practice modes](/guide/practice-modes/). |
 | **Run** | One attempt that you type, in a test or in practice. A finished run is saved to your profile and counted in your [stats](/guide/stats/). |
-| **Practice** | Everything you type that is not a test: zen, adaptive and letter practice, lessons, drills, challenges, books, your texts and more. It counts toward your stats, measured speed, and streak, and never sets a test's personal best. |
+| **Practice** | Everything you type that is not a test: zen, adaptive practice, letter practice, lessons, drills, challenges, books, your texts and more. It counts toward your stats, measured speed, and streak, and never sets a test's personal best. |
 | **Personal best** | Your best result for one setup of a test. A setup is the kind and length of the test, its word list and its other settings. [Stats](/stats/) lists every best under **Personal bests**. |
 | **wpm** | Words per minute, your speed. A word is five characters. Only whole words that stand right at the end count, each with the space after it: a word with a mistake left in, or one the time cut off, counts for nothing. Fix the mistake before the end and the word counts again. Settings can show speed in cpm (characters per minute), wps (words per second), cps (characters per second) or wph (words per hour): see [Speed unit](/settings/while-you-type/#pref-speedUnit). |
 | **Raw speed** | The same count with every key you pressed, right or wrong, so it is never below your speed. |

@@ -5,7 +5,7 @@ order: 143
 title: "Many more achievements"
 labels: [stats, games]
 ---
-- New: More achievements, {{ achievementCatalog.nov22 | num }} of them, for {{ achievementCatalog.count | num }} in all: each game and its modes, More modes, dictation, languages and layouts, each stage of the course, and endurance runs.
+- New: More achievements, {{ achievementCatalog.nov22 | num }} of them, for {{ achievementCatalog.count | num }} in all: each game and its modes, More modes, dictation, languages, layouts, each stage of the course, and endurance runs.
 - New: Achievements for the days, weeks, and hours you practice, and for coming back after time away.
 - New: Achievements for speed at full accuracy, consistency, personal bests, the library, collections, and pins.
 {% if site.accounts.enabled -%}

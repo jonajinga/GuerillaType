@@ -5,7 +5,7 @@ order: 159
 title: "A book's page and an author's page, simpler"
 labels: [library]
 ---
-- Better: A book's page opens on the book. On a computer the cover is large at the left, and beside it the title, the author and the year, the description, how much you have typed, and Continue and Read, side by side.
+- Better: A book's page opens on the book. On a computer the cover is large at the left, and beside it the title, the author, the year, the description, how much you have typed, and Continue and Read, side by side.
 - New: A book's description is on its page, not behind a button. A long one shows its first paragraph, and More shows the rest.
 - New: A thin line under the description shows how much of the book you have typed, and says the page where you stopped.
 - New: The chapters are a list under the book. The one you are reading says Reading, and choosing one opens it on the page below.

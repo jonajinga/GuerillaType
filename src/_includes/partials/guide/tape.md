@@ -8,7 +8,7 @@ Open **Options** in the test bar and switch **Tape** on. On a phone the switch i
 
 ### Which tests it works with
 
-Tape works with a timed or word test, zen, adaptive and letter practice, a quote, a passage of dialogue, a dictionary entry, a lesson, a drill, a book page, a poem, an idiom, a parable, and your own texts, whose paragraphs run on along the line.{% if site.accounts.enabled %} It never shows a ranked run.{% endif %} Where tape does not apply, the switch is not shown.
+Tape works with a timed or word test, zen, adaptive practice, letter practice, a quote, a passage of dialogue, a dictionary entry, a lesson, a drill, a book page, a poem, an idiom, a parable, and your own texts, whose paragraphs run on along the line.{% if site.accounts.enabled %} It never shows a ranked run.{% endif %} Where tape does not apply, the switch is not shown.
 
 The run is recorded as what it is. A timed test on tape is a time test, and zen on tape is zen, so a personal best is set under the same rules.
 
