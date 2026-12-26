@@ -530,5 +530,5 @@ export function voyage({ seats, deck, hands, solo = false, legs = 5, startLeg = 
     };
   }
 
-  return { state: s, key, letGo, back, step, view, strain, holderOf, said: saidOf, consts: R, LEGS: legs };
+  return { state: s, key, letGo, back, step, view, strain, holderOf, said: saidOf, consts: R, LEGS: legs, DROP: drop };
 }

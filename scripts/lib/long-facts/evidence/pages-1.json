@@ -1,0 +1,1455 @@
+{
+ "batch": "pages-1",
+ "facts": {
+  "lf-animals-0113": {
+   "text": "e938f441581eb3fc61e4d09709a9be3394cec9dd869f3640fe3d0aa1f059b107",
+   "revision": "1392962798",
+   "article": "a03d106f93b9783f843fa53b3beac43eb30f5359a372df1368329197cae0be1f",
+   "source": "4271b7a1e4ce8c2b2947b7abac5e0f7ceda757cf4266bab0063f6dd4d88f0e23",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "80",
+     "quote": "an adult to consume up to 80 percent of its own body weight"
+    }
+   ]
+  },
+  "lf-animals-0114": {
+   "text": "6a3baac83648d420a1d01372203d6e77888411a208295f73a8a8c35075d8db59",
+   "revision": "1392962798",
+   "article": "a03d106f93b9783f843fa53b3beac43eb30f5359a372df1368329197cae0be1f",
+   "source": "4271b7a1e4ce8c2b2947b7abac5e0f7ceda757cf4266bab0063f6dd4d88f0e23",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0115": {
+   "text": "6afa999f66c80db0d8173b773966079547a455f8cbdae4d7c75d4672978c2589",
+   "revision": "1392962798",
+   "article": "a03d106f93b9783f843fa53b3beac43eb30f5359a372df1368329197cae0be1f",
+   "source": "4271b7a1e4ce8c2b2947b7abac5e0f7ceda757cf4266bab0063f6dd4d88f0e23",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "30",
+     "quote": "top. Lifespan Komodo dragons live about 30 years in the wild, but scientists"
+    },
+    {
+     "in": "nine",
+     "quote": "incubate in the nest for about nine months, the female may lay on"
+    }
+   ]
+  },
+  "lf-animals-0116": {
+   "text": "0ffb35f70b7a3469e5373a1a8e761105dca7ccb81b6a57b75284ee50ceb8435c",
+   "revision": "1392962798",
+   "article": "a03d106f93b9783f843fa53b3beac43eb30f5359a372df1368329197cae0be1f",
+   "source": "4271b7a1e4ce8c2b2947b7abac5e0f7ceda757cf4266bab0063f6dd4d88f0e23",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0117": {
+   "text": "85d4a4994a4ca5f673257581d5e29ba82179365578e778c33129bd1abe728f16",
+   "revision": "1392962798",
+   "article": "a03d106f93b9783f843fa53b3beac43eb30f5359a372df1368329197cae0be1f",
+   "source": "4271b7a1e4ce8c2b2947b7abac5e0f7ceda757cf4266bab0063f6dd4d88f0e23",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0118": {
+   "text": "dec66013200c31764718fe5cffef9c93a355c9008eecf17579d591dde0c41840",
+   "revision": "1392604128",
+   "article": "0d2dacf1d74368c2756eb0410d493cd3949ffccb0cd1a4bc0ef536317a02c80a",
+   "source": "b04826055a4dcd9561bb79838151f9f800d0f3300e270b5266e70343edcc0063",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "two",
+     "quote": "Rodents are gnawing animals and have two pairs of prominent, chisel-shaped incisor teeth."
+    }
+   ]
+  },
+  "lf-animals-0119": {
+   "text": "304e3174c374f88d025f4fb3b058840655296fe05ca02c8c8f80a178b839944d",
+   "revision": "1392604128",
+   "article": "0d2dacf1d74368c2756eb0410d493cd3949ffccb0cd1a4bc0ef536317a02c80a",
+   "source": "b04826055a4dcd9561bb79838151f9f800d0f3300e270b5266e70343edcc0063",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0120": {
+   "text": "de03437465c633548ce4f4c5fe3b5386d9b3cf03dc17813731777313fb0b9d22",
+   "revision": "1392604128",
+   "article": "0d2dacf1d74368c2756eb0410d493cd3949ffccb0cd1a4bc0ef536317a02c80a",
+   "source": "b04826055a4dcd9561bb79838151f9f800d0f3300e270b5266e70343edcc0063",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0121": {
+   "text": "a5c394c649114586bb3714d051b7400bb18f430fc7e8ecaafa3769d45ab99147",
+   "revision": "1392604128",
+   "article": "0d2dacf1d74368c2756eb0410d493cd3949ffccb0cd1a4bc0ef536317a02c80a",
+   "source": "b04826055a4dcd9561bb79838151f9f800d0f3300e270b5266e70343edcc0063",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0122": {
+   "text": "1bd2ab1118e2d0aba47dcb4425666cde5d04c68bdf7a5f6898f26ee04c3d8f42",
+   "revision": "1392604128",
+   "article": "0d2dacf1d74368c2756eb0410d493cd3949ffccb0cd1a4bc0ef536317a02c80a",
+   "source": "b04826055a4dcd9561bb79838151f9f800d0f3300e270b5266e70343edcc0063",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-arts-0056": {
+   "text": "136789dde8c4d0d823a9f0b858dbccd3b22303c7e8dbecaa6b462f7f86d9caf5",
+   "revision": "1392795984",
+   "article": "e81119de2baecc2276cf5d629374d54092ed3c9dfcf58c6f312a02372a343779",
+   "source": "70f364c9b37bb99c2d695688a70be1cb0f3ea35e675dadc071ebde43395e7af1",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "30",
+     "quote": "the hills of Ajanta. They are thirty in number, including the unfinished ones,"
+    },
+    {
+     "in": "Five",
+     "quote": "including the unfinished ones, of which five (caves 9, 10, 19, 26 and"
+    }
+   ]
+  },
+  "lf-arts-0057": {
+   "text": "e09e5b57b469a6ce20992f7746b614f9f220f6c740e27fc215dfbda03b8021ad",
+   "revision": "1392795984",
+   "article": "e81119de2baecc2276cf5d629374d54092ed3c9dfcf58c6f312a02372a343779",
+   "source": "70f364c9b37bb99c2d695688a70be1cb0f3ea35e675dadc071ebde43395e7af1",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "two",
+     "quote": "the history of Buddhism and with two important eras in the history of"
+    },
+    {
+     "in": "four",
+     "quote": "separated by an interval of about four centuries. The first phase coincides with"
+    }
+   ]
+  },
+  "lf-arts-0058": {
+   "text": "b2497b1f0222d82d4bd79e6752cfaf3c2ce5306d318b6634c7e19a6fd58dfd5f",
+   "revision": "1392795984",
+   "article": "e81119de2baecc2276cf5d629374d54092ed3c9dfcf58c6f312a02372a343779",
+   "source": "70f364c9b37bb99c2d695688a70be1cb0f3ea35e675dadc071ebde43395e7af1",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-arts-0059": {
+   "text": "a10f2a03a2c91575fa38d2fba506021483c7ac99260e514a88e2db7a75a04d42",
+   "revision": "1392795984",
+   "article": "e81119de2baecc2276cf5d629374d54092ed3c9dfcf58c6f312a02372a343779",
+   "source": "70f364c9b37bb99c2d695688a70be1cb0f3ea35e675dadc071ebde43395e7af1",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "24",
+     "quote": "splendour. The unfinished caves (caves 5, 24, 29) provide excellent evidences of techniques"
+    }
+   ]
+  },
+  "lf-arts-0060": {
+   "text": "615fbc813416db54f9d8a66cf30dd5b83c541dc6a2b577a8584a0a9db993277e",
+   "revision": "1392795984",
+   "article": "e81119de2baecc2276cf5d629374d54092ed3c9dfcf58c6f312a02372a343779",
+   "source": "70f364c9b37bb99c2d695688a70be1cb0f3ea35e675dadc071ebde43395e7af1",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-arts-0061": {
+   "text": "68ddc568e209a14b05fbed7d78194531e738299080d4950462ce345fd47ba8e9",
+   "revision": "1391552611",
+   "article": "c968653d31e8c44e8eff57306c8f561907f17e87e78c7a2728a6c2a23b5f6fd1",
+   "source": "c267e44e30c1a332548a8019c5ea7db3cdf41eda7d0ff029d97634b391900945",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "560",
+     "quote": "public square, by contrast, is immense: 560 m long by 160 m wide,"
+    },
+    {
+     "in": "160",
+     "quote": "is immense: 560 m long by 160 m wide, it covers almost 9"
+    },
+    {
+     "in": "9",
+     "quote": "160 m wide, it covers almost 9 ha. All of the architectural elements"
+    }
+   ]
+  },
+  "lf-arts-0062": {
+   "text": "a487f769fa69c9c404eb8a526f07472deac00d769e1a63a8b301dc264f35b298",
+   "revision": "1391552611",
+   "article": "c968653d31e8c44e8eff57306c8f561907f17e87e78c7a2728a6c2a23b5f6fd1",
+   "source": "c267e44e30c1a332548a8019c5ea7db3cdf41eda7d0ff029d97634b391900945",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-arts-0063": {
+   "text": "3bb9c6e6edcfc7cd7c533088765bf2e4207815cc2ecac07745fcc8f47e5fc2a0",
+   "revision": "1391554469",
+   "article": "0bd34336182277f2389a38028f8f08bc7e13d514657bed17b79352f564820bd9",
+   "source": "c267e44e30c1a332548a8019c5ea7db3cdf41eda7d0ff029d97634b391900945",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "two",
+     "quote": "century, the square is bordered by two-storey arcades and anchored on each side"
+    }
+   ]
+  },
+  "lf-arts-0064": {
+   "text": "821acc6269012b9a10de23ac999ef59ea5f61430f6b9e34ba39212d8701194cb",
+   "revision": "1391552611",
+   "article": "c968653d31e8c44e8eff57306c8f561907f17e87e78c7a2728a6c2a23b5f6fd1",
+   "source": "c267e44e30c1a332548a8019c5ea7db3cdf41eda7d0ff029d97634b391900945",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "18",
+     "quote": "by a practical roof resting on 18 thin wooden columns. All of the"
+    }
+   ]
+  },
+  "lf-arts-0065": {
+   "text": "acbce117382c7a0a4f9e9855dae1e23265ecd08a5db6c413ba37b2aa8302e6d6",
+   "revision": "1391552611",
+   "article": "c968653d31e8c44e8eff57306c8f561907f17e87e78c7a2728a6c2a23b5f6fd1",
+   "source": "c267e44e30c1a332548a8019c5ea7db3cdf41eda7d0ff029d97634b391900945",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "2 kilometers",
+     "quote": "the north side leads to the 2-km-long Esfahan Bazaar, and the Sheikh Lotfallah"
+    }
+   ]
+  },
+  "lf-body-0017": {
+   "text": "bc34fcce21b325008caa0d5ee736241e5da90bf9ddfe43032ccdf751022e4ac1",
+   "revision": "1392729938",
+   "article": "2de22c7312c51547d3d4a6dafba37ba875699a27252949d30ea3e2d8252e80c6",
+   "source": "7db539b9b59c3688365beb9678dea904592fee4f341ad680c4c0881a4312254b",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "6",
+     "quote": "and placed end-to-end, they would stretch 6 feet. For an organism to grow"
+    }
+   ]
+  },
+  "lf-body-0018": {
+   "text": "23231c8d3f3e9fb8d4beb9216ec37801eed668ca1c6c9c9fdb28ffef39bf2a34",
+   "revision": "1392729938",
+   "article": "2de22c7312c51547d3d4a6dafba37ba875699a27252949d30ea3e2d8252e80c6",
+   "source": "7db539b9b59c3688365beb9678dea904592fee4f341ad680c4c0881a4312254b",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-body-0019": {
+   "text": "9654e785ca2dfad3a756a7fe71a46ce8ee70c2be068656ebf5d8e520299e6aa3",
+   "revision": "1393162499",
+   "article": "827a9096288a299fb790c8ce2d98c60132124bee1abf23abad5ed1b42d5a7550",
+   "source": "7db539b9b59c3688365beb9678dea904592fee4f341ad680c4c0881a4312254b",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-body-0020": {
+   "text": "30fb10aad16898f45be94368dbb664e153f84aca5171756cb320d0532d1e87c0",
+   "revision": "1392729938",
+   "article": "2de22c7312c51547d3d4a6dafba37ba875699a27252949d30ea3e2d8252e80c6",
+   "source": "7db539b9b59c3688365beb9678dea904592fee4f341ad680c4c0881a4312254b",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-body-0021": {
+   "text": "f90a882662993c81f433fccdbe01d861937afa72a00f7b17eec56448132cb04d",
+   "revision": "1393162499",
+   "article": "827a9096288a299fb790c8ce2d98c60132124bee1abf23abad5ed1b42d5a7550",
+   "source": "7db539b9b59c3688365beb9678dea904592fee4f341ad680c4c0881a4312254b",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-body-0022": {
+   "text": "35679bea600c60088928a2ec51a996b7a68d2fde3283ee284dd892d2c5eea77e",
+   "revision": "1392462271",
+   "article": "cb286e6713241f315408139f40cfa8d41a3a0ec5feaa7a157c7394d2bd0c947e",
+   "source": "56be6f28138390d92195ab7d686d2b6f22ad78f3f82d926c90170029e949f28d",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "two",
+     "quote": "when a fertilized egg splits, creating two or more embryos that carry almost"
+    }
+   ]
+  },
+  "lf-body-0023": {
+   "text": "7a76e4536e164b0f3788c2af128e5bab351de0553bc00c0423bdb7c73e5f8e31",
+   "revision": "1392462271",
+   "article": "cb286e6713241f315408139f40cfa8d41a3a0ec5feaa7a157c7394d2bd0c947e",
+   "source": "56be6f28138390d92195ab7d686d2b6f22ad78f3f82d926c90170029e949f28d",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1996",
+     "quote": "its nucleus. It was not until 1996, however, that researchers succeeded in cloning"
+    },
+    {
+     "in": "6",
+     "quote": "from the udder cell of a 6-year-old sheep. Two years later, researchers in"
+    }
+   ]
+  },
+  "lf-body-0024": {
+   "text": "247454141bd5c15c5afa9f82afb46579762c0573a67749b5fe794e44f6e2f583",
+   "revision": "1373207102",
+   "article": "7669bb2f97682effa3e81c3a337fd1732d1d867e843ce89f4b4d39a71459e0c0",
+   "source": "56be6f28138390d92195ab7d686d2b6f22ad78f3f82d926c90170029e949f28d",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "two",
+     "quote": "of the female cat (which has two X chromosomes) determines which coat color"
+    }
+   ]
+  },
+  "lf-body-0025": {
+   "text": "cf1fd7ccc2bd694100357c43baf1c170dc368ef24dc06d7eda2672f468cee6bc",
+   "revision": "1392462271",
+   "article": "cb286e6713241f315408139f40cfa8d41a3a0ec5feaa7a157c7394d2bd0c947e",
+   "source": "56be6f28138390d92195ab7d686d2b6f22ad78f3f82d926c90170029e949f28d",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "two",
+     "quote": "other mammals. One reason is that two proteins essential to cell division, known"
+    }
+   ]
+  },
+  "lf-body-0026": {
+   "text": "f1bc806be323ec558c201a6991afd8a79ccb5f98a5ca1f870cf1243f97a9724d",
+   "revision": "1392462271",
+   "article": "cb286e6713241f315408139f40cfa8d41a3a0ec5feaa7a157c7394d2bd0c947e",
+   "source": "56be6f28138390d92195ab7d686d2b6f22ad78f3f82d926c90170029e949f28d",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-earth-0059": {
+   "text": "920d8296c633d1086a5318cdb96fa656baf24a6acafcc87ccd27d77337c39eed",
+   "revision": "1391300961",
+   "article": "d792d64e551e05b9448a2e842d9494c281683bfdc7b37bfdfa1fb9b62a9705e4",
+   "source": "3d98fa6639232fbc1447413dbaa9952c13188b30f80308d3f7e8f8cec33b9ecc",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "26",
+     "quote": "to obtain a location. On January 26, 1700 at about 9 PM Pacific"
+    },
+    {
+     "in": "1700",
+     "quote": "obtain a location. On January 26, 1700 at about 9 PM Pacific time,"
+    },
+    {
+     "in": "9",
+     "quote": "On January 26, 1700 at about 9 PM Pacific time, the largest known"
+    }
+   ]
+  },
+  "lf-earth-0060": {
+   "text": "ab1458604a04736a63d38a5de98d303960131b5433e2e0e940e89ddb84363240",
+   "revision": "1391300961",
+   "article": "d792d64e551e05b9448a2e842d9494c281683bfdc7b37bfdfa1fb9b62a9705e4",
+   "source": "3d98fa6639232fbc1447413dbaa9952c13188b30f80308d3f7e8f8cec33b9ecc",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1985",
+     "quote": "from sloshing (seiche) caused by the 1985 M8.1 Michoacan, Mexico earthquake 2000 km"
+    },
+    {
+     "in": "2,000 kilometers",
+     "quote": "the 1985 M8.1 Michoacan, Mexico earthquake 2000 km (1240 miles) away. Earthquakes occur in"
+    }
+   ]
+  },
+  "lf-earth-0061": {
+   "text": "114a679d7e10efa945a8c6c25eec75b11b0d2a22aa3ce472ff056b8fcc141521",
+   "revision": "1391300961",
+   "article": "d792d64e551e05b9448a2e842d9494c281683bfdc7b37bfdfa1fb9b62a9705e4",
+   "source": "3d98fa6639232fbc1447413dbaa9952c13188b30f80308d3f7e8f8cec33b9ecc",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "195 miles",
+     "quote": "of The Pinnacles is 195 mi (314 km) from the volcano that the San"
+    },
+    {
+     "in": "23 million",
+     "quote": "We know these volcanic rocks are 23 million years old. That means the San"
+    }
+   ]
+  },
+  "lf-earth-0062": {
+   "text": "402dd20411382f18f47a1a0b2e12c2f3659fcfdacc8848a3dab9e26615ab9f1c",
+   "revision": "1381041739",
+   "article": "86ee40f39e5617b198496042a04cd49ca641612bbbff1a7dc694540aa87853bf",
+   "source": "3d98fa6639232fbc1447413dbaa9952c13188b30f80308d3f7e8f8cec33b9ecc",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1906",
+     "quote": "structural element to be identified. In 1906 R.D. Oldham discovered it from his"
+    }
+   ]
+  },
+  "lf-earth-0063": {
+   "text": "605fc660123847f2c4833460e9bc7500acbd7af942a5ae60c8bb47ef3edca509",
+   "revision": "1391300961",
+   "article": "d792d64e551e05b9448a2e842d9494c281683bfdc7b37bfdfa1fb9b62a9705e4",
+   "source": "3d98fa6639232fbc1447413dbaa9952c13188b30f80308d3f7e8f8cec33b9ecc",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-earth-0064": {
+   "text": "c8bba163d9c90914f25bb2b6dac9bf03a8e4961ebc57cf258b46e07c27274a59",
+   "revision": "1389978111",
+   "article": "dfb31cf2fe51c49492ccecfb3057b9f9a06cbecca05354afad355ba43f35aa5d",
+   "source": "1da75d00db33a899064899c4225bb0b85494beeaaa35404d7eef13c428e04fb2",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-earth-0065": {
+   "text": "fefabf4615c05cd769273d11e4a885714926c47003d3ec429d398216e8032730",
+   "revision": "1389978111",
+   "article": "dfb31cf2fe51c49492ccecfb3057b9f9a06cbecca05354afad355ba43f35aa5d",
+   "source": "1da75d00db33a899064899c4225bb0b85494beeaaa35404d7eef13c428e04fb2",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-earth-0066": {
+   "text": "ba739aeed57a8bd2d48eb7d39449f54e80f1b062c06303efa2a7863e63819994",
+   "revision": "1389978111",
+   "article": "dfb31cf2fe51c49492ccecfb3057b9f9a06cbecca05354afad355ba43f35aa5d",
+   "source": "1da75d00db33a899064899c4225bb0b85494beeaaa35404d7eef13c428e04fb2",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1953",
+     "quote": "for the fastest glacial surge. In 1953, it movedmore than 7.5 miles (12"
+    },
+    {
+     "in": "7.5 miles",
+     "quote": "surge. In 1953, it movedmore than 7.5 miles (12 kilometers) in 3 months, averaging"
+    },
+    {
+     "in": "3",
+     "quote": "than 7.5 miles (12 kilometers) in 3 months, averaging about 380 feet (112"
+    }
+   ]
+  },
+  "lf-earth-0067": {
+   "text": "a174d0ce5718777bf93e8d2ba8456fd735373ac2f9a4ac1f866ff77f1333073e",
+   "revision": "1389978111",
+   "article": "dfb31cf2fe51c49492ccecfb3057b9f9a06cbecca05354afad355ba43f35aa5d",
+   "source": "1da75d00db33a899064899c4225bb0b85494beeaaa35404d7eef13c428e04fb2",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "20,000",
+     "quote": "The last ice age was about 20,000 years ago, when ice and glaciers"
+    },
+    {
+     "in": "400",
+     "quote": "today) the sea level was about 400 feet (122 meters) lower than it"
+    }
+   ]
+  },
+  "lf-earth-0068": {
+   "text": "e83ea488256f99c8daf99b3af3398681a819d0256c2f2bcbefcefa0dcb378cf7",
+   "revision": "1379530505",
+   "article": "c164324162a4da144ff1450f50ee6c9bdfb98ff91c6e3a9336e18e327d912f54",
+   "source": "1da75d00db33a899064899c4225bb0b85494beeaaa35404d7eef13c428e04fb2",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "two",
+     "quote": "Whiteland)? The ice on Greenland approaches two miles (3.2 kilometers) in thickness in"
+    }
+   ]
+  },
+  "lf-earth-0069": {
+   "text": "a4dd60aae4459bc2438a5ef433899111cf1c974edd52a92eca5cd4ab1d59d109",
+   "revision": "1365822386",
+   "article": "88e4c4629784477b69c9b22b020e102ea768adba31d5f3431ba5c058f47a19fb",
+   "source": "43bda24938a7489868f5a31957b4308d65909acf46667742647a9b28f8c6101e",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-earth-0070": {
+   "text": "441e6ad67fa42f66e264bc6da19e97faace4175fb0113ca3b1973d3fb7c608a6",
+   "revision": "1365822386",
+   "article": "88e4c4629784477b69c9b22b020e102ea768adba31d5f3431ba5c058f47a19fb",
+   "source": "43bda24938a7489868f5a31957b4308d65909acf46667742647a9b28f8c6101e",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-earth-0071": {
+   "text": "a67cfbd607aebddfce53138179c356ba780e0050982493c10207d71a0b74c90e",
+   "revision": "1365822386",
+   "article": "88e4c4629784477b69c9b22b020e102ea768adba31d5f3431ba5c058f47a19fb",
+   "source": "43bda24938a7489868f5a31957b4308d65909acf46667742647a9b28f8c6101e",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "2023",
+     "quote": "gypsum flowers. Last updated: July 4, 2023 Park footer Contact Info Mailing Address:"
+    }
+   ]
+  },
+  "lf-earth-0072": {
+   "text": "e88203b0c240e32d6f773f1acbac9776d2a147544c65b98bec5651c34b33fbe1",
+   "revision": "1365822386",
+   "article": "88e4c4629784477b69c9b22b020e102ea768adba31d5f3431ba5c058f47a19fb",
+   "source": "43bda24938a7489868f5a31957b4308d65909acf46667742647a9b28f8c6101e",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-earth-0073": {
+   "text": "3e1744c5477d9ae374532cd72b6bd05124f13b83e4db6cf9957d0069db2f8b17",
+   "revision": "1365822386",
+   "article": "88e4c4629784477b69c9b22b020e102ea768adba31d5f3431ba5c058f47a19fb",
+   "source": "43bda24938a7489868f5a31957b4308d65909acf46667742647a9b28f8c6101e",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "2023",
+     "quote": "gypsum flowers. Last updated: July 4, 2023 Park footer Contact Info Mailing Address:"
+    }
+   ]
+  },
+  "lf-geography-0002": {
+   "text": "ebb99f9c0da33e2aa574c5a5b59ad142f060136c1a5997cbb596fa4215233484",
+   "revision": "1392757218",
+   "article": "122c22336f3d9ea931ac22c5ba9d26454dfc779a99eeeecb9b731d796b19ba7c",
+   "source": "50a209f7fbab757a5211a35da5a55aca17ae680b8b5cd0e244e283c6260c943d",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1816",
+     "quote": "of a survey, carried out between 1816 and 1855 by the astronomer Friedrich"
+    },
+    {
+     "in": "1855",
+     "quote": "survey, carried out between 1816 and 1855 by the astronomer Friedrich Georg Wilhelm"
+    }
+   ]
+  },
+  "lf-geography-0003": {
+   "text": "3992b9271cd180153a4c125bf69d4668370cd81cc1f1b1e0d0938541a4b0418d",
+   "revision": "1392757218",
+   "article": "122c22336f3d9ea931ac22c5ba9d26454dfc779a99eeeecb9b731d796b19ba7c",
+   "source": "50a209f7fbab757a5211a35da5a55aca17ae680b8b5cd0e244e283c6260c943d",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-geography-0004": {
+   "text": "cc4a6e08d3c7a28bf99b0ea915aee4bab4fd2da50e6010e457fdef2bbb2b7d7b",
+   "revision": "1392757218",
+   "article": "122c22336f3d9ea931ac22c5ba9d26454dfc779a99eeeecb9b731d796b19ba7c",
+   "source": "50a209f7fbab757a5211a35da5a55aca17ae680b8b5cd0e244e283c6260c943d",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-geography-0005": {
+   "text": "d8fa50219702e275d7d93590a391c90f7e03f9bb922cdcb4475e36de6c227095",
+   "revision": "1392757218",
+   "article": "122c22336f3d9ea931ac22c5ba9d26454dfc779a99eeeecb9b731d796b19ba7c",
+   "source": "50a209f7fbab757a5211a35da5a55aca17ae680b8b5cd0e244e283c6260c943d",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-geography-0006": {
+   "text": "3eb8e2a293ae26fe655015b84608730ea0a937e935164bef2b909d50e7854f4b",
+   "revision": "1392757218",
+   "article": "122c22336f3d9ea931ac22c5ba9d26454dfc779a99eeeecb9b731d796b19ba7c",
+   "source": "50a209f7fbab757a5211a35da5a55aca17ae680b8b5cd0e244e283c6260c943d",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-history-0062": {
+   "text": "66c17474e7c6cd6776751dcb605bb815d79229c2f552c6fb7a3e1fc0198f8762",
+   "revision": "1391425847",
+   "article": "93c21524ac901c57a19232020c7ec1ca7f5962794c4d5435ea5b0115a7824af9",
+   "source": "4da91f9eaad71dc0f6b7d7432a638016736ec0ad09c3a22aa3de6e39e2a2bc4a",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-history-0063": {
+   "text": "dc40b3980076d11a9f8c2c580090b93cdb53be6489aa19f654eac9d993872eb1",
+   "revision": "1391118310",
+   "article": "eaf1eb232afe3ad17c575d4b85d12f8bc2a410944cd7306f473e53860d58a6d9",
+   "source": "4da91f9eaad71dc0f6b7d7432a638016736ec0ad09c3a22aa3de6e39e2a2bc4a",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-history-0064": {
+   "text": "8ffa015f4dab53c0f38ff2611c651512919c6dfbd42d38440e0ca560da0091ac",
+   "revision": "1392280646",
+   "article": "aa445254c383dacef21b4992e325ccfb002ed43cef0c06e699c983dd13bf3d46",
+   "source": "4da91f9eaad71dc0f6b7d7432a638016736ec0ad09c3a22aa3de6e39e2a2bc4a",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "15",
+     "quote": "the Ahu Tongariki , with its 15 moai . There are certain constant"
+    }
+   ]
+  },
+  "lf-history-0065": {
+   "text": "fef5e959c3489cba60de3d8b09a94c6326e9a643bacf2da4921b54cef69b6f4c",
+   "revision": "1392280646",
+   "article": "aa445254c383dacef21b4992e325ccfb002ed43cef0c06e699c983dd13bf3d46",
+   "source": "4da91f9eaad71dc0f6b7d7432a638016736ec0ad09c3a22aa3de6e39e2a2bc4a",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "54",
+     "quote": "located at the Rano Kau volcano. Fifty-four semi-subterranean stone-houses of elliptical floor plans"
+    }
+   ]
+  },
+  "lf-history-0066": {
+   "text": "6c679df8ab1370b9281e099f5708efb1079d9b6a7ce1e5f2c478546bb6ea9b66",
+   "revision": "1392280646",
+   "article": "aa445254c383dacef21b4992e325ccfb002ed43cef0c06e699c983dd13bf3d46",
+   "source": "4da91f9eaad71dc0f6b7d7432a638016736ec0ad09c3a22aa3de6e39e2a2bc4a",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "hundred",
+     "quote": "Nui to little more than a hundred. Currently, the island is inhabited by"
+    }
+   ]
+  },
+  "lf-history-0067": {
+   "text": "292fe6f1d74c8206969cd425fc28a0ce13e142fc0d8d081628c258826637556f",
+   "revision": "1389766802",
+   "article": "e2103f84f80791c8222e1d7c59a5015ca0474bd6fc7d39d95994a8822b171bd2",
+   "source": "e5a3891beaab05bc75708cc0f4945d76f02f64b447e40f3c67047c63eb4c4895",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-history-0068": {
+   "text": "542e09482de5ecc19f671396239ce9b473e77fc7c1764642a3fd0e52cde148a9",
+   "revision": "1391548249",
+   "article": "c52509b14ba1fb5586a27bf38d3f127c867f235ed397c2571e2957254f3441c0",
+   "source": "e5a3891beaab05bc75708cc0f4945d76f02f64b447e40f3c67047c63eb4c4895",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-history-0069": {
+   "text": "84a8b3ca135de3850cfe0a67a4c29ddf744ed6387a8346a61e181d5a314821e3",
+   "revision": "1391548249",
+   "article": "c52509b14ba1fb5586a27bf38d3f127c867f235ed397c2571e2957254f3441c0",
+   "source": "e5a3891beaab05bc75708cc0f4945d76f02f64b447e40f3c67047c63eb4c4895",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-history-0070": {
+   "text": "e0c268666a68c460a61e583f2a70058baf46eaf84ff360849f114597d74188c1",
+   "revision": "1391548249",
+   "article": "c52509b14ba1fb5586a27bf38d3f127c867f235ed397c2571e2957254f3441c0",
+   "source": "e5a3891beaab05bc75708cc0f4945d76f02f64b447e40f3c67047c63eb4c4895",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-history-0071": {
+   "text": "4568748cba3c4599f2ad50b86aae3f739edf95b827fc4008c48ee50187c45a6e",
+   "revision": "1391548249",
+   "article": "c52509b14ba1fb5586a27bf38d3f127c867f235ed397c2571e2957254f3441c0",
+   "source": "e5a3891beaab05bc75708cc0f4945d76f02f64b447e40f3c67047c63eb4c4895",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-history-0072": {
+   "text": "2f51a30c58f80af8774b7d6e64c94d02cc9600e9ad525527666a54768f698b0a",
+   "revision": "1392682295",
+   "article": "7f4cf75cde8d4246572efc8f179a985a08247644694e6c335c5e9da440d9a3e9",
+   "source": "c675e675a70c0c1a7e4f0122baeeac99debefaea7662128d8e79d0fceed43eac",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-history-0073": {
+   "text": "08b192ab2f420c1f9cf82b9ddfb315f2fefb20ef7479c72088e1098936604219",
+   "revision": "1392682295",
+   "article": "7f4cf75cde8d4246572efc8f179a985a08247644694e6c335c5e9da440d9a3e9",
+   "source": "c675e675a70c0c1a7e4f0122baeeac99debefaea7662128d8e79d0fceed43eac",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1450",
+     "quote": "its population exceeded 10,000 inhabitants. About 1450, the capital was abandoned because the"
+    }
+   ]
+  },
+  "lf-history-0074": {
+   "text": "9d63848b6eff178f8a19be51faa6b23dc6f0890e3b0cb32afcff53218dcfff9a",
+   "revision": "1392682295",
+   "article": "7f4cf75cde8d4246572efc8f179a985a08247644694e6c335c5e9da440d9a3e9",
+   "source": "c675e675a70c0c1a7e4f0122baeeac99debefaea7662128d8e79d0fceed43eac",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-history-0075": {
+   "text": "55a362846594e1278124ee85a8a95973c01bbc5585d1dd995ac3b695be9b9bb3",
+   "revision": "1392682295",
+   "article": "7f4cf75cde8d4246572efc8f179a985a08247644694e6c335c5e9da440d9a3e9",
+   "source": "c675e675a70c0c1a7e4f0122baeeac99debefaea7662128d8e79d0fceed43eac",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "Six",
+     "quote": "chiefs and the east enclosure, where six steatite upright posts topped with birds"
+    }
+   ]
+  },
+  "lf-history-0076": {
+   "text": "db4a60e51ea5602b7e416fd2e34a9ac6e073e6950ba6ab8f417c7112218a65fe",
+   "revision": "1392682295",
+   "article": "7f4cf75cde8d4246572efc8f179a985a08247644694e6c335c5e9da440d9a3e9",
+   "source": "c675e675a70c0c1a7e4f0122baeeac99debefaea7662128d8e79d0fceed43eac",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-history-0077": {
+   "text": "86eec01e09a1065e8f99c196d41611ec9b171c14f19ca6a8250e4b2f2a39b80e",
+   "revision": "1389784291",
+   "article": "2cfe58925215ae411a7c75c506f5806b359c2840c87577969b1a0a4d48b4dc41",
+   "source": "d89dd7b5a218e29c6eded6c7953c721e8ea97fc72f7cfda87d0d7f6276a405d7",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "two",
+     "quote": "of Jumana cover about 450 km 2 . These lines, which were scratched"
+    }
+   ]
+  },
+  "lf-history-0078": {
+   "text": "bae28b5814fe86d330c2aef61a7f358a3878afcfaa5a6c32da76583e96617aee",
+   "revision": "1389784291",
+   "article": "2cfe58925215ae411a7c75c506f5806b359c2840c87577969b1a0a4d48b4dc41",
+   "source": "d89dd7b5a218e29c6eded6c7953c721e8ea97fc72f7cfda87d0d7f6276a405d7",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-history-0079": {
+   "text": "b61edd62cbb6a805495fb418a2b4788000c417e09b247a30464f97485cef0916",
+   "revision": "1389784291",
+   "article": "2cfe58925215ae411a7c75c506f5806b359c2840c87577969b1a0a4d48b4dc41",
+   "source": "d89dd7b5a218e29c6eded6c7953c721e8ea97fc72f7cfda87d0d7f6276a405d7",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-history-0080": {
+   "text": "9d6521e8cdf395999d071f91a8d39b8002fdf9ea7cea3556494f7f362cc83459",
+   "revision": "1389784291",
+   "article": "2cfe58925215ae411a7c75c506f5806b359c2840c87577969b1a0a4d48b4dc41",
+   "source": "d89dd7b5a218e29c6eded6c7953c721e8ea97fc72f7cfda87d0d7f6276a405d7",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-history-0081": {
+   "text": "769ceeb7b6c69059b477f02de51e9fad2816be8abbcdd9b4bd7aaecfab9e5bfa",
+   "revision": "1389784291",
+   "article": "2cfe58925215ae411a7c75c506f5806b359c2840c87577969b1a0a4d48b4dc41",
+   "source": "d89dd7b5a218e29c6eded6c7953c721e8ea97fc72f7cfda87d0d7f6276a405d7",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-history-0082": {
+   "text": "698380eefca23fe84322fd93c854ed609bdfa1961649586d996e5c1293341b43",
+   "revision": "1392669346",
+   "article": "05c962635df927cb56d5edcce6c26fc6e828ef2e51375b9ea58bd862ba836bbc",
+   "source": "ccb0737f8365eb5f6ebaefb921436d617689cdc337dff2d9f0b262279cb958b1",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "73 miles",
+     "quote": "to Britain in AD 122. At 73 miles (80 Roman miles) long, it crossed"
+    },
+    {
+     "in": "300",
+     "quote": "of the Roman empire for nearly 300 years. It was built by the"
+    }
+   ]
+  },
+  "lf-history-0083": {
+   "text": "ffcf78bd0908cfbf62ef9226d0c844d9fad68a33d8bbceefeac7fce4de3dd665",
+   "revision": "1392669346",
+   "article": "05c962635df927cb56d5edcce6c26fc6e828ef2e51375b9ea58bd862ba836bbc",
+   "source": "ccb0737f8365eb5f6ebaefb921436d617689cdc337dff2d9f0b262279cb958b1",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "Two",
+     "quote": "a guarded gate every mile and two observation towers in between, and fronted"
+    }
+   ]
+  },
+  "lf-history-0084": {
+   "text": "d28c37b65bda667a29879cd654c3e09a38fc73829ad98bdfebec61fed3da75c9",
+   "revision": "1392669346",
+   "article": "05c962635df927cb56d5edcce6c26fc6e828ef2e51375b9ea58bd862ba836bbc",
+   "source": "ccb0737f8365eb5f6ebaefb921436d617689cdc337dff2d9f0b262279cb958b1",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "8",
+     "quote": "of the Wall was narrowed to 8 Roman feet (2.4 metres) or less"
+    }
+   ]
+  },
+  "lf-history-0085": {
+   "text": "9e137f2e9d417e9354b7c58c85f3189f43b137837b4b54f8731733a537ee0cf6",
+   "revision": "1392669346",
+   "article": "05c962635df927cb56d5edcce6c26fc6e828ef2e51375b9ea58bd862ba836bbc",
+   "source": "ccb0737f8365eb5f6ebaefb921436d617689cdc337dff2d9f0b262279cb958b1",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-history-0086": {
+   "text": "1a206b5c49dd35d86d925b39b9ff2296d0d3868766ef11199957a10362071768",
+   "revision": "1392669346",
+   "article": "05c962635df927cb56d5edcce6c26fc6e828ef2e51375b9ea58bd862ba836bbc",
+   "source": "ccb0737f8365eb5f6ebaefb921436d617689cdc337dff2d9f0b262279cb958b1",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-history-0087": {
+   "text": "f5debe2f7ad9663a125fb9bb63a0c2cbea02e3b4679494cefa119aa4f2d3812e",
+   "revision": "1389338031",
+   "article": "c48ef09820ae90e9eddb9751e08f8b287f54c9fd01439a0a083467255765efb6",
+   "source": "214b750ec14fa63c71cbd217cabee84ff1278e71c4ad99bf036c5fb53cfc7119",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "7",
+     "quote": "that Richard Henry Lee, on June 7, 1776, presented his resolution. There were"
+    },
+    {
+     "in": "1776",
+     "quote": "independence up to the summer of 1776 came in Philadelphia on June 7."
+    },
+    {
+     "in": "2",
+     "quote": "practiced hand, and finally, on August 2, the journal of the Continental Congress"
+    },
+    {
+     "in": "12",
+     "quote": "Resolution for independence was adopted by 12 of the 13 colonies, New York"
+    },
+    {
+     "in": "three",
+     "quote": "York abstaining. Congress then recessed for 3 weeks. The tone of the debate"
+    }
+   ]
+  },
+  "lf-history-0088": {
+   "text": "5aff7d99d288ee975472e878a4e8a3bded8a070cdefcc771333a647ce1234628",
+   "revision": "1388070385",
+   "article": "c82cc302eb7b25e9f3df3a0d1ff71c069d06972f4ef8c5786cb5653f89715875",
+   "source": "214b750ec14fa63c71cbd217cabee84ff1278e71c4ad99bf036c5fb53cfc7119",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1776",
+     "quote": "independence up to the summer of 1776 came in Philadelphia on June 7."
+    },
+    {
+     "in": "1823",
+     "quote": "southerner, Thomas Jefferson of Virginia. In 1823 Jefferson wrote that the other members"
+    },
+    {
+     "in": "five",
+     "quote": "Congress recessed, therefore, a Committee of Five was appointed to draft a statement"
+    }
+   ]
+  },
+  "lf-history-0089": {
+   "text": "b640537c90b6b46e71781d077c4e616b4a0802d6cb2c05f5c7c666f1c07dfbbf",
+   "revision": "1389338031",
+   "article": "c48ef09820ae90e9eddb9751e08f8b287f54c9fd01439a0a083467255765efb6",
+   "source": "214b750ec14fa63c71cbd217cabee84ff1278e71c4ad99bf036c5fb53cfc7119",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "4",
+     "quote": "that it was signed on July 4, 1776, by all the delegates in"
+    },
+    {
+     "in": "1776",
+     "quote": "it was signed on July 4, 1776, by all the delegates in attendance."
+    },
+    {
+     "in": "19",
+     "quote": "sign in spite of the July 19 order of Congress that the engrossed"
+    },
+    {
+     "in": "2",
+     "quote": "After the signing ceremony on August 2, 1776, the Declaration was most likely"
+    }
+   ]
+  },
+  "lf-history-0090": {
+   "text": "7187d708714232c6faba88aa6a45abef79da1f92c3669125711af04b03115b1d",
+   "revision": "1389338031",
+   "article": "c48ef09820ae90e9eddb9751e08f8b287f54c9fd01439a0a083467255765efb6",
+   "source": "214b750ec14fa63c71cbd217cabee84ff1278e71c4ad99bf036c5fb53cfc7119",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "4",
+     "quote": "on his busy night of July 4. There are 26 copies known to"
+    },
+    {
+     "in": "1776",
+     "quote": "independence up to the summer of 1776 came in Philadelphia on June 7."
+    }
+   ]
+  },
+  "lf-history-0091": {
+   "text": "3f2a5fad14281540213d06f4bab09e87f7f7f81e2fbe5c42b726769e0a0456b5",
+   "revision": "1389338031",
+   "article": "c48ef09820ae90e9eddb9751e08f8b287f54c9fd01439a0a083467255765efb6",
+   "source": "214b750ec14fa63c71cbd217cabee84ff1278e71c4ad99bf036c5fb53cfc7119",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-history-0092": {
+   "text": "b51bd82f9654faf2f61d1ba5211ff051a7952847c09ca11855a8cf8712992707",
+   "revision": "1311589323",
+   "article": "b6970053e4e4b9ef5203cea6f7bc865ecd7bb23e519a5c5b8d4fc2e5c88390be",
+   "source": "7af602a6c1448e854ffebbbdca857b36f79fc21358b8870c22a60d1af7064605",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1789",
+     "quote": "United States Lighthouse Service, founded in 1789. The Service was the first Public"
+    }
+   ]
+  },
+  "lf-history-0093": {
+   "text": "13bdbd0164d32d78db10970733cf8a9f69b013662374ee9b539559f79ae09a73",
+   "revision": "1311589323",
+   "article": "b6970053e4e4b9ef5203cea6f7bc865ecd7bb23e519a5c5b8d4fc2e5c88390be",
+   "source": "7af602a6c1448e854ffebbbdca857b36f79fc21358b8870c22a60d1af7064605",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-history-0094": {
+   "text": "3c286a0134accfb8bde0c2228e229d53dcd623824f09b5ca184db37410c95012",
+   "revision": "1311589323",
+   "article": "b6970053e4e4b9ef5203cea6f7bc865ecd7bb23e519a5c5b8d4fc2e5c88390be",
+   "source": "7af602a6c1448e854ffebbbdca857b36f79fc21358b8870c22a60d1af7064605",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-history-0095": {
+   "text": "845c6f03f921ee3120af9c559524b8c1ee516942ba74c4bef4f0c592a3b1fb12",
+   "revision": "1389901191",
+   "article": "9ecde2dea0a6a364f8e917d716682cb39f7d0fdbe08c346c659f686cd34a2f36",
+   "source": "7af602a6c1448e854ffebbbdca857b36f79fc21358b8870c22a60d1af7064605",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1880",
+     "quote": "African American, Richard Ethridge, appointed in 1880. The advent of automation gradually made"
+    }
+   ]
+  },
+  "lf-inventions-0055": {
+   "text": "796b1ae2a11224a2b7e51b48a565623929056431c3b80a22b54957820edee477",
+   "revision": "1376418307",
+   "article": "a7178966ebc29dbc82b9f662ab973f2d91f7ce0f39a0e61fa21b7925dba565a0",
+   "source": "b5c7e41ede5f23584c99e259e0d90d2ab9580f729eec43977e4e19cf0e1650b6",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-inventions-0056": {
+   "text": "678a44fd69a1df6d28191a1710683237ba91aa0b9594fd1a31eaa88f37889b25",
+   "revision": "1376418307",
+   "article": "a7178966ebc29dbc82b9f662ab973f2d91f7ce0f39a0e61fa21b7925dba565a0",
+   "source": "b5c7e41ede5f23584c99e259e0d90d2ab9580f729eec43977e4e19cf0e1650b6",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "19",
+     "quote": "superfluous polder water, embankments and dikes, 19 drainage mills, 3 pumping stations, 2"
+    }
+   ]
+  },
+  "lf-inventions-0057": {
+   "text": "fa0e40aeed57234d8b1d6d6d74366126fe91ce52a8c9efec863f376cc0ad84c3",
+   "revision": "1376418307",
+   "article": "a7178966ebc29dbc82b9f662ab973f2d91f7ce0f39a0e61fa21b7925dba565a0",
+   "source": "b5c7e41ede5f23584c99e259e0d90d2ab9580f729eec43977e4e19cf0e1650b6",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "Three",
+     "quote": "preserved mills can be divided into three categories: 8 round brick ground-sailers, 10"
+    },
+    {
+     "in": "Eight",
+     "quote": "can be divided into three categories: 8 round brick ground-sailers, 10 thatched octagonal"
+    },
+    {
+     "in": "ten",
+     "quote": "three categories: 8 round brick ground-sailers, 10 thatched octagonal smock mills, and one"
+    },
+    {
+     "in": "eight",
+     "quote": "can be divided into three categories: 8 round brick ground-sailers, 10 thatched octagonal"
+    }
+   ]
+  },
+  "lf-inventions-0058": {
+   "text": "d19e8f8dac64ed3277c25dde7cb3a24874dddf965f53ddbda46fe8d756f9ec9e",
+   "revision": "1376418307",
+   "article": "a7178966ebc29dbc82b9f662ab973f2d91f7ce0f39a0e61fa21b7925dba565a0",
+   "source": "b5c7e41ede5f23584c99e259e0d90d2ab9580f729eec43977e4e19cf0e1650b6",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1369",
+     "quote": "of De Nederwaard dating back to 1369 and that of De Overwaard to"
+    },
+    {
+     "in": "1365",
+     "quote": "and that of De Overwaard to 1365. Mill restoration, which commenced in 2008,"
+    }
+   ]
+  },
+  "lf-inventions-0059": {
+   "text": "0a6e72902fe72b3b96a380b9f63e8d19795e563d1e554c7b3543693e59837e57",
+   "revision": "1389723712",
+   "article": "7e7ed0387bfcc6ed808e1450a7616dcb18e98c24d9958d0f220bf1f14747147c",
+   "source": "e8c947348f8bc6111234ffddc1b86f8b2684768d1b5287f1078dffcf0643c9c0",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1822",
+     "quote": "improvements in lighthouse technology came in 1822 when a French physicist named Augustin"
+    },
+    {
+     "in": "20",
+     "quote": "lens, however, loses a maximum of 20% of its light. This concentrated light"
+    },
+    {
+     "in": "97",
+     "quote": "that an open flame loses nearly 97% of its light. A light with"
+    }
+   ]
+  },
+  "lf-inventions-0060": {
+   "text": "43ae29bd1b9a0cb2783a7adead70b019c14baab496264e456bda2d4f7ec3a554",
+   "revision": "1389723712",
+   "article": "7e7ed0387bfcc6ed808e1450a7616dcb18e98c24d9958d0f220bf1f14747147c",
+   "source": "e8c947348f8bc6111234ffddc1b86f8b2684768d1b5287f1078dffcf0643c9c0",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-inventions-0061": {
+   "text": "864448ea98de7ff4c1e088b477b11c490a3d1e9da29de679073a0b5dbe4d8b0f",
+   "revision": "1389723712",
+   "article": "7e7ed0387bfcc6ed808e1450a7616dcb18e98c24d9958d0f220bf1f14747147c",
+   "source": "e8c947348f8bc6111234ffddc1b86f8b2684768d1b5287f1078dffcf0643c9c0",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "12",
+     "quote": "beams could only be seen from 8-12 miles away. The light from a Fresnel"
+    },
+    {
+     "in": "twenty",
+     "quote": "light, its beam is visible over twenty miles out to sea. The sixth"
+    }
+   ]
+  },
+  "lf-inventions-0062": {
+   "text": "958dce594ced7a6d3b4328e938e65beccce832852bedc744e78a84e385a4772f",
+   "revision": "1389723712",
+   "article": "7e7ed0387bfcc6ed808e1450a7616dcb18e98c24d9958d0f220bf1f14747147c",
+   "source": "e8c947348f8bc6111234ffddc1b86f8b2684768d1b5287f1078dffcf0643c9c0",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1859",
+     "quote": "way to the Outer Banks. By 1859, almost all of the North Carolina’s"
+    }
+   ]
+  },
+  "lf-physics-0001": {
+   "text": "1a899ab37b2ec29028da3226fc59563fe961bf08d2fc71811360d32474cfe18e",
+   "revision": "1392114803",
+   "article": "0867bb8168d058c5b7bbe86ae455b8289e272dd5751313f0c99c73d778d2a9cd",
+   "source": "fa782b413fa30684e68c19576c5e168ff6f2d28c09971cbd3d9c66d79dfc9763",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1800",
+     "quote": "Troy Benesch DISCOVERY OF INFRARED In 1800, William Herschel conducted an experiment measuring"
+    }
+   ]
+  },
+  "lf-physics-0002": {
+   "text": "d759fb0b166deac156e7b21539c4bcbc6be0a45a5cd6aa2b2d7cca7dcddf300c",
+   "revision": "1392114803",
+   "article": "0867bb8168d058c5b7bbe86ae455b8289e272dd5751313f0c99c73d778d2a9cd",
+   "source": "fa782b413fa30684e68c19576c5e168ff6f2d28c09971cbd3d9c66d79dfc9763",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-physics-0003": {
+   "text": "9b1f25e22e3b3e5e41b853d5a1135f36d338ee5490cac5b6e6c38b4b7be0af45",
+   "revision": "1392114803",
+   "article": "0867bb8168d058c5b7bbe86ae455b8289e272dd5751313f0c99c73d778d2a9cd",
+   "source": "fa782b413fa30684e68c19576c5e168ff6f2d28c09971cbd3d9c66d79dfc9763",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-physics-0004": {
+   "text": "ef522b7e7cab07dc566ac8aac866487d7e508623cb1d0cd0c977675a82e45108",
+   "revision": "1392114803",
+   "article": "0867bb8168d058c5b7bbe86ae455b8289e272dd5751313f0c99c73d778d2a9cd",
+   "source": "fa782b413fa30684e68c19576c5e168ff6f2d28c09971cbd3d9c66d79dfc9763",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "2010",
+     "quote": "Directorate. \"Infrared Waves\" NASA Science . 2010. National Aeronautics and Space Administration. [insert"
+    }
+   ]
+  },
+  "lf-physics-0005": {
+   "text": "4f409f1f30ddcd24e0d389c4c5611308c1aecacc7178ac40985466af3b3f71d0",
+   "revision": "1385839625",
+   "article": "df9640b322c06219ea5926690f70099036b4625b90c995e528849871a21f0bd9",
+   "source": "fa782b413fa30684e68c19576c5e168ff6f2d28c09971cbd3d9c66d79dfc9763",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "2,300",
+     "quote": "telescope was able to detect nearly 2,300 planet-forming disks in theOrion nebula by"
+    }
+   ]
+  },
+  "lf-space-0072": {
+   "text": "53183587caad68672e73f03eaedb92d6fc7fc2fb81663eed3cd3924aefaa0e40",
+   "revision": "1392270801",
+   "article": "8683893b60e9bfb0d8ca95181fb4a4da2368f10d2392914375aa39926ba8066e",
+   "source": "7c84a7aeeef3cbc27d8414a584764ae5cf57e4fb5f6489bd9d9a4f0c8c88b7f4",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "224 miles",
+     "quote": "by winds measured as high as 224 mph (360 kph), we find another"
+    }
+   ]
+  },
+  "lf-space-0073": {
+   "text": "9a3ab3452fd71417dc4b1dfb61b8aa85420e7a5378ba178964fb4de084161409",
+   "revision": "1392270801",
+   "article": "8683893b60e9bfb0d8ca95181fb4a4da2368f10d2392914375aa39926ba8066e",
+   "source": "7c84a7aeeef3cbc27d8414a584764ae5cf57e4fb5f6489bd9d9a4f0c8c88b7f4",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-space-0074": {
+   "text": "1be00e74bf9a5d592e26a8bd09a9c988bc0f98921dce33f3dafc753f86f15e6d",
+   "revision": "1387870492",
+   "article": "7ee518430d5a38b0e9e74d1e441e5e35803d880935a7d3494489e2c248e033db",
+   "source": "7c84a7aeeef3cbc27d8414a584764ae5cf57e4fb5f6489bd9d9a4f0c8c88b7f4",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "2002",
+     "quote": "of solar system objects, wrote down “2002 VE,” and then misread his own"
+    }
+   ]
+  },
+  "lf-space-0075": {
+   "text": "1aa4376bbae66913925a37df0b397fcdc3be75318ca4057bf905591be75cd2f8",
+   "revision": "1392270801",
+   "article": "8683893b60e9bfb0d8ca95181fb4a4da2368f10d2392914375aa39926ba8066e",
+   "source": "7c84a7aeeef3cbc27d8414a584764ae5cf57e4fb5f6489bd9d9a4f0c8c88b7f4",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "2002",
+     "quote": "object was discovered on Nov. 11, 2002, by Brian Skiff at the Lowell"
+    },
+    {
+     "in": "7,000",
+     "quote": "companion to Venus for at least 7,000 years, and that Earth’s gravity helped"
+    }
+   ]
+  },
+  "lf-space-0076": {
+   "text": "98337969f8d01ea6e2ece259293a92595a81f17d5aada18316341437f525038c",
+   "revision": "1392270801",
+   "article": "8683893b60e9bfb0d8ca95181fb4a4da2368f10d2392914375aa39926ba8066e",
+   "source": "7c84a7aeeef3cbc27d8414a584764ae5cf57e4fb5f6489bd9d9a4f0c8c88b7f4",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "162 million miles",
+     "quote": "Earth is about 162 million miles (261 million kilometers). Mercury, the innermost planet, actually spends"
+    }
+   ]
+  },
+  "lf-space-0077": {
+   "text": "020bffc1e686638b25f7d41d88bfb93bf2061f62a576ac6355d17ac7a136aa39",
+   "revision": "1392671429",
+   "article": "3b45a4209fc442d208751b12b788789f8e845e657b36cf3b779611cb6392e498",
+   "source": "9871ba7b23b001f3269ab11709e5182925b42dfa8874124657c732585c4f9eae",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-space-0078": {
+   "text": "27f68633a5d59155e41cfdd27fbb5282389fddfeeadc51ee6bd55d7bfab8a6d5",
+   "revision": "1392671429",
+   "article": "3b45a4209fc442d208751b12b788789f8e845e657b36cf3b779611cb6392e498",
+   "source": "9871ba7b23b001f3269ab11709e5182925b42dfa8874124657c732585c4f9eae",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "30 million",
+     "quote": "comets can take as long as 30 million years to complete one trip around"
+    }
+   ]
+  },
+  "lf-space-0079": {
+   "text": "53b1d24b3fcf92139a9b0505f760a827c6b47ffd7243ce0815a043d0c3c25163",
+   "revision": "1392671429",
+   "article": "3b45a4209fc442d208751b12b788789f8e845e657b36cf3b779611cb6392e498",
+   "source": "9871ba7b23b001f3269ab11709e5182925b42dfa8874124657c732585c4f9eae",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "two",
+     "quote": "long, bright tail. Comets actually have two tails – a dust tail and"
+    }
+   ]
+  },
+  "lf-space-0080": {
+   "text": "d2808b35ac20615a64ecb8b627618cde499e19a914aa1d0cb5dd85ac18e1bba2",
+   "revision": "1392671429",
+   "article": "3b45a4209fc442d208751b12b788789f8e845e657b36cf3b779611cb6392e498",
+   "source": "9871ba7b23b001f3269ab11709e5182925b42dfa8874124657c732585c4f9eae",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "2",
+     "quote": "of the nucleus of Comet Wild 2 in January 2004, collecting cometary particles"
+    },
+    {
+     "in": "2004",
+     "quote": "of Comet Wild 2 in January 2004, collecting cometary particles and interstellar dust"
+    },
+    {
+     "in": "2006",
+     "quote": "a sample return to Earth in 2006. The photographs taken during this close"
+    }
+   ]
+  },
+  "lf-space-0081": {
+   "text": "51f9fba8d1e1f356092a22bf2653f266dfb179e237f2b8ebcc5542a58483e5cb",
+   "revision": "1392671429",
+   "article": "3b45a4209fc442d208751b12b788789f8e845e657b36cf3b779611cb6392e498",
+   "source": "9871ba7b23b001f3269ab11709e5182925b42dfa8874124657c732585c4f9eae",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "2005",
+     "quote": "spacecraft and an impactor. In July 2005, the impactor was released into the"
+    },
+    {
+     "in": "1",
+     "quote": "of the nucleus of comet Tempel 1 in a planned collision, which vaporized"
+    },
+    {
+     "in": "2011",
+     "quote": "returned to comet Tempel 1 in 2011, when the Stardust New Exploration of"
+    }
+   ]
+  },
+  "lf-space-0082": {
+   "text": "f531817342435640278e94fc60ece7b545c1a0e5af6a98938d680de0cbf1e992",
+   "revision": "1392505965",
+   "article": "47a4f7ddc4c84f4dd5431fa74305ff22b5729e7156ead289b5477f63d4624353",
+   "source": "8dfb12289eb790608f498a33b9135550b75580e1b7aa4acecf0ed9e5d09382a2",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "two",
+     "quote": "smaller but precisely timed pulls from two neighboring moons that orbit farther from"
+    }
+   ]
+  },
+  "lf-space-0083": {
+   "text": "9f5977d446a64917d24493609b5a641e5b796b151b680cec08029cd427273841",
+   "revision": "1392505965",
+   "article": "47a4f7ddc4c84f4dd5431fa74305ff22b5729e7156ead289b5477f63d4624353",
+   "source": "8dfb12289eb790608f498a33b9135550b75580e1b7aa4acecf0ed9e5d09382a2",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "330",
+     "quote": "and out) by as much as 330 feet (100 meters). Compare these tides"
+    },
+    {
+     "in": "60",
+     "quote": "low and high tides is only 60 feet (18 meters), and this is"
+    }
+   ]
+  },
+  "lf-space-0084": {
+   "text": "6a8a12d2e7dbdf1ab6620c36c78ea727cfdd683902efe93eda17142b657e08ce",
+   "revision": "1392505965",
+   "article": "47a4f7ddc4c84f4dd5431fa74305ff22b5729e7156ead289b5477f63d4624353",
+   "source": "8dfb12289eb790608f498a33b9135550b75580e1b7aa4acecf0ed9e5d09382a2",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "400,000",
+     "quote": "a electric generator. Io can develop 400,000 volts across itself and create an"
+    },
+    {
+     "in": "3 million",
+     "quote": "and create an electric current of 3 million amperes. This current takes the path"
+    }
+   ]
+  },
+  "lf-space-0085": {
+   "text": "c718e256dba6ec7c632be5628c008f89158d2291e67d8b7f5111572639a39e84",
+   "revision": "1392505965",
+   "article": "47a4f7ddc4c84f4dd5431fa74305ff22b5729e7156ead289b5477f63d4624353",
+   "source": "8dfb12289eb790608f498a33b9135550b75580e1b7aa4acecf0ed9e5d09382a2",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-space-0086": {
+   "text": "4cc8f0c7e67ad7735894dbb574173a4a27ee49d6946aee7c0e34b57a5abd5fc5",
+   "revision": "1392505965",
+   "article": "47a4f7ddc4c84f4dd5431fa74305ff22b5729e7156ead289b5477f63d4624353",
+   "source": "8dfb12289eb790608f498a33b9135550b75580e1b7aa4acecf0ed9e5d09382a2",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1610",
+     "quote": "Io was discovered on Jan. 8, 1610, by Galileo Galilei. The discovery, along"
+    },
+    {
+     "in": "four",
+     "quote": "than Earth. The discovery of the four Galilean satellites eventually led to the"
+    }
+   ]
+  },
+  "lf-space-0087": {
+   "text": "8691dc7755fc7d81701d1297001d50797365227ca5a0c25d55dae229d4911683",
+   "revision": "1391472656",
+   "article": "dc29ad89ba03ceb55a43f84164a82a8bd3d5ab075bb4d1f7b0f862024c6aa4ba",
+   "source": "661b1f72bee7bb76be5499a3ce47e72774a8250194fe645881d83456712e0fb4",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1301",
+     "quote": "Bondone who observed Halley's Comet in 1301 and depicted it as the star"
+    },
+    {
+     "in": "1986",
+     "quote": "kilometres from Earth. On 12 March 1986, the spacecraft's instruments first detected hydrogen"
+    }
+   ]
+  },
+  "lf-space-0088": {
+   "text": "71292943a071840e3c88f942fc33c54f9c98195eb11ef0c7f0720b34b8f4a0c0",
+   "revision": "1391472656",
+   "article": "dc29ad89ba03ceb55a43f84164a82a8bd3d5ab075bb4d1f7b0f862024c6aa4ba",
+   "source": "661b1f72bee7bb76be5499a3ce47e72774a8250194fe645881d83456712e0fb4",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "11",
+     "quote": "to crossing the Atlantic Ocean in 11 minutes!). At this speed, a 0.1"
+    },
+    {
+     "in": "23",
+     "quote": "shield consisted of two protective sheets, 23 centimetres apart. At the front was"
+    },
+    {
+     "in": "two",
+     "quote": "The spacecraft's dust shield consisted of two protective sheets, 23 centimetres apart. At"
+    }
+   ]
+  },
+  "lf-space-0089": {
+   "text": "ae0a06bd933198a436886331dbc70a8dfb707971e075182e4fd017acff1d4f47",
+   "revision": "1391472656",
+   "article": "dc29ad89ba03ceb55a43f84164a82a8bd3d5ab075bb4d1f7b0f862024c6aa4ba",
+   "source": "661b1f72bee7bb76be5499a3ce47e72774a8250194fe645881d83456712e0fb4",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1986",
+     "quote": "was ESA’s first deep-space mission. In 1986, it passed closest to the nucleus"
+    },
+    {
+     "in": "32",
+     "quote": "was still alive. Over the next 32 minutes, the sturdy spacecraft's thrusters stabilised"
+    }
+   ]
+  },
+  "lf-space-0090": {
+   "text": "2c1e4f2da7fe68b2e745967f7998001bb77cc2da098d62ef42a1ef02c0ae5a67",
+   "revision": "1391472656",
+   "article": "dc29ad89ba03ceb55a43f84164a82a8bd3d5ab075bb4d1f7b0f862024c6aa4ba",
+   "source": "661b1f72bee7bb76be5499a3ce47e72774a8250194fe645881d83456712e0fb4",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1986",
+     "quote": "was ESA’s first deep-space mission. In 1986, it passed closest to the nucleus"
+    },
+    {
+     "in": "three",
+     "quote": "1 metre in height. It contained three interior platforms: the top platform, a"
+    },
+    {
+     "in": "Two",
+     "quote": "antenna would detect the wake-up signal. Two hours later, a weak answer from"
+    }
+   ]
+  },
+  "lf-space-0091": {
+   "text": "10b15e587e9a30e653afbea00ce7b56e7fa32a5e5ea0381768cd2e33d2235ec1",
+   "revision": "1393269983",
+   "article": "ab50d2bc9bd993a558fcece692bc2e113b28b2f7c97b589eb0f6cc908d0b669d",
+   "source": "661b1f72bee7bb76be5499a3ce47e72774a8250194fe645881d83456712e0fb4",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1986",
+     "quote": "was ESA’s first deep-space mission. In 1986, it passed closest to the nucleus"
+    }
+   ]
+  }
+ }
+}

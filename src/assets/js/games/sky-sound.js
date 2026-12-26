@@ -54,7 +54,7 @@ export function createSkySound(set = "city", bus0 = () => null, chordNow = () =>
     bed = { out, f, os, stop() { const now = c.currentTime; out.gain.cancelScheduledValues(now); out.gain.setTargetAtTime(0.0001, now, 0.3); for (const [o] of os) o.stop(now + 1.6); s.stop(now + 1.6); } };
   }
   /* While the music plays, its own ground takes the place of most of this one. */
-  const UNDER = set === "city" ? 0.13 : 0.07;
+  const UNDER = set === "city" ? 0.11 : 0.07;
   /* Called as the round runs. Each call lets the ground sound for a little
      longer, so when the frames stop, for a pause or the end, it dies away. */
   function keep() {

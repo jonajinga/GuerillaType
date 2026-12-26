@@ -205,7 +205,7 @@ if (!B) {
 } else {
   console.log("\nC. served");
   {
-    const status = async (u) => { try { return (await fetch(B + u, { redirect: "manual" })).status; } catch { return 0; } };
+    const status = async (u) => { try { return (await fetch(B + u, { method: "HEAD", redirect: "manual" })).status; } catch { return 0; } };
     const answered = [];
     for (const s of DRAFT) {
       const a = await status(`/library/${s}/`), b = await status(`/data/books/${s}.json`), c = await status(`/data/books/${s}/index.json`);

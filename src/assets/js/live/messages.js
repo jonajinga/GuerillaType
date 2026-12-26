@@ -73,6 +73,9 @@ const lookRow = (v) => !!v && typeof v === "object" && exact(v, {
   handle: (x) => typeof x === "string" && x.length > 0 && x.length <= 40, pic: (x) => x === null || (typeof x === "string" && x.length <= 80),
   "worn?": (x) => Array.isArray(x) && x.length <= 24 && x.every((id) => typeof id === "string" && /^[a-z0-9-]{1,64}$/.test(id)),
   "flagCc?": (x) => typeof x === "string" && /^[a-z]{2}$/.test(x),
+  /* A person's body, the coat and the rest of their own character
+     (og/body-record.js reads it; here only its shape). */
+  "body?": (x) => typeof x === "string" && /^b[1-9]:[a-z0-9:-]{5,61}$/.test(x),
 });
 const resultRow = (v) => !!v && typeof v === "object" && exact(v, {
   n: (x) => isInt(x, 0, MAX_SEAT), place: (x) => isInt(x, 0, MAX_SEAT + 1), wpm: (x) => typeof x === "number" && x >= 0 && x < 1000,

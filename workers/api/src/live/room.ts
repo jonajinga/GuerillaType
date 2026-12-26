@@ -46,6 +46,8 @@ type Att = {
   role: Role; n: number;
   /* What the picture wears, ids joined by commas, and its country flag. */
   worn?: string; flag?: string;
+  /* The person's body, one short value (social/body.ts). */
+  body?: string;
   w: number; c: number; bad: number; phr: number;
 } & Person;
 type Phase = "lobby" | "countdown" | "racing" | "finished";
@@ -75,15 +77,18 @@ type Race = {
 const canWatch = (r: Race) => r.watch !== false;
 type Seat = {
   n: number; key: string; user: string; handle: string; pic: string | null; rank: number | null; guest: number;
-  worn?: string | null; flag?: string | null;
+  worn?: string | null; flag?: string | null; body?: string | null;
   token_hash: string; ready: number; away: number; racer: number; state: string; again: number;
   first_at: number | null; last_at: number | null; gone_at: number | null; wpm: number | null; acc: number | null; ms: number | null;
 };
-const SEAT = `SELECT s.*, l.worn AS worn, l.flag AS flag FROM seat s LEFT JOIN look l ON l.n = s.n`;
+const SEAT = `SELECT s.*, l.worn AS worn, l.flag AS flag, c.body AS body FROM seat s LEFT JOIN look l ON l.n = s.n LEFT JOIN coat c ON c.n = s.n`;
 export type SeatView = { n: number; handle: string; pic: string | null; rank: number | null; guest: boolean; ready: boolean; here: boolean; away: boolean };
 export type Joined = { code: string; kind: "duel" | "group"; cap: number; board: string; maker: string; watch?: boolean; now?: { seed: number; startsAt: number; onHour?: boolean } };
 
 const DONE_STATES = ["counted", "not counted", "did not finish"];
+
+/* The positions of a round a room keeps for a late watcher. */
+const HIST = 600;
 
 export class RaceRoom extends RoomBase<Att> {
   private raceCache: Race | null | undefined;
@@ -91,6 +96,13 @@ export class RaceRoom extends RoomBase<Att> {
      and the next ones come within half a second. */
   private pos = new Map<number, { i: number; ms: number; e: number }>();
   private lastP = new Map<number, number>();
+  /* Every position a racer sent this round, in order, in memory only (the
+     open track, open-track.ts): a person who comes to watch a race under
+     way is sent them all, so their page can draw the racer where they
+     were at any moment of their run, not only where they are now. At two
+     a second, HIST of them is five minutes; a room that slept has none,
+     and the watcher then gets the last position alone, as before. */
+  private hist = new Map<number, { i: number; ms: number; e: number }[]>();
   /* When this object woke: a last key it has forgotten is counted from here,
      so a room that slept never moves a racer for a pause it did not see. */
   private born = Date.now();
@@ -113,6 +125,9 @@ export class RaceRoom extends RoomBase<Att> {
     /* What each seat's picture wears, and its flag: a table beside the
        seats, so a room made before it needs no change to its own. */
     sql.exec(`CREATE TABLE IF NOT EXISTS look (n INTEGER PRIMARY KEY, worn TEXT, flag TEXT)`);
+    /* And its body, the coat and the rest of a person's own character
+       (social/body.ts), in a table of its own for the same reason. */
+    sql.exec(`CREATE TABLE IF NOT EXISTS coat (n INTEGER PRIMARY KEY, body TEXT)`);
     sql.exec(`CREATE TABLE IF NOT EXISTS mute (listener TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (listener, n))`);
     sql.exec(`CREATE TABLE IF NOT EXISTS hide (a INTEGER NOT NULL, b INTEGER NOT NULL, PRIMARY KEY (a, b))`);
   }
@@ -151,11 +166,21 @@ export class RaceRoom extends RoomBase<Att> {
      own, sent just before the room or the arrival it is about. A seat's
      row keeps its shape, since a page drops a message with a field it does
      not know, and a page from before this one drops only this message. */
-  private look(seats: Seat[]): { t: "look"; list: { handle: string; pic: string | null; worn?: string[]; flagCc?: string }[] } | null {
-    const list = seats.filter((s) => s.worn || s.flag).map((s) => ({
-      handle: s.handle, pic: s.pic, ...(s.worn ? { worn: s.worn.split(",") } : {}), ...(s.flag ? { flagCc: s.flag } : {}),
-    }));
-    return list.length ? { t: "look", list } : null;
+  private look(seats: Seat[]): Record<string, unknown>[] {
+    const row = (s: Seat) => ({ handle: s.handle, pic: s.pic, ...(s.worn ? { worn: s.worn.split(",") } : {}), ...(s.flag ? { flagCc: s.flag } : {}) });
+    const out: Record<string, unknown>[] = [];
+    const first = seats.filter((s) => s.worn || s.flag).map(row);
+    if (first.length) out.push({ t: "look", list: first });
+    /* A person's body, in a second message of the same kind: a page from
+       before it drops a message with a field it does not know, and so
+       keeps the first, with what is worn and the flag, as it had them. A
+       page that knows it reads the whole look from this one: a person is
+       drawn in a room as they are everywhere (the fault of December 26,
+       2026: a room showed plain heads, and a page that had learned a
+       person's coat elsewhere forgot it on the room's word). */
+    const second = seats.filter((s) => s.body).map((s) => ({ ...row(s), body: s.body }));
+    if (second.length) out.push({ t: "look", list: second });
+    return out;
   }
 
   /* To every socket but `except`, leaving out a seat that the viewer's seat
@@ -199,14 +224,17 @@ export class RaceRoom extends RoomBase<Att> {
 
   private async sendRoom(ws: WebSocket, att: Att) {
     const me = att.role === "seat" ? att.n : -1;
-    const look = this.look(this.seats().filter((s) => me < 0 || s.n === me || !this.hidden(me, s.n)));
-    if (look) send(ws, look);
+    for (const look of this.look(this.seats().filter((s) => me < 0 || s.n === me || !this.hidden(me, s.n)))) send(ws, look);
     send(ws, await this.roomFor(att));
     const r = this.race();
     /* A return mid-race: the positions the room last heard. */
     if (r && this.phase(r) === "racing") {
       for (const [n, p] of this.pos) {
         if (att.role === "seat" && n !== att.n && this.hidden(att.n, n)) continue;
+        /* A watcher gets the round so far, each as the position message
+           it was; the last of them is where the racer is. */
+        const past = att.role === "watch" ? this.hist.get(n) : undefined;
+        if (past && past.length) { for (const q of past) send(ws, { t: "p", n, ...q }); if (past[past.length - 1]!.ms === p.ms) continue; }
         send(ws, { t: "p", n, ...p });
       }
     }
@@ -291,6 +319,16 @@ export class RaceRoom extends RoomBase<Att> {
     return { open: true, state: "lobby", board: r.board, cap: r.cap, watch: canWatch(r), seats: this.seats().map((s) => ({ ...this.view(s), user: s.user || null })) };
   }
 
+  /* Whether a person is in this room now, in a race that has not ended,
+     and whether it may be watched (the open track, open-track.ts): the
+     room's own word, so nobody is said to be here who is not. */
+  async here(key: string): Promise<{ here: boolean; watch: boolean; state: string | null }> {
+    const r = this.race();
+    if (!r || r.state === "finished") return { here: false, watch: false, state: r ? this.phase(r) : null };
+    const s = this.seatByKey(key);
+    return { here: !!s && this.isHere(s.n) && !s.away, watch: canWatch(r), state: this.phase(r) };
+  }
+
   /* What the Worker needs to replay a seat's log: the race it is on, or
      null when this person has no run to send (not a racer, or the race is
      over or not started). */
@@ -347,9 +385,10 @@ export class RaceRoom extends RoomBase<Att> {
 
   protected isOpen() { return !!this.race(); }
   protected attOf(who: Person, header: (name: string) => string): Att {
-    const worn = header("X-Live-Worn"), flag = header("X-Live-Flag");
+    const worn = header("X-Live-Worn"), flag = header("X-Live-Flag"), body = header("X-Live-Body");
     return {
       role: "pending", n: -1, ...who, worn: /^[a-z0-9,-]{1,600}$/.test(worn) ? worn : "", flag: /^[a-z]{2}$/.test(flag) ? flag : "",
+      body: /^b[1-9]:[a-z0-9:-]{5,61}$/.test(body) ? body : "",
       w: 0, c: 0, bad: 0, phr: 0,
     };
   }
@@ -443,14 +482,14 @@ export class RaceRoom extends RoomBase<Att> {
       n, att.key, att.user, att.handle, att.pic, att.rank, att.guest ? 1 : 0, await sha256Hex(tok),
     );
     this.run(`INSERT OR REPLACE INTO look (n, worn, flag) VALUES (?, ?, ?)`, n, att.worn || null, att.flag || null);
+    this.run(`INSERT OR REPLACE INTO coat (n, body) VALUES (?, ?)`, n, att.body || null);
     const was = att.role;
     att.role = "seat"; att.n = n;
     ws.serializeAttachment(att);
     await this.hideBlocked(n, att.user);
     await this.sendRoom(ws, att);
     const s = this.seatByN(n)!;
-    const look = this.look([s]);
-    if (look) this.fanout(look, n, ws);
+    for (const look of this.look([s])) this.fanout(look, n, ws);
     this.fanout({ t: "seat", n, join: this.view(s) }, n, ws);
     if (was === "watch") this.announceWatching(ws);
     /* A Race now whose start is due begins a moment after this arrival
@@ -717,6 +756,7 @@ export class RaceRoom extends RoomBase<Att> {
     const round = r.round + 1;
     const raceId = `${r.code}.${round}`;
     this.pos.clear();
+    this.hist.clear();
     this.lastP.clear();
     this.run(`UPDATE seat SET racer = 0, state = 'watch', again = 0, first_at = NULL, last_at = NULL, wpm = NULL, acc = NULL, ms = NULL`);
     for (const n of racers) this.run(`UPDATE seat SET racer = 1, state = 'racing' WHERE n = ?`, n);
@@ -741,6 +781,8 @@ export class RaceRoom extends RoomBase<Att> {
     if (s.first_at == null) this.run(`UPDATE seat SET first_at = ? WHERE n = ?`, this.now(), s.n);
     this.lastP.set(s.n, this.now());
     this.pos.set(s.n, { i, ms, e });
+    const h = this.hist.get(s.n) || this.hist.set(s.n, []).get(s.n)!;
+    if (h.length < HIST) h.push({ i, ms, e });
     this.fanout({ t: "p", n: s.n, i, ms, e }, s.n, ws);
   }
 
@@ -926,6 +968,7 @@ export class RaceRoom extends RoomBase<Att> {
     this.makeTables();
     this.raceCache = undefined;
     this.pos.clear();
+    this.hist.clear();
   }
 
   /* The next moment the room must act without a message (B11, B14). */

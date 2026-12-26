@@ -369,3 +369,75 @@ html:not([data-signed-in]) .ev .mc-rows > [data-signed-in-only]:first-child + li
   html:not([data-signed-in]) .section-page[data-section-page="you"] > .you-head-signin{grid-column:1;justify-self:end;width:100%;max-width:26rem;margin:0 0 var(--space-4)}
   html:not([data-signed-in]) .section-page[data-section-page="you"]:has(> .you-head-signin) > .ev-find{grid-column:2;justify-self:start;width:100%;margin:0 0 var(--space-4)}
 }
+
+/* Your standing, first on Compete's page (src/menu.njk; pages/compete-stand.js;
+   plans/competing.md, release 3). A quiet card, as Rating's own is, and a
+   link to it. The page knows before its first paint whether the person had
+   a rating at the last visit and whether its line was drawn (data-stand,
+   "line" or "plain"), and keeps the card's room from then, so the menu
+   under it does not move when the answer comes. Its text starts where the
+   rows under it start. */
+.cp-stand{display:flex;flex-direction:column;gap:var(--space-1);margin:0 0 var(--space-4);padding:var(--space-4) .9rem;border-radius:16px;background:var(--bg-1);color:var(--fg-0);text-decoration:none;font-family:var(--font-sans)}
+.cp-stand[hidden]{display:none}
+[data-stand] > .cp-stand{--stand-figs:1.5rem;min-height:calc(3.9rem + var(--stand-figs) + 1.05 * clamp(2.75rem,2rem + 3vw,4rem))}
+[data-stand="line"] > .cp-stand{min-height:calc(7.4rem + var(--stand-figs) + 1.05 * clamp(2.75rem,2rem + 3vw,4rem))}
+/* On the narrowest phones today's gain and the league take a line each. */
+@media (max-width:359.98px){[data-stand] > .cp-stand{--stand-figs:3.25rem}}
+[data-stand] > .cp-stand[hidden]{display:flex;visibility:hidden}
+.cp-stand:hover{background:var(--bg-2)}
+.cp-stand__label{font-size:var(--fs-200);color:var(--fg-2);line-height:1.4}
+.cp-stand__row{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 var(--space-3)}
+.cp-stand__big{font-size:clamp(2.75rem,2rem + 3vw,4rem);font-weight:var(--fw-bold);letter-spacing:-.03em;line-height:1.05;font-variant-numeric:tabular-nums}
+.cp-stand__of{font-size:var(--fs-400);font-weight:var(--fw-semibold);color:var(--fg-1);font-variant-numeric:tabular-nums}
+.cp-stand__chart{position:relative;display:block;height:2.75rem;margin:var(--space-1) .3rem var(--space-1) 0}
+.cp-stand__chart[hidden]{display:none}
+.cp-stand__chart svg{display:block;width:100%;height:100%;overflow:visible}
+.cp-stand__ground{fill:color-mix(in srgb, var(--fg-0) 7%, transparent)}
+.cp-stand__base{stroke:color-mix(in srgb, var(--fg-0) 30%, transparent);stroke-width:1;stroke-dasharray:3 3}
+.cp-stand__path{stroke:var(--fg-0);stroke-width:2}
+.cp-stand__dot{position:absolute;right:0;top:0;width:.55rem;height:.55rem;margin:-.275rem -.275rem 0 0;border-radius:50%;background:var(--fg-0)}
+.cp-stand__figs{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-1) var(--space-5);margin-top:auto;font-size:var(--fs-200);font-variant-numeric:tabular-nums}
+.cp-stand__fig{display:inline-flex;align-items:center;gap:.4em}
+.cp-stand__fig[hidden],.cp-stand__move[hidden]{display:none}
+.cp-stand__fig .icon{width:1.1em;height:1.1em;flex:none;color:var(--fg-1)}
+.cp-stand__move{display:inline-flex}
+.cp-stand__name{color:var(--fg-2)}
+/* From 1024 px Compete's page is two columns, two thirds and one third,
+   for a person signed in and a visitor alike. Over: the standing card and
+   Play beside it; with no card, Play is the large card and the sign-in
+   line stands beside it. Under: On now on the left, its rows a width the
+   eye crosses easily, and Race, the leaderboards, and Everything in
+   Compete on the right, one below the other at one width. The right
+   column starts level with On now's first row. */
+@media (min-width:1024px){
+  [data-section-page="compete"]{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);grid-template-rows:auto auto auto auto auto 1fr;column-gap:var(--space-4);row-gap:var(--space-4)}
+  [data-section-page="compete"] > *{grid-column:1 / -1}
+  [data-section-page="compete"] > .mc,[data-section-page="compete"] > .mc > .mc-first{display:contents}
+  [data-section-page="compete"] .mc-first > *,[data-section-page="compete"] > .mc > *{grid-column:1 / -1}
+  [data-section-page="compete"] > .cp-stand{grid-column:1;grid-row:2;margin:0}
+  [data-section-page="compete"] .mc-first > .mc-lead{grid-column:1;grid-row:2;min-height:11rem;max-width:none;flex-direction:column;justify-content:center;gap:var(--space-3);text-align:center}
+  [data-section-page="compete"][data-stand] .mc-first > .mc-lead{grid-column:2;height:100%}
+  html[data-signed-in] [data-section-page="compete"]:not([data-stand]) .mc-first > .mc-lead{grid-column:1 / -1}
+  [data-section-page="compete"] .mc-lead .mc-lead__icon{width:64px;height:64px;border-radius:18px}
+  [data-section-page="compete"] .mc-lead .mc-lead__icon .icon{width:32px;height:32px}
+  [data-section-page="compete"] .mc-lead .mc-lead__label{font-size:var(--fs-600)}
+  [data-section-page="compete"] .mc-lead .mc-lead__go{display:none}
+  /* The triangle and the word stand in the middle of the card. */
+  [data-section-page="compete"] .mc-lead .mc-lead__text{flex:none}
+  [data-section-page="compete"] .mc-first > .mc-join{grid-column:2;grid-row:2;align-self:center;justify-self:start;margin:0}
+  [data-section-page="compete"] > .mc > .mc-groups{grid-column:1;grid-row:3 / span 4;align-content:start}
+  [data-section-page="compete"] .mc-first > .cf-race{grid-column:2;grid-row:3;margin-top:var(--cf-head)}
+  [data-section-page="compete"] > .mc > .cf-more{grid-column:2;grid-row:4}
+  [data-section-page="compete"] > .mc > .mc-all{grid-column:2;grid-row:5;max-width:none}
+  [data-section-page="compete"]{--cf-head:calc(.8125rem * 1.2 + .4rem)}
+}
+
+/* Compete's page (partials/compete/front.njk): the menu's own parts, fewer
+   of them. A row's value, the time a run has left, stands at its right as
+   on Everything in Compete. */
+.cf .mc-row__value{flex:none;margin-left:auto;padding-left:.75rem;color:var(--fg-2);font-size:.875rem;font-weight:var(--fw-regular);font-variant-numeric:tabular-nums;text-align:right}
+.cf .mc-row__value[hidden]{display:none}
+.cf .mc-row:has(.mc-row__value:not([hidden]))::after{margin-left:.6rem}
+.cf .cf-race,.cf .cf-more{margin:0}
+/* A row of On now has no icon, so the line over it starts at its words. */
+.cf li + li .cf-run::before{left:.9rem}

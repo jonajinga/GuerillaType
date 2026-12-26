@@ -1,7 +1,7 @@
 ---
 release: tba-sharp-fireworks
 date: 2026-12-26
-order: 1039
+order: 1066
 title: "Fireworks, as sharp as your screen"
 labels: [games]
 ---

@@ -8,7 +8,11 @@ Race now matches you by your [rating](/guide/rating/): your rating divided by th
 
 ### Recordings
 
-Each other seat is a recording: a run someone posted to a leaderboard, on the same text, by a typist whose rating is near yours, played back as it was typed, mistakes and all. Its row says **Recording**, with a clock icon, in the race and at the finish. Its speed in the race is the speed it had reached by then, so you never see where it ends until it gets there.
+Each other seat is a recording: a run someone posted to a leaderboard, on the same text, by a typist whose rating is near yours, played back as it was typed, mistakes and all. Its row says **Recording**, with a clock icon, in the race and at the finish. Its speed in the race is the speed it had reached by then, so you never see where it ends until it gets there. A race against recordings alone is headed **Race**. It says **Live** only when a person is in it.
+
+### A person who began just before you
+
+If someone near your speed pressed Race now in the 20 seconds before you, you get their text. They are on your track as they type, as far along as they were that long into their own run, and their row says **Here now, began earlier**. They do not see you in the race, since you have not typed that far yet. Each of you finishes on your own clock. If the other is still typing, your finish says your place so far, and the list fills in when they end. Turn off [Let others watch my races](/settings/profile-and-data/#privacy-live-watch) and nobody is put on your text, nor you on theirs.
 
 ### The finish
 

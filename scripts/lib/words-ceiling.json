@@ -1,6 +1,6 @@
 {
   "what": "The most words the interface may have, each different string once. Only goes down (scripts/check-words.mjs).",
-  "total": 66066,
+  "total": 65367,
   "raised": [
     {
       "area": "The whole interface",
