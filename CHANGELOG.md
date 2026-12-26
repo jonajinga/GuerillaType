@@ -2,6 +2,16 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 1027: six walks on the Moon (2026-12-26)
+
+- World by World: the Moon's own mode, six walks of ten lines (the owner, December 24, 2026): the seas, the craters, the mountains, the landing places, the poles, and the far side. Each line has a picture of its ground, and the light goes over it as the line is typed (`games/moon-walk.js`).
+- The pictures are ours, painted by `art/moon/make.mjs` from the heights that NASA's laser altimeter measured: the shadows are worked out, the tones are painted, and no photograph is used. They are on the data host (`assets/img/moon`, in `PICTURE_DIRS`), and are fetched one at a time, ahead of the line being typed. No view is nearer than nine degrees across, where the heights grow soft. The finer grid has a seam at longitude 0, which is mended, and the tracks of the craft are smoothed on level ground.
+- Every line was read again against its page by a reader who had not written it: none was wrong, and eleven were loose and are corrected (`art/worlds/sources.json`).
+
+## Release 1026: from the Sun to Pluto (2026-12-26)
+
+- World by World: the long way out, one story of twelve lines from the Sun to Pluto with the light, five and a half hours (plans/worlds.md). Each world comes up at the time the light reaches it, and then takes its place on a strip where every average distance is to scale (games/worlds-trip.js). It is the last story in the list, and has an achievement. Its lines were read again against their pages by a reader who had not written them.
+
 ## Release 1025: a story is kept under the layout it was typed on (2026-12-26)
 
 - `story/save-run.js` read the layout from the preferences, where it is never kept, so every picture story and unit of a subject was recorded as QWERTY. It reads the profile's settings, as the tests do. Runs kept before this stay as they were written, since what they were typed on is not known.
