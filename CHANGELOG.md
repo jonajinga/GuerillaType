@@ -22,6 +22,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - `GET /codes/<code>` (`live/codes.ts`): the kind, the maker's shown name, and who is in it, never an account's id or a guest's hash; `{ kind: null }` alike for a code that has ended, has started, or never was; nobody the asker has a block with is listed or named; and a race its maker closed to watching lists nobody, so no sentence of the privacy page changes. Another kind adds one function to `KINDS`. Three queries at most, and one call to the room. It has the limit the open duel's own read has, by account signed in and by network signed out, so codes cannot be tried by the thousand. A race's row serves only while its room is open, so the nightly sweep takes each one a day past its end (`sweepRaceCodes`); the race itself is in open_duels.
 - Not in this release: a visitor making a race, which comes next and is the first to write a row with no maker.
 - Worker tests hold the answer's shape, the block, the nothing, and both triggers; `live` holds the list on the page for a signed-out visitor, by codename, with one filled button.
+
 ## Release 980a: the keys have the letters of the words (2026-12-26)
 
 - A fault of release 980, found on the live site by the coordinating session: Russian, Ukrainian, and Greek words came over QWERTY, and the list of layouts did not offer theirs. Each game told the keyboard it needed a to z, whatever its words were.
