@@ -11,6 +11,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - An accent is typed by its plain letter in a game. A letter with no plain one to stand for it (ß, ł, œ, ı, æ, đ) lies under a press held on their base letter. A language with too many accents for that, Vietnamese, is typed with its plain letters.
 - The Paused card stands whole in a short arena: its buttons side by side, its name over them, and it scrolls where the keys are made very large. It was cut at the top at 320 by 568 and at 844 by 390, and lay over the layout's name and Close.
 - Gate: `touch-keyboard`, sections A and F: the letters of 40 languages, a race begun by touch in each, the other games in another alphabet, and the card at five sizes.
+## Release tba: Skyline Guard and Star Shooter as sharp as the screen (2026-12-26)
+
+- Both stages were at 2 pixels to the point and went to 1.5 after a slow spell, for good. They are on `games/scenery/sharp.js` now: the screen's own ratio, up to 3; every second frame one step down; then 2, in one frame of three; then 1.5; and back when the device is quick again. The kept pictures are shrunk from the large ones, which are kept.
+- A key is answered by the plate of its word alone, on a small canvas over the sheet for one frame (`createCap` in `scenery/flight.js`). The whole sheet used to be laid for each letter. It follows a frame later, or at once where there is no plate to show, as when a stone breaks at its last letter.
+- These two may have 4.2 million pixels in a sheet, where the rule's own limit is 3.4, since they had as many before.
+
 ## Release tba: Tug of War as sharp as the screen (2026-12-26)
 
 - `bout/tug-stage.js` had the bosses' old rule: 2 pixels to the point, down to 0.85 after a slow spell, for good. It is on `games/scenery/sharp.js` now: both its sheets at the screen's ratio, up to 3. One step down it draws every second frame; from the second step, where a slow device begins, the moving sheet is at 1.5 and drawn in one frame of three, and it comes back.

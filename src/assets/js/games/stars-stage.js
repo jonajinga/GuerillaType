@@ -6,11 +6,19 @@
    shaded for it as they turn.
 
    THREE SHIPS, each with a shape and a way to turn: the Dart snaps round, the
-   Beetle rolls past and comes back, and the Skiff swings wide and settles. */
+   Beetle rolls past and comes back, and the Skiff swings wide and settles.
+
+   HOW SHARP it is, and what a slow device gives up and has back, is
+   scenery/sharp.js: first every second frame, then 2 and one frame of three, and
+   at the last 1.5.
+   A key is answered by the plate of its stone alone, on a small canvas over
+   the sheet (createCap in scenery/flight.js), and the sheet follows in the next
+   frame, or comes at once where the stone is gone. */
 import { mulberry32 } from "../util/rng.js";
 import { css, mix, rgb } from "./scenery/light.js";
 import { poly } from "./scenery/kit.js";
-import { TAU, clamp, canvas, ease, createKeeper, createPieces, lay, plate, stone, drawStone, crack, drawCracks } from "./scenery/flight.js";
+import { TAU, clamp, canvas, ease, createCap, createKeeper, createPieces, lay, plate, stone, drawStone, crack, drawCracks } from "./scenery/flight.js";
+import { createSharp, quick } from "./scenery/sharp.js";
 import { paintPlace, ringAt, moon } from "./stars-place.js";
 
 export const KINDS = { stone: { c: "#c4a184", chip: "#c9a98c", glow: "#ffb27a" }, ice: { c: "#a9dcf6", chip: "#e2f6ff", glow: "#9fdcff" }, crystal: { c: "#b98cf0", chip: "#e6ccff", glow: "#c79bff" }, iron: { c: "#b9b0c6", chip: "#ffb765", glow: "#ff9448" } };
@@ -24,9 +32,10 @@ export const SHIPS = {
 };
 
 export function createStarsStage(box, { ship: shipId = "dart", reduced = false, lives: most = 0, figureOf = null, came = null, look = {} } = {}) {
-  const cv = document.createElement("canvas"); cv.className = "gx-stars__sky"; cv.setAttribute("aria-hidden", "true"); box.append(cv);
+  const cv = document.createElement("canvas"); cv.className = "gx-stars__sky"; cv.dataset.sharp = "near"; cv.setAttribute("aria-hidden", "true"); box.append(cv);
+  const sharp = createSharp({ gives: ["near"] }), cap = createCap(box); if (!quick()) sharp.begin(2);
   const g = cv.getContext("2d", { alpha: false }), rand = mulberry32(Math.floor(Math.random() * 2 ** 31)), bits = createPieces({ gravity: 0, most: 340 }), who = createKeeper(figureOf, { crop: "bust", came }), rocks = new Map(), PAD = 14;
-  let w = 0, h = 0, res = 1, first = 1, spare = 0, late = 0, mean = 0.016, back = null, L = null, moons = [], hauler = null, t = 0, S = 1, R = 30, spec = SHIPS[shipId];
+  let w = 0, h = 0, res = 1, first = 1, full = null, small = null, due = true, struck = false, beat = 0, owed = 0, back = null, L = null, moons = [], hauler = null, t = 0, S = 1, R = 30, spec = SHIPS[shipId];
   let turn = 0, spin = 0, want = 0, ox = 0, oy = 0, vx = 0, vy = 0, bolts = [], rings = [], waves = [], shield = most, shards = 0, charge = 0, kick = 0, mood = "calm", moodFor = 0, cough = 0, level = 0, hurt = 0, joy = 0, ended = null, glints = [], muzzle = 0, side = 1, leanX = 0, leanY = 0, fired = -9, shots = 0;
   const cx = () => w / 2 + ox, cy = () => h / 2 + oy, glintsKept = Array.from({ length: 90 }, () => ({ a: rand() * TAU, k: rand(), v: 0.012 + rand() * 0.02, s: 0.5 + rand() * 1.1 }));
 
@@ -47,34 +56,50 @@ export function createStarsStage(box, { ship: shipId = "dart", reduced = false, 
 
   const api = {
     get shipR() { return R; }, kindOf, get flying() { return bolts.length + bits.count + waves.length + rings.filter((b) => !b.still).length; }, colors(k) { look = k; },
-    resize(nw, nh) { if (!nw || !nh) return; w = nw; h = nh; spare = late = 0; const dpr = Math.min(2, window.devicePixelRatio || 1); res = dpr * w * h > 3.4e6 ? Math.max(1, Math.sqrt(3.4e6 / (w * h))) : dpr; cv.width = Math.round(w * res); cv.height = Math.round(h * res); S = Math.min(w, h) / 720; R = clamp(Math.min(w, h) / 13.5, 32, 54); const W = w + PAD * 2, H = h + PAD * 2; back = canvas(W * res, H * res); const q = back.getContext("2d", { alpha: false }); q.scale(res, res); L = paintPlace(q, W, H, res); L = { ...L, x: L.x - PAD, y: L.y - PAD }; moons = [{ cv: moon(26, 4, "#cdbfb4"), s: clamp(L.R * 0.1, 9, 26), k: 1.5, v: 0.035, at: 0.9 }, { cv: moon(26, 11, "#a9c0d8"), s: clamp(L.R * 0.055, 5, 15), k: 1.12, v: 0.062, at: 3.8 }, { cv: moon(150, 21, "#b9b0c4"), s: clamp(Math.min(w, h) * 0.075, 26, 74), fixed: [0.83, 0.2] }]; for (const m of moons) { const c = canvas(m.s * 2.2 * res, m.s * 2.2 * res), o = c.getContext("2d"); o.imageSmoothingQuality = "high"; o.drawImage(m.cv, 0, 0, c.width, c.height); if (m.fixed) { o.fillStyle = "rgba(38,26,84,.5)"; o.beginPath(); o.arc(c.width / 2, c.height / 2, m.s * res, 0, TAU); o.fill(); } m.cv = c; } paintHauler(); rounds.clear(); who.warm(["calm", "determined", "grin", "surprised", "tired", "proud"], R * 1.3 * (first = res)); },
+    resize(nw, nh) { if (!nw || !nh) return; w = nw; h = nh; res = sharp.of("", w, h, { most: sharp.level > 1 ? 2 : 3, budget: 4.2e6 }); S = Math.min(w, h) / 720; R = clamp(Math.min(w, h) / 13.5, 32, 54); const W = w + PAD * 2, H = h + PAD * 2; back = canvas(W * res, H * res); const q = back.getContext("2d", { alpha: false }); q.scale(res, res); L = paintPlace(q, W, H, res); L = { ...L, x: L.x - PAD, y: L.y - PAD }; moons = [{ cv: moon(26, 4, "#cdbfb4"), s: clamp(L.R * 0.1, 9, 26), k: 1.5, v: 0.035, at: 0.9 }, { cv: moon(26, 11, "#a9c0d8"), s: clamp(L.R * 0.055, 5, 15), k: 1.12, v: 0.062, at: 3.8 }, { cv: moon(150, 21, "#b9b0c4"), s: clamp(Math.min(w, h) * 0.075, 26, 74), fixed: [0.83, 0.2] }]; for (const m of moons) { const c = canvas(m.s * 2.2 * res, m.s * 2.2 * res), o = c.getContext("2d"); o.imageSmoothingQuality = "high"; o.drawImage(m.cv, 0, 0, c.width, c.height); if (m.fixed) { o.fillStyle = "rgba(38,26,84,.5)"; o.beginPath(); o.arc(c.width / 2, c.height / 2, m.s * res, 0, TAU); o.fill(); } m.cv = c; } paintHauler(); who.warm(["calm", "determined", "grin", "surprised", "tired", "proud"], R * 1.3 * (first = res)); full = { res, back, hauler, moons }; small = null; fit(); },
     setShip(id) { shipId = id; spec = SHIPS[id] || SHIPS.dart; },
     aim(x, y) { want = Math.atan2(y - h / 2, x - w / 2) + Math.PI / 2; want -= Math.round((want - turn) / TAU) * TAU; if (reduced) turn = want; },
     /* A right key: a bolt, the ship thrown back by it, a chip off the stone. */
     shot(o, x, y, done, of) {
+      struck = true;
       const f = rockOf(o); mood = "determined"; moodFor = 1.5; charge = done / of; const a = Math.atan2(y - h / 2, x - w / 2); f.pa = a; if (f.kind !== "stone" || f.cracks.length < 5) f.cracks.push(crack(rand, a + Math.PI - f.rot + (rand() - 0.5) * 0.9)); f.hurt = 1; if (reduced) return;
       const last = done === of; side = -side; /* Fast typing is one long push, not a shake: each shot throws the ship less, and shines less, the sooner it follows the last. */ const apart = (t - fired) / 0.22, shine = clamp((apart - 0.25) * 1.2, last ? 0.4 : 0.14, 1), push = clamp(apart, 0.12, 1) * (last ? 110 : 60), guns = level >= 3 ? 3 : level >= 2 ? 2 : 1, turnOf = apart < 2 ? shots++ % guns : -1; /* the guns fire together only when the typing is slow, and take turns otherwise, so that no line is lit again and again */ fired = t; vx -= Math.cos(a) * push; vy -= Math.sin(a) * push; muzzle = Math.max(muzzle, shine); f.push = Math.min(1.6, f.push + (last ? 0 : 0.7 * shine)); f.spin += (rand() - 0.5) * 1.2 * shine;
       for (let i = 0; i < guns; i++) { if (turnOf >= 0 && i !== turnOf) continue; const off = (guns === 1 ? side * 0.22 : (i - (guns - 1) / 2) * 0.55) * R; bolts.push({ a, off, x, y, age: 0, life: 0.11, last, shine }); }
       for (let i = 0; i < 4; i++) { const q = a + Math.PI + (rand() - 0.5) * 1.5, v = (70 + rand() * 120) * clamp(S, 0.6, 1.2); bits.spark({ x: x - Math.cos(a) * o.r * 0.8, y: y - Math.sin(a) * o.r * 0.8, vx: Math.cos(q) * v, vy: Math.sin(q) * v, c: f.k.chip, w: 2.2, life: 0.4 + rand() * 0.3, drag: 1 }); }
     },
-    broke(o, x, y, fs) { const f = rockOf(o); rocks.delete(o.id); charge = 0; breakUp(f, x, y, o.r, o.text, fs, Math.atan2(y - h / 2, x - w / 2)); if (o.p > 0.7) { joy = 1.2; mood = "grin"; moodFor = 1.4; } },
-    wrong() { cough = 1; charge = 0; mood = "surprised"; moodFor = 0.7; if (reduced) return; const a = turn - Math.PI / 2; for (let i = 0; i < 4; i++) bits.puff({ x: cx() + Math.cos(a) * R, y: cy() + Math.sin(a) * R, vx: Math.cos(a) * 40 + (rand() - 0.5) * 30, vy: Math.sin(a) * 40 + (rand() - 0.5) * 30, r: 3, grow: 15, a: 0.36, life: 0.7, c: [170, 166, 186] }); },
-    calm() { charge = 0; },
+    broke(o, x, y, fs) { struck = true; const f = rockOf(o); rocks.delete(o.id); charge = 0; breakUp(f, x, y, o.r, o.text, fs, Math.atan2(y - h / 2, x - w / 2)); if (o.p > 0.7) { joy = 1.2; mood = "grin"; moodFor = 1.4; } },
+    wrong() { struck = true; cough = 1; charge = 0; mood = "surprised"; moodFor = 0.7; if (reduced) return; const a = turn - Math.PI / 2; for (let i = 0; i < 4; i++) bits.puff({ x: cx() + Math.cos(a) * R, y: cy() + Math.sin(a) * R, vx: Math.cos(a) * 40 + (rand() - 0.5) * 30, vy: Math.sin(a) * 40 + (rand() - 0.5) * 30, r: 3, grow: 15, a: 0.36, life: 0.7, c: [170, 166, 186] }); },
+    /* A letter was taken back: the plate shows it in the next frame. */
+    show() { struck = true; },
+    calm() { struck = true; charge = 0; },
     hit(o, x, y, left) { const f = rockOf(o), a = Math.atan2(y - h / 2, x - w / 2); rocks.delete(o.id); charge = 0; hurt = 1; mood = "surprised"; moodFor = 1.6; shield = left; waves.push({ x: w / 2, y: h / 2, r: R * 1.1, to: R * 3, age: 0, life: 0.8, c: "#ff9a8a", w: 4, arc: a }); if (reduced) return; vx -= Math.cos(a) * 190; vy -= Math.sin(a) * 190; spin += (rand() < 0.5 ? -1 : 1) * 1.8; f.stone.faces.forEach((q) => { const d = a + (rand() - 0.5) * 2.2, v = 50 + rand() * 150; bits.shard({ x, y, vx: Math.cos(d) * v, vy: Math.sin(d) * v, rot: rand() * 6, vr: (rand() - 0.5) * 9, pts: q.p.map(([m, n]) => [(m - q.cx) * o.r, (n - q.cy) * o.r]), c: css(mix(f.k.c, "#2a2038", 0.3 + rand() * 0.4)), life: 1.1, drag: 0.6, g: 0 }); }); for (let i = 0; i < 26; i++) { const d = a + (rand() - 0.5) * 2, v = 60 + rand() * 210; bits.spark({ x, y, vx: Math.cos(d) * v, vy: Math.sin(d) * v, c: rand() < 0.5 ? "#a8dcff" : "#ffd0a0", w: 2.4, life: 0.5 + rand() * 0.5, drag: 1.4 }); } },
     streak(c) { level = c >= 20 ? 3 : c >= 10 ? 2 : c >= 5 ? 1 : 0; },
     /* The end: the stones broken become new bright grains of the rings, and the
        ship flies on, or drifts until a light comes for it. */
     end({ won, count }) { ended = { won, t: 0, count: Math.min(90, count) }; rocks.clear(); charge = 0; mood = won ? "proud" : "tired"; moodFor = 99; for (let i = 0; i < ended.count; i++) { const a = 0.02 + rand() * 1.8, k = 0.08 + rand() * 0.88; glints.push({ x: w / 2 + (rand() - 0.5) * w * 0.7, y: h / 2 + (rand() - 0.5) * h * 0.7, a, k, wait: reduced ? 0 : 0.2 + i * (2 / Math.max(14, ended.count)), age: reduced ? 9 : 0 }); } if (won) want = turn + (((0.95 - turn) % TAU) + TAU * 1.5) % TAU - Math.PI; },
-    get ended() { return ended; }, get spare() { return spare; }, draw(dt, view) { t += dt; dt = Math.min(dt, 0.25); step(dt); paint(dt, view); }, remove() { cv.remove(); },
+    get ended() { return ended; }, get spare() { return sharp.level; },
+    draw(dt, view = {}) {
+      t += dt; dt = Math.min(dt, 0.25); step(dt); owed += dt; beat = (beat + 1) % (Math.min(2, sharp.level) + 1);
+      if (dt && !window.__ttFullShow) {
+        if (struck) { struck = false; due = true; const o = (view.rocks || []).find((q) => q.on); if (o) { cap.show(o, look, view.fs, shakeOf(o)); return; } }
+        if (beat && !due) return;
+      }
+      beat = 0; due = struck = false; paint(owed, view); owed = 0; cap.hide();
+    },
+    remove() { cv.remove(); cap.remove(); },
   };
   function paintHauler() { const s = clamp(S, 0.6, 1.3) * 1.2, k = s * res; hauler = canvas(30 * k, 6 * k); const c = hauler.getContext("2d"); c.scale(k, k); c.translate(1, 1); c.fillStyle = "#3b3a5e"; c.beginPath(); c.roundRect(0, 0, 13, 3.6, 1.4); c.fill(); c.fillStyle = "#9d9ac4"; c.fillRect(1, 0, 11, 1); c.fillStyle = "#ffd98a"; c.fillRect(1.4, 1.6, 1.4, 1.2); const gr = c.createLinearGradient(13, 0, 27, 0); gr.addColorStop(0, "rgba(140,200,255,.75)"); gr.addColorStop(1, "rgba(140,200,255,0)"); c.fillStyle = gr; c.fillRect(13, 1.1, 14, 1.4); }
-  /* Under 51 frames a second for a second, by a running mean, and the stage has
-     three quarters as many points each way, as Skyline Guard's has. Each kept
-     picture is made smaller from itself, not painted. */
-  function pace(dt) { if (dt <= 0 || spare) return; mean += (dt - mean) * 0.06; late = mean > 0.0195 ? late + dt : Math.max(0, late - dt); if (late > 1 && res > 1.5) coarser(); }
-  function coarser() { const k = 1.5 / res, less = (img, alpha = true) => { const c = canvas(img.width * k, img.height * k); c.getContext("2d", { alpha }).drawImage(img, 0, 0, c.width, c.height); return c; }; spare = 1; res = 1.5; cv.width = Math.round(w * res); cv.height = Math.round(h * res); back = less(back, false); hauler = less(hauler); for (const m of moons) m.cv = less(m.cv); rounds.clear(); }
+  /* The sheet, and the kept pictures it is laid from, by how quick the machine
+     has shown itself. The small are made from the large, which are kept, to
+     come back to. */
+  function fit() {
+    due = true; const to = Math.min(full.res, sharp.of("near", w, h, { budget: 4.2e6 })); let v = full;
+    if (to < full.res) v = small = small && small.res === to ? small : (() => { const k = to / full.res, less = (img, alpha = true) => { const c = canvas(img.width * k, img.height * k); c.getContext("2d", { alpha }).drawImage(img, 0, 0, c.width, c.height); return c; }; return { res: to, back: less(full.back, false), hauler: less(full.hauler), moons: full.moons.map((m) => ({ ...m, cv: less(m.cv) })) }; })();
+    ({ res, back, hauler, moons } = v); rounds.clear(); const a = Math.round(w * res), b = Math.round(h * res); if (cv.width !== a || cv.height !== b) { cv.width = a; cv.height = b; }
+  }
+  const shakeOf = (o) => (o.on && cough > 0 && !reduced ? Math.sin(t * 60) * cough * 3 : 0);
   function step(dt) {
-    pace(dt); bits.step(dt); if (!reduced) { const q = Math.max(3, Math.ceil(dt * 180)); /* a spring stepped far flies apart */ for (let i = 0; i < q; i++) { const d = dt / q, sp = spec; spin = clamp(spin + ((want - turn) * sp.spring - spin * sp.damp) * d, -2.8, 2.8); if (ended && !ended.won) spin = 0.35; turn += spin * d; vx += (-ox * 210 - vx * 15) * d; vy += (-oy * 210 - vy * 15) * d; ox += vx * d; oy += vy * d; } }
+    if (full && sharp.pace(dt)) fit(); bits.step(dt); if (!reduced) { const q = Math.max(3, Math.ceil(dt * 180)); /* a spring stepped far flies apart */ for (let i = 0; i < q; i++) { const d = dt / q, sp = spec; spin = clamp(spin + ((want - turn) * sp.spring - spin * sp.damp) * d, -2.8, 2.8); if (ended && !ended.won) spin = 0.35; turn += spin * d; vx += (-ox * 210 - vx * 15) * d; vy += (-oy * 210 - vy * 15) * d; ox += vx * d; oy += vy * d; } }
     muzzle = Math.max(0, muzzle - dt * 9); cough = Math.max(0, cough - dt * 3); hurt = Math.max(0, hurt - dt * 0.7); joy = Math.max(0, joy - dt); moodFor -= dt; if (moodFor < 0) mood = "calm"; for (const list of [bolts, rings, waves]) for (const b of list) b.age += dt; bolts = bolts.filter((b) => b.age < b.life); rings = rings.filter((b) => b.age < b.life); waves = waves.filter((b) => b.age < b.life); if (ended) { ended.t += dt; for (const q of glints) if ((q.wait -= dt) < 0) q.age += dt; }
   }
 
@@ -147,7 +172,7 @@ export function createStarsStage(box, { ship: shipId = "dart", reduced = false, 
     for (const r of rings) { g.strokeStyle = css(rgb(r.c), 1 - r.age / r.life); g.lineWidth = 3; g.beginPath(); g.arc(r.x, r.y, r.r, 0, TAU); g.stroke(); }
     ship(dt); bits.over(g, { font: look.font, fs });
     if (glints.length) { g.globalCompositeOperation = "lighter"; for (const q of glints) { if (!q.age) continue; const p = ease(q.age / 1.1), [rx, ry] = ringAt(L, q.a + Math.max(0, q.age - 1.1) * 0.03, q.k), x = q.x + (rx - q.x) * p, y = q.y + (ry - q.y) * p - Math.sin(p * Math.PI) * 40, r = 13 * clamp(R / 50, 0.6, 1.3) * (0.55 + 0.45 * p), gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, "rgba(255,244,214,.9)"); gr.addColorStop(0.22, "rgba(255,214,150,.34)"); gr.addColorStop(1, "rgba(255,190,120,0)"); g.fillStyle = gr; g.globalAlpha = 0.16 + 0.84 * p ** 8; g.fillRect(x - r, y - r, r * 2, r * 2); } g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; }
-    for (const pass of [false, true]) for (const o of list) if (!!o.on === pass) plate(g, o.box, o.text, o.typed, o.on, look, { fs, shake: o.on && cough > 0 && !reduced ? Math.sin(t * 60) * cough * 3 : 0 });
+    for (const pass of [false, true]) for (const o of list) if (!!o.on === pass) plate(g, o.box, o.text, o.typed, o.on, look, { fs, shake: shakeOf(o) });
   }
   return api;
 }
