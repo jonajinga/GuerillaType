@@ -2,6 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 1007: achievements, the coach, and the course's stages, in fewer words (2026-12-26)
+
+- About 530 words out of the interface, which stood at 66,125 on the train. What an achievement asks was said in many ways ("Spend ten hours actively typing", "Type for 10 hours total"); one condition has one sentence now, so a translator meets it once. No condition changed. The asides after a speed ("Almost no one gets here") are gone, since the names say as much.
+- The words gate no longer counts what a script hands to the page's styles or a canvas, a transform, a gradient, a font, or a row of lengths. That takes 76 words off the count, which are not among the 530.
+
 ## Release 1006: a way back after a shuffle, and a set keeps the whole look (2026-12-26)
 
 - Release 5 of `plans/avatar-engine.md`, decided by the coordinating session in the owner's place. On a branch from the colors.

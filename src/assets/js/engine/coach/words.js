@@ -121,12 +121,12 @@ export function mixUps({ items, pairs }) {
 
 /* What each kind of mistake is called in a sentence, and its usual cause. */
 const KIND_WORDS = {
-  next: { name: "Keys beside the right one", what: "a key beside the right one", cause: "which usually means a slip of aim" },
-  missed: { name: "Letters left out", what: "letters left out", cause: "which usually means your eyes are ahead of your hands" },
-  extra: { name: "Letters added", what: "a letter added", cause: "which usually means a finger strays onto the next key" },
-  swapped: { name: "Swapped letters", what: "swapped letters", cause: "which usually means your hands run ahead of your eyes" },
-  doubled: { name: "Doubled letters", what: "one letter typed twice", cause: "which usually means a key is held a beat too long" },
-  case: { name: "Capitals", what: "a capital missed or added", cause: "which usually means Shift is the trouble" },
+  next: { name: "Keys beside the right one", what: "a key beside the right one", cause: "usually a slip of aim" },
+  missed: { name: "Letters left out", what: "letters left out", cause: "usually eyes ahead of the hands" },
+  extra: { name: "Letters added", what: "a letter added", cause: "usually a finger straying onto the next key" },
+  swapped: { name: "Swapped letters", what: "swapped letters", cause: "usually hands ahead of the eyes" },
+  doubled: { name: "Doubled letters", what: "one letter typed twice", cause: "usually a key held too long" },
+  case: { name: "Capitals", what: "a capital missed or added", cause: "usually Shift" },
 };
 export const kindWords = KIND_WORDS;
 
@@ -172,7 +172,7 @@ export function noticeLate({ cost, notice, fix, runs, unit }) {
   const secs = (ms) => `${(Math.round(ms / 100) / 10).toFixed(1)} s`;
   return {
     title: "You notice mistakes late",
-    sub: `They cost you ${rateText(cost, unit)} a run, and you take longer to see one than to fix it.`,
+    sub: `They cost you ${rateText(cost, unit)} a run, and take longer to see than to fix.`,
     facts: [["Noticing, a run", secs(notice)], ["Fixing, a run", secs(fix)], ["Cost, a run", rateText(cost, unit)], ["Runs counted", String(runs)]],
     go: "Start a 60-second test",
     stats: "Mistakes in Stats",
@@ -211,7 +211,7 @@ export function hesitation({ keys, own }) {
 export function unsteady({ steady = 60, cons, runs }) {
   return {
     title: "Your speed swings from word to word",
-    sub: `Your consistency averages ${whole(cons)}%, and steadier typing is faster typing.`,
+    sub: `Your consistency averages ${whole(cons)}%, and steadier is faster.`,
     facts: [["Consistency", `${whole(cons)}%`], ["Runs counted", String(runs)]],
     go: "Practice your slow words",
     stats: "Trend in Stats",
@@ -222,7 +222,7 @@ export function unsteady({ steady = 60, cons, runs }) {
 export function plateau({ line = [], wpm, weeks, runs, costs, target, unit }) {
   return {
     title: `Your speed has held at ${sp(wpm, unit)} for ${weeks} weeks`,
-    sub: costs ? "Fewer mistakes is the surest way past it." : "Short sprints and one longer test now and then can move it.",
+    sub: costs ? "Fewer mistakes is the surest way past it." : "Short sprints and a longer test can move it.",
     facts: [["Usual speed", sp(wpm, unit)], ["Weeks flat", String(weeks)], ["Runs in that time", String(runs)]],
     go: costs ? `Start a 60-second test at ${target}%` : "Start a 30-second test",
     stats: "Trend in Stats",
@@ -234,7 +234,7 @@ export function rising({ line = [], perWeek, weeks, unit }) {
   const rate = rateText(perWeek, unit);
   return {
     title: "Your speed is rising",
-    sub: `It has gone up about ${rate} a week over the last ${weeks} weeks.`,
+    sub: `Up about ${rate} a week over ${weeks} weeks.`,
     facts: [["Change a week", `up ${rate}`], ["Weeks measured", String(weeks)]],
     go: null,
     stats: "Trend in Stats",
@@ -246,7 +246,7 @@ export function slipping({ line = [], perWeek, weeks, unit }) {
   const rate = rateText(perWeek, unit);
   return {
     title: "Your speed has eased",
-    sub: `It has come down about ${rate} a week over the last ${weeks} weeks, and short runs most days bring it back.`,
+    sub: `Down about ${rate} a week over ${weeks} weeks: short runs most days bring it back.`,
     facts: [["Change a week", `down ${rate}`], ["Weeks measured", String(weeks)]],
     go: null,
     stats: "Trend in Stats",
@@ -268,7 +268,7 @@ export function shortRuns({ median, share, runs }) {
 export function fewDays({ last14 = [], d14, d28, minutes7 }) {
   return {
     title: `You typed on ${d14} of the last 14 days`,
-    sub: "A few minutes on most days does more than one long sitting.",
+    sub: "A few minutes most days beats one long sitting.",
     facts: [["Days in the last 14", `${d14} of 14`], ["Days in the last 28", `${d28} of 28`], ["Minutes in the last 7 days", String(whole(minutes7))]],
     go: "Start a 60-second test",
     stats: "Calendar in Stats",
@@ -304,7 +304,7 @@ export function fatigue({ quarters = [], first, last, pct, minutes, runs, unit }
 export function reviewDue({ count, num, id }) {
   return {
     title: `${count} ${plural(count, "lesson is", "lessons are")} waiting for a second try`,
-    sub: `Lesson ${num} is the first, and a pass there clears it.`,
+    sub: `Start with lesson ${num}: a pass there clears it.`,
     facts: [["Lessons waiting", String(count)], ["First in the course", `Lesson ${num}`]],
     go: `Review lesson ${num}`,
     stats: "Lessons in Stats",
@@ -501,9 +501,9 @@ export function lastWeekWords(outcome, unit = "wpm") {
 export function altWords(step) {
   if (!step || !step.alt) return "";
   const keys = step.measure && Array.isArray(step.measure.keys) ? step.measure.keys : [];
-  if (step.id === "adaptive") return `Two weeks of drills did not move ${list(keys)}. This week they come in adaptive practice.`;
-  if (step.id === "test-30") return "Two weeks of 60-second tests did not move your accuracy. This week the tests are 30 seconds.";
-  if (step.id === "test-60") return "Two weeks of sprints did not move your speed. This week you test for 60 seconds.";
+  if (step.id === "adaptive") return `Drills did not move ${list(keys)}. This week, adaptive practice.`;
+  if (step.id === "test-30") return "60-second tests did not move your accuracy. This week, 30 seconds.";
+  if (step.id === "test-60") return "Sprints did not move your speed. This week, 60 seconds.";
   return "";
 }
 
