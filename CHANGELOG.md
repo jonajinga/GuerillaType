@@ -2,6 +2,10 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: the Constitution, in How laws are made (2026-12-26)
+
+- The Constitution and its amendments, for age 11 and up (art/stories/constitution.mjs, art/subjects/laws-constitution.mjs). An old book is never cut: a change is one more page sewn in at the back, and one page's way is followed from Congress to the states and into the book. None of the first ten amendments is quoted by itself. Slavery has a line of its own, and its picture is a page and nothing else (notes/boards/stories/unit-constitution.md).
+
 ## Release tba: a third unit of How laws are made (2026-12-26)
 
 - The three branches, for age 11 and up (art/stories/branches.mjs, art/subjects/laws-branches.mjs). A mast on a hill is held upright by three ropes, one for each branch, and a check is a rope drawn tight. Each of the three houses stands in front in its turn, so that none reads as the chief. It says only what the Constitution says outright, and one decision of 1803 (notes/boards/stories/unit-three-branches.md).
