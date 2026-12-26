@@ -77,7 +77,7 @@ async function play(what) {
     for (; t < 3; ) {
       t += 1 / 60; for (const f of frames.splice(0)) f(t * 1000);
       if (again) continue;
-      for (const c of document.querySelectorAll("#stage canvas")) x.drawImage(c, 0, 0, cw, ch);
+      for (const c of document.querySelectorAll("#stage canvas")) if (c.style.visibility !== "hidden") x.drawImage(c, 0, 0, cw, ch);
       counts[0].see(x.getImageData(0, 0, cw, ch).data, t);
     }
     t = 0; counts.length = again ? 0 : 1; frames.length = 0; g.start();
@@ -98,7 +98,7 @@ async function play(what) {
       }
       if (!watch) { watched = false; continue; }
       if (!watched) { watched = true; counts.push(Fw.counter(cw, ch, z)); }
-      n++; for (const c of document.querySelectorAll("#stage canvas")) { x.globalAlpha = calm ? shown(c) : 1; x.drawImage(c, 0, 0, cw, ch); } x.globalAlpha = 1;
+      n++; for (const c of document.querySelectorAll("#stage canvas")) if (c.style.visibility !== "hidden") { x.globalAlpha = calm ? shown(c) : 1; x.drawImage(c, 0, 0, cw, ch); } x.globalAlpha = 1;
       counts.at(-1).see(x.getImageData(0, 0, cw, ch).data, t);
       if (n % 120 === 0) await new Promise((r) => real(r));
     }
