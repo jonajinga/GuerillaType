@@ -6,7 +6,7 @@ The typing test on the [home page](/) and on the [practice page](/practice/) is 
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-{% guideShot "practice", "phone", "The typing test on a phone: the line Tap to type, lines of words to type, and a New here? button.", "The typing test on a phone." %}
+{% guideShot "practice", "phone", "The typing test on a phone: lines of words to type, a New here? button, and the site's keyboard with the next key marked.", "The typing test on a phone." %}
 {% endguideTab %}
 {% guideTab "On a computer" %}
 {% guideShot "practice", "computer", "The typing test on a computer: the mode bar with Time, the lengths 15, 30, 60 and 120 seconds, Custom, Options and a pin, then lines of words to type.", "The typing test on a computer." %}

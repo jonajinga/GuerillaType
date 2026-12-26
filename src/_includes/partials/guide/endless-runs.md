@@ -6,7 +6,7 @@ An endless run is a sequence you type for as long as you can keep it right: the 
 
 {% guideTab "On a phone" %}
 
-{% guideShot "pi-run", "phone", "Pi on a phone: the mode button reads Pi, Shown, the live count reads 0 digits and 0:00, and three lines of pi's digits in groups of ten, with an End the run button below.", "Pi on a phone, before the first key." %}
+{% guideShot "pi-run", "phone", "Pi on a phone: the live count reads 0 digits and 0:00, with three lines of pi's digits in groups of ten, an End the run button, and the site's keyboard open at its numbers.", "Pi on a phone, before the first key." %}
 
 {% endguideTab %}
 
