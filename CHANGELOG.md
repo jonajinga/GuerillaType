@@ -8,7 +8,6 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The way of making them changed on the way (plans/facts.md): the reader no longer rewrites a fact but cuts or drops it, and a last reader checks every fact that was changed.
 - A year with BC or AD takes no comma. `voice` knows such a year, and tries the rule on eleven sentences.
 
-## Two mends from the look at releases 995 to 1008 (2026-12-26)
 ## Release 1046: the road in a race (2026-12-26)
 
 - RC3 of plans/racing.md. A live race takes the painted road of Typing Race, above the text: your car, the land going by at your own speed, and every other racer on the same road in their own character, in a car the color of their mark. It is silent; sounds are the next release.
