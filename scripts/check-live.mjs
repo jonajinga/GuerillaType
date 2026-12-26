@@ -2046,22 +2046,23 @@ async function browserHalf() {
             await pW.waitForSelector("#od-who:not([hidden]) li", { timeout: 15000 });
             const whoW = await pW.evaluate(() => ({ rows: [...document.querySelectorAll("#od-who li")].map((x) => x.innerText.replace(/\s+/g, " ").trim()), join: document.getElementById("od-join").checkVisibility() }));
             chk(whoW.rows.length === 1 && whoW.rows[0].includes(tokV.handle) && /Guest/.test(whoW.rows[0]) && whoW.join, "the page behind its link shows the visitor who made it, as a guest, with Join the race", JSON.stringify(whoW));
+            await pV.click("#tt-lr-open-watch");
+            await pV.waitForTimeout(400);
             await pW.click("#od-join");
             const began = await Promise.all([pV, pW].map((p) => p.waitForFunction(() => { const st = document.getElementById("tt-stage"); return !!st && !st.hidden && document.querySelectorAll("#tt-text .tt-char").length > 0; }, null, { timeout: 40000 }).then(() => true, () => false)));
             chk(began.every(Boolean), "a second visitor joins in one press, and the race starts by itself for both", JSON.stringify(began));
-            await ctxW.close();
-            /* Never a dead end: a visitor's race that has closed offers Race
-               now, not a duel that does not exist. */
-            const mk2 = await apiCall(pV, "POST", "/live/guest-make", {});
+            /* Never a dead end: a visitor's race that has closed to
+               somebody offers Race now, not a duel that does not exist.
+               The race under way was closed to watching in its lobby, so
+               a visitor from outside gets the closed room. */
             const ctxX = await newCtx();
             const pX = await ctxX.newPage();
             watchErrors("X", pX);
-            await pX.goto(`${BASE}/practice/?live=${mk2.body.code}`, { waitUntil: "load" });
-            await pX.waitForSelector("#tt-lr-leave", { timeout: 20000 });
-            await pX.click("#tt-lr-leave");
-            const leftX = await pX.waitForSelector("#tt-lr-recorded", { timeout: 15000 }).then(() => pX.evaluate(() => ({ href: document.getElementById("tt-lr-recorded").getAttribute("href"), word: document.getElementById("tt-lr-recorded").textContent, body: document.body.innerText })), () => null);
-            chk(!!leftX && leftX.href === "/race/#now" && leftX.word === "Race now" && !/recording|duel/i.test(leftX.body.split("Race now")[0].slice(-200)), "a visitor's race that a person has left offers Race now, and no recorded duel", JSON.stringify(leftX && { href: leftX.href, word: leftX.word }));
+            await pX.goto(`${BASE}/practice/?live=${mv.code}`, { waitUntil: "load" });
+            const leftX = await pX.waitForSelector("#tt-lr-recorded", { timeout: 20000 }).then(() => pX.evaluate(() => ({ title: document.getElementById("tt-lr-title").textContent, href: document.getElementById("tt-lr-recorded").getAttribute("href"), word: document.getElementById("tt-lr-recorded").textContent, body: (document.getElementById("tt-lr-note-line") || {}).textContent || "" })), () => null);
+            chk(!!leftX && leftX.title === "This race is not open to watch" && leftX.href === "/race/#now" && leftX.word === "Race now" && leftX.body === "", "a visitor's race that is closed to somebody offers Race now, and no recorded duel", JSON.stringify(leftX));
             await ctxX.close();
+            await ctxW.close();
             await ctxV.close();
           }
           /* Race now without an account (RR7): the Race page's one button,
