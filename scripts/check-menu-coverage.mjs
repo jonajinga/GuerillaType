@@ -1539,7 +1539,7 @@ chk(wrongRows.length === 0, "G. the rows of Practice, Training, Browse, Together
   /* A child's place is made from Families, and once there is one, your
      picture's menu opens with it (picture-menu.njk). */
   if (site.accounts.enabled) chk(/href="\/who\/"/.test(readFileSync(resolve("src/families.njk"), "utf8")) && /data-kids-only><a class="pm-row" href="\/who\/"/.test(readFileSync(resolve("src/_includes/partials/nav/picture-menu.njk"), "utf8")), "G. Who is typing? is a row of Families, and of your picture's menu once a child's place is made");
-  const PAST_FOUR = ["fireworks", "fire", "starbystar", "worldbyworld", "crew", "comingtolight"];
+  const PAST_FOUR = ["fireworks", "fire", "starbystar", "worldbyworld", "offtheearth", "crew", "comingtolight"];
   const quiet = panelItems.filter((i) => i.searchOnly).map((i) => i.href);
   chk(JSON.stringify(quiet) === JSON.stringify(site.accounts.enabled ? [...want.slice(2).map((g) => g.url), ...VIA_TOGETHER] : want.filter((g) => PAST_FOUR.includes(g.id)).map((g) => g.url)), "G. the only items kept off a section's page are Compete's games after the first two, and Play's past the fourth of a block, which All games holds (release 385), the three kinds of group, which Together holds, and Who is typing?, which Families does", quiet.join(" "));
   chk(want.every((g) => inPlay.includes(g.url)) && JSON.stringify(gamesRows) === JSON.stringify([...want.map((g) => g.title), "All games"]) && !inPlay.includes("/you/missions/") && inPlay.includes("/games/") && !panelItems.some((i) => i.section === "learn" && (i.href === "/games/" || games.some((g) => g.url === i.href))),

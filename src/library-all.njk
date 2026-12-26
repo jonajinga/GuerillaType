@@ -14,6 +14,7 @@ eleventyComputed:
 {% import "partials/time.njk" as time %}
 {% import "partials/apple.njk" as apple %}
 {% import "partials/cover.njk" as covers %}
+{% import "partials/list-pager.njk" as lp %}
 {# Every book, a hundred to a page (the front is src/library.njk). A calm
    list (the owner's request of 1 November 2026): one row per book, the
    title linked to the book, a quiet line with the author, year, genre
@@ -57,17 +58,7 @@ eleventyComputed:
 </div>
 </div>
 
-{% if pagination.pages.length > 1 %}
-<nav class="lib-pager" id="library-pager" aria-label="Pages of the library">
-  {% if pagination.href.previous %}<a class="btn" href="{{ pagination.href.previous }}" rel="prev">{% inlineSvg "chevron-left" %}<span>Previous</span></a>{% endif %}
-  <ol class="lib-pager__list">
-    {% for href in pagination.hrefs %}
-    <li>{% if loop.index0 == pagination.pageNumber %}<span class="lib-pager__here" aria-current="page">{{ loop.index }}</span>{% else %}<a href="{{ href }}">{{ loop.index }}</a>{% endif %}</li>
-    {% endfor %}
-  </ol>
-  {% if pagination.href.next %}<a class="btn" href="{{ pagination.href.next }}" rel="next"><span>Next</span>{% inlineSvg "chevron-right" %}</a>{% endif %}
-</nav>
-{% endif %}
+{{ lp.pager("library-pager", pagination.hrefs, pagination.pageNumber, "Pages of the library", false) }}
 
 {# The list of every book is asked for at once, before the page's
    scripts arrive; pages/library-boot.js waits for it. #}

@@ -1,5 +1,16 @@
 [
   {
+    "slug": "if-i-may",
+    "title": "If I May",
+    "author": "A. A. Milne",
+    "year": "1920",
+    "pubYear": 1920,
+    "genre": "essay",
+    "chapterCount": 41,
+    "paragraphCount": 826,
+    "charCount": 245996
+  },
+  {
     "slug": "the-house-at-pooh-corner",
     "title": "The House at Pooh Corner",
     "author": "A. A. Milne",
@@ -757,6 +768,28 @@
     "charCount": 401374
   },
   {
+    "slug": "the-malay-archipelago-1",
+    "title": "The Malay Archipelago, Volume 1",
+    "author": "Alfred Russel Wallace",
+    "year": "1869",
+    "pubYear": 1869,
+    "genre": "travel",
+    "chapterCount": 21,
+    "paragraphCount": 1779,
+    "charCount": 638728
+  },
+  {
+    "slug": "the-malay-archipelago-2",
+    "title": "The Malay Archipelago, Volume 2",
+    "author": "Alfred Russel Wallace",
+    "year": "1869",
+    "pubYear": 1869,
+    "genre": "travel",
+    "chapterCount": 20,
+    "paragraphCount": 1720,
+    "charCount": 616675
+  },
+  {
     "slug": "idylls-of-the-king",
     "title": "Idylls of the King",
     "author": "Alfred, Lord Tennyson",
@@ -809,6 +842,17 @@
     }
   },
   {
+    "slug": "the-colour-of-life",
+    "title": "The Colour of Life",
+    "author": "Alice Meynell",
+    "year": "1896",
+    "pubYear": 1896,
+    "genre": "essay",
+    "chapterCount": 14,
+    "paragraphCount": 313,
+    "charCount": 107629
+  },
+  {
     "slug": "artists-wives",
     "title": "Artists’ Wives",
     "author": "Alphonse Daudet",
@@ -829,6 +873,17 @@
     "chapterCount": 68,
     "paragraphCount": 1659,
     "charCount": 445908
+  },
+  {
+    "slug": "fantastic-fables",
+    "title": "Fantastic Fables",
+    "author": "Ambrose Bierce",
+    "year": "1899",
+    "pubYear": 1899,
+    "genre": "fables",
+    "chapterCount": 183,
+    "paragraphCount": 1052,
+    "charCount": 150143
   },
   {
     "slug": "in-the-midst-of-life",
@@ -913,7 +968,7 @@
     "author": "Anatole France",
     "year": "1890",
     "pubYear": 1890,
-    "genre": "philosophy",
+    "genre": "fiction",
     "chapterCount": 4,
     "paragraphCount": 1209,
     "charCount": 288949
@@ -1269,7 +1324,7 @@
     "author": "Ann Radcliffe",
     "year": "1794",
     "pubYear": 1794,
-    "genre": "fiction",
+    "genre": "gothic",
     "chapterCount": 57,
     "paragraphCount": 5537,
     "charCount": 1667096
@@ -1951,7 +2006,7 @@
     "author": "Apsley Cherry-Garrard",
     "year": "1922",
     "pubYear": 1922,
-    "genre": "autobiography",
+    "genre": "travel",
     "chapterCount": 29,
     "paragraphCount": 3702,
     "charCount": 1175046
@@ -1966,6 +2021,17 @@
     "chapterCount": 48,
     "paragraphCount": 1006,
     "charCount": 419902
+  },
+  {
+    "slug": "the-fairy-land-of-science",
+    "title": "The Fairy-Land of Science",
+    "author": "Arabella B. Buckley",
+    "year": "1879",
+    "pubYear": 1879,
+    "genre": "science",
+    "chapterCount": 10,
+    "paragraphCount": 921,
+    "charCount": 320611
   },
   {
     "slug": "a-day-at-a-time",
@@ -2551,6 +2617,17 @@
     "charCount": 776923
   },
   {
+    "slug": "obiter-dicta",
+    "title": "Obiter Dicta",
+    "author": "Augustine Birrell",
+    "year": "1884",
+    "pubYear": 1884,
+    "genre": "essay",
+    "chapterCount": 8,
+    "paragraphCount": 594,
+    "charCount": 190738
+  },
+  {
     "slug": "the-city-of-god",
     "title": "The City of God",
     "author": "Augustine of Hippo",
@@ -3109,6 +3186,17 @@
     "charCount": 475732
   },
   {
+    "slug": "the-lair-of-the-white-worm",
+    "title": "The Lair of the White Worm",
+    "author": "Bram Stoker",
+    "year": "1911",
+    "pubYear": 1911,
+    "genre": "gothic",
+    "chapterCount": 28,
+    "paragraphCount": 1211,
+    "charCount": 301694
+  },
+  {
     "slug": "selected-stories-harte",
     "title": "Selected Stories",
     "author": "Bret Harte",
@@ -3217,6 +3305,17 @@
     "chapterCount": 7,
     "paragraphCount": 763,
     "charCount": 248835
+  },
+  {
+    "slug": "astronomy-for-amateurs",
+    "title": "Astronomy for Amateurs",
+    "author": "Camille Flammarion",
+    "year": "1903",
+    "pubYear": 1903,
+    "genre": "science",
+    "chapterCount": 13,
+    "paragraphCount": 1341,
+    "charCount": 362618
   },
   {
     "slug": "omega",
@@ -3515,10 +3614,21 @@
     "author": "Charles Darwin",
     "year": "1872",
     "pubYear": 1872,
-    "genre": "nonfiction",
+    "genre": "science",
     "chapterCount": 15,
     "paragraphCount": 1522,
     "charCount": 574033
+  },
+  {
+    "slug": "the-formation-of-vegetable-mould",
+    "title": "The Formation of Vegetable Mould Through the Action of Worms",
+    "author": "Charles Darwin",
+    "year": "1881",
+    "pubYear": 1881,
+    "genre": "science",
+    "chapterCount": 8,
+    "paragraphCount": 926,
+    "charCount": 324461
   },
   {
     "slug": "origin-of-species",
@@ -3537,7 +3647,7 @@
     "author": "Charles Darwin",
     "year": "1839",
     "pubYear": 1839,
-    "genre": "nonfiction",
+    "genre": "science",
     "chapterCount": 21,
     "paragraphCount": 2982,
     "charCount": 1123410
@@ -3695,6 +3805,17 @@
     "chapterCount": 67,
     "paragraphCount": 9408,
     "charCount": 1785454
+  },
+  {
+    "slug": "pictures-from-italy",
+    "title": "Pictures from Italy",
+    "author": "Charles Dickens",
+    "year": "1846",
+    "pubYear": 1846,
+    "genre": "travel",
+    "chapterCount": 12,
+    "paragraphCount": 1163,
+    "charCount": 409708
   },
   {
     "slug": "the-mystery-of-edwin-drood",
@@ -4025,6 +4146,17 @@
     "chapterCount": 17,
     "paragraphCount": 574,
     "charCount": 69416
+  },
+  {
+    "slug": "mince-pie",
+    "title": "Mince Pie",
+    "author": "Christopher Morley",
+    "year": "1919",
+    "pubYear": 1919,
+    "genre": "essay",
+    "chapterCount": 53,
+    "paragraphCount": 1064,
+    "charCount": 286631
   },
   {
     "slug": "parnassus-on-wheels",
@@ -4911,7 +5043,7 @@
     "author": "E. F. Knight",
     "year": "1890",
     "pubYear": 1890,
-    "genre": "adventure",
+    "genre": "travel",
     "chapterCount": 22,
     "paragraphCount": 1259,
     "charCount": 409661
@@ -5949,6 +6081,17 @@
     "charCount": 924425
   },
   {
+    "slug": "in-morocco",
+    "title": "In Morocco",
+    "author": "Edith Wharton",
+    "year": "1920",
+    "pubYear": 1920,
+    "genre": "travel",
+    "chapterCount": 9,
+    "paragraphCount": 907,
+    "charCount": 281536
+  },
+  {
     "slug": "summer",
     "title": "Summer",
     "author": "Edith Wharton",
@@ -6218,7 +6361,7 @@
     "author": "Edward Whymper",
     "year": "1871",
     "pubYear": 1871,
-    "genre": "autobiography",
+    "genre": "travel",
     "chapterCount": 22,
     "paragraphCount": 1956,
     "charCount": 647160
@@ -6420,6 +6563,28 @@
     "chapterCount": 16,
     "paragraphCount": 1604,
     "charCount": 281195
+  },
+  {
+    "slug": "jataka-tales",
+    "title": "Jataka Tales",
+    "author": "Ellen C. Babbitt",
+    "year": "1912",
+    "pubYear": 1912,
+    "genre": "fables",
+    "chapterCount": 19,
+    "paragraphCount": 379,
+    "charCount": 54243
+  },
+  {
+    "slug": "more-jataka-tales",
+    "title": "More Jataka Tales",
+    "author": "Ellen C. Babbitt",
+    "year": "1922",
+    "pubYear": 1922,
+    "genre": "fables",
+    "chapterCount": 21,
+    "paragraphCount": 366,
+    "charCount": 57794
   },
   {
     "slug": "virginia",
@@ -6647,7 +6812,7 @@
     "author": "Emma Goldman",
     "year": "1910",
     "pubYear": 1910,
-    "genre": "philosophy",
+    "genre": "essay",
     "chapterCount": 13,
     "paragraphCount": 1038,
     "charCount": 336590
@@ -6790,7 +6955,7 @@
     "author": "Ernest Shackleton",
     "year": "1919",
     "pubYear": 1919,
-    "genre": "autobiography",
+    "genre": "travel",
     "chapterCount": 18,
     "paragraphCount": 2035,
     "charCount": 725861
@@ -6843,7 +7008,7 @@
     "author": "Errico Malatesta",
     "year": "1891",
     "pubYear": 1891,
-    "genre": "philosophy",
+    "genre": "essay",
     "chapterCount": 17,
     "paragraphCount": 653,
     "charCount": 205244
@@ -6946,6 +7111,17 @@
     "chapterCount": 12,
     "paragraphCount": 1447,
     "charCount": 322099
+  },
+  {
+    "slug": "wandering-ghosts",
+    "title": "Wandering Ghosts",
+    "author": "F. Marion Crawford",
+    "year": "1911",
+    "pubYear": 1911,
+    "genre": "gothic",
+    "chapterCount": 15,
+    "paragraphCount": 1302,
+    "charCount": 352042
   },
   {
     "slug": "short-fiction-fitzgerald",
@@ -7327,7 +7503,7 @@
     "author": "Francis Bacon",
     "year": "1625",
     "pubYear": 1625,
-    "genre": "philosophy",
+    "genre": "essay",
     "chapterCount": 59,
     "paragraphCount": 791,
     "charCount": 290830
@@ -8165,6 +8341,17 @@
     "charCount": 508126
   },
   {
+    "slug": "a-miscellany-of-men",
+    "title": "A Miscellany of Men",
+    "author": "G. K. Chesterton",
+    "year": "1912",
+    "pubYear": 1912,
+    "genre": "essay",
+    "chapterCount": 38,
+    "paragraphCount": 804,
+    "charCount": 289101
+  },
+  {
     "slug": "a-short-history-of-england",
     "title": "A Short History of England",
     "author": "G. K. Chesterton",
@@ -8176,12 +8363,23 @@
     "charCount": 341761
   },
   {
+    "slug": "alarms-and-discursions",
+    "title": "Alarms and Discursions",
+    "author": "G. K. Chesterton",
+    "year": "1910",
+    "pubYear": 1910,
+    "genre": "essay",
+    "chapterCount": 39,
+    "paragraphCount": 802,
+    "charCount": 275009
+  },
+  {
     "slug": "all-things-considered",
     "title": "All Things Considered",
     "author": "G. K. Chesterton",
     "year": "1908",
     "pubYear": 1908,
-    "genre": "nonfiction",
+    "genre": "essay",
     "chapterCount": 35,
     "paragraphCount": 868,
     "charCount": 329757
@@ -8229,6 +8427,17 @@
     "chapterCount": 6,
     "paragraphCount": 1233,
     "charCount": 242661
+  },
+  {
+    "slug": "the-defendant",
+    "title": "The Defendant",
+    "author": "G. K. Chesterton",
+    "year": "1901",
+    "pubYear": 1901,
+    "genre": "essay",
+    "chapterCount": 18,
+    "paragraphCount": 427,
+    "charCount": 150271
   },
   {
     "slug": "the-everlasting-man",
@@ -8313,7 +8522,7 @@
     "author": "G. K. Chesterton",
     "year": "1909",
     "pubYear": 1909,
-    "genre": "nonfiction",
+    "genre": "essay",
     "chapterCount": 40,
     "paragraphCount": 909,
     "charCount": 300862
@@ -8350,6 +8559,17 @@
     "chapterCount": 44,
     "paragraphCount": 3289,
     "charCount": 639985
+  },
+  {
+    "slug": "curiosities-of-the-sky",
+    "title": "Curiosities of the Sky",
+    "author": "Garrett P. Serviss",
+    "year": "1909",
+    "pubYear": 1909,
+    "genre": "science",
+    "chapterCount": 15,
+    "paragraphCount": 841,
+    "charCount": 306857
   },
   {
     "slug": "the-mystery-of-the-yellow-room",
@@ -8438,6 +8658,17 @@
     "chapterCount": 49,
     "paragraphCount": 4390,
     "charCount": 970969
+  },
+  {
+    "slug": "fables-in-slang",
+    "title": "Fables in Slang",
+    "author": "George Ade",
+    "year": "1899",
+    "pubYear": 1899,
+    "genre": "fables",
+    "chapterCount": 26,
+    "paragraphCount": 499,
+    "charCount": 84579
   },
   {
     "slug": "brewsters-millions",
@@ -8858,6 +9089,17 @@
     "charCount": 226123
   },
   {
+    "slug": "tent-life-in-siberia",
+    "title": "Tent Life in Siberia",
+    "author": "George Kennan",
+    "year": "1870",
+    "pubYear": 1870,
+    "genre": "adventure",
+    "chapterCount": 41,
+    "paragraphCount": 2106,
+    "charCount": 741099
+  },
+  {
     "slug": "at-the-back-of-the-north-wind",
     "title": "At the Back of the North Wind",
     "author": "George MacDonald",
@@ -8929,7 +9171,7 @@
     "author": "George MacDonald",
     "year": "1894",
     "pubYear": 1894,
-    "genre": "fantasy",
+    "genre": "gothic",
     "chapterCount": 27,
     "paragraphCount": 879,
     "charCount": 210002
@@ -9065,6 +9307,17 @@
     "chapterCount": 20,
     "paragraphCount": 846,
     "charCount": 191986
+  },
+  {
+    "slug": "soliloquies-in-england",
+    "title": "Soliloquies in England and Later Soliloquies",
+    "author": "George Santayana",
+    "year": "1922",
+    "pubYear": 1922,
+    "genre": "essay",
+    "chapterCount": 58,
+    "paragraphCount": 1491,
+    "charCount": 559346
   },
   {
     "slug": "black-no-more",
@@ -9268,7 +9521,7 @@
     "author": "Gilbert White",
     "year": "1789",
     "pubYear": 1789,
-    "genre": "nonfiction",
+    "genre": "science",
     "chapterCount": 110,
     "paragraphCount": 1875,
     "charCount": 458193
@@ -9910,7 +10163,7 @@
     "author": "H. L. Mencken",
     "year": "1919",
     "pubYear": 1919,
-    "genre": "nonfiction",
+    "genre": "essay",
     "chapterCount": 21,
     "paragraphCount": 866,
     "charCount": 318629
@@ -10423,10 +10676,21 @@
     "author": "Henry David Thoreau",
     "year": "1840",
     "pubYear": 1840,
-    "genre": "autobiography",
+    "genre": "essay",
     "chapterCount": 56,
     "paragraphCount": 3593,
     "charCount": 1234619
+  },
+  {
+    "slug": "excursions",
+    "title": "Excursions",
+    "author": "Henry David Thoreau",
+    "year": "1863",
+    "pubYear": 1863,
+    "genre": "essay",
+    "chapterCount": 10,
+    "paragraphCount": 1194,
+    "charCount": 394631
   },
   {
     "slug": "civil-disobedience",
@@ -10515,6 +10779,17 @@
     "chapterCount": 2,
     "paragraphCount": 652,
     "charCount": 120926
+  },
+  {
+    "slug": "italian-hours",
+    "title": "Italian Hours",
+    "author": "Henry James",
+    "year": "1909",
+    "pubYear": 1909,
+    "genre": "travel",
+    "chapterCount": 23,
+    "paragraphCount": 1872,
+    "charCount": 721656
   },
   {
     "slug": "roderick-hudson",
@@ -10926,7 +11201,7 @@
     "author": "Hermann Hesse",
     "year": "1919",
     "pubYear": 1919,
-    "genre": "philosophy",
+    "genre": "fiction",
     "chapterCount": 9,
     "paragraphCount": 1080,
     "charCount": 280740
@@ -10937,7 +11212,7 @@
     "author": "Hermann Hesse",
     "year": "1922",
     "pubYear": 1922,
-    "genre": "philosophy",
+    "genre": "fiction",
     "chapterCount": 14,
     "paragraphCount": 773,
     "charCount": 214238
@@ -10974,6 +11249,28 @@
     "chapterCount": 9,
     "paragraphCount": 3932,
     "charCount": 1549901
+  },
+  {
+    "slug": "on-everything",
+    "title": "On Everything",
+    "author": "Hilaire Belloc",
+    "year": "1909",
+    "pubYear": 1909,
+    "genre": "essay",
+    "chapterCount": 39,
+    "paragraphCount": 1219,
+    "charCount": 380683
+  },
+  {
+    "slug": "on-nothing",
+    "title": "On Nothing and Kindred Subjects",
+    "author": "Hilaire Belloc",
+    "year": "1908",
+    "pubYear": 1908,
+    "genre": "essay",
+    "chapterCount": 31,
+    "paragraphCount": 993,
+    "charCount": 279572
   },
   {
     "slug": "the-cruise-of-the-nona",
@@ -11289,7 +11586,7 @@
     "author": "Horace Walpole",
     "year": "1764",
     "pubYear": 1764,
-    "genre": "fiction",
+    "genre": "gothic",
     "chapterCount": 6,
     "paragraphCount": 899,
     "charCount": 203722
@@ -11947,7 +12244,7 @@
     "author": "J. Sheridan Le Fanu",
     "year": "1864",
     "pubYear": 1864,
-    "genre": "mystery",
+    "genre": "gothic",
     "chapterCount": 66,
     "paragraphCount": 4698,
     "charCount": 885644
@@ -12723,15 +13020,48 @@
     "charCount": 200816
   },
   {
+    "slug": "social-life-in-the-insect-world",
+    "title": "Social Life in the Insect World",
+    "author": "Jean-Henri Fabre",
+    "year": "1911",
+    "pubYear": 1911,
+    "genre": "science",
+    "chapterCount": 21,
+    "paragraphCount": 1495,
+    "charCount": 503324
+  },
+  {
+    "slug": "the-life-of-the-fly",
+    "title": "The Life of the Fly",
+    "author": "Jean-Henri Fabre",
+    "year": "1913",
+    "pubYear": 1913,
+    "genre": "science",
+    "chapterCount": 21,
+    "paragraphCount": 1557,
+    "charCount": 529322
+  },
+  {
     "slug": "the-life-of-the-spider",
     "title": "The Life of the Spider",
     "author": "Jean-Henri Fabre",
     "year": "1912",
     "pubYear": 1912,
-    "genre": "nonfiction",
+    "genre": "science",
     "chapterCount": 17,
     "paragraphCount": 1156,
     "charCount": 393995
+  },
+  {
+    "slug": "the-mason-bees",
+    "title": "The Mason-Bees",
+    "author": "Jean-Henri Fabre",
+    "year": "1914",
+    "pubYear": 1914,
+    "genre": "science",
+    "chapterCount": 12,
+    "paragraphCount": 998,
+    "charCount": 342401
   },
   {
     "slug": "emile",
@@ -12761,7 +13091,7 @@
     "author": "Jerome K. Jerome",
     "year": "1886",
     "pubYear": 1886,
-    "genre": "nonfiction",
+    "genre": "essay",
     "chapterCount": 15,
     "paragraphCount": 710,
     "charCount": 224994
@@ -13419,7 +13749,7 @@
     "author": "John Ruskin",
     "year": "1865",
     "pubYear": 1865,
-    "genre": "nonfiction",
+    "genre": "essay",
     "chapterCount": 4,
     "paragraphCount": 703,
     "charCount": 252620
@@ -14059,7 +14389,7 @@
     "author": "Joshua Slocum",
     "year": "1900",
     "pubYear": 1900,
-    "genre": "adventure",
+    "genre": "travel",
     "chapterCount": 22,
     "paragraphCount": 1060,
     "charCount": 365898
@@ -14455,7 +14785,7 @@
     "author": "Karl Gjellerup",
     "year": "1906",
     "pubYear": 1906,
-    "genre": "philosophy",
+    "genre": "fiction",
     "chapterCount": 45,
     "paragraphCount": 1819,
     "charCount": 460842
@@ -14923,6 +15253,17 @@
     "charCount": 76780
   },
   {
+    "slug": "glimpses-of-unfamiliar-japan",
+    "title": "Glimpses of Unfamiliar Japan",
+    "author": "Lafcadio Hearn",
+    "year": "1894",
+    "pubYear": 1894,
+    "genre": "travel",
+    "chapterCount": 16,
+    "paragraphCount": 1791,
+    "charCount": 517788
+  },
+  {
     "slug": "in-ghostly-japan",
     "title": "In Ghostly Japan",
     "author": "Lafcadio Hearn",
@@ -15328,6 +15669,17 @@
     "charCount": 494652
   },
   {
+    "slug": "trivia",
+    "title": "Trivia",
+    "author": "Logan Pearsall Smith",
+    "year": "1917",
+    "pubYear": 1917,
+    "genre": "essay",
+    "chapterCount": 84,
+    "paragraphCount": 285,
+    "charCount": 86680
+  },
+  {
     "slug": "on-the-sublime",
     "title": "On the Sublime",
     "author": "Longinus",
@@ -15359,6 +15711,17 @@
     "chapterCount": 318,
     "paragraphCount": 4549,
     "charCount": 1582685
+  },
+  {
+    "slug": "a-dreamers-tales",
+    "title": "A Dreamer’s Tales",
+    "author": "Lord Dunsany",
+    "year": "1910",
+    "pubYear": 1910,
+    "genre": "fantasy",
+    "chapterCount": 17,
+    "paragraphCount": 713,
+    "charCount": 192765
   },
   {
     "slug": "fifty-one-tales",
@@ -15414,6 +15777,17 @@
     "chapterCount": 34,
     "paragraphCount": 1268,
     "charCount": 366445
+  },
+  {
+    "slug": "time-and-the-gods",
+    "title": "Time and the Gods",
+    "author": "Lord Dunsany",
+    "year": "1906",
+    "pubYear": 1906,
+    "genre": "fantasy",
+    "chapterCount": 21,
+    "paragraphCount": 903,
+    "charCount": 211900
   },
   {
     "slug": "early-autumn",
@@ -15718,7 +16092,7 @@
     "author": "M. G. Lewis",
     "year": "1796",
     "pubYear": 1796,
-    "genre": "fiction",
+    "genre": "gothic",
     "chapterCount": 12,
     "paragraphCount": 2784,
     "charCount": 777713
@@ -16274,7 +16648,7 @@
     "author": "Mark Twain",
     "year": "1872",
     "pubYear": 1872,
-    "genre": "autobiography",
+    "genre": "travel",
     "chapterCount": 79,
     "paragraphCount": 2745,
     "charCount": 844260
@@ -16373,7 +16747,7 @@
     "author": "Mark Twain",
     "year": "1906",
     "pubYear": 1906,
-    "genre": "philosophy",
+    "genre": "essay",
     "chapterCount": 15,
     "paragraphCount": 2338,
     "charCount": 514526
@@ -16774,7 +17148,7 @@
     "author": "Matthew Henson",
     "year": "1912",
     "pubYear": 1912,
-    "genre": "autobiography",
+    "genre": "travel",
     "chapterCount": 21,
     "paragraphCount": 600,
     "charCount": 190231
@@ -16917,7 +17291,7 @@
     "author": "Maurice Maeterlinck",
     "year": "1901",
     "pubYear": 1901,
-    "genre": "philosophy",
+    "genre": "science",
     "chapterCount": 8,
     "paragraphCount": 899,
     "charCount": 331956
@@ -16934,15 +17308,37 @@
     "charCount": 176338
   },
   {
+    "slug": "and-even-now",
+    "title": "And Even Now",
+    "author": "Max Beerbohm",
+    "year": "1920",
+    "pubYear": 1920,
+    "genre": "essay",
+    "chapterCount": 20,
+    "paragraphCount": 939,
+    "charCount": 352204
+  },
+  {
     "slug": "the-works-of-max-beerbohm",
     "title": "The Works of Max Beerbohm",
     "author": "Max Beerbohm",
     "year": "1896",
     "pubYear": 1896,
-    "genre": "stories",
+    "genre": "essay",
     "chapterCount": 11,
     "paragraphCount": 569,
     "charCount": 182447
+  },
+  {
+    "slug": "yet-again",
+    "title": "Yet Again",
+    "author": "Max Beerbohm",
+    "year": "1909",
+    "pubYear": 1909,
+    "genre": "essay",
+    "chapterCount": 30,
+    "paragraphCount": 912,
+    "charCount": 342070
   },
   {
     "slug": "zuleika-dobson",
@@ -17005,7 +17401,7 @@
     "author": "May Sinclair",
     "year": "1919",
     "pubYear": 1919,
-    "genre": "philosophy",
+    "genre": "fiction",
     "chapterCount": 35,
     "paragraphCount": 5101,
     "charCount": 639217
@@ -17038,7 +17434,7 @@
     "author": "Michael Faraday",
     "year": "1861",
     "pubYear": 1861,
-    "genre": "nonfiction",
+    "genre": "science",
     "chapterCount": 7,
     "paragraphCount": 557,
     "charCount": 209900
@@ -17218,6 +17614,17 @@
     "chapterCount": 47,
     "paragraphCount": 6484,
     "charCount": 1121392
+  },
+  {
+    "slug": "travels-in-the-interior-districts-of-africa",
+    "title": "Travels in the Interior Districts of Africa",
+    "author": "Mungo Park",
+    "year": "1799",
+    "pubYear": 1799,
+    "genre": "adventure",
+    "chapterCount": 26,
+    "paragraphCount": 1650,
+    "charCount": 566333
   },
   {
     "slug": "the-tale-of-genji",
@@ -17514,6 +17921,17 @@
     "charCount": 524901
   },
   {
+    "slug": "old-calabria",
+    "title": "Old Calabria",
+    "author": "Norman Douglas",
+    "year": "1915",
+    "pubYear": 1915,
+    "genre": "travel",
+    "chapterCount": 40,
+    "paragraphCount": 2483,
+    "charCount": 743352
+  },
+  {
     "slug": "giants-in-the-earth",
     "title": "Giants in the Earth",
     "author": "O. E. Rolvaag",
@@ -17629,7 +18047,7 @@
     "author": "Oliver Wendell Holmes",
     "year": "1858",
     "pubYear": 1858,
-    "genre": "nonfiction",
+    "genre": "essay",
     "chapterCount": 13,
     "paragraphCount": 1656,
     "charCount": 497021
@@ -17684,7 +18102,7 @@
     "author": "Oscar Wilde",
     "year": "1891",
     "pubYear": 1891,
-    "genre": "philosophy",
+    "genre": "essay",
     "chapterCount": 5,
     "paragraphCount": 943,
     "charCount": 327543
@@ -18898,6 +19316,17 @@
     "charCount": 649135
   },
   {
+    "slug": "black-spirits-and-white",
+    "title": "Black Spirits and White",
+    "author": "Ralph Adams Cram",
+    "year": "1895",
+    "pubYear": 1895,
+    "genre": "gothic",
+    "chapterCount": 7,
+    "paragraphCount": 525,
+    "charCount": 149635
+  },
+  {
     "slug": "self-reliance",
     "title": "Essays",
     "author": "Ralph Waldo Emerson",
@@ -18914,7 +19343,7 @@
     "author": "Ralph Waldo Emerson",
     "year": "1836",
     "pubYear": 1836,
-    "genre": "philosophy",
+    "genre": "essay",
     "chapterCount": 9,
     "paragraphCount": 256,
     "charCount": 85451
@@ -18936,7 +19365,7 @@
     "author": "Ralph Waldo Emerson",
     "year": "1870",
     "pubYear": 1870,
-    "genre": "philosophy",
+    "genre": "essay",
     "chapterCount": 12,
     "paragraphCount": 1019,
     "charCount": 366351
@@ -18947,7 +19376,7 @@
     "author": "Ralph Waldo Emerson",
     "year": "1860",
     "pubYear": 1860,
-    "genre": "philosophy",
+    "genre": "essay",
     "chapterCount": 9,
     "paragraphCount": 1280,
     "charCount": 374841
@@ -19105,6 +19534,28 @@
     "charCount": 525027
   },
   {
+    "slug": "the-life-of-the-fields",
+    "title": "The Life of the Fields",
+    "author": "Richard Jefferies",
+    "year": "1884",
+    "pubYear": 1884,
+    "genre": "essay",
+    "chapterCount": 23,
+    "paragraphCount": 1068,
+    "charCount": 403191
+  },
+  {
+    "slug": "the-story-of-my-heart",
+    "title": "The Story of My Heart",
+    "author": "Richard Jefferies",
+    "year": "1883",
+    "pubYear": 1883,
+    "genre": "essay",
+    "chapterCount": 12,
+    "paragraphCount": 477,
+    "charCount": 175706
+  },
+  {
     "slug": "worlds-end",
     "title": "World’s End",
     "author": "Richard Jefferies",
@@ -19198,7 +19649,7 @@
     "author": "Ring Lardner",
     "year": "1918",
     "pubYear": 1918,
-    "genre": "autobiography",
+    "genre": "travel",
     "chapterCount": 8,
     "paragraphCount": 1101,
     "charCount": 167364
@@ -19325,6 +19776,17 @@
     "charCount": 515849
   },
   {
+    "slug": "fables-stevenson",
+    "title": "Fables",
+    "author": "Robert Louis Stevenson",
+    "year": "1896",
+    "pubYear": 1896,
+    "genre": "fables",
+    "chapterCount": 20,
+    "paragraphCount": 451,
+    "charCount": 73145
+  },
+  {
     "slug": "in-the-south-seas",
     "title": "In the South Seas",
     "author": "Robert Louis Stevenson",
@@ -19345,6 +19807,17 @@
     "chapterCount": 30,
     "paragraphCount": 1769,
     "charCount": 405554
+  },
+  {
+    "slug": "memories-and-portraits",
+    "title": "Memories and Portraits",
+    "author": "Robert Louis Stevenson",
+    "year": "1887",
+    "pubYear": 1887,
+    "genre": "essay",
+    "chapterCount": 14,
+    "paragraphCount": 761,
+    "charCount": 287612
   },
   {
     "slug": "new-arabian-nights",
@@ -19429,7 +19902,7 @@
     "author": "Robert Louis Stevenson",
     "year": "1871",
     "pubYear": 1871,
-    "genre": "autobiography",
+    "genre": "travel",
     "chapterCount": 129,
     "paragraphCount": 3770,
     "charCount": 1265271
@@ -19455,6 +19928,28 @@
     "chapterCount": 34,
     "paragraphCount": 1594,
     "charCount": 355522
+  },
+  {
+    "slug": "virginibus-puerisque",
+    "title": "Virginibus Puerisque and Other Papers",
+    "author": "Robert Louis Stevenson",
+    "year": "1881",
+    "pubYear": 1881,
+    "genre": "essay",
+    "chapterCount": 12,
+    "paragraphCount": 737,
+    "charCount": 272453
+  },
+  {
+    "slug": "the-pleasures-of-ignorance",
+    "title": "The Pleasures of Ignorance",
+    "author": "Robert Lynd",
+    "year": "1921",
+    "pubYear": 1921,
+    "genre": "essay",
+    "chapterCount": 26,
+    "paragraphCount": 719,
+    "charCount": 269594
   },
   {
     "slug": "short-fiction-sheckley",
@@ -20197,6 +20692,17 @@
     "chapterCount": 23,
     "paragraphCount": 2617,
     "charCount": 579924
+  },
+  {
+    "slug": "side-lights-on-astronomy",
+    "title": "Side-Lights on Astronomy",
+    "author": "Simon Newcomb",
+    "year": "1906",
+    "pubYear": 1906,
+    "genre": "science",
+    "chapterCount": 22,
+    "paragraphCount": 1529,
+    "charCount": 558348
   },
   {
     "slug": "arrowsmith",
@@ -21265,7 +21771,7 @@
     "author": "Thomas Paine",
     "year": "1776",
     "pubYear": 1776,
-    "genre": "philosophy",
+    "genre": "essay",
     "chapterCount": 18,
     "paragraphCount": 912,
     "charCount": 281278
@@ -21532,6 +22038,17 @@
     "charCount": 209663
   },
   {
+    "slug": "hauntings",
+    "title": "Hauntings",
+    "author": "Vernon Lee",
+    "year": "1890",
+    "pubYear": 1890,
+    "genre": "gothic",
+    "chapterCount": 5,
+    "paragraphCount": 1032,
+    "charCount": 312549
+  },
+  {
     "slug": "blood-and-sand",
     "title": "Blood and Sand",
     "author": "Vicente Blasco Ibáñez",
@@ -21691,7 +22208,7 @@
     "author": "Virginia Woolf",
     "year": "1925",
     "pubYear": 1925,
-    "genre": "nonfiction",
+    "genre": "essay",
     "chapterCount": 27,
     "paragraphCount": 1284,
     "charCount": 459174
@@ -21757,7 +22274,7 @@
     "author": "Voltaire",
     "year": "1747",
     "pubYear": 1747,
-    "genre": "philosophy",
+    "genre": "fiction",
     "chapterCount": 18,
     "paragraphCount": 459,
     "charCount": 167892
@@ -22142,7 +22659,7 @@
     "author": "Walter de la Mare",
     "year": "1910",
     "pubYear": 1910,
-    "genre": "fantasy",
+    "genre": "gothic",
     "chapterCount": 23,
     "paragraphCount": 1841,
     "charCount": 445956
@@ -22590,10 +23107,32 @@
     "author": "William Beckford",
     "year": "1786",
     "pubYear": 1786,
-    "genre": "fantasy",
+    "genre": "gothic",
     "chapterCount": 1,
     "paragraphCount": 715,
     "charCount": 209493
+  },
+  {
+    "slug": "edge-of-the-jungle",
+    "title": "Edge of the Jungle",
+    "author": "William Beebe",
+    "year": "1921",
+    "pubYear": 1921,
+    "genre": "science",
+    "chapterCount": 12,
+    "paragraphCount": 953,
+    "charCount": 335281
+  },
+  {
+    "slug": "jungle-peace",
+    "title": "Jungle Peace",
+    "author": "William Beebe",
+    "year": "1918",
+    "pubYear": 1918,
+    "genre": "science",
+    "chapterCount": 12,
+    "paragraphCount": 958,
+    "charCount": 335536
   },
   {
     "slug": "poetry-williams",
@@ -22755,10 +23294,43 @@
     "author": "William Hazlitt",
     "year": "1821",
     "pubYear": 1821,
-    "genre": "nonfiction",
+    "genre": "essay",
     "chapterCount": 33,
     "paragraphCount": 2275,
     "charCount": 846405
+  },
+  {
+    "slug": "the-spirit-of-the-age",
+    "title": "The Spirit of the Age",
+    "author": "William Hazlitt",
+    "year": "1825",
+    "pubYear": 1825,
+    "genre": "essay",
+    "chapterCount": 18,
+    "paragraphCount": 1128,
+    "charCount": 450125
+  },
+  {
+    "slug": "carnacki-the-ghost-finder",
+    "title": "Carnacki, the Ghost-Finder",
+    "author": "William Hope Hodgson",
+    "year": "1913",
+    "pubYear": 1913,
+    "genre": "gothic",
+    "chapterCount": 6,
+    "paragraphCount": 960,
+    "charCount": 286572
+  },
+  {
+    "slug": "the-ghost-pirates",
+    "title": "The Ghost Pirates",
+    "author": "William Hope Hodgson",
+    "year": "1909",
+    "pubYear": 1909,
+    "genre": "gothic",
+    "chapterCount": 17,
+    "paragraphCount": 1877,
+    "charCount": 246193
   },
   {
     "slug": "the-house-on-the-borderland",
@@ -22766,7 +23338,7 @@
     "author": "William Hope Hodgson",
     "year": "1908",
     "pubYear": 1908,
-    "genre": "scifi",
+    "genre": "gothic",
     "chapterCount": 29,
     "paragraphCount": 927,
     "charCount": 271762
@@ -22843,7 +23415,7 @@
     "author": "William Makepeace Thackeray",
     "year": "1848",
     "pubYear": 1848,
-    "genre": "nonfiction",
+    "genre": "essay",
     "chapterCount": 46,
     "paragraphCount": 1079,
     "charCount": 357813

@@ -10,6 +10,7 @@ import { updateActive, noteRun, takePendingRuns } from "../profiles.js";
 import { modelChanges } from "./model-seen.js";
 import { inChildRoom } from "../room.js";
 import { localDayIso, localHourKey } from "../util/format.js";
+import { newRunId } from "./held-runs.js";
 import { evaluate as evaluateAchievements, passing as achievementsPassing, ALIASES as ACHIEVEMENT_ALIASES } from "./achievements.js";
 import { SESSIONS_CAP, LESSON_RESULTS_CAP, SESSIONS_BY_LESSON_CAP, MISSED_WORDS_CAP, TRIGRAM_CAP, SESSIONS_SHRINK_STEPS, SLOW_WORDS_CAP } from "./limits.js";
 import { addTyped, addDays, dayNumber } from "./typed-instead.js";
@@ -254,9 +255,10 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
      typed against. The practice page does not call this for one; the
      guard is here so no other caller can record one by accident. */
   if (result && result.failed) return { meta: {}, id: null, profile: null };
-  const id = opts.id || "s_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-  const late = opts.at instanceof Date && opts.at < new Date();
-  const now = late ? opts.at : new Date();
+  /* `opts.id` and `opts.at`: a run that was kept until it could be recorded
+     (engine/held-runs.js) has its number already, and counts on the day and at
+     the time it was typed. */
+  const id = opts.id || newRunId(), asked = opts.at ? new Date(opts.at) : null, late = !!asked && asked < new Date(), now = late ? asked : new Date();
   const entry = {
     id,
     at: now.toISOString(),
@@ -470,9 +472,9 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
        can be the one that sets a new one. */
     ensureZenBests(p);
     p.sessions = p.sessions || [];
-    /* Newest first, a run kept late among those of its time. */
-    const newer = late ? p.sessions.findIndex((s) => !(s && s.at > entry.at)) : 0;
-    p.sessions.splice(newer < 0 ? p.sessions.length : newer, 0, entry);
+    /* Newest first; a run that was kept for a while goes to its own place. */
+    const place = late ? p.sessions.findIndex((x) => !(x && x.at > entry.at)) : 0;
+    p.sessions.splice(place < 0 ? p.sessions.length : place, 0, entry);
     if (p.sessions.length > SESSIONS_CAP) p.sessions.length = SESSIONS_CAP;
 
     p.lifetime = p.lifetime || { sessions: 0, chars: 0, correctChars: 0, totalMs: 0, bestTestWpm: 0, bestTestAcc: 0, streakDays: 0, lastDay: null };

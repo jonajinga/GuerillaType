@@ -10,6 +10,76 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - What is left, about 20 ms at that speed, is the rules for the page with the keys up, and the page's few more bytes. About 5 of it is other work in the train.
 - Gate: `touch-keyboard`, section F: the text first, and the same room before and after the keys come, on five screens.
 
+## Release 1064: parts of seven drawings glide (2026-12-26)
+
+- Some movements in seven drawings of The Earth and Music were written and never seen: a part came to the right place in one jump. In each drawing the rule that fades every group (`g[class]`) counts for more than a rule for one group by its class. The rules now name the element too, `g.sail` and not `.sail`.
+- `courses` and `picture-story` fail on a movement written that way (`stuckMoves` in `lib/drawings.js`). On the old files it names these seven and no other. No still shows the fault, which is why nobody had seen it.
+
+## Release 1063: 52 more books, chosen for the thinnest kinds (2026-12-26)
+
+- The eleventh batch, chosen as the coordinating session asked, for the kinds that the page of kinds showed to be thin: 10 of science, 5 of fables, 20 of essays, 9 of travel, 6 of ghosts, and 2 of fantasy.
+- Every book holds every word it was given (0 missing, 0 extra). Two second readers (coding agents, not people) read samples of all, one checked the descriptions and years against the texts, and one the notes on 17 authors. What they found was mended. The books were not read whole.
+- 47 books the library had already now stand under the kind a person would look for them in. Their editions have no tag for science, essays, or fables, and call a book only Nonfiction, Memoir, or Spirituality, so _The Voyage of the Beagle_ stood under Nonfiction, _The Castle of Otranto_ under Fiction, and _Siddhartha_ under Philosophy (`src/_data/bookMeta.js`). A tag of Science, Essays, or Fables on a book from Project Gutenberg now gives it that kind (`scripts/lib/book-facts.mjs`).
+- Left out: _Carmilla_, which is in the library's _Short Fiction_ of Le Fanu; Huxley's _Man's Place in Nature_, of which the file holds one essay of three; and Lowell on Mars, Galileo, and Tyndall on glaciers, which lean on their figures. The appendix and the word list at the end of Mungo Park's _Travels_, the first by another hand, are not in our copy.
+
+## Release 1062: the language a book was translated from (2026-12-26)
+
+- A fifth way into the library: Translated from (`/library/translated/`), 31 languages with the count of each, and a filter of the same name. Each opens the list in place (`/library/?translated=french`), so the way in adds one page, not one for each language.
+- The language belongs to the book, and none is from memory. `src/_data/bookLanguages.json` keeps, beside each of the 427 books, the words that say it and where they stand: 296 from the colophon of the Standard Ebooks edition, the rest from the book's title page, preface, or notes, or its catalog record. A program checked that every quotation is in its source, and a second reader (a coding agent, not a person) read them all.
+- 35 translations are not listed. For 29 no source here names the language (_Carmen_ and _The Cossacks_ among them); for the others the source leaves it open which text the English was made from, or the book is old English with its spelling made modern. They stay in the library as before. `plans/library-growth.md` lists them, with the reason for each.
+- Danish and Norwegian are given as each source gives them, which is why Ibsen stands under both.
+
+## Release 1061: ten more constellations, the fourth ten (2026-12-26)
+
+- The Fishes, the Crab, the Sea Goat, the Scales, the Serpent Bearer, the Serpent, the Little Dog, Berenice's Hair, the Triangle, and the Raven, so that 40 of the 88 have a story. Seventy-one lines, each from a source that was opened and read again by a reader who had not written it; 16 of the 81 texts were corrected (art/constellations/sources.json)
+- Ten drawings of our own over the true places of the stars. The zodiac is whole
+- They join the nights at once, and the day's deck on March 4, 2027, when the next deck is dealt, so no day before it changes. If this release comes later than that, move FOURTH in games/constellations-day.js to the first day of a later deck before it goes out. The gate pins the first seventy days
+
+## Release 1060: World by World as sharp as the screen (2026-12-26)
+
+- `worlds-scene.js` drew one sheet as large as the stage, in every frame, at two pixels to the point at most, and at one on a slow device. The ball, its rings, and its plates now stand on a pane of their own size, which is painted only while one of them comes, dot for dot as it was made. The browser gives it the slow sway. What lives (moons, storms, craft) has a sheet of its own, there only while something is on it. The ball and the stars are at the screen's own ratio, up to 3.
+- The rule is `scenery/sharp.js` now, and `LIMIT` is gone. A slow device keeps 1.5 or more. One with a wide screen begins at 1.5, since it has five times a phone's pixels to fill.
+- A slow device makes its pictures fastest before the first key. After it, what this line or the next wants has a slice of every frame, and the rest only of the frames that draw nothing.
+- Timed by turns with the old one, 393 points wide at 3, with no graphics chip, from a key to the picture that shows it, at the median. Mercury: 13 ms against 13 at full speed, 15 against 25 at four times slower, 17 against 32 at six. Saturn: 16 against 18 at four times, 24 against 28 at six. Jupiter at 1440 points, four times slower: 24 against 40. Frames in a second are level or better.
+- A thing whose line is typed may be gone for good; that is asked of its drawing once, by a pen that only listens, so that an empty sheet is not wiped in every frame.
+- A thin dark line where the near half of the rings crossed the ball's edge was there before, faintly, and showed more at the full sharpness. The clip now reaches a pixel past the edge.
+- **The long way out** (`worlds-trip.js`) takes the same rule: 3, or 2 on a slow device, and 1.5 on a slow one with a wide screen. A key at six times slower: 16 ms against 23.
+- **The walks on the Moon** (`moon-walk.js`) scaled a large picture twice in every frame, and gave a phone four times slower 22 frames a second and a key in 48 ms. Now each ground is brought to size once, the light is moved by painting again only the upright box round it, and the browser draws the ground nearer: 59 frames and 17 ms. At 1440 points, 48 frames against 10. The partial painting equals a whole one in every pixel, on three walks at seven moments. The ground is as sharp as its picture, which has 1,200 pixels: 2.5 to the point on a phone, but under one on a wide screen, where only larger pictures would help.
+- `games-sharp` plays a walk and the long way out as well.
+- New and shared: `scenery/pane.js`, a canvas no larger than what it holds. Star by Star's are made by it too.
+- The view draws back over four seconds and not three. The sharper rings came to a hair over the gate's limit as they passed, on Saturn at 1280 points: two flashes in a second, with 0.21 of a part near a third, where 0.2 is allowed. It was 0.18 before, and is 0.14 now. The full sweep, 552 cases with the walks and the long way out, is within the limit.
+- `world-by-world` counts flashes on the stage as the browser lays it, and in the slow state. `worldbyworld` is off the list in `games-sharp.json`.
+
+## Release 1059: Star by Star as sharp as the screen (2026-12-26)
+
+- `constellations-sky.js` drew five sheets as large as the stage, at two pixels to the point at most, and at 1.25 on a slow device for the rest of the visit, with its bursts at 0.75. Now each thing has a canvas no larger than it needs. The sky behind, each star, the ring, the rocket with its tail, and the finished picture are at the screen's own ratio, up to 3; the bursts are at 2; the hill is a band at the foot, at the screen's ratio. A slow device keeps 1.5 or more for everything.
+- The one passage where a slow device is softer than that is by choice: while the finished picture comes out of the dark, for 1.9 seconds, it is laid from a smaller copy, and it is sharp when it has come.
+- Timed by turns with the old one, 393 points wide at 3, with no graphics chip. From a key to the picture that shows it, at the median: 15 ms against 17 at full speed, 16 against 22 at four times slower, 17 against 27 at six, 20 against 31 at eight. The slowest twentieth is level or better, but for eight times slower, 41 against 36. Frames of the browser in a second are 57 against 60 at four times slower and 50 against 59 at eight; the old one left every second frame undrawn there, keys and all.
+- **The finish no longer stops.** The figure's plate was cut in one stroke when the last star was placed: 200 ms at four times slower, 400 at eight. `plateBits()` in `constellations-draw.js` cuts it a body at a time while the lines are typed, and paints only the room each body takes. The longest frame at the end is now 33 ms and 83.
+- **The hill was the cost.** It is painted a few pieces in a frame, on whichever of two canvases is out of sight, by the engine's own `parts()`.
+- Shared files, additions only: `scenery/engine.js` takes `top`, for a canvas that is a band of the stage; `fx/shell-sky.js` takes `dots`, the caller's own ratio, has `frame()`, a canvas as large as what is open, and wipes an empty sky once and not in every frame, for the best show and Fireworks too; `scripts/lib/stage-picture.mjs` keeps to a box that hides what is outside it.
+- `star-by-star` counts flashes on the stage as the browser lays it, and in the slow state too (`__ttSlowShow`). `starbystar` is off the list in `games-sharp.json`.
+## Release 1058: the first ones (2026-12-26)
+
+- Off the Earth, a game of its own (plans/off-the-earth.md; games/off-the-earth.js, off-the-earth-sky.js, and off-the-earth/first.js): people in space from 1957 to 1969, seventeen lines, each read in a page of the agency's and read again by somebody who had not written it (art/off-the-earth/sources.json). It uses Star by Star's rules of a line and the line under its stage
+- The line for the dead: thirteen lights and names. No key sounds, a wrong key does nothing, its letters and its time are out of the score, and the next line waits seven seconds from the first name, so that the scene after it is not missed
+- The pictures are ours, painted by art/off-the-earth: a thing is told as distances and lit by one Sun, coats are laid hair by hair, and the Moon's ground is its measured heights. They are served from the data host, in img/off-the-earth/. The guide says what was chosen and what was read
+- The rule that no person is named has its exception, for this game's files alone (CLAUDE.md, docs/rules.md, and "people of the public record" in scripts/lib/public-clean-terms.json)
+- Gate: `npm run off-the-earth`, with FLASH=all for every size and speed
+
+## Release 1057: a letter is no shortcut while you type on (2026-12-26)
+
+- The results card's guard lets go after 2.5 seconds at most. A person still typing then could strike P or R in a word and be taken to Play or to a race, and / or ? opened a window. On the card a one-key shortcut now waits for a second with nothing typed (`typingOn` in `shortcuts.js`). Found because the coach gate, which types on past the end, stopped with accounts now and then.
+- `results-guard` types on for 3.6 seconds and then strikes a ?, and proves that the shortcuts come back after a pause.
+
+## Release 1056: the end of a run comes after its start (2026-12-26)
+
+- `/` and `/practice/` asked for 282 scripts, 648 KB as sent, before the engine could start. What only the end of a run needs is now one part, `pages/practice-end.js`, asked for once the engine runs: 235 scripts, 520 KB (`plans/front-page-speed.md`, step 1). The plan reckoned 218; the depot and a few others are wanted at the start by something else, and stay.
+- A run that ends before that part has come is written down at once in `tt:held-runs` (`engine/held-runs.js`), with the number it will have in the history. The page that typed it records it when the part comes. If the page is left first, the next page that opens records it (`engine/held-settle.js`): the history, bests, achievements, the drop, coins, points, and the replay. The number and a lock across tabs hold it to one count, and it is entered under the time it was typed.
+- The card shows its speed, accuracy, and buttons at once, and keeps the room of the rest. Without a connection it says that the run is kept here.
+- Before this, a page whose recorder had not come could lose the run.
+- Gate: `first-load`, section E: the part late, the part cut after the last key, three tabs opened at once, a reload, two runs, and a run of yesterday. Its ceilings go down to 235 files and 520 KB.
+
 ## The welcome's story door shows its picture again (2026-12-26)
 
 - No change a visitor sees: nothing links to `/welcome/`. In the build without accounts, the "Type a story" door printed two words of an object where its picture belongs, since a story's cover became a small picture for each theme (`lib/drawings.js`) and the page still wrote it as markup. Those two words put the page over its calm ceiling at both widths. The door now draws the cover with `drawing.small`, as the shelf of picture stories does, and the story's own styles no longer load for it.
@@ -56,8 +126,6 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - `lateness` in `scripts/lib/stage-flash.mjs` types with uneven gaps and slows the processor before the page loads. With even gaps a stage that draws in turns fell in step with the keys, and slowed later it began as on a quick phone.
 - Asked because Storm and Boss Battle failed on a slower machine after the body came into them (releases 1022 and 1036). By turns, with the body and without: Storm's middle key 14.1 to 14.2 ms in both, and Boss Battle's own work a frame within 0.2 ms.
 - `boss` plays at double time. The boss stage of before release 1015 took that for a slow machine and was measured in its poorest state; the stage of today is measured in full. At normal speed the two cost the same.
-
-## Two mends from the look at releases 995 to 1008 (2026-12-26)
 
 ## Release 1053: the league is the rating's week (2026-12-26)
 

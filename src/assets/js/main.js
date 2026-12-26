@@ -54,6 +54,12 @@ try {
   if (document.querySelector('meta[name="gt-api"]') && indexedDB.databases) (window.requestIdleCallback || ((f) => setTimeout(f, 3000)))(look);
 } catch {}
 
+/* Runs kept when the line went before they could be recorded
+   (engine/held-runs.js): looked for once the page is at rest. */
+try {
+  if (localStorage.getItem("tt:held-runs")) addEventListener("load", () => setTimeout(() => import("./engine/held-settle.js").then((m) => m.settleHeld()).catch((err) => { if (err instanceof SyntaxError) throw err; }), 1000));
+} catch {}
+
 /* A migration that cannot finish (a full disk, mostly) throws rather
    than advance the version marker past work it did not do, so the next
    page load tries again. The page still has to boot. */
@@ -549,6 +555,7 @@ const map = {
   "practice-keep-the-fire": () => import("./pages/keep-the-fire-boot.js" + _v),
   "practice-star-by-star": () => import("./pages/star-by-star-boot.js" + _v),
   "practice-world-by-world": () => import("./pages/world-by-world-boot.js" + _v),
+  "practice-off-the-earth": () => import("./pages/off-the-earth-boot.js" + _v),
   "practice-all-hands": () => import("./pages/all-hands-boot.js" + _v),
   "practice-coming-to-light": () => import("./pages/coming-to-light-boot.js" + _v),
   "practice-fireworks": () => import("./pages/fireworks-boot.js" + _v),

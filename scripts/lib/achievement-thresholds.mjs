@@ -475,6 +475,9 @@ const worldsP = (n) => P({ gameStats: { rounds: 1, byMode: {}, worldbyworld: { f
 row("worldbyworld-first", "one world of World by World typed", ...pp(() => worldsP(1), () => worldsP(0)));
 row("worldbyworld-5", "five worlds of World by World typed", ...pp(() => worldsP(5), () => worldsP(4)));
 row("worldbyworld-outward", "the long way out of World by World typed", ...pp(() => P({ gameStats: { rounds: 1, byMode: {}, worldbyworld: { figures: { outward: { w: 40, c: 12, n: 1 } } } } }), () => worldsP(5)));
+const chapterP = (n, c = 16) => P({ gameStats: { rounds: 1, byMode: {}, offtheearth: { figures: n ? { first: { w: 40, c, n: 1 } } : {} } } });
+row("offtheearth-first", "the first chapter of Off the Earth typed", ...pp(() => chapterP(1), () => chapterP(0)));
+row("offtheearth-clear", "every line of a chapter clear", ...pp(() => chapterP(1), () => chapterP(1, 15)));
 gmax("crew-leg", "a leg of All Hands made (bestCount)", GAME_KEYS.crew, "bestCount", 1, ["stars-classic"]);
 gtot("crew-mail", "the mail brought in once in All Hands (wins)", GAME_KEYS.crew, "wins", 1);
 gtot("crew-clean", "a run of All Hands with every call clean (cleanRuns)", GAME_KEYS.crew, "cleanRuns", 1);

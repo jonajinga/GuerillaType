@@ -62,7 +62,7 @@ function start() {
          touch asks again. */
       front.busy(false);
       frontEl.parentNode.setAttribute("data-list-failed", "");
-      count.textContent = "The list of books did not load, so search and the filters are off. Check your connection, then try again.";
+      count.textContent = "The books did not load. Check your connection, then try again.";
     });
     return asked;
   }

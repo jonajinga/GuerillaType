@@ -1,6 +1,6 @@
 {
  "about": "Where each line of Star by Star was read. `from` names the works. `second` says when a reader who had not written the line opened the source again and what came of it.",
- "second": "December 23, 2026: every line and closing text was read again against its source by a reader who had not written it, and 29 of them were corrected in two readings. The Great Dog and the Bull were read the same way later that day, and 7 more corrected. The second ten were read the same way on December 24, 2026: 77 of their 90 lines and closing texts were found right, and 13 were corrected. The third ten were read the same way later that day: 83 of their 102 lines and closing texts were found right, and 19 were corrected.",
+ "second": "December 23, 2026: every line and closing text was read again against its source by a reader who had not written it, and 29 of them were corrected in two readings. The Great Dog and the Bull were read the same way later that day, and 7 more corrected. The second ten were read the same way on December 24, 2026: 77 of their 90 lines and closing texts were found right, and 13 were corrected. The third ten were read the same way later that day: 83 of their 102 lines and closing texts were found right, and 19 were corrected. The fourth ten were read the same way on December 26, 2026: 65 of their 81 lines and closing texts were found right, and 16 were corrected.",
  "works": {
   "H": {
    "title": "Hesiod, The Astronomy, fragments 3 and 4, in Hesiod, the Homeric Hymns, and Homerica (1914)",
@@ -185,6 +185,66 @@
   "NS": {
    "title": "NASA, Caldwell 92",
    "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-caldwell-catalog/caldwell-92/"
+  },
+  "F2": {
+   "title": "Ovid, Fasti, book 2, lines 243 to 266 and 457 to 474, in Latin (1839)",
+   "url": "https://www.gutenberg.org/ebooks/8738"
+  },
+  "F4": {
+   "title": "Ovid, Fasti, book 4, the note on line 939 (1839)",
+   "url": "https://www.gutenberg.org/ebooks/8738"
+  },
+  "F6": {
+   "title": "Ovid, Fasti, book 6, lines 737 to 762, in Latin (1839)",
+   "url": "https://www.gutenberg.org/ebooks/8738"
+  },
+  "V5": {
+   "title": "Ovid, The Metamorphoses, book 5, fable 2, in English prose (1893)",
+   "url": "https://www.gutenberg.org/ebooks/21765"
+  },
+  "V15": {
+   "title": "Ovid, The Metamorphoses, book 15, fable 7, in English prose (1893)",
+   "url": "https://www.gutenberg.org/ebooks/26073"
+  },
+  "C": {
+   "title": "Catullus, poem 66, in English verse (1871)",
+   "url": "https://www.gutenberg.org/ebooks/18867"
+  },
+  "NT": {
+   "title": "NASA, Messier 74",
+   "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-74/"
+  },
+  "NU": {
+   "title": "NASA, Messier 44",
+   "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-44/"
+  },
+  "NV": {
+   "title": "NASA, Messier 30",
+   "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-30/"
+  },
+  "NW": {
+   "title": "NASA, Messier 16",
+   "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-16/"
+  },
+  "NX": {
+   "title": "NASA, Messier 64",
+   "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-64/"
+  },
+  "NY": {
+   "title": "NASA, Messier 33",
+   "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-33/"
+  },
+  "NZ": {
+   "title": "NASA, Caldwell 60 and 61",
+   "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-caldwell-catalog/caldwell-60-61/"
+  },
+  "NAA": {
+   "title": "NASA, Hubble finds birth certificate of oldest known star",
+   "url": "https://science.nasa.gov/missions/hubble/hubble-finds-birth-certificate-of-oldest-known-star/"
+  },
+  "NAB": {
+   "title": "NASA, 420 years ago: Astronomer Johannes Kepler observes a supernova",
+   "url": "https://www.nasa.gov/history/420-years-ago-astronomer-johannes-kepler-observes-a-supernova/"
   }
  },
  "figures": {
@@ -1466,6 +1526,370 @@
    "after": {
     "text": "Among her stars is the Carina Nebula. In it is Eta Carinae, whose largest star gives out 5 million times as much light as the sun.",
     "from": "NS"
+   }
+  },
+  "Psc": {
+   "lines": [
+    {
+     "text": "Venus was running from the terrible Typhon,",
+     "from": "F2"
+    },
+    {
+     "text": "in the days when Jupiter took up arms for heaven.",
+     "from": "F2"
+    },
+    {
+     "text": "Her small son Cupid went with her.",
+     "from": "F2"
+    },
+    {
+     "text": "They came to the river Euphrates,",
+     "from": "F2"
+    },
+    {
+     "text": "and sat down at the edge of the water.",
+     "from": "F2"
+    },
+    {
+     "text": "Poplars and reeds grew along the bank,",
+     "from": "F2"
+    },
+    {
+     "text": "and there were willows that might hide them.",
+     "from": "F2"
+    },
+    {
+     "text": "While she hid, the wind roared in the trees.",
+     "from": "F2"
+    },
+    {
+     "text": "She turned pale with fear.",
+     "from": "F2"
+    },
+    {
+     "text": "She thought that the enemy had come.",
+     "from": "F2"
+    },
+    {
+     "text": "She held her son to her breast,",
+     "from": "F2"
+    },
+    {
+     "text": "and called to the nymphs to help two gods.",
+     "from": "F2"
+    },
+    {
+     "text": "At once she jumped.",
+     "from": "F2"
+    },
+    {
+     "text": "Two fishes came up under them,",
+     "from": "F2"
+    },
+    {
+     "text": "and held them up on their backs.",
+     "from": "F2"
+    },
+    {
+     "text": "For that the two fishes were given their stars.",
+     "from": "F2"
+    }
+   ],
+   "after": {
+    "text": "In the Fishes is Messier 74, a spiral galaxy seen face on. It is about 32 million light-years away, and one of the hardest things on Messier's list to see.",
+    "from": "NT"
+   }
+  },
+  "Cnc": {
+   "lines": [
+    {
+     "text": "Hercules was fighting the Hydra in the marsh of Lerna,",
+     "from": "A"
+    },
+    {
+     "text": "when a crab came and pinched his toes.",
+     "from": "A"
+    },
+    {
+     "text": "He crushed it.",
+     "from": "A"
+    },
+    {
+     "text": "Juno lifted the crab up to the sky.",
+     "from": "A"
+    },
+    {
+     "text": "No other figure of the zodiac stands out so little.",
+     "from": "A"
+    }
+   ],
+   "after": {
+    "text": "In the Crab is the Beehive, about 1,000 stars made from one cloud of gas. It is one of the nearest clusters of its kind, about 600 light-years away.",
+    "from": "NU"
+   }
+  },
+  "Cap": {
+   "lines": [
+    {
+     "text": "The giant Typhoeus came up out of the earth, and the gods ran.",
+     "from": "V5"
+    },
+    {
+     "text": "They ran until they came to Egypt and the Nile.",
+     "from": "V5"
+    },
+    {
+     "text": "There they hid in the shapes of animals.",
+     "from": "V5"
+    },
+    {
+     "text": "Jupiter became a ram, and Juno a cow as white as snow.",
+     "from": "V5"
+    },
+    {
+     "text": "Diana hid as a cat, and Apollo as a crow.",
+     "from": "V5"
+    },
+    {
+     "text": "Pan jumped into the river in a panic,",
+     "from": "A"
+    },
+    {
+     "text": "and was half changed into a fish.",
+     "from": "A"
+    },
+    {
+     "text": "So the Sea Goat has the head and body of a goat,",
+     "from": "A"
+    },
+    {
+     "text": "and the tail of a fish.",
+     "from": "A"
+    },
+    {
+     "text": "A Syrian seal and a Babylonian gem show him the same way.",
+     "from": "A"
+    }
+   ],
+   "after": {
+    "text": "In the Sea Goat is Messier 30, a ball of mostly old stars about 27,500 light-years away. It formed about 13 billion years ago.",
+    "from": "NV"
+   }
+  },
+  "Lib": {
+   "lines": [
+    {
+     "text": "Once these stars were the claws of the Scorpion.",
+     "from": "A"
+    },
+    {
+     "text": "The Romans said that they added the Scales to eleven older signs.",
+     "from": "A"
+    },
+    {
+     "text": "Some say the Scales weigh the day against the night,",
+     "from": "A"
+    },
+    {
+     "text": "since the sun stood here when the two are equal.",
+     "from": "A"
+    },
+    {
+     "text": "Virgil said that the Scorpion had drawn in his claws",
+     "from": "A"
+    },
+    {
+     "text": "to make room for an emperor among the stars.",
+     "from": "A"
+    }
+   ],
+   "after": {
+    "text": "In the Scales is one of the oldest stars known, and binoculars show it.",
+    "from": "NAA"
+   }
+  },
+  "Oph": {
+   "lines": [
+    {
+     "text": "The man who holds the Serpent is Aesculapius, the healer.",
+     "from": "A"
+    },
+    {
+     "text": "A bull from the sea frightened the horses of Hippolytus,",
+     "from": "F6"
+    },
+    {
+     "text": "and they dragged him over the rocks until he died.",
+     "from": "F6"
+    },
+    {
+     "text": "Aesculapius took herbs from an ivory box.",
+     "from": "F6"
+    },
+    {
+     "text": "Their use was learned from a snake that helped a snake.",
+     "from": "F6"
+    },
+    {
+     "text": "Three times he touched the young man's breast,",
+     "from": "F6"
+    },
+    {
+     "text": "and three times he spoke the healing words.",
+     "from": "F6"
+    },
+    {
+     "text": "Hippolytus lifted his head from the ground.",
+     "from": "F6"
+    },
+    {
+     "text": "Jupiter struck the healer with lightning, and made him a god.",
+     "from": "F6"
+    }
+   ],
+   "after": {
+    "text": "In 1604 people saw a star blow up in the Serpent Bearer. At its brightest it outshone Jupiter, and for three weeks it was seen by day.",
+    "from": "NAB"
+   }
+  },
+  "Ser": {
+   "lines": [
+    {
+     "text": "A sickness had come to Rome, and no doctor could end it.",
+     "from": "V15"
+    },
+    {
+     "text": "The oracle told the Romans to send for the son of Apollo.",
+     "from": "V15"
+    },
+    {
+     "text": "They sailed to Epidaurus to ask for Aesculapius, the healer.",
+     "from": "V15"
+    },
+    {
+     "text": "Many there did not want to part with him.",
+     "from": "V15"
+    },
+    {
+     "text": "That night he came to a Roman in a dream,",
+     "from": "V15"
+    },
+    {
+     "text": "and said that he would take the shape of a serpent.",
+     "from": "V15"
+    },
+    {
+     "text": "In the morning a great golden serpent rose up in the temple.",
+     "from": "V15"
+    },
+    {
+     "text": "He looked back at his old altars,",
+     "from": "V15"
+    },
+    {
+     "text": "and went down through the city to the ship.",
+     "from": "V15"
+    },
+    {
+     "text": "He laid his neck on the stern and looked at the blue water.",
+     "from": "V15"
+    },
+    {
+     "text": "At Rome he chose an island in the river for his home,",
+     "from": "V15"
+    },
+    {
+     "text": "and the sickness came to an end.",
+     "from": "V15"
+    }
+   ],
+   "after": {
+    "text": "In the Serpent are the Pillars of Creation, towers of gas and dust where new stars are made. They are about 7,000 light-years away.",
+    "from": "NW"
+   }
+  },
+  "CMi": {
+   "lines": [
+    {
+     "text": "Maera the dog led Erigone to her father, who had been killed.",
+     "from": "F4"
+    },
+    {
+     "text": "Her grief touched Bacchus, and he set all three in the sky.",
+     "from": "F4"
+    }
+   ],
+   "after": {
+    "text": "Its bright star is Procyon, a Greek name that means before the dog. In Greece it comes up before the Dog Star.",
+    "from": "A"
+   }
+  },
+  "Com": {
+   "lines": [
+    {
+     "text": "A queen vowed her hair to the gods, if her king came home.",
+     "from": "C"
+    },
+    {
+     "text": "He came, and she gave it. Then it was stolen from the temple.",
+     "from": "C A"
+    },
+    {
+     "text": "Conon, who knew the stars, found it shining in the sky.",
+     "from": "C A"
+    }
+   ],
+   "after": {
+    "text": "In Berenice's Hair is the Black Eye, a galaxy with a dark band of dust. Its outer gas turns one way, and its inner gas and stars the other.",
+    "from": "NX"
+   }
+  },
+  "Tri": {
+   "lines": [
+    {
+     "text": "This is Sicily, an island with three corners.",
+     "from": "A"
+    },
+    {
+     "text": "Ceres begged Jupiter to set its likeness in the sky.",
+     "from": "A"
+    },
+    {
+     "text": "In Sicily a man found the first small planet, and named it Ceres.",
+     "from": "A"
+    }
+   ],
+   "after": {
+    "text": "In the Triangle is a galaxy about half the size of ours, about 3 million light-years away.",
+    "from": "NY"
+   }
+  },
+  "Crv": {
+   "lines": [
+    {
+     "text": "Apollo sent a raven with a cup, to bring water from a spring.",
+     "from": "F2"
+    },
+    {
+     "text": "He saw a fig tree, and waited under it for the figs to ripen.",
+     "from": "F2"
+    },
+    {
+     "text": "Then he flew back with a snake, and said that it had kept him.",
+     "from": "F2"
+    },
+    {
+     "text": "Apollo knew that this was a lie.",
+     "from": "F2"
+    },
+    {
+     "text": "Now the raven, the snake, and the cup shine side by side.",
+     "from": "F2"
+    }
+   ],
+   "after": {
+    "text": "In the Raven two galaxies have been running into each other for a few hundred million years.",
+    "from": "NZ"
    }
   }
  }
