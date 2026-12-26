@@ -201,7 +201,7 @@ const meta = (id) => ({ name: NAMES[id][0], slot: NAMES[id][1], ways: WAYS[id] }
         stitch(ops, curve([[shoulder[0] + 18, shoulder[1] + 4], [tn[0] + 18, tn[1] - 8], [m[0], m[1] - 12]]), C.c1, 3.6, 110);
         /* The forearm, out from under the edge. */
         const reachOut = Math.hypot(J.Wn[0] - En[0], J.Wn[1] - En[1]) || 1, from = mix(En, J.Wn, Math.min(0.5, (B.er + 12) / reachOut));
-        ops.push({ d: capsule(from, B.er * 0.98, J.Wn, B.wr * 1.04), fill: "fur", part: "forearm-out" });
+        ops.push({ d: capsule([from[0], Math.min(from[1], -B.er * 0.98 - 1)], B.er * 0.98, [J.Wn[0], Math.min(J.Wn[1], -B.wr * 1.04 - 1)], B.wr * 1.04), fill: "fur", part: "forearm-out" });
         /* The neck's placket and two snaps. */
         const pk = [[n[0] + 6, n[1] + 14], [n[0] + 12, n[1] + 66]];
         inked(ops, capsule(pk[0], 9, pk[1], 9), C.c0, { min: 60 }, 6);

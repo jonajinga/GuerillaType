@@ -18,10 +18,48 @@
      g       side: how far the cloth stands off the back, so that a board
              slung there lies on it.
 */
-import { capsule, blob, curve, f, pt, mix, rad, LINE, lo } from "../rig.mjs";
+import { capsule, blob, curve, f, pt, mix, rad, LINE, lo, blend, contrast, GROUNDS } from "../rig.mjs";
 import { WEAR_SIDE, ground, cap, turn, add, clamp } from "../side.mjs";
 export * from "../rig.mjs";
 export { WEAR_SIDE, ground, cap, turn, add, clamp };
+
+/* ---- A held color on a garment. ----
+   A person's own color (a hex) becomes the cloth, and the other colors are
+   worked out from it, so that the garment still reads; the drawing does not
+   change. A garment's colors may say: dye: false (it takes no color), cloth:
+   the key that is the cloth ("c0" if none), keep: keys that are a material of
+   their own, such as fur, leather, or brass, and are never changed. */
+const INK = "#1A0E06", PALE = "#FFF8EC";
+/* Hue in degrees and how strong it is, 0 to 1. */
+const hueOf = (h) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255), hi = Math.max(r, g, b), d = hi - Math.min(r, g, b);
+  const deg = !d ? 0 : hi === r ? ((g - b) / d + 6) % 6 : hi === g ? (b - r) / d + 2 : (r - g) / d + 4; return [deg * 60, hi ? d / hi : 0]; };
+/* A darker or lighter shade of the cloth itself, not a color of its own. */
+const toneOf = (c, cloth) => { const [a, sa] = hueOf(c), [b, sb] = hueOf(cloth), turn_ = Math.abs(((a - b + 540) % 360) - 180); return (turn_ < 28 && sa > 0.12) || (sa <= 0.12 && sb <= 0.12); };
+/* c moved toward a color until it stands `to` from every one of `from`. */
+const until = (c, toward, from, to) => { let x = c; for (let k = 0.08; k <= 1.001 && from.some((g) => contrast(x, g) < to); k += 0.08) x = blend(c, toward, k); return x; };
+export function tint(colors, held) {
+  if (colors.dye === false || !held) return colors;
+  const key = colors.cloth || "c0", was = colors[key], keep = colors.keep || [], out = { ...colors, [key]: held };
+  /* So dark that a darker seam could not be seen. */
+  const black = contrast(held, INK) < 1.7;
+  for (const k of ["c0", "c1", "c2"]) {
+    const c = colors[k];
+    if (k === key || !c || keep.includes(k)) continue;
+    if (toneOf(c, was)) out[k] = black || contrast(c, "#000000") > contrast(was, "#000000") ? blend(held, PALE, 0.3) : blend(held, INK, Math.max(0.36, Math.min(0.6, 1 - contrast(c, "#000000") / contrast(was, "#000000"))));
+    /* A trim of another color stays if it still shows, or else goes paler or darker. */
+    else if (contrast(c, held) < 1.8) out[k] = until(c, contrast(PALE, held) >= 1.9 ? PALE : INK, [held], 1.8);
+  }
+  /* The outline for each ground stands 3 to 1 from both of its grounds. On the
+     light ones a near black cloth takes a lighter line, so that its parts can
+     still be told apart. On the dark ones a very light cloth stands out by
+     itself, so its line is a middle tone, which also parts it from a pale
+     coat. */
+  const light = black ? until(held, PALE, [held], 2.6) : LINE, pale = contrast(held, GROUNDS.dark[1]) > 9;
+  let dark = until(blend(held, PALE, 0.34), PALE, GROUNDS.dark, 3.2);
+  if (pale) { const mid = blend(held, INK, 0.45); if (GROUNDS.dark.every((g) => contrast(mid, g) >= 3)) dark = mid; }
+  out.rim = { light: GROUNDS.light.every((g) => contrast(light, g) >= 3) ? light : LINE, dark };
+  return out;
+}
 
 /* The side's layers, lowest first. */
 export const Z = Object.freeze({ feet: 0, legs: 1, knit: 2, vest: 3, coat: 4 });
