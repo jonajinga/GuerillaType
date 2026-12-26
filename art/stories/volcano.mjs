@@ -173,7 +173,7 @@ ${on("pipe", [1], ".vo-mouth", SHOW)}${on("pipe", [1], ".vo-short", SHOW)}${on("
 ${both("view", "plain", "pipe", [2, 3], ".vo-nconduit", HIDE)}${both("cone", "b", "pipe", [2, 3], ".vo-nconduit")}${both("cone", "b", "pipe", 3, ".vo-nvent")}${both("view", "plain", "mark", 1, ".vo-nbar")}${on("view", ["three"], ".vo-nthree", SHOW)}${on("view", ["fault"], ".vo-nfault", SHOW)}
 ${S}:not([data-view="plain"]) :is(.vo-nconduit,.vo-nvent,.vo-nbar){opacity:0!important}
 ${S} .vo-pull{transform:translate(880px,396px)}${S} .vo-spring{transform:translate(614px,396px) scaleX(2.62)}${S}${sel("view", "bench")}${sel("step", 1)} .vo-block{transform:translateX(100px)}${S}${sel("view", "bench")}${sel("step", 1)} .vo-spring{transform:translate(714px,396px) scaleX(1.62)}
-${S} :is(.vo-block,.vo-spring){transition:transform .12s ease-in}
+${S} g:is(.vo-block,.vo-spring){transition:transform .12s ease-in}
 ${S}.is-live${sel("view", "bench")}${sel("step", 0)} .vo-pull{animation:vo-pull 3s ease-in-out 1}${S}.is-live${sel("view", "bench")}${sel("step", 0)} .vo-spring{animation:vo-long 3s ease-in-out 1}@keyframes vo-pull{0%{transform:translate(760px,396px)}}@keyframes vo-long{0%{transform:translate(614px,396px) scaleX(1.42)}}
 ${S}.is-live${sel("view", "pen")}${sel("step", 1)} .vo-roll{animation:vo-roll 6s linear 1}@keyframes vo-roll{0%{transform:translateX(456px)}100%{transform:translateX(0)}}
 ${S}.is-live${sel("air", "cinders")} .vo-fly{animation:vo-fly 1.4s ease-out 1}@keyframes vo-fly{0%{opacity:0;transform:translateY(16px)}}
