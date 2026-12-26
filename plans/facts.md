@@ -185,6 +185,8 @@ Written so that a new session can begin from this section alone. Read `notes/wri
 
 What is read again is charged at a lower rate, so the two rows cannot be added as if they were alike; set each against its own price. The planning session's share was so large because its conversation was already long when the batch began. A new session should read again a small part of that, and the writer and reader can be brought down by taking fewer steps: several pages in one reading, and verdicts in two files, not seven. Neither saving has been measured. Report both rows for every batch.
 
+**Two facts from a page at most, and each worth telling.** Decided by the coordinating session on December 26, 2026, when the owner had asked for new facts without a limit on their number. Five facts from a page cost least, and three of ten drawn from pages-9 were on one French port. A true fact can still be flat. So a batch now takes some 26 pages or papers, and keeps from each only what a reader would tell to a friend at supper. The page must be read for two facts as for five, so a fact costs more; the cost is set beside each release. A subject that loses more than one in three at the reading is left alone, as its sources are thin.
+
 **The reader does not rewrite.** Decided by the coordinating session on December 26, 2026, and in `notes/facts-helper.md`. Where that brief and the steps above differ, the brief holds. The reason: of the 59 facts that the first readers of pages-2 and pages-3 had rewritten, a fresh second reading would have changed 24, among them five on truth, though each batch's writer had passed them all. A rewrite is new writing, and brings in new faults. So:
 
 1. The reader cuts words, or changes a word or two to the page's own sense, or drops the fact.

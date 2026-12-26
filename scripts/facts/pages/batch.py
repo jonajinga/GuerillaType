@@ -32,7 +32,7 @@ def cmd_open():
             i=next((k for k,x in enumerate(L) if len(x)>150),0); j=[k for k,x in enumerate(L) if x.startswith("Outstanding Universal Value")]; e=next((k for k,x in enumerate(L) if x.startswith("Protection and management")),len(L)); L=[L[i]]+(L[j[0]:e] if j else L[i+1:])
         L=list(dict.fromkeys(x for x in L if len(x)>44 and not re.search(r"cookie|javascript|\.gov website|Skip to|newsletter|subscribe|All rights reserved",x,re.I)))
         s="\n".join(L)[:13000]; open(f"p{n:02d}.txt","w").write(s+"\n")
-        print(f"p{n:02d} {len(s)} characters{' USED ALREADY' if u.rstrip('/') in used else ''}{' TOO SHORT' if len(s)<3500 else ''}",u)
+        print(f"p{n:02d} {len(s)} characters{' USED ALREADY' if u.rstrip('/') in used else ''}{' TOO SHORT' if len(s)<2200 and 'pubmed' not in u else ''}",u)
     print("clean" if not bad else f"{bad} to replace")
 def cmd_have(*w):
     k=re.compile("|".join(w),re.I); m=[f for f in old() if k.search(f["text"])]

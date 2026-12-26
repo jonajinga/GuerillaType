@@ -1,19 +1,6 @@
 {
  "batch": "pages-9",
  "facts": {
-  "lf-arts-0070": {
-   "text": "06a8e7a90fd0ef4cb04e80a80785a4a803e4ca759b32f8d6d8a10d8425d8588f",
-   "revision": "1392282438",
-   "article": "7c3c6984ac047a892038d0046f58aef594361894ae6c1d2afbd4e2fe5f3201f3",
-   "source": "205c655a0347aba8af6fcd0aa0fa9021d962c9c54ab3ec8baea05982966eac56",
-   "shared8": 0,
-   "numbers": [
-    {
-     "in": "six",
-     "quote": "as promoted by Le Corbusier in six storey housing blocks (quadras) supported on"
-    }
-   ]
-  },
   "lf-arts-0071": {
    "text": "044ea30151dcf8b40538f597808cbd50b264c618a91f1f2c695bac899e192b98",
    "revision": "1388243352",
@@ -41,52 +28,6 @@
     {
      "in": "6.24",
      "quote": "based on a square module of 6.24 m each side, to facilitate production,"
-    }
-   ]
-  },
-  "lf-arts-0073": {
-   "text": "fb071685a26286a7b1bc82b07219106c87fc3ec839c3e96ff14d066cb9fb8c1d",
-   "revision": "1365739618",
-   "article": "aab8010d261c9d6956760f349aa1f6442ec85a972ace52e83695598f90c57217",
-   "source": "dfe2c87e61de286aa62788af09d0d2ac07fdcdfd408f639a21f277de8388562b",
-   "shared8": 0,
-   "numbers": [
-    {
-     "in": "103",
-     "quote": "ancient theatre of Orange, with its 103-m-long facade, is one of the best"
-    },
-    {
-     "in": "37",
-     "quote": "with its 103 m long and 37 m high facade, is one of"
-    }
-   ]
-  },
-  "lf-arts-0074": {
-   "text": "0bc6fd4ad87d5573c389c68166e36ee30c762f005130011ae05c71f1e8c41b8d",
-   "revision": "1365739618",
-   "article": "aab8010d261c9d6956760f349aa1f6442ec85a972ace52e83695598f90c57217",
-   "source": "dfe2c87e61de286aa62788af09d0d2ac07fdcdfd408f639a21f277de8388562b",
-   "shared8": 0,
-   "numbers": []
-  },
-  "lf-arts-0075": {
-   "text": "6f944e9a58630bc58320b02eee2e0f538da2ca6ce32ef79459f4221514eff5a5",
-   "revision": "1391414852",
-   "article": "c69c766c30a50a8a1786b9ce208b3bb97aa59c518e67c44339e3547439ee4592",
-   "source": "461d29faae2d5ca11aee5ce35433297d5cd249465ae256cf7c36012027ee4f11",
-   "shared8": 0,
-   "numbers": [
-    {
-     "in": "1973",
-     "quote": "Indicators Sydney Opera House Inaugurated in 1973, the Sydney Opera House is a"
-    },
-    {
-     "in": "three",
-     "quote": "architecture. The Sydney Opera House comprises three groups of interlocking vaulted ‘shells’ which"
-    },
-    {
-     "in": "two",
-     "quote": "of interlocking vaulted ‘shells’ which roof two main performance halls and a restaurant."
     }
    ]
   },
@@ -120,32 +61,6 @@
     }
    ]
   },
-  "lf-flight-0051": {
-   "text": "770f9f111ff262c5af1fd41210e044f3a3b527c32d1660a7120f4f7c7b649200",
-   "revision": "1354443133",
-   "article": "3b8bed6b0c3bacd3230c907da88ce5f0a9d8c1161237fc0c71292ef1a1d5b791",
-   "source": "8e3f8fb26b9238f72c706629d0aae42a5e3881b1a055b855aabd9573a9de801a",
-   "shared8": 0,
-   "numbers": [
-    {
-     "in": "1794",
-     "quote": "balloons by military forces came in 1794 when the French Committee of Public"
-    }
-   ]
-  },
-  "lf-flight-0052": {
-   "text": "bdc73ae494f904de99214f669eaf4517ced4a0bb11c63a34976fc9f880602821",
-   "revision": "1392851067",
-   "article": "2a0e265f6d9acd1942d0e885c555efd98a63bfaee56b0c2151b658d4c6aa5af2",
-   "source": "8e3f8fb26b9238f72c706629d0aae42a5e3881b1a055b855aabd9573a9de801a",
-   "shared8": 0,
-   "numbers": [
-    {
-     "in": "1,000",
-     "quote": "positions. They could reach elevations of 1,000 feet, allowing a great vantage for"
-    }
-   ]
-  },
   "lf-flight-0053": {
    "text": "06deb64f06a8786e5f2f5f3e62a2955d0b8e5383abf0b09c19c52d1c339a356b",
    "revision": "1391374012",
@@ -156,23 +71,6 @@
     {
      "in": "1861",
      "quote": "a balloon in the summer of 1861. Shortly thereafter Lowe was named chief"
-    }
-   ]
-  },
-  "lf-flight-0054": {
-   "text": "6a4f243adac179e9274be67f698c0af8735f443ffd6fa4cc9dc8327f44be7c00",
-   "revision": "1392851067",
-   "article": "2a0e265f6d9acd1942d0e885c555efd98a63bfaee56b0c2151b658d4c6aa5af2",
-   "source": "8e3f8fb26b9238f72c706629d0aae42a5e3881b1a055b855aabd9573a9de801a",
-   "shared8": 0,
-   "numbers": [
-    {
-     "in": "32,000",
-     "quote": "Union each had a capacity of 32,000 cubic feet of lifting gas. Gas"
-    },
-    {
-     "in": "five",
-     "quote": "Each balloon could carry up to five people. Other smaller balloons carried fewer"
     }
    ]
   },
@@ -201,27 +99,6 @@
     }
    ]
   },
-  "lf-flight-0056": {
-   "text": "1b0075d88291f04d1c6b6913c376bb1ebcd50b1151eb79ebbf764022639b6d47",
-   "revision": "1393095428",
-   "article": "0120159c8c1817e61cc960a5fb4653b0999406d1aafcdfd1485c64508dacd246",
-   "source": "b1e212f6b69620d55ab60ac03e61f8c4be42356f3ab1b35d62589d14d1892293",
-   "shared8": 0,
-   "numbers": [
-    {
-     "in": "23",
-     "quote": "airport, Floyd Bennett Field, opened May 23, 1931. Located on a site called"
-    },
-    {
-     "in": "1931",
-     "quote": "Floyd Bennett Field, opened May 23, 1931. Located on a site called Barren"
-    },
-    {
-     "in": "1926",
-     "quote": "flew over the North Pole in 1926 and the South Pole in 1929)"
-    }
-   ]
-  },
   "lf-flight-0057": {
    "text": "efd577c58a1996525c2d1c0248d3ec1027dea3bbf37974c8542ecfc59ae348e9",
    "revision": "1385476429",
@@ -229,48 +106,6 @@
    "source": "b1e212f6b69620d55ab60ac03e61f8c4be42356f3ab1b35d62589d14d1892293",
    "shared8": 0,
    "numbers": []
-  },
-  "lf-flight-0058": {
-   "text": "607b7aa04c4920371e4f89644102a9cdafeef6b070dfacdf2b10e3446feba3bc",
-   "revision": "1393095428",
-   "article": "0120159c8c1817e61cc960a5fb4653b0999406d1aafcdfd1485c64508dacd246",
-   "source": "b1e212f6b69620d55ab60ac03e61f8c4be42356f3ab1b35d62589d14d1892293",
-   "shared8": 0,
-   "numbers": [
-    {
-     "in": "2",
-     "quote": "Navy acquired the airfield on June 2, 1941 and it was officially commissioned"
-    },
-    {
-     "in": "1941",
-     "quote": "1: Floyd Bennett Field--World War II 1941-1945 The United States had taken steps"
-    }
-   ]
-  },
-  "lf-flight-0059": {
-   "text": "91530f9723d8c8b93a4318d567bd284e96956d593c9febc2e77c1cc5febee78b",
-   "revision": "1393095428",
-   "article": "0120159c8c1817e61cc960a5fb4653b0999406d1aafcdfd1485c64508dacd246",
-   "source": "b1e212f6b69620d55ab60ac03e61f8c4be42356f3ab1b35d62589d14d1892293",
-   "shared8": 0,
-   "numbers": [
-    {
-     "in": "10",
-     "quote": "the processing time for aircraft from 10 days (1941) to three days (1943)"
-    },
-    {
-     "in": "1941",
-     "quote": "time for aircraft from 10 days (1941) to three days (1943) they insured"
-    },
-    {
-     "in": "1943",
-     "quote": "10 days (1941) to three days (1943) they insured that the huge number"
-    },
-    {
-     "in": "three",
-     "quote": "aircraft from 10 days (1941) to three days (1943) they insured that the"
-    }
-   ]
   },
   "lf-flight-0060": {
    "text": "109f88bf6bbd462050158a09695a1954dee17b79b13eff2ca19bd2f746b5d5f8",
@@ -286,27 +121,6 @@
     {
      "in": "1935",
      "quote": "for the U.S. lighter-than-air aviation program. 1935: After the destruction of the dirigible"
-    }
-   ]
-  },
-  "lf-flight-0061": {
-   "text": "b580c18fde6f2c0c68efa799f54223077401a0b1a39bec80207b4958e439d57f",
-   "revision": "1391650228",
-   "article": "f1ec85367050875564d5b557ec408c09886c77edf898bf112238cc3c5d8c8e4a",
-   "source": "6bda00b0ea35d1d62c832af756884c72a674accc791d94df5c4c22bc0e5ac80f",
-   "shared8": 0,
-   "numbers": [
-    {
-     "in": "1,133",
-     "quote": "a very large structure measuring approximately 1,133 feet long, 308 feet wide, and"
-    },
-    {
-     "in": "308",
-     "quote": "structure measuring approximately 1,133 feet long, 308 feet wide, and 198 feet high."
-    },
-    {
-     "in": "198",
-     "quote": "feet long, 308 feet wide, and 198 feet high. Hangar One is in"
     }
    ]
   },
@@ -331,31 +145,6 @@
     }
    ]
   },
-  "lf-geography-0027": {
-   "text": "46918e92d96da9816d87d2a0a5d6ba3e8862e44c2ec1e6be05ab313a71723925",
-   "revision": "1392282438",
-   "article": "7c3c6984ac047a892038d0046f58aef594361894ae6c1d2afbd4e2fe5f3201f3",
-   "source": "205c655a0347aba8af6fcd0aa0fa9021d962c9c54ab3ec8baea05982966eac56",
-   "shared8": 0,
-   "numbers": [
-    {
-     "in": "1956",
-     "quote": "western part of the country from 1956 to 1960 as part of President"
-    },
-    {
-     "in": "1960",
-     "quote": "of the country from 1956 to 1960 as part of President Juscelino Kubitschek’s"
-    },
-    {
-     "in": "Two",
-     "quote": "to Brasilia include: the intersection of two axes and the hierarchical distribution of"
-    },
-    {
-     "in": "two",
-     "quote": "to Brasilia include: the intersection of two axes and the hierarchical distribution of"
-    }
-   ]
-  },
   "lf-geography-0028": {
    "text": "2f24a866436b20f22e5a17ded519065a4e000daff011575bc98a334729d288d3",
    "revision": "1392381448",
@@ -366,48 +155,6 @@
   },
   "lf-geography-0029": {
    "text": "9b95f890a7dfb267ac4e69b47f5b617acce623ac43678cf65a6e91203bdf5fe6",
-   "revision": "1392381448",
-   "article": "4c3c5812031860d394bbddf08312c735c11ff4d981f501e8d3871ffdefda56c2",
-   "source": "4788c145db6f5fff03146b5b3e4da5fd9f0ba748a4e85f70b358e2c11a7afcce",
-   "shared8": 0,
-   "numbers": []
-  },
-  "lf-geography-0030": {
-   "text": "c05d5e657c363819dfb4a29d1be0c1a50166229da59fa90d54824d911e258c3e",
-   "revision": "1391272826",
-   "article": "55dfa766d7a1ebcc89b1871b0c516e9f374b385d0fcaa2e578509174795336e7",
-   "source": "12fe039ee321c5d717b3e1c4482e1fa9328b69b27952caf9a2ecc682364cc230",
-   "shared8": 0,
-   "numbers": [
-    {
-     "in": "1945",
-     "quote": "team headed by Auguste Perret, from 1945 to 1964. The site forms the"
-    },
-    {
-     "in": "1964",
-     "quote": "area was rebuilt between 1945 and 1964 according to the plan of a"
-    }
-   ]
-  },
-  "lf-geography-0031": {
-   "text": "31b86e48536232068c216bd738478d8a5e96560929325e7175a765c1f20dadf0",
-   "revision": "1391272826",
-   "article": "55dfa766d7a1ebcc89b1871b0c516e9f374b385d0fcaa2e578509174795336e7",
-   "source": "12fe039ee321c5d717b3e1c4482e1fa9328b69b27952caf9a2ecc682364cc230",
-   "shared8": 0,
-   "numbers": [
-    {
-     "in": "2,000",
-     "quote": "of the population was reduced from 2,000 to 800 inhabitants par hectare. The"
-    },
-    {
-     "in": "800",
-     "quote": "population was reduced from 2,000 to 800 inhabitants par hectare. The spirit of"
-    }
-   ]
-  },
-  "lf-history-0143": {
-   "text": "5d546230da53e1fd9e5397883b125b1d63d8b8e6cc44bfe146e4ee907ef04179",
    "revision": "1392381448",
    "article": "4c3c5812031860d394bbddf08312c735c11ff4d981f501e8d3871ffdefda56c2",
    "source": "4788c145db6f5fff03146b5b3e4da5fd9f0ba748a4e85f70b358e2c11a7afcce",
@@ -428,56 +175,6 @@
     {
      "in": "1825",
      "quote": "to the restoration work begun in 1825. Built between 10 and 25 AD,"
-    }
-   ]
-  },
-  "lf-history-0145": {
-   "text": "ee8afcdca5b663ea2424b701483fa8ec23aed88322834fd3b604cd18dbe59778",
-   "revision": "1365741125",
-   "article": "80dcdc2928c6a0b5091dabb5ad9aaf9b9a273cb5189a2c7ae5f2a3f48d61d670",
-   "source": "dfe2c87e61de286aa62788af09d0d2ac07fdcdfd408f639a21f277de8388562b",
-   "shared8": 0,
-   "numbers": [
-    {
-     "in": "10",
-     "quote": "great Roman theatres. Built between A.D. 10 and 25, the Roman arch is"
-    },
-    {
-     "in": "25",
-     "quote": "theatres. Built between A.D. 10 and 25, the Roman arch is one of"
-    }
-   ]
-  },
-  "lf-history-0146": {
-   "text": "ef7f1338660ab0ccfabc8bc178e57656212130505c36b6b6dd84ef10d64d3f2d",
-   "revision": "1381715232",
-   "article": "688b13db81833986a690b90bf8bb55fcf2791f56d3f3f63d873b91e5bbc1f266",
-   "source": "98593a1c6bfb18d7152d4705030fd5a29e935979e8619acc15ec39f60b530fb6",
-   "shared8": 0,
-   "numbers": []
-  },
-  "lf-history-0147": {
-   "text": "7c19c7b538a43c35adf10edd93416601954f06dc927acf3e312de857ca9ff324",
-   "revision": "1381715232",
-   "article": "688b13db81833986a690b90bf8bb55fcf2791f56d3f3f63d873b91e5bbc1f266",
-   "source": "98593a1c6bfb18d7152d4705030fd5a29e935979e8619acc15ec39f60b530fb6",
-   "shared8": 0,
-   "numbers": []
-  },
-  "lf-history-0148": {
-   "text": "c31523158c3285c9084ce5c5a107e01dcb820dcc54ffc04f180cdf17f3b95989",
-   "revision": "1391650228",
-   "article": "f1ec85367050875564d5b557ec408c09886c77edf898bf112238cc3c5d8c8e4a",
-   "source": "6bda00b0ea35d1d62c832af756884c72a674accc791d94df5c4c22bc0e5ac80f",
-   "shared8": 0,
-   "numbers": [
-    {
-     "in": "1997",
-     "quote": "NASA after Moffett Field was decommissioned. 1997: During routine stormwater testing, NASA discovered"
-    },
-    {
-     "in": "2003",
-     "quote": "Hangar One contained lead and PCBs. 2003: An inspection reveals PCBs, and other"
     }
    ]
   },
@@ -506,65 +203,8 @@
     }
    ]
   },
-  "lf-inventions-0084": {
-   "text": "acfd112e44b11924b3732dee6bee56848fc39e39610e702d7a218acdc2d3f20c",
-   "revision": "1391272826",
-   "article": "55dfa766d7a1ebcc89b1871b0c516e9f374b385d0fcaa2e578509174795336e7",
-   "source": "12fe039ee321c5d717b3e1c4482e1fa9328b69b27952caf9a2ecc682364cc230",
-   "shared8": 0,
-   "numbers": []
-  },
-  "lf-inventions-0085": {
-   "text": "582757b59dc9d61876d283579869127eeddc97d19261b9abf670bc8e9d72db5f",
-   "revision": "1391650228",
-   "article": "f1ec85367050875564d5b557ec408c09886c77edf898bf112238cc3c5d8c8e4a",
-   "source": "6bda00b0ea35d1d62c832af756884c72a674accc791d94df5c4c22bc0e5ac80f",
-   "shared8": 0,
-   "numbers": []
-  },
-  "lf-inventions-0086": {
-   "text": "1c9f621a3d2a5168cce1ffa3321d9dcf57ca1fbad1c00038e989369954d00efd",
-   "revision": "1365733152",
-   "article": "55e849b88fe1d585ad650244ab3f521df62e92c0707aa7527bd50401fefab75b",
-   "source": "668aced65e8f944d7f859613c7acf10556dc96020150a40241b8f2a3333904ca",
-   "shared8": 0,
-   "numbers": []
-  },
-  "lf-inventions-0087": {
-   "text": "c6fef8a8c63f98fbcca38d055fca5ed6f37b80cd16686c988eb06ff6bcc959af",
-   "revision": "1391429866",
-   "article": "9c2406283dc5a7024b4802f5888a0f4f9bd5826e25bc2605642c9a1f9de6075d",
-   "source": "544757d9ca48459822cde9808434bd2a8747504abe619f7a90da775bea3b2693",
-   "shared8": 0,
-   "numbers": [
-    {
-     "in": "1774",
-     "quote": "Eisinga Planetarium in Franeker Built between 1774 and 1781, this property is a"
-    },
-    {
-     "in": "1781",
-     "quote": "in Franeker Built between 1774 and 1781, this property is a moving mechanical"
-    }
-   ]
-  },
   "lf-inventions-0088": {
    "text": "d4ae1f4342485a8232ad075815b9194f13a2a2dc8c069fdceae63e5c48f248e4",
-   "revision": "1391429866",
-   "article": "9c2406283dc5a7024b4802f5888a0f4f9bd5826e25bc2605642c9a1f9de6075d",
-   "source": "544757d9ca48459822cde9808434bd2a8747504abe619f7a90da775bea3b2693",
-   "shared8": 0,
-   "numbers": []
-  },
-  "lf-inventions-0089": {
-   "text": "cfa3eb4e89b96478389f15680463a093307c54d8d690eb520de7fe8da4321387",
-   "revision": "1391429866",
-   "article": "9c2406283dc5a7024b4802f5888a0f4f9bd5826e25bc2605642c9a1f9de6075d",
-   "source": "544757d9ca48459822cde9808434bd2a8747504abe619f7a90da775bea3b2693",
-   "shared8": 0,
-   "numbers": []
-  },
-  "lf-inventions-0090": {
-   "text": "4f7a9e62a0bcf52d56ebef9d9320637937776485ce643dd905b880cf186ebafb",
    "revision": "1391429866",
    "article": "9c2406283dc5a7024b4802f5888a0f4f9bd5826e25bc2605642c9a1f9de6075d",
    "source": "544757d9ca48459822cde9808434bd2a8747504abe619f7a90da775bea3b2693",
@@ -581,52 +221,6 @@
     {
      "in": "1890",
      "quote": "of the longest. It opened in 1890 and continues to operate as an"
-    }
-   ]
-  },
-  "lf-inventions-0092": {
-   "text": "167300bfd866ab8b049b9c59da09351265c0b13b6960fc771bf94de6c9117e6a",
-   "revision": "1393038960",
-   "article": "34ba5c2ba283fe0628d0febdc5e16a0da794cb7af4f9dbde0e57dbc121a2b7db",
-   "source": "c2c3c175cdf0e48eed4874fe1b5b0ae1a92f6f91e012d6cffee81cc8bab7fee5",
-   "shared8": 0,
-   "numbers": [
-    {
-     "in": "1890",
-     "quote": "of the longest. It opened in 1890 and continues to operate as an"
-    },
-    {
-     "in": "54,000",
-     "quote": "elements. It is comprised of about 54,000 tons of mild steel plate rolled"
-    }
-   ]
-  },
-  "lf-inventions-0093": {
-   "text": "dcacda77549aa3cee09d258dc6036f3009b63f6643d1316de2415f7d1ef70625",
-   "revision": "1393038960",
-   "article": "34ba5c2ba283fe0628d0febdc5e16a0da794cb7af4f9dbde0e57dbc121a2b7db",
-   "source": "c2c3c175cdf0e48eed4874fe1b5b0ae1a92f6f91e012d6cffee81cc8bab7fee5",
-   "shared8": 0,
-   "numbers": [
-    {
-     "in": "110",
-     "quote": "form of three double-cantilever towers rising 110 m above their granite pier foundations,"
-    },
-    {
-     "in": "207",
-     "quote": "side. The cantilever arms each project 207 m from the towers and are"
-    },
-    {
-     "in": "107",
-     "quote": "together by two suspended spans, each 107 m long. The resulting 521-m spans"
-    },
-    {
-     "in": "Three",
-     "quote": "the bridge takes the form of three double-cantilever towers rising 110 m above"
-    },
-    {
-     "in": "Two",
-     "quote": "towers and are linked together by two suspended spans, each 107 m long."
     }
    ]
   },
@@ -648,31 +242,6 @@
     {
      "in": "Three",
      "quote": "the bridge takes the form of three double-cantilever towers rising 110 m above"
-    }
-   ]
-  },
-  "lf-inventions-0095": {
-   "text": "efcedca880726b67aa9be0a60e7b784501a91e4070a84cdae84a318091a6817a",
-   "revision": "1389112963",
-   "article": "b8b94aba1c69a6f29013b1a79171d8f7116ab489236ed3f1caf288a336335864",
-   "source": "c7d15cfff46a4bc5ad5d0919b41ae2f8734c35010241bf1ff26e6c290ff13d5e",
-   "shared8": 0,
-   "numbers": [
-    {
-     "in": "1922",
-     "quote": "at Grimeton in southern Sweden (built 1922–24) is an exceptionally well-preserved monument to"
-    },
-    {
-     "in": "1924",
-     "quote": "parish in southern Sweden, built in 1922-1924, is an exceptionally well-preserved monument to"
-    },
-    {
-     "in": "127",
-     "quote": "including the aerial system of six 127-m high steel towers. Although no longer"
-    },
-    {
-     "in": "six",
-     "quote": "equipment, including the aerial system of six 127-m high steel towers. Although no"
     }
    ]
   },
