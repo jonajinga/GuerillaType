@@ -4,7 +4,8 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 ## Release tba: one string, and a tune that you type (2026-12-26)
 
-- A new subject, Music, after The Earth, and its first unit, Tones, for age 11 and up (art/stories/tones.mjs, art/subjects/music-tones.mjs). Twelve lines, six terms, and six questions, from two old books and three pages of public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-tones.md). One string on a wooden box is plucked, stopped, and left still. Each word sounds the next note of Frère Jacques when it is finished, by story/tune.js, which works its strings out in the browser before the first key, and is not loaded where sounds are off. The lines keep the tune's own phrases, so that the last word sounds the last note. check-courses reads the pitches from the one table the player uses, and plays the unit to hear that each word sounds the note it should.
+- A new subject, Music, after The Earth, and its first unit, Tones, for age 11 and up (art/stories/tones.mjs, art/subjects/music-tones.mjs). Twelve lines, six terms, and six questions, from two old books and three pages of public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-tones.md). One string on a wooden box is plucked, stopped, and left still. Most words sound the next note of Frère Jacques when they are finished, by story/tune.js, which works its strings out in the browser before the first key, and is not loaded where sounds are off. The lines keep the tune's own phrases, so that the last word sounds the last note. check-courses reads the pitches from the one table the player uses, and plays the unit to hear that each word sounds the note it should.
+- Subjects sets two folded cards to a row at every width, on a phone with the picture above the name.
 
 ## Release 1020 (sources): where an old text comes from (2026-12-26)
 
