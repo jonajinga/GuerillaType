@@ -11,9 +11,9 @@
 
    ORDER is the order out from the Sun, and the order the game offers. */
 import { readFileSync, writeFileSync } from "node:fs";
-const ORDER = [["sun", "The Sun"], ["mercury", "Mercury"], ["venus", "Venus"], ["earth", "Earth"], ["moon", "The Moon"], ["mars", "Mars"], ["jupiter", "Jupiter"], ["io", "Io"], ["europa", "Europa"], ["ganymede", "Ganymede"], ["saturn", "Saturn"], ["enceladus", "Enceladus"], ["titan", "Titan"], ["uranus", "Uranus"], ["neptune", "Neptune"], ["triton", "Triton"], ["pluto", "Pluto"]];
+const ORDER = [["sun", "The Sun"], ["mercury", "Mercury"], ["venus", "Venus"], ["earth", "Earth"], ["moon", "The Moon"], ["mars", "Mars"], ["jupiter", "Jupiter"], ["io", "Io"], ["europa", "Europa"], ["ganymede", "Ganymede"], ["saturn", "Saturn"], ["enceladus", "Enceladus"], ["titan", "Titan"], ["uranus", "Uranus"], ["neptune", "Neptune"], ["triton", "Triton"], ["pluto", "Pluto"], ["outward", "The long way out"]];
 const GAMES = new URL("../../src/assets/js/games/", import.meta.url), made = "Written by art/worlds/index.mjs; do not edit by hand.";
-const stories = []; for (const [id] of ORDER) { const { story, scene } = await import(new URL(`worlds/${id}.js`, GAMES)); if (story.con !== id || scene.things.length !== story.lines.length) throw new Error(`${id}.js does not bring a thing for each line`); stories.push(story); }
+const stories = []; for (const [id] of ORDER) { const { story, scene, trip } = await import(new URL(`worlds/${id}.js`, GAMES)); if (story.con !== id || (scene ? scene.things : trip).length !== story.lines.length) throw new Error(`${id}.js does not bring a thing for each line`); stories.push(story); }
 const out = {
   "worlds-index.js": `/* The worlds that can be typed in World by World, in the order they are
    offered: the name of each, how many lines it has, and its file, which is

@@ -34,6 +34,10 @@ The rings of Saturn, Uranus, and Neptune are where they are, and so are the plai
 
 The pictures were drawn for this game.
 
+### The long way out
+
+The last story goes from the Sun to Pluto with the light, and each line is a stop. The strip at the foot has the worlds at their average distances from the Sun, to scale, so the near ones crowd together. When the last line is typed, all ten stand in a row, which is not to scale.
+
 ### Where the lines come from
 
 Each line was written from a page that was opened and read, and was then checked against that page a second time.

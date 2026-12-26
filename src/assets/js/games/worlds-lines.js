@@ -19,4 +19,5 @@ import { story as uranus } from "./worlds/uranus.js";
 import { story as neptune } from "./worlds/neptune.js";
 import { story as triton } from "./worlds/triton.js";
 import { story as pluto } from "./worlds/pluto.js";
-export const STORIES = Object.freeze([sun, mercury, venus, earth, moon, mars, jupiter, io, europa, ganymede, saturn, enceladus, titan, uranus, neptune, triton, pluto]);
+import { story as outward } from "./worlds/outward.js";
+export const STORIES = Object.freeze([sun, mercury, venus, earth, moon, mars, jupiter, io, europa, ganymede, saturn, enceladus, titan, uranus, neptune, triton, pluto, outward]);
