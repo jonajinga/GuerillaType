@@ -63,6 +63,7 @@ const GAMES = [
   { id: "fire", url: "/practice/keep-the-fire/", back: 1, read: (s) => { const c = s.creatures.find((x) => x.id === s.target) || s.creatures.filter((x) => x.text && !x.gnats).sort((a, b) => b.text.length - a.text.length)[0]; return s.phase === "wave" && c ? { at: s.target === null ? 0 : c.done, rest: c.text.slice(c.done) } : null; } },
   { id: "starbystar", url: "/practice/star-by-star/", back: 1, runs: true, read: inLine },
   { id: "worldbyworld", url: "/practice/world-by-world/", back: 1, runs: true, read: inLine },
+  { id: "offtheearth", url: "/practice/off-the-earth/", back: 1, runs: true, read: inLine },
   { id: "crew", url: "/practice/all-hands/", back: 1, marks: "the word", read: (s) => (s.order && (!s.hands || s.hands.landed) ? { at: s.order.typed, rest: s.order.text.slice(s.order.typed) } : null) },
   { id: "comingtolight", url: "/practice/coming-to-light/", back: 1, runs: true, read: inLine },
 ];

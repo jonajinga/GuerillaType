@@ -89,4 +89,62 @@ export default {
   /* Its edition's colophon gives 1922; the novel first appeared in 1934
      (found while reviewing release 273). */
   "right-ho-jeeves":             { pubYear: 1934, genre: "fiction" },
+  /* Books that stood under another kind because their edition's tags have
+     no word for this one, or say only that a book is Nonfiction, Memoir,
+     or Spirituality (December 26, 2026). The kinds a person looks under
+     are what the page of kinds lists (src/library-kinds.njk). */
+  /* science */
+  "the-voyage-of-the-beagle": { genre: "science" },
+  "the-expression-of-the-emotions": { genre: "science" },
+  "the-life-of-the-spider": { genre: "science" },
+  "the-life-of-the-bee": { genre: "science" },
+  "the-natural-history-of-selborne": { genre: "science" },
+  "the-chemical-history-of-a-candle": { genre: "science" },
+  /* essay */
+  "all-things-considered": { genre: "essay" },
+  "tremendous-trifles": { genre: "essay" },
+  "idle-thoughts-of-an-idle-fellow": { genre: "essay" },
+  "prejudices": { genre: "essay" },
+  "the-autocrat-of-the-breakfast-table": { genre: "essay" },
+  "the-common-reader": { genre: "essay" },
+  "table-talk": { genre: "essay" },
+  "essays-thoreau": { genre: "essay" },
+  "society-and-solitude": { genre: "essay" },
+  "the-conduct-of-life": { genre: "essay" },
+  "nature-emerson": { genre: "essay" },
+  "intentions": { genre: "essay" },
+  "the-essays-of-francis-bacon": { genre: "essay" },
+  "the-book-of-snobs": { genre: "essay" },
+  "the-works-of-max-beerbohm": { genre: "essay" },
+  "anarchism-and-other-essays": { genre: "essay" },
+  "essays-malatesta": { genre: "essay" },
+  "essays-paine": { genre: "essay" },
+  "what-is-man-and-other-essays": { genre: "essay" },
+  "sesame-and-lilies": { genre: "essay" },
+  /* gothic */
+  "the-castle-of-otranto": { genre: "gothic" },
+  "the-monk": { genre: "gothic" },
+  "the-mysteries-of-udolpho": { genre: "gothic" },
+  "vathek": { genre: "gothic" },
+  "uncle-silas": { genre: "gothic" },
+  "the-house-on-the-borderland": { genre: "gothic" },
+  "the-portent": { genre: "gothic" },
+  "the-return": { genre: "gothic" },
+  /* fiction */
+  "demian": { genre: "fiction" },
+  "siddhartha": { genre: "fiction" },
+  "the-pilgrim-kamanita": { genre: "fiction" },
+  "mary-olivier-a-life": { genre: "fiction" },
+  "zadig": { genre: "fiction" },
+  "thais": { genre: "fiction" },
+  /* travel */
+  "sailing-alone-around-the-world": { genre: "travel" },
+  "the-worst-journey-in-the-world": { genre: "travel" },
+  "south": { genre: "travel" },
+  "roughing-it": { genre: "travel" },
+  "a-negro-explorer-at-the-north-pole": { genre: "travel" },
+  "scrambles-amongst-the-alps-in-the-years-1860-69": { genre: "travel" },
+  "travel-essays": { genre: "travel" },
+  "my-four-weeks-in-france": { genre: "travel" },
+  "the-cruise-of-the-alerte": { genre: "travel" },
 };

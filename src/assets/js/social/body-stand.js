@@ -64,6 +64,29 @@ export function bodyBeside(disc, handle, pic, opts) {
   return standBody(host, handle, pic, opts);
 }
 
+/* Two people whole, facing each other: the first on the left, the second
+   turned to face them, each in their own stance, so that nothing in the
+   drawing says who did better. A person is { handle, pic, body?, worn?,
+   name? }. With `names`, each has their name beneath as text, which
+   settles whose is whose where no list follows. Null unless both pictures
+   are characters. */
+export function standPair(first, second, { size = 160, names = false } = {}) {
+  const pair = document.createElement("div");
+  pair.className = "duel-pair";
+  if (!names) pair.setAttribute("aria-hidden", "true");
+  const seat = (p, turned) => {
+    const s = document.createElement("span"), h = document.createElement("span");
+    s.className = "duel-pair__seat";
+    h.className = "person-body";
+    s.append(h);
+    if (names) { const n = document.createElement("span"); n.className = "duel-pair__name"; n.textContent = String(p.name || p.handle || ""); s.append(n); }
+    pair.append(s);
+    return standBody(h, p.handle, p.pic, { body: p.body, worn: p.worn, size, turned });
+  };
+  const left = seat(first, false), right = seat(second, true);
+  return left && right ? pair : null;
+}
+
 /* Stand `handle`'s body in `host`. True where a body will stand. */
 export function standBody(host, handle, pic, { worn, body, size = 208, turned = false } = {}) {
   if (!host) return false;

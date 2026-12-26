@@ -1,7 +1,7 @@
 ---
-release: tba-glide
+release: 1064
 date: 2026-12-26
-order: 9918
+order: 1106
 title: "Drawings that glide"
 labels: [lessons]
 ---

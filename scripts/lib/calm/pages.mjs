@@ -113,6 +113,7 @@ export const PAGES = [
   { slug: "keep-the-fire", url: "/practice/keep-the-fire/", builds: BOTH },
   { slug: "star-by-star", url: "/practice/star-by-star/", builds: BOTH },
   { slug: "world-by-world", url: "/practice/world-by-world/", builds: BOTH },
+  { slug: "off-the-earth", url: "/practice/off-the-earth/", builds: BOTH },
   { slug: "all-hands", url: "/practice/all-hands/", builds: BOTH },
   { slug: "coming-to-light", url: "/practice/coming-to-light/", builds: BOTH },
   { slug: "typing-golf", url: "/practice/typing-golf/", builds: BOTH },
@@ -129,6 +130,7 @@ export const PAGES = [
   /* Its ways in, and a page of all books. */
   { slug: "library-kinds", url: "/library/kinds/", builds: BOTH },
   { slug: "library-lengths", url: "/library/lengths/", builds: BOTH },
+  { slug: "library-translated", url: "/library/translated/", builds: BOTH },
   { slug: "library-all", url: "/library/page/1/", builds: BOTH },
   { slug: "book", url: "/library/pinocchio/", builds: BOTH },
   { slug: "stories", url: "/stories/", builds: BOTH },

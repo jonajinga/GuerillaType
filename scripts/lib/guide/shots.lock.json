@@ -5115,6 +5115,130 @@
       }
     }
   },
+  "game-offtheearth-computer-dark": {
+    "file": "game-offtheearth-computer-dark.webp",
+    "width": 1568,
+    "height": 464,
+    "bytes": 8828,
+    "sha": "53bcf23de4bd0f1105c6fae806fbde185c5fdd3dbda3443135ee086ebb8aca52",
+    "fp": {
+      "off": {
+        "hash": "cf469f711b7eb912fae12d65992d030f43a4ecbf2090c6b5dbbabc8f83b28ac5",
+        "n": 23,
+        "texts": [
+          "Games",
+          "Off the Earth",
+          "Start",
+          "Type the story."
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+      },
+      "on": {
+        "hash": "cf469f711b7eb912fae12d65992d030f43a4ecbf2090c6b5dbbabc8f83b28ac5",
+        "n": 23,
+        "texts": [
+          "Games",
+          "Off the Earth",
+          "Start",
+          "Type the story."
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+      }
+    }
+  },
+  "game-offtheearth-computer-light": {
+    "file": "game-offtheearth-computer-light.webp",
+    "width": 1568,
+    "height": 464,
+    "bytes": 9154,
+    "sha": "0b2c825a6e02d6e09125d9d88f7a546f93a9819e26023181582998d230568aaa",
+    "fp": {
+      "off": {
+        "hash": "4ee97982423a58e14a5a48ac9fbe7eb2d2181f9958718777df0810e2e33198a4",
+        "n": 23,
+        "texts": [
+          "Games",
+          "Off the Earth",
+          "Start",
+          "Type the story."
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+      },
+      "on": {
+        "hash": "4ee97982423a58e14a5a48ac9fbe7eb2d2181f9958718777df0810e2e33198a4",
+        "n": 23,
+        "texts": [
+          "Games",
+          "Off the Earth",
+          "Start",
+          "Type the story."
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+      }
+    }
+  },
+  "game-offtheearth-phone-dark": {
+    "file": "game-offtheearth-phone-dark.webp",
+    "width": 748,
+    "height": 518,
+    "bytes": 7728,
+    "sha": "b8ee280905537e619817e67ca50b480bce11830026f3895fd3d5b5ff7001f8ce",
+    "fp": {
+      "off": {
+        "hash": "5abfceb82302740f31d0c039125387098bc2ebf2e1d01369d75e1c46489926b4",
+        "n": 23,
+        "texts": [
+          "Games",
+          "Off the Earth",
+          "Start",
+          "Type the story."
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+      },
+      "on": {
+        "hash": "5abfceb82302740f31d0c039125387098bc2ebf2e1d01369d75e1c46489926b4",
+        "n": 23,
+        "texts": [
+          "Games",
+          "Off the Earth",
+          "Start",
+          "Type the story."
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+      }
+    }
+  },
+  "game-offtheearth-phone-light": {
+    "file": "game-offtheearth-phone-light.webp",
+    "width": 748,
+    "height": 518,
+    "bytes": 8252,
+    "sha": "7aedb40d1d01a1aa61ddcfbedae4bc67a63e5329f66bc782f5897a4688341aad",
+    "fp": {
+      "off": {
+        "hash": "db00fce17329543e28a9d99a63c660a08f0428ff09a613db81163cd5ee720da0",
+        "n": 23,
+        "texts": [
+          "Games",
+          "Off the Earth",
+          "Start",
+          "Type the story."
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+      },
+      "on": {
+        "hash": "db00fce17329543e28a9d99a63c660a08f0428ff09a613db81163cd5ee720da0",
+        "n": 23,
+        "texts": [
+          "Games",
+          "Off the Earth",
+          "Start",
+          "Type the story."
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+      }
+    }
+  },
   "game-race-computer-dark": {
     "file": "game-race-computer-dark.webp",
     "width": 1568,

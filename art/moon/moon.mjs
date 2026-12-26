@@ -14,8 +14,9 @@
    middle of the view; `up` makes the ground steeper than it is. */
 import { openSync, readSync, fstatSync, closeSync } from "node:fs";
 import { join } from "node:path";
-const DATA = process.env.MOON_DATA || ".", D = Math.PI / 180, clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v), mix = (a, b, k) => a + (b - a) * k, smooth = (a, b, v) => { v = clamp((v - a) / (b - a)); return v * v * (3 - 2 * v); };
-function heights(name, w, h) {   // an uncompressed 16-bit TIFF: its rows are the file's tail or stand at the first strip
+const DATA = process.env.MOON_DATA || ".", D = Math.PI / 180;
+export const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v), mix = (a, b, k) => a + (b - a) * k, smooth = (a, b, v) => { v = clamp((v - a) / (b - a)); return v * v * (3 - 2 * v); };
+export function heights(name, w, h) {   // an uncompressed 16-bit TIFF: its rows are the file's tail or stand at the first strip
   const f = openSync(join(DATA, name), "r"), size = fstatSync(f).size, head = Buffer.alloc(65536); readSync(f, head, 0, 65536, 0); const le = head[0] === 0x49, u16 = (o) => (le ? head.readUInt16LE(o) : head.readUInt16BE(o)), u32 = (o) => (le ? head.readUInt32LE(o) : head.readUInt32BE(o)); let at = 0, dir = u32(4);
   const db = Buffer.alloc(4096); readSync(f, db, 0, 4096, dir); const r16 = (o) => (le ? db.readUInt16LE(o) : db.readUInt16BE(o)), r32 = (o) => (le ? db.readUInt32LE(o) : db.readUInt32BE(o)); for (let i = 0, n = r16(0); i < n; i++) if (r16(2 + i * 12) === 273) { const c = r32(2 + i * 12 + 4), v = r32(2 + i * 12 + 8); if (c === 1) at = v; else { const s = Buffer.alloc(4); readSync(f, s, 0, 4, v); at = le ? s.readUInt32LE(0) : s.readUInt32BE(0); } }
   if (at + w * h * 2 > size) at = size - w * h * 2; const a = new Uint16Array(w * h), b = Buffer.from(a.buffer); for (let o = 0; o < b.length; ) o += readSync(f, b, o, Math.min(1 << 28, b.length - o), at + o); closeSync(f); if (!le) b.swap16();
@@ -24,15 +25,15 @@ function heights(name, w, h) {   // an uncompressed 16-bit TIFF: its rows are th
   if (w > 20000) for (let y = 0, c = w / 2; y < h; y++) { const i = y * w + c, p = a[i - 6], q = a[i + 2]; for (let x = -5; x < 2; x++) a[i + x] = p + ((q - p) * (x + 6)) / 8; }
   return { a, w, h, k: w / 360 };
 }
-const METERS = (v) => v * 0.5 - 10000;
+export const METERS = (v) => v * 0.5 - 10000;
 /* Height at a place, smoothed between the four nearest. */
-function at(g, lat, lon) { let u = (lon + 180) * g.k - 0.5, v = (90 - lat) * g.k - 0.5; const y = clamp(Math.floor(v), 0, g.h - 2), fy = clamp(v - y), x = Math.floor(u), fx = u - x, x0 = ((x % g.w) + g.w) % g.w, x1 = (x0 + 1) % g.w, i = y * g.w, j = i + g.w; return (g.a[i + x0] * (1 - fx) + g.a[i + x1] * fx) * (1 - fy) + (g.a[j + x0] * (1 - fx) + g.a[j + x1] * fx) * fy; }
+export function at(g, lat, lon) { let u = (lon + 180) * g.k - 0.5, v = (90 - lat) * g.k - 0.5; const y = clamp(Math.floor(v), 0, g.h - 2), fy = clamp(v - y), x = Math.floor(u), fx = u - x, x0 = ((x % g.w) + g.w) % g.w, x1 = (x0 + 1) % g.w, i = y * g.w, j = i + g.w; return (g.a[i + x0] * (1 - fx) + g.a[i + x1] * fx) * (1 - fy) + (g.a[j + x0] * (1 - fx) + g.a[j + x1] * fx) * fy; }
 
 /* Chance on the ball's own face, in three directions, so nothing has a seam. */
 const rng = (a) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const LAT = (() => { const r = rng(9), a = new Float32Array(262144); for (let i = 0; i < a.length; i++) a[i] = r(); return a; })();
-function noise(x, y, z) { const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z); let u = x - X, v = y - Y, w = z - Z; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v); w = w * w * (3 - 2 * w); const g = (a, b, c) => LAT[((X + a) & 63) + (((Y + b) & 63) << 6) + (((Z + c) & 63) << 12)]; return mix(mix(mix(g(0, 0, 0), g(1, 0, 0), u), mix(g(0, 1, 0), g(1, 1, 0), u), v), mix(mix(g(0, 0, 1), g(1, 0, 1), u), mix(g(0, 1, 1), g(1, 1, 1), u), v), w); }
-const fbm = (p, k, n, s = 0) => { let v = 0, a = 0.5, t = 0, x = p[0] * k + s, y = p[1] * k + s * 1.7, z = p[2] * k + s * 0.3; for (let i = 0; i < n; i++) { v += a * noise(x, y, z); t += a; a *= 0.5; x = x * 2.03 + 7; y = y * 2.03 + 3; z = z * 2.03 + 5; } return v / t; };
+export function noise(x, y, z) { const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z); let u = x - X, v = y - Y, w = z - Z; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v); w = w * w * (3 - 2 * w); const g = (a, b, c) => LAT[((X + a) & 63) + (((Y + b) & 63) << 6) + (((Z + c) & 63) << 12)]; return mix(mix(mix(g(0, 0, 0), g(1, 0, 0), u), mix(g(0, 1, 0), g(1, 1, 0), u), v), mix(mix(g(0, 0, 1), g(1, 0, 1), u), mix(g(0, 1, 1), g(1, 1, 1), u), v), w); }
+export const fbm = (p, k, n, s = 0) => { let v = 0, a = 0.5, t = 0, x = p[0] * k + s, y = p[1] * k + s * 1.7, z = p[2] * k + s * 0.3; for (let i = 0; i < n; i++) { v += a * noise(x, y, z); t += a; a *= 0.5; x = x * 2.03 + 7; y = y * 2.03 + 3; z = z * 2.03 + 5; } return v / t; };
 const point = (lat, lon) => { const c = Math.cos(lat * D); return [c * Math.sin(lon * D), Math.sin(lat * D), c * Math.cos(lon * D)]; };
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], unit = (a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l); }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 
@@ -80,7 +81,7 @@ const SPECKS = (() => { const r = rng(31), g = new Map(); for (let i = 0; i < 90
 function specks(p, lat, lon) { let v = 0; const y = Math.floor(lat / 4), x = Math.floor(lon / 4); for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const l = SPECKS.get(`${y + j},${((x + i + 45 + 90) % 90) - 45}`); if (l) for (const [c, r, m] of l) { const d = Math.hypot(p[0] - c[0], p[1] - c[1], p[2] - c[2]) / r; if (d < 3) v = Math.max(v, m * Math.exp(-d * d * 0.8)); } } return v; }
 
 /* The ground's own color at a place: out of 255, before any light. */
-function tone(p, lat, lon, z, slope) {
+export function tone(p, lat, lon, z, slope) {
   const s = seas(), big = fbm(p, 3.1, 4, 11), mid = fbm(p, 11, 5, 3), fine = fbm(p, 46, 4, 21); let v = 176 + 74 * (big - 0.5) + 52 * (mid - 0.5) + 34 * (fine - 0.5), warm = 0.6 + 0.8 * (big - 0.5);
   v -= 38 * smooth(1200, 5200, -z + 1400 * (mid - 0.5));   // the deep southern basin is darker ground
   const zone = from(s, s.zone, lat, lon); let w = 0, t = 0.6;

@@ -126,7 +126,7 @@ export function pageMarkdown(html, path, td = makeTurndown()) {
 export const COPIED = ["/about/", "/guide/", "/library/encyclopedia/", "/plays/", "/poetry/", "/parables/"];
 export const copied = (p) => COPIED.some((c) => p.startsWith(c));
 export const MAX_FILES = 16000;
-export const MAX_WHOLE = 24000;
+export const MAX_WHOLE = 30000;
 
 /* Where a sitemap address's page and copy live in _site. */
 const fileOf = (path) => join(SITE, decodeURI(path), "index.html");

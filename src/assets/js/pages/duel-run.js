@@ -895,13 +895,8 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
       if (!you || !them) return;
       const [stand, mine, worn] = await Promise.all([import("../social/body-stand.js"), import("../social/my-picture.js"), import("../social/worn.js")]);
       if (!anchor.isConnected) return;
-      const pair = document.createElement("div");
-      pair.className = "duel-pair";
-      pair.setAttribute("aria-hidden", "true");
-      const seat = () => { const s = document.createElement("span"), h = document.createElement("span"); h.className = "person-body"; s.append(h); pair.append(s); return h; };
-      const left = stand.standBody(seat(), you.handle, you.pic, { body: mine.myBodyValue(), worn: worn.ownWorn(), size: 160 });
-      const right = stand.standBody(seat(), them.handle, them.pic, { size: 160, turned: true });
-      if (left && right) anchor.after(pair);
+      const pair = stand.standPair({ handle: you.handle, pic: you.pic, body: mine.myBodyValue(), worn: worn.ownWorn() }, { handle: them.handle, pic: them.pic });
+      if (pair) anchor.after(pair);
     } catch { /* the list stands without them */ }
   }
   function drawList(box, anchor, p, rows) {
