@@ -27,7 +27,9 @@ pageSlug: rating
     <a class="page-title__back" href="/menu/compete/">{% inlineSvg "chevron-left" %}<span>Compete</span></a>
     <h1 class="page-title__heading" id="rating-title">Rating</h1>
     <div class="page-title__actions">
-      <a class="info-btn" href="/guide/rating/" aria-label="How the rating works">{% inlineSvg "info" %}</a>
+      {#- The information button opens the guide for the part in view:
+          the rating's article, or the weekly leagues' (rating-boot.js). -#}
+      <a class="info-btn" id="rating-info" href="/guide/rating/" aria-label="How the rating works" data-week-href="/guide/weekly-leagues/" data-week-label="How the leagues work">{% inlineSvg "info" %}</a>
     </div>
   </header>
   {#- This season, and This week (plans/competing.md, release 4): the
@@ -51,7 +53,7 @@ pageSlug: rating
 
   <p class="lb__status" id="wl-status" role="status">Loading…</p>
 
-  <div class="glist">
+  <div class="glist wl-before">
     {#- Signed out, or after leaving. -#}
     <div class="glist__group" id="wl-join" hidden>
       <p class="glist__footnote" id="wl-intro"></p>
@@ -69,7 +71,11 @@ pageSlug: rating
     {#- Find a codename (lb/find-field.js): among the places below. -#}
     <div class="glist__group lb-findname" id="wl-find" hidden></div>
 
-    {#- This week's board, in three groups (55.2 A). -#}
+  </div>
+
+  {#- This week's board, in three groups (55.2 A). A part of its own, so
+      that on a wide screen it stands beside your league and not under it. -#}
+  <div class="glist wl-board">
     <div class="glist__group" id="wl-up" hidden>
       <h2 class="glist__title" id="wl-up-h">Moves up</h2>
       <ol class="glist__rows" id="wl-up-rows" aria-labelledby="wl-up-h"></ol>
@@ -84,6 +90,9 @@ pageSlug: rating
     </div>
     <p class="wl-line" id="wl-empty" hidden></p>
     <p class="wl-line" id="wl-unlisted" hidden></p>
+  </div>
+
+  <div class="glist wl-after">
     <p class="wl-actions" id="wl-play-row" hidden><a class="btn btn--primary" id="wl-play" data-start-key href="/ranked/">Start a ranked run</a></p>
 
     {#- Off again in one step. -#}
@@ -93,11 +102,6 @@ pageSlug: rating
       </div>
     </div>
   </div>
-    <div class="glist__group">
-      <div class="glist__rows">
-        <a class="glist__row" href="/guide/weekly-leagues/"><span class="glist__label">How the leagues work</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a>
-      </div>
-    </div>
   </div>
   <div class="glist" id="rating-season-view">
     {#- The Apple way (family E): your rating first and large, your place
@@ -147,5 +151,5 @@ pageSlug: rating
 </div>
 
 {#- Before the first paint: /rating/#week opens on the week. -#}
-<script>if(location.hash==="#week"){document.getElementById("wl").hidden=false;document.getElementById("rating-season-view").hidden=true;for(const b of document.querySelectorAll("#rating-view [data-view]"))b.setAttribute("aria-pressed",String(b.dataset.view==="week"))}</script>
+<script>if(location.hash==="#week"){document.getElementById("wl").hidden=false;document.getElementById("rating-season-view").hidden=true;for(const b of document.querySelectorAll("#rating-view [data-view]"))b.setAttribute("aria-pressed",String(b.dataset.view==="week"));var i=document.getElementById("rating-info");i.setAttribute("href",i.dataset.weekHref);i.setAttribute("aria-label",i.dataset.weekLabel)}</script>
 <script type="module" src="/assets/js/pages/rating-boot.js?v={{ cssVersion }}"></script>

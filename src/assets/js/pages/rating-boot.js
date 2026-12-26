@@ -224,10 +224,14 @@ function views() {
   const seg = $("rating-view"), week = $("wl"), season = $("rating-season-view");
   if (!seg || !week || !season) return;
   let loaded = false;
+  /* The information button opens the guide for the part in view. */
+  const info = $("rating-info");
+  const guide = info ? { href: "/guide/rating/", label: "How the rating works", weekHref: info.dataset.weekHref, weekLabel: info.dataset.weekLabel } : null;
   const show = (view, write = true) => {
     const w = view === "week";
     week.hidden = !w;
     season.hidden = w;
+    if (guide) { info.setAttribute("href", w ? guide.weekHref : guide.href); info.setAttribute("aria-label", w ? guide.weekLabel : guide.label); }
     for (const b of seg.querySelectorAll("[data-view]")) b.setAttribute("aria-pressed", String((b.dataset.view === "week") === w));
     if (w && !loaded) { loaded = true; import("./leagues-boot.js"); }
     if (write) { try { history.replaceState(history.state, "", location.pathname + location.search + (w ? "#week" : "")); } catch { /* the address stays */ } }

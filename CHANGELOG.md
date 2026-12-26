@@ -7,9 +7,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - `plans/competing.md`, release 4. The weekly league scores by the rating's own points from Monday to Sunday, and had a page of its own beside Rating.
 - Rating has two parts, **This season** and **This week** (`src/rating.njk`, `pages/rating-boot.js`). This week is the league as it was, every part of it: the league's name, the week's reset, your place, last week's move, the board in its three groups, Join, Leave, and finding a codename. Its script, `pages/leagues-boot.js`, is unchanged but for its opening note, and is loaded when the week is first shown. `/rating/#week` opens on the week, and the switch keeps the address in step.
 - `/leagues/` is closed: `src/leagues.njk` and its data file are gone, and `_redirects` sends the old address to `/rating/#week`. Every link followed it: the menu's Weekly leagues row and the footer's, Everything in Compete, the news line, the privacy page, the guide's article and its map, and the pennant's address in the icon family (`art/icons/places.mjs`; the three lists were edited by hand to match, since the drawing scripts need a package this machine lacks).
-- How the leagues work, the old page's information button, is a row at the foot of the week.
+- The page's information button opens the guide for the part in view: the rating's article, or How the leagues work while the week is shown.
+- On a wide screen a name and its figure stay within one glance: signed in, your rating stands at the left and the season's list at the right; a visitor's list and the week keep the list pages' column, and the switch is a short pair at the left.
 - Most improved stays where it is: it has its own tests, languages, and filters, which the league's list cannot hold.
-- Calm: `/leagues/` gives up its ceilings; the week has its own, `rating-week`, from a first measure.
+- Calm: `/leagues/` gives up its ceilings; the week has its own, `rating-week`, from a first measure (42 and 85 words, 11 controls, where the old page had 52, 95 and 9); `/rating/` may show 14 controls in the first screen, for the switch (`plans/quiet.md`), and its words come down to what is measured.
 - Gates changed with what they pin: `leagues` (the page is Rating's week; the old address has a redirect and no page).
 
 ## Release tba: a competition with no account (2026-12-26)
