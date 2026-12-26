@@ -42,4 +42,4 @@ Somebody who had not written it opened the pages, read the words before anything
 
 The captions are mostly theirs. The one who drew the unit read the figures in them again. What rests on no page: the two weights of air, the cooling of 1 degree in 100 meters, the slope of a front, the two winds, and all the numbers of the day, which were chosen to agree with one another.
 
-One page in the list, "What Is Climate Change?", is about the warming of the Earth. It is calm, and it is the only page found, fit for a child, that gives the 30 years.
+One page in the list, "What Is Climate Change?", is about the warming of the Earth. It is calm, and it is the only page found, fit for a child, that gives the 30 years. The coordinating session decided in the owner's place, on December 26, 2026, that it stays in the list and the 30 years stay in the line: it is the source for what the word means, and a reader who opens it is told the truth by the agency whose work it is. The unit itself says only what the word means.
