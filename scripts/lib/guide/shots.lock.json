@@ -3,11 +3,11 @@
     "file": "achievements-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 20622,
-    "sha": "0616b18974e1223c36b83cca9712262d60f6d0fc036ed5056bff848b713b1209",
+    "bytes": 20606,
+    "sha": "1ee226113d6e35207ba7224644dbed838a372ac44d005c7a7cbb01da73a807a6",
     "fp": {
       "off": {
-        "hash": "31c3b5b06021fba1afc205b2d6ed022c0a6104313f88fe22394b91a0e1aa8c60",
+        "hash": "7ee5127ccfeea0b6cdb41208f2780981936bbea3b7f73edf4d8938938b368a1e",
         "n": 64,
         "texts": [
           "0",
@@ -25,12 +25,12 @@
           "Next up",
           "Speed",
           "Stats",
-          "of 522 earned"
+          "of 525 earned"
         ],
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b gauge:c7b2aca7 info:fd2707f1"
       },
       "on": {
-        "hash": "59e80eacf59af1e5e464898842fcc9b95880ecb3bf8b897110a9cfc9fb2760b6",
+        "hash": "f590f0442ff2efd01b12cf783deaf5e6fbb855eadb3daa7cf59f15fc3b81a2b4",
         "n": 64,
         "texts": [
           "0",
@@ -48,7 +48,7 @@
           "Next up",
           "Speed",
           "Stats",
-          "of 539 earned"
+          "of 542 earned"
         ],
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b gauge:c7b2aca7 info:fd2707f1"
       }
@@ -56,18 +56,18 @@
     "onFile": "achievements-computer-dark-on.webp",
     "onWidth": 2048,
     "onHeight": 1166,
-    "onBytes": 20486,
-    "onSha": "e70cdaa0c17ab72426d0bd048c213ee3bba5cd014ac41b0f6d6fec43f896b0d0"
+    "onBytes": 20554,
+    "onSha": "0a7710d103eaf1cd05cca8cffe8a69a58da304f554ca09961d30f7a765665f19"
   },
   "achievements-computer-light": {
     "file": "achievements-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 21096,
-    "sha": "b9308305db83b68e11e1bbef6086a885561d90468e4c901aa0d4b2996c376cbc",
+    "bytes": 21128,
+    "sha": "e38e335f411e650f8231d6f952b646505287abe23036e2ef322e1e42e147c66b",
     "fp": {
       "off": {
-        "hash": "40773ddaa9b6484a338752f0948dc252719b832416043f478cd46f6b1371f514",
+        "hash": "4b363627eade7a8f2b975182c4c6e4cab173adbd1d26dc436489fb72e2cfb40f",
         "n": 64,
         "texts": [
           "0",
@@ -85,12 +85,12 @@
           "Next up",
           "Speed",
           "Stats",
-          "of 522 earned"
+          "of 525 earned"
         ],
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b gauge:c7b2aca7 info:fd2707f1"
       },
       "on": {
-        "hash": "787fb21254326d4a18a037e23f2b725b4d4fef306fda991686d5a82c438772f6",
+        "hash": "4005868ac018ec43469bc5b56c8aedcee43d40987735b25cbed3a634af07d121",
         "n": 64,
         "texts": [
           "0",
@@ -108,7 +108,7 @@
           "Next up",
           "Speed",
           "Stats",
-          "of 539 earned"
+          "of 542 earned"
         ],
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b gauge:c7b2aca7 info:fd2707f1"
       }
@@ -116,18 +116,18 @@
     "onFile": "achievements-computer-light-on.webp",
     "onWidth": 2048,
     "onHeight": 1166,
-    "onBytes": 21238,
-    "onSha": "e4ba7cce0cc4b48b78511f8f8a04a7e340ee1523a166bc6a7086e1a2a0765586"
+    "onBytes": 21112,
+    "onSha": "d6faa3416331d3acf73c731fab05662f81b7fca2aa32061b7b53a562ee1b8506"
   },
   "achievements-phone-dark": {
     "file": "achievements-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 26864,
-    "sha": "701060031a6d9c32ef3db6b794d9364fbe0ae62ee3e3d715edf746f0fa9c817c",
+    "bytes": 26904,
+    "sha": "02d256aa28c63bfaa22ddd7e5d68e7ad1c9ce2b74f33218828f5ec473c5e36e3",
     "fp": {
       "off": {
-        "hash": "587926a38cf153e4050389f685d667e84ad77a165d7ad645585d770466c4f1a2",
+        "hash": "6b7f096de50a9c917dcedf2846f748c81f6d80616a4b26148223bd15389fc3e1",
         "n": 236,
         "texts": [
           "0",
@@ -178,12 +178,12 @@
           "Surgical: not earned",
           "Sustained speed",
           "Three-nines: 99%: not earned",
-          "of 522 earned"
+          "of 525 earned"
         ],
         "icons": "aim:38ca13a9 chevron-down:2d8bfa7b chevron-left:bdd5d53b endurance:e3a9ae56 flame:15f55906 gauge:c7b2aca7 info:fd2707f1"
       },
       "on": {
-        "hash": "a2c982007555301337662c11175ac13f2496d3b77046f4923ec73100d4cb7921",
+        "hash": "24a8fca8df2c1fac58af156632a8e4a15be4b239bb9b2651757c36ba99ef7424",
         "n": 236,
         "texts": [
           "0",
@@ -234,7 +234,7 @@
           "Surgical: not earned",
           "Sustained speed",
           "Three-nines: 99%: not earned",
-          "of 539 earned"
+          "of 542 earned"
         ],
         "icons": "aim:38ca13a9 chevron-down:2d8bfa7b chevron-left:bdd5d53b endurance:e3a9ae56 flame:15f55906 gauge:c7b2aca7 info:fd2707f1"
       }
@@ -242,18 +242,18 @@
     "onFile": "achievements-phone-dark-on.webp",
     "onWidth": 780,
     "onHeight": 1574,
-    "onBytes": 26934,
-    "onSha": "0d877a5ccf65cceaf91de38b781d70c1e8a6ec1ef92f286e241c5262b301757e"
+    "onBytes": 26836,
+    "onSha": "dc662875693753db79abf206809b7e5acef534363e8f457acc9b5d3e2261dfd6"
   },
   "achievements-phone-light": {
     "file": "achievements-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 27956,
-    "sha": "1f9533f63f639095c40cdc2067a86dcf61960a3469b0a17247f80a813734fca7",
+    "bytes": 27974,
+    "sha": "402125250318296a8752321f09eb6618088ef58470edc6b33272e2d3dafb7571",
     "fp": {
       "off": {
-        "hash": "99c92556467493d08859b98e48ea117a8b01c9825a07369723601c44a9725ae8",
+        "hash": "fe8584501be8dbed3add2667e5dd07fda93034027d0d4caa094258acbda02fc0",
         "n": 236,
         "texts": [
           "0",
@@ -304,12 +304,12 @@
           "Surgical: not earned",
           "Sustained speed",
           "Three-nines: 99%: not earned",
-          "of 522 earned"
+          "of 525 earned"
         ],
         "icons": "aim:38ca13a9 chevron-down:2d8bfa7b chevron-left:bdd5d53b endurance:e3a9ae56 flame:15f55906 gauge:c7b2aca7 info:fd2707f1"
       },
       "on": {
-        "hash": "579169c31b7ff4606cea07aae282cafd5d60155c5af68b7b8511cfcd9fbf54c8",
+        "hash": "44e91b8c86cdf7e1809fca8d1665ccff81fd799c017781292816363534ce6032",
         "n": 236,
         "texts": [
           "0",
@@ -360,7 +360,7 @@
           "Surgical: not earned",
           "Sustained speed",
           "Three-nines: 99%: not earned",
-          "of 539 earned"
+          "of 542 earned"
         ],
         "icons": "aim:38ca13a9 chevron-down:2d8bfa7b chevron-left:bdd5d53b endurance:e3a9ae56 flame:15f55906 gauge:c7b2aca7 info:fd2707f1"
       }
@@ -368,8 +368,8 @@
     "onFile": "achievements-phone-light-on.webp",
     "onWidth": 780,
     "onHeight": 1574,
-    "onBytes": 28034,
-    "onSha": "ccf4fb0c27390e8ded74ccea3691ca9714a38516779b402aab401c23d8c37944"
+    "onBytes": 27954,
+    "onSha": "99d91d33b5e2dcd1fe2b9c2f9515b4988b5eddee945f0f76275706627f79e9fc"
   },
   "blank-run-computer-dark": {
     "file": "blank-run-computer-dark.webp",
@@ -529,76 +529,98 @@
     "file": "blank-run-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 12146,
-    "sha": "79ec20947890ccd5973d918e2262fbc982c318093f49755dbf971eb17170e992",
+    "bytes": 28524,
+    "sha": "6b64a33aa7285975462c1b386dcbf845abac23d72adb244f0cc8d622fd0d5ba8",
     "fp": {
       "off": {
-        "hash": "736cfc041c80015c862e924cb67749e23fcf88a7a989f4b660862aa305b10710",
-        "n": 105,
+        "hash": "ea42889648c4e7ea14b4de7068cac1e1b26369ba056eafdf38405a2e1842154c",
+        "n": 197,
         "texts": [
           ",",
           ".",
+          "123",
           "A",
           "All the steam in the world blank not, li",
           "C",
+          "Close",
           "Fill in the blank",
+          "QWERTY (US)",
           "Show the word",
-          "Tap to type",
           "V",
           "a",
           "b",
           "c",
           "d",
           "e",
+          "f",
           "g",
           "h",
           "i",
+          "j",
           "k",
           "l",
           "m",
           "n",
           "o",
+          "p",
+          "q",
           "r",
           "s",
+          "space",
           "t",
           "u",
-          "w"
+          "v",
+          "w",
+          "x",
+          "y",
+          "z"
         ],
-        "icons": ""
+        "icons": "arrow-big-up:3deab472 chevron-down:2d8bfa7b corner-down-left:34ee2e7a delete:2ad5976e keyboard-off:0f5a6886 settings:38aeb623"
       },
       "on": {
-        "hash": "736cfc041c80015c862e924cb67749e23fcf88a7a989f4b660862aa305b10710",
-        "n": 105,
+        "hash": "ea42889648c4e7ea14b4de7068cac1e1b26369ba056eafdf38405a2e1842154c",
+        "n": 197,
         "texts": [
           ",",
           ".",
+          "123",
           "A",
           "All the steam in the world blank not, li",
           "C",
+          "Close",
           "Fill in the blank",
+          "QWERTY (US)",
           "Show the word",
-          "Tap to type",
           "V",
           "a",
           "b",
           "c",
           "d",
           "e",
+          "f",
           "g",
           "h",
           "i",
+          "j",
           "k",
           "l",
           "m",
           "n",
           "o",
+          "p",
+          "q",
           "r",
           "s",
+          "space",
           "t",
           "u",
-          "w"
+          "v",
+          "w",
+          "x",
+          "y",
+          "z"
         ],
-        "icons": ""
+        "icons": "arrow-big-up:3deab472 chevron-down:2d8bfa7b corner-down-left:34ee2e7a delete:2ad5976e keyboard-off:0f5a6886 settings:38aeb623"
       }
     }
   },
@@ -606,76 +628,98 @@
     "file": "blank-run-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 12540,
-    "sha": "85bee03ee992246baaedecb9380ecc47ce6d9aefb86444fc727d7331470b49f2",
+    "bytes": 30270,
+    "sha": "13113872ce3e7f1930dbdcae8b0e60201a58e2fb8d0153e981c43a62d31520d8",
     "fp": {
       "off": {
-        "hash": "8212cef208edc01478c58f40a89b7206fbe370214d51533192b377978f79236a",
-        "n": 105,
+        "hash": "dfffcbc6ab0458363d86320549fabe94e795662e5ff2f1dfba907c829bc769cd",
+        "n": 197,
         "texts": [
           ",",
           ".",
+          "123",
           "A",
           "All the steam in the world blank not, li",
           "C",
+          "Close",
           "Fill in the blank",
+          "QWERTY (US)",
           "Show the word",
-          "Tap to type",
           "V",
           "a",
           "b",
           "c",
           "d",
           "e",
+          "f",
           "g",
           "h",
           "i",
+          "j",
           "k",
           "l",
           "m",
           "n",
           "o",
+          "p",
+          "q",
           "r",
           "s",
+          "space",
           "t",
           "u",
-          "w"
+          "v",
+          "w",
+          "x",
+          "y",
+          "z"
         ],
-        "icons": ""
+        "icons": "arrow-big-up:3deab472 chevron-down:2d8bfa7b corner-down-left:34ee2e7a delete:2ad5976e keyboard-off:0f5a6886 settings:38aeb623"
       },
       "on": {
-        "hash": "8212cef208edc01478c58f40a89b7206fbe370214d51533192b377978f79236a",
-        "n": 105,
+        "hash": "dfffcbc6ab0458363d86320549fabe94e795662e5ff2f1dfba907c829bc769cd",
+        "n": 197,
         "texts": [
           ",",
           ".",
+          "123",
           "A",
           "All the steam in the world blank not, li",
           "C",
+          "Close",
           "Fill in the blank",
+          "QWERTY (US)",
           "Show the word",
-          "Tap to type",
           "V",
           "a",
           "b",
           "c",
           "d",
           "e",
+          "f",
           "g",
           "h",
           "i",
+          "j",
           "k",
           "l",
           "m",
           "n",
           "o",
+          "p",
+          "q",
           "r",
           "s",
+          "space",
           "t",
           "u",
-          "w"
+          "v",
+          "w",
+          "x",
+          "y",
+          "z"
         ],
-        "icons": ""
+        "icons": "arrow-big-up:3deab472 chevron-down:2d8bfa7b corner-down-left:34ee2e7a delete:2ad5976e keyboard-off:0f5a6886 settings:38aeb623"
       }
     }
   },
@@ -1147,8 +1191,8 @@
     "sha": "c322dab9a71977a3340fd0ed85a0aca256701a8de88fb3a8842298364be15d26",
     "fp": {
       "off": {
-        "hash": "c807a6bf639e90875c1982028bff9c59bef624335c728ed7c47eb31ec0b7e573",
-        "n": 93,
+        "hash": "f7919760d6f59f6915762bdb1da53a7462ab1612c7b8ce637b50bd4eb270d680",
+        "n": 95,
         "texts": [
           "0 of 2 done",
           "1",
@@ -1179,8 +1223,8 @@
         "icons": "check:58aca0fb chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1"
       },
       "on": {
-        "hash": "7be93edff22765040c165cf80288d8ad14d683c621894df7589aeef2758989b3",
-        "n": 93,
+        "hash": "feb92da1f865bb92e36549c9a84eae8bf1846f981f97dc9c987ad04066837154",
+        "n": 95,
         "texts": [
           "0 of 2 done",
           "1",
@@ -1220,8 +1264,8 @@
     "sha": "f85f2ef85e545198df46a0dc115d8ca9a06c15eaf87fa6435fdd816e7edcd0a9",
     "fp": {
       "off": {
-        "hash": "1c11b567dce1bebb7e7f3f695d2deb612bdf83f3ce6403de232998e52d5c58d8",
-        "n": 93,
+        "hash": "8df08468c72372dd0d2b067ef7f3d67cdb8bf5c9313fe6501a8a72308749abf5",
+        "n": 95,
         "texts": [
           "0 of 2 done",
           "1",
@@ -1252,8 +1296,8 @@
         "icons": "check:58aca0fb chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1"
       },
       "on": {
-        "hash": "8d50a1542408459eddef606bacab203a5683e229b66b6f8c118e48b9729146ba",
-        "n": 93,
+        "hash": "1b7c91e8893b08dbd102e7bac53dc7a5719fd0727729dfc325ad214f64c8d3a8",
+        "n": 95,
         "texts": [
           "0 of 2 done",
           "1",
@@ -1293,7 +1337,7 @@
     "sha": "e2cef64f660a16c1a7ebd38312e7b6a8f57faac3d57d7138299c1479e389a613",
     "fp": {
       "off": {
-        "hash": "cc17dbe43aab53b633de5bedfddb4f0ceb80c3adc463a657fc510dec0f7b198b",
+        "hash": "398659f1865912e67a877f33ec9aafb89ef0ba87e5d6760948115bccfed68a37",
         "n": 82,
         "texts": [
           "0 of 2 done",
@@ -1323,7 +1367,7 @@
         "icons": "check:58aca0fb chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1"
       },
       "on": {
-        "hash": "cc17dbe43aab53b633de5bedfddb4f0ceb80c3adc463a657fc510dec0f7b198b",
+        "hash": "398659f1865912e67a877f33ec9aafb89ef0ba87e5d6760948115bccfed68a37",
         "n": 82,
         "texts": [
           "0 of 2 done",
@@ -1362,7 +1406,7 @@
     "sha": "1aa82af97e6a8f111d3e9affc84818a46ae33bfba6c0642ff1a3ecf55670ba5c",
     "fp": {
       "off": {
-        "hash": "7c32036739cdaa9cef61143e811722a981ab0204439533413b5554a85437e61f",
+        "hash": "e663ea960cf7d21f3533fa88928b762b3a5022145444f15c1bc8fd5b695a3b09",
         "n": 82,
         "texts": [
           "0 of 2 done",
@@ -1392,7 +1436,7 @@
         "icons": "check:58aca0fb chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1"
       },
       "on": {
-        "hash": "7c32036739cdaa9cef61143e811722a981ab0204439533413b5554a85437e61f",
+        "hash": "e663ea960cf7d21f3533fa88928b762b3a5022145444f15c1bc8fd5b695a3b09",
         "n": 82,
         "texts": [
           "0 of 2 done",
@@ -3603,54 +3647,54 @@
     "file": "first-lines-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 71992,
-    "sha": "1e4a27b78e50d86cf245c7a66c0c4941dd01e2529570eb455a3171138b134ff3",
+    "bytes": 73542,
+    "sha": "79455381317051f3e228880f9cd8ba655ab0c4686659875bdc167a0bdef9d54f",
     "fp": {
       "off": {
-        "hash": "a753043a64d39c642c03e4e86ea90c8573bac9df291941f2519b8f7358fd6c17",
+        "hash": "d7d4eaa735bf732905437b366e4fd91e20b2bc667519b94cb272cd7c30c5b832",
         "n": 55,
         "texts": [
+          ", A. A. Milne · 1920",
           ", A. A. Milne · 1922",
-          ", A. A. Milne · 1926",
           ", A. A. Milne · 1928",
-          "1,617 lines",
+          "1,753 lines",
+          "By an “artist” I mean Shakespeare and Me",
           "Filters",
           "First and last lines",
           "First lines",
           "Here is Edward Bear, coming downstairs n",
+          "If I May",
           "In the drowsy heat of the summer afterno",
-          "It was Mr. Ricardo’s habit as soon as th",
           "Last lines",
           "Library",
           "One day when Pooh Bear had nothing else ",
           "Search lines, titles and authors",
           "The House at Pooh Corner",
-          "The Red House Mystery",
-          "Winnie-the-Pooh"
+          "The Red House Mystery"
         ],
         "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "d166656d66eb82bf4e6f67f53c4f45fa03d0929dac4ce471043ff9f9019cefa6",
+        "hash": "ba48e72aa89cc6a4d522f92a54a12eb268bc91737e14611b84107291ebe26bdd",
         "n": 55,
         "texts": [
+          ", A. A. Milne · 1920",
           ", A. A. Milne · 1922",
-          ", A. A. Milne · 1926",
           ", A. A. Milne · 1928",
-          "1,617 lines",
+          "1,753 lines",
+          "By an “artist” I mean Shakespeare and Me",
           "Filters",
           "First and last lines",
           "First lines",
           "Here is Edward Bear, coming downstairs n",
+          "If I May",
           "In the drowsy heat of the summer afterno",
-          "It was Mr. Ricardo’s habit as soon as th",
           "Last lines",
           "Library",
           "One day when Pooh Bear had nothing else ",
           "Search lines, titles and authors",
           "The House at Pooh Corner",
-          "The Red House Mystery",
-          "Winnie-the-Pooh"
+          "The Red House Mystery"
         ],
         "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       }
@@ -3660,54 +3704,54 @@
     "file": "first-lines-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 74588,
-    "sha": "7da5a7c70e2d7b1dfba52f81f2246536077afbdfe1d7c662ea4ae35aea7bf015",
+    "bytes": 75510,
+    "sha": "ecd87937660f060dbcb97b99ba418e8c0c2a4af4c19df78b632ae0b59ba6b9e5",
     "fp": {
       "off": {
-        "hash": "a064b4ff82ac3ad191dea3adf4599a7a8f02bb9c2b2ca841a6f19dcf77450914",
+        "hash": "34927dc5b101f3d41ebd8393d5bee3e06b80e6eff3470da0b5f7706386d34354",
         "n": 55,
         "texts": [
+          ", A. A. Milne · 1920",
           ", A. A. Milne · 1922",
-          ", A. A. Milne · 1926",
           ", A. A. Milne · 1928",
-          "1,617 lines",
+          "1,753 lines",
+          "By an “artist” I mean Shakespeare and Me",
           "Filters",
           "First and last lines",
           "First lines",
           "Here is Edward Bear, coming downstairs n",
+          "If I May",
           "In the drowsy heat of the summer afterno",
-          "It was Mr. Ricardo’s habit as soon as th",
           "Last lines",
           "Library",
           "One day when Pooh Bear had nothing else ",
           "Search lines, titles and authors",
           "The House at Pooh Corner",
-          "The Red House Mystery",
-          "Winnie-the-Pooh"
+          "The Red House Mystery"
         ],
         "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "9d58e3043b958890508bd703de623b37e8f90fdefb5ca24b31f188bf05a88080",
+        "hash": "9969122f87b320f31da50432fbb6de788c7333e43ac5c700b00852cc4183d83f",
         "n": 55,
         "texts": [
+          ", A. A. Milne · 1920",
           ", A. A. Milne · 1922",
-          ", A. A. Milne · 1926",
           ", A. A. Milne · 1928",
-          "1,617 lines",
+          "1,753 lines",
+          "By an “artist” I mean Shakespeare and Me",
           "Filters",
           "First and last lines",
           "First lines",
           "Here is Edward Bear, coming downstairs n",
+          "If I May",
           "In the drowsy heat of the summer afterno",
-          "It was Mr. Ricardo’s habit as soon as th",
           "Last lines",
           "Library",
           "One day when Pooh Bear had nothing else ",
           "Search lines, titles and authors",
           "The House at Pooh Corner",
-          "The Red House Mystery",
-          "Winnie-the-Pooh"
+          "The Red House Mystery"
         ],
         "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       }
@@ -3717,58 +3761,54 @@
     "file": "first-lines-phone-dark.webp",
     "width": 585,
     "height": 1181,
-    "bytes": 57348,
-    "sha": "c0cba2b866ac3d19abfa5ed15fc2749060d078bd9b495af836a1452d543e3214",
+    "bytes": 57512,
+    "sha": "b5a267b639deb37f4534ddefabd25b4fd8ad5942eebe8442b4956e3c18f8b029",
     "fp": {
       "off": {
-        "hash": "04c7e1287730966b2c86a5b318c058005b4669ddf0e644c1c1b1fdb28cbd7a50",
-        "n": 55,
+        "hash": "c628e86acf884e93ada59392c96ac410a79cad0868639d8d122a3026e2117fa8",
+        "n": 53,
         "texts": [
+          ", A. A. Milne · 1920",
           ", A. A. Milne · 1922",
-          ", A. A. Milne · 1926",
           ", A. A. Milne · 1928",
-          ", A. E. W. Mason · 1910",
-          "1,617 lines",
-          "At the Villa Rose",
+          "1,753 lines",
+          "By an “artist” I mean Shakespeare and Me",
           "Filters",
           "First and last lines",
           "First lines",
           "Here is Edward Bear, coming downstairs n",
+          "If I May",
           "In the drowsy heat of the summer afterno",
-          "It was Mr. Ricardo’s habit as soon as th",
           "Last lines",
           "Library",
           "One day when Pooh Bear had nothing else ",
           "Search lines, titles and authors",
           "The House at Pooh Corner",
-          "The Red House Mystery",
-          "Winnie-the-Pooh"
+          "The Red House Mystery"
         ],
         "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "04c7e1287730966b2c86a5b318c058005b4669ddf0e644c1c1b1fdb28cbd7a50",
-        "n": 55,
+        "hash": "c628e86acf884e93ada59392c96ac410a79cad0868639d8d122a3026e2117fa8",
+        "n": 53,
         "texts": [
+          ", A. A. Milne · 1920",
           ", A. A. Milne · 1922",
-          ", A. A. Milne · 1926",
           ", A. A. Milne · 1928",
-          ", A. E. W. Mason · 1910",
-          "1,617 lines",
-          "At the Villa Rose",
+          "1,753 lines",
+          "By an “artist” I mean Shakespeare and Me",
           "Filters",
           "First and last lines",
           "First lines",
           "Here is Edward Bear, coming downstairs n",
+          "If I May",
           "In the drowsy heat of the summer afterno",
-          "It was Mr. Ricardo’s habit as soon as th",
           "Last lines",
           "Library",
           "One day when Pooh Bear had nothing else ",
           "Search lines, titles and authors",
           "The House at Pooh Corner",
-          "The Red House Mystery",
-          "Winnie-the-Pooh"
+          "The Red House Mystery"
         ],
         "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       }
@@ -3778,58 +3818,54 @@
     "file": "first-lines-phone-light.webp",
     "width": 585,
     "height": 1181,
-    "bytes": 58578,
-    "sha": "0f3cc787e8776e359fa37353da5e3c66041f6270a2aa9a8c383b7e6f5a4f4b1a",
+    "bytes": 58800,
+    "sha": "57c8c969803dcfe73542053a13a1a8de7f5b09519a35a42261d888f4d5f91550",
     "fp": {
       "off": {
-        "hash": "48f87dc58691d9229f737f7075b78814412cc19bce1f20a08a85590bdd32e246",
-        "n": 55,
+        "hash": "086589efe89b7b7f618e94c0c9b84f1341ee4d61aa47233a375f4a0d8d1655ad",
+        "n": 53,
         "texts": [
+          ", A. A. Milne · 1920",
           ", A. A. Milne · 1922",
-          ", A. A. Milne · 1926",
           ", A. A. Milne · 1928",
-          ", A. E. W. Mason · 1910",
-          "1,617 lines",
-          "At the Villa Rose",
+          "1,753 lines",
+          "By an “artist” I mean Shakespeare and Me",
           "Filters",
           "First and last lines",
           "First lines",
           "Here is Edward Bear, coming downstairs n",
+          "If I May",
           "In the drowsy heat of the summer afterno",
-          "It was Mr. Ricardo’s habit as soon as th",
           "Last lines",
           "Library",
           "One day when Pooh Bear had nothing else ",
           "Search lines, titles and authors",
           "The House at Pooh Corner",
-          "The Red House Mystery",
-          "Winnie-the-Pooh"
+          "The Red House Mystery"
         ],
         "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "48f87dc58691d9229f737f7075b78814412cc19bce1f20a08a85590bdd32e246",
-        "n": 55,
+        "hash": "086589efe89b7b7f618e94c0c9b84f1341ee4d61aa47233a375f4a0d8d1655ad",
+        "n": 53,
         "texts": [
+          ", A. A. Milne · 1920",
           ", A. A. Milne · 1922",
-          ", A. A. Milne · 1926",
           ", A. A. Milne · 1928",
-          ", A. E. W. Mason · 1910",
-          "1,617 lines",
-          "At the Villa Rose",
+          "1,753 lines",
+          "By an “artist” I mean Shakespeare and Me",
           "Filters",
           "First and last lines",
           "First lines",
           "Here is Edward Bear, coming downstairs n",
+          "If I May",
           "In the drowsy heat of the summer afterno",
-          "It was Mr. Ricardo’s habit as soon as th",
           "Last lines",
           "Library",
           "One day when Pooh Bear had nothing else ",
           "Search lines, titles and authors",
           "The House at Pooh Corner",
-          "The Red House Mystery",
-          "Winnie-the-Pooh"
+          "The Red House Mystery"
         ],
         "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       }
@@ -5711,15 +5747,15 @@
     "file": "game-stars-computer-dark.webp",
     "width": 1568,
     "height": 1058,
-    "bytes": 38648,
-    "sha": "8c75571c7a443f8bc75dff3f7dbd8e81dcfdc6345e55b1eab85eb16a1ca2e03c",
+    "bytes": 37788,
+    "sha": "d7a7092872623d71ddb612dbd94e1b82a62910906a1995db2fa015434cdb3de3",
     "fp": {
       "off": {
-        "hash": "cb09e9d7ce7c663a82bdaaaeffce38f79b978fe0303dc1a4801165c404c68edb",
+        "hash": "c8e5f7bbc71fdebd3e7086f1ec2fab3f779fa73c1fc9222ca2b5986381b7e916",
         "n": 38,
         "texts": [
-          "Beetle",
           "Classic",
+          "Dart",
           "Games",
           "Mode,",
           "Ship,",
@@ -5730,11 +5766,11 @@
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
-        "hash": "cb09e9d7ce7c663a82bdaaaeffce38f79b978fe0303dc1a4801165c404c68edb",
+        "hash": "c8e5f7bbc71fdebd3e7086f1ec2fab3f779fa73c1fc9222ca2b5986381b7e916",
         "n": 38,
         "texts": [
-          "Beetle",
           "Classic",
+          "Dart",
           "Games",
           "Mode,",
           "Ship,",
@@ -5750,15 +5786,15 @@
     "file": "game-stars-computer-light.webp",
     "width": 1568,
     "height": 1058,
-    "bytes": 39438,
-    "sha": "6de38d32a663a058f797bd265606ee1f0d8b4841437359629e6880abc8fed84e",
+    "bytes": 38304,
+    "sha": "66f35646cb51608d2435ab02eb65f8031abe728320eb1f9d781440f12878746a",
     "fp": {
       "off": {
-        "hash": "dfebc62f04b13fe5679623319c8dc5d9afe62308c0ce260baf456e525394dc3f",
+        "hash": "dd7a0212c74d5ae4c298c57a65cd9d4c2ffe5aefd29cc175f888038e13d95869",
         "n": 38,
         "texts": [
-          "Beetle",
           "Classic",
+          "Dart",
           "Games",
           "Mode,",
           "Ship,",
@@ -5769,11 +5805,11 @@
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
-        "hash": "dfebc62f04b13fe5679623319c8dc5d9afe62308c0ce260baf456e525394dc3f",
+        "hash": "dd7a0212c74d5ae4c298c57a65cd9d4c2ffe5aefd29cc175f888038e13d95869",
         "n": 38,
         "texts": [
-          "Beetle",
           "Classic",
+          "Dart",
           "Games",
           "Mode,",
           "Ship,",
@@ -5789,15 +5825,15 @@
     "file": "game-stars-phone-dark.webp",
     "width": 748,
     "height": 856,
-    "bytes": 23164,
-    "sha": "7ddc32c56f5853b49b7d9e15563bdbb2d3cde3e21bbe8f948746323ace36f12f",
+    "bytes": 22358,
+    "sha": "0d0f13c32bd08ffb3329450053a88dca905dfdf0cab2252f6511c26efc6cbbae",
     "fp": {
       "off": {
-        "hash": "e10efa302948339f8ac7b68003aa4881b72b5b8d80bf8e164bd89505eb8133a1",
+        "hash": "22b9665719d0c94c0e0d089ab0362b17f03590c297379412d7778d7bb1b8150c",
         "n": 38,
         "texts": [
-          "Beetle",
           "Classic",
+          "Dart",
           "Games",
           "Mode,",
           "Ship,",
@@ -5808,11 +5844,11 @@
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
-        "hash": "e10efa302948339f8ac7b68003aa4881b72b5b8d80bf8e164bd89505eb8133a1",
+        "hash": "22b9665719d0c94c0e0d089ab0362b17f03590c297379412d7778d7bb1b8150c",
         "n": 38,
         "texts": [
-          "Beetle",
           "Classic",
+          "Dart",
           "Games",
           "Mode,",
           "Ship,",
@@ -5828,15 +5864,15 @@
     "file": "game-stars-phone-light.webp",
     "width": 748,
     "height": 856,
-    "bytes": 23598,
-    "sha": "5f1d3d3648c474d7f06058929282f252e74a82d7d903e0b7f2a22a5b07a9e499",
+    "bytes": 22802,
+    "sha": "d5ee03279edaedc61741adff2cacff85db4a3ca6c3a3d61fed255f41ea1d8f14",
     "fp": {
       "off": {
-        "hash": "74f456986e853617b236b883765ad0924d7a32957949e5880e8e3363673bb3d3",
+        "hash": "67593b44ede2244dafc8cd84c32f5726b751755b7b12de43f4fe61f722f773d3",
         "n": 38,
         "texts": [
-          "Beetle",
           "Classic",
+          "Dart",
           "Games",
           "Mode,",
           "Ship,",
@@ -5847,11 +5883,11 @@
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
-        "hash": "74f456986e853617b236b883765ad0924d7a32957949e5880e8e3363673bb3d3",
+        "hash": "67593b44ede2244dafc8cd84c32f5726b751755b7b12de43f4fe61f722f773d3",
         "n": 38,
         "texts": [
-          "Beetle",
           "Classic",
+          "Dart",
           "Games",
           "Mode,",
           "Ship,",
@@ -6176,7 +6212,7 @@
         "icons": "info:fd2707f1 shuffle:132c7633"
       },
       "on": {
-        "hash": "66a4f8212ce8783b718a4084fba0cfe8e236fbcf984ec62a0b9dba449a7761fa",
+        "hash": "1dec4ff515f8c177c09e14c34f5ab57521facad2824dcdefab0de37bf18d8cba",
         "n": 63,
         "texts": [
           "Boss Battle",
@@ -6225,7 +6261,7 @@
         "icons": "info:fd2707f1 shuffle:132c7633"
       },
       "on": {
-        "hash": "6927f9e6cbf6b7750a06a2f0a052ed223243f5e4736b39ccb39b7996053a998c",
+        "hash": "63bca24d43e4cedc69e0113ed7c4f0174bc08c52791a0c3959e6e53dfebf2171",
         "n": 63,
         "texts": [
           "Boss Battle",
@@ -6270,7 +6306,7 @@
         "icons": "info:fd2707f1 shuffle:132c7633"
       },
       "on": {
-        "hash": "9b1dacfefa925c76d57678439434e60f6717417eb707c134308110822ca067cb",
+        "hash": "1cbeb2b5c18e067861faec94d4b8e4c5f6659868c0cd60237bc6ebe2126863fa",
         "n": 38,
         "texts": [
           "Boss Battle",
@@ -6311,7 +6347,7 @@
         "icons": "info:fd2707f1 shuffle:132c7633"
       },
       "on": {
-        "hash": "cf9eca5f471f196d40b12abb5e3e45937ec66cd6f67e52c0edb2b69b347bb555",
+        "hash": "629396e5b5fcb997429aff9fad5cb427561ba2eacfdc2ad473fd24152ccecea4",
         "n": 38,
         "texts": [
           "Boss Battle",
@@ -6373,56 +6409,6 @@
       },
       "on": {
         "hash": "28e66a829092af30824a79ae813bf264ce0e473204d56370f6df252d6e00a03e",
-        "n": 42,
-        "texts": [
-          "f"
-        ],
-        "icons": ""
-      }
-    }
-  },
-  "hand-guide-phone-dark": {
-    "file": "hand-guide-phone-dark.webp",
-    "width": 520,
-    "height": 218,
-    "bytes": 3394,
-    "sha": "9985fc51fc7ac072c74207938ad1f4fd360d579ca9114795a53ed60bc5fac9de",
-    "fp": {
-      "off": {
-        "hash": "08086206558203783f12a10e27f5b756ead58eec2fef6ad0b7da09fe234d20de",
-        "n": 42,
-        "texts": [
-          "f"
-        ],
-        "icons": ""
-      },
-      "on": {
-        "hash": "08086206558203783f12a10e27f5b756ead58eec2fef6ad0b7da09fe234d20de",
-        "n": 42,
-        "texts": [
-          "f"
-        ],
-        "icons": ""
-      }
-    }
-  },
-  "hand-guide-phone-light": {
-    "file": "hand-guide-phone-light.webp",
-    "width": 520,
-    "height": 218,
-    "bytes": 3586,
-    "sha": "a7726608a218962e88ac622501f0bd96f791b9144e6f62bdbaab63db6decd09f",
-    "fp": {
-      "off": {
-        "hash": "693c34974560e716aae6318c917da7ce1095aad38029a03653e0ce3f6f599f8d",
-        "n": 42,
-        "texts": [
-          "f"
-        ],
-        "icons": ""
-      },
-      "on": {
-        "hash": "693c34974560e716aae6318c917da7ce1095aad38029a03653e0ce3f6f599f8d",
         "n": 42,
         "texts": [
           "f"
@@ -6973,38 +6959,98 @@
     "file": "lesson-page-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 23774,
-    "sha": "a1836e98f6de35a74e0c40793111c428171a2a0394f4e585e5c528e8d95aabbd",
+    "bytes": 30962,
+    "sha": "6ef4241b8cf9f35aec31028bfbea48a78e7c883e3ef966285f4b898022beabfb",
     "fp": {
       "off": {
-        "hash": "2d485d73d58f0b97f5441114e8a28f20dfca9bcc27842f185090eccbffa8b682",
-        "n": 341,
+        "hash": "fcbf8a71603168b825e713f607ee8283bf0e031976a7695296cc6cf3d5490707",
+        "n": 236,
         "texts": [
+          ",",
+          ".",
           "12 wpm",
+          "123",
           "95%",
+          "Close",
           "Lesson 1: F key drill",
           "Pass at 12 wpm and 95% accuracy.",
+          "QWERTY (US)",
           "To pass",
           "Type: f. Next: f.",
+          "a",
+          "b",
+          "c",
+          "d",
+          "e",
           "f",
-          "space"
+          "g",
+          "h",
+          "i",
+          "j",
+          "k",
+          "l",
+          "m",
+          "n",
+          "o",
+          "p",
+          "q",
+          "r",
+          "s",
+          "space",
+          "t",
+          "u",
+          "v",
+          "w",
+          "x",
+          "y",
+          "z"
         ],
-        "icons": ""
+        "icons": "arrow-big-up:3deab472 chevron-down:2d8bfa7b corner-down-left:34ee2e7a delete:2ad5976e keyboard-off:0f5a6886 settings:38aeb623"
       },
       "on": {
-        "hash": "2d485d73d58f0b97f5441114e8a28f20dfca9bcc27842f185090eccbffa8b682",
-        "n": 341,
+        "hash": "fcbf8a71603168b825e713f607ee8283bf0e031976a7695296cc6cf3d5490707",
+        "n": 236,
         "texts": [
+          ",",
+          ".",
           "12 wpm",
+          "123",
           "95%",
+          "Close",
           "Lesson 1: F key drill",
           "Pass at 12 wpm and 95% accuracy.",
+          "QWERTY (US)",
           "To pass",
           "Type: f. Next: f.",
+          "a",
+          "b",
+          "c",
+          "d",
+          "e",
           "f",
-          "space"
+          "g",
+          "h",
+          "i",
+          "j",
+          "k",
+          "l",
+          "m",
+          "n",
+          "o",
+          "p",
+          "q",
+          "r",
+          "s",
+          "space",
+          "t",
+          "u",
+          "v",
+          "w",
+          "x",
+          "y",
+          "z"
         ],
-        "icons": ""
+        "icons": "arrow-big-up:3deab472 chevron-down:2d8bfa7b corner-down-left:34ee2e7a delete:2ad5976e keyboard-off:0f5a6886 settings:38aeb623"
       }
     }
   },
@@ -7012,38 +7058,98 @@
     "file": "lesson-page-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 25142,
-    "sha": "0af5bc8f4c505db43b354a4de90612f0b28e9d59be0678ef9a93cfe76488d4d8",
+    "bytes": 32772,
+    "sha": "fe580d219b9bbd01a324a22d18c4a55db73e71102c94a5ee66f4e5b01201a983",
     "fp": {
       "off": {
-        "hash": "8a666e51715100c77cccab220c99b7443a7113d5974bfd3c34cbc2e5ebdc1298",
-        "n": 341,
+        "hash": "8d6b041ee64ae50f2562b7689794769519519439b4d923a60f91eba91d1391d9",
+        "n": 236,
         "texts": [
+          ",",
+          ".",
           "12 wpm",
+          "123",
           "95%",
+          "Close",
           "Lesson 1: F key drill",
           "Pass at 12 wpm and 95% accuracy.",
+          "QWERTY (US)",
           "To pass",
           "Type: f. Next: f.",
+          "a",
+          "b",
+          "c",
+          "d",
+          "e",
           "f",
-          "space"
+          "g",
+          "h",
+          "i",
+          "j",
+          "k",
+          "l",
+          "m",
+          "n",
+          "o",
+          "p",
+          "q",
+          "r",
+          "s",
+          "space",
+          "t",
+          "u",
+          "v",
+          "w",
+          "x",
+          "y",
+          "z"
         ],
-        "icons": ""
+        "icons": "arrow-big-up:3deab472 chevron-down:2d8bfa7b corner-down-left:34ee2e7a delete:2ad5976e keyboard-off:0f5a6886 settings:38aeb623"
       },
       "on": {
-        "hash": "8a666e51715100c77cccab220c99b7443a7113d5974bfd3c34cbc2e5ebdc1298",
-        "n": 341,
+        "hash": "8d6b041ee64ae50f2562b7689794769519519439b4d923a60f91eba91d1391d9",
+        "n": 236,
         "texts": [
+          ",",
+          ".",
           "12 wpm",
+          "123",
           "95%",
+          "Close",
           "Lesson 1: F key drill",
           "Pass at 12 wpm and 95% accuracy.",
+          "QWERTY (US)",
           "To pass",
           "Type: f. Next: f.",
+          "a",
+          "b",
+          "c",
+          "d",
+          "e",
           "f",
-          "space"
+          "g",
+          "h",
+          "i",
+          "j",
+          "k",
+          "l",
+          "m",
+          "n",
+          "o",
+          "p",
+          "q",
+          "r",
+          "s",
+          "space",
+          "t",
+          "u",
+          "v",
+          "w",
+          "x",
+          "y",
+          "z"
         ],
-        "icons": ""
+        "icons": "arrow-big-up:3deab472 chevron-down:2d8bfa7b corner-down-left:34ee2e7a delete:2ad5976e keyboard-off:0f5a6886 settings:38aeb623"
       }
     }
   },
@@ -7247,46 +7353,44 @@
     "file": "library-computer-dark.webp",
     "width": 1536,
     "height": 875,
-    "bytes": 72584,
-    "sha": "0c45af359eec8c14a921ad302896d73154055861e92860531b6e65bb6a7c2294",
+    "bytes": 65598,
+    "sha": "1a982234dae9b25321c956dc1eff3c602dfed5657f4dbd76a348ebc503d895fa",
     "fp": {
       "off": {
-        "hash": "66f0fce6c8cfd262bddc0e24626f7cd48c82e0df16f34b249bfeaa6945ca6de0",
-        "n": 71,
+        "hash": "6cfa9caccd979c027c7cba00d70a5112f70f78937e91c5fdb4fcb184246c9d35",
+        "n": 90,
         "texts": [
-          "1,988 books",
-          "A Christmas Carol",
-          "Alice’s Adventures in Wonderland",
-          "Bartleby",
+          "2,140",
+          "All books",
+          "Author",
           "Books",
           "Filters",
+          "Kind",
+          "Length",
           "Library",
           "Search titles and authors",
           "Short books to start with",
-          "The Call of the Wild",
-          "The Strange Case of Dr. Jekyll and Mr. H",
-          "The Time Machine"
+          "Translated from"
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
+        "icons": "chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "cda3abe0bf71e976ccdeb0b2f7dd56987df3669c02372bcd01126daeab1a67b6",
-        "n": 71,
+        "hash": "e366ecf84f933a4e6a898e13e4896f55d943aeb04e61526060abf68f4835206f",
+        "n": 90,
         "texts": [
-          "1,988 books",
-          "A Christmas Carol",
-          "Alice’s Adventures in Wonderland",
-          "Bartleby",
+          "2,140",
+          "All books",
+          "Author",
           "Books",
           "Filters",
+          "Kind",
+          "Length",
           "Library",
           "Search titles and authors",
           "Short books to start with",
-          "The Call of the Wild",
-          "The Strange Case of Dr. Jekyll and Mr. H",
-          "The Time Machine"
+          "Translated from"
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
+        "icons": "chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -7294,46 +7398,44 @@
     "file": "library-computer-light.webp",
     "width": 1536,
     "height": 875,
-    "bytes": 74214,
-    "sha": "7d56becda81feff07f8122987faddaaa1a7a9e37e32f66bf0a817bc15320f15f",
+    "bytes": 65946,
+    "sha": "732539bd2074ee684b8c6f9fe2d9a5077c462a7c82b342d752f679a58e3e53fe",
     "fp": {
       "off": {
-        "hash": "2d04ea850e91975e933c4a6e078059a43a28222b2c2a77757f1f74d0ab3177c8",
-        "n": 71,
+        "hash": "c2ea2079d447e3bbb94b105a4c9341c01f3e9b3706a4e17287520c454f84d605",
+        "n": 90,
         "texts": [
-          "1,988 books",
-          "A Christmas Carol",
-          "Alice’s Adventures in Wonderland",
-          "Bartleby",
+          "2,140",
+          "All books",
+          "Author",
           "Books",
           "Filters",
+          "Kind",
+          "Length",
           "Library",
           "Search titles and authors",
           "Short books to start with",
-          "The Call of the Wild",
-          "The Strange Case of Dr. Jekyll and Mr. H",
-          "The Time Machine"
+          "Translated from"
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
+        "icons": "chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "044b08a1dd9e7aaaf9dda716bd3bf5e0f172b20208ed20222477f02482461cc9",
-        "n": 71,
+        "hash": "0cb8a09cd3bbc148786a8969ed03a32e68186b6faad33edd90fd6e82a5432007",
+        "n": 90,
         "texts": [
-          "1,988 books",
-          "A Christmas Carol",
-          "Alice’s Adventures in Wonderland",
-          "Bartleby",
+          "2,140",
+          "All books",
+          "Author",
           "Books",
           "Filters",
+          "Kind",
+          "Length",
           "Library",
           "Search titles and authors",
           "Short books to start with",
-          "The Call of the Wild",
-          "The Strange Case of Dr. Jekyll and Mr. H",
-          "The Time Machine"
+          "Translated from"
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
+        "icons": "chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -7341,54 +7443,60 @@
     "file": "library-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 56134,
-    "sha": "edba1f04f000a925b09e1f48a51ab28ceea0f904fd53ce061c3050b518c09a4d",
+    "bytes": 49214,
+    "sha": "24f2e36beb5b0ced2cf205b5cb248e7c9e7717568e1b2c3869e3a7b6da0f06ed",
     "fp": {
       "off": {
-        "hash": "d77cda4df1afb349bb35a3a6156afbfaa7eff9cafb97fa32091c0e915d3d2ecf",
-        "n": 83,
+        "hash": "530321e06c58b4ee620325f619ccdf9a5336347f83af0c157c2746ff8c6f522f",
+        "n": 94,
         "texts": [
-          "1,988 books",
+          "2,140",
           "A Christmas Carol",
           "Alice’s Adventures in Wonderland",
+          "All books",
+          "Author",
           "Books",
           "Charles Dickens",
           "Filters",
           "H. G. Wells",
+          "Kind",
+          "Length",
           "Lewis Carroll",
           "Library",
-          "Mysteries",
           "Robert Louis Stevenson",
           "Search titles and authors",
-          "See all",
           "Short books to start with",
           "The Strange Case of Dr. Jekyll and Mr. H",
-          "The Time Machine"
+          "The Time Machine",
+          "Translated from"
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
+        "icons": "chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "d77cda4df1afb349bb35a3a6156afbfaa7eff9cafb97fa32091c0e915d3d2ecf",
-        "n": 83,
+        "hash": "530321e06c58b4ee620325f619ccdf9a5336347f83af0c157c2746ff8c6f522f",
+        "n": 94,
         "texts": [
-          "1,988 books",
+          "2,140",
           "A Christmas Carol",
           "Alice’s Adventures in Wonderland",
+          "All books",
+          "Author",
           "Books",
           "Charles Dickens",
           "Filters",
           "H. G. Wells",
+          "Kind",
+          "Length",
           "Lewis Carroll",
           "Library",
-          "Mysteries",
           "Robert Louis Stevenson",
           "Search titles and authors",
-          "See all",
           "Short books to start with",
           "The Strange Case of Dr. Jekyll and Mr. H",
-          "The Time Machine"
+          "The Time Machine",
+          "Translated from"
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
+        "icons": "chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -7396,54 +7504,60 @@
     "file": "library-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 57576,
-    "sha": "e9a6e8c405ac1b2fafc1011ee8faa1dd74b17e42c6f5bd4951aebd767f79d522",
+    "bytes": 50804,
+    "sha": "a1b86aa8dd6669fb0728051e1099f8c186391fbbacd5a08355830ddcfb3b9b19",
     "fp": {
       "off": {
-        "hash": "8b7a707389e7576a899664d7488073fe89acd1b60f3ea8d9f0a0125cb01253f3",
-        "n": 83,
+        "hash": "1c8dc532b43f69686f8e2fed12cd54ddc4dc3e1e343c298533b804ab18dbcb0e",
+        "n": 94,
         "texts": [
-          "1,988 books",
+          "2,140",
           "A Christmas Carol",
           "Alice’s Adventures in Wonderland",
+          "All books",
+          "Author",
           "Books",
           "Charles Dickens",
           "Filters",
           "H. G. Wells",
+          "Kind",
+          "Length",
           "Lewis Carroll",
           "Library",
-          "Mysteries",
           "Robert Louis Stevenson",
           "Search titles and authors",
-          "See all",
           "Short books to start with",
           "The Strange Case of Dr. Jekyll and Mr. H",
-          "The Time Machine"
+          "The Time Machine",
+          "Translated from"
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
+        "icons": "chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "8b7a707389e7576a899664d7488073fe89acd1b60f3ea8d9f0a0125cb01253f3",
-        "n": 83,
+        "hash": "1c8dc532b43f69686f8e2fed12cd54ddc4dc3e1e343c298533b804ab18dbcb0e",
+        "n": 94,
         "texts": [
-          "1,988 books",
+          "2,140",
           "A Christmas Carol",
           "Alice’s Adventures in Wonderland",
+          "All books",
+          "Author",
           "Books",
           "Charles Dickens",
           "Filters",
           "H. G. Wells",
+          "Kind",
+          "Length",
           "Lewis Carroll",
           "Library",
-          "Mysteries",
           "Robert Louis Stevenson",
           "Search titles and authors",
-          "See all",
           "Short books to start with",
           "The Strange Case of Dr. Jekyll and Mr. H",
-          "The Time Machine"
+          "The Time Machine",
+          "Translated from"
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
+        "icons": "chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -8233,15 +8347,19 @@
     "file": "mirrored-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 16546,
-    "sha": "0a935e3dcc3cb558f04adcfff189f71ed10a4b5389cd0760c86e4c835334a9e7",
+    "bytes": 33042,
+    "sha": "e2d73de68b3b6c72fe8db995bfb091841ad995dcf1e839f4b7fea25943f80f7e",
     "fp": {
       "off": {
-        "hash": "d841856c4668e88419ca30f7069ddaa55bd31782a0745f431987593789b1880c",
-        "n": 550,
+        "hash": "19c288c08ecacffe5fa6585e04eed1d6a1d390ffcf7898a1a348eea9e37eac90",
+        "n": 642,
         "texts": [
+          ",",
+          ".",
+          "123",
+          "Close",
           "New here?",
-          "Tap to type",
+          "QWERTY (US)",
           "Timed test, 30 seconds, with mirrored",
           "Type: line. Next: woman.",
           "With mirrored.",
@@ -8254,29 +8372,37 @@
           "g",
           "h",
           "i",
+          "j",
           "k",
           "l",
           "m",
           "n",
           "o",
           "p",
+          "q",
           "r",
           "s",
+          "space",
           "t",
           "u",
           "v",
           "w",
           "x",
-          "y"
+          "y",
+          "z"
         ],
-        "icons": "chevron-down:2d8bfa7b compass:2217a4bd x:67ae3c08"
+        "icons": "arrow-big-up:3deab472 chevron-down:2d8bfa7b compass:2217a4bd corner-down-left:34ee2e7a delete:2ad5976e keyboard-off:0f5a6886 settings:38aeb623 x:67ae3c08"
       },
       "on": {
-        "hash": "d841856c4668e88419ca30f7069ddaa55bd31782a0745f431987593789b1880c",
-        "n": 550,
+        "hash": "19c288c08ecacffe5fa6585e04eed1d6a1d390ffcf7898a1a348eea9e37eac90",
+        "n": 642,
         "texts": [
+          ",",
+          ".",
+          "123",
+          "Close",
           "New here?",
-          "Tap to type",
+          "QWERTY (US)",
           "Timed test, 30 seconds, with mirrored",
           "Type: line. Next: woman.",
           "With mirrored.",
@@ -8289,22 +8415,26 @@
           "g",
           "h",
           "i",
+          "j",
           "k",
           "l",
           "m",
           "n",
           "o",
           "p",
+          "q",
           "r",
           "s",
+          "space",
           "t",
           "u",
           "v",
           "w",
           "x",
-          "y"
+          "y",
+          "z"
         ],
-        "icons": "chevron-down:2d8bfa7b compass:2217a4bd x:67ae3c08"
+        "icons": "arrow-big-up:3deab472 chevron-down:2d8bfa7b compass:2217a4bd corner-down-left:34ee2e7a delete:2ad5976e keyboard-off:0f5a6886 settings:38aeb623 x:67ae3c08"
       }
     }
   },
@@ -8312,15 +8442,19 @@
     "file": "mirrored-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 17144,
-    "sha": "19fc74a43dc8f95c85a723e493070eb718f50680726acdc758b8e55606564252",
+    "bytes": 34934,
+    "sha": "4d29edf0acb7b1a1776108dccdf0149242b8d66bac139e67d75fcd29553f7d22",
     "fp": {
       "off": {
-        "hash": "95ab2addedaef5eed2a31bbeac0168eb4b7b7d001a1a88bc492e0a0c7d89f59c",
-        "n": 550,
+        "hash": "7178ea3565fc5bde5c0c6327ab83e4985fdc6b72200c40924d92453126641d92",
+        "n": 642,
         "texts": [
+          ",",
+          ".",
+          "123",
+          "Close",
           "New here?",
-          "Tap to type",
+          "QWERTY (US)",
           "Timed test, 30 seconds, with mirrored",
           "Type: line. Next: woman.",
           "With mirrored.",
@@ -8333,29 +8467,37 @@
           "g",
           "h",
           "i",
+          "j",
           "k",
           "l",
           "m",
           "n",
           "o",
           "p",
+          "q",
           "r",
           "s",
+          "space",
           "t",
           "u",
           "v",
           "w",
           "x",
-          "y"
+          "y",
+          "z"
         ],
-        "icons": "chevron-down:2d8bfa7b compass:2217a4bd x:67ae3c08"
+        "icons": "arrow-big-up:3deab472 chevron-down:2d8bfa7b compass:2217a4bd corner-down-left:34ee2e7a delete:2ad5976e keyboard-off:0f5a6886 settings:38aeb623 x:67ae3c08"
       },
       "on": {
-        "hash": "95ab2addedaef5eed2a31bbeac0168eb4b7b7d001a1a88bc492e0a0c7d89f59c",
-        "n": 550,
+        "hash": "7178ea3565fc5bde5c0c6327ab83e4985fdc6b72200c40924d92453126641d92",
+        "n": 642,
         "texts": [
+          ",",
+          ".",
+          "123",
+          "Close",
           "New here?",
-          "Tap to type",
+          "QWERTY (US)",
           "Timed test, 30 seconds, with mirrored",
           "Type: line. Next: woman.",
           "With mirrored.",
@@ -8368,22 +8510,26 @@
           "g",
           "h",
           "i",
+          "j",
           "k",
           "l",
           "m",
           "n",
           "o",
           "p",
+          "q",
           "r",
           "s",
+          "space",
           "t",
           "u",
           "v",
           "w",
           "x",
-          "y"
+          "y",
+          "z"
         ],
-        "icons": "chevron-down:2d8bfa7b compass:2217a4bd x:67ae3c08"
+        "icons": "arrow-big-up:3deab472 chevron-down:2d8bfa7b compass:2217a4bd corner-down-left:34ee2e7a delete:2ad5976e keyboard-off:0f5a6886 settings:38aeb623 x:67ae3c08"
       }
     }
   },
@@ -9761,48 +9907,92 @@
     "file": "morse-run-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 16458,
-    "sha": "072a41137c6467b56880404569b7859bb5954c9c364002c3c45515fa6cc095c5",
+    "bytes": 32738,
+    "sha": "37e02136cbcfba7c04da5906360685e6fec4b79627883e09fa51967da6c04c8f",
     "fp": {
       "off": {
-        "hash": "23b2e7bb76faea42424b1b47b43544ac40f645b578cbe88090567517757327fe",
-        "n": 136,
+        "hash": "8d913f3051707e8ba57045574f887ff006508f40ede4b7ee53b8819fb2c5c664",
+        "n": 226,
         "texts": [
+          ",",
+          ".",
+          "123",
+          "Close",
           "Morse code",
+          "QWERTY (US)",
           "Show the word",
-          "Tap to type",
           "Type the letters of each word, with one ",
           "a",
+          "b",
+          "c",
           "d",
           "e",
           "f",
+          "g",
+          "h",
+          "i",
+          "j",
+          "k",
           "l",
+          "m",
+          "n",
           "o",
+          "p",
+          "q",
           "r",
+          "s",
+          "space",
+          "t",
+          "u",
           "v",
-          "y"
+          "w",
+          "x",
+          "y",
+          "z"
         ],
-        "icons": ""
+        "icons": "arrow-big-up:3deab472 chevron-down:2d8bfa7b corner-down-left:34ee2e7a delete:2ad5976e keyboard-off:0f5a6886 settings:38aeb623"
       },
       "on": {
-        "hash": "23b2e7bb76faea42424b1b47b43544ac40f645b578cbe88090567517757327fe",
-        "n": 136,
+        "hash": "8d913f3051707e8ba57045574f887ff006508f40ede4b7ee53b8819fb2c5c664",
+        "n": 226,
         "texts": [
+          ",",
+          ".",
+          "123",
+          "Close",
           "Morse code",
+          "QWERTY (US)",
           "Show the word",
-          "Tap to type",
           "Type the letters of each word, with one ",
           "a",
+          "b",
+          "c",
           "d",
           "e",
           "f",
+          "g",
+          "h",
+          "i",
+          "j",
+          "k",
           "l",
+          "m",
+          "n",
           "o",
+          "p",
+          "q",
           "r",
+          "s",
+          "space",
+          "t",
+          "u",
           "v",
-          "y"
+          "w",
+          "x",
+          "y",
+          "z"
         ],
-        "icons": ""
+        "icons": "arrow-big-up:3deab472 chevron-down:2d8bfa7b corner-down-left:34ee2e7a delete:2ad5976e keyboard-off:0f5a6886 settings:38aeb623"
       }
     }
   },
@@ -9810,48 +10000,92 @@
     "file": "morse-run-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 16934,
-    "sha": "c19179115b6b2289680a20d39a54fadd9f6d0f72579b59d6fe35fc23d26fb810",
+    "bytes": 34670,
+    "sha": "df32a7f65d6e816dd4d71422dc3bd55d9284be1d9dcde7d8daf1e24f3afa010f",
     "fp": {
       "off": {
-        "hash": "abb39961b751158b6510b624253b4facdc3e4d4acd25cfd03e5a4f1c3897c747",
-        "n": 136,
+        "hash": "ca6130ba3abdc9391c02657b40322c8fd04e261c5a67a9134a644c8bebb909f4",
+        "n": 226,
         "texts": [
+          ",",
+          ".",
+          "123",
+          "Close",
           "Morse code",
+          "QWERTY (US)",
           "Show the word",
-          "Tap to type",
           "Type the letters of each word, with one ",
           "a",
+          "b",
+          "c",
           "d",
           "e",
           "f",
+          "g",
+          "h",
+          "i",
+          "j",
+          "k",
           "l",
+          "m",
+          "n",
           "o",
+          "p",
+          "q",
           "r",
+          "s",
+          "space",
+          "t",
+          "u",
           "v",
-          "y"
+          "w",
+          "x",
+          "y",
+          "z"
         ],
-        "icons": ""
+        "icons": "arrow-big-up:3deab472 chevron-down:2d8bfa7b corner-down-left:34ee2e7a delete:2ad5976e keyboard-off:0f5a6886 settings:38aeb623"
       },
       "on": {
-        "hash": "abb39961b751158b6510b624253b4facdc3e4d4acd25cfd03e5a4f1c3897c747",
-        "n": 136,
+        "hash": "ca6130ba3abdc9391c02657b40322c8fd04e261c5a67a9134a644c8bebb909f4",
+        "n": 226,
         "texts": [
+          ",",
+          ".",
+          "123",
+          "Close",
           "Morse code",
+          "QWERTY (US)",
           "Show the word",
-          "Tap to type",
           "Type the letters of each word, with one ",
           "a",
+          "b",
+          "c",
           "d",
           "e",
           "f",
+          "g",
+          "h",
+          "i",
+          "j",
+          "k",
           "l",
+          "m",
+          "n",
           "o",
+          "p",
+          "q",
           "r",
+          "s",
+          "space",
+          "t",
+          "u",
           "v",
-          "y"
+          "w",
+          "x",
+          "y",
+          "z"
         ],
-        "icons": ""
+        "icons": "arrow-big-up:3deab472 chevron-down:2d8bfa7b corner-down-left:34ee2e7a delete:2ad5976e keyboard-off:0f5a6886 settings:38aeb623"
       }
     }
   },
@@ -10249,48 +10483,108 @@
     "file": "pi-run-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 17198,
-    "sha": "45c89599d7a73abb00615f32cdd9c83f10271b9bef1a77a7cd9a33dc911d8d76",
+    "bytes": 34994,
+    "sha": "67e7a9c77899fbfaab2ea374735ad02b3741096b0b60f01e71e19a4629ab50c3",
     "fp": {
       "off": {
-        "hash": "ee20f6aa6740c9a5937ba2e61c667dc5687ebcbfc916b932ecd9d6e6af3fe12a",
-        "n": 34,
+        "hash": "f04a54b1e74a9640b13b1bb62583465379714d785b4c6d255e974169131848f3",
+        "n": 126,
         "texts": [
+          "!",
+          "\"",
+          "#+=",
+          "$",
+          "&",
+          "'",
+          "(",
+          ")",
+          ",",
+          "-",
+          ".",
           ".1415926535",
+          "/",
           "0",
           "0:00",
+          "1",
+          "2",
           "2643383279",
           "3",
+          "4",
+          "5",
           "5028841971",
           "5820974944",
+          "6",
           "6939937510",
+          "7",
+          "8",
           "8979323846",
+          "9",
+          ":",
+          ";",
+          "?",
+          "@",
+          "ABC",
+          "Close",
           "End the run",
           "Pi · Shown",
+          "QWERTY (US)",
           "Type Pi",
-          "digits"
+          "`",
+          "digits",
+          "space",
+          "~"
         ],
-        "icons": ""
+        "icons": "chevron-down:2d8bfa7b corner-down-left:34ee2e7a delete:2ad5976e keyboard-off:0f5a6886 settings:38aeb623"
       },
       "on": {
-        "hash": "ee20f6aa6740c9a5937ba2e61c667dc5687ebcbfc916b932ecd9d6e6af3fe12a",
-        "n": 34,
+        "hash": "f04a54b1e74a9640b13b1bb62583465379714d785b4c6d255e974169131848f3",
+        "n": 126,
         "texts": [
+          "!",
+          "\"",
+          "#+=",
+          "$",
+          "&",
+          "'",
+          "(",
+          ")",
+          ",",
+          "-",
+          ".",
           ".1415926535",
+          "/",
           "0",
           "0:00",
+          "1",
+          "2",
           "2643383279",
           "3",
+          "4",
+          "5",
           "5028841971",
           "5820974944",
+          "6",
           "6939937510",
+          "7",
+          "8",
           "8979323846",
+          "9",
+          ":",
+          ";",
+          "?",
+          "@",
+          "ABC",
+          "Close",
           "End the run",
           "Pi · Shown",
+          "QWERTY (US)",
           "Type Pi",
-          "digits"
+          "`",
+          "digits",
+          "space",
+          "~"
         ],
-        "icons": ""
+        "icons": "chevron-down:2d8bfa7b corner-down-left:34ee2e7a delete:2ad5976e keyboard-off:0f5a6886 settings:38aeb623"
       }
     }
   },
@@ -10298,48 +10592,108 @@
     "file": "pi-run-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 17598,
-    "sha": "019c72160bcb87d4db883cb4f67c88ef06353e8306df43e42871788e526c63c1",
+    "bytes": 36858,
+    "sha": "417f1579d0a9e8f76cb2976c9295681edc4e82c6677631dc7fda227bd5d3bd81",
     "fp": {
       "off": {
-        "hash": "e45dc4c8275ae5d4abac8382796f424b5694618cce8a959bdc014e92db0644d6",
-        "n": 34,
+        "hash": "467963afba8cd912f22eca65fce4784e0285633c686ee1d2a0905025a294e704",
+        "n": 126,
         "texts": [
+          "!",
+          "\"",
+          "#+=",
+          "$",
+          "&",
+          "'",
+          "(",
+          ")",
+          ",",
+          "-",
+          ".",
           ".1415926535",
+          "/",
           "0",
           "0:00",
+          "1",
+          "2",
           "2643383279",
           "3",
+          "4",
+          "5",
           "5028841971",
           "5820974944",
+          "6",
           "6939937510",
+          "7",
+          "8",
           "8979323846",
+          "9",
+          ":",
+          ";",
+          "?",
+          "@",
+          "ABC",
+          "Close",
           "End the run",
           "Pi · Shown",
+          "QWERTY (US)",
           "Type Pi",
-          "digits"
+          "`",
+          "digits",
+          "space",
+          "~"
         ],
-        "icons": ""
+        "icons": "chevron-down:2d8bfa7b corner-down-left:34ee2e7a delete:2ad5976e keyboard-off:0f5a6886 settings:38aeb623"
       },
       "on": {
-        "hash": "e45dc4c8275ae5d4abac8382796f424b5694618cce8a959bdc014e92db0644d6",
-        "n": 34,
+        "hash": "467963afba8cd912f22eca65fce4784e0285633c686ee1d2a0905025a294e704",
+        "n": 126,
         "texts": [
+          "!",
+          "\"",
+          "#+=",
+          "$",
+          "&",
+          "'",
+          "(",
+          ")",
+          ",",
+          "-",
+          ".",
           ".1415926535",
+          "/",
           "0",
           "0:00",
+          "1",
+          "2",
           "2643383279",
           "3",
+          "4",
+          "5",
           "5028841971",
           "5820974944",
+          "6",
           "6939937510",
+          "7",
+          "8",
           "8979323846",
+          "9",
+          ":",
+          ";",
+          "?",
+          "@",
+          "ABC",
+          "Close",
           "End the run",
           "Pi · Shown",
+          "QWERTY (US)",
           "Type Pi",
-          "digits"
+          "`",
+          "digits",
+          "space",
+          "~"
         ],
-        "icons": ""
+        "icons": "chevron-down:2d8bfa7b corner-down-left:34ee2e7a delete:2ad5976e keyboard-off:0f5a6886 settings:38aeb623"
       }
     }
   },
@@ -11531,15 +11885,19 @@
     "file": "practice-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 15294,
-    "sha": "35ea90160e883712ec9a0f778d4cbd14d5bc87e6ee2f5dcc4d36d2d783a3538f",
+    "bytes": 31890,
+    "sha": "d6e6173778c34d030969ef8d6155e3f2122a7d05eba61506d1b53c5586e76c92",
     "fp": {
       "off": {
-        "hash": "e2ac91aae17ca641b8c34455807b8e88d0eaa4a517ac88cf2154d69e67432d61",
-        "n": 548,
+        "hash": "01263ca463f1f1c64a1ac5c2e7baa6cd51488018adc11f53d3feb19af1d70f41",
+        "n": 640,
         "texts": [
+          ",",
+          ".",
+          "123",
+          "Close",
           "New here?",
-          "Tap to type",
+          "QWERTY (US)",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
           "a",
@@ -11551,29 +11909,37 @@
           "g",
           "h",
           "i",
+          "j",
           "k",
           "l",
           "m",
           "n",
           "o",
           "p",
+          "q",
           "r",
           "s",
+          "space",
           "t",
           "u",
           "v",
           "w",
           "x",
-          "y"
+          "y",
+          "z"
         ],
-        "icons": "chevron-down:2d8bfa7b compass:2217a4bd x:67ae3c08"
+        "icons": "arrow-big-up:3deab472 chevron-down:2d8bfa7b compass:2217a4bd corner-down-left:34ee2e7a delete:2ad5976e keyboard-off:0f5a6886 settings:38aeb623 x:67ae3c08"
       },
       "on": {
-        "hash": "e2ac91aae17ca641b8c34455807b8e88d0eaa4a517ac88cf2154d69e67432d61",
-        "n": 548,
+        "hash": "01263ca463f1f1c64a1ac5c2e7baa6cd51488018adc11f53d3feb19af1d70f41",
+        "n": 640,
         "texts": [
+          ",",
+          ".",
+          "123",
+          "Close",
           "New here?",
-          "Tap to type",
+          "QWERTY (US)",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
           "a",
@@ -11585,22 +11951,26 @@
           "g",
           "h",
           "i",
+          "j",
           "k",
           "l",
           "m",
           "n",
           "o",
           "p",
+          "q",
           "r",
           "s",
+          "space",
           "t",
           "u",
           "v",
           "w",
           "x",
-          "y"
+          "y",
+          "z"
         ],
-        "icons": "chevron-down:2d8bfa7b compass:2217a4bd x:67ae3c08"
+        "icons": "arrow-big-up:3deab472 chevron-down:2d8bfa7b compass:2217a4bd corner-down-left:34ee2e7a delete:2ad5976e keyboard-off:0f5a6886 settings:38aeb623 x:67ae3c08"
       }
     }
   },
@@ -11608,15 +11978,19 @@
     "file": "practice-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 15684,
-    "sha": "3442947b597dab2679ce8f12b123c116081c6e493ca69bdd031a6849256b6a66",
+    "bytes": 33676,
+    "sha": "591dbce24dba4fdd56bb40d0a222814ada797e4c3537ecfdda2a23094c4b40ba",
     "fp": {
       "off": {
-        "hash": "3efa673f2499165ef64a266b2d7c70c589aae8c9ea6a89d518ee3d5aa8e3b5a5",
-        "n": 548,
+        "hash": "72eb2ba01396ac1bfe48486f3159131e632430b1ca489d636ef145c672cf54df",
+        "n": 640,
         "texts": [
+          ",",
+          ".",
+          "123",
+          "Close",
           "New here?",
-          "Tap to type",
+          "QWERTY (US)",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
           "a",
@@ -11628,29 +12002,37 @@
           "g",
           "h",
           "i",
+          "j",
           "k",
           "l",
           "m",
           "n",
           "o",
           "p",
+          "q",
           "r",
           "s",
+          "space",
           "t",
           "u",
           "v",
           "w",
           "x",
-          "y"
+          "y",
+          "z"
         ],
-        "icons": "chevron-down:2d8bfa7b compass:2217a4bd x:67ae3c08"
+        "icons": "arrow-big-up:3deab472 chevron-down:2d8bfa7b compass:2217a4bd corner-down-left:34ee2e7a delete:2ad5976e keyboard-off:0f5a6886 settings:38aeb623 x:67ae3c08"
       },
       "on": {
-        "hash": "3efa673f2499165ef64a266b2d7c70c589aae8c9ea6a89d518ee3d5aa8e3b5a5",
-        "n": 548,
+        "hash": "72eb2ba01396ac1bfe48486f3159131e632430b1ca489d636ef145c672cf54df",
+        "n": 640,
         "texts": [
+          ",",
+          ".",
+          "123",
+          "Close",
           "New here?",
-          "Tap to type",
+          "QWERTY (US)",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
           "a",
@@ -11662,22 +12044,26 @@
           "g",
           "h",
           "i",
+          "j",
           "k",
           "l",
           "m",
           "n",
           "o",
           "p",
+          "q",
           "r",
           "s",
+          "space",
           "t",
           "u",
           "v",
           "w",
           "x",
-          "y"
+          "y",
+          "z"
         ],
-        "icons": "chevron-down:2d8bfa7b compass:2217a4bd x:67ae3c08"
+        "icons": "arrow-big-up:3deab472 chevron-down:2d8bfa7b compass:2217a4bd corner-down-left:34ee2e7a delete:2ad5976e keyboard-off:0f5a6886 settings:38aeb623 x:67ae3c08"
       }
     }
   },
@@ -12841,54 +13227,98 @@
     "file": "riddle-run-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 18090,
-    "sha": "ef13a191d99b251437051ed9ee0aa05346f91bd8206306c446df2654338a82b9",
+    "bytes": 34342,
+    "sha": "c6f4d5a33a40ba93ab9ce1d23646b2118f3c344076afa126c6e2511b85bd958e",
     "fp": {
       "off": {
-        "hash": "78e67c899f4828f55e7853e17ea84d50fad8350f58a32e45ae209f8ee2b22fe8",
-        "n": 36,
+        "hash": "494b2127afb8947e20005d7a896467cb1e95a8f3f7576c8548177477bb06207f",
+        "n": 128,
         "texts": [
+          ",",
           "-",
+          ".",
+          "123",
           "A riddle",
           "A riddle, a riddle, as I suppose, A hund",
+          "Close",
+          "QWERTY (US)",
           "Riddle",
           "Show the word",
-          "Tap to type",
           "Type the answer. Capitals and punctuatio",
+          "a",
+          "b",
           "c",
           "d",
           "e",
           "f",
+          "g",
+          "h",
           "i",
+          "j",
+          "k",
+          "l",
+          "m",
           "n",
+          "o",
+          "p",
+          "q",
           "r",
           "s",
-          "t"
+          "space",
+          "t",
+          "u",
+          "v",
+          "w",
+          "x",
+          "y",
+          "z"
         ],
-        "icons": ""
+        "icons": "arrow-big-up:3deab472 chevron-down:2d8bfa7b corner-down-left:34ee2e7a delete:2ad5976e keyboard-off:0f5a6886 settings:38aeb623"
       },
       "on": {
-        "hash": "78e67c899f4828f55e7853e17ea84d50fad8350f58a32e45ae209f8ee2b22fe8",
-        "n": 36,
+        "hash": "494b2127afb8947e20005d7a896467cb1e95a8f3f7576c8548177477bb06207f",
+        "n": 128,
         "texts": [
+          ",",
           "-",
+          ".",
+          "123",
           "A riddle",
           "A riddle, a riddle, as I suppose, A hund",
+          "Close",
+          "QWERTY (US)",
           "Riddle",
           "Show the word",
-          "Tap to type",
           "Type the answer. Capitals and punctuatio",
+          "a",
+          "b",
           "c",
           "d",
           "e",
           "f",
+          "g",
+          "h",
           "i",
+          "j",
+          "k",
+          "l",
+          "m",
           "n",
+          "o",
+          "p",
+          "q",
           "r",
           "s",
-          "t"
+          "space",
+          "t",
+          "u",
+          "v",
+          "w",
+          "x",
+          "y",
+          "z"
         ],
-        "icons": ""
+        "icons": "arrow-big-up:3deab472 chevron-down:2d8bfa7b corner-down-left:34ee2e7a delete:2ad5976e keyboard-off:0f5a6886 settings:38aeb623"
       }
     }
   },
@@ -12896,54 +13326,98 @@
     "file": "riddle-run-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 18558,
-    "sha": "a1a52d861811fbc657375036334e9ac7bd398a305e664325c41e804ee183530a",
+    "bytes": 36140,
+    "sha": "c6476f21bcb7b98bd277992f0fb311cdebdc990c1e7107223f449b789e09603b",
     "fp": {
       "off": {
-        "hash": "cd64b8871c04a8ca331409e20afe67f15d4b89dd0eacede425d788d441884385",
-        "n": 36,
+        "hash": "093364911ba975cac2d50df29c58b214f6b7631a883dad65dd69bc025e50ceea",
+        "n": 128,
         "texts": [
+          ",",
           "-",
+          ".",
+          "123",
           "A riddle",
           "A riddle, a riddle, as I suppose, A hund",
+          "Close",
+          "QWERTY (US)",
           "Riddle",
           "Show the word",
-          "Tap to type",
           "Type the answer. Capitals and punctuatio",
+          "a",
+          "b",
           "c",
           "d",
           "e",
           "f",
+          "g",
+          "h",
           "i",
+          "j",
+          "k",
+          "l",
+          "m",
           "n",
+          "o",
+          "p",
+          "q",
           "r",
           "s",
-          "t"
+          "space",
+          "t",
+          "u",
+          "v",
+          "w",
+          "x",
+          "y",
+          "z"
         ],
-        "icons": ""
+        "icons": "arrow-big-up:3deab472 chevron-down:2d8bfa7b corner-down-left:34ee2e7a delete:2ad5976e keyboard-off:0f5a6886 settings:38aeb623"
       },
       "on": {
-        "hash": "cd64b8871c04a8ca331409e20afe67f15d4b89dd0eacede425d788d441884385",
-        "n": 36,
+        "hash": "093364911ba975cac2d50df29c58b214f6b7631a883dad65dd69bc025e50ceea",
+        "n": 128,
         "texts": [
+          ",",
           "-",
+          ".",
+          "123",
           "A riddle",
           "A riddle, a riddle, as I suppose, A hund",
+          "Close",
+          "QWERTY (US)",
           "Riddle",
           "Show the word",
-          "Tap to type",
           "Type the answer. Capitals and punctuatio",
+          "a",
+          "b",
           "c",
           "d",
           "e",
           "f",
+          "g",
+          "h",
           "i",
+          "j",
+          "k",
+          "l",
+          "m",
           "n",
+          "o",
+          "p",
+          "q",
           "r",
           "s",
-          "t"
+          "space",
+          "t",
+          "u",
+          "v",
+          "w",
+          "x",
+          "y",
+          "z"
         ],
-        "icons": ""
+        "icons": "arrow-big-up:3deab472 chevron-down:2d8bfa7b corner-down-left:34ee2e7a delete:2ad5976e keyboard-off:0f5a6886 settings:38aeb623"
       }
     }
   },
@@ -15993,14 +16467,18 @@
     "sha": "c0ff1c8d2cfd2957fe804db76d3f3873d4e8028b12086acf75c56f24faba8df3",
     "fp": {
       "off": {
-        "hash": "10703035564cf063dd5e3c2c1606e7c4a75d0d4c8448a867a609eea8266bbbc5",
-        "n": 637,
+        "hash": "eabe87e1914776295e12dfc06477dcba58bb3d1609e60f3855551d03f4336f2f",
+        "n": 729,
         "texts": [
+          ",",
+          ".",
           "120",
+          "123",
           "15",
           "30",
           "60",
           "Auto-advance",
+          "Close",
           "Done",
           "Mode",
           "Modifiers",
@@ -16008,11 +16486,11 @@
           "Numbers",
           "Pinned and recent",
           "Punctuation",
+          "QWERTY (US)",
           "Rules",
           "Save results",
           "Seconds",
           "Tags",
-          "Tap to type",
           "Tape",
           "Test",
           "Time",
@@ -16029,6 +16507,7 @@
           "g",
           "h",
           "i",
+          "j",
           "k",
           "l",
           "m",
@@ -16036,27 +16515,34 @@
           "none",
           "o",
           "p",
+          "q",
           "r",
           "s",
+          "space",
           "standard",
           "t",
           "u",
           "v",
           "w",
           "x",
-          "y"
+          "y",
+          "z"
         ],
-        "icons": "chevron-down:2d8bfa7b chevron-right:8668fd9a compass:2217a4bd search:a1961235 x:67ae3c08"
+        "icons": "arrow-big-up:3deab472 chevron-down:2d8bfa7b chevron-right:8668fd9a compass:2217a4bd corner-down-left:34ee2e7a delete:2ad5976e keyboard-off:0f5a6886 search:a1961235 settings:38aeb623 x:67ae3c08"
       },
       "on": {
-        "hash": "10703035564cf063dd5e3c2c1606e7c4a75d0d4c8448a867a609eea8266bbbc5",
-        "n": 637,
+        "hash": "eabe87e1914776295e12dfc06477dcba58bb3d1609e60f3855551d03f4336f2f",
+        "n": 729,
         "texts": [
+          ",",
+          ".",
           "120",
+          "123",
           "15",
           "30",
           "60",
           "Auto-advance",
+          "Close",
           "Done",
           "Mode",
           "Modifiers",
@@ -16064,11 +16550,11 @@
           "Numbers",
           "Pinned and recent",
           "Punctuation",
+          "QWERTY (US)",
           "Rules",
           "Save results",
           "Seconds",
           "Tags",
-          "Tap to type",
           "Tape",
           "Test",
           "Time",
@@ -16085,6 +16571,7 @@
           "g",
           "h",
           "i",
+          "j",
           "k",
           "l",
           "m",
@@ -16092,17 +16579,20 @@
           "none",
           "o",
           "p",
+          "q",
           "r",
           "s",
+          "space",
           "standard",
           "t",
           "u",
           "v",
           "w",
           "x",
-          "y"
+          "y",
+          "z"
         ],
-        "icons": "chevron-down:2d8bfa7b chevron-right:8668fd9a compass:2217a4bd search:a1961235 x:67ae3c08"
+        "icons": "arrow-big-up:3deab472 chevron-down:2d8bfa7b chevron-right:8668fd9a compass:2217a4bd corner-down-left:34ee2e7a delete:2ad5976e keyboard-off:0f5a6886 search:a1961235 settings:38aeb623 x:67ae3c08"
       }
     }
   },
@@ -16114,14 +16604,18 @@
     "sha": "fa4c5f1d702d16cb5ca2545bce9e9efc4f414e921f71b01a951e262f6bd5c3ee",
     "fp": {
       "off": {
-        "hash": "6b4860b3eac1f5539f279233a1073993c60c1ec08e1e6616c144b8ec148cca4a",
-        "n": 637,
+        "hash": "85599e7b26b99ab92ebc00d5ee182fe555c243679479d03a5e964f9102638ac0",
+        "n": 729,
         "texts": [
+          ",",
+          ".",
           "120",
+          "123",
           "15",
           "30",
           "60",
           "Auto-advance",
+          "Close",
           "Done",
           "Mode",
           "Modifiers",
@@ -16129,11 +16623,11 @@
           "Numbers",
           "Pinned and recent",
           "Punctuation",
+          "QWERTY (US)",
           "Rules",
           "Save results",
           "Seconds",
           "Tags",
-          "Tap to type",
           "Tape",
           "Test",
           "Time",
@@ -16150,6 +16644,7 @@
           "g",
           "h",
           "i",
+          "j",
           "k",
           "l",
           "m",
@@ -16157,27 +16652,34 @@
           "none",
           "o",
           "p",
+          "q",
           "r",
           "s",
+          "space",
           "standard",
           "t",
           "u",
           "v",
           "w",
           "x",
-          "y"
+          "y",
+          "z"
         ],
-        "icons": "chevron-down:2d8bfa7b chevron-right:8668fd9a compass:2217a4bd search:a1961235 x:67ae3c08"
+        "icons": "arrow-big-up:3deab472 chevron-down:2d8bfa7b chevron-right:8668fd9a compass:2217a4bd corner-down-left:34ee2e7a delete:2ad5976e keyboard-off:0f5a6886 search:a1961235 settings:38aeb623 x:67ae3c08"
       },
       "on": {
-        "hash": "6b4860b3eac1f5539f279233a1073993c60c1ec08e1e6616c144b8ec148cca4a",
-        "n": 637,
+        "hash": "85599e7b26b99ab92ebc00d5ee182fe555c243679479d03a5e964f9102638ac0",
+        "n": 729,
         "texts": [
+          ",",
+          ".",
           "120",
+          "123",
           "15",
           "30",
           "60",
           "Auto-advance",
+          "Close",
           "Done",
           "Mode",
           "Modifiers",
@@ -16185,11 +16687,11 @@
           "Numbers",
           "Pinned and recent",
           "Punctuation",
+          "QWERTY (US)",
           "Rules",
           "Save results",
           "Seconds",
           "Tags",
-          "Tap to type",
           "Tape",
           "Test",
           "Time",
@@ -16206,6 +16708,7 @@
           "g",
           "h",
           "i",
+          "j",
           "k",
           "l",
           "m",
@@ -16213,17 +16716,20 @@
           "none",
           "o",
           "p",
+          "q",
           "r",
           "s",
+          "space",
           "standard",
           "t",
           "u",
           "v",
           "w",
           "x",
-          "y"
+          "y",
+          "z"
         ],
-        "icons": "chevron-down:2d8bfa7b chevron-right:8668fd9a compass:2217a4bd search:a1961235 x:67ae3c08"
+        "icons": "arrow-big-up:3deab472 chevron-down:2d8bfa7b chevron-right:8668fd9a compass:2217a4bd corner-down-left:34ee2e7a delete:2ad5976e keyboard-off:0f5a6886 search:a1961235 settings:38aeb623 x:67ae3c08"
       }
     }
   },
@@ -16515,15 +17021,19 @@
     "file": "tour-phone-dark.webp",
     "width": 780,
     "height": 1688,
-    "bytes": 31110,
-    "sha": "0e3ef06b85b8ac9d18bc68c995c47beea10696e984816d75da7808d1bd2d8c6d",
+    "bytes": 48972,
+    "sha": "8ee999a5305a93b346ee225a94d6ea3d631f3f0084d56ddc3b9502fef59d4d8f",
     "fp": {
       "off": {
-        "hash": "64e394805024455ef1e34faf63db662c2384e30a52157046cbd38af69acb9e95",
-        "n": 624,
+        "hash": "16eb3ef53860146c4035ad2a9af1e6235fa78f95fd23ab0c40693e59aceb66b0",
+        "n": 716,
         "texts": [
+          ",",
+          ".",
           "1/7",
+          "123",
           "Back",
+          "Close",
           "Learn",
           "Leave",
           "Library",
@@ -16532,12 +17042,12 @@
           "Next",
           "Play",
           "Practice",
+          "QWERTY (US)",
           "Step 1 of 7",
-          "Tap the words and type.",
-          "Tap to type",
           "The typing test",
           "Time · 30 s",
           "Timed test, 30 seconds",
+          "Type with the keys on the screen.",
           "Type: line. Next: woman.",
           "You",
           "a",
@@ -16549,29 +17059,37 @@
           "g",
           "h",
           "i",
+          "j",
           "k",
           "l",
           "m",
           "n",
           "o",
           "p",
+          "q",
           "r",
           "s",
+          "space",
           "t",
           "u",
           "v",
           "w",
           "x",
-          "y"
+          "y",
+          "z"
         ],
-        "icons": "chevron-down:2d8bfa7b compass:2217a4bd drawing:e480fa29 games:fbbe0ec6 learn:8f99b66d library:eea45920 practice:9cadd3a8 search:a1961235 x:67ae3c08"
+        "icons": "arrow-big-up:3deab472 chevron-down:2d8bfa7b compass:2217a4bd corner-down-left:34ee2e7a delete:2ad5976e drawing:e480fa29 games:fbbe0ec6 keyboard-off:0f5a6886 learn:8f99b66d library:eea45920 practice:9cadd3a8 search:a1961235 settings:38aeb623 x:67ae3c08"
       },
       "on": {
-        "hash": "9bc847b7d1cc1d29d2f0701b5ebb95a96945b43b0ba78ac6a95dc70cd3c33722",
-        "n": 624,
+        "hash": "ba9369a1b20f0a283af1f663c4476a5cec5c16c75d815939fdd21f14ea1fb440",
+        "n": 716,
         "texts": [
+          ",",
+          ".",
           "1/8",
+          "123",
           "Back",
+          "Close",
           "Compete",
           "Learn",
           "Leave",
@@ -16580,12 +17098,12 @@
           "New here?",
           "Next",
           "Practice",
+          "QWERTY (US)",
           "Step 1 of 8",
-          "Tap the words and type.",
-          "Tap to type",
           "The typing test",
           "Time · 30 s",
           "Timed test, 30 seconds",
+          "Type with the keys on the screen.",
           "Type: line. Next: woman.",
           "You",
           "a",
@@ -16597,43 +17115,51 @@
           "g",
           "h",
           "i",
+          "j",
           "k",
           "l",
           "m",
           "n",
           "o",
           "p",
+          "q",
           "r",
           "s",
+          "space",
           "t",
           "u",
           "v",
           "w",
           "x",
-          "y"
+          "y",
+          "z"
         ],
-        "icons": "chevron-down:2d8bfa7b compass:2217a4bd compete:1deb7fe4 drawing:e480fa29 learn:8f99b66d library:eea45920 practice:9cadd3a8 search:a1961235 x:67ae3c08"
+        "icons": "arrow-big-up:3deab472 chevron-down:2d8bfa7b compass:2217a4bd compete:1deb7fe4 corner-down-left:34ee2e7a delete:2ad5976e drawing:e480fa29 keyboard-off:0f5a6886 learn:8f99b66d library:eea45920 practice:9cadd3a8 search:a1961235 settings:38aeb623 x:67ae3c08"
       }
     },
     "onFile": "tour-phone-dark-on.webp",
     "onWidth": 780,
     "onHeight": 1688,
-    "onBytes": 31268,
-    "onSha": "2fd3b40a067aae415781574da59e369e2105824f2b04c581692382e9e3ec1963"
+    "onBytes": 49184,
+    "onSha": "187204a4a82750ce61afb220134f2757e80fb7a321c6387ade3af87dfd05a23a"
   },
   "tour-phone-light": {
     "file": "tour-phone-light.webp",
     "width": 780,
     "height": 1688,
-    "bytes": 32574,
-    "sha": "f72bde77821ff84544f5130c52d410d00917bcf9f9d4709443c7f880dde4d28a",
+    "bytes": 52350,
+    "sha": "d696cfec386a3f72bb13550de65006089836534d77660ed051b9f1b80012a181",
     "fp": {
       "off": {
-        "hash": "c339d9c408e60502493dcee746f14e83a39091caacb0d05b751a9eaf1e0ede27",
-        "n": 624,
+        "hash": "151ef741aee1696143cf0520c75d3390f88f0c2ea8badc6cb3c7a26126cebb8a",
+        "n": 716,
         "texts": [
+          ",",
+          ".",
           "1/7",
+          "123",
           "Back",
+          "Close",
           "Learn",
           "Leave",
           "Library",
@@ -16642,12 +17168,12 @@
           "Next",
           "Play",
           "Practice",
+          "QWERTY (US)",
           "Step 1 of 7",
-          "Tap the words and type.",
-          "Tap to type",
           "The typing test",
           "Time · 30 s",
           "Timed test, 30 seconds",
+          "Type with the keys on the screen.",
           "Type: line. Next: woman.",
           "You",
           "a",
@@ -16659,29 +17185,37 @@
           "g",
           "h",
           "i",
+          "j",
           "k",
           "l",
           "m",
           "n",
           "o",
           "p",
+          "q",
           "r",
           "s",
+          "space",
           "t",
           "u",
           "v",
           "w",
           "x",
-          "y"
+          "y",
+          "z"
         ],
-        "icons": "chevron-down:2d8bfa7b compass:2217a4bd drawing:e480fa29 games:fbbe0ec6 learn:8f99b66d library:eea45920 practice:9cadd3a8 search:a1961235 x:67ae3c08"
+        "icons": "arrow-big-up:3deab472 chevron-down:2d8bfa7b compass:2217a4bd corner-down-left:34ee2e7a delete:2ad5976e drawing:e480fa29 games:fbbe0ec6 keyboard-off:0f5a6886 learn:8f99b66d library:eea45920 practice:9cadd3a8 search:a1961235 settings:38aeb623 x:67ae3c08"
       },
       "on": {
-        "hash": "dfd496e087417d0e11155bad6a56dc25f7625652cc2c4bdefe7811ceb5abf15e",
-        "n": 624,
+        "hash": "a4329f45912ae9e11b69854f3b9a8f173dd5de3fd02f22a7254820536f6c80e6",
+        "n": 716,
         "texts": [
+          ",",
+          ".",
           "1/8",
+          "123",
           "Back",
+          "Close",
           "Compete",
           "Learn",
           "Leave",
@@ -16690,12 +17224,12 @@
           "New here?",
           "Next",
           "Practice",
+          "QWERTY (US)",
           "Step 1 of 8",
-          "Tap the words and type.",
-          "Tap to type",
           "The typing test",
           "Time · 30 s",
           "Timed test, 30 seconds",
+          "Type with the keys on the screen.",
           "Type: line. Next: woman.",
           "You",
           "a",
@@ -16707,29 +17241,33 @@
           "g",
           "h",
           "i",
+          "j",
           "k",
           "l",
           "m",
           "n",
           "o",
           "p",
+          "q",
           "r",
           "s",
+          "space",
           "t",
           "u",
           "v",
           "w",
           "x",
-          "y"
+          "y",
+          "z"
         ],
-        "icons": "chevron-down:2d8bfa7b compass:2217a4bd compete:1deb7fe4 drawing:e480fa29 learn:8f99b66d library:eea45920 practice:9cadd3a8 search:a1961235 x:67ae3c08"
+        "icons": "arrow-big-up:3deab472 chevron-down:2d8bfa7b compass:2217a4bd compete:1deb7fe4 corner-down-left:34ee2e7a delete:2ad5976e drawing:e480fa29 keyboard-off:0f5a6886 learn:8f99b66d library:eea45920 practice:9cadd3a8 search:a1961235 settings:38aeb623 x:67ae3c08"
       }
     },
     "onFile": "tour-phone-light-on.webp",
     "onWidth": 780,
     "onHeight": 1688,
-    "onBytes": 33130,
-    "onSha": "ed6eb8bf78664a9ef1919e0845879e6575778ed5f73504d2550cddda3a643a0b"
+    "onBytes": 52402,
+    "onSha": "2228629ea9cb7ed5359690135741363a8bd5f5b07509fe7d46cd0a5fb8ea2bbf"
   },
   "training-computer-dark": {
     "file": "training-computer-dark.webp",
@@ -17727,7 +18265,7 @@
     "sha": "69d7089c883af77a700e7ccb55c7a2b293294a7dd5dd547037fdc30a83e0b5ae",
     "fp": {
       "off": {
-        "hash": "bd26d1f4cb857e4589bde60525a3b1d854d72601c2161eb195e914aba57e9360",
+        "hash": "4f95dba41ca293c33687905941ea9aad993c23d8e5a12a24dd665e739e677439",
         "n": 810,
         "texts": [
           "'",
@@ -17794,7 +18332,7 @@
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a drawing:52ff83c1 drawing:ff858827 info:fd2707f1 volume-2:06e769e9"
       },
       "on": {
-        "hash": "da74407d073410f0925f1cb1b050d924a7a4911900377def235e976f8053add6",
+        "hash": "ffc279a69d595c01cf50a945b7bf55fc7bdb7d64785c4a53c0d8abb4bc9dff0b",
         "n": 810,
         "texts": [
           "'",
@@ -17870,7 +18408,7 @@
     "sha": "e74cf880b3f7ce03b0a4d7bcfc95a5b68db4c66066f8f21aeea682cd5b204d2a",
     "fp": {
       "off": {
-        "hash": "8a2390628ec274db43c532de2fb4375fd06680928e43c004e11afe4247ce8c4a",
+        "hash": "63184a58235dc2cbf8e82b36fbd429cca4bd61f8c7fcc19dad369f14bfa36045",
         "n": 810,
         "texts": [
           "'",
@@ -17937,7 +18475,7 @@
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a drawing:52ff83c1 drawing:ff858827 info:fd2707f1 volume-2:06e769e9"
       },
       "on": {
-        "hash": "e018fe91af4f208b9a183d6c140afec881fe432aa673a1293e1a4b0c8428962a",
+        "hash": "8660afae1263499bee27d13e6c106f1ef601a11109222c49bf7221ad99f1c0e8",
         "n": 810,
         "texts": [
           "'",
@@ -18013,7 +18551,7 @@
     "sha": "d56e34c0357bf42ba1c2cdb16ba735a9a35cafd4c5f6a8b48b88070590cb2fc3",
     "fp": {
       "off": {
-        "hash": "61fdf845d3f40b582c9297530d7ca731e14ba72805df083dcb915af4ae436328",
+        "hash": "e82ff99458bddb744a5237e20835b51394b3dedc3229f62ec9494c3cf4a81353",
         "n": 471,
         "texts": [
           "'",
@@ -18080,7 +18618,7 @@
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a drawing:52ff83c1 info:fd2707f1"
       },
       "on": {
-        "hash": "728e8d8060bcf1f9536b1955a01da668184ec0f933c2f3bbab441b7d52316f9f",
+        "hash": "530e1cd567922114cdf98d6d9487983763b929f6d3b1f1cf21d39fef030e5286",
         "n": 471,
         "texts": [
           "'",
@@ -18156,7 +18694,7 @@
     "sha": "27067f710155dc53e6fef87d8b80c4dcddebd906e95ec497e6ecde8b970e8ae1",
     "fp": {
       "off": {
-        "hash": "d430b4374221fe7f8780872e2d69fca82b88a7ccae90840ecc657d939a35880c",
+        "hash": "f0d2ba7fd469ff4e2e25cdd6c4854ff7cdfc8c3d3208d11790e02dcc35f00a5d",
         "n": 471,
         "texts": [
           "'",
@@ -18223,7 +18761,7 @@
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a drawing:52ff83c1 info:fd2707f1"
       },
       "on": {
-        "hash": "a73e6f6e63e60f3b935347ec52bdc5d1c34a38916f2d595af03f2c03d18bca4b",
+        "hash": "fa700a382695cebacd8427e49ae6b34c8ee9521aff4ff83bb50ec15540de3b69",
         "n": 471,
         "texts": [
           "'",
@@ -18465,15 +19003,15 @@
     "file": "your-texts-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 25472,
-    "sha": "fb522e4bd63d50e808dc060a61ffe1e2a9cb582cff5c6c353cbc4dc2f42819ce",
+    "bytes": 23998,
+    "sha": "0610b9fda6d9203bd680a1309c2110af10cb0e49857fc443d3bd741b639c8974",
     "fp": {
       "off": {
-        "hash": "69527e7cfa0e5c4ca529e61d075c7873bdaed2eb7548d94f0b27e15359e10598",
+        "hash": "bb8257e57d036a0e9f20e06de1900a0aae731474c5c2613e19e444c1a2eba1ba",
         "n": 47,
         "texts": [
           "26,545 words",
-          "A sample so you can try this out. It is ",
+          "A sample to try. It is not saved until y",
           "Add",
           "Alice's Adventures in Wonderland (sample",
           "All texts",
@@ -18488,11 +19026,11 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 plus:2b0e59af"
       },
       "on": {
-        "hash": "c5fb9a235a7e81d8fb73a68df29ec526f3a75290db023c56952e64be007c5684",
+        "hash": "80317c33b0ff3879fe4a8f76b101c285ad22224be0c0fa39866c4a06ec5bba58",
         "n": 47,
         "texts": [
           "26,545 words",
-          "A sample so you can try this out. It is ",
+          "A sample to try. It is not saved until y",
           "Add",
           "Alice's Adventures in Wonderland (sample",
           "All texts",
@@ -18512,15 +19050,15 @@
     "file": "your-texts-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 26094,
-    "sha": "6a8e0a4e03905c8a6e00342e3cd37da719ab6a215f2101e21991abde442b61b4",
+    "bytes": 24620,
+    "sha": "61930c741b92db047c6c279fb810627cee1103f8c2d651c774257e4d3ec008a2",
     "fp": {
       "off": {
-        "hash": "80fc2085bde7aab7a597eb844b54846fb647883ef1f94514096d08737a0844cb",
+        "hash": "55724d1c6c0b27e189e5f933882ca039b627d02a5b376c027ea7f25b584f76b4",
         "n": 47,
         "texts": [
           "26,545 words",
-          "A sample so you can try this out. It is ",
+          "A sample to try. It is not saved until y",
           "Add",
           "Alice's Adventures in Wonderland (sample",
           "All texts",
@@ -18535,11 +19073,11 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 plus:2b0e59af"
       },
       "on": {
-        "hash": "b3affec384d0bdf566a51e2280f084bf147ba7a797802542b35f7ae163639cc5",
+        "hash": "1561c3ce8aa4ce55fd11719f9500d36edd64f8c12ddc1aa4895dc73d818f6f08",
         "n": 47,
         "texts": [
           "26,545 words",
-          "A sample so you can try this out. It is ",
+          "A sample to try. It is not saved until y",
           "Add",
           "Alice's Adventures in Wonderland (sample",
           "All texts",
@@ -18559,15 +19097,15 @@
     "file": "your-texts-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 22742,
-    "sha": "76a9efa92c26d488cdfa8954bfd9fc8833aacc50e13d84e11707a110efc11a07",
+    "bytes": 21488,
+    "sha": "23a5368342432ffd808270ac7e9420aae18e730c1081d9fcada3a101f23b2eb3",
     "fp": {
       "off": {
-        "hash": "d65d9341da7dd26d84d138643946196bf58b6398c90ac91e14ffdb2bbc58ad1a",
+        "hash": "9706f5ac7d1e8f1666ff302aec3a5651f1829544a2840ec95a1d24defa053a6a",
         "n": 37,
         "texts": [
           "26,545 words",
-          "A sample so you can try this out. It is ",
+          "A sample to try. It is not saved until y",
           "Add",
           "Alice's Adventures in Wonderland (sample",
           "All texts",
@@ -18582,11 +19120,11 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 plus:2b0e59af"
       },
       "on": {
-        "hash": "d65d9341da7dd26d84d138643946196bf58b6398c90ac91e14ffdb2bbc58ad1a",
+        "hash": "9706f5ac7d1e8f1666ff302aec3a5651f1829544a2840ec95a1d24defa053a6a",
         "n": 37,
         "texts": [
           "26,545 words",
-          "A sample so you can try this out. It is ",
+          "A sample to try. It is not saved until y",
           "Add",
           "Alice's Adventures in Wonderland (sample",
           "All texts",
@@ -18606,15 +19144,15 @@
     "file": "your-texts-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 23420,
-    "sha": "075789175eb00f472d5572d66066e7b41cb89257bcd00e1496568518498f504c",
+    "bytes": 22154,
+    "sha": "e515d8ed444cf5307f1939ed2016e17ea33931921a4277f61a394a79fbd0855a",
     "fp": {
       "off": {
-        "hash": "c0248c2188febb1832f01aa47b77d2b127bdcd7b083591bfddc7af63bb7da536",
+        "hash": "f631deda4e4a68eaedccace33137214bd556612b8de035b90fcf769e13be0c4b",
         "n": 37,
         "texts": [
           "26,545 words",
-          "A sample so you can try this out. It is ",
+          "A sample to try. It is not saved until y",
           "Add",
           "Alice's Adventures in Wonderland (sample",
           "All texts",
@@ -18629,11 +19167,11 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 plus:2b0e59af"
       },
       "on": {
-        "hash": "c0248c2188febb1832f01aa47b77d2b127bdcd7b083591bfddc7af63bb7da536",
+        "hash": "f631deda4e4a68eaedccace33137214bd556612b8de035b90fcf769e13be0c4b",
         "n": 37,
         "texts": [
           "26,545 words",
-          "A sample so you can try this out. It is ",
+          "A sample to try. It is not saved until y",
           "Add",
           "Alice's Adventures in Wonderland (sample",
           "All texts",

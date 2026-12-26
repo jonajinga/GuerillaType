@@ -63,7 +63,7 @@ export const faceOf = (m, face) => { const all = m.faces[face], eyes = EYES[face
    lifts him from the ground. The bandana's two ends are apart, and each
    turns about the knot. */
 function gorilla(m, edge, fire, own, tint) {
-  const box = (cls, d) => `<svg class="${cls}" viewBox="-90 -176 170 190" width="170" height="190" aria-hidden="true" focusable="false"><g transform="translate(-74 -158) scale(.424) translate(-98 -62)">${d}</g></svg>`;
+  const box = (cls, d) => `<svg class="${cls}"${own && own.knot && cls !== "body" ? ` style="transform-origin:${own.knot}"` : ""} viewBox="-90 -176 170 190" width="170" height="190" aria-hidden="true" focusable="false"><g transform="${(own && own.at) || "translate(-74 -158) scale(.424) translate(-98 -62)"}">${d}</g></svg>`;
   /* A person's own character (foot/mine.js): camp.js fills its body, and the same two lights lie along its edge. */
   if (own) return `<div class="foot-him own${edge ? " lit" : ""}"${edge ? ` style="--near:${fire ? "#ffa04a" : "#53699c"}"` : ""}><div class="him"><div class="breath">${box("end1", own.ends[0])}${box("end2", own.ends[1])}${box("body", `<g class="face"></g>`)}</div></div></div>`;
   const inked = (c, d) => (tint && c === "band" ? `<path fill="${tint}" d="${d}"/>` : ink1(c, d));

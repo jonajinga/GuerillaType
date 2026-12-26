@@ -45,6 +45,7 @@
 .foot-him :is(.him,.breath,svg){position:absolute;inset:0;overflow:visible}.breath{transform-origin:90px 182px}:is(.end1,.end2){transform-origin:93.6px 38.8px}
 /* Their own character: the moon on the edge that is up and away, and the fire on the edge that faces it. */
 .foot-him.own{--ink-c:var(--ink);--paper-c:var(--paper)}.foot-him.lit svg{filter:drop-shadow(-1.2px -1px 0 #a9c3f2) drop-shadow(1.3px .7px 0 var(--near))}
+.rim :not(g):not([fill=none]){fill:var(--paper)!important}.rim :not(g){stroke:var(--paper)!important;stroke-width:3px!important;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .eye{transform-box:fill-box;transform-origin:50% 60%}
 .mug i{position:absolute;left:-4px;top:-14px;width:12px;height:14px;border-radius:50%;background:radial-gradient(closest-side,var(--c-cream),transparent);opacity:0}
 .foot-bands{position:absolute;overflow:hidden;-webkit-mask-image:repeating-linear-gradient(transparent 0,#000 5px,transparent 10px,transparent 13px,rgba(0,0,0,.8) 17px,transparent 23px);mask-image:repeating-linear-gradient(transparent 0,#000 5px,transparent 10px,transparent 13px,rgba(0,0,0,.8) 17px,transparent 23px)}

@@ -46,9 +46,14 @@ const webp = async (png) => {
 };
 let made = 0, kept = 0, failed = 0, bytes = 0;
 
-for (const shot of SHOTS) {
-  if (ONLY.length && !ONLY.includes(shot.name)) continue;
-  for (const size of shot.sizes) for (const theme of THEMES) {
+/* Three at a time; one that cannot be taken is told and the rest go on. */
+const jobs = SHOTS.filter((s) => !ONLY.length || ONLY.includes(s.name)).flatMap((shot) => shot.sizes.flatMap((size) => THEMES.map((theme) => ({ shot, size, theme }))));
+const lane = async () => {
+  for (let job = jobs.shift(); job; job = jobs.shift()) {
+    try { await take(job); } catch (e) { failed++; console.error(`FAIL  ${keyOf(job.shot.name, job.size, job.theme)}: ${String(e.message || e).split("\n")[0]}`); }
+  }
+};
+async function take({ shot, size, theme }) {
     const key = keyOf(shot.name, size, theme);
     const got = {};
     for (const build of builds) {
@@ -58,9 +63,9 @@ for (const shot of SHOTS) {
     }
     /* A page put away for now (Ask the guide's panel) is in neither build:
        its picture and its record stay as they were. */
-    if (!Object.keys(got).length) { kept++; continue; }
+    if (!Object.keys(got).length) { kept++; return; }
     const old = lock[key];
-    if (STALE && old && Object.keys(got).every((b) => sameState(old.fp?.[b], got[b].fp)) && existsSync(join(SHOT_DIR, old.file))) { kept++; continue; }
+    if (STALE && old && Object.keys(got).every((b) => sameState(old.fp?.[b], got[b].fp)) && existsSync(join(SHOT_DIR, old.file))) { kept++; return; }
     if (STALE && old) for (const b of Object.keys(got)) if (old.fp?.[b] && !sameState(old.fp[b], got[b].fp)) console.log(`  ${key} (${b}): ${describeDifference(old.fp[b], got[b].fp)}`);
     const main = got.off || got.on;
     const w = await webp(main.png);
@@ -85,8 +90,8 @@ for (const shot of SHOTS) {
     lock[key] = entry;
     made++;
     console.log(`  ${key}: ${files.map(([f, x]) => `${f} ${x.buf.length} bytes`).join(", ")}`);
-  }
 }
+await Promise.all([lane(), lane(), lane()]);
 await browser.close();
 
 /* A name of the registry that has gone leaves its pictures behind. */
@@ -97,5 +102,5 @@ if (!ONLY.length) {
   for (const f of readdirSync(SHOT_DIR)) if (f.endsWith(".webp") && !files.has(f)) rmSync(join(SHOT_DIR, f));
 }
 writeLock(lock);
-console.log(`${made} made, ${kept} still true, ${bytes} bytes written${failed ? `, ${failed} over the ceiling` : ""}`);
+console.log(`${made} made, ${kept} still true, ${bytes} bytes written${failed ? `, ${failed} failed` : ""}`);
 process.exit(failed ? 1 : 0);

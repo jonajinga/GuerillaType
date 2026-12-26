@@ -236,8 +236,9 @@ for (const g of GAMES.filter((x) => mine(x.id) && ["crew", "golf", "fireworks", 
   const now = reader(p, g), up = /^[A-Z]$/, tap = (sel) => p.locator(`.vkbd ${sel}`).first().tap({ timeout: 5000 });
   /* Tapped, not pressed: a real key may put the keyboard away. */
   let s = await now(1, true);
-  for (let i = 0; s && i < 600 && /^[a-z ]$/.test(plain(s.rest)[0]); i++) { await tap(`[data-k="${plain(s.rest)[0]}"]`); s = await now(); }
-  if (!s || !up.test(plain(s.rest)[0])) chk(false, `${g.id}, 393 px: there is a capital to type`);
+  /* A mark before it ("'Tis") is on another page: the key that is marked, whichever it is. */
+  for (let i = 0; s && i < 600 && s.rest && !up.test(plain(s.rest)[0]); i++) { const c = plain(s.rest)[0]; await tap(/^[a-z ]$/.test(c) ? `[data-k="${c}"]` : ".is-next"); s = await now(); }
+  if (!s || !up.test(plain(s.rest)[0])) chk(false, `${g.id}, 393 px: there is a capital to type`, JSON.stringify({ s, state: await p.evaluate(() => window.__ttGame.snapshot()) }).slice(0, 900));
   else {
     /* In running text the small letter stands in red until Backspace. */
     const c = plain(s.rest)[0], same = (a) => a && a.at === s.at && a.rest === s.rest, red = () => p.evaluate(() => !!document.querySelector("#gx-line .is-wrong"));

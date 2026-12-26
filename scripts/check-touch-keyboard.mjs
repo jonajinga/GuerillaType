@@ -36,7 +36,7 @@ console.log("A. What the fingers mean");
 const letter = (c, alts = []) => ({ action: "", base: c, shift: c.toUpperCase(), alts });
 const rig = ({ next = () => null, free = false } = {}) => {
   const keys = [..."abcdefgh"].map((c) => letter(c, c === "e" ? ["é", "è"] : []));
-  keys.push({ action: "shift" }, { action: "Backspace" }, { action: "layer", to: 0 }, { ...letter("1"), shift: "1" });
+  keys.push({ action: "shift" }, { action: "Backspace" }, { action: "layer", to: 0 }, { ...letter("1"), shift: "1" }, { ...letter("'"), shift: "'" }, { ...letter(" "), shift: " " });
   const at = Object.fromEntries(keys.map((k, i) => [k.action || k.base, i * 20]));
   let now = 0, n = 0; const due = new Map(), out = [], held = [], row = { list: null, at: null };
   const T = createTouchKeys({
@@ -75,7 +75,10 @@ const rig = ({ next = () => null, free = false } = {}) => {
   const h = rig(); h.down("shift", 1); h.tap("a", 2); h.tap("b", 2); h.up("shift", 1); h.tap("c", 2); chk(h.text() === "ABc", "held, it lasts as long as the finger", h.text());
   const s = rig(); s.down("shift"); s.move("c"); s.up("c"); s.tap("d"); chk(s.text() === "Cd", "a finger may land on Shift, slide to a letter, and lift", s.text());
   const p = rig(); p.down("layer"); const was = p.T.state.layer; p.move("1"); p.up("1"); chk(was === 0 && p.text() === "1" && p.T.state.layer === "letters", "and the same from 123, which goes back to the letters", [p.out, p.T.state.layer]);
-  const q = rig(); q.tap("layer"); chk(q.T.state.layer === 0, "123 tapped stays on the numbers");
+  const q = rig(); q.tap("layer"); q.tap("1"); chk(q.T.state.layer === 0, "123 tapped stays on the numbers");
+  const back = ["'", " "].map((c) => { const x = rig(); x.tap("layer"); x.tap("1"); x.tap(c); return x.T.state.layer; }), n = rig(); n.T.reset(0); n.tap("1"); n.tap(" ");
+  const w = rig(); w.down("layer", 1); w.tap("'", 2); const during = w.T.state.layer; w.tap("1", 2); w.up("layer", 1);
+  chk(back.join() === "letters,letters" && n.T.state.layer === 0 && during === 0 && w.text() === "'1" && w.T.state.layer === "letters", "the letters come back after an apostrophe or a space, but not in a text of figures alone, nor while 123 is held", [back, n.T.state.layer, during, w.out, w.T.state.layer]);
 }
 {
   const e = rig({ next: () => "x" }); e.down("e"); const at = e.text(); e.wait(HOLD_MS + 50); e.up("e");
@@ -351,6 +354,22 @@ console.log("\nE. Everywhere a person types");
   chk(short.length === 0, "150 letters into a book, the line stays in view above the keys at 320 by 568 and sideways", short);
   const e = await open(); await e.p.goto(B + "/practice/?mode=pi"); await e.p.waitForFunction(() => { const k = document.getElementById("tt-vkbd"); return k && k.dataset.layout && document.activeElement.id === "tt-endless-input"; }, null, { timeout: 10000 }).catch(() => {}); const pi = [], shown = await e.p.evaluate(() => document.getElementById("tt-endless-input") === document.activeElement); if (!shown) pi.push("not ready"); for (const c of "3.14") { const k = await e.key(c).catch(() => null); if (!k) { pi.push(c); break; } await e.touchAt("touchStart", [[k.cx, k.cy]]); await e.touchAt("touchEnd", [[k.cx, k.cy]]); }
   chk(pi.length === 0 && (await up(e.p)), "an endless run has it, and takes its taps", pi); await e.end();
+}
+
+{
+  /* The letters come back by themselves, in a page: each tap is the key that is marked. */
+  const taps = async (url, words, n) => {
+    const o = await open(words ? { settings: { language: "uk-1k" } } : {}); if (words) await o.ctx.route("**/data/words/uk-1k.json*", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify(words) }));
+    await o.p.goto(B + url, { waitUntil: "load" }); await o.p.waitForFunction(() => document.getElementById("tt-vkbd")?.dataset.layout && document.querySelector("#tt-vkbd .is-next") && document.activeElement.id === "tt-input", null, { timeout: 20000 }); await o.p.waitForTimeout(300); const seen = [];
+    for (let i = 0; i < n; i++) {
+      const at = await o.p.evaluate(() => { const e = document.querySelector("#tt-vkbd .is-next"); if (!e) return null; const r = e.getBoundingClientRect(); return { k: e.dataset.k || e.dataset.action, x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+      if (!at) break; seen.push(at.k); await o.touchAt("touchStart", [[at.x, at.y]]); await o.touchAt("touchEnd", []); await o.p.evaluate(() => new Promise((f) => requestAnimationFrame(() => requestAnimationFrame(f))));
+    }
+    const r = await o.p.evaluate(() => ({ at: window.__tt.cursor, text: window.__tt.targetArr.slice(0, 40).join(""), wrong: document.querySelectorAll("#tt-text .tt-char--incorrect").length })); await o.end(); return { seen, ...r };
+  };
+  const word = await taps("/practice/?mode=words&words=10", Array(30).fill("м'ясо"), 7), figures = await taps("/practice/?mode=numpad", null, 14);
+  chk(word.seen.join(" ") === "м layer ' я с о  " && word.at === 6 && !word.wrong, "a word with an apostrophe takes one turn of the page: the letters come back after it", word);
+  chk(!figures.seen.includes("layer") && figures.at === 14 && !figures.wrong, "a text of figures alone never turns the page, at a space or anywhere", figures);
 }
 
 console.log("\nF. How soon a key is on the screen");

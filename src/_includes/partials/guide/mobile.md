@@ -36,7 +36,7 @@ You type on [the site's own keyboard](/guide/physical-keyboard-on-a-phone/#typin
 
 - A key types the moment you touch it, or, if it has accented letters under it, when you lift your finger.
 - Shift once gives one capital, a second tap locks capitals, and a third turns them off.
-- **123** opens the digits and symbols, and **#+=** the rest; **ABC** goes back to the letters.
+- **123** opens the digits and symbols, and **#+=** the rest; **ABC** goes back to the letters, which also come back by themselves after an apostrophe or a space.
 - Hold a key with a small dot for its accented letters, then tap one, or slide to it and let go.
 - Hold Backspace to delete more than one character.
 - Return ends a paragraph, and elsewhere is the Enter key. Every character the text needs has a key.
