@@ -6,6 +6,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - In a raid every seat but the player's own turned to face us in the plain body of its kind (release 1036), because a room carried no body. The room now tells each page how every seat looks (release 1055's look message), and the page's `seatArt` gives a seat's `worn` and `body`. `figureFor` in `games/bout/battle.js` takes both: a friend's seat stands in the body they chose, wearing what their picture wears. A seat the game plays, a guest, and a person who chose no body stand in the plain body of their kind, as before.
 - What the other seats wear is loaded before the figures are made (`loadDepotItems`), since the loaded drawer leaves out, without a word, anything whose drawing has not arrived. Everything is read once as the round's figures are made, so nothing changes in the middle of a round.
+- The figure gate failed on the train's head since release 1055, by a rule of this session's own: every game file that names a frame must itself read how much taller to draw the figure. Keep the Fire names the option in `games/fire.js` and makes the figure in `games/fire-stage.js`, which reads it. The rule now accepts a file whose own stage file reads the size.
 - The word-games session, whose file it is, asked that this session make the change. Tug of War makes its seats in `bout/pull.js` from the side and waits for the side body.
 
 ## Release 1065: the two of a duel by name, and first load under its ceiling (2026-12-26)
