@@ -107,3 +107,23 @@ A correction from the word games' session, sent on by the coordinating session, 
 - On a slow device many layers over one another cost more than one sheet. Keep many layers for quick devices, and give a slow one a single sheet at 1.5 in fewer frames. The slow state is counted for flashes as well.
 
 My earlier first-key figures (the summit against the river) used even gaps, so read them as rough.
+
+## Games with several people: the base, and one fire side by side (December 26, 2026)
+
+The work began at 03:05 UTC, as the coordinating session set. All of it is on `task/train-23` or stacked on it. Nothing here was pushed to main, and nothing was deployed.
+
+| Part | Branch | State |
+|---|---|---|
+| T3, a round's limits by game | `task/together-limits` (b3a99dc39) | taken into train-23 |
+| T4, the one end card | `task/together-card` (f08fbf391) | sent, gates clean in both builds |
+| T1, the round's proof | `task/together-proof` (73fe04223), on T4 | sent, gates clean in both builds |
+| F1, Keep the Fire with friends | `task/fire-together`, on T1 | built, its gates running |
+
+What a later session must know:
+
+- **The proof is `replay(round, seat, log)`**, not `replay(seed, seat, keys)`: with a shared place one seat cannot be played again without what the others took. Boss raid and Tug of War have no proof (the coordinating session's decision, in the owner's place). The crew game's session agreed the shape and builds on it; it also asked for the `did` message, which the room sends to every seat with its own time.
+- **The rooms gate was not run by this session.** It starts the account service with `wrangler dev`, and this session was told not to run wrangler. The coordinating session's release run covers it. One line of that gate changed with F1 (the games are a list that opens).
+- **The together gate's frame-time check is fragile under load.** It failed twice with other browser gates beside it and passed alone each time. The fire's two rounds in that gate now run after the others and one at a time.
+- **F1 as built** is in `games/fire-room-rules.js` (rules, shared by room, browser and tests), `together/fire.js` (the seat), and a `seat` argument to `games/fire.js`. Decisions made here, each sent to the coordinating session to overrule: no cards, gnats or Elder in the first release; no proof for the fire yet, since the room knows no words; two set phrases, not four.
+- **Balance** was set with a scripted party in the scratchpad (not yet a gate): two at their own paces see dawn in 85 to 88 nights of 100. A night turns sharply on speed: at 95 hundredths of the pace, 8 to 65. No person has played it.
+- **Not verified:** two real browsers in one room of the fire; anything on a real phone; whether four quick people crowd the wood too much (with four, more creatures pass through the light than there are first letters, so two words may begin alike, and a key takes the seat's own first).
