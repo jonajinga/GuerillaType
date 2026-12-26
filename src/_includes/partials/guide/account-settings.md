@@ -20,6 +20,7 @@ Each device keeps its own switches with the account service, not in a profile. Y
 | Setting | What it does | Choices |
 |---|---|---|
 | **[On this device](/settings/account/#push-on)** | Lets this device tell you when something arrives in your inbox, even with the site closed. | On or off. |
+| **[Tell me when someone asks me to race](/settings/account/#pref-raceAskLine)** | When somebody asks you to race now, one line at the top of the page you are on says so, with Join and Not now. It never shows during a run. Off, an ask reaches your inbox alone. | On or off. Starts on. |
 | **[Duels and races](/settings/account/#push-duels)** | Tells you about duels and races. | On or off. Starts on. |
 | **[Replies to my messages](/settings/account/#push-replies)** | Tells you about replies to your messages. | On or off. Starts on. |
 | **[Asks and friend requests](/settings/account/#push-asks)** | Tells you about asks and friend requests. | On or off. Starts on. |

@@ -111,7 +111,7 @@ const later = {
     "pref-bestSound"],
   /* Race reminders, a device's notifications group for the daily race
      (release 542) */
-  "account": [...(ACCOUNTS ? ["push-reminders"] : [])],
+  "account": [...(ACCOUNTS ? ["push-reminders", "pref-raceAskLine"] : [])],
   "accessibility": [ /* Recent searches in Find a setting (release 413, 6006db98), the Motion switch (6ec4ddd5, 11 December 2026) */
     "pref-recentSearches", "pref-motion"],
   /* A new picture each day, with the chooser by kinds (plans/background-pictures.md) */

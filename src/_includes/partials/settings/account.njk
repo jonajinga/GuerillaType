@@ -36,6 +36,7 @@
   <div class="settings__group settings-group glist__group" id="push-device">
     <div class="glist__rows">
     {{ row.toggle("push-on", { attrs: "disabled", describedby: "push-status" }) }}
+    {{ row.toggle("pref-raceAskLine", { checked: true }) }}
     </div>
     <p class="glist__footnote settings-group__note" id="push-status" role="status" hidden></p>
   </div>

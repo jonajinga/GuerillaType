@@ -140,6 +140,7 @@ export const DEFAULTS = {
   "pref-handGuide": "lessons",
   "pref-showTicker": false,
   "pref-raceRoad": true,
+  "pref-raceAskLine": true,
   "pref-testBar": "shown",   // one list for the two below, which stay as its aliases (pages/settings-typing.js)
   "pref-hideUI": false,
   "pref-hideToolbar": false,
@@ -424,6 +425,7 @@ export const KEYWORDS = {
   "pref-crowdGhosts": "ghosts crowd daily text faint cursors earlier runs race",
   "pref-raceTrack": "race track lanes strip live duel racers progress bar",
   "pref-raceRoad": "road race cars stage painted live duel racers gorilla",
+  "pref-raceAskLine": "ask asks race now invite line join not now friend challenge notice",
   "pref-breakReminder": "break breaks rest stretch stretches pause eyes reminder wrists",
   "pref-smoothLines": "scroll smooth lines slide",
   "pref-highlightWord": "highlight current word next words band ahead",
