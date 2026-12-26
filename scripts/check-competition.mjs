@@ -14,8 +14,8 @@
         lands on the same page, and reads Join; the maker has a place and
         points by now. Their run puts them in.
      D. In it, the page marks their row, reads Next text, and has Leave;
-        ended, the two stand on steps in their own bodies, the first
-        taller, with Again directly under the standings; Leave takes the
+        ended, the two stand on cut logs in their own bodies, feet on
+        the wood, the first taller, with Again directly under the standings; Leave takes the
         row out and the button reads Join again.
      E. A visitor with the link sees the name and the standings, one
         black button, Join, and Sign in beside it, quiet, which comes back
@@ -25,7 +25,8 @@
         and is in it as a guest; the other joins by the code; each plays
         a text and the card says the place; a run the service refuses
         says so on the card; both are in the standings as
-        guests; ended, the standings stay and Again makes another.
+        guests; ended, the standings stay, each guest stands as the same
+        plain gorilla, and Again makes another.
 
    BASE_URL on localhost (127.0.0.1 is another site to a cookie).
      BASE_URL=http://localhost:8765 npm run competition */
@@ -163,11 +164,12 @@ try {
   const st = await F.evaluate(() => {
     const box = document.querySelector(".od-stand"), list = document.querySelector("#od-comp"), again = document.querySelector("#od-join");
     if (!box) return null;
-    const cols = [...box.querySelectorAll(".od-stand__col")].map((c) => { const b = c.querySelector(".person-body"), q = c.getBoundingClientRect(); return { step: c.dataset.step, name: c.querySelector(".od-stand__name").textContent, n: c.querySelector(".od-stand__n").textContent, body: !!b.querySelector("svg"), h: Math.round(b.getBoundingClientRect().height), left: Math.round(q.left), stepH: Math.round(c.querySelector(".od-stand__step").getBoundingClientRect().height) }; });
+    const cols = [...box.querySelectorAll(".od-stand__col")].map((c) => { const b = c.querySelector(".person-body"), q = c.getBoundingClientRect(); return { step: c.dataset.step, name: c.querySelector(".od-stand__log .od-stand__name").textContent, n: c.querySelector(".od-stand__n").textContent, body: !!b.querySelector("svg"), h: Math.round(b.getBoundingClientRect().height), left: Math.round(q.left), stepH: Math.round(c.querySelector(".od-stand__log").getBoundingClientRect().height), feet: Math.round(b.getBoundingClientRect().bottom - c.querySelector(".od-stand__log").getBoundingClientRect().top), shade: !!c.querySelector(".od-stand__shade"), still: getComputedStyle(c).animationName === "none" }; });
     return { cols, hidden: box.getAttribute("aria-hidden"), over: box.getBoundingClientRect().bottom <= list.getBoundingClientRect().top + 1, againUnder: again.getBoundingClientRect().top >= list.getBoundingClientRect().bottom && again.getBoundingClientRect().top - list.getBoundingClientRect().bottom < 40, text: again.textContent.trim(), sideways: document.documentElement.scrollWidth > document.documentElement.clientWidth };
   });
   chk(!!st && st.cols.length === 2 && st.cols.map((x) => x.step).join() === "2,1" && st.cols[1].name === a.handle && st.cols[0].name === f.handle && st.cols[0].left < st.cols[1].left, "ended, the two stand on steps: second at the left, first beside it", JSON.stringify(st && st.cols));
   chk(!!st && st.cols.every((x) => x.body && x.h >= 110) && st.cols[1].h > st.cols[0].h && st.cols[1].stepH > st.cols[0].stepH && st.cols.map((x) => x.n).join() === "2,1", "each in their own body, no smaller than 110 px, the first taller and on the taller step, and the figure on the step says the place", JSON.stringify(st && st.cols));
+  chk(!!st && st.cols.every((x) => x.feet >= 0 && x.feet <= 14 && x.shade), "their feet are on the cut face of the log, over a cast shadow, and nobody floats", JSON.stringify(st && st.cols.map((x) => x.feet)));
   chk(!!st && st.hidden === "true" && st.over && st.againUnder && st.text === "Again" && !st.sideways, "the stand is a picture over the standings, said to nobody twice, and Again stands directly under the standings", JSON.stringify(st && { hidden: st.hidden, over: st.over, againUnder: st.againUnder, text: st.text }));
   await F.unroute(`${service.api}/codes/${code}`);
   await F.goto(`${B}/d/${code}`, { waitUntil: "load" });
@@ -263,8 +265,9 @@ try {
   await settled(H);
   v = await page(H);
   chk(v.lede === "It has closed." && v.rows.length === 2 && v.button === "Again" && v.black === 1 && !v.share, "ended, the standings stay, and the one button reads Again", JSON.stringify([v.lede, v.rows.length, v.button, v.black, v.share]));
-  const gs = await H.evaluate(() => [...document.querySelectorAll(".od-stand__col")].map((c) => ({ step: c.dataset.step, body: !!c.querySelector(".person-body svg"), round: !!c.querySelector(".od-stand__who > .disc") && c.querySelector(".od-stand__who > .disc").getClientRects().length > 0 })));
-  chk(gs.length === 2 && gs.every((x) => !x.body && x.round), "and on the stand a guest stands as their round, with no body", JSON.stringify(gs));
+  await H.waitForFunction(() => document.querySelectorAll(".od-stand .person-body svg").length === 2, null, { timeout: 15000 }).catch(() => {});
+  const gs = await H.evaluate(() => [...document.querySelectorAll(".od-stand__col")].map((c) => ({ step: c.dataset.step, body: !!c.querySelector(".person-body svg"), round: !!c.querySelector(".od-stand .disc"), look: (c.querySelector(".person-body svg") || { outerHTML: "" }).outerHTML.replace(/id="[^"]*"|url\(#[^)]*\)|href="#[^"]*"/g, "") })));
+  chk(gs.length === 2 && gs.every((x) => x.body && !x.round) && gs[0].look === gs[1].look, "and on the stand each guest stands as the same plain gorilla, with no round", JSON.stringify(gs.map((x) => [x.step, x.body, x.round, x.look.length])));
   await H.unroute(`${service.api}/codes/${code2}`);
   await Promise.all([H.waitForURL((u) => /\/d\/[A-Z0-9]{4}-[A-Z0-9]{4}/.test(u.pathname) && !u.pathname.includes(code2), { timeout: 20000 }), H.click("#od-join")]);
   await H.goto(H.url(), { waitUntil: "load" });

@@ -813,7 +813,7 @@ button.trading-card:focus-visible{outline:2px solid var(--ring,var(--focus));out
   position:relative;width:100%;margin:var(--space-2) 0 var(--space-4);padding:var(--space-5) var(--space-3) 0;border-radius:16px;overflow:hidden;isolation:isolate;--body-h:7.25rem}
 .od-stand__scene{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
 .od-stand__row{display:flex;justify-content:center;align-items:flex-end;gap:var(--space-2);max-width:34rem;margin:0 auto}
-.od-stand__col{display:flex;flex-direction:column;align-items:center;flex:1 1 0;min-width:0;max-width:11rem;animation:od-step-up .45s cubic-bezier(.2,.8,.2,1) var(--od-wait,0s) both}
+.od-stand__col{display:flex;flex-direction:column;align-items:center;flex:1 1 0;min-width:0;max-width:7rem;animation:od-step-up .45s cubic-bezier(.2,.8,.2,1) var(--od-wait,0s) both}
 .od-stand__col[data-step="1"]{--body-h:8.25rem}
 @keyframes od-step-up{from{transform:translateY(calc(100% + 1rem))}to{transform:none}}
 :root[data-motion="off"] .od-stand__col{animation:none}
@@ -838,6 +838,7 @@ button.trading-card:focus-visible{outline:2px solid var(--ring,var(--focus));out
 @media (min-width:768px){
   .od-stand{--body-h:10rem;padding-top:var(--space-6)}
   .od-stand__row{gap:var(--space-3)}
+  .od-stand__col{max-width:11rem}
   .od-stand__col[data-step="1"]{--body-h:11.5rem}
   .od-stand__name{display:block}
   .od-stand__log{height:4.25rem}
