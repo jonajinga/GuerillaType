@@ -94,7 +94,14 @@ async function raid() {
   await Promise.all([F.waitForURL(/together/), F.click('#inbox-list [data-kind="play_ask"] [data-action="join"]')]);
 
   /* Held before it can know who is there, a link offers nothing to press. */
-  await G.addInitScript(() => { window.__offered = []; const see = () => { const b = document.getElementById("tg-go"), t = document.getElementById("tg-go-text"); if (b && t && b.getClientRects().length) window.__offered.push(t.textContent); requestAnimationFrame(see); }; requestAnimationFrame(see); });
+  /* Seen at every change of the page, not at every frame: a page that is not in front may be given no
+     frames at all, and then nothing was seen and the check failed for no fault of the page (two runs in
+     five, December 26, 2026). A change of the page is what could offer a button, so each one is looked at. */
+  await G.addInitScript(() => {
+    window.__offered = [];
+    const see = () => { const b = document.getElementById("tg-go"), t = document.getElementById("tg-go-text"); if (b && t && b.getClientRects().length && window.__offered.at(-1) !== t.textContent) window.__offered.push(t.textContent); };
+    new MutationObserver(see).observe(document, { subtree: true, childList: true, attributes: true, characterData: true });
+  });
   await G.goto(`${B}/games/together/?room=${code}`);
   await wait(G, () => document.getElementById("tg-go-text").textContent === "Join as a guest");
   /* The recorder looks once a frame, and the first thing it saw is judged. */
@@ -258,13 +265,14 @@ async function spent() {
 }
 
 try {
-  /* ROOMS_ONLY=fire runs the fire's night alone, when that is what is being mended. */
-  if (process.env.ROOMS_ONLY !== "fire") await Promise.all([raid(), tug()]);
+  /* ROOMS_ONLY=fire runs the fire's night alone, and ROOMS_ONLY=raid the raid's sections alone, when that is what is being mended. */
+  if (process.env.ROOMS_ONLY === "raid") await raid();
+  else if (process.env.ROOMS_ONLY !== "fire") await Promise.all([raid(), tug()]);
   /* The pages of the raid and the match are closed first: eight pages that
      each still draw leave the night's two too little of the machine to draw in. */
   await Promise.all(open.splice(0).map((c) => c.close().catch(() => {})));
-  await fire();
-  if (process.env.ROOMS_ONLY !== "fire") await spent();
+  if (process.env.ROOMS_ONLY !== "raid") await fire();
+  if (!process.env.ROOMS_ONLY) await spent();
   chk(!faults.size, "F. no text is cut and nothing scrolls sideways", [...faults].slice(0, 8));
   chk(!errors.length, "no page error", errors.slice(0, 4));
 } catch (e) { chk(false, "the gate ran to its end", String(e).slice(0, 700) + " | " + errors.slice(0, 3).join(" | ")); }

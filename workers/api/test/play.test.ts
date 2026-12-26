@@ -19,7 +19,7 @@ import { NO_MORE, isClientMessage, isServerMessage } from "../../../src/assets/j
 import { strikeAt } from "../../../src/assets/js/games/raid-rules.js";
 import { ARRIVE_MS } from "../../../src/assets/js/games/boss-rules.js";
 import { BEAT_MS } from "../../../src/assets/js/games/tug-rules.js";
-import { makeFireRoom, fireState, layOut, wordsFor, shares, together, inReach, readBy, sideOf, logsFor, LEVELS, SETTLE_MS, CLAIM_MS, WAKE_MS, HOME, ALIVE, FLARED, BURNED, mostLost, LEAD_MS as LEAD_FIRE } from "../../../src/assets/js/games/fire-room-rules.js";
+import { makeFireRoom, fireState, layOut, wordsFor, shares, together, inReach, readBy, sideOf, logsFor, LEVELS, SETTLE_MS, CLAIM_MS, WAKE_MS, HOME, ALIVE, FLARED, BURNED, AWAY_MS, mostLost, LEAD_MS as LEAD_FIRE } from "../../../src/assets/js/games/fire-room-rules.js";
 
 /* Untyped: the room's own type is too deep for the checker to follow. */
 const runInDurableObject = inObject as unknown as (stub: any, fn: (room: any, st: any) => any) => Promise<any>;
@@ -486,8 +486,10 @@ describe("Keep the Fire, one fire side by side", () => {
     r.to(r.s.from + first.home + SETTLE_MS);
     expect([r.s.logs, r.s.by[first.i], r.s.seats[first.seat].lost]).toEqual([logs - first.takes, HOME, first.takes]);
     expect(layOut(3, [70, 70]).list.some((c: any) => c.kind === "boar" && c.takes === 2)).toBe(true);
+    /* Two people who are there and scatter nothing: each side costs its half, and the fire is out. */
+    for (let t = r.s.now; !r.s.over && t < 1e6; t += 5000) { for (const x of r.s.seats) x.last = t; r.to(t); }
+    expect([r.s.over, r.s.logs, r.s.seats.map((x: any) => x.lost <= mostLost(2))]).toEqual(["out", 0, [true, true]]);
     r.to(1e7);
-    expect([r.s.over, r.s.logs]).toEqual(["out", 0]);
     expect(r.wake()).toBeNull();
     expect(r.word(0, { i: 3 }, 1e7 + 1)).toBe(false);
   });
@@ -496,10 +498,45 @@ describe("Keep the Fire, one fire side by side", () => {
     const r = two(15, [40, 40], [false, true]);
     r.to(1e7);
     expect(mostLost(2)).toBe(Math.ceil(logsFor(2) / 2));
-    expect([r.s.over, r.s.seats[0].lost, r.s.logs >= logsFor(2) - mostLost(2)]).toEqual(["dawn", mostLost(2), true]);
+    expect([r.s.over, r.s.seats[0].lost <= mostLost(2), r.s.logs >= logsFor(2) - mostLost(2)]).toEqual(["dawn", true, true]);
+    /* The half holds by itself too, for a side whose person types now and then and so is never away. */
+    const q = two(15, [40, 40], [false, true]);
+    for (let t = 0; !q.s.over && t < 1e6; t += 5000) { q.s.seats[0].last = t; q.to(t); }
+    expect([q.s.over, q.s.seats[0].lost]).toEqual(["dawn", mostLost(2)]);
     expect(r.s.by.filter((x: number) => x === BURNED).length).toBeGreaterThan(0);
     expect(readBy(fireState(r).by).every((x: number) => x !== ALIVE)).toBe(true);
     for (const n of [2, 3, 4]) expect(mostLost(n)).toBeLessThan(logsFor(n));
+  });
+  it("counts a person as away after twenty seconds with nothing begun or done and a word of theirs in the light: nothing more is lost to their side, nothing new starts from it, and a word typed brings them back", () => {
+    const r = two(15, [40, 40], [false, true]), from = r.s.from, mine = r.night.list.filter((c: any) => c.seat === 0 && c.wave === 0);
+    r.to(from + AWAY_MS - 1500 - 1);
+    expect(r.s.seats[0].away).toBe(0);
+    r.to(from + 60_000);
+    const since = r.s.seats[0].away, lost = r.s.seats[0].lost;
+    expect(since).toBeGreaterThanOrEqual(r.s.seats[0].last + AWAY_MS);
+    expect(fireState(r).seats[0][6]).toBe(Math.round(since));
+    /* What would have started after that did not, and is neither lost nor anyone's. */
+    const late = mine.filter((c: any) => from + c.born >= since && from + c.born < from + 60_000);
+    expect(late.length).toBeGreaterThan(0);
+    expect(late.every((c: any) => r.s.by[c.i] === BURNED)).toBe(true);
+    /* Through the rest of the night their side costs nothing more, and the fire sees dawn. */
+    const q = two(15, [40, 40], [false, true]); q.to(1e7);
+    expect([q.s.over, q.s.seats[0].lost]).toEqual(["dawn", lost]);
+    /* A word begun brings them back: the next of theirs starts as it would have. Beside a person who is
+       there and lets theirs walk into the light, the one who was away begins one of those. */
+    const b = two(15, [40, 40]);
+    const awake = (t: number) => { b.s.seats[1].last = t; b.to(t); };
+    for (let t = 0; t <= 30_000; t += 1000) awake(t);
+    expect(b.s.seats[0].away).toBeGreaterThan(0);
+    const lit = b.night.list.find((c: any) => c.seat === 1 && b.s.by[c.i] === ALIVE && inReach(c, 30_000 - b.s.from) && b.s.from + c.home > 30_500);
+    expect(lit).toBeTruthy();
+    expect(b.mine(0, { i: lit.i }, 30_100)).toBe(true);
+    expect(b.s.seats[0].away).toBe(0);
+    const next = b.night.list.find((c: any) => c.seat === 0 && c.wave === b.s.wave && b.s.from + c.born > 30_200);
+    awake(b.s.from + next.born + 300);
+    expect(b.s.by[next.i]).toBe(ALIVE);
+    /* A seat the game plays is never away. */
+    expect(q.s.seats[1].away).toBe(0);
   });
   it("clears the light with the one flare, for everyone, and only once", () => {
     const r = two(), from = r.s.from, lit = (t: number) => r.night.list.filter((c: any) => c.wave === 0 && r.s.by[c.i] === ALIVE && t - from >= c.ring && t - from <= c.home + SETTLE_MS);
@@ -518,7 +555,7 @@ describe("Keep the Fire, one fire side by side", () => {
     const one = two(21, [40, 40], [false, true]);
     one.to(1e7);
     expect(one.s.seats[1].helped).toBeGreaterThan(0);
-    expect(one.s.seats[0].lost).toBeGreaterThan(0);
+    expect(one.s.over).toBe("dawn");
     /* Mending: a log lost in the first wave comes back after a second wave that costs none. */
     const r = two(33, [40, 40], [true, true]);
     r.s.logs = logsFor(2) - 1;

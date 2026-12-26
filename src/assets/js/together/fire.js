@@ -62,7 +62,9 @@ export function fireSeat({ room, words, markOf, who }) {
           const c0 = night.list[i], was = shown.get(i), state = by[i - w.lo];
           /* What the game does by itself is drawn at its moment, before the room's next word of it. */
           const does = state === ALIVE ? gameDoes(seed, c0, seats, st.from, holder) : null;
-          const taken = state !== ALIVE || gone.has(i) || (does && t >= does.at);
+          /* A side whose person is away (the room's word): nothing new starts from it, and what reaches the fire is burned away at once. */
+          const off = st.seats[c0.seat][6], idle = off > 0 && (st.from + c0.born >= off || ms >= c0.home);
+          const taken = state !== ALIVE || gone.has(i) || (does && t >= does.at) || idle;
           if (taken || ms < c0.born) {
             if (was) {
               if (state === HOME) { s.lostTo[was.kind] = (s.lostTo[was.kind] || 0) + c0.takes; drop(was, ""); on("lost", { c: was }); }

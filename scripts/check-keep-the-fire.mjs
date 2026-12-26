@@ -306,10 +306,10 @@ console.log("\n## 13. Tonight and the watch");
   chk(quick.every((x) => x.dawn >= 90) && slow.every((x) => x.dawn <= 20), "16. the pace matters: a tenth quicker sees dawn, and well under the pace does not", `quicker ${quick.map((x) => x.dawn).join(", ")}; slower ${slow.map((x) => x.dawn).join(", ")}`);
   /* No side can cost more than half the logs (mostLost), so the fire is never out by one side's fault alone. */
   const beside = [25, 70, 130].map((p) => of(() => [{ pace: p, idle: true }, { pace: p, game: true }]));
-  chk(beside.every((x) => x.dawn === 100 && x.lost[0] === R.mostLost(2)), "16. a person who never types, beside a seat the game plays, costs half the logs and no more, and the fire sees dawn", beside.map((x) => `${x.dawn} (${x.lost[0]} lost)`).join(", "));
+  chk(beside.every((x) => x.dawn === 100 && x.lost[0] <= R.mostLost(2)), "16. a person who never types, beside a seat the game plays, costs half the logs at most, and the fire sees dawn", beside.map((x) => `${x.dawn} (${x.lost[0]} lost)`).join(", "));
   const pair = of(() => [{ pace: 25 }, { pace: 100 }]), idle = of(() => [{ pace: 25, idle: true }, { pace: 100 }]);
   chk(pair.dawn >= 70 && pair.got[0] >= 40 && pair.lost[0] <= R.mostLost(2), "16. a person at 25 beside one at 100 has a night's work of their own, and the two see dawn in most nights", `dawn ${pair.dawn}; the slower scattered ${pair.got[0]}, the quicker ${pair.got[1]}`);
-  chk(idle.lost[0] <= R.mostLost(2) && R.mostLost(2) < R.logsFor(2) && R.mostLost(4) < R.logsFor(4), "16. and if the slower one stops typing, their side alone cannot put the fire out", `their side cost ${idle.lost[0]} of ${R.logsFor(2)}; dawn ${idle.dawn}`);
+  chk(idle.lost[0] <= R.mostLost(2) && R.mostLost(2) < R.logsFor(2) && R.mostLost(4) < R.logsFor(4) && idle.dawn >= pair.dawn - 15, "16. and if the slower one stops typing altogether they count as away: their side costs no more, and the quicker one sees dawn about as often as with them", `their side cost ${idle.lost[0]} of ${R.logsFor(2)} at most; dawn ${idle.dawn}, and ${pair.dawn} with them typing`);
   const most = of(same(130, 4));
   chk(most.msgs < 4800 && most.secs < 420 && [...two, ...four].every((x) => x.refused === 0), "16. the busiest night, four people at 130, is within what a night may send and last, and the room refuses no honest word", `${most.msgs} messages, ${most.secs} s`);
 

@@ -77,6 +77,12 @@ export const ALIVE = -1, HOME = 8, FLARED = 9, BURNED = 10;
    and takes nothing, so the fire never goes out by one side's fault
    alone, and a slow hand beside a quick one is never the end of a night. */
 export const mostLost = (seats) => Math.ceil(logsFor(seats) / 2);
+/* A person who has begun and finished no word for this long, while a word
+   of their own side is in the light, counts as away, as a seat whose
+   connection dropped does: no new creature starts from that side until
+   they type again, and those already out cost nothing more. Nothing is
+   said of it on the stage. */
+export const AWAY_MS = 20000;
 
 /* A seat's side of the wood, as angles: seat 0 has the left, and the
    rest follow round by way of the top. */
@@ -205,8 +211,8 @@ export function fireState({ s, night }) {
   return {
     v: s.version, over: s.over, wave: s.wave, from: Math.round(s.from), logs: s.logs, flares: s.flares, by,
     held: s.held.filter((h) => h[2] > s.now && s.by[h[0]] === ALIVE),
-    /* Each seat: the game's or not, what it scattered, how many of those for others, the logs its side cost, since when it is as it is, and the pace its side was laid out for. */
-    seats: s.seats.map((x) => [x.game ? 1 : 0, x.got, x.helped, x.lost, Math.round(x.since), x.pace]),
+    /* Each seat: the game's or not, what it scattered, how many of those for others, the logs its side cost, since when it is as it is, the pace its side was laid out for, and since when its person is away (0 when not). */
+    seats: s.seats.map((x) => [x.game ? 1 : 0, x.got, x.helped, x.lost, Math.round(x.since), x.pace, Math.round(x.away || 0)]),
   };
 }
 export const readBy = (text) => [...text].map((ch) => (ch === "." ? ALIVE : CH.indexOf(ch)));
@@ -218,7 +224,7 @@ export function makeFireRoom({ seed, seats, start = 0, keysPerSec = 25, saved = 
   const s = {
     version: 0, over: "", now: start, wave: 0, from: start + LEAD_MS, logs: logsFor(seats.length), flares: 1, lostIn: 0,
     by: night.list.map(() => ALIVE), held: [],
-    seats: seats.map((x) => ({ pace: x.pace, game: !!x.game, since: start, got: 0, helped: 0, lost: 0, last: start })),
+    seats: seats.map((x) => ({ pace: x.pace, game: !!x.game, since: start, got: 0, helped: 0, lost: 0, last: start, word: start, away: 0 })),
   };
   if (saved) Object.assign(s, structuredClone(saved));
   const wave = () => night.waves[s.wave];
@@ -226,14 +232,18 @@ export function makeFireRoom({ seed, seats, start = 0, keysPerSec = 25, saved = 
      game scattering one of its own, or a creature at the fire. */
   function next() {
     const w = wave();
-    let at = Infinity, who = -1, home = false, taker = -1;
+    let at = Infinity, who = -1, home = false, taker = -1, away = -1;
     for (let i = w.lo; i < w.hi; i++) {
       if (s.by[i] !== ALIVE) continue;
-      const c = night.list[i], lost = s.from + c.home + SETTLE_MS, g = gameDoes(seed, c, s.seats, s.from, holder);
-      const t = g ? Math.min(g.at, lost) : lost;
-      if (t < at) { at = t; who = i; home = !g || lost <= g.at; taker = g ? g.by : -1; }
+      const c = night.list[i], x = s.seats[c.seat], lost = s.from + c.home + SETTLE_MS, g = gameDoes(seed, c, s.seats, s.from, holder);
+      /* From a side whose person is away, a creature that would start now does not. */
+      const skip = x.away && s.from + c.born >= x.away ? s.from + c.born : Infinity;
+      const t = Math.min(g ? g.at : Infinity, lost, skip);
+      if (t < at) { at = t; who = i; away = -1; home = skip > t && (!g || lost <= g.at); taker = skip <= t ? -2 : g ? g.by : -1; }
+      /* The moment a person counts as away: so long with nothing begun or done, and this word of theirs in the light. */
+      if (!x.game && !x.away) { const a = Math.max(x.last + AWAY_MS, s.from + c.ring); if (a <= lost && a < at) { at = a; who = i; away = c.seat; } }
     }
-    return { at, who, home, by: taker };
+    return { at, who, home, by: taker, away };
   }
   function endWave(t) {
     if (s.wave === night.waves.length - 1) { s.over = "dawn"; s.version++; return; }
@@ -246,8 +256,10 @@ export function makeFireRoom({ seed, seats, start = 0, keysPerSec = 25, saved = 
       const e = next();
       if (e.who < 0 || e.at > t) break;
       const c = night.list[e.who];
-      if (e.home) {
-        const x = s.seats[c.seat], takes = Math.min(c.takes, mostLost(seats.length) - x.lost);
+      if (e.away >= 0) { s.seats[e.away].away = e.at; s.version++; continue; }
+      if (e.by === -2) { s.by[e.who] = BURNED; s.version++; }
+      else if (e.home) {
+        const x = s.seats[c.seat], takes = x.away ? 0 : Math.min(c.takes, mostLost(seats.length) - x.lost);
         s.version++;
         if (takes <= 0) s.by[e.who] = BURNED;
         else {
@@ -290,6 +302,7 @@ export function makeFireRoom({ seed, seats, start = 0, keysPerSec = 25, saved = 
       if (h >= 0 && h !== n) return false;
       s.held = s.held.filter((y) => y[2] > t && y[0] !== i && y[1] !== n);
       s.held.push([i, n, Math.round(t + CLAIM_MS)]);
+      x.last = t; x.away = 0;
       s.version++;
       return true;
     },
@@ -301,8 +314,8 @@ export function makeFireRoom({ seed, seats, start = 0, keysPerSec = 25, saved = 
       if (s.over || !x || x.game || !open(n, i, t)) return false;
       const h = holder(i, t), c = night.list[i];
       if (h >= 0 && h !== n) return false;
-      if (t - x.last < (c.min / keysPerSec) * 600) return false;
-      x.last = t; s.by[i] = n; x.got++; if (c.seat !== n) x.helped++;
+      if (t - x.word < (c.min / keysPerSec) * 600) return false;
+      x.last = x.word = t; x.away = 0; s.by[i] = n; x.got++; if (c.seat !== n) x.helped++;
       s.version++;
       if (done()) endWave(t);
       return true;
@@ -314,11 +327,11 @@ export function makeFireRoom({ seed, seats, start = 0, keysPerSec = 25, saved = 
       if (s.over || !x || x.game || s.flares <= 0) return false;
       s.flares--;
       for (let i = w.lo; i < w.hi; i++) { const c = night.list[i]; if (s.by[i] === ALIVE && t - s.from >= c.ring && t - s.from <= c.home + SETTLE_MS) s.by[i] = FLARED; }
-      x.last = t; s.version++;
+      x.last = t; x.away = 0; s.version++;
       if (done()) endWave(t);
       return true;
     },
     /* A person who left, or whose connection dropped, and one who is back. */
-    give(i, game, t, pace) { to(t); const x = s.seats[i]; if (!x || x.game === game) return; void pace; x.game = game; x.since = t; x.last = t; s.version++; },
+    give(i, game, t, pace) { to(t); const x = s.seats[i]; if (!x || x.game === game) return; void pace; x.game = game; x.since = t; x.last = t; x.away = 0; s.version++; },
   };
 }

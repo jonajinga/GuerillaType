@@ -99,7 +99,7 @@ When your device asks for less motion, the fire does not sway, the light does no
 
 Two to four can keep one fire, in [Play together](/games/together/?game=fire). The wood is shared out in sides, one for each seat, and your side sends you creatures at your own pace. A creature on another side is dim, and it is not yours to type until it enters the ring of light. Inside the ring any word is anyone's, so a quick hand can help a slow one. A word someone has begun carries their mark and is theirs for a moment.
 
-The logs are shared: a creature that reaches the fire takes one, and a boar takes two. A wave that costs no log mends one. No one side can cost more than half the logs, so a night is never lost by one person alone. There is one flare for the whole party, and anyone may type `flare`. A night is five waves, and the game plays any seat that is empty and says so. A night with friends has no cards between waves, no gnats, and no Elder.
+The logs are shared: a creature that reaches the fire takes one, and a boar takes two. A wave that costs no log mends one. No one side can cost more than half the logs, so a night is never lost by one person alone. If you stop typing for a while, your side sends nothing new and costs nothing more until you type again. There is one flare for the whole party, and anyone may type `flare`. A night is five waves, and the game plays any seat that is empty and says so. A night with friends has no cards between waves, no gnats, and no Elder.
 
 {% endif -%}
 ### What Keep the Fire saves and counts
