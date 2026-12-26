@@ -154,6 +154,15 @@ console.log("\nB. Where it comes up, and how it goes");
   const big = await o.p.evaluate(() => { const k = document.querySelector("#tt-vkbd .vkbd__keys").getBoundingClientRect(), last = document.querySelector('#tt-vkbd [data-action="backspace"]').getBoundingClientRect(); return { h: k.height, right: innerWidth - last.right, arena: Math.round(document.getElementById("gx-arena").getBoundingClientRect().bottom - document.getElementById("tt-vkbd").getBoundingClientRect().top) }; });
   const look = (await kept(o.p)).preferences;
   chk(big.h > h0 * 1.2 && big.right > 40 && Math.abs(big.arena) <= 1 && look.touchKeysSize === 130 && look.touchKeysForm === "left", "its size and its side are set there and kept, and the round makes room", { h0, ...big });
+  /* Several keys marked at once, through every way the keys are drawn again. */
+  const picks = () => o.p.evaluate(() => [...document.querySelectorAll("#tt-vkbd .is-pick")].map((k) => k.dataset.k.toLowerCase()).sort().join(""));
+  const markIt = (...a) => o.p.evaluate(async (args) => { const url = performance.getEntriesByType("resource").map((r) => r.name).find((n) => /engine\/virtual-keyboard\.js/.test(n)); (await import(url)).markKeys(...args); }, a);
+  const m = {}; await markIt("aK1"); m.on = await picks();
+  await o.p.tap('#tt-vkbd [data-action="shift"]'); m.shift = await picks(); await o.p.tap('#tt-vkbd [data-action="shift"]');
+  await o.p.tap('#tt-vkbd [data-action="layer"]'); m.numbers = await picks(); await o.p.tap('#tt-vkbd [data-action="layer"][data-to="letters"]');
+  await o.p.selectOption(".vkbd__list", "qwerty"); m.layout = await picks(); await o.p.selectOption(".vkbd__list", "dvorak");
+  await markIt("e"); m.other = await picks(); await markIt("s", "is-mine"); m.two = await picks(); await markIt(); m.none = (await picks()) + (await o.p.evaluate(() => document.querySelectorAll("#tt-vkbd .is-mine").length));
+  chk(m.on === "ak" && m.shift === "ak" && m.numbers === "1" && m.layout === "ak" && m.other === "e" && m.two === "e" && m.none === "0", "several keys can be marked at once, and the marks hold through Shift, 123, and another layout, until they are taken away", m);
   await o.p.tap("#tt-vkbd .vkbd__close"); const shut = await o.p.evaluate(() => ({ im: document.getElementById("game-input").getAttribute("inputmode"), ro: document.getElementById("game-input").readOnly, way: !document.querySelector("#gx-pause-menu [data-gx-keys]").hidden }));
   chk(!(await up(o.p)) && shut.im === "text" && !shut.ro && shut.way && (await kept(o.p)).preferences.mobileKeyboard === "off", "Close gives the phone's own back, and the way to return is in sight", shut);
   await play(o); chk(!(await up(o.p)), "and the next round remembers it");

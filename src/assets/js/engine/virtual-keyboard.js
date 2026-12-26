@@ -48,6 +48,7 @@ let L = null;               // the layers for the layout and text
 let sides = [], side = 0, byHand = false;   // a text in two alphabets: the layers of each, the one shown, and whether a finger chose it
 let nextCh = null, nextNear = null, free = false;
 let keys = [], boxes = null, old = [];
+const marks = new Map();         // markKeys, below: a class, and the characters whose keys wear it
 let lastPointerAt = -1e9, ro = null, off = null;
 let dress = null;           // the build on it (keyboards/tapped.js), once loaded
 let aside = false;          // a real keyboard is typing
@@ -158,7 +159,7 @@ export function unmountVirtualKeyboard() {
   /* And the first paint's, where these keys turn out not to fit the text. */
   const early = document.getElementById("tt-vkbd");
   if (early) early.remove();
-  host = area = bar = boxes = null; keys = []; old = []; peeks.clear();
+  host = area = bar = boxes = null; keys = []; old = []; peeks.clear(); marks.clear();
   mounted = aside = leaving = false;
   document.body.classList.remove("has-vkbd", "vkbd-away");
   document.documentElement.style.removeProperty("--vkbd-h");
@@ -372,6 +373,7 @@ function draw() {
   } else area.replaceChildren(set);
   boxes = null;
   highlightNextKey(nextCh, nextNear);
+  for (const name of marks.keys()) wear(name);
   if (dress) dress.drawn();
 }
 const nameOf = (ch) => ({ " ": "Space", ",": "Comma", ".": "Period" })[ch] || ch;
@@ -445,6 +447,22 @@ export function highlightNextKey(ch, near = null) {
   }
   if (layer === where.layer) { mark(find((k) => k.pg === `${where.row}-${where.col}`)); return; }
   mark(find((k) => k.action === "layer" && k.to !== "letters") || find((k) => k.action === "layer"));
+}
+
+/* Several keys marked at once, such as the letters a player may choose from:
+   markKeys("asd") puts the class is-pick (virtual-keyboard.css), or the one
+   named, on each key that types one of them, in either case. The marks stay
+   through Shift, 123, another layout, and the other alphabet, on the keys then
+   showing. Another call with that name replaces them, markKeys("", name) takes
+   that name's away, and markKeys() all; so does putting the keyboard away. */
+export function markKeys(chars = null, name = "is-pick") {
+  const was = [...marks.keys()], list = new Set([...(chars || "")]);
+  if (chars == null) marks.clear(); else if (list.size) marks.set(name, list); else marks.delete(name);
+  for (const n of new Set([...was, name])) wear(n);
+}
+function wear(name) {
+  const list = marks.get(name), has = (c) => list.has(c) || list.has(c.toLowerCase()) || list.has(c.toUpperCase());
+  for (const k of keys) if (k.el && !k.action) k.el.classList.toggle(name, !!list && [k.base, k.shift].some((c) => c && has(c)));
 }
 
 /* ---- typing ---- */
