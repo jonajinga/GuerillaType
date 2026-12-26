@@ -15,6 +15,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 ## Two mends from the look at releases 995 to 1008 (2026-12-26)
 
+## Release 1051: 255 long facts in six sets (2026-12-26)
+
+- The sets pages-2 to pages-7, signed by the coordinating session (notes/long-facts/), are built into src/data/long-facts/, which now holds 1,017. None is rated and none has a board. No migration.
+- The way of making them changed on the way (plans/facts.md): the reader no longer rewrites a fact but cuts or drops it, and a last reader checks every fact that was changed.
+- A year with BC or AD takes no comma. `voice` knows such a year, and tries the rule on eleven sentences.
+
 ## Release 1050: letters stay letters (2026-12-26)
 
 - The look at release 1008a pressed every letter on every page typed on. P and R still left the page where nothing holds the focus and the page takes no key: First keys on arrival and at its end, a race of two at its end, the dispatcher beside its fields, and Set the keys to your hands. `keysTaken()` (shortcuts.js) now holds for every page with `typed: true` in its front matter, which that last page has now too, from its start to its end; the test's results card gives P and R back, as before. Held by `npm run play`.
