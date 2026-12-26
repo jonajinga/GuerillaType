@@ -36,7 +36,7 @@
    forth does not ask again. */
 
 import { BOARD_ORDER, boardName, isBoard, ordinal, resetText, todayUtc } from "./boards.js";
-import { boardFor, boardSpec } from "../engine/ranked.js";
+import { boardFor, boardSpec, periodOf, periodStart } from "../engine/ranked.js";
 import { rowText } from "./hour.js";
 import { todayIso } from "../util/format.js";
 import { setCount } from "../util/count.js";
@@ -75,6 +75,8 @@ function wants(slot) {
     return isBoard(b) ? { kind: "place", board: resolve(b) } : { kind: "best" };
   }
   if (u.pathname === "/practice/" && isDaily(u.searchParams.get("ranked"))) return { kind: "reset" };
+  /* The weekly challenge ends when its week does, Monday by the same clock. */
+  if (u.pathname === "/practice/" && u.searchParams.get("ranked") === "weekly") return { kind: "reset", win: "week" };
   if (u.pathname === "/weekly-hour/") return { kind: "hour" };
   if (u.pathname === "/you/rival/") return { kind: "rival" };
   return null;
@@ -164,8 +166,9 @@ async function places(who, boards) {
 
 function paintReset(list) {
   const now = Date.now() + skew;
-  const left = Date.parse(`${todayUtc(now)}T00:00:00Z`) + DAY_MS - now;
-  for (const slot of list) set(slot, resetText(left));
+  const day = Date.parse(`${todayUtc(now)}T00:00:00Z`) + DAY_MS - now;
+  const week = periodStart(periodOf("week", now)) + 7 * DAY_MS - now;
+  for (const { slot, w } of list) set(slot, resetText(w.win === "week" ? week : day));
 }
 
 async function paint() {
@@ -207,7 +210,7 @@ async function paint() {
       set(slot, best ? `${ordinal(best.rank)}, ${boardName(best.board, "short")}` : "");
     }
   }
-  const resets = rows.filter((r) => r.w.kind === "reset").map((r) => r.slot);
+  const resets = rows.filter((r) => r.w.kind === "reset");
   if (resets.length) {
     paintReset(resets);
     clearInterval(timer);

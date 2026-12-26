@@ -15,6 +15,8 @@ export const getRoom = (code) => apiFetch(`/play/room/${enc(code)}`, { quiet: tr
 /* -> { token, handle }: a codename for a signed-out visit. */
 export const joinAsGuest = (code) => post("/play/guest", { code }, { quiet: true, anonymous: true });
 export const askFriendToPlay = (code, to) => post(`/play/room/${enc(code)}/ask`, { to });
+/* A seat's keys for the round just over (together/keylog.js), by the seat's own token: { mark }. */
+export const proveRound = (code, seat, round, keys) => post(`/play/room/${enc(code)}/proof`, { seat, round, keys }, { quiet: true, anonymous: true });
 
 export function roomSocketUrl(code, guestToken) {
   const meta = document.querySelector('meta[name="gt-api"]');

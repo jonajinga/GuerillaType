@@ -194,7 +194,10 @@ else {
     await p.waitForFunction(() => window.__ttRaid.state === "end", null, { timeout: 90000 });
     const said = (await p.evaluate(() => window.__said)).join(" "), end = await p.locator("#tg-end").ariaSnapshot();
     chk(back === "tg-input" && /Boss raid\. Type words to hit the boss\./.test(said) && /The Typo/.test(said) && /winds up|Guard/i.test(said) && /strikes\. 2 hearts left/.test(said), "H. a round says its start, its boss, a wind-up and a strike", said.slice(0, 700));
-    chk((await p.evaluate(() => document.activeElement.id)) === "tg-again" && /heading "[^"]+" \[level=2\]/.test(end) && /table "The party"/.test(end) && /columnheader "Damage"/.test(end) && /rowheader "You"/.test(end) && !unnamed(end).length, "H. the end: focus on Play again, the result a heading, the table named", end.slice(0, 700));
+    chk((await p.evaluate(() => document.activeElement.id)) === "tg-again" && /heading "[^"]+" \[level=2\]/.test(end) && /table "The party"/.test(end) && /columnheader "Damage"/.test(end) && /rowheader "You /.test(end) && !unnamed(end).length, "H. the end: focus on Play again, the result a heading, the table named", end.slice(0, 700));
+    /* The one frame (together/end-card.js): each seat's mark, its pace where the game has one, who typed it, and that no board holds the round. */
+    const frame = await p.evaluate(() => { const rows = [...document.querySelectorAll("#tg-end-card tbody th[scope=row]")]; return { rows: rows.length, marks: rows.filter((r) => r.querySelector(".tg-mark")).length, paces: rows.filter((r) => /^\d+ wpm$/.test((r.querySelector(".tg-end__pace") || {}).textContent || "")).length, game: rows.filter((r) => (r.querySelector(".tg-played") || {}).textContent === "Played by the game").length, mine: !!rows[0] && !rows[0].querySelector(".tg-played"), board: (document.querySelector(".tg-end__board") || {}).textContent || "" }; });
+    chk(frame.rows === 2 && frame.marks === 2 && frame.paces === 2 && frame.game === 1 && frame.mine && frame.board === "A round played here is on no board.", "H. the end card's frame: each seat's mark and pace, the game's seat named as the game's, your own claiming nothing, and no board", JSON.stringify(frame));
     await ctx.close();
   }
   const phone = { width: 390, height: 500 }, desk = { width: 1440, height: 900 };

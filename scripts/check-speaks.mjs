@@ -67,7 +67,7 @@ const ACCOUNT = [
   /^(PUT|DELETE) \/me\/public$/, /^(PUT|DELETE) \/teams\/me$/, /^DELETE \/rival\/pair$/, /^(POST \/partner|DELETE \/partner\/:handle)$/,
   /^DELETE \/feed\/:id$/, /^PUT \/feed\/prefs$/, /^POST \/inbox\/(seen|phrase|:id\/reply)$/, /^PUT \/inbox\/prefs$/, /^DELETE \/inbox\/:id$/,
   /^PUT \/duels\/(daily\/sharing|listing|recording|rematches|standing\/switch|open\/:code\/listed)$/, /^POST \/duels\/:id\/decline$/,
-  /^PUT \/live\/([a-z]+-switch|watch|race\/:id\/(open|board))$/, /^POST \/live\/(guest|guest-race|guest-race\/run|record)$/, /^POST \/play\/guest$/,
+  /^PUT \/live\/([a-z]+-switch|watch|race\/:id\/(open|board))$/, /^POST \/live\/(guest|guest-make|guest-race|guest-race\/run|record)$/, /^POST \/play\/guest$/,
   /^POST \/groups$/, /^DELETE \/groups\/:id(\/(boss|reading|members\/:handle))?$/, /^POST \/groups\/:id\/(invite|join|name|reading)$/, /^PUT \/groups\/(counting|:id\/(color|league))$/,
   /^POST \/(brackets|relays)\/:id\/leave$/, /^(POST \/together|POST \/together\/:id\/join|DELETE \/together\/:id)$/, /^POST \/exchanges\/:id\/leave$/, /^POST \/wishlist\/shown$/,
 ];

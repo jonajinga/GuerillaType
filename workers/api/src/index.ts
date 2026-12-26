@@ -81,6 +81,7 @@ import * as guide from "./help/guide.js";
 import * as coach from "./coach/ask.js";
 import * as chat from "./chat/routes.js";
 import * as live from "./live/routes.js";
+import * as codes from "./live/codes.js";
 import * as play from "./play/routes.js";
 import { withRanks, putMyRank, provenPlace } from "./social/ranks.js";
 import type { Env } from "./env.js";
@@ -743,6 +744,11 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (pathname.startsWith("/live/")) {
     const liveResponse = await live.route(request, env, ctx, pathname);
     if (liveResponse) return liveResponse;
+  }
+  // What a code is, for the page behind /d/<code>. See src/live/codes.ts.
+  if (pathname.startsWith("/codes/")) {
+    const codesResponse = await codes.route(request, env, ctx, pathname);
+    if (codesResponse) return codesResponse;
   }
 
   // Votes with fixed answers (release 71). See src/votes/routes.ts.

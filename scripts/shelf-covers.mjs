@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 /* The small covers of the shelves (partials/shelf.njk): the library's,
-   the stories' and the plays'. A shelf shows a cover 109 px wide on a
-   phone and 133 on a computer, and the cover's own file is 1,000 px
-   wide, so each shelf cover has a copy 270 by 405, sharp at 2x, in
-   src/assets/img/shelf/, under the name of the file it is made from.
+   the stories', the plays', and the welcome's (src/welcome.njk). A shelf
+   shows a cover 109 px wide on a phone and 133 on a computer, and the
+   cover's own file is 1,000 px wide, so each shelf cover has a copy 270 by
+   405, sharp at 2x, in src/assets/img/shelf/, under the name of the file it
+   is made from.
    The `shelfCover` filter (eleventy.config.js) names the copy when there
    is one and the cover itself when there is not.
 
@@ -19,7 +20,7 @@ import sharp from "sharp";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = process.env.SITE || path.join(ROOT, "_site");
-export const SHELF_PAGES = ["library", "stories", "plays"];
+export const SHELF_PAGES = ["library", "stories", "plays", "welcome"];
 export const SMALL = [270, 405];
 /* Every cover the built shelves show, by file name. */
 export function shelfCovers(site = SITE) {
@@ -27,7 +28,7 @@ export function shelfCovers(site = SITE) {
   for (const p of SHELF_PAGES) {
     const file = path.join(site, p, "index.html");
     if (!fs.existsSync(file)) throw new Error(`${file} is not built`);
-    for (const m of fs.readFileSync(file, "utf8").matchAll(/author-book__cover[^>]*>\s*<img\b[^>]*\ssrc="?[^" >]*\/([^/" >]+\.avif)/g)) names.add(m[1]);
+    for (const m of fs.readFileSync(file, "utf8").matchAll(/(?:author-book__|class="?welcome-)cover[^>]*>\s*<img\b[^>]*\ssrc="?[^" >]*\/([^/" >]+\.avif)/g)) names.add(m[1]);
   }
   return names;
 }

@@ -315,6 +315,23 @@ export function ratingOf(runs) {
   };
 }
 
+/* The season's line (plans/competing.md, release 3): the rating at the
+   end of each day a counted run was typed, oldest first, as
+   [["2026-12-03", 412], ...]. Worked out from the runs kept, each under
+   the day of the best run of its text, so nothing more is stored; a run
+   since bettered counts from the day of the better one. */
+export function ratingByDay(runs) {
+  const dated = (runs || []).filter((r) => r && r.points > 0 && typeof r.at === "string" && r.at.length >= 10)
+    .slice().sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
+  const out = [];
+  for (let i = 0; i < dated.length; i++) {
+    const day = dated[i].at.slice(0, 10);
+    if (i + 1 < dated.length && dated[i + 1].at.slice(0, 10) === day) continue;
+    out.push([day, ratingOf(dated.slice(0, i + 1)).rating]);
+  }
+  return out;
+}
+
 /* ---- The place ---- */
 
 /* Until this many people have a rating, a place is shown as "12th of

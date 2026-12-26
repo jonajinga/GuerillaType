@@ -1,0 +1,8 @@
+{#- A game's picture on its tile (src/_data/gameLoops.js): a square one in a
+    phone's narrow columns, so that its words stay large. Its room is the
+    tile's own, and its loop is laid over it (pages/games-loops.js). It is
+    decoration: the tile's name is its words. The games page and the welcome
+    share it. -#}
+{%- macro pic(l, first) -%}
+<span class="game-tile__pic" aria-hidden="true"><picture><source media="(max-width:599.98px)" srcset="{{ l.squareStill }}" width="480" height="480"><img src="{{ l.still }}" alt="" width="800" height="500" decoding="async"{% if not first %} loading="lazy"{% endif %}></picture></span>
+{%- endmacro %}

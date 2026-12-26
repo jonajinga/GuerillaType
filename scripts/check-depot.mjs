@@ -125,9 +125,10 @@ chk(readFileSync(ART_JS, "utf8") === artSource(), "lib/og/depot-art.js is what s
 chk(readFileSync(CATALOG_JS, "utf8") === catalogSource(), "engine/depot-catalog.js is what scripts/depot-art.mjs writes");
 /* A country flag's drawing is its own file (lib/og/flags.js); check-flags
    holds those to the ISO list. */
+const COLOR_ART = (await import("../art/shop/drawn.js")).SHOP_ART;
 const KEYBOARD_IDS = new Set((await import("../src/assets/js/engine/keyboard-catalog.js")).KEYBOARDS.map((k) => k.id));
-chk(D.ITEMS.length > 40 && D.ITEMS.every((it) => (it.country ? flagSrc(it.country) && it.slot === "flag" : it.slot === "keyboard" ? KEYBOARD_IDS.has(it.id) : DEPOT_ART[it.id]) && D.SLOTS.some((s) => s.id === it.slot) && D.GRADE_NAMES[it.grade] && typeof it.name === "string" && it.name),
-  `every item (${D.ITEMS.length}) has a drawing (a keyboard, its own art/keyboards drawing), a slot, a grade and a name`);
+chk(D.ITEMS.length > 40 && D.ITEMS.every((it) => (it.country ? flagSrc(it.country) && it.slot === "flag" : it.slot === "keyboard" ? KEYBOARD_IDS.has(it.id) : it.slot === "color" ? !!(COLOR_ART[it.id] && COLOR_ART[it.id][48] && COLOR_ART[it.id][24]) : DEPOT_ART[it.id]) && D.SLOTS.some((s) => s.id === it.slot) && D.GRADE_NAMES[it.grade] && typeof it.name === "string" && it.name),
+  `every item (${D.ITEMS.length}) has a drawing (a keyboard, its own art/keyboards drawing; a color, which is held and never worn, its portrait in the Shop), a slot, a grade and a name`);
 chk(new Set(D.ITEMS.map((it) => it.id)).size === D.ITEMS.length, "no two items share an id");
 chk(!/var\(--ink\)|class="/.test(readFileSync(ART_JS, "utf8")), "the drawings' ink and paper are inline var(--ink-c) and var(--paper-c), with no class left");
 
@@ -787,7 +788,7 @@ if (B && built) {
   }
 
   /* G. The Depot (release 196: the redesign board, B1 to B20). */
-  const ORDER = ["Head", "Face", "Neck", "Back", "Flag", "Country flags", "Looks", "Frame", "Bandana", "Background", "Nameplate"];
+  const ORDER = ["Head", "Face", "Neck", "Back", "Flag", "Country flags", "Looks", "Frame", "Colors and bandanas", "Background", "Nameplate"];
   /* Every shelf of the part on show to its last card, and every drawing made: a drawing is made as its card comes near the window, so the window is made tall for a moment. */
   const openAll = async (p, part) => {
     if (part) await p.click(`#depot-part [data-part="${part}"]`);

@@ -17,7 +17,7 @@ import { flagCode, flagSrc } from "../og/flags.js";
 
 /* Which file draws an id's portrait, or "" for a kind still on its old drawing. */
 /* A thing of the quarters is "q:<id>", the key its purchase is kept under; a pet ("q:animal-<id>") is a character and keeps the pets' own drawing, in the theme's ink and paper. */
-const kindOf = (id) => (/^q:/.test(String(id)) ? (/^q:animal-/.test(String(id)) ? "" : "quarters") : /^(head|face|neck|back)-/.test(String(id)) ? "gear" : /^(flag|look|band|frame)-/.test(String(id)) ? "picture" : /^(nameplate|cursor|effect|background)-/.test(String(id)) ? "typing" : "");
+const kindOf = (id) => (/^q:/.test(String(id)) ? (/^q:animal-/.test(String(id)) ? "" : "quarters") : /^(head|face|neck|back)-/.test(String(id)) ? "gear" : /^(flag|look|band|frame|color)-/.test(String(id)) ? "picture" : /^(nameplate|cursor|effect|background)-/.test(String(id)) ? "typing" : "");
 const LOAD = { gear: () => import("../shop-art/gear.js"), picture: () => import("../shop-art/picture.js"), typing: () => import("../shop-art/typing.js"), quarters: () => import("../shop-art/quarters.js") };
 const mods = {};
 /* A file lost on the way is not kept as lost: the next portrait asks again. */
