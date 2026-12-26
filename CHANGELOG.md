@@ -6,6 +6,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - A seventh subject, The Earth, after Astronomy, and its first unit, Rocks, for age 11 and up (art/stories/rocks.mjs, art/subjects/earth-rocks.mjs). Twelve lines, six terms, and six questions, from twelve pages of two public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-rocks.md). The crystals are worked out by a small program, so that each stone has the second reader's share of each mineral and no gaps.
 - The six units planned are in plans/the-earth.md, and the mistakes that the sources hold are in notes/boards/stories/subject-earth.md.
+## Release tba-snow-edges: snow with an edge, and shadows that are shadows (2026-12-26)
+
+- Day, night, and seasons, sentences 3 and 9 (art/stories/seasons.mjs): the ground was the white of the page, so the picture had no lower edge, and the noon shadows were gray slabs that looked like pedestals. The snow now has a blue cast and low drifts, darker at the foot. A shadow is blue on snow, rounded as the thing is that casts it, as long as before for the height of the Sun, and leans away from the point under the Sun.
+- The words "day" and "night" stand on the open sea, clear of the two flags.
+- Every picture of every story and unit, at each of its beats, was drawn in the light theme and its four edges measured. One more was white at the foot, the mountain in States of matter, and it has a drift there now.
 
 ## Release 997: colors for the bandana, the hat, and the scarf (2026-12-26)
 
