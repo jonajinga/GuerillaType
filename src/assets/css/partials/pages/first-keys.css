@@ -27,6 +27,7 @@
 .fk--hands .fk__fly{display:none}
 /* The middle row in words: only that row of the keyboard is drawn, under the hands. */
 .fk--row .fk__row:not(.is-home){display:none}
+.fk--row .fk__board{margin-bottom:calc(var(--cap) * 3.2)}
 /* Its keys all show their letters: the lesson is which finger, and no longer where. */
 .fk--row .fk__legend{opacity:1}
 .fk__hands svg{display:block;width:100%;height:100%}

@@ -141,7 +141,7 @@ function drawHands(finger = handsFor, reach = handsReach) {
   const mid = (code) => { const e = keys[code] && board.querySelector(`.fk__cap[data-ch="${CSS.escape(keys[code])}"]`); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left - box.left + r.width / 2, r.top - box.top + r.height / 2, r.width]; };
   const at = Object.fromEntries(Object.keys(keys).map((c) => [c, mid(c)])), u = at.KeyF[2];
   /* A key the drawn keyboard leaves out lies one key beyond its neighbor. */
-  const blank = [], lone = (x, y) => { const k = board.querySelector(".fk__cap").getBoundingClientRect(), b = parseFloat(getComputedStyle(board.querySelector(".fk__cap")).borderLeftWidth) || 0; blank.push([x - k.width / 2 + b, y - k.height / 2, k.width - 2 * b, k.height]); return [x, y]; };
+  const blank = [], lone = (x, y) => { const one = board.querySelector(".fk__row.is-home .fk__cap"), k = one.getBoundingClientRect(), b = parseFloat(getComputedStyle(one).borderLeftWidth) || 0; blank.push([x - k.width / 2 + b, y - k.height / 2, k.width - 2 * b, k.height]); return [x, y]; };
   if (!at.Semicolon) at.Semicolon = lone(at.KeyL[0] + (at.KeyL[0] - at.KeyK[0]), at.KeyL[1]);
   if (!at.KeyA) at.KeyA = lone(at.KeyS[0] - (at.KeyD[0] - at.KeyS[0]), at.KeyS[1]);
   /* A pointing finger reaches to the key beside its own (G or H on the middle row): its tip goes there. */
@@ -151,7 +151,8 @@ function drawHands(finger = handsFor, reach = handsReach) {
   /* In a lesson of the middle row only that row is drawn, and the long key lies right beneath it. */
   const seen = rows.filter((r) => r.getBoundingClientRect().height > 0), first = seen[0].getBoundingClientRect(), last = seen[seen.length - 1].getBoundingClientRect(), pitch = seen.length > 1 ? (last.top - first.top) / (seen.length - 1) : last.height * 1.3;
   const long = [at.KeyD[0] - u / 2, last.top - box.top + pitch, at.KeyK[0] - at.KeyD[0] + u, last.height];
-  const height = long[1] + u * 2.2;
+  /* With one row drawn the hands are cut a little higher, so that a short screen holds the place, the word, and the hands. */
+  const height = long[1] + u * (seen.length > 1 ? 2.2 : 1.9);
   /* The hands may reach a key's width past the keys on either side, where the drawn keyboard stops short of the little finger's key. */
   handsBox.style.cssText = `height:${height}px;left:${-u}px;width:${box.width + 2 * u}px`;
   handsBox.innerHTML = over({ u, pad: u, blank, reach: reaches, lit: which === "thumb", width: box.width, height, long, L: { pinky: at.KeyA, ring: at.KeyS, middle: at.KeyD, index: at.KeyF }, R: { index: at.KeyJ, middle: at.KeyK, ring: at.KeyL, pinky: at.Semicolon } }, finger);
