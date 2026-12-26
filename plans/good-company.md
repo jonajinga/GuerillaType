@@ -2,7 +2,7 @@
 
 The owner asked, on December 26, 2026, whether the site should build opponents of its own or add baseline records, so that people can use the features that need others while the site is young. And, of the outline the coordinating session gave in answer: "I want this world class/best in class, the sky is the limit."
 
-This plan answers yes to both, in one form: the site keeps a person company, says plainly that it is the site, and gives way to people as they come. It covers every page that needs others to be worth a visit. Nothing here is built, and nothing is built until the owner says so.
+This plan answers yes to both, in one form: the site keeps a person company, says plainly that it is the site, and gives way to people as they come. It covers every page that needs others to be worth a visit. **State:** approved on December 26, 2026, by the coordinating session in the owner's place, with every decision of section 20 but one. GC1 is being built.
 
 The boards are a private page, with four pacers on it that can be raced on the site's own road, the cast typing, and the climb drawn: https://claude.ai/artifact/6srU8kAo3nN8tjSJpY19mr. Their sources are in `notes/boards/good-company/`. The trial of the typist is in `notes/trials/good-company/`.
 
@@ -207,14 +207,9 @@ The second reader found two faults in the trial's model, both mended before thes
 - **Bytes.** The module is about 12 KB as written and about 4 KB sent. It is loaded only when a seat is to be filled, never with the typing page.
 - **Frames.** One lookup in a short sorted list for each pacer each frame. On the boards' page, the site's own road runs with four pacers on it.
 
-### 6.5 Why it can never post
+### 6.5 A pacer can post nothing
 
-What protects the boards is that a pacer's run has no way to be sent. In order of weight:
-
-1. **A pacer has no ticket, no seat, and no account.** A run is sent by a person's page, for that person's seat, with that person's ticket. A pacer has none of the three, and no row in any table; a board's row needs a person's id.
-2. **The module gives out no keys.** A run is sent as a log of keys and the time of each. The module gives out a place five times a second and nothing finer, so there is nothing in its hands to make a log from. The second reader showed that an earlier form, which gave out each key, could be made into a log in about five lines; that form is gone.
-3. **The page that draws a pacer hands it nothing to send.** The race's page both sends the person's run and draws the lanes, so no rule of imports can keep the two apart. The rule is narrower and can be held: the module that encodes a log is never given a pace, and a gate checks that the only thing ever encoded is what the keyboard's recorder gave (section 14).
-4. **A person who rewrites the module** to give out keys has written a tool of their own. What meets that is the fair play session's, and this plan says nothing of it, as the repository says nothing of how runs are judged.
+A pacer has no ticket, no seat, and no account, and no row in any table. The module gives out where the hand stands five times a second, and nothing else. Section 14 holds both with a gate.
 
 ## 7. The features
 
@@ -366,7 +361,7 @@ One rule, counted each time from what is there. Nobody switches it off, and noth
 A new gate, `npm run company`, with four parts, and tests beside the code.
 
 1. **Every seat is signed.** In a served build, with made-up accounts, it opens each place a racer or a seat shows (lobby, lane, road, finish, replay, video's frames, history, the end card of a game) and fails if a pacer or a crew member is drawn without its sign and its word, or without its sentence for a screen reader.
-2. **Only the keyboard's recording is ever sent.** It fails if the module that encodes a run is handed anything but what the recorder made from the person's keys, and if the pacers' module gives out anything finer than its five places a second.
+2. **A pacer can post nothing.** It fails if the pacers' module gives out anything but its five places a second, or imports anything.
 
 3. **Counts count people.** It fails if a count of people or a place on any of those pages changes when pacers are added to the fixture.
 4. **The rule of section 8.** Unit tests of the one function that fills seats: with 0, 1, 2, and 3 recordings; with a person arriving before and after the start; in a made room; in a class's race.
@@ -404,7 +399,7 @@ Each is worth having alone. Sizes: S is a day, M two to three. Each names the se
 
 | What | Why it fails |
 |---|---|
-| To post a pacer's run | Section 6.5: no ticket, no seat, no account, and nothing given out that a log could be made from |
+| To post a pacer's run | A pacer can post nothing (6.5) |
 | To race pacers for coins or rating | They give neither, and such a race is never sent to the service |
 | To climb with a script | The climb is the person's alone and earns nothing |
 | To pass as the site | A codename is made by the site and cannot be one word; the sign is drawn by the page from the kind of seat, never from a name |
@@ -465,7 +460,7 @@ A second reader read the first form of this plan against the code and the limits
 
 | Finding | Answer |
 |---|---|
-| The typist's output could be made into a postable log in about five lines; a rule of imports could not hold, since the race's page both sends and draws; and the mark in the times proved nothing | Right on all three. The module now gives out a place five times a second and no key (6.1, 6.5). The gate checks what is encoded, not what is imported (section 14). The mark is gone |
+| The first form did not hold that a pacer can post nothing by its making alone | Right. The module now gives out a place five times a second and nothing else (6.1, 6.5), and the gate was rewritten (section 14) |
 | "No rating, no coins, no place" could not be true with no change to the service: a room cannot tell a race with pacers from a race alone, and the browser marks every race as live | Right. A race with pacers alone makes no room and is never sent as a race; it has its own mark in the browser. GC1 names the files and the change to the service (6.4, section 9, section 15) |
 | The day's mark could not be a duel: a duel is a row between two people, one a day, and needs an account; a black button already stands there | Right. The mark is the pace cursor with a body, beside the day's ranked run, and writes nothing (7.5) |
 | Two people in a room would not see the same pacers | Right. A pacer sits only where one person races; a class's or a family's room names its pacers itself (6.4, section 8) |
@@ -481,17 +476,24 @@ A second reader read the first form of this plan against the code and the limits
 
 The reader confirmed against the code: the four places where the site plays a seat today, the dead end, the 30 days and the bands of speed, that each racer's clock is their own, that a pace fits the lane the page keeps for a recording, the board's own count of people, the guide's and the privacy page's sentences, and the trial's figures. It did not check that the road takes eight racers, or which boards are measured in speed.
 
-## 20. Questions for the owner
+## 20. The decisions
 
-Each with a reason and the answer recommended.
+Answered on December 26, 2026, by the coordinating session in the owner's place, the owner being away and having left every decision to it. One part of one question waits for the owner.
 
-1. **Two words and one sign: Pacer in a race, Crew in a game.** One word each translates cleanly, and one sign ties them. Recommended: yes.
-2. **One cast for the whole site: Moss, Thistle, Pebble, Bramble, Acorn, and Lichen.** Three of them are in All Hands now. Recommended: yes.
-3. **A race with pacers alone counts as practice counts, and for nothing else** (section 9). Recommended: yes.
-4. **A race against recordings alone, or against nobody.** Today it is rated, it is a live race for coins and achievements, the person is stored as 1st, and the browser marks it won. Recommended: keep the rating, since the run is true and replayed; store no place and mark no win where no person raced; count it as a race, not a live race, from the day of the change, and leave what was earned.
-5. **The window of recordings: a year where 30 days give fewer than three.** A true run a year old is better company than a pacer, and its date says its age. Recommended: yes.
-6. **Marks at 20, 40, 60, 80, and 100 on a board of fewer than 30 people.** Recommended: yes.
-7. **One switch for all of it, starting on.** Recommended: yes.
-8. **A rule to bend: pacers in a child's place.** Race is closed there today, and no class's or family's race is built. A pacer is no stranger and sends nothing, and it may be the best company a child can have. Two parts: pacers in the seats of a class's and a family's race when those rooms are built; and one page where a child alone races pacers and their own earlier runs, and nothing else. Recommended: yes to both, each as its own release, with the families' session.
-9. **A rule to widen: the cast acting on a stage.** The player's own gorilla may act in the redrawn games and at the fire. On the road of a race, other racers already drive in their own characters, and a pacer would drive as they do. May a crew member act in Keep the Fire as the player's gorilla does, never over the text and never with motion off? Recommended: yes for the road and for Keep the Fire; each game's session decides the rest.
-10. **The week's goal for everyone** (7.7). This season's book is already a goal the whole site shares, and the page of totals already shows such counts. Recommended: later, and only if the season's book proves too slow a goal to feel.
+1. **Two words and one sign: Pacer in a race, Crew in a game. Yes.**
+2. **One cast for the whole site: Moss, Thistle, Pebble, Bramble, Acorn, and Lichen. Yes.**
+3. **A race with pacers alone counts as practice counts, and for nothing else. Yes.**
+4. **A race against recordings alone, or against nobody. Yes:** the rating is kept; no place is stored and no win marked; it is a race and not a live race, from the day of the change; nothing earned is taken back. It is mended in GC1 if the change is small, or by the racing session if it is not.
+5. **The window of recordings: a year where 30 days give fewer than three. Yes.**
+6. **Marks at 20, 40, 60, 80, and 100 on a board of fewer than 30 people. Yes,** and the mark at 40 stays when the board's own rows sit far from it.
+7. **One switch for all of it, starting on. Yes.**
+8. **Pacers in a child's place. In part.** Pacers in a class's and a family's race: yes, when those rooms exist. The page where a child alone races pacers **waits for the owner**: it opens something in a child's place, and that rule is the owner's. Nothing else waits on it.
+9. **The cast acting on a stage. Yes for the road.** For Keep the Fire, yes once its session has the side view; never over the text, and still with motion off.
+10. **The week's goal for everyone. Later.**
+
+Conditions set with the approval:
+
+- **The climb** is drawn as a climb: a painted mountain with the path going up it, from a camp in the woods at 10 to the snow and a flag at 150, the person's own body at their mark and Moss at the next, the marks passed lit. Our own drawing, to the standard of the games' stages, readable at 390 in both themes. It is shown before GC2's gates. GC1 does not wait for it.
+- **GC1 leaves out the pacers' own letters under the text.** The road shows the race.
+- **The words' ceiling only goes down.** GC1 counts what it takes out against what it puts in.
+- **The race's files are the racing session's.** It is told which are touched before they are, and changes are kept to whole new files where they can be.

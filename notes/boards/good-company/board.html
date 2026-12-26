@@ -114,7 +114,7 @@ svg.i.s{width:16px;height:16px;vertical-align:-3px}
 .stage{position:relative;height:230px;border-radius:8px;overflow:hidden;background:var(--bg-2)}
 .stage canvas,.stage img{display:block;width:100%;height:100%}
 @media (min-width:700px){.stage{height:300px}}
-.hands{display:grid;grid-template-columns:auto auto 1fr;gap:6px 12px;align-items:baseline;margin:12px 0 0;padding:0;list-style:none;font-size:15px}
+.hands{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:baseline;margin:12px 0 0;padding:0;list-style:none;font-size:15px}
 .hands li{display:contents}
 .hands .nm{font-weight:500}.hands .nm>span:first-child{white-space:nowrap}
 .f .hands{grid-template-columns:1fr auto}.f .hands .nm{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center}.f .hands .tag{font-weight:400}
@@ -222,7 +222,7 @@ function setup() {
   const racers = CAST.map((c) => { const wpm = Math.max(8, Math.round(speed * c.rate)); return { ...c, wpm, tl: pace(text, { wpm, manner: c.manner, seed: seedNo }) }; });
   R = { text, racers, i: 0, bad: false, wrong: 0, keys: 0, t0: 0, done: false, home: false };
   $("spd").textContent = speed + " wpm";
-  $("hands").innerHTML = racers.map((c, n) => `<li><span class="nm"><span class="dot" style="background:${PAINT[n + 1]}"></span>${c.name}</span><span class="tag">${PACER}Pacer, ${c.wpm} wpm</span><span class="ty" id="h-${n}"></span></li>`).join("");
+  $("hands").innerHTML = racers.map((c, n) => `<li><span class="nm"><span class="dot" style="background:${PAINT[n + 1]}"></span>${c.name}</span><span class="tag">${PACER}Pacer, ${c.wpm} wpm</span></li>`).join("");
   $("fin").classList.remove("on");
   $("say").textContent = "Press any key to start.";
   try { road = makeRoad($("stage"), text.length, isDark(), racers.map((c) => c.id)); } catch (e) { road = null; $("stage").textContent = ""; }
@@ -248,7 +248,6 @@ function frame(now) {
     const dt = lastT ? Math.min(100, now - lastT) : 16; lastT = now;
     const n = R.text.length, pos = R.racers.map((c) => where(c.tl.samples, t));
     if (road) { try { road.step(dt / 1000, { you: R.i, rival: pos[0].good, others: pos.slice(1).map((p) => p.good) }); road.draw(); } catch (e) { road = null; } }
-    if (R.t0) R.racers.forEach((c, k) => { const s = pos[k], el = $("h-" + k); const g = Math.floor(s.good); if (el) el.innerHTML = R.text.slice(Math.max(0, g - 16), g).replace(/ /g, "\u00b7") + (s.slip ? `<b>${(R.text[g] || "").replace(" ", "\u00b7")}</b>` : ""); });
     if (live && Math.floor(pos[0].good) !== lastLead) { lastLead = Math.floor(pos[0].good); paint(); }
     if (road && !R.home && pos[0].good >= n) { R.home = true; if (!R.done) try { road.rivalHome(); } catch (e) {} }
     if (live || now < idleAt) requestAnimationFrame(loop); else running = false;
