@@ -2,6 +2,12 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 1008: Subjects, two to a row (2026-12-26)
+
+- The page of subjects (/courses/) grew with every subject. From 1024 pixels up, two folded cards now share a row, in the order they are read, and an open one spans both columns with its units under it (src/courses.njk, partials/pages/course.css). The markup's order, and so the Tab key's and a screen reader's, is as it was. A phone and a tablet held upright keep one card to a row.
+- An open card that stood on the right leaves the place beside the one before it empty. Filling it would put a later subject before an earlier one on the page and not for a screen reader.
+- With seven cards the page is 2 screens tall at 1440, from 2.5, and its ceilings go down to what was measured (plans/quiet.md).
+
 ## Release 1007: achievements, the coach, and the course's stages, in fewer words (2026-12-26)
 
 - About 530 words out of the interface, which stood at 66,125 on the train. What an achievement asks was said in many ways ("Spend ten hours actively typing", "Type for 10 hours total"); one condition has one sentence now, so a translator meets it once. No condition changed. The asides after a speed ("Almost no one gets here") are gone, since the names say as much.
