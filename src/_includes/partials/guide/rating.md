@@ -1,6 +1,6 @@
 <h2 id="rating">Rating</h2>
 
-[Rating](/rating/), under Compete, shows your rating for the season and your place among everyone with one. Your rating adds up your best runs, each weighed by how hard its text is.
+[Rating](/rating/), under Compete, shows your rating for the season and your place among everyone with one. Your rating adds up your best runs, each weighed by how hard its text is. The page has two parts: **This season**, and **This week**, which is your [weekly league](/guide/weekly-leagues/).
 
 Runs of eight kinds count:
 

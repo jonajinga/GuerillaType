@@ -775,6 +775,28 @@ button.trading-card:focus-visible{outline:2px solid var(--ring,var(--focus));out
    took it as quiet rows. */
 .od-page .invite__actions{width:100%;max-width:24rem}
 .od-page .invite__actions .btn{flex:1 1 0;min-width:9rem}
+/* Rating's two parts, This season and This week (src/rating.njk): the
+   switch stands over either with room under it, and the week keeps the
+   page's own column. */
+.rating-view{max-width:24rem;margin-bottom:var(--space-4)}
+.rating .rating-week{max-width:34rem;margin:0}
+.rating-week > .glist + .glist{margin-top:var(--space-4)}
+.rating-week > .glist:not(:has(> :not([hidden]))){display:none}
+/* On a wide screen a name and its figure stay within one glance: your
+   rating stands at the left and the season's list at the right, each a
+   column; a visitor's list, and the week, keep the list pages' column. */
+@media (min-width:1024px){
+  .rating #rating-season-view:has(> #rating-mine:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--space-6);align-items:start}
+  .rating #rating-season-view:has(> #rating-mine:not([hidden])) > *{grid-column:1 / -1;min-width:0}
+  .rating #rating-season-view:has(> #rating-mine:not([hidden])) > #rating-mine{grid-column:1}
+  .rating #rating-season-view:has(> #rating-mine:not([hidden])) > #rating-board{grid-column:2}
+  .rating #rating-season-view:not(:has(> #rating-mine:not([hidden]))){max-width:34rem}
+  /* The week, with a board: your league and what goes with it at the
+     left, the board's three groups at the right. */
+  .rating .rating-week:has(.wl-board > :not([hidden])){max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:var(--space-6);align-items:start}
+  .rating .rating-week:has(.wl-board > :not([hidden])) > *{grid-column:1;min-width:0}
+  .rating .rating-week:has(.wl-board > :not([hidden])) > .wl-board{grid-column:2;grid-row:1 / -1;margin-top:0}
+}
 /* A competition's standings (pages/competition-view.js): the place, the
    person, and the points at the right. A row with no run has no place.
    The person's own row is marked by a bar at its edge. */
