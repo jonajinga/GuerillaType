@@ -112,6 +112,10 @@ for (const { s, u } of UNITS) {
     const { notes, words } = story.tune, all = tuneOf(story), counted = all.filter((x) => x && x.at !== undefined);
     const lost = Object.keys(words).filter((w) => { const [l, i] = w.split("."); return !lines[l - 1] || (i !== "*" && !lines[l - 1].split(" ")[i - 1]); });
     chk(all.length === countWords(story) && !lost.length && notes.every(([n, d]) => isPitch(n) && d > 0) && Object.values(words).every((x) => isPitch(x) || ["loud", "soft", "long", "short", "knock", "rest"].includes(x)), "H. every word has its note, or its reason for having none", lost.join());
+    /* A letter that stands alone is the name of a tone, but for an A that begins a sentence. */
+    let at = 0;
+    const mute = lines.flatMap((l) => l.split(" ").map((w, i) => [w.replace(/\W/g, ""), i, all[at++]])).filter(([w, i, x]) => /^[A-G]$/.test(w) && (i ? !(x && x.how === "bare" && x.note[0] === w) : x && x.how === "bare"));
+    chk(!mute.length, "H. a letter that names a tone sounds it", mute.map(([w]) => w).join());
     chk(counted.length % notes.length === 0 && counted.at(-1) === all.at(-1), "H. the last word sounds the last note of the tune", `${counted.length} notes of a tune of ${notes.length}`);
     /* The pitch of a string as it is heard: how long the wave takes to come round twenty times. */
     const off = [...new Set(all.filter((x) => x && x.note).map((x) => x.note))].map((n) => {
