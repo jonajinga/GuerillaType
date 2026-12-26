@@ -43,9 +43,12 @@ hideBreadcrumbs: true
    their door is first pressed.
 
    The fifth release (W5) is the page under the first screen: a shelf of
-   twelve books, whose covers open the book room at their own book, and
-   every place by name with its count. It is HTML, CSS, and lazy pictures;
-   the covers are links until assets/js/pages/welcome-rooms.js is in. #}
+   twelve books, whose covers open the book room at their own book; the
+   games, by the games page's own moving pictures; and the other places, each
+   by its icon with its count. It is HTML, CSS, and lazy pictures; the covers
+   are links until assets/js/pages/welcome-rooms.js is in, and the games ask
+   for nothing until they are near. #}
+{%- from "partials/game-pic.njk" import pic %}
 {%- set rooms = [
   { id: "learn", href: "/lessons/", place: "Lessons" },
   { id: "faster", href: "/practice/", place: "Typing test" },
@@ -218,6 +221,16 @@ hideBreadcrumbs: true
         import("/assets/js/pages/welcome-rooms.js?v={{ cssVersion }}").catch(function () {});
       }, { timeout: 2000 });
     });
+    /* The games under the shelf: their pictures, and the games page's own
+       player of their loops, once the row is near the view. */
+    var games = $("games-row");
+    if (window.IntersectionObserver) new IntersectionObserver(function (seen, o) {
+      if (!seen.some(function (e) { return e.isIntersecting; })) return;
+      o.disconnect();
+      games.setAttribute("data-near", "");
+      import("/assets/js/pages/games-loops.js?v={{ cssVersion }}").catch(function () {});
+    }, { rootMargin: "400px 0px" }).observe(games);
+    else games.setAttribute("data-near", "");
   });
 
   function draw(text) {
@@ -452,21 +465,33 @@ hideBreadcrumbs: true
   <a class="btn btn--quiet welcome-all" href="/library/">Browse the library</a>
 </section>
 
-{#- Every place by name (src/_data/welcomePlaces.js, from the menus and
-    src/_data/everything.js). -#}
+{#- The games, each by the picture and the loop its tile has on the games page
+    (partials/game-pic.njk). There are as many dozens as there are, which fill
+    whole rows of four and of six, in the games' own order, and All games leads to the rest. Neither a picture
+    nor the player is asked for until the row is near: the script above marks
+    it then (data-near), and the stylesheet lays no picture out before. With
+    scripts off they are lazy pictures. -#}
+{%- set whole = games.length - games.length % 12 %}
+<section aria-labelledby="welcome-games">
+  <div class="welcome-head"><h2 id="welcome-games">Games</h2><span class="welcome-count" data-not-for-a-child>{{ games.length | num }}</span></div>
+  <ul class="welcome-shelf welcome-games game-grid" id="welcome-games-row" data-calm-content>
+    {%- for g in games %}{% if loop.index <= whole %}
+    <li><a class="welcome-game game-tile" href="{{ g.url }}" data-loop="{{ gameLoops[g.id].loop }}" data-loop-square="{{ gameLoops[g.id].squareLoop }}">{{ pic(gameLoops[g.id]) }}<span>{{ g.title }}</span></a></li>
+    {%- endif %}{% endfor %}
+  </ul>
+  {%- if whole < games.length %}
+  <a class="btn btn--quiet welcome-all" href="/games/">All games</a>
+  {%- endif %}
+</section>
+
+{#- The places not shown above, each by its icon (src/_data/welcomePlaces.js,
+    from the menus and src/_data/everything.js). -#}
 <section aria-labelledby="welcome-everything">
   <h2 id="welcome-everything">Everything</h2>
-  <div class="welcome-places">
-    {%- for g in welcomePlaces %}
-    <section aria-labelledby="welcome-places-{{ g.id }}">
-      <h3 id="welcome-places-{{ g.id }}">{{ g.name }}</h3>
-      <ul>
-        {%- for p in g.places %}
-        <li><a href="{{ p.href }}"><span>{{ p.name }}</span>{% if p.count %} <span class="welcome-count" data-not-for-a-child>{{ p.count }}</span>{% endif %}</a></li>
-        {%- endfor %}
-      </ul>
-    </section>
+  <ul class="welcome-places">
+    {%- for p in welcomePlaces %}
+    <li><a href="{{ p.href }}">{% inlineSvg p.icon, 48 %}<span><span>{{ p.name }}</span>{% if p.count %} <span class="welcome-count" data-not-for-a-child>{{ p.count }}</span>{% endif %}</span></a></li>
     {%- endfor %}
-  </div>
+  </ul>
 </section>
 </div>

@@ -490,6 +490,15 @@ Not proven: a real phone, Safari, Firefox, and the worker's memory.
 - **For W6:** a letter typed while the page is scrolled down types the line out of view. On a long page the text must come back into view at the first key.
 - Not proven: a real phone, Safari, Firefox, a real screen reader.
 
+### The lower page, drawn (December 25, 2026)
+
+The coordinating session's judgment on W5 as built: the shelf is right, and the directory was four phone screens of plain text above a footer that lists many of the same places. What changed, and what above no longer holds:
+
+- **Games** stands between the shelf and Everything: the first twelve games, which fill whole rows of four and of six, each the games page's own picture and loop (`partials/game-pic.njk`, `pages/games-loops.js`), with All games under them. On a phone it is the shelf's row, square. The page's own small script asks for the pictures and the player when the row is within 400 px of the view, and not before.
+- **Everything** is only the places the page has not shown: no door's place, no Books, no Games. Each is its address's icon with its name and its count, in one grid. The five groups are gone: with so few places they left holes, and a group of one without accounts.
+- **One measure of space**, 72 px, between the parts and before the camp. Without accounts the first is 104, or Library would show on the first screen at 1440 by 900.
+- The gate `welcome` has the new part AM for the games.
+
 ### For W5 or W6, from the coordinating session (December 25, 2026)
 
 New on the site since this plan: Race starts five seconds from the press, newcomers have pictures of their own, and people have whole bodies. The village's figures may be real people of the site's own kinds, and the race room may start as Race now does.

@@ -79,9 +79,11 @@
    AE. What a room fetches is asked for when its door is first pressed, and
       not before; and how much it is.
    The page under the first screen (W5):
-   AF. The count of books, and each count in the directory, is the data's
-      own, read here from the data's files; each name is the menus' or that
-      of the page of everything; and each link answers.
+   AF. The counts of books and of games, and each count in Everything, are
+      the data's own, read here from the data's files; each name is the menus'
+      or that of the page of everything; each icon is the one its address has
+      there; each link answers; and no place is on the page twice under the
+      first screen, nor in Everything if a door leads to it.
    AG. For parents and For teachers are under the doors with accounts, fade
       with them, and answer; without accounts they are not there.
    AH. The twelve covers: a title, a picture with its room kept, and a link
@@ -92,12 +94,23 @@
       cover brings is taller than the typing box, at any width.
    AI. Scrolled from top to bottom on the slowed phone, nothing shifts.
    AJ. No word under the first screen is cut and nothing runs wide at 320,
-      390, 768, and 1440 px; the shelf is one row that shows the edge of the
-      next cover on a phone, and two rows of six from 768.
+      390, 768, and 1440 px, and each link is 44 px tall; the shelf and the
+      games are each one row that shows the edge of a fourth on a phone, and
+      two rows of six from 768, but that the games
+      are three of four until 1024. Everything is two to a row on a
+      phone, at most a screen and a half tall, and four to a row from 768. The
+      space between each two parts, and before the camp, is one measure.
    AK. Nothing of the lower page shows on the first screen, and the camp is
       whole when it is scrolled to.
    AL. A child's place shows no place it may not have, no book that is no
       child's, and no figure that counts them (with accounts).
+   AM. The games: each picture and loop is the games page's own, in its order,
+      the first dozen, and All games. No picture of theirs
+      and no player is asked for before the row is near the view; then each
+      tile has its still. On a phone the tiles in view play one at a time and
+      no other does, and on a computer the one pointed at. With motion off by
+      the device or the site's switch, or the data saver on, none. With scripts
+      off the pictures are there.
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-welcome.mjs
           (npm run welcome; needs _site served; GT_ACCOUNTS=1 for the build
@@ -114,7 +127,7 @@ import { mulberry32 } from "../src/assets/js/util/rng.js";
 const B = (process.env.BASE_URL || "http://localhost:8765").replace(/\/$/, "");
 const SITE = resolve(process.env.SITE || join(process.cwd(), "_site"));
 const ACCOUNTS = process.env.GT_ACCOUNTS === "1";
-const ONLY = new Set(String(process.env.WELCOME_ONLY || "A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,AA,AB,AC,AD,AE,AF,AG,AH,AI,AJ,AK,AL").toUpperCase().split(",").map((s) => s.trim()).filter(Boolean));
+const ONLY = new Set(String(process.env.WELCOME_ONLY || "A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,AA,AB,AC,AD,AE,AF,AG,AH,AI,AJ,AK,AL,AM").toUpperCase().split(",").map((s) => s.trim()).filter(Boolean));
 const URL_ = "/welcome/";
 const LINKS = ["/lessons/", "/practice/", "/library/", "/games/", ACCOUNTS ? "/race/" : "/picture-stories/", "/first-keys/"];
 /* H: measured on December 25, 2026. With accounts, For parents and For
@@ -1228,29 +1241,35 @@ const answers = async (hrefs) => { const bad = []; for (const h of new Set(hrefs
 const fig = (n) => Number(n).toLocaleString("en-US");
 
 /* ---- AF ---- */
+const BOOKS = ".welcome-shelf:not(.welcome-games)";
 if (ONLY.has("AF")) {
-  console.log("\n## AF. The directory, against its data");
+  console.log("\n## AF. Everything, against its data");
   const files = (dir) => readdirSync(dir).filter((f) => f.endsWith(".json")).length;
-  const { STORIES } = await import("../art/stories/index.mjs"), { SUBJECTS } = await import("../art/subjects/index.mjs");
-  const books = await data("books"), want = {
-    "/drills/": (await data("drills")).length, "/challenges/": (await data("challenges")).length, "/wordlists/": (await data("wordlistPages")).length, "/lessons/": (await data("lessons")).length,
-    "/courses/": SUBJECTS.length, "/picture-stories/": STORIES.length, "/library/": books.length, "/stories/": (await data("stories")).length, "/speeches/": (await data("speeches")).length,
-    "/poetry/": (await data("poemsAll")).total, "/quotes/": (await data("quotes")).length, "/songs/": (await data("songs")).length, "/games/": (await data("games")).length };
-  const HREFS = { practice: ["/practice/", "/today/", "/drills/", "/challenges/", "/wordlists/"], learn: ["/lessons/", "/first-keys/", "/courses/", "/picture-stories/"], library: ["/library/", "/stories/", "/speeches/", "/poetry/", "/quotes/", "/songs/"],
-    play: ACCOUNTS ? ["/classes/", "/games/", "/race/", "/d/", "/camps/", "/families/", "/leaderboards/"] : ["/games/"], yours: ["/stats/", "/you/shop/#keyboards", "/settings/look/", "/settings/"] };
+  const { STORIES } = await import("../art/stories/index.mjs"), { SUBJECTS } = await import("../art/subjects/index.mjs"), { placeIcon, iconMarkup } = await import("../lib/icon-family.js");
+  const books = await data("books"), games = await data("games"), want = {
+    "/drills/": (await data("drills")).length, "/challenges/": (await data("challenges")).length, "/wordlists/": (await data("wordlistPages")).length,
+    "/courses/": SUBJECTS.length, ...(ACCOUNTS ? { "/picture-stories/": STORIES.length } : {}), "/stories/": (await data("stories")).length, "/speeches/": (await data("speeches")).length,
+    "/poetry/": (await data("poemsAll")).total, "/quotes/": (await data("quotes")).length, "/songs/": (await data("songs")).length };
+  const HREFS = ["/today/", "/drills/", "/challenges/", "/wordlists/", "/courses/", ...(ACCOUNTS ? ["/picture-stories/", "/classes/"] : []), "/stories/", "/speeches/", "/poetry/", "/quotes/", "/songs/",
+    ...(ACCOUNTS ? ["/d/", "/camps/", "/families/", "/leaderboards/"] : []), "/stats/", "/you/shop/#keyboards", "/settings/look/", "/settings/"];
   const { ctx, p } = await open({ ...DESK, javaScriptEnabled: false });
-  const s = await p.evaluate(() => ({ head: document.querySelector(".welcome-head .welcome-count").textContent, groups: [...document.querySelectorAll(".welcome-places section")].map((g) => ({ id: g.querySelector("h3").id.replace("welcome-places-", ""), name: g.querySelector("h3").textContent,
-    rows: [...g.querySelectorAll("a")].map((a) => ({ href: a.getAttribute("href"), name: a.firstElementChild.textContent, count: a.querySelector(".welcome-count")?.textContent || "" })) })) }));
+  const s = await p.evaluate(() => ({ heads: [...document.querySelectorAll(".welcome-head")].map((h) => `${h.querySelector("h2").textContent} ${h.querySelector(".welcome-count").textContent}`), all: [...document.querySelectorAll(".welcome-below a")].map((a) => a.getAttribute("href")), doors: [...document.querySelectorAll(".welcome-doors a")].map((a) => a.getAttribute("href")),
+    rows: [...document.querySelectorAll(".welcome-places a")].map((a) => ({ href: a.getAttribute("href"), name: a.querySelector("span > span").textContent, count: a.querySelector(".welcome-count")?.textContent || "", icon: [...a.querySelectorAll("svg path")].map((x) => x.getAttribute("d")).join() })) }));
   await ctx.close();
-  chk(s.head === fig(books.length) && books.length > 1000 && books.length <= files("src/data/books"), "the shelf's count is the library's", `${s.head} for ${books.length}, of ${files("src/data/books")} files`);
-  chk(s.groups.map((g) => `${g.id}: ${g.rows.map((r) => r.href).join(" ")}`).join("; ") === Object.entries(HREFS).map(([id, l]) => `${id}: ${l.join(" ")}`).join("; "), "the five groups and their places are this build's", s.groups.map((g) => `${g.name} ${g.rows.length}`).join(", "));
-  const rows = s.groups.flatMap((g) => g.rows), off = rows.filter((r) => r.count !== (want[r.href] ? fig(want[r.href]) : ""));
-  chk(!off.length && rows.filter((r) => r.count).length === Object.keys(want).length, "each count is the data's own, and a place with none has none", off.length ? off.map((r) => `${r.name} ${r.count}, for ${want[r.href]}`).join("; ") : rows.filter((r) => r.count).map((r) => `${r.name} ${r.count}`).join(", "));
+  chk(s.heads.join() === `Library ${fig(books.length)},Games ${fig(games.length)}` && books.length > 1000 && books.length <= files("src/data/books"), "the shelf's count is the library's, and the games' the games'", `${s.heads.join("; ")}, of ${files("src/data/books")} files of books`);
+  chk(s.rows.map((r) => r.href).join(" ") === HREFS.join(" "), "the places of Everything are this build's", `${s.rows.length}`);
+  const off = s.rows.filter((r) => r.count !== (want[r.href] ? fig(want[r.href]) : ""));
+  chk(!off.length && s.rows.filter((r) => r.count).length === Object.keys(want).length, "each count is the data's own, and a place with none has none", off.length ? off.map((r) => `${r.name} ${r.count}, for ${want[r.href]}`).join("; ") : s.rows.filter((r) => r.count).map((r) => `${r.name} ${r.count}`).join(", "));
   const nav = await data("navigation"), every = await data("everything"), named = [...nav.directory.flatMap((g) => g.items), ...nav.sections.flatMap((x) => x.groups.flatMap((g) => g.items)), ...every.pages.flatMap((q) => q.groups.flatMap((g) => g.rows))];
-  const wrong = rows.filter((r) => !named.some((n) => n.href === (r.href === "/practice/" ? "/settings/typing-test/" : r.href) && n.label === r.name));
+  const wrong = s.rows.filter((r) => !named.some((n) => n.href === r.href && n.label === r.name));
   chk(!wrong.length, "each name is the menus' own, or the page of everything's", wrong.map((r) => `${r.name} for ${r.href}`).join("; "));
-  const bad = await answers(rows.map((r) => r.href));
-  chk(!bad.length, "each link answers", bad.join("; ") || `${rows.length} links`);
+  const drawn = (name) => iconMarkup(name, { size: 48 }).match(/ d="([^"]+)"/)[1], menu = (href) => new Set(named.filter((n) => n.href === href && n.icon).map((n) => n.icon));
+  const odd = s.rows.filter((r) => { const id = placeIcon(r.href); return !id || r.icon !== drawn(id) || [...menu(r.href)].some((i) => i !== id); });
+  chk(!odd.length && new Set(s.rows.map((r) => r.icon)).size === s.rows.length, "each has the icon its address has in the menus, and no two are alike", odd.map((r) => `${r.name}: ${[...menu(r.href)]}`).join("; "));
+  const twice = s.all.filter((h, i) => s.all.indexOf(h) !== i), shown = s.rows.filter((r) => s.doors.includes(r.href) || r.href === "/library/");
+  chk(!twice.length && !shown.length && s.doors.length === 6, "no place is there twice, and none that a door leads to is in Everything", [...twice, ...shown.map((r) => r.href)].join(" "));
+  const bad = await answers(s.all);
+  chk(!bad.length, "each link answers", bad.join("; ") || `${s.all.length} links`);
 }
 
 /* ---- AG ---- */
@@ -1278,7 +1297,7 @@ if (ONLY.has("AH")) {
   const slugs = await data("welcomeBooks"), book = (slug) => JSON.parse(readFileSync(`src/data/books/${slug}.json`, "utf8"));
   {
     const { ctx, p } = await open({ ...DESK, javaScriptEnabled: false });
-    const s = await p.evaluate(() => [...document.querySelectorAll(".welcome-shelf > li > *")].map((a) => { const i = a.querySelector("img"), r = i.getBoundingClientRect(); return { tag: a.tagName, href: a.getAttribute("href"), title: a.textContent.trim(), lazy: i.loading, room: Math.abs(r.height / r.width - 1.5) < 0.02 && r.width > 90 && i.hasAttribute("width") && i.hasAttribute("height"), src: i.getAttribute("src") }; }));
+    const s = await p.evaluate(() => [...document.querySelectorAll(".welcome-shelf:not(.welcome-games) > li > *")].map((a) => { const i = a.querySelector("img"), r = i.getBoundingClientRect(); return { tag: a.tagName, href: a.getAttribute("href"), title: a.textContent.trim(), lazy: i.loading, room: Math.abs(r.height / r.width - 1.5) < 0.02 && r.width > 90 && i.hasAttribute("width") && i.hasAttribute("height"), src: i.getAttribute("src") }; }));
     chk(s.length === 12 && new Set(s.map((a) => a.href)).size === 12 && s.every((a, i) => a.tag === "A" && a.href === `/library/${slugs[i]}/`), "with scripts off there are twelve, each a link to its book", s.map((a) => a.href).join(" "));
     chk(s.every((a, i) => a.title === book(slugs[i]).title), "each has its book's title", s.map((a) => a.title).join(", "));
     chk(s.every((a) => a.room && a.lazy === "lazy"), "each picture is lazy, and its room is kept");
@@ -1358,30 +1377,34 @@ if (ONLY.has("AI")) {
   const tall = await p.evaluate(() => document.documentElement.scrollHeight);
   for (let y = 0; y < tall; y += 260) { await p.evaluate((v) => scrollTo(0, v), y); await p.waitForTimeout(300); }
   await p.waitForTimeout(4000);
-  const s = await p.evaluate(() => ({ shift: window.__shift, y: scrollY + innerHeight, tall: document.documentElement.scrollHeight, covers: [...document.querySelectorAll(".welcome-cover img")].filter((i) => i.complete && i.naturalWidth > 0).length }));
-  chk(s.shift === 0 && s.y >= s.tall - 2 && s.tall === tall, "nothing shifts, and the page is as tall as it began", `shift ${s.shift}, ${tall} px, ${s.covers} covers loaded`);
+  const s = await p.evaluate(() => ({ shift: window.__shift, y: scrollY + innerHeight, tall: document.documentElement.scrollHeight, covers: [...document.querySelectorAll(".welcome-cover img")].filter((i) => i.complete && i.naturalWidth > 0).length, stills: [...document.querySelectorAll(".welcome-game img")].filter((i) => i.complete && i.naturalWidth > 0).length }));
+  chk(s.shift === 0 && s.y >= s.tall - 2 && s.tall === tall && s.stills >= 3, "nothing shifts, and the page is as tall as it began", `shift ${s.shift}, ${tall} px, ${s.covers} covers and ${s.stills} games' pictures loaded`);
   await ctx.close();
 }
 
 /* ---- AJ ---- */
 if (ONLY.has("AJ")) {
-  console.log("\n## AJ. Nothing is cut");
+  console.log("\n## AJ. Nothing is cut, and the rows");
   for (const width of [320, 390, 768, 1440]) {
-    const { ctx, p } = await open({ ...(width < 768 ? PHONE : DESK), viewport: { width, height: 900 } });
-    const s = await p.evaluate(() => {
-      const cut = [], row = document.querySelector(".welcome-shelf"), inRow = (e) => row.contains(e) && innerWidth < 768;
-      for (const e of document.querySelectorAll(".welcome-grown a, .welcome-below :is(h2, h3, a, span)")) {
+    const phone = width < 768, { ctx, p } = await open({ ...(phone ? PHONE : DESK), viewport: { width, height: width === 390 ? 844 : 900 } });
+    const s = await p.evaluate((BOOKS) => {
+      const cut = [], rows = [...document.querySelectorAll(".welcome-shelf")], inRow = (e) => innerWidth < 768 && rows.some((r) => r.contains(e));
+      for (const e of document.querySelectorAll(".welcome-grown a, .welcome-below :is(h2, a, span):not([aria-hidden])")) {
         const r = e.getBoundingClientRect(), c = getComputedStyle(e), t = document.createRange(); t.selectNodeContents(e);
         const words = t.getBoundingClientRect();
         if (c.textOverflow === "ellipsis" || (c.display !== "inline" && e.scrollWidth > e.clientWidth + 1) || words.right > r.right + 1 || words.bottom > r.bottom + 1 || (!inRow(e) && (r.left < 0 || r.right > innerWidth + 0.5))) cut.push(e.textContent.trim().slice(0, 30));
       }
-      const L = [...row.querySelectorAll("a")].map((a) => a.getBoundingClientRect()), next = L.find((r) => r.right > innerWidth);
-      return { cut, wide: document.documentElement.scrollWidth - innerWidth, rows: new Set(L.map((r) => Math.round(r.top))).size, scrolls: row.scrollWidth > row.clientWidth + 1, edge: next ? Math.round(innerWidth - next.left) : 0,
-        cols: new Set([...document.querySelectorAll(".welcome-places section")].map((e) => Math.round(e.getBoundingClientRect().left))).size, small: [...document.querySelectorAll(".welcome-grown a, .welcome-places a, .welcome-all")].filter((a) => a.getBoundingClientRect().height < 44).length };
-    });
+      const shelf = (row) => { const L = [...row.querySelectorAll("a")].map((a) => a.getBoundingClientRect()), next = L.find((r) => r.right > innerWidth); return { rows: new Set(L.map((r) => Math.round(r.top))).size, scrolls: row.scrollWidth > row.clientWidth + 1, whole: L.filter((r) => r.right <= innerWidth).length, edge: next ? Math.round(innerWidth - next.left) : 0 }; };
+      const at = (q) => document.querySelector(q).getBoundingClientRect(), S = [...document.querySelectorAll(".welcome-below > section")].map((e) => e.getBoundingClientRect()), P = [...document.querySelectorAll(".welcome-places li")].map((e) => e.getBoundingClientRect());
+      return { cut, wide: document.documentElement.scrollWidth - innerWidth, books: shelf(document.querySelector(BOOKS)), games: shelf(document.querySelector(".welcome-games")), tall: Math.round(S[2].height), across: P.filter((r) => Math.abs(r.top - P[0].top) < 2).length,
+        gaps: [S[0].top - at(".welcome-first > :nth-last-child(1 of :not(script))").bottom, S[1].top - S[0].bottom, S[2].top - S[1].bottom, at(".site-footer").top - S[2].bottom].map(Math.round),
+        small: [...document.querySelectorAll(".welcome-grown a, .welcome-below a")].filter((a) => a.getBoundingClientRect().height < 44).length };
+    }, BOOKS);
     chk(!s.cut.length && s.wide <= 0 && !s.small, `${width} px: no word is cut, nothing runs wide, and every link is 44 px tall`, `${s.cut.join("; ")} ${s.wide} ${s.small}`);
-    chk(width < 768 ? s.rows === 1 && s.scrolls && s.edge >= 16 && s.edge <= 80 : s.rows === 2 && !s.scrolls && !s.edge, `${width} px: the shelf is ${width < 768 ? "one row, with the next cover's edge in view" : "two rows of six"}`, `${s.rows} rows, ${s.edge} px of the next`);
-    chk(s.cols === (width < 900 ? 1 : 3), `${width} px: the directory has ${width < 900 ? "one column" : "three columns"}`, s.cols);
+    for (const [what, r, rows] of [["the shelf", s.books, 2], ["the games", s.games, width < 1024 ? 3 : 2]]) chk(phone ? r.rows === 1 && r.scrolls && r.whole === 3 && r.edge >= 16 && r.edge <= 80 : r.rows === rows && !r.scrolls && !r.edge, `${width} px: ${what}: ${phone ? "one row, three whole and the edge of a fourth" : `${rows} rows of ${12 / rows}`}`, JSON.stringify(r));
+    chk(s.across === (phone ? 2 : 4) && (width !== 390 || s.tall <= 844 * 1.5), `${width} px: Everything is ${phone ? "two" : "four"} to a row${width === 390 ? ", and at most a screen and a half tall" : ""}`, `${s.across}, ${s.tall} px, ${(s.tall / 844).toFixed(2)} of a phone's screen`);
+    /* Without accounts the first screen is a line shorter and keeps 32 px more. */
+    chk(s.gaps.slice(1).every((g) => g === s.gaps[1]) && s.gaps[0] === s.gaps[1] + (ACCOUNTS ? 0 : 32), `${width} px: one measure is between the parts, and before the camp`, s.gaps.join(", "));
     await ctx.close();
   }
 }
@@ -1411,12 +1434,73 @@ if (ONLY.has("AL") && ACCOUNTS) {
   const p = await ctx.newPage();
   await p.goto(B + URL_, { waitUntil: "load" });
   await p.waitForTimeout(1500);
-  const s = await p.evaluate(() => { const seen = (e) => e.getClientRects().length > 0; return { at: location.pathname, places: [...document.querySelectorAll(".welcome-places a")].filter(seen).map((a) => a.getAttribute("href")), books: [...document.querySelectorAll(".welcome-cover")].filter(seen).map((a) => a.getAttribute("href").split("/")[2]), gaps: [...document.querySelectorAll(".welcome-shelf > li")].filter(seen).length, counts: [...document.querySelectorAll(".welcome-count")].filter(seen).length, grown: [...document.querySelectorAll(".welcome-grown a")].filter(seen).length }; });
+  const s = await p.evaluate(() => { const seen = (e) => e.getClientRects().length > 0; return { at: location.pathname, places: [...document.querySelectorAll(".welcome-places a")].filter(seen).map((a) => a.getAttribute("href")), books: [...document.querySelectorAll(".welcome-cover")].filter(seen).map((a) => a.getAttribute("href").split("/")[2]), gaps: [...document.querySelectorAll(".welcome-shelf:not(.welcome-games) > li")].filter(seen).length, games: [...document.querySelectorAll(".welcome-game")].filter(seen).map((a) => a.getAttribute("href")), counts: [...document.querySelectorAll(".welcome-count")].filter(seen).length, grown: [...document.querySelectorAll(".welcome-grown a")].filter(seen).length }; });
   const child = await data("childAway"), away = new RegExp(child.pattern.slice(1, -1)), kids = new Set((await data("childBooks")).mine), slugs = await data("welcomeBooks");
-  chk(s.at === URL_ && s.places.length > 12 && !s.places.some((h) => away.test(h)), "no place it may not have is in the directory", s.places.join(" "));
+  chk(s.at === URL_ && s.places.length > 8 && !s.places.some((h) => away.test(h)), "no place it may not have is in Everything", s.places.join(" "));
   chk(s.books.join() === slugs.filter((x) => kids.has(x)).join() && s.gaps === s.books.length && s.books.length > 0, "the shelf holds the children's books alone, with no gap", s.books.join(" "));
+  chk(s.games.length === 12 && !s.games.some((h) => away.test(h)), "it has every game of the row, since each is a child's too", s.games.join(" "));
   chk(!s.counts && !s.grown, "no figure counts what a child has not, and nothing is for parents or teachers", `${s.counts}, ${s.grown}`);
   await ctx.close();
+}
+
+/* ---- AM ---- */
+if (ONLY.has("AM")) {
+  console.log("\n## AM. The games, moving");
+  const list = await data("games"), loops = await data("gameLoops"), shown = list.slice(0, list.length - list.length % 12), base = (h) => h.split("/").pop();
+  {
+    const { ctx, p } = await open({ ...DESK, javaScriptEnabled: false });
+    const s = await p.evaluate(() => ({ tiles: [...document.querySelectorAll(".welcome-game")].map((a) => ({ href: a.getAttribute("href"), name: a.textContent.trim(), still: a.querySelector("img").getAttribute("src"), small: a.querySelector("source").getAttribute("srcset"), loop: a.dataset.loop, square: a.dataset.loopSquare, hidden: a.querySelector(".game-tile__pic").getAttribute("aria-hidden"), lazy: a.querySelector("img").loading })), more: document.querySelector(".welcome-games ~ a").textContent }));
+    chk(s.tiles.length === 12 && s.more === "All games" && s.tiles.every((x, i) => { const g = shown[i], l = loops[g.id]; return x.href === g.url && x.name === g.title && x.still === l.still && x.small === l.squareStill && x.loop === l.loop && x.square === l.squareLoop && x.hidden === "true" && x.lazy === "lazy"; }), "twelve games in their own order, each with the games page's picture and loop, and All games", s.tiles.map((x) => x.name).join(", "));
+    await p.locator(".welcome-games").scrollIntoViewIfNeeded(); await p.waitForTimeout(1500);
+    chk(await p.evaluate(() => [...document.querySelectorAll(".welcome-game img")].slice(0, 4).every((i) => i.complete && i.naturalWidth > 0)), "with scripts off the pictures are there");
+    await ctx.close();
+  }
+  const start = async (dev, { before = null, off = false, ...o } = {}) => {
+    const ctx = await browser.newContext({ ...dev, serviceWorkers: "block", ...o }), p = await ctx.newPage(), asked = [], errors = [];
+    if (before) await ctx.addInitScript(before);
+    await ctx.addInitScript(() => { window.__most = 0; window.__played = []; const f = () => { const v = [...document.querySelectorAll(".welcome-games video.is-on")]; window.__most = Math.max(window.__most, v.length); for (const x of v) { const h = x.closest("a").getAttribute("href"); if (window.__played.at(-1) !== h) window.__played.push(h); } requestAnimationFrame(f); }; requestAnimationFrame(f); });
+    if (off) await motionOff(p);
+    p.on("request", (q) => { if (/game-loops\/|pages\/games-loops\.js/.test(q.url())) asked.push(base(q.url().replace(/\?.*/, ""))); });
+    p.on("pageerror", (e) => errors.push(e.message));
+    await p.goto(B + URL_, { waitUntil: "load" });
+    await awake(p); await p.waitForTimeout(3000);
+    return { ctx, p, asked, errors };
+  };
+  const near = (p) => p.evaluate(() => { const r = document.querySelector(".welcome-games .game-tile__pic").getBoundingClientRect(); scrollTo({ top: scrollY + (r.top + r.bottom) / 2 - innerHeight / 2, behavior: "instant" }); });
+  const played = (p) => p.evaluate(() => window.__played), urls = shown.map((g) => g.url);
+  const stills = (p) => p.evaluate(() => [...document.querySelectorAll(".welcome-game")].filter((a) => { const r = a.getBoundingClientRect(); return r.left < innerWidth && r.top < innerHeight && r.bottom > 0; }).every((a) => { const i = a.querySelector("img"); return i.complete && i.naturalWidth > 0; }));
+  {
+    const { ctx, p, asked, errors } = await start(PHONE);
+    chk(!asked.length, "phone: before the row is near, no picture of a game and no player is asked for", asked.join(" "));
+    await near(p); await p.waitForTimeout(1000);
+    chk(asked.filter((x) => x === "games-loops.js").length === 1 && await stills(p), "phone: then the player is, and each tile in view has its still", asked.join(" "));
+    await p.waitForFunction(() => window.__played.length === 3 && !document.querySelector(".welcome-games video"), null, { timeout: 25000 }).catch(() => {});
+    await p.waitForTimeout(800);
+    const first = await played(p);
+    chk(first.join() === urls.slice(0, 3).join(), "phone: the three in view play, one and then the next, each once", first.join(" "));
+    await p.evaluate(() => { const r = document.querySelector(".welcome-games"); r.scrollTo({ left: r.querySelectorAll("li")[4].offsetLeft - r.querySelectorAll("li")[0].offsetLeft, behavior: "instant" }); });
+    await p.waitForFunction(() => window.__played.length === 4, null, { timeout: 6000 }).catch(() => {});
+    const then = (await played(p)).slice(3);
+    chk(then.join() === urls[4] , "phone: scrolled sideways, the first of those now in view plays", then.join(" "));
+    chk(await p.evaluate(() => window.__most) === 1 && asked.filter((x) => /\.mp4$/.test(x)).every((x) => /-square-/.test(x)) && !errors.length, "phone: never two at once, each the square one, and no error", `${await p.evaluate(() => window.__most)} ${errors.join("; ")}`);
+    await ctx.close();
+  }
+  {
+    const { ctx, p, asked, errors } = await start(DESK);
+    chk(!asked.length, "computer: before the row is near, none is asked for", asked.join(" "));
+    await near(p); await p.waitForTimeout(1000);
+    chk(await stills(p) && !asked.some((x) => /\.mp4$/.test(x)), "computer: each tile in view has its still, and no loop is asked for before one is pointed at", asked.join(" "));
+    for (const i of [1, 2]) { await p.locator(".welcome-game").nth(i).hover(); await p.waitForFunction((h) => document.querySelector(".welcome-games video.is-on")?.closest("a").getAttribute("href") === h, urls[i], { timeout: 6000 }).catch(() => {}); }
+    chk((await played(p)).join() === urls.slice(1, 3).join() && await p.evaluate(() => window.__most) === 1 && !errors.length, "computer: the one pointed at plays, one at a time", `${(await played(p)).join(" ")} ${errors.join("; ")}`);
+    await ctx.close();
+  }
+  const saver = () => Object.defineProperty(navigator, "connection", { configurable: true, value: { saveData: true, addEventListener() {} } });
+  for (const [name, o] of [["with reduced motion", { reducedMotion: "reduce" }], ["with motion off in Settings", { off: true }], ["with the data saver on", { before: saver }]]) for (const [on, dev] of [["phone", PHONE], ["computer", DESK]]) {
+    const { ctx, p, asked } = await start(dev, o);
+    await near(p); if (dev === DESK) await p.locator(".welcome-game").nth(1).hover(); await p.waitForTimeout(1800);
+    chk(!asked.some((x) => /\.mp4$/.test(x)) && !(await played(p)).length && await stills(p), `${on}: ${name}, the stills and no loop`, asked.filter((x) => /\.mp4$/.test(x)).join(" "));
+    await ctx.close();
+  }
 }
 
 await browser.close();
