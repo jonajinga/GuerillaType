@@ -9,11 +9,11 @@ const rim = (dark) => ({ light: LINE, dark });
 /* The front and the side wear the same colors: the cloth, its trim, and on a
    shoe the side panel and laces. */
 const COLORS = {
-  trackjacket: { c0: "#23705f", c1: "#f2ede0", c2: "#c9ced3", rim: rim("#6cb5a2") },
-  jersey: { c0: "#c2462e", c1: "#f4ecda", rim: rim("#e58a72") },
-  shorts: { c0: "#2f4a73", c1: "#f2ede0", rim: rim("#8aa6d6") },
-  runners: { c0: "#d9dde1", c1: "#f7f3e8", c2: "#c2462e", rim: rim("#d9dde1") },
-  wristbands: { c0: "#f0ebdd", c1: "#c2462e", rim: rim("#f0ebdd") },
+  trackjacket: { name: "Green", c0: "#23705f", c1: "#f2ede0", c2: "#c9ced3", rim: rim("#6cb5a2") },
+  jersey: { name: "Red", c0: "#c2462e", c1: "#f4ecda", rim: rim("#e58a72") },
+  shorts: { name: "Navy", c0: "#2f4a73", c1: "#f2ede0", rim: rim("#8aa6d6") },
+  runners: { name: "White", c0: "#d9dde1", c1: "#f7f3e8", c2: "#c2462e", rim: rim("#d9dde1") },
+  wristbands: { name: "White", c0: "#f0ebdd", c1: "#c2462e", rim: rim("#f0ebdd") },
 };
 const way = (name, c0, c1, c2, dark) => Object.freeze({ name, c0, c1, ...(c2 ? { c2 } : {}), rim: rim(dark) });
 const WAYS = {
@@ -34,6 +34,13 @@ function keepFore(ops, part, draw) {
   const j = ops.findIndex((p) => p.part === part);
   ops.splice(j < 0 ? i : j + 1, 0, ...keep);
 }
+/* A top marks its sleeves; the jacket worn over it takes them away, so that
+   no cuff of the one stands out of the other. */
+const marked = (ops, draw) => { const had = new Set(ops); draw(); for (const p of ops) if (!had.has(p)) p.topsleeve = true; };
+const unsleeve = (ops) => { for (let i = ops.length - 1; i >= 0; i--) if (ops[i].topsleeve) ops.splice(i, 1); };
+/* The jacket's sleeves, drawn once what lies under them is gone. */
+const over = (set) => Object.fromEntries(Object.entries(set).map(([hook, draw]) => [hook, (ops, ...rest) => { if (hook !== "farfore") unsleeve(ops); draw(ops, ...rest); }]));
+
 /* ---- From the front. ---- */
 {
   const { inked, stitch, ball, unit, off, tube, poly, run, shear, fuzz, frame, neck, girth, sleeves, under, creases } = F;
@@ -89,10 +96,13 @@ function keepFore(ops, part, draw) {
   }
 
   Object.assign(WEAR3, {
-    trackjacket: { colors: COLORS.trackjacket, ways: WAYS.trackjacket, covers: ["trunk"], ...track,
+    trackjacket: { name: "Track jacket", slot: "over", colors: COLORS.trackjacket, ways: WAYS.trackjacket, covers: ["trunk"], ...over(track),
       trunk(ops, T, C) {
         under(ops, T); const F = frame(T), { P } = F, y1 = T.hc[1] + 6, dark = lo(C.c0), n = neck(T), w = girth(T), v = T.yc + 40, mid = (y) => F.mid(y);
-        inked(ops, F.shell(4, y1, 8), C.c0, { part: "coat" }, 7, C.rim);
+        /* The open zip is a hole in the jacket, wound against its outline, so
+           that the jersey under it shows, or the chest. */
+        const gap = `M${pt([n[0] - 24 * w, n[1] - 8])}L${pt([n[0] + 24 * w, n[1] - 8])}Q${pt([n[0] + 20, v - 24])} ${pt([mid(v), v])}Q${pt([mid(v) - 10, v - 18])} ${pt([n[0] - 24 * w, n[1] - 8])}Z`;
+        inked(ops, F.shell(4, y1, 8) + gap, C.c0, { part: "coat" }, 7, C.rim);
         ops.push({ d: `M${pt(P(1, T.yc + 26, 2))}${run([P(1, T.yc + 26, 2), P(1, T.yw, 2), P(1, y1 - 2, 2)])}L${pt(P(0.56, y1 + 3))}${run([P(0.56, y1 + 3), P(0.7, T.yw), P(1, T.yc + 26, 2)])}Z`, fill: dark, min: 96 });
         /* The ribbed hem. */
         const hem = [P(-1, y1 - 17, 3), P(0, y1 - 8), P(1, y1 - 17, 3)];
@@ -102,7 +112,6 @@ function keepFore(ops, part, draw) {
         /* Slant pockets. */
         for (const s of [-1, 1]) welt(ops, P(s * 0.48, T.yw - 8), P(s * 0.76, y1 - 27), dark, C);
         /* The zip, half open: the chest in the gap, the two edges, and the pull. */
-        inked(ops, `M${pt([n[0] - 24 * w, n[1] - 8])}Q${pt([mid(v) - 10, v - 18])} ${pt([mid(v), v])}Q${pt([n[0] + 20, v - 24])} ${pt([n[0] + 24 * w, n[1] - 8])}Z`, "fur", { part: "vee" }, 6);
         stitch(ops, `M${pt([n[0] - 24 * w, n[1] - 8])}Q${pt([mid(v) - 10, v - 18])} ${pt([mid(v), v])}Q${pt([n[0] + 20, v - 24])} ${pt([n[0] + 24 * w, n[1] - 8])}`, C.c2, 4, 70);
         const z = curve([[mid(v), v], [mid((v + y1) / 2), (v + y1) / 2], [mid(y1 + 8), y1 + 8]]);
         stitch(ops, z, LINE, 8, 40); stitch(ops, z, C.c2, 3.6, 40);
@@ -114,9 +123,9 @@ function keepFore(ops, part, draw) {
         }
       },
     },
-    jersey: { colors: COLORS.jersey, ways: WAYS.jersey, covers: ["trunk"],
-      far(ops, J, C) { keepFore(ops, "arm-far", () => { shear(ops, "arm-far", fuzz); inked(ops, capsule(J.Sf, J.B.ur * 0.92 + 3, mix(J.Sf, J.Ef, 0.66), J.B.er * 0.92 + 3), lo(C.c0), { part: "sleeve" }, 7, C.rim || LINE); }); },
-      arm(ops, J, C) { keepFore(ops, "arm-near", () => { shear(ops, "arm-near", fuzz); short(ops, J.Sn, J.En, J.B.ur * 1.08 + 3, J.B.er * 1.04 + 3, C); }); },
+    jersey: { name: "Jersey", slot: "top", colors: COLORS.jersey, ways: WAYS.jersey, covers: ["trunk"],
+      far(ops, J, C) { marked(ops, () => keepFore(ops, "arm-far", () => { shear(ops, "arm-far", fuzz); inked(ops, capsule(J.Sf, J.B.ur * 0.92 + 3, mix(J.Sf, J.Ef, 0.66), J.B.er * 0.92 + 3), lo(C.c0), { part: "sleeve" }, 7, C.rim || LINE); })); },
+      arm(ops, J, C) { marked(ops, () => keepFore(ops, "arm-near", () => { shear(ops, "arm-near", fuzz); short(ops, J.Sn, J.En, J.B.ur * 1.08 + 3, J.B.er * 1.04 + 3, C); })); },
       trunk(ops, T, C) {
         under(ops, T); const F = frame(T), { P } = F, y1 = T.hc[1] + 8, dark = lo(C.c0), n = neck(T), w = girth(T);
         inked(ops, F.shell(3, y1, 10), C.c0, { part: "coat" }, 7, C.rim);
@@ -131,7 +140,7 @@ function keepFore(ops, part, draw) {
         stitch(ops, col, LINE, 23, 0); stitch(ops, col, C.c1, 15, 0); stitch(ops, col, lo(C.c1), 2, 170);
       },
     },
-    shorts: { colors: COLORS.shorts, ways: WAYS.shorts,
+    shorts: { name: "Shorts", slot: "legs", colors: COLORS.shorts, ways: WAYS.shorts,
       leg(ops, J, C) {
         const waist = waistOf(J.hc, J.belly), { d, legs, F, crotch } = shortsPath(J, waist, 6), { P } = F, dark = lo(C.c0);
         shear(ops, "leg-near", (p) => p.part === "tuft" || p.part === "plane" && !p.clip); shear(ops, "trunk", fuzz);
@@ -151,7 +160,7 @@ function keepFore(ops, part, draw) {
         ops.push({ d: ball(k, 5), fill: C.c1, stroke: LINE, w: 2.4, min: 72 });
       },
     },
-    runners: { colors: COLORS.runners, ways: WAYS.runners,
+    runners: { name: "Running shoes", slot: "feet", colors: COLORS.runners, ways: WAYS.runners,
       leg(ops, J, C) {
         /* The shoe stands in for the foot, so the bare foot and its toes come out. */
         const body = ops.find((p) => p.part === "trunk"), feet = ops.slice(0, ops.indexOf(body));
@@ -179,7 +188,7 @@ function keepFore(ops, part, draw) {
         }
       },
     },
-    wristbands: { colors: COLORS.wristbands, ways: WAYS.wristbands,
+    wristbands: { name: "Wristbands", slot: "hands", colors: COLORS.wristbands, ways: WAYS.wristbands,
       farfore(ops, J, C) { band(ops, J.B, J.Ef, J.Wf, C, lo(C.c0)); },
       arm(ops, J, C) { band(ops, J.B, J.En, J.Wn, C, C.c0); },
     },
@@ -286,19 +295,19 @@ function keepFore(ops, part, draw) {
       },
     },
     jersey: { z: Z.knit, g: 3, colors: COLORS.jersey, ways: WAYS.jersey,
-      far(ops, J, C) { keepFore(ops, "arm-far", () => short.far(ops, { ...J, arm: cut(J.arm) }, C)); },
-      arm(ops, J, T, C) { keepFore(ops, "arm-near", () => short.arm(ops, cut(J), T, C)); },
+      far(ops, J, C) { marked(ops, () => keepFore(ops, "arm-far", () => short.far(ops, { ...J, arm: cut(J.arm) }, C))); },
+      arm(ops, J, T, C) { marked(ops, () => keepFore(ops, "arm-near", () => short.arm(ops, cut(J), T, C))); },
       leg(ops, J, T, C) { top(ops, T, C, 3, ({ R, fv, bv, hf }, h) => {
         const { at, tor } = T, a = tor * 0.6, b = tor * 0.4;
         inked(ops, `${curve([R.P(a, 0, 3), R.P(a - 8, 0.5), R.P(a, 1, 3)])}${run([R.P(b, 1, 3), R.P(b - 8, 0.5), R.P(b, 0, 3)])}Z`, C.c1, { part: "band" }, 5);
         stitch(ops, curve([at(h + 10, bv + 3), at(h + 4, (bv + fv) / 2), at(hf + 10, fv - 3)]), lo(lo(C.c0)), 2.8, 130);
         stitch(ops, curve([R.P(tor * 0.24, 0.05), R.P(tor * 0.18, 0.28), R.P(tor * 0.22, 0.5)]), lo(lo(C.c0)), 3.6, 110);
         const col = curve(arc(T, 54, 146, 88));
-        stitch(ops, col, LINE, 22, 0); stitch(ops, col, C.c1, 14, 0);
+        marked(ops, () => { stitch(ops, col, LINE, 22, 0); stitch(ops, col, C.c1, 14, 0); });
       }); },
     },
-    trackjacket: { z: Z.knit, g: 4, colors: COLORS.trackjacket, ways: WAYS.trackjacket, ...track,
-      leg(ops, J, T, C) { top(ops, T, C, 4, ({ R, fv, bv, hf }, h) => {
+    trackjacket: { z: Z.coat, g: 5, colors: COLORS.trackjacket, ways: WAYS.trackjacket, ...over(track),
+      leg(ops, J, T, C) { unsleeve(ops); top(ops, T, C, 5, ({ R, fv, bv, hf }, h) => {
         const { at, tor } = T, dark = lo(C.c0);
         /* The ribbed hem. */
         const hem = [at(h + 17, bv - 1), at(h + 11, (bv + fv) / 2), at(hf + 17, fv + 1)];
