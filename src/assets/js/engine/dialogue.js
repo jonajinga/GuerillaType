@@ -47,7 +47,9 @@
 import { pageOf } from "./book-structure.js";
 import { dataUrl } from "./data-url.js";
 
-export const DIALOGUE_SHARDS = 64;
+/* 128 since December 26, 2026, from 64: the library had grown until one
+   file was past the 160 KB that a phone should fetch for one passage. */
+export const DIALOGUE_SHARDS = 128;
 export const DIALOGUE_LENGTHS = ["short", "medium", "long"];
 /* What the bar offers: the three lengths, and any of them. */
 export const DIALOGUE_CHOICES = ["short", "medium", "long", "any"];

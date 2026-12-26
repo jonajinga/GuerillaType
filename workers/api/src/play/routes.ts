@@ -5,6 +5,8 @@ import { NO_STORE, limitClient, limitUser, readJsonObject, userIdByHandle } from
 import { areFriends, blockedEitherWay, prefsOf, putPlayAsk } from "../social/inbox.js";
 import { pictureFor } from "../social/pictures.js";
 import { ranksByHandle } from "../social/ranks.js";
+import { looksByHandle } from "../social/worn.js";
+import { flagsByHandle } from "../social/codename-flag.js";
 import { generateHandle } from "../auth/handle.js";
 import { GUEST_TOKEN_MS, guestWho, liveCaps, spendDaily } from "../live/limits.js";
 import { normalizeInvite, randomInvite } from "../../../../src/assets/js/social/invites.js";
@@ -128,6 +130,14 @@ async function socket(request: Request, env: Env, ctx: ExecutionContext, raw: st
   const set = (k: string, v: string) => h.set(k, encodeURIComponent(v));
   set("X-Live-Key", s ? "u:" + s.user.id : "g:" + g!.id); set("X-Live-User", s ? s.user.id : ""); set("X-Live-Handle", handle);
   set("X-Live-Pic", pic ?? ""); set("X-Live-Rank", rank ? String(rank) : "");
+  /* A seat's person looks as they do everywhere: what the picture wears,
+     the flag, and the body, read once as they come in (as a race's room
+     does, live/routes.ts). A guest keeps the letter. */
+  if (s) {
+    const looks = await looksByHandle(env, [handle]).catch(() => null);
+    set("X-Live-Worn", (pic ? looks?.worn.get(handle) ?? [] : []).join(",")); set("X-Live-Body", looks?.body.get(handle) ?? "");
+    set("X-Live-Flag", (await flagsByHandle(env, [handle]).catch(() => null))?.get(handle) ?? "");
+  }
   for (const k of ["Sec-WebSocket-Key", "Sec-WebSocket-Version", "Sec-WebSocket-Extensions", "Sec-WebSocket-Protocol"]) {
     const v = request.headers.get(k);
     if (v) h.set(k, v);

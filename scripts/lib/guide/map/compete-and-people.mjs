@@ -140,9 +140,9 @@ export default {
         slug: "weekly-leagues", title: "Weekly leagues", accounts: true,
         summary: "How the weekly leagues place you with typists near your rating, and how you move up or down.",
         asks: ["leagues", "move up a league", "leave the weekly league", "promotion and demotion", "how are leagues made", "league of thirty"],
-        covers: ["page:/leagues/"],
+        covers: ["page:/rating/#week"],
         also: ["rating", "most-improved", "ranked-runs", "leaderboards"],
-        open: [{ label: "Open Weekly leagues", href: "/leagues/" }],
+        open: [{ label: "Open Weekly leagues", href: "/rating/#week" }],
       },
       {
         slug: "weekly-hour", title: "Weekly hour", accounts: true,

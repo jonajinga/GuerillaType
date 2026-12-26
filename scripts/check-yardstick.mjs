@@ -12,7 +12,7 @@
 
    Usage: npm run yardstick      (no build needed) */
 import { chromium } from "./lib/gate-browser.mjs";
-import { OWED, SET, SLACK, judge, say, yardstick } from "./lib/yardstick.mjs";
+import { OWED, SET, SLACK, judge, judging, say, yardstick } from "./lib/yardstick.mjs";
 import { codeOf, outcome, telling } from "./lib/gate-outcome.mjs";
 
 let pass = 0, fail = 0;
@@ -28,6 +28,8 @@ chk(judge(false, quick, slow) === "fail" && judge(false, slow, quick) === "fail"
 chk(judge(false, at(SLACK + 0.1, 1), at(SLACK + 0.1, 1)) === "not judged" && judge(false, at(1, SLACK + 0.1), at(1, SLACK + 0.1)) === "not judged", "one kind of work slow on both sides is enough");
 chk(judge(false) === "fail" && judge(false, at(NaN), quick) === "fail" && judge(false, { draw: 9 }, quick) === "fail", "no reading, or one that is no number, excuses nothing");
 chk([SET.draw, SET.script].every((v) => say(slow, quick).includes(String(v))) && say(slow, quick).includes((SET.draw * (SLACK + 0.1)).toFixed(1)), "both figures are said, beside those the limits were set at", say(slow, quick));
+{ const heard = [], log = console.log, timed = judging((ok) => heard.push(ok)); console.log = () => {}; try { timed(true, "a", "", [slow, slow]); timed(false, "b", "", [quick, quick]); timed(false, "c", "", [slow, slow]); } finally { console.log = log; }
+  chk(heard.join() === "true,false" && timed.owed === 1, "a gate counts what passed, what failed, and what it owes, each once", `${heard.join()}; owed ${timed.owed}`); }
 
 console.log("\n## B. A run");
 const r = (code, again) => ({ code, ...(again === undefined ? {} : { retry: { code: again } }) });

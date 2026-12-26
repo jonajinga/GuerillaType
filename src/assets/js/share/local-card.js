@@ -166,18 +166,31 @@ export async function renderCardSvg(src) {
    chosen, with the handle and picture only when they are passed.
      src: { stats, text?, series?, unit?, handle?, pic?, url?,
             size: "wide" | "square" | "story", theme: "light" | "dark",
-            worn?: what the picture wears, as ids } */
+            worn?: what the picture wears, as ids, the colors on its
+                   parts among them (og/dye.js),
+            body?: the person's body, for its coat (og/body-record.js) } */
 async function runTree(src) {
   const model = validate(String((src && src.stats) || ""));
   if (!model) throw new Error("local-card: these numbers do not validate");
   const size = SIZES[src.size] ? src.size : "wide";
-  /* What is worn loads only its own drawings, and only when worn. */
+  /* The picture is drawn by the one call that draws a person (og/look.js,
+     drawLook; plans/avatar-engine.md, section 9), so the card shows who a
+     stranger would meet on the site: what is worn, the colors on the
+     parts, and the coat of the person's own character. No page's styles
+     reach a picture file, so the coat is drawn in its fur for the card's
+     theme. What is worn loads only its own drawings, and only when there
+     is something to dress or a coat to wear. */
   let dress = null;
-  if (Array.isArray(src.worn) && src.worn.length) {
+  const worn = Array.isArray(src.worn) ? src.worn : [], body = typeof src.body === "string" ? src.body : "";
+  if (worn.length || body) {
     try {
-      const lazy = await import("../og/outfit-lazy.js");
-      await lazy.loadDepotItems(src.worn);
-      dress = (look) => lazy.outfitSvgLoaded({ ...look, worn: src.worn, seed: "rc" });
+      const [lazy, L, B] = await Promise.all([import("../og/outfit-lazy.js"), import("../og/look.js"), import("../og/body.js")]);
+      await lazy.loadDepotItems(worn);
+      const theme = src.theme === "dark" ? "dark" : "light";
+      dress = (look) => {
+        const d = L.drawLook((id) => lazy.depotItemArt(id) || undefined, { pic: src.pic, worn, body }, { size: look.size, ink: look.ink, paper: look.paper, rank: look.rank, seed: "rc", coatInk: (c) => (B.COATS[c] || {})[theme] || "" });
+        return d ? d.svg : "";
+      };
     } catch { dress = null; }
   }
   return { tree: runCard(model, { ...src, size, dress }), ...SIZES[size] };

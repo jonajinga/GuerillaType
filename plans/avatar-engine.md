@@ -356,16 +356,23 @@ Where the plan stands on December 26, 2026, and four things it will not do. The 
 | A way back after a shuffle; a kit keeps the whole look | 1006 |
 | A badge for every achievement, made from data | 1018 |
 
+### The share card and the link preview
+
+Both draw their person through the one call (`lib/og/look.js`, `drawLook`), and they do not show the same amount.
+
+- **The share card shows everything.** It is drawn in the person's own browser, at the moment they share, so it can draw any look: what is worn, the colors on the parts, and the coat, in its fur for the card's theme (`share/local-card.js`; gate `share-local-png`, section F2).
+- **The link preview shows the coat and not what is worn.** A preview must be a PNG at an address, and nothing here draws a PNG when it is asked for (see 3 below). So the cards are drawn ahead of time and kept on the data host: each head as it is, and each head once more in each coat, 4,230 cards in all (`lib/og/head-picture.js`, `scripts/head-pictures.mjs`; gate `head-pictures`, section 6). A character with fur of its own takes no coat and has the one card. What is worn cannot be drawn ahead: the things a person may wear, with their colors, make more looks than could be kept. A person who chose no coat keeps the address their card had.
+- **Refused: a preview made by the person's browser and sent up.** It would let a browser put any picture at an address that carries the site's name, and the site would have to check each one. The site draws its own pictures.
+
 ### Left out, with the reason
 
 1. **No gallery of ready-made looks.** The free parts make 480 heads, and a gallery of twelve would show a fortieth of them. The Character and Face tabs already show every character and every face at once, each one press away. A ready-made look can hold nothing a person does not hold, so it could only be what the shuffle already gives. The one real want a gallery would meet is a way back to a picture already seen, and Undo meets it without a tab, a heading, or a dozen names.
 2. **No symbol of its own for each achievement.** A badge says its family and its grade. A symbol for each of 568 achievements would be 568 drawings to make, check, and keep, and a tier's number cannot be drawn without type. Two achievements of one family at one grade share a drawing, and their names tell them apart.
 3. **No service that makes picture files.** A person's picture is served as SVG from the page's own Function, at no cost to the account service, and the pictures for link previews are drawn at build. A service that drew a PNG for every look on request would add a cost for each picture and a second place where a drawing could differ.
 4. **No motion on the large picture.** The picture is still everywhere. Motion would need its own board, a still form for motion off, and a place among the page's ceilings, and nothing a visitor has asked for waits on it.
+5. **The art gates stay apart.** Seven of them run in Node alone, and together they take about three seconds: `palette` (the rules of color), `dye` (a color on a part), `art-pins` (every drawing of a person, pinned), `person-look` (the look as one value, the order of layers, the one call), `badges` (a badge for every achievement), `head-pictures` (the cards for link previews), and `picture-address` (a person's picture at its own address). Joined, they would save no time a person could feel, and a failure would name one large gate where it now names the thing that broke. The gates that open pages (`pictures`, `you-picture`, `depot`) each check a page and not the art.
 
 ### Still to do, in the order a visitor would see it
 
-1. The share card and the link preview of a person's page show what they wear, in their own coat, through the one call.
-2. The camp's friends and the games' figures through the one call, with the session that draws the body.
-3. One art gate in place of the several, if it makes the checks quicker and loses none of what they hold.
-4. Ribbons, medals, and ranks as definitions, and room things and keyboards the same, only where it removes code or mends a fault; it shows a visitor nothing, so what it would save is written down first.
+1. The camp's friends and the games' figures through the one call, with the session that draws the body.
+2. Ribbons, medals, and ranks as definitions, and room things and keyboards the same, only where it removes code or mends a fault; it shows a visitor nothing, so what it would save is written down first.

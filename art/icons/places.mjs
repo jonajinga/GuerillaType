@@ -178,7 +178,7 @@ was("families", "Families", "A house with a heart in it", ["/families/"], "house
 PLACES.keyboards = P("Keyboards", "A keyboard on its cable", ["/you/shop/#keyboards"], "buy earn", (t) => { t.ink(t.l("M12,8.6V5.4C12,3.4 13,2.6 14.8,2.6H20.6", 1.9, "butt")); t.form(R(0.9, 8, 22.2, 13.4, 2.6), { marks: [...(t.z ? [4.2, 8.6, 13, 17.4] : [5, 10.8, 16.6]).map((x) => R(x, t.at3(11.4, 11, 11), 2.4, 2.1)), ...(t.z || t.on ? [t.b(7, 15.2, 10, 1.9)] : [t.b(7, 15.6, 10, 1.6)])] }); });
 PLACES.items = P("Your items", "The box you keep things in", ["/you/items/"], "owned", (t) => { t.form(R(2.6, 7, 18.8, 15.4, 1.6), { marks: [t.b(8, 12.6, 8, 2.1)] }); const l = R(0.9, 2, 22.2, 6.2, 1.6); t.cut(grow(l, t.on ? t.seam : 0)); t.form(l, { foot: false }); });
 was("account", "Account", "A card with your name on it", ["/you/account/", "/settings/account/"], "sign in out");
-was("leagues", "Weekly leagues", "The pennant", ["/leagues/"], "week group");
+was("leagues", "Weekly leagues", "The pennant", ["/rating/#week"], "week group");
 PLACES.rival = P("Your rival", "Two people, one lit and one not", ["/you/rival/"], "pair week", (t) => { const b = (x) => `M${x - 5.2},21.8C${x - 5.2},16.6 ${x - 3.2},14.4 ${x},14.4C${x + 3.2},14.4 ${x + 5.2},16.6 ${x + 5.2},21.8Z`; t.ink(C(17.6, 7.6, 4.4), b(17.6)); t.on ? t.ink(C(6.4, 7.6, 4.4), b(6.4)) : t.ink(rim(C(6.4, 7.6, 4.4), t.w), rim(b(6.4), t.w)); });
 was("daily", "Daily 50 words", "The sun", ["/leaderboards/?board=daily"], "day board");
 was("catchword", "Catch the Word", "A falling key and the tray below", ["/practice/game/"], "game");

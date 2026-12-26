@@ -90,6 +90,7 @@ import { placeList, ordinal, placeWord, markWord } from "../social/place-list.js
 import { markTies, nobodyLeads, placeRows } from "../engine/places.js";
 import { setCodename, PROVEN } from "../social/rank-tag.js";
 import { discNode } from "../social/person.js";
+import { bodyBeside } from "../social/body-stand.js";
 import { ratingFor, wantRatings } from "../social/ratings-of.js";
 import { duelUrl } from "../social/open-duels.js";
 import { normalizeInvite } from "../social/invites.js";
@@ -436,7 +437,11 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     const name = el("span", "live-seat__name");
     setCodename(name, s.handle, s.rank || undefined, PROVEN);
     const mark = markOf(n);
-    who.append(discNode(s.handle, "live-seat__disc", s.pic, s.rank || undefined, { patch: false, proven: true }));
+    /* The seat's person stands whole where their picture is a character (plans/gorilla-body.md; social/body-stand.js). The name beside it is the text. */
+    const stand = el("span", "live-seat__stand"), disc = discNode(s.handle, "live-seat__disc", s.pic, s.rank || undefined, { patch: false, proven: true });
+    stand.append(disc);
+    who.append(stand);
+    bodyBeside(disc, s.handle, s.pic, { size: 144 });
     if (mark !== undefined) { who.append(markNode(mark, "live-seat__mark")); name.append(el("span", "visually-hidden", `, ${markName(mark)}`)); }
     who.append(name);
     if (n === S.me) name.append(el("span", "live-seat__you", " (you)"));
