@@ -29,6 +29,7 @@ import { PICTURE_PATH_RE, PICTURE_SIZE, WORN_MOST, pictureHandle, pictureParts, 
 import { markSvg } from "../lib/og/picture.js";
 import { outfitSvg } from "../lib/og/outfit.js";
 import { DEPOT_ART } from "../lib/og/depot-art.js";
+import { COATS } from "../lib/og/body.js";
 
 const ROOT = resolve(".");
 let pass = 0, fail = 0;
@@ -59,6 +60,17 @@ console.log("1. What is sent");
   const sizes = [["size=99999", PICTURE_SIZE.most], ["size=3", 256], ["size=abc", 256], ["size=-40", 256], ["theme=neon", 256], ["size=100.6", 101]];
   chk(sizes.every(([q, px]) => of({ handle: H, pic: "m:head:grin:teal" }, { search: q }).body.includes(`width="${px}"`)), `a size is kept between ${PICTURE_SIZE.least} and ${PICTURE_SIZE.most}, and anything else is 256 in the light theme`);
   chk(same(of({ handle: H, pic: "m:whole:grin:teal", worn: ["head-cap"] }).body, markSvg({ cut: "whole", face: "grin", band: "teal", size: 256, ink: "#111111", paper: "#ffffff", label: H })), "the whole mark is drawn as it is, wearing nothing");
+  /* The coat (the body's release 3): the answer names the body beside the
+     picture, and the head is drawn in the coat's fur for the theme, since
+     no page's styles reach an address of its own. */
+  {
+    const moss = "b1:oak:kkkkk:moss:-:-:ready", who = { handle: H, pic: "m:head:grin:teal:chimpanzee", worn: ["head-cap"], body: moss };
+    const light = of(who), dark = of(who, { search: "theme=dark" });
+    chk(same(light.body, outfitSvg({ cut: "head", face: "grin", band: "teal", who: "chimpanzee", worn: ["head-cap"], size: 256, ink: COATS.moss.light, paper: "#ffffff", label: H })) && same(dark.body, outfitSvg({ cut: "head", face: "grin", band: "teal", who: "chimpanzee", worn: ["head-cap"], size: 256, ink: COATS.moss.dark, paper: "#111111", label: H })), "the head is in the coat's fur: the deep one on the light paper, the pale one on the dark");
+    chk(!/data-coat|var\(--pic-/.test(light.body) && light.headers["X-Picture-Tag"] !== of({ ...who, body: "" }).headers["X-Picture-Tag"] && light.headers["X-Picture-Tag"] !== of({ ...who, body: "b1:oak:kkkkk:plum:-:-:ready" }).headers["X-Picture-Tag"], "the coat is in the drawing itself, and in the tag");
+    const plainTag = of({ handle: H, pic: "m:head:grin:teal:chimpanzee", worn: ["head-cap"] }).headers["X-Picture-Tag"];
+    chk([{ ...who, body: "b1:oak:kkkkk:ink:-:-:ready" }, { ...who, body: "nonsense" }, { ...who, body: 7 }, { ...who, body: "b1:" + "x".repeat(80) }].every((d) => of(d).headers["X-Picture-Tag"] === plainTag) && same(of({ ...who, pic: "m:head:grin:teal:orangutan" }).body, outfitSvg({ cut: "head", face: "grin", band: "teal", who: "orangutan", worn: ["head-cap"], size: 256, ink: "#111111", paper: "#ffffff", label: H })), "the theme's ink, a body that does not read, and an orangutan's own hair are drawn as before");
+  }
   const many = pictureParts({ handle: H, pic: "m:head:grin:teal", worn: Array.from({ length: 40 }, (_, i) => `thing-${i}`) });
   chk(many.worn.length === WORN_MOST, `at most ${WORN_MOST} things are read for one picture`);
 }
@@ -71,7 +83,8 @@ console.log("\n2. Who is shown");
   chk(["/u/SwiftOtter211/picture.svg"].every((p) => pictureHandle(p) === H) && ["/u/SwiftOtter211", "/u/SwiftOtter211/", "/u/SwiftOtter211/picture.png", "/u/a%20b/picture.svg", "/u/%E0%A4%A/picture.svg", "/u//picture.svg", "/u/x/y/picture.svg", "/u/SwiftOtter211/picture.svg/"].every((p) => pictureHandle(p) === null), "only /u/<handle>/picture.svg is a picture's address");
   chk(PICTURE_PATH_RE.test("/u/SwiftOtter211/picture.svg") && !PICTURE_PATH_RE.test("/u/SwiftOtter211"), "and the page's own address is not one");
   const src = readFileSync(join(ROOT, "lib/og/u-picture.js"), "utf8");
-  chk(!/depot-art\.js"|from "\.\/look\.js"|body-figure|figure\.js"/.test(src.replace(/\/\*[\s\S]*?\*\//g, "")), "it reads only the answer it is given: no catalog, and none of the body's modules");
+  const code = src.replace(/\/\*[\s\S]*?\*\//g, "");
+  chk(!/depot-art\.js"|look-figure|body-figure|body-record|\/figure\.js"/.test(code) && /import \{ drawLook \} from "\.\/look\.js"/.test(code) && !/outfitSvgWith|markSvg\(/.test(code), "it draws by the one call, with no catalog and none of the modules that draw a body");
 }
 
 console.log("\n3. The tag");
@@ -155,7 +168,7 @@ console.log("\n6. What it costs");
   try {
     const out = execFileSync(join(ROOT, "node_modules/.bin/esbuild"), [join(ROOT, "lib/og/u-picture.js"), "--bundle", "--minify", "--format=esm", "--log-level=error"], { encoding: "buffer", maxBuffer: 1 << 26 });
     const kib = gzipSync(out, { level: 9 }).length / 1024;
-    chk(kib < 40 && !out.includes("p1boonie"), `the Function's part, bundled and compressed, is ${kib.toFixed(1)} KiB, under 40, with no worn thing's drawing in it`);
+    chk(kib < 40 && !out.includes("p1boonie") && !out.includes("data-figure"), `the Function's part, bundled and compressed, is ${kib.toFixed(1)} KiB, under 40, with no worn thing's drawing and no body's drawing in it`);
   } catch (e) { chk(false, "the Function's part can be bundled", String(e).slice(0, 200)); }
 }
 

@@ -110,6 +110,9 @@ export default {
   sounds,
   score: (mode) => (mode === "calm" ? null : FIRE),
   ownsLine: true,
+  /* The cards and the flare are English in every language. Tonight's words, and
+     a list chosen for the watch, are English too. */
+  wordsFrom: (mode) => (mode === "tonight" || (mode === "watch" && listNow()) ? null : mode === "watch" ? "fire-watch" : "fire"),
   needed: "abcdefghijklmnopqrstuvwxyz ",
   /* The game board (lb/game-post.js): Tonight played again on this device
      asks for no ticket, and its card says why it was not posted. */

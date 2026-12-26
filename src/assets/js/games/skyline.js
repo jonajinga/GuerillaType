@@ -49,7 +49,7 @@ let last = null;                 // the round just ended, for its end card
 
 export default {
   id: "skyline",
-  needed: "abcdefghijklmnopqrstuvwxyz",
+  needed: (mode, lang = "en") => (lang === "en" ? "abcdefghijklmnopqrstuvwxyz" : ""),
   lineHint: "Type a falling word",
   consts: { CITIES, SPRINT_MS, BONUS_EVERY, REBUILD_MS, WAVE_REST_MS },
   hud: (mode) => [

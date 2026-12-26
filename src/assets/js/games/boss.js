@@ -58,7 +58,7 @@ export function advice(s) {
 export default {
   id: "boss",
   ownsLine: true,
-  needed: "abcdefghijklmnopqrstuvwxyz",
+  needed: (mode, lang = "en") => (lang === "en" ? "abcdefghijklmnopqrstuvwxyz" : " "),
   consts: { BOSSES, HEARTS },
   /* Its own three (games/sounds.js): a wind-up that climbs, the ring of a
      guard held, and a jaw. */

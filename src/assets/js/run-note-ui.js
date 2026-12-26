@@ -35,7 +35,7 @@ export function mountRunNote(host, id) {
     clearTimeout(timer);
     timer = 0;
     if (composing || cleanNote(el.value) === noteOf(run())) return;
-    saved.textContent = setSessionNote(id, el.value) ? "Saved" : "Not saved: this browser has no room left.";
+    saved.textContent = setSessionNote(id, el.value) ? "Saved" : "Not saved: this browser has no room left for it.";
   };
   el.addEventListener("input", () => {
     show();

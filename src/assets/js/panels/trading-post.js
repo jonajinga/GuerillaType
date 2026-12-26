@@ -22,8 +22,6 @@
    (engine/depot.js), so Your items and the Shop follow at once. */
 
 import { bootAccount, getAccount, onAccountChange } from "../account.js";
-import { myCoat } from "../social/my-picture.js";
-import { coatSvg } from "../og/picture.js";
 import { $, $$, htmlEscape } from "../util/dom.js";
 import { getActive } from "../profiles.js";
 import { ITEMS, itemById, ownedIds, tryOn } from "../engine/depot.js";
@@ -398,10 +396,10 @@ function start(root, opts, scope) {
   /* Try on, in the sheet: on you, inside the dashed ring, or what a thing
      a picture cannot wear does (social/try-preview.js). */
   const tryPic = (id) => async () => {
-    const m = await import("../og/outfit-lazy.js");
+    const [m, { myHeadSvg }] = await Promise.all([import("../og/outfit-lazy.js"), import("../social/my-look.js")]);
     const worn = tryOn(myWorn(), id, ownedIds(getActive())).worn;
     await m.loadDepotItems(worn);
-    return coatSvg(m.outfitSvgLoaded({ ...wearer(), cut: "head", worn, size: 200, seed: "tt" }), myCoat(wearer().who));
+    return myHeadSvg(getActive(), worn, { size: 200, seed: "tt" });
   };
   const tries = (id) => (isQ(id) ? [] : [tryButton(id)].filter(Boolean));
   function trying(what, id, again) {

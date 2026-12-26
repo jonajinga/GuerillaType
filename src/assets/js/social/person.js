@@ -17,15 +17,16 @@
    color (CLAUDE.md; components/social.css sets --pic-ink and
    --pic-paper on the disc). */
 
-import { parseServedPicture, markSvg, ownerSvg } from "../og/picture.js";
+import { parseServedPicture, ownerSvg } from "../og/picture.js";
+/* The one call that draws a person (og/look.js; plans/avatar-engine.md, section 7). */
+import { drawLook } from "../og/look.js";
 import { patchNode, rankFor, flagFor } from "./rank-tag.js";
 import { poleNode, pairSoon } from "./name-flags.js";
 import { gearRoom } from "../og/gear-reach.js";
 import { flagCode, flagItemId } from "../og/flags.js";
 import { wornBy, bodyBy, myCodename } from "./worn.js";
 import { shownPicture, PICTURE_EVENT } from "./my-picture.js";
-import { myBodyValue, myCoat, BODY_EVENT } from "./my-picture.js";
-import { coatSvg, coatIn } from "../og/picture.js";
+import { myBodyValue, BODY_EVENT } from "./my-picture.js";
 
 /* The rank's patch at the lower left (plans/guerrilla-theme.md,
    "Approvals of 22 November 2026"), over the letter or the picture,
@@ -264,13 +265,17 @@ export function fillDisc(el, handle, pic, rankNo, worn, { patch = true, hold = f
     return;
   }
   if (p.kind === "mark") {
-    const coat = own ? myCoat(p.who) : coatIn(bodyBy(handle), p.who);
-    const plain = () => { el.dataset.pic = "mark"; el.innerHTML = coatSvg(markSvg({ cut: p.cut, face: p.face, band: p.band, who: p.who, size: 64 }), coat); addPatch(el, rankNo); };
+    /* The look: the picture, what it wears, the flag where it flies in the
+       picture, and the body, whose coat the head takes. One call draws it,
+       plain and dressed (og/look.js). */
+    const flown = Array.isArray(worn) ? worn.find((id) => flagCode(id)) : "";
+    const look = { pic: String(pic), worn: Array.isArray(worn) ? worn : [], body: own ? myBodyValue() : bodyBy(handle), flag: flown ? flagCode(flown) : "" };
+    const plain = () => { el.dataset.pic = "mark"; el.innerHTML = (drawLook(() => undefined, { pic: look.pic, body: look.body }, { size: 64, seed: "p" }) || { svg: "" }).svg; addPatch(el, rankNo); };
     const dressed = Array.isArray(worn) && worn.length && p.cut !== "whole";
     /* Held: the kept drawing stays until dress() has the new one. */
     if (held && dressed) addPatch(el, rankNo);
     else plain();
-    if (dressed) { giveRoom(el, worn); dress(el, p, worn, stamp, rankNo, heldKey, plain, coat); }
+    if (dressed) { giveRoom(el, worn); dress(el, look, worn, stamp, rankNo, heldKey, plain); }
     else el.dataset.held = heldKey;
     return;
   }
@@ -309,17 +314,17 @@ const myTurn = (el) => new Promise((go) => {
   if (!turning) { turning = true; setTimeout(turn, 0); }
 });
 
-async function dress(el, p, worn, stamp, rankNo, heldKey, plain, coat = "") {
+async function dress(el, look, worn, stamp, rankNo, heldKey, plain) {
   try {
     /* Only the worn items' drawings load (lib/og/outfit-lazy.js). */
-    const { loadDepotItems, outfitSvgLoaded } = await import("../og/outfit-lazy.js");
+    const { loadDepotItems, depotItemArt } = await import("../og/outfit-lazy.js");
     /* A newer fill may begin while this one waits: the older drawing must
        not take its place. */
     await loadDepotItems(worn);
     if (el.dataset.picStamp !== stamp) return;
     const px = await myTurn(el);
     if (el.dataset.picStamp !== stamp) return;
-    const svg = coatSvg(outfitSvgLoaded({ cut: p.cut, face: p.face, band: p.band, who: p.who, worn, size: px, seed: "d" }), coat);
+    const svg = (drawLook((id) => depotItemArt(id) || undefined, look, { size: px, seed: "d", flag: true }) || { svg: "" }).svg;
     if (!/data-outfit/.test(svg)) { if (el.dataset.pic !== "mark") { delete el.dataset.held; plain(); } return; }
     el.innerHTML = svg;
     el.dataset.pic = "outfit";

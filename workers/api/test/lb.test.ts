@@ -414,6 +414,33 @@ describe("POST /lb/submit", () => {
     const out = await (await submit(h, (await honestSubmission(u.id, "words-50")).body)).json<any>();
     expect(out.rank).toBe(2);
   });
+
+  it("names the run just above on this week's board: the nearest ahead, never someone blocked, and nobody for first place", async () => {
+    const { u, h } = await signIn();
+    const far = await signIn(), near = await signIn(), behind = await signIn();
+    const week = periodOf("week", Date.now())!;
+    await putEntry(far.u.id, "words-50", week, 400, "2026-01-01T00:00:00.000Z");
+    await putEntry(near.u.id, "words-50", week, 300, "2026-01-01T00:00:00.000Z");
+    await putEntry(behind.u.id, "words-50", week, 5, "2026-01-01T00:00:00.000Z");
+    const out = await (await submit(h, (await honestSubmission(u.id, "words-50")).body)).json<any>();
+    const shown = out.windows.find((w: any) => w.window === "week");
+    expect(shown.rank).toBe(3);
+    expect(shown.above).toEqual({ handle: near.u.handle, wpm: 300 });
+    /* Only the window the card shows carries it. */
+    expect(out.windows.filter((w: any) => w.above)).toHaveLength(1);
+
+    /* Someone the person blocked is never named: the next one ahead is. */
+    const me = await signIn();
+    await call("POST", `/blocks/${near.u.handle}`, me.h);
+    const mine = await (await submit(me.h, (await honestSubmission(me.u.id, "words-50")).body)).json<any>();
+    expect(mine.windows.find((w: any) => w.window === "week").above.handle).not.toBe(near.u.handle);
+
+    /* First place has nobody above. */
+    const top = await signIn();
+    const first = await (await submit(top.h, (await honestSubmission(top.u.id, "time-15")).body)).json<any>();
+    expect(first.windows.find((w: any) => w.window === "week").rank).toBe(1);
+    expect(first.windows.find((w: any) => w.window === "week").above).toBeUndefined();
+  });
 });
 
 describe("CPU budget", () => {

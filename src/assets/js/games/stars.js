@@ -53,7 +53,7 @@ let last = null;                 // the round just ended, for its end card
 
 export default {
   id: "stars",
-  needed: "abcdefghijklmnopqrstuvwxyz",
+  needed: (mode, lang = "en") => (lang === "en" ? "abcdefghijklmnopqrstuvwxyz" : ""),
   lineHint: "Type a word to shoot",
   consts: { LIVES, SPRINT_MS, SPLIT_MIN },
   hud: (mode) => [

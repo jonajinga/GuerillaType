@@ -138,6 +138,25 @@ export async function getRoomOpen(request: Request, env: Env, ctx: ExecutionCont
   return json({ on: !!row }, request, env, { headers: NO_STORE });
 }
 
+/* PUT /live/race/<code>/board { board } -> { board } (release 990): the
+   race's maker sets its length before the first start, in its room: one
+   of the four words boards a duel can be. The open duel that names the
+   race takes the board too, so the recorded duel it falls back to, and
+   its record, are of the same length. */
+const ROOM_BOARDS = ["words-10", "words-25", "words-50", "words-100"];
+export async function setRoomBoard(request: Request, env: Env, ctx: ExecutionContext, rawCode: string): Promise<Response> {
+  assertTrustedOrigin(request, env);
+  const { user } = await requireUser(request, env, ctx);
+  await limitUser(env, user.id);
+  const code = await makerOf(env, rawCode, user.id);
+  const body = await readJsonObject(request, 256, "Too much to save.");
+  if (Object.keys(body).some((k) => k !== "board") || typeof body.board !== "string" || !ROOM_BOARDS.includes(body.board)) throw new HttpError(400, "bad_board", "A race is 10, 25, 50 or 100 words.");
+  const done = await roomOf(env, code).setBoard(body.board);
+  if (!done.ok) throw new HttpError(409, "not_open", "This race has started, so its length stays as it is.");
+  await env.DB.prepare(`UPDATE open_duels SET board = ? WHERE code = ? AND maker_id = ?`).bind(body.board, code, user.id).run();
+  return json({ board: body.board }, request, env, { headers: NO_STORE });
+}
+
 /* PUT /live/race/<code>/open { on } */
 export async function setRoomOpen(request: Request, env: Env, ctx: ExecutionContext, rawCode: string): Promise<Response> {
   assertTrustedOrigin(request, env);

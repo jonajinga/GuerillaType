@@ -9,6 +9,7 @@ import { isMobileLike } from "../engine/typing-engine.js";
 import { getActive } from "../profiles.js";
 import { writePreference, tapChoice } from "../util/pref-write.js";
 import { layoutFits, layoutFor } from "../engine/keyboard-layers.js";
+import { baseLetter } from "../engine/plain-keys.js";
 
 /* Where it comes up first. The test and the rest join when the owner says so. */
 export const FIRST = new Set(["game"]);
@@ -32,6 +33,18 @@ export function layoutToTap(chosen, needed) {
   if (layoutFits(chosen, needed)) return chosen;
   const other = layoutFor(needed);
   return !other && tapChoice(prefs().mobileKeyboard) === "on" ? chosen : other;
+}
+/* The same for a round of a game, whose letters are those of its own words:
+   { id, needed }, or null where the device's own keyboard serves. A game takes
+   a plain letter for an accented one (games/letters.js), so a language with too
+   many accents to lie under the keys (Vietnamese) is typed with plain ones. */
+export function keysForRound(chosen, letters, lang = "") {
+  const plain = Array.from(letters, (c) => (/^[a-z]$/i.test(baseLetter(c)) ? baseLetter(c) : c)).join("");
+  for (const needed of [letters, plain]) {
+    const id = layoutFits(chosen, needed) ? chosen : layoutFor(needed, lang);
+    if (id) return { id, needed };
+  }
+  return null;
 }
 export const usePhones = () => writePreference("mobileKeyboard", "off");
 /* Back to the site's: where it comes up by itself, no choice is needed. */

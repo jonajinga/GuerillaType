@@ -166,7 +166,7 @@ const panelSections = nav.sections.filter((s) => s.page && !s.tool);
 const chipName = (r, c) => `${r.label}, ${c[0]}${r.unit && c[0] !== "Custom" ? " " + r.unit : ""}`;
 const panelWant = (s) => {
   const pn = s.page.panel, out = [];
-  if (pn.first) out.push([curly(pn.first.label), pn.first.href]);
+  if (pn.first && !pn.first.pageOnly) out.push([curly(pn.first.label), pn.first.href]);
   if (pn.quick) {
     if (pn.quick.title) out.push([curly(pn.quick.title), pn.quick.href]);
     for (const r of pn.quick.rows) for (const c of r.chips) out.push([curly(chipName(r, c)), c[2] || c[1]]);

@@ -140,7 +140,10 @@ console.log("\nOn a screen that feels five fingers");
   await lay(L.map(([x, y]) => [b.width - x, y])); await p.waitForTimeout(300);
   const after = await prefs(p);
   chk(!(await p.locator("#wb-hands").evaluate((d) => d.open)) && Object.values(after.freeBoards)[0] !== before, "both hands set the board again");
-  chk(!/touch|pointer|heights/i.test(JSON.stringify(after)), "and only the shape is kept");
+  /* The touch keyboard's size and form are settings every profile has
+     (release 980), and hold nothing of a hand. */
+  const { touchKeysSize, touchKeysForm, ...rest } = after;
+  chk(!/touch|pointer|heights/i.test(JSON.stringify(rest)), "and only the shape is kept");
   const small = await p.evaluate(() => [...document.querySelectorAll("#wb-part-board button, #wb-part-board select, #wb-part-board input")].filter((e) => { const r = e.getBoundingClientRect(); return r.height && r.height < 43.9; }).map((e) => e.id || e.textContent));
   chk(!small.length, "every control there is 44 px tall", small.join());
   await p.setViewportSize({ width: 390, height: 844 });
