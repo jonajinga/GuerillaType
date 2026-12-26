@@ -80,7 +80,7 @@ def cmd_make(name):
     for f in F:
         w=J("wiki/"+fn(f["article"])); t=f["topic"]; mx[t]=mx.get(t,0)+1; n=len(f["text"]); p=P[f["page"]]; i=f"lf-{t}-{mx[t]:04d}"; ids[f["id"]]=i
         x=dict(id=i,topic=t,**({"shelf":f["shelf"]} if f.get("shelf") else {}),band="short" if n<300 else "medium" if n<425 else "long",text=f["text"],article=dict(title=w["title"],revision=str(w["rev"])),source=dict(title=p["title"],publisher=p["publisher"],url=p["url"]),checked=str(datetime.date.today()))
-        if f.get("year"): x["year"]=f["year"]
+        if f.get("year"): x["year"]=int(f["year"])
         rows.append(x)
         c=f"{R}/.cache/long-facts/own"; os.makedirs(c,exist_ok=True); h=hashlib.sha1(p["url"].encode()).hexdigest()[:20]
         open(f"{c}/{h}.txt","w").write(re.sub(r"\s+"," ",open(page(p["url"])).read().replace("¶"," ")).strip()+"\n")

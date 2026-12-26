@@ -1,0 +1,226 @@
+{
+ "batch": "pages-8",
+ "facts": {
+  "lf-animals-0139": {
+   "text": "e7fe8f35b81e514d9abb6248ea248665b318eeab66685137eab997c2a4a3b1e8",
+   "revision": "1387526077",
+   "article": "63973340d5651b728e281875040891c52053a45084a916fe76b6aff037796f66",
+   "source": "d47e2f1ead034937cb2ca6fe43cafc025617b589940d2453dbed6c6479410f20",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-chemistry-0018": {
+   "text": "9035609c326509ec8da283fa24d4a4c40d5237e8283461c90efd4f612ad3825e",
+   "revision": "1391421605",
+   "article": "15c74054b2c24c5bcd014501cabd3e7e8ca7c7a5cc274e19a5b7daad416cb38c",
+   "source": "023a12278488259fb4f55b48c107eba82dffeaa8ac89fa5b3bab1e4cf80f10e9",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "21 kilometers",
+     "quote": "1895, its salt water travelled through 21 km of wood pipes to the Royal"
+    }
+   ]
+  },
+  "lf-chemistry-0019": {
+   "text": "d6b3cd854cfaa57b28b56cf93f6f97017c3a982512f180d2c31207feca80990e",
+   "revision": "1362725610",
+   "article": "55acbec5a7d2e6a0f46f3db6727f771bb831120988cee0a96081a685c3e964ea",
+   "source": "495bbff513538fa826b55d33e1902a88c391646d2b06bc4953fda5f3bd862d6a",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-chemistry-0020": {
+   "text": "6852cee219170613fe14d74c8da212e3124bfefe0858ea6670d7d5c056254901",
+   "revision": "1390403869",
+   "article": "94cc8a8351434fd5ed07416f685e993843b3e0c2c05f3b671fe4f05a0dd938c3",
+   "source": "d47e2f1ead034937cb2ca6fe43cafc025617b589940d2453dbed6c6479410f20",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-earth-0117": {
+   "text": "bbae51eca59fdead961e65de30e2fc0c42732bfeb091063f0fc9750f8fbc015e",
+   "revision": "1374644340",
+   "article": "9f335cbb6d18922c71834974f7c36e9c8127ace43272879d67ed1cc1f6a64647",
+   "source": "25891c9483a298dab6ee8e9799926a29f730d768b6277678b79e279a4615b540",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-earth-0118": {
+   "text": "ca3f16ed1fd7a6d27aaf53d59ca83d87b05657501b3972d0cb697b7bb85e9996",
+   "revision": "1393308109",
+   "article": "8d2de4e84fda4417f2b4bc2d62748152bce7483ae43b6528c95f0c51d31d577a",
+   "source": "8aad9a8bdac5dd1745cff5aa7af1c47b28dea77fa07b7da1f7d1b76e308184ae",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-geography-0030": {
+   "text": "152db82c1995c3ca7f602892bbb709a64c160c076d55cb372514cfc00783e2fd",
+   "revision": "1383861335",
+   "article": "3a7097f747adfe8d380982a739cc14c58900bbc1c6d2d4b0f6680fea943cbbe3",
+   "source": "65ab53f25dfc5c873e5b337caf08549e0253e6c6cc791236332e0d5d4ada0afa",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-history-0151": {
+   "text": "207a2633f293e937772f8e358c2dfa6110a64335f547c951df6848cfbee1734a",
+   "revision": "1379903616",
+   "article": "f1cb3bb4ab83ccc03083b3e797c0d465bb860e9d1d29190c87d43df3f8e8db02",
+   "source": "4ef070c0dc7b4d50830ed435355a2dda7ff4142c896c5b0b25176601cf1dc177",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "two",
+     "quote": "this to a degree. Authenticity The two large Jelling Mounds have retained their"
+    }
+   ]
+  },
+  "lf-history-0152": {
+   "text": "b262d37d31419bc1ec3725d34b325f7ba3a64b70083b96c8064090ed3c8e610c",
+   "revision": "1391198836",
+   "article": "4e4bbafcc4a94cf8436f34371a8bbbe326e16289cf1e2575fc31e57f11efb91f",
+   "source": "023a12278488259fb4f55b48c107eba82dffeaa8ac89fa5b3bab1e4cf80f10e9",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-language-0010": {
+   "text": "82b362bfbc8790347d2390c87e545436b872f0ca96652941531d11161faf5258",
+   "revision": "1386065468",
+   "article": "a494991bdb9856b45ccdd283fb2036627eb397961633c85be60881282610291d",
+   "source": "06970668d9608ddfadf171a04e5d920f9e27bc4bab4cc38233a5e9ae0bbf0e83",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-language-0011": {
+   "text": "f190b183a479c6750f85ed28cb1b67bb5aa973c690926caa6a1f7e5d2a1edfb6",
+   "revision": "1390056200",
+   "article": "d2f887135f5bbb98decc6c69bc2675ed093dd6aa394c99248cf1d3c5b726603d",
+   "source": "4ef070c0dc7b4d50830ed435355a2dda7ff4142c896c5b0b25176601cf1dc177",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-language-0012": {
+   "text": "dd896ed9f9e4be6415209c8ae29dbea13c73d9f19d183e1997a2378c6d5570e2",
+   "revision": "1393195375",
+   "article": "c2d005323634bbe789e18de265ac5b31cf4442bf8e02b664405ecca4b2a9e86a",
+   "source": "25891c9483a298dab6ee8e9799926a29f730d768b6277678b79e279a4615b540",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-language-0013": {
+   "text": "0dd4b732d8595383546b3f338e117eb3b2dde748e35ee58963841c1aad223864",
+   "revision": "1391919924",
+   "article": "ddee709ed59c13a1bfaf4f55d5772c0d85ec7e67afa88db8b35eee7669465b48",
+   "source": "2816cfaf239c9f3c236b1657917a846f8402ca32f6db301ac2c32a00acb632ee",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-language-0014": {
+   "text": "d17fd64f96910aee585742f9fd11e7c200d39228b5e9cd7334f04d43288b24dd",
+   "revision": "1393286869",
+   "article": "039a59691b935ef2a50b75d3a967ccc80535d628b5e75546395e1cea999b226e",
+   "source": "2816cfaf239c9f3c236b1657917a846f8402ca32f6db301ac2c32a00acb632ee",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-numbers-0004": {
+   "text": "b46da97d2c1491767d0a09aa4880cc11b6930d4ba6be2b491b8b953815d64e23",
+   "revision": "1375131099",
+   "article": "7382208e0eda6efc78cc60bb2a2930a2fdf365e2c40585c7cae42497c3a74680",
+   "source": "f7b1feda512306222e1ebbe08e20e06ac3285ff64c0644a1439ad1e55f2976fa",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "86,400",
+     "quote": "Maryland. Strictly speaking, a day lasts 86,400 seconds. That is the case, according"
+    },
+    {
+     "in": "2015",
+     "quote": "about this is expected until late 2015 at the earliest, by the International"
+    },
+    {
+     "in": "86,400.002",
+     "quote": "Earth to rotate – is about 86,400.002 seconds long. That’s because Earth’s rotation"
+    },
+    {
+     "in": "1820",
+     "quote": "86,400 seconds long since the year 1820 or so. This difference of 2"
+    }
+   ]
+  },
+  "lf-physics-0033": {
+   "text": "31d947e9f59f7d8ed0e034251a7be605b720b9946d8f467cf1b8fd5788896eb9",
+   "revision": "1393161382",
+   "article": "63b1fd3ffa1a25b2ee25067a5d9076071ff1b8f12eacce8a053e3e286d53ab3d",
+   "source": "fa174b9e1df80bef43725bd03a3935a17ed2bb5308c03315e49b0b2dacdeeb74",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "10",
+     "quote": "of perceived loudness and represents a ten-fold increase in sound level (Crocker, 1997)."
+    },
+    {
+     "in": "70",
+     "quote": "sound of one vacuum cleaner measures 70 dB, 80 dB would be the"
+    },
+    {
+     "in": "80",
+     "quote": "one vacuum cleaner measures 70 dB, 80 dB would be the equivalent of"
+    },
+    {
+     "in": "ten",
+     "quote": "of perceived loudness and represents a ten-fold increase in sound level (Crocker, 1997)."
+    },
+    {
+     "in": "ten",
+     "quote": "of perceived loudness and represents a ten-fold increase in sound level (Crocker, 1997)."
+    }
+   ]
+  },
+  "lf-physics-0034": {
+   "text": "a7a6fd58e7bb6c1b26a1a63911e57a5939ee3a82a22584ea0eb0e7d002a18990",
+   "revision": "1379149022",
+   "article": "24ebcfcec5104a3a6285ea793b179f3b0716b3286dbde63d099bf2659f1b035d",
+   "source": "fa174b9e1df80bef43725bd03a3935a17ed2bb5308c03315e49b0b2dacdeeb74",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "10",
+     "quote": "Source 0 Threshold of human hearing 10 Volcano crater (Haleakala National Park) 20"
+    },
+    {
+     "in": "50",
+     "quote": "a typical suburban area fluctuates between 50 and 60 dBA, the crater of"
+    },
+    {
+     "in": "60",
+     "quote": "suburban area fluctuates between 50 and 60 dBA, the crater of Haleakala National"
+    }
+   ]
+  },
+  "lf-physics-0035": {
+   "text": "42d1ddef1046c56a246acdf5ee8bce18b1f3dd9a94901402d7f0a9a0ecba6f9e",
+   "revision": "1389769939",
+   "article": "3c4100e82975d75e47cbd21c42190bcb1606a0ed20cfad4cdd0a455698b8ffbb",
+   "source": "e46dfadfa2bc9d4915284cb11e185780409d871f32a78aefba84126d9e84463d",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-physics-0036": {
+   "text": "d0503903d4da7d6b7960271e15fcbd57adc1f74aaf94e8468841211b773b324b",
+   "revision": "1392881987",
+   "article": "7c58bed05f71e7c1650056de794ea0e1cb0c0280442032eab55972c6972bcf01",
+   "source": "e46dfadfa2bc9d4915284cb11e185780409d871f32a78aefba84126d9e84463d",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-space-0108": {
+   "text": "500801bf5feaf568123c1f7a85db5a6afc34cbc416f556ccccdb1d12f8ce5c31",
+   "revision": "1392891518",
+   "article": "d18f8543a71a083721233b85a815c7f72bab5f8ac97014c594ffb301755abdc7",
+   "source": "f7b1feda512306222e1ebbe08e20e06ac3285ff64c0644a1439ad1e55f2976fa",
+   "shared8": 0,
+   "numbers": []
+  }
+ }
+}

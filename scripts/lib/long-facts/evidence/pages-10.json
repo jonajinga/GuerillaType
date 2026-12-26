@@ -1,0 +1,199 @@
+{
+ "batch": "pages-10",
+ "facts": {
+  "lf-arts-0078": {
+   "text": "0c36537944caabc1435ebdb006bb318cf4013b74fa5f75622bc37110d4f48d2e",
+   "revision": "1366154763",
+   "article": "7d08f6005f818a7e6a8f1e4193c4c96116ceb72d0dc9f1dd26b6d49643f890fd",
+   "source": "4c3d098b00e210d5174b77be6b5fdbc75dcb589f5ac853c9858bfe8bb42a8e13",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-arts-0079": {
+   "text": "5304d4d0f19b585ae5b147c1de15e6f1ad399d3bf6cca96a63800a851646d0a4",
+   "revision": "1381313477",
+   "article": "44cf4096a80d71ca1b18dee06091f428ae3074a4e24da2dcc5346ace0124d920",
+   "source": "4c3d098b00e210d5174b77be6b5fdbc75dcb589f5ac853c9858bfe8bb42a8e13",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-arts-0080": {
+   "text": "89c97caf8cefd7f5582fe57e7668b64437bbac25f054104fc8ccd1c1ba08713d",
+   "revision": "1385903569",
+   "article": "fb26e9d0d562c346a35a3022eecc8df56d4f5c90922b2c7ab6984ab3abec5e45",
+   "source": "a1ae47da7ce3bfdd6a9dfceb4e33ccc9c6f39b1adf11581ca8ab5d42ce4ef9be",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-arts-0081": {
+   "text": "3bb7c6a5e47c613338975fb3b2f0cc871b4d6b98f350d935bda1371f0911a208",
+   "revision": "1388196236",
+   "article": "7150304ddfdf41366891e1e7d43bdfea2abce81e58c6bc0013d0aec5afc5aecb",
+   "source": "45cc12454817d7fe944917b0bd794aa0fdc487e9f17ffaa588698a1d275e9c53",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-arts-0082": {
+   "text": "65267daa02cbbd9201219ddac5b361485dcaef8ce36e8f79ec8a0dcf043957e3",
+   "revision": "1392824806",
+   "article": "cfa098d412bf5723e73c6a444f128189bf4383a6d99ef220cfa532efb06d9835",
+   "source": "75bf9d2af9cc524e5acb98d79ff6fe2479283d446ff72d67a0d03769eaff490b",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-arts-0083": {
+   "text": "f8aa9a4da58e9ad258da5230a4c29a6a701ced11591e000c99af6eb39279cf06",
+   "revision": "1392730846",
+   "article": "249a6336f3f0939cb6bb7dd8c31e0811b4e5fa6214b92232829280952ad37270",
+   "source": "81384bffb03681b1c4ecd082cecc8013a31efe4b0f2bc3e3dc76a038b422bc55",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-earth-0119": {
+   "text": "aee0e540b2efbc7ef8d296fe8880a33f03db73ee54d40ce2ede780d9d1db538e",
+   "revision": "1390363340",
+   "article": "0093be7f0be382642e4d0fa829dfa843a4732586585fe82314603a3b386cc6e2",
+   "source": "75bf9d2af9cc524e5acb98d79ff6fe2479283d446ff72d67a0d03769eaff490b",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "2008",
+     "quote": "during the disastrous flood of October 2008. Authenticity (2011) Shibam bears witness to"
+    }
+   ]
+  },
+  "lf-geography-0031": {
+   "text": "bac672ff65c9889e9360be13ae2105a8972dda6cbee074dcc792293546601c93",
+   "revision": "1392628425",
+   "article": "8380ad4881cb666bd6b64eb4034a51b5a89244b94042163fbbb57251149e6734",
+   "source": "81384bffb03681b1c4ecd082cecc8013a31efe4b0f2bc3e3dc76a038b422bc55",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-geography-0032": {
+   "text": "bdfb3d716a0198cbb45a11c4321986f4c90c1264684e6374ac9809e558c9c8b5",
+   "revision": "1366206253",
+   "article": "1c2ea7ceab574a22a8f68b4f4ee65d0d9b17efc17fa96841e8de2573249b30de",
+   "source": "abd4786a2b3b0622576ad5b6fec5accf5bcc92fbe4f66f397b2b14ca53c361d4",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "2010",
+     "quote": "construction of a cultural weir in 2010, following extensive draining of the lake"
+    }
+   ]
+  },
+  "lf-history-0153": {
+   "text": "0f0a91ce2e765eefeecf71363efc8cf2b6d0c8d750db20b242f0b694d5a1b25a",
+   "revision": "1386778895",
+   "article": "01f7dd43d1c01e385fe1c83dc24087c904a5c20c1f483e8c9fa92a8a1aaba4ea",
+   "source": "a1ae47da7ce3bfdd6a9dfceb4e33ccc9c6f39b1adf11581ca8ab5d42ce4ef9be",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-history-0154": {
+   "text": "d719125402ad8526eb4871d875b43f1a08da551edaf1ba9536543605ff7396a9",
+   "revision": "1389963625",
+   "article": "a7600eecbe033af1da22dfec7fe4c26eef572aec89eae792dac513cbf73a589a",
+   "source": "2718a242af67211273963187dc9df6c57a955f20a0fdf877d521fd19cd8070a0",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "2,000",
+     "quote": "shell mounds built up over a 2,000 year-long cultural process have formed a"
+    }
+   ]
+  },
+  "lf-history-0155": {
+   "text": "6918f5ec909da6d6dba72fa456ba4117982ff09cf4cb986a3196d41cbd7201d7",
+   "revision": "1388152759",
+   "article": "b7c6e304e6f89776b01b962597052f5d6803ba3a1a47e0bc273815ca68dd3e12",
+   "source": "2718a242af67211273963187dc9df6c57a955f20a0fdf877d521fd19cd8070a0",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-history-0156": {
+   "text": "877a1f23f2bc8a0521f12ddef81c7c317bb156bfcc8e0a9a7a956dbba73a238f",
+   "revision": "1390074655",
+   "article": "d3eccac65495e9f6afe07083b993aade5c798dc80acb210ffc31a658eec93071",
+   "source": "06455639a2a9962a9e24540868ae762d23fa500b8951eb5c5369bd06a847bd2e",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-history-0157": {
+   "text": "22005fe71319970af24d252461def259c745f63aaa7f11ec892cb07e777f6c52",
+   "revision": "1374484438",
+   "article": "f608512062ae70dd2e90880af1a8de9922aa9c55b0e8fc3eafb8eb106857cd92",
+   "source": "fd850312b1e02ac525ce7bdd63e4564d8dd76bcd3761741ac4fbd2cdc75a14db",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-history-0158": {
+   "text": "5ca0b52af52d83552cd8d4367440edd37c349a81e770a63c5fb3d711ff4d2412",
+   "revision": "1390389337",
+   "article": "7617ff080e0391caa39c35f28b80f57091e33bb1c02f128752711f38b9538098",
+   "source": "ceaad7162ec44ee6c488148124c27a8a1a852d6073e1d1a1d7e4adac3bf05ab0",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "55",
+     "quote": "workers who arrived from more than 55 nations. Criterion (iv): The ensemble of"
+    }
+   ]
+  },
+  "lf-history-0159": {
+   "text": "3054ca246f4ed06f614e8ef4643efb92993a0601470562fe0beb19bbeae5d684",
+   "revision": "1366154781",
+   "article": "aac01c0000250feaff4630e3e969bf21427fd5a470b6cdbb97621d1826061023",
+   "source": "295c62f69befb7c887e793d560fb13a9aba7d82df772923e4202fb4d1045e43b",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "7,000",
+     "quote": "from mounds on wetland margins around 7,000-6,400 years ago to drainage of the"
+    },
+    {
+     "in": "6,400",
+     "quote": "from mounds on wetland margins around 7,000-6,400 years ago to drainage of the"
+    }
+   ]
+  },
+  "lf-history-0160": {
+   "text": "7ca8fe4277973a683a96015b1eec10fed2d4c472a9ba168e46898fd0ffbeabd1",
+   "revision": "1385218307",
+   "article": "8c31acf33a3e50f6b5a9faefe71c13a0afe4be83c5cd8b1f0cbc9718e9c1f125",
+   "source": "958b6a3257daa6a5f1fac701bac69bf07699aaaf5d8d6989c67934d225e82aef",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-history-0161": {
+   "text": "56ea8aa0956a56c0d19a571ba171e420e04a54a90505ff1a24d1e150eda4cd96",
+   "revision": "1357961716",
+   "article": "854d762abcd44e07c372c8e02e8d444ff63d2029fb9fb715fbde6d5ca5cbf1ad",
+   "source": "958b6a3257daa6a5f1fac701bac69bf07699aaaf5d8d6989c67934d225e82aef",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-inventions-0097": {
+   "text": "375ba00b7f26e05a476e39649430d233af038f6edcfad76a6e6c0e60b00afd4d",
+   "revision": "1369620133",
+   "article": "65717c25e8f4f97188eb825a3a9234395034bdaf736e665e16315fbbe008efe2",
+   "source": "fd850312b1e02ac525ce7bdd63e4564d8dd76bcd3761741ac4fbd2cdc75a14db",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-inventions-0098": {
+   "text": "061c9966afa9e835051050224bcdf9f66c583420828f6b35a13e3bc424ef3917",
+   "revision": "1391440272",
+   "article": "3c0738a27ff5d17792dceda841ad853113214d1d848447f5cc3559aa8dc92b08",
+   "source": "abd4786a2b3b0622576ad5b6fec5accf5bcc92fbe4f66f397b2b14ca53c361d4",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "6,600",
+     "quote": "Over a period of at least 6,600 years the Gunditjmara created, manipulated and"
+    }
+   ]
+  }
+ }
+}

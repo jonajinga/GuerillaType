@@ -17,7 +17,7 @@ Topics are `space animals plants fossils earth oceans physics chemistry numbers 
 
 ## The rules for each fact
 
-- **Would somebody tell it to a friend at supper?** A fact earns its place when a reader looks up from it. Look for the person, the cause, the odd turn, the thing that works in a way nobody would guess: the emperor's order that closed the theater, the one clock that drives the planets, the shell heaps that became islands. A list of measures, plans, kinds, or counts makes a flat fact, and is left out however true it is.
+- **Would somebody tell it to a friend at supper?** A fact earns its place when a reader looks up from it. Look for the person, the cause, the odd turn, the thing that works in a way nobody would guess: the emperor's order that closed the theater, the one clock that drives the planets, the shell heaps that became islands. A list of measures, plans, kinds, or counts makes a flat fact, and is left out however true it is. The test asks for interest, not for oddity alone: a plain, large fact (how far, how old, why it is so) that changes how a person sees a thing passes it too.
 - From the page alone. Every statement, number, name, date and cause must be there. Nothing from memory, however sure you are. "First", "only", "most", "because", "so that" and "never" are claims: use one only if the page makes it, and never otherwise. Keep the page's hedges ("is thought to"). Do not add small coloring words the page lacks.
 - One subject. The other sentences say only what makes that point worth knowing: how it works, why it happened, what it was for, what came of it. No list of separate facts. No closing moral or summary.
 - 2 to 4 sentences, 40 to 100 words, 200 to 550 characters (aim at 260 to 480).
