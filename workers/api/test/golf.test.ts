@@ -151,16 +151,31 @@ describe("a golf match by a link", () => {
 });
 
 describe("the people in it", () => {
-  it("asks a friend, and nobody who is not one or has duels turned off", async () => {
+  it("asks a friend once, and nobody who is not one or has duels turned off", async () => {
     const a = await signIn(), b = await signIn(), c = await signIn();
-    await befriend(a, b);
-    const m = await make(a.h, { friend: b.u.handle });
+    await befriend(a, b); await befriend(b, c);
+    const m = await make(a.h), ask = (h: H, friend: string) => post(`/golf/${m.code}/ask`, h, { friend });
+    for (let i = 0; i < 2; i++) expect((await ask(a.h, b.u.handle)).body).toEqual({ asked: true });
     expect(await notices(b.h)).toEqual([expect.objectContaining({ kind: "golf_ask", from: a.u.handle, golf: m.code })]);
-    expect((await post("/golf", a.h, { friend: c.u.handle })).body.error).toBe("not_friend");
-    expect((await post("/golf", a.h, { friend: a.u.handle })).body.error).toBe("not_friend");
-    expect((await post("/golf", anonHeaders(), { friend: b.u.handle })).status).toBe(401);
-    await call("PUT", "/inbox/prefs", b.h, { duels: false });
-    expect((await post("/golf", a.h, { friend: b.u.handle })).body.error).toBe("off");
+    expect((await ask(a.h, c.u.handle)).body.error).toBe("not_friend");
+    expect((await ask(a.h, a.u.handle)).body.error).toBe("not_friend");
+    expect((await ask(anonHeaders(), b.u.handle)).status).toBe(401);
+    /* Only somebody in it may ask: b is, once they have begun. */
+    expect((await ask(b.h, c.u.handle)).status).toBe(404);
+    await post(`/golf/${m.code}/start`, b.h);
+    expect((await ask(b.h, c.u.handle)).body).toEqual({ asked: true });
+    await call("PUT", "/inbox/prefs", a.h, { duels: false });
+    expect((await ask(b.h, a.u.handle)).body.error).toBe("off");
+  });
+
+  it("lists a person's own matches, and those they have a round in", async () => {
+    const a = await signIn(), b = await signIn();
+    const m = await make(a.h);
+    await play(b, m.code);
+    const list = async (h: H) => (await (await call("GET", "/golf", h)).json<any>()).matches;
+    expect(await list(a.h)).toEqual([{ code: m.code, endsAt: m.endsAt, open: true, done: false, others: [b.u.handle], played: 1 }]);
+    expect(await list(b.h)).toEqual([{ code: m.code, endsAt: m.endsAt, open: true, done: true, others: [], played: 1 }]);
+    expect((await call("GET", "/golf", anonHeaders())).status).toBe(401);
   });
 
   it("tells the maker, and whoever played before, once for each round", async () => {

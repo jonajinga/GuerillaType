@@ -1,6 +1,6 @@
 import { HttpError, assertTrustedOrigin, json } from "../http.js";
-import { authenticate } from "../auth/session.js";
-import { b64url } from "../crypto.js";
+import { authenticate, requireUser } from "../auth/session.js";
+import { b64url, nowIso } from "../crypto.js";
 import { generateHandle } from "../auth/handle.js";
 import { NO_STORE, limitClient, limitUser, readJsonObject, servedPicture, userIdByHandle } from "../social/common.js";
 import { areFriends, blockedEitherWay, prefsOf, putNotice } from "../social/inbox.js";
@@ -23,11 +23,14 @@ import type { Env } from "../env.js";
    plays them once, in their own time, within seven days, and the fewest
    strokes win. Its address is /d/<code>, as a race's is (live/codes.ts).
 
-     POST /golf { friend?, again?, check? } -> { code, endsAt, token?, handle? }
-       Makes a match. `friend` is a friend's codename: they are told.
-       `again` is the code of a match the maker has finished: everybody
-       with an account who finished it too is told. Signed out, the visit
-       is given a codename and a token.
+     POST /golf { again?, check? } -> { code, endsAt, token?, handle? }
+       Makes a match. `again` is the code of a match the maker has
+       finished: everybody with an account who finished it too is told.
+       Signed out, the visit is given a codename and a token.
+     GET /golf -> { matches: [{ code, endsAt, open, done, others, played }] }
+       The ones an account made or has a round in, the newest first.
+     POST /golf/<code>/ask { friend } -> { asked }
+       Tells a friend of a match the person made or has a round in.
      POST /golf/<code>/start { token?, note?, check? }
          -> { seed, begunAt, others, token?, handle?, note? }
        The one round a person has in it. Asked again, it is the same round,
@@ -58,6 +61,7 @@ export const DAYS = 7;
 export const MOST = 4;
 export const OPEN_LIMIT = 10;
 export const KEPT_DAYS = 30;
+const LISTED = 10;
 const DAY_MS = 86_400_000;
 const MAX_BODY = 96 * 1024;
 export const MAKE_RULE: VisitRule = { kind: "golf_make", free: 10, most: 60, again: "press Make again", refusal: "No more matches can be made from this network today without an account. Sign in to make one." };
@@ -159,14 +163,8 @@ async function make(request: Request, env: Env, ctx: ExecutionContext): Promise<
       if (!rounds.some((r) => r.who === user.id && r.in_at)) throw gone();
       from = m.code;
       for (const r of rounds) if (r.user_id && r.user_id !== user.id && r.in_at && !r.hidden && (await prefsOf(env, r.user_id)).duels) tell.push(r.user_id);
-    } else if (body.friend !== undefined) {
-      const to = typeof body.friend === "string" ? await userIdByHandle(env, body.friend) : null;
-      if (!to || to === user.id || !(await areFriends(env, user.id, to)) || (await blockedEitherWay(env, user.id, to))) throw new HttpError(404, "not_friend", "You can ask only a friend.");
-      if (!(await prefsOf(env, to)).duels) throw new HttpError(409, "off", "They have duels turned off.");
-      tell = [to];
     }
   } else {
-    if (body.friend !== undefined) throw new HttpError(401, "unauthorized", "Sign in to ask a friend.");
     await spendVisit(env, request, MAKE_RULE, body.check);
   }
   const seed = crypto.getRandomValues(new Uint32Array(1))[0]!;
@@ -182,10 +180,46 @@ async function make(request: Request, env: Env, ctx: ExecutionContext): Promise<
       if (!/UNIQUE/i.test(String((e as Error)?.message || e))) throw e;
       continue;
     }
-    for (const to of tell) await putNotice(env, to, user!.id, "golf_ask", { handle: user!.handle, ...(from ? { again: true } : {}) }, code);
+    for (const to of tell) await putNotice(env, to, user!.id, "golf_ask", { handle: user!.handle, again: true }, code);
     return json({ code, endsAt: ends, ...(visit ? { token: await signGuest(env, visit.g), handle: visit.g.h } : {}) }, request, env, { headers: NO_STORE });
   }
   throw new HttpError(503, "busy", "A match could not be made just now. Try again.");
+}
+
+/* GET /golf */
+async function mine(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const { user } = await requireUser(request, env, ctx);
+  await limitUser(env, user.id);
+  const list = await env.DB.prepare(
+    `SELECT p.code, p.ends_at, r.in_at, (SELECT COUNT(*) FROM golf_rounds x WHERE x.code = p.code AND x.in_at IS NOT NULL) AS played,
+            (SELECT GROUP_CONCAT(COALESCE(u.handle, o.handle)) FROM golf_rounds o LEFT JOIN users u ON u.id = o.user_id WHERE o.code = p.code AND o.who != ?1
+               AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.user_id = ?1 AND b.blocked_id = o.user_id) OR (b.user_id = o.user_id AND b.blocked_id = ?1))) AS others
+       FROM play_codes p JOIN golf_matches m ON m.code = p.code LEFT JOIN golf_rounds r ON r.code = p.code AND r.who = ?1
+      WHERE p.maker_id = ?1 OR r.who IS NOT NULL ORDER BY p.created_at DESC LIMIT ${LISTED}`,
+  ).bind(user.id).all<{ code: string; ends_at: string; in_at: string | null; played: number; others: string | null }>();
+  const now = nowIso();
+  return json({
+    matches: (list.results ?? []).map((r) => ({ code: r.code, endsAt: r.ends_at, open: r.ends_at > now, done: r.in_at !== null, others: r.others ? r.others.split(",") : [], played: r.played })),
+  }, request, env, { headers: NO_STORE });
+}
+
+/* POST /golf/<code>/ask */
+async function ask(request: Request, env: Env, ctx: ExecutionContext, raw: string): Promise<Response> {
+  const { user } = await requireUser(request, env, ctx);
+  await limitUser(env, user.id);
+  const body = await readJsonObject(request, 1024, "That is too much to send.");
+  const m = await matchFor(env, raw, user.id);
+  if (Date.parse(m.ends_at) <= Date.now()) throw ended();
+  const rounds = await roundsOf(env, m.code, user.id);
+  if (m.maker_id !== user.id && !rounds.some((r) => r.who === user.id)) throw gone();
+  if (rounds.length >= MOST) throw full();
+  const to = typeof body.friend === "string" ? await userIdByHandle(env, body.friend) : null;
+  if (!to || to === user.id || !(await areFriends(env, user.id, to)) || (await blockedEitherWay(env, user.id, to))) throw new HttpError(404, "not_friend", "You can ask only a friend.");
+  if (!(await prefsOf(env, to)).duels) throw new HttpError(409, "off", "They have duels turned off.");
+  /* Asked once for each match, however often it is pressed. */
+  const had = await env.DB.prepare(`SELECT 1 FROM notices WHERE user_id = ? AND kind = 'golf_ask' AND ref = ?`).bind(to, m.code).first();
+  if (!had) await putNotice(env, to, user.id, "golf_ask", { handle: user.handle }, m.code);
+  return json({ asked: true }, request, env, { headers: NO_STORE });
 }
 
 /* POST /golf/<code>/start */
@@ -320,11 +354,14 @@ KINDS.golf = async (env: Env, row: CodeRow, viewerId: string | null) => {
 
 export async function route(request: Request, env: Env, ctx: ExecutionContext, pathname: string): Promise<Response | null> {
   const parts = pathname.split("/").filter(Boolean);
-  if (parts[0] !== "golf" || request.method !== "POST" || parts.length > 3 || parts.length === 2) return null;
+  if (parts[0] !== "golf" || parts.length > 3 || parts.length === 2) return null;
+  if (request.method === "GET" && parts.length === 1) return mine(request, env, ctx);
+  if (request.method !== "POST") return null;
   assertTrustedOrigin(request, env);
   if (parts.length === 1) return make(request, env, ctx);
   const code = decodeURIComponent(parts[1]!);
   switch (parts[2]) {
+    case "ask": return ask(request, env, ctx, code);
     case "start": return start(request, env, ctx, code);
     case "card": return card(request, env, ctx, code);
     case "see": return see(request, env, code);
