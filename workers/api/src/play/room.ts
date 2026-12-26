@@ -109,6 +109,9 @@ export class GameRoom extends SeatRoom {
   /* ---- what everyone is told ---- */
   private async tell(ws: WebSocket, att: Att, seats = this.seats()) {
     const i = this.i!;
+    /* How the seats' people look, just before the room it is about. */
+    const list = this.looks(seats);
+    if (list.length) this.to(ws, { t: "look", list });
     this.to(ws, {
       t: "room", game: i.game, size: i.size, state: i.state, maker: seats.find((s) => s.key === i.maker)?.n ?? -1,
       you: { n: att.n, token: await this.token(att.key) },
