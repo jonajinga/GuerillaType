@@ -232,6 +232,7 @@
     "open-duels": "node scripts/check-open-duels.mjs",
     "daily-duel": "node scripts/check-daily-duel.mjs",
     "live": "node scripts/check-live.mjs",
+    "asking": "node scripts/check-asking.mjs",
     "racer-marks": "node scripts/check-racer-marks.mjs",
     "race-chart": "node scripts/check-race-chart.mjs",
     "chart": "node scripts/check-chart.mjs",

@@ -154,7 +154,7 @@ const ACCOUNTS_ONLY = ["together-music", "sync-e2e", "account-card", "public-pro
 /* And mode-switch (December 22, 2026): both halves switch a test every way
    and type at once; the accounts-on half also starts the Worker, signs in,
    and does it with the account's settings on their way. */
-const LANE_BOTH = ["you-picture", "messages", "board", "votes", "first-second", "live", "mode-switch"];
+const LANE_BOTH = ["you-picture", "messages", "board", "votes", "first-second", "live", "asking", "mode-switch"];
 /* Run against both builds: their sentences differ with accounts on, or
    (bottom-bar, signin-button, nav-scroll, keyboard-paths) the header
    and the bar hold Compete with accounts on; calm keeps a ceiling for

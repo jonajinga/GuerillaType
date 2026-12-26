@@ -2,6 +2,14 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: asking a person to race (2026-12-26)
+
+- An ask to race shows as one line at the top of the page the asked person is on (`social/ask-line.js`, loaded by `main.js` signed in): the inbox's sentence, Join, and Not now. A polite status, never focused; never during a run, never in a child's place, and not on the Race page, the page behind a race's link, or the Inbox, which show an ask themselves. One line at a time, one from a person in ten minutes, and Not now kept an hour, all in the browser.
+- To see an ask while the asker still waits, a signed-in tab in view asks `GET /inbox/count` about twice a minute and once when a run ends, and nothing during a run or out of view. The privacy page said at most once every two minutes, and says the new rate; its clause on a daily limit for a person who is not a friend, untrue since December 16, is gone.
+- Not now tells the asker: `POST /live/race/<code>/decline`, for the one who holds the ask alone, once; the room sends `no` with their name (`live/messages.js`, a new server message, which an older page drops), and the lobby reads "<name> cannot race now." The same sentence stands when a minute passes and the person has not come, so the asker never learns which it was.
+- Race beside a friend who is online, in the list of friends; and an ask in the inbox older than ten minutes offers Race in the place of Join, while its asker is online.
+- A new switch, Tell me when someone asks me to race (`raceAskLine`, on), in Settings under Account. A new gate, `npm run asking`.
+
 ## Release 1069: the text before the keys (2026-12-26)
 
 - Release 1039 drew the site's keys in the first paint with the text, and the text waited for them. On a phone slowed four times, on a line of 3.2 Mbit/s with 100 ms of delay, pages compressed as the site sends them, the middle of 15 rounds by turns: the text of a test came at 781 ms, from 728 before that release. It now comes at 748, a lesson's at 774 (from 810, and 754 before), and a book page's at 862 (from 912, and 840 before).
