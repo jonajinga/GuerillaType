@@ -122,6 +122,13 @@ export function placeOf(c, ms) {
   return Math.max(0, LIGHT * (1 - (ms - c.ring) / (c.home - c.ring)));
 }
 
+/* How far out a creature may be and already be anyone's: at the ring, and
+   a little before it, so that one whose body stands on the line is never
+   dim there and plain a step later. The room and the page judge by this
+   one measure. */
+export const REACH = LIGHT + 0.05;
+export const inReach = (c, ms) => ms >= c.born && placeOf(c, ms) <= REACH;
+
 /* When the game scatters a creature of a seat it plays, in ms from the
    wave's start. Most go among the trees and a few in the light, where a
    person may be quicker and take it for them. The game loses no log of
@@ -158,23 +165,31 @@ export function shares(a, b) {
   const over = (a0, a1, b0, b1) => a0 < b1 && b0 < a1, end = (c) => c.home + SETTLE_MS;
   return a.seat === b.seat ? over(a.born, end(a), b.born, end(b)) : over(a.ring - 300, end(a), b.born, end(b)) || over(b.ring - 300, end(b), a.born, end(a));
 }
+/* Whether two creatures are ever out in the wood at one moment. */
+export const together = (a, b) => a.wave === b.wave && a.born < b.home + SETTLE_MS && b.born < a.home + SETTLE_MS;
 /* A word for every creature, the same in every browser: `words` is the
    common English list. No two creatures that one person could have to
    type at one moment begin with the same letter, where the letters allow
    it, and none begins with the flare's. Where they do not, the key takes
-   the one nearer the fire. */
+   the seat's own first and then the one nearer the fire; and even then no
+   word is in the wood twice at once, and none begins another that the
+   same hand could be sent to ("the" and "then"). */
 export function wordsFor(seed, night, words) {
   const pools = new Map(), out = [];
   const pool = (min, max) => { const k = `${min}-${max}`; if (!pools.has(k)) pools.set(k, words.filter((w) => /^[a-z]+$/.test(w) && w.length >= min && w.length <= max)); return pools.get(k); };
   for (const c of night.list) {
-    const near = night.list.filter((o) => o.i < c.i && shares(o, c)).map((o) => out[o.i][0]), list = pool(c.min, c.max);
-    const recent = out.slice(Math.max(0, c.i - 30));
-    const fits = (w) => w[0] !== FLARE[0] && !near.includes(w[0]) && !recent.includes(w);
+    const shared = night.list.filter((o) => o.i < c.i && shares(o, c)).map((o) => out[o.i]), near = shared.map((w) => w[0]), list = pool(c.min, c.max);
+    const recent = out.slice(Math.max(0, c.i - 30)), there = night.list.filter((o) => o.i < c.i && together(o, c)).map((o) => out[o.i]);
+    const begins = (w) => shared.some((x) => x.startsWith(w) || w.startsWith(x));
+    const fits = (w) => w[0] !== FLARE[0] && !near.includes(w[0]) && !recent.includes(w) && !there.includes(w);
+    /* Where the first letters have run out: still never a word that is in the wood, nor one that begins another this hand could have. */
+    const will = (w) => w[0] !== FLARE[0] && !there.includes(w) && !begins(w);
     let word = "";
     /* Drawn; then, in a crowded wood, the first that fits from a drawn place on; and at the worst, any that is not the flare's. */
     for (let n = 0; n < 40 && list.length && !word; n++) { const w = list[Math.floor(draw(seed, 53, c.i, n) * list.length)]; if (fits(w)) word = w; }
     for (let n = 0, at = Math.floor(draw(seed, 53, c.i, 99) * list.length); n < list.length && !word; n++) { const w = list[(at + n) % list.length]; if (fits(w)) word = w; }
-    if (!word) word = list.find((w) => w[0] !== FLARE[0]) || "";
+    for (let n = 0, at = Math.floor(draw(seed, 53, c.i, 98) * list.length); n < list.length && !word; n++) { const w = list[(at + n) % list.length]; if (will(w)) word = w; }
+    if (!word) word = list.find((w) => w[0] !== FLARE[0] && !there.includes(w)) || list.find((w) => w[0] !== FLARE[0]) || "";
     out.push(word || "ember");
   }
   return out;
@@ -252,7 +267,7 @@ export function makeFireRoom({ seed, seats, start = 0, keysPerSec = 25, saved = 
     if (!c || i < w.lo || i >= w.hi || s.by[i] !== ALIVE) return false;
     const ms = t - s.from;
     if (ms < c.born - 300 || ms > c.home + SETTLE_MS) return false;
-    return c.seat === n || ms >= c.ring - 300;
+    return c.seat === n || inReach(c, ms);
   }
 
   return {

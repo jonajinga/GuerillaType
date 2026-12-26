@@ -19,7 +19,7 @@ import { NO_MORE, isClientMessage, isServerMessage } from "../../../src/assets/j
 import { strikeAt } from "../../../src/assets/js/games/raid-rules.js";
 import { ARRIVE_MS } from "../../../src/assets/js/games/boss-rules.js";
 import { BEAT_MS } from "../../../src/assets/js/games/tug-rules.js";
-import { makeFireRoom, fireState, layOut, wordsFor, shares, readBy, sideOf, logsFor, LEVELS, SETTLE_MS, CLAIM_MS, WAKE_MS, HOME, ALIVE, FLARED, BURNED, mostLost, LEAD_MS as LEAD_FIRE } from "../../../src/assets/js/games/fire-room-rules.js";
+import { makeFireRoom, fireState, layOut, wordsFor, shares, together, inReach, readBy, sideOf, logsFor, LEVELS, SETTLE_MS, CLAIM_MS, WAKE_MS, HOME, ALIVE, FLARED, BURNED, mostLost, LEAD_MS as LEAD_FIRE } from "../../../src/assets/js/games/fire-room-rules.js";
 
 /* Untyped: the room's own type is too deep for the checker to follow. */
 const runInDurableObject = inObject as unknown as (stub: any, fn: (room: any, st: any) => any) => Promise<any>;
@@ -430,6 +430,30 @@ describe("Keep the Fire, one fire side by side", () => {
        Every creature still has a word of its kind's length that is not the flare's. */
     expect(clashes(7, [110, 110, 110, 110])).toBeGreaterThan(0);
     expect(wordsFor(5, layOut(5, [40, 70]), words)).toEqual(wordsFor(5, layOut(5, [40, 70]), words));
+  });
+  it("with four quick seats, puts no word in the wood twice at once, and none that begins another the same hand could be sent to", () => {
+    /* A list in which every word begins a longer one ("ba", "baa", "baaa"), which is the hard case. */
+    const words = [..."abcdefghijklmnopqrstuvwxyz"].flatMap((l) => [..."aeiou"].flatMap((v) => Array.from({ length: 9 }, (_, k) => l + v.repeat(k + 1))));
+    for (const [seed, paces] of [[7, [60, 80, 100, 120]], [8, [130, 130, 130, 130]], [9, [25, 40, 110]]] as [number, number[]][]) {
+      const night = layOut(seed, paces), texts = wordsFor(seed, night, words);
+      let twice = 0, begins = 0;
+      night.list.forEach((c: any) => {
+        for (const o of night.list) {
+          if (o.i >= c.i) break;
+          if (together(o, c) && texts[o.i] === texts[c.i]) twice++;
+          if (shares(o, c) && texts[o.i] !== texts[c.i] && (texts[o.i]!.startsWith(texts[c.i]!) || texts[c.i]!.startsWith(texts[o.i]!))) begins++;
+        }
+      });
+      expect([twice, begins], paces.join()).toEqual([0, 0]);
+    }
+  });
+  it("makes another side's creature anyone's at the ring and a little before it, by one measure for the room and the page", () => {
+    const r = two(), theirs = firstOf(r, 1), from = r.s.from;
+    let at = theirs.born;
+    while (!inReach(theirs, at)) at += 10;
+    expect(at).toBeLessThan(theirs.ring);
+    expect(r.word(0, { i: theirs.i }, from + at - 20)).toBe(false);
+    expect(r.word(0, { i: theirs.i }, from + at)).toBe(true);
   });
   it("takes a word on a seat's own side, and another side's only once it is in the light, where it counts as one for others", () => {
     const r = two(), mine = firstOf(r, 0), theirs = firstOf(r, 1), from = r.s.from;

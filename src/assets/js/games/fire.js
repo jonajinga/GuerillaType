@@ -192,7 +192,7 @@ export default {
     }
     function paintPlate(c) {
       const p = plateFor(c);
-      const now = c.gnats ? c.gnats.join("") : `${c.done}|${c === s.target}|${c.text}|${c.mark || ""}`;
+      const now = c.gnats ? c.gnats.join("") : `${c.done}|${c === s.target}|${c.text}|${c.mark || ""}|${c.dim ? 1 : 0}${c.held ? 1 : 0}`;
       if (p.shown === now) return p;
       p.shown = now;
       if (c.gnats) p.el.innerHTML = c.gnats.map((g) => `<span class="gx-fire__gnat">${esc(g)}</span>`).join("");
@@ -201,6 +201,7 @@ export default {
         /* At a fire kept by several people, a word of another side, or one someone has begun, carries that seat's mark. */
         p.el.innerHTML = `${c.mark || ""}<span class="gx-fire__done">${esc(text.slice(0, c.done).join(""))}</span>${esc(text.slice(c.done).join(""))}`;
         p.el.classList.toggle("is-theirs", !!c.dim);
+        p.el.classList.toggle("is-held", !!c.held);
         if (p.mark !== (c.mark || "")) { p.mark = c.mark || ""; p.w = 0; }
         p.el.classList.toggle("is-target", c === s.target);
         if (!p.w || p.text !== c.text) { p.text = c.text; p.w = p.el.offsetWidth; p.h = p.el.offsetHeight; }
@@ -255,7 +256,7 @@ export default {
         q.p.x = q.p.x == null ? q.x : q.p.x + (q.x - q.p.x) * near;
         q.p.y = q.p.y == null ? q.y : q.p.y + (q.y - q.p.y) * near;
         q.p.el.style.transform = `translate(${(q.p.x - q.w / 2).toFixed(1)}px,${(q.p.y - q.h / 2).toFixed(1)}px)`;
-        q.p.el.classList.toggle("is-far", q.c.p > game.light() + 0.02 && q.c !== s.target);
+        q.p.el.classList.toggle("is-far", q.c.p > game.light() + (seat ? 0.05 : 0.02) && q.c !== s.target && !q.c.held);
       }
     }
 

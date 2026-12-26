@@ -40,10 +40,10 @@
       {#- The games are a list that opens, so that a new game adds no control to the page (plans/games-together.md, section 8). -#}
       <div class="pop-anchor tg-games">
         <button type="button" class="btn pop-btn" id="tg-game" aria-haspopup="true" aria-expanded="false" aria-controls="tg-games"><span class="pop-btn__text" id="tg-game-text">Boss raid</span><span class="pop-btn__chev">{% inlineSvg "chevron-down" %}</span></button>
-        <div class="more-menu pop-menu" id="tg-games" role="group" aria-label="Game" hidden>
-          <button type="button" class="more-menu__item" data-tg-game="raid" aria-pressed="true"><span class="more-menu__label">Boss raid</span></button>
-          <button type="button" class="more-menu__item" data-tg-game="tug" aria-pressed="false"><span class="more-menu__label">Tug of War</span></button>
-          <button type="button" class="more-menu__item" data-tg-game="fire" aria-pressed="false"><span class="more-menu__label">Keep the Fire</span></button>
+        <div class="more-menu pop-menu" id="tg-games" role="menu" aria-label="Game" hidden>
+          <button type="button" class="more-menu__item" role="menuitemradio" data-tg-game="raid" aria-checked="true"><span class="more-menu__label">Boss raid</span><span class="more-menu__check">{% inlineSvg "check" %}</span></button>
+          <button type="button" class="more-menu__item" role="menuitemradio" data-tg-game="tug" aria-checked="false"><span class="more-menu__label">Tug of War</span><span class="more-menu__check">{% inlineSvg "check" %}</span></button>
+          <button type="button" class="more-menu__item" role="menuitemradio" data-tg-game="fire" aria-checked="false"><span class="more-menu__label">Keep the Fire</span><span class="more-menu__check">{% inlineSvg "check" %}</span></button>
         </div>
       </div>
       <div class="tabs gx-modes" id="tg-sizes" role="group" aria-label="Seats"></div>

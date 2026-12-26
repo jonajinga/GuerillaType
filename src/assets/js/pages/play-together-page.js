@@ -76,7 +76,7 @@ const kept = () => (((getActive() || {}).gameStats || {}).byMode || {})[game.key
 let size = game.sizes[0].v;
 let pace = paceOf(getActive(), game.key);
 function paintStart() {
-  document.querySelectorAll("[data-tg-game]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tgGame === game.id)));
+  document.querySelectorAll("[data-tg-game]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.tgGame === game.id)));
   $("tg-game-text").textContent = game.title;
   /* Where a game is still to be chosen the page goes by its own name; in
      a room, by the game's. */
@@ -153,7 +153,8 @@ function note(text) {
   $("tg-note").textContent = text; $("tg-end-note").textContent = net ? text : "";
 }
 const ABOUT = JSON.parse($("tg-abouts").textContent);
-menuButton($("tg-game"), $("tg-games"));
+/* The list opens on the game that is chosen, which carries the check. */
+menuButton($("tg-game"), $("tg-games"), { onOpen() { setTimeout(() => { const on = $("tg-games").querySelector('[aria-checked="true"]'); if (on) on.focus({ preventScroll: true }); }, 0); } });
 document.querySelectorAll("[data-tg-game]").forEach((b) => b.addEventListener("click", () => {
   game = GAMES.find((g) => g.id === b.dataset.tgGame);
   size = game.sizes[0].v; pace = paceOf(getActive(), game.key);

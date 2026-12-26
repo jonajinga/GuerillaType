@@ -15,7 +15,7 @@
    with a message, so that it is this seat's for a moment. */
 import game from "../games/fire.js";
 import { commonWords } from "../games/words.js";
-import { layOut, wordsFor, placeOf, gameDoes, readBy, sideOf, logsFor, SEATS, LIGHT, LEVELS, ALIVE, HOME, FLARED, FLARE, CLAIM_MS } from "../games/fire-room-rules.js";
+import { layOut, wordsFor, placeOf, gameDoes, readBy, sideOf, logsFor, SEATS, LIGHT, REACH, LEVELS, ALIVE, HOME, FLARED, FLARE, CLAIM_MS } from "../games/fire-room-rules.js";
 import { markNode } from "../util/racer-mark.js";
 
 const SIDES = { 2: ["the left", "the right"], 3: ["the left", "the upper right", "the lower right"], 4: ["the left", "the top", "the right", "the bottom"] };
@@ -44,7 +44,7 @@ export function fireSeat({ room, words, markOf, who }) {
       let waveWas = -1, logsWas = -1, endAt = 0, heldAt = 0, began = false;
       const holder = (i, t) => { const h = st.held.find((x) => x[0] === i && x[2] > t); return h ? h[1] : -1; };
       const drop = (c, why) => { shown.delete(c.id); s.creatures.splice(s.creatures.indexOf(c), 1); if (s.target === c) { s.target = null; s.slipped = false; } if (why) on("gone", { c, why, late: 0 }); };
-      const mine = (c) => c.seat === n || c.p <= LIGHT;
+      const mine = (c) => c.seat === n || c.p <= REACH;
       function step() {
         if (!st || !night) return;
         const t = room.now();
@@ -75,7 +75,8 @@ export function fireSeat({ room, words, markOf, who }) {
           /* At the fire it waits for the room's word: a word on its way may still be in time. */
           c.p = Math.max(0.02, placeOf(c0, ms));
           const held = holder(i, t);
-          c.dim = c.seat !== n && c.p > LIGHT;
+          /* Dim only while it is not this seat's to type: at the ring it is as plain as one's own. */
+          c.dim = c.seat !== n && c.p > REACH;
           c.mark = c.seat !== n || (held >= 0 && held !== n) ? markOf(held >= 0 ? held : c.seat) : "";
           c.held = held >= 0 && held !== n;
           if (!was) { shown.set(i, c); s.creatures.push(c); if (c.seat === n) on("come", c); }
@@ -85,7 +86,7 @@ export function fireSeat({ room, words, markOf, who }) {
         if (logsWas >= 0 && st.logs > logsWas) on("rest", { cards: [], mended: true });
         logsWas = s.logs = st.logs;
         /* A long word in the light is kept this seat's while it is being typed. */
-        if (s.target && (s.target.seat !== n || s.target.p <= LIGHT) && t - heldAt > CLAIM_MS - 700) { heldAt = t; room.send({ t: "mine", i: s.target.id }); }
+        if (s.target && (s.target.seat !== n || s.target.p <= REACH) && t - heldAt > CLAIM_MS - 700) { heldAt = t; room.send({ t: "mine", i: s.target.id }); }
       }
       function key(ch) {
         if (!st || st.over || s.phase !== "wave") return null;
@@ -111,7 +112,7 @@ export function fireSeat({ room, words, markOf, who }) {
             return "bad";
           }
           s.target = c; c.done = 0;
-          if (c.seat !== n || c.p <= LIGHT) { heldAt = t; room.send({ t: "mine", i: c.id }); }
+          if (c.seat !== n || c.p <= REACH) { heldAt = t; room.send({ t: "mine", i: c.id }); }
         }
         const text = [...c.text];
         if (!same(ch, text[c.done])) { s.slipped = true; s.combo = 0; c.clean = false; return "bad"; }

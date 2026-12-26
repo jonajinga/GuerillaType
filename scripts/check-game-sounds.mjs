@@ -237,7 +237,7 @@ for (const g of GAMES) {
 if ((await fetch(B + "/games/together/", { method: "HEAD" })).status === 200) {
   for (const [name, prefs, want] of [["on", {}, 1], ["off", { gameSounds: false }, 0]]) {
     const { ctx, p } = await open("/games/together/", prefs, { width: 390, height: 844 });
-    await p.click('[data-tg-game="tug"]');
+    await p.click("#tg-game"); await p.click('[data-tg-game="tug"]');
     await p.click("#tg-go");
     if (want) await ready(p); else await p.waitForTimeout(1500);
     const h = await p.evaluate(() => ({ contexts: window.__contexts, voices: window.__voices.length }));

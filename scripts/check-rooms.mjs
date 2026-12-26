@@ -218,6 +218,16 @@ async function fire() {
   /* A page reloaded in mid-night is back on its side, in the same wave. */
   await F.reload();
   chk((await wait(F, () => window.__ttRaid && window.__ttRaid.state === "play" && (window.__ttRaid.snapshot().creatures || []).length > 0, null, 20000)) && (await snap(F)).side === "the right", "J. a page reloaded in mid-night is back on its side, playing");
+  /* Back in the middle of a wave, it holds what the other holds: the logs, the count, and a word the other has half typed. */
+  await must(A, () => window.__ttRaid.snapshot().creatures.some((c) => c.seat === 1 && !c.dim && !c.held && c.text.length >= 4), 60000);
+  const half = (await snap(A)).creatures.filter((c) => c.seat === 1 && !c.dim && !c.held && c.text.length >= 4).sort((x, y) => y.p - x.p)[0];
+  for (const ch of half.text.slice(0, 2)) await A.keyboard.type(ch, { delay: 40 });
+  const seen = await wait(F, (id) => { const c = window.__ttRaid.snapshot().creatures.find((x) => x.id === id), el = [...document.querySelectorAll(".gx-fire__plate.is-held")]; return !!c && c.held && el.some((e) => e.querySelector(".tg-mark")); }, half.id, 5000);
+  const [ha, hf] = [await snap(A), await snap(F)];
+  chk(seen && (ha.creatures.find((c) => c.id === half.id) || {}).done === 2, "J. a word half typed by one is shown to the other as begun, with the beginner's mark, and is not the other's to take", JSON.stringify({ seen, word: half.text }));
+  chk(ha.room.logs === hf.room.logs && ha.room.wave === hf.room.wave && JSON.stringify(ha.room.seats.map((x) => x.slice(0, 4))) === JSON.stringify(hf.room.seats.map((x) => x.slice(0, 4))), "J. the page that came back holds the same logs, wave and counts as the other", JSON.stringify([ha.room.logs, hf.room.logs, ha.room.seats, hf.room.seats]));
+  await Promise.all([look(A, "11b-fire-held"), look(F, "11b-fire-held")]);
+  for (const ch of half.text.slice(2)) await A.keyboard.type(ch, { delay: 40 });
   /* Both type to the end of the night: the nearest the fire that is theirs to type. */
   const play = async (p) => {
     for (const t0 = Date.now(); Date.now() - t0 < 330000;) {
