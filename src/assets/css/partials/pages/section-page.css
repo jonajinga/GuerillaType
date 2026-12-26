@@ -366,6 +366,14 @@ html:not([data-signed-in]) .ev .mc-rows > [data-signed-in-only]:first-child + li
      (check-menu-coverage, J). */
   html:not([data-signed-in]) .section-page[data-section-page="you"]:has(> .you-head-signin){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--space-5);align-items:start}
   html:not([data-signed-in]) .section-page[data-section-page="you"]:has(> .you-head-signin) > *{grid-column:1 / -1}
+  /* Who you are keeps the width it has without the grid. As a grid's item
+     with its margins on auto the head shrank to what it holds, 288 px
+     where it is 544 px as a block. The grid begins only once the Sign in
+     row, further down the page, has been read in, so when the page came
+     in two pieces the head was painted wide and then narrowed, with its
+     background (check-ribbons, K, found it). At its full width it is one
+     width before the grid and in it, and the same as when signed in. */
+  html:not([data-signed-in]) .section-page[data-section-page="you"]:has(> .you-head-signin) > .you-head{width:100%}
   html:not([data-signed-in]) .section-page[data-section-page="you"] > .you-head-signin{grid-column:1;justify-self:end;width:100%;max-width:26rem;margin:0 0 var(--space-4)}
   html:not([data-signed-in]) .section-page[data-section-page="you"]:has(> .you-head-signin) > .ev-find{grid-column:2;justify-self:start;width:100%;margin:0 0 var(--space-4)}
 }
@@ -410,7 +418,7 @@ html:not([data-signed-in]) .ev .mc-rows > [data-signed-in-only]:first-child + li
    Compete on the right, one below the other at one width. The right
    column starts level with On now's first row. */
 @media (min-width:1024px){
-  [data-section-page="compete"]{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);grid-template-rows:auto auto auto auto auto 1fr;column-gap:var(--space-4);row-gap:var(--space-4)}
+  [data-section-page="compete"]{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);grid-template-rows:auto auto auto auto auto auto 1fr;column-gap:var(--space-4);row-gap:var(--space-4)}
   [data-section-page="compete"] > *{grid-column:1 / -1}
   [data-section-page="compete"] > .mc,[data-section-page="compete"] > .mc > .mc-first{display:contents}
   [data-section-page="compete"] .mc-first > *,[data-section-page="compete"] > .mc > *{grid-column:1 / -1}
@@ -424,11 +432,12 @@ html:not([data-signed-in]) .ev .mc-rows > [data-signed-in-only]:first-child + li
   [data-section-page="compete"] .mc-lead .mc-lead__go{display:none}
   /* The triangle and the word stand in the middle of the card. */
   [data-section-page="compete"] .mc-lead .mc-lead__text{flex:none}
-  [data-section-page="compete"] .mc-first > .mc-join{grid-column:2;grid-row:2;align-self:center;justify-self:start;margin:0}
-  [data-section-page="compete"] > .mc > .mc-groups{grid-column:1;grid-row:3 / span 4;align-content:start}
+  [data-section-page="compete"] .mc-first > .mc-join{grid-column:2;grid-row:2;align-self:center;justify-self:center;margin:0}
+  [data-section-page="compete"] > .mc > .mc-groups{grid-column:1;grid-row:3 / span 5;align-content:start}
   [data-section-page="compete"] .mc-first > .cf-race{grid-column:2;grid-row:3;margin-top:var(--cf-head)}
-  [data-section-page="compete"] > .mc > .cf-more{grid-column:2;grid-row:4}
-  [data-section-page="compete"] > .mc > .mc-all{grid-column:2;grid-row:5;max-width:none}
+  [data-section-page="compete"] .mc-first > .cf-own{grid-column:2;grid-row:4}
+  [data-section-page="compete"] > .mc > .cf-more{grid-column:2;grid-row:5}
+  [data-section-page="compete"] > .mc > .mc-all{grid-column:2;grid-row:6;max-width:none}
   [data-section-page="compete"]{--cf-head:calc(.8125rem * 1.2 + .4rem)}
 }
 
@@ -439,5 +448,21 @@ html:not([data-signed-in]) .ev .mc-rows > [data-signed-in-only]:first-child + li
 .cf .mc-row__value[hidden]{display:none}
 .cf .mc-row:has(.mc-row__value:not([hidden]))::after{margin-left:.6rem}
 .cf .cf-race,.cf .cf-more{margin:0}
+/* A competition of one's own, and the field for a code: one quiet box,
+   a row each, words alone, starting where the rows of On now start. */
+.cf-own{display:flex;flex-direction:column;border-radius:16px;background:var(--bg-1);overflow:hidden}
+.cf-own[hidden]{display:none}
+.cf .cf-make{width:100%;border:0;background:none;font-family:inherit;text-align:left;cursor:pointer}
+.cf .cf-make:hover{background:color-mix(in srgb, var(--fg-0) 7%, transparent)}
+.cf .cf-make:disabled{opacity:.6;cursor:default}
+.cf-code{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);min-height:52px;padding:.4rem .9rem}
+.cf-make + .cf-code::before{content:"";position:absolute;top:0;left:.9rem;right:0;height:1px;background:var(--rule-soft)}
+.cf-code__label{flex:none;font-size:1rem;font-weight:var(--fw-medium);color:var(--fg-0)}
+.cf-code__input{flex:1 1 6rem;min-width:0;min-height:44px;font:inherit;font-size:max(16px,1rem);padding:0 var(--space-3);border:1px solid var(--rule);border-radius:12px;background:var(--bg-0);color:var(--fg-0)}
+.cf-code__input:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
+.cf-code .btn{flex:none;min-height:44px;margin:0}
+.cf-own__status{margin:0;padding:0 .9rem;font-size:var(--fs-200);color:var(--fg-1)}
+.cf-own__status:empty{display:none}
+.cf-own__status:not(:empty){padding-bottom:.6rem}
 /* A row of On now has no icon, so the line over it starts at its words. */
-.cf li + li .cf-run::before{left:.9rem}
+.cf li + li .cf-run::before{left:.9rem;background:var(--sep)}

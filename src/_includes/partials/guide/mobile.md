@@ -6,7 +6,7 @@ The site works on a phone or a tablet with the same tests, a menu made for a sma
 
 On a phone or a tablet narrower than a laptop, the mode bar folds into one button that names the test, such as **Time · 30 s**. Tap it for a sheet with the same choices; a choice, Done, a swipe down or the back gesture closes it. [The test bar and its options](/guide/the-test-bar-and-options/) lists the choices.
 
-On a phone that button sits in the header beside the mark, and stays there while you type, so the text starts right under the header and nothing moves when a run begins. The button shows the test's whole name; on the narrowest phones, if that does not fit, it shows the length alone, such as **120 s**. Tap the words and your phone's keyboard opens. Until you have typed a first test on the phone, the line above them says so: **Tap to type**.
+On a phone that button sits in the header beside the mark, and stays there while you type, so the text starts right under the header and nothing moves when a run begins. The button shows the test's whole name; on the narrowest phones, if that does not fit, it shows the length alone, such as **120 s**. The keys are at the bottom of the screen, and the first one you tap starts the test. If you chose your phone's own keyboard, tap the words to open it.
 
 When you start typing, the button that names the test fades, and Restart, Pause and End test take its place until the run ends. The header goes faint and the time or the words left are a little fainter, so the text stands alone. The faint buttons still work, and a tap on the header brings it back. A phone has no <kbd>Esc</kbd> key, so End test is the way to end a run, and a pause pressed within about half a second of a key is ignored, so a stray touch cannot stop a run.
 
@@ -32,7 +32,7 @@ To keep the camp still, turn off **Motion** in [Settings, Accessibility](/settin
 
 ### Typing with the site's own keyboard
 
-In the games you type on [the site's own keyboard](/guide/physical-keyboard-on-a-phone/#typing-keyboard), in the layout you chose, across the bottom of the screen. Everywhere else typing uses your phone's own, unless you choose the site's under [Typing keyboard](/settings/keyboard/#pref-mobileKeyboard) (Settings, Keyboard, This device). With it you can practice Dvorak, Colemak, or a language your phone has no keyboard for. It also does away with the bar of arrows and a check mark that an iPhone puts above its keyboard, which no website can remove.
+You type on [the site's own keyboard](/guide/physical-keyboard-on-a-phone/#typing-keyboard), in the layout you chose, across the bottom of the screen. **Close**, above its keys, brings your phone's own, and [Typing keyboard](/settings/keyboard/#pref-mobileKeyboard) (Settings, Keyboard, This device) holds the choice. Search and forms always use your phone's. With the site's you can practice Dvorak, Colemak, or a language your phone has no keyboard for. It also does away with the bar of arrows and a check mark that an iPhone puts above its keyboard, which no website can remove.
 
 - A key types the moment you touch it, or, if it has accented letters under it, when you lift your finger.
 - Shift once gives one capital, a second tap locks capitals, and a third turns them off.
@@ -45,4 +45,4 @@ Your phone's keyboard stays closed while the site's keyboard is up, and a keyboa
 
 ### Typing on a physical keyboard
 
-On a phone or tablet the site waits for a tap on the text before a run, to bring up the phone's keyboard. If you type on a keyboard you connected, turn on [This device has a physical keyboard](/settings/keyboard/#pref-physicalKeyboard), and each run takes your keys at once.
+Press a key on a keyboard you connected, and the keys on the screen step aside. If you always type on it, turn on [This device has a physical keyboard](/settings/keyboard/#pref-physicalKeyboard), and they stay away.

@@ -924,10 +924,14 @@ const surfaceText = await page.$$eval(".tt-char", (els) =>
   els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
 /* 70 ms/key: the engine flags anything over 285 wpm as suspect and a
    robot-speed run tests a different code path. Two deliberate errors
-   so accuracy lands below 100 and the band is not a constant. */
+   so accuracy lands below 100 and the band is not a constant. Each is
+   on a letter: with both on spaces (a word of four letters, then one of
+   six, one draw in twenty) the words run together and the test waits for
+   more, as it should. */
+const slips = [4, 11].map((n) => (surfaceText[n] === " " ? n + 1 : n));
 let ix = 0;
 for (const ch of surfaceText) {
-  if (ix === 4 || ix === 11) await page.keyboard.type(ch === "q" ? "z" : "q", { delay: 70 });
+  if (slips.includes(ix)) await page.keyboard.type(ch === "q" ? "z" : "q", { delay: 70 });
   else await page.keyboard.type(ch, { delay: 70 });
   ix++;
 }

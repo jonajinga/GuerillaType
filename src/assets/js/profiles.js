@@ -84,7 +84,7 @@ const DEFAULT_PREFERENCES = {
      is keyboards/touch-choice.js's to say. All three stay on the device
      (DEVICE_PREFERENCES in sync/merge.js). */
   mobileKeyboard: "auto",
-  touchKeysSize: 100, touchKeysForm: "full",
+  touchKeysSize: 0, touchKeysForm: "full",
   /* Test behaviour (Settings -> "Test behaviour"). Every default is
      "what the site did before the setting existed". Profiles written
      before these keys were added simply lack them, and every reader
@@ -303,6 +303,10 @@ const DEFAULT_PREFERENCES = {
   /* The track above the text in a live race (live/track.js): lanes | strip
      | off. Lanes are a strip on a small screen or past four racers. */
   raceTrack: "lanes",
+  /* The road in a live race (plans/racing.md, RC3; live/road-track.js): the
+     painted stage of Typing Race in place of that track. On; off, the
+     track above stands as it did. */
+  raceRoad: true,
   /* Ask the guide's button (plans/live-help.md, L1; help/switch.js), in
      the build with accounts. On. */
   helpButton: true,
@@ -359,6 +363,7 @@ export function testConfig(profile) {
     deleteOnError: oneOf(prefs.deleteOnError, ["off", "letter", "letterBefore", "letterHard", "word", "wordHard"], "off"),
     blindMode: !!(prefs.blindMode || settings.blindMode),
     raceTrack: oneOf(prefs.raceTrack, ["lanes", "strip", "off"], "lanes"),
+    raceRoad: prefs.raceRoad !== false,
     indicateTypos: oneOf(prefs.indicateTypos, ["replace", "below", "both", "off"], "below"),
     quickRestart: oneOf(prefs.quickRestart, ["off", "tab", "esc", "enter"], "off"),
     paragraphRestart: oneOf(prefs.paragraphRestart, ["tab", "off"], "tab"),

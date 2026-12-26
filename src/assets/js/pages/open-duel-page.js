@@ -507,7 +507,7 @@ async function offerReplay(d) {
 
 function takerView(d) {
   const them = d.maker.handle;
-  try { import("../social/person.js").then((m) => { m.fillDisc($("od-disc"), them, d.maker.pic, d.maker.rankNo, undefined, PROVEN); $("od-disc").hidden = false; }); } catch {}
+  try { import("../social/person.js").then((m) => { m.fillDisc($("od-disc"), them, d.maker.pic, d.maker.rankNo, undefined, PROVEN); $("od-disc").hidden = false; }); import("../social/body-stand.js").then((m) => m.standBody(document.querySelector("[data-od-body]"), them, d.maker.pic)); } catch {}
   fromLine(d);
   if (d.me) {
     const a = Number(d.me.wpm) || 0, b = Number(d.maker.wpm) || 0;
@@ -613,6 +613,9 @@ async function boot() {
   const raw = decodeURIComponent(location.pathname.replace(/^\/d\/?/, "").replace(/\/$/, ""));
   if (!raw) { await listView(); return; }
   const code = normalizeInvite(raw);
+  /* A competition's code (plans/competing.md, release 5): its own view,
+     asked for beside the race's questions so neither waits on the other. */
+  const what = code ? import("../net/live-api.js").then((m) => m.getCode(code)).catch(() => null) : null;
   const facts = await liveFacts(code);
   const room = facts && facts.open === true ? facts : null;
   let d = null;
@@ -642,7 +645,12 @@ async function boot() {
     $("od-replay").focus();
     return;
   }
-  if (!d) { show("This duel is not open", "It may have ended, or the link is not one the site made."); return; }
+  if (!d) {
+    const c = await what;
+    if (c && c.kind === "competition") { await (await import("./competition-view.js")).competitionView(code, c, { show, status }); return; }
+    show("This duel is not open", "It may have ended, or the link is not one the site made.");
+    return;
+  }
   /* A live race that is over, whose duel is still there to be taken: both
      doors, the replay first (release 483). */
   if (again && !d.mine && d.open && !d.me) {

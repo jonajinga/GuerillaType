@@ -1,7 +1,7 @@
 ---
 release: 1019
 date: 2026-12-26
-order: 1060
+order: 1061
 title: "Fifty pictures in Coming to Light"
 labels: [games]
 ---

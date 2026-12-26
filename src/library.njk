@@ -1,96 +1,69 @@
 ---
 layout: layouts/base.njk
-pagination:
-  data: books
-  size: 100
-  alias: shelf
-  addAllPagesToCollections: true
-permalink: "{% if pagination.pageNumber == 0 %}/library/{% else %}/library/page/{{ pagination.pageNumber + 1 }}/{% endif %}"
-eleventyComputed:
-  title: "{% if pagination.pageNumber == 0 %}Books{% else %}Books, page {{ pagination.pageNumber + 1 }}{% endif %}"
-  metaDescription: "{% if pagination.pageNumber > 0 %}Page {{ pagination.pageNumber + 1 }} of the library: public-domain books, most in the proofread editions of Standard Ebooks, ready to type a page at a time.{% endif %}"
+title: "Books"
+permalink: "/library/"
 description: "Public-domain books, most in the proofread editions of Standard Ebooks, ready to type a page at a time. Your place in each book is kept."
 ---
 {% import "partials/list-controls.njk" as lc %}
-
-{# A calm list (the owner's request of 1 November 2026): one row per
-   book, the title linked to the book, a quiet line with the author,
-   year, genre and length, and how far you are. Above it, the list
-   controls every list page shares (partials/list-controls.njk; the
-   owner's request of 8 November 2026): a search, the genre, the era,
-   the author, the length and how far you are, and a sort. Each row ends
-   with how long the book takes to type (partials/time.njk), at 40 wpm
-   until the person has runs of their own, and the line above the list
-   says which speed.
-
-   The HTML holds this page's hundred books, so without JavaScript the
-   library is a hundred to a page with a pager (phase 2 of
-   notes/standard-ebooks.md: every book in one page's HTML would be
-   about 800 KB). With it, pages/library-boot.js draws every other book
-   from /data/library-list.json, and the list controls run over all of
-   them, 200 at a time. A page past the first shows its own hundred and
-   the pager until something is chosen. The genres come from
-   scripts/lib/book-facts.mjs (src/_data/bookGenres.js), and each book's
-   genre and year from src/_data/books.js, by one rule. #}
-{% import "partials/list-controls.njk" as lc %}
 {% import "partials/time.njk" as time %}
-{% set GENRE_ONE = bookGenres.one %}
-{% set FROM = pagination.pageNumber * 100 %}
-{% set countText = (books.length | num) + " books" %}
-{% if pagination.pages.length > 1 %}{% set countText = countText + ", " + (FROM + 1) + " to " + (FROM + shelf.length) + " on this page" %}{% endif %}
-{% set cfg = { key: "library", one: "book", many: "books", search: "Search titles and authors", placeholder: "Search books", searchId: "library-search", countId: "library-count", total: books.length, countText: countText,
-  filters: [
-    { key: "genre", label: "Genre", all: "All genres", options: bookGenres.list },
-    { key: "era", label: "Era", all: "All eras", options: [["ancient", "Before 1500"], ["early", "1500 to 1799"], ["1800s", "19th century"], ["1900s", "20th century"]] },
-    { key: "by", label: "Author", all: "All authors", options: [] },
-    { key: "length", label: "Length", all: "Any length", options: [["short", "Short, under 100k characters"], ["medium", "Medium, 100k to 400k"], ["long", "Long, 400k to 1M"], ["epic", "Epic, over 1M"]] },
-    { key: "status", label: "How far you are", all: "Started or not", options: [["done", "Typed to the end"], ["started", "Started, not finished"], ["todo", "Not finished"], ["read", "Read in the reader"]] }
-  ],
-  sorts: [["", "Default order", 1], ["name", "Title, A to Z", 1], ["author", "Author, A to Z", 1], ["year", "Oldest first", 1], ["year-desc", "Newest first", -1], ["length", "Shortest first", 1], ["length-desc", "Longest first", -1], ["recent", "Recently typed", -1]] } %}
-{#- The front of the Library, the Apple way (plans/apple-sitewide.md,
-    phase 5), on the first page only: under the title and the search,
-    shelves of covers that scroll sideways, each with See all; then the
-    Library's other parts as large plain links, grouped as the menu
-    groups them (src/_data/navigation.js); then every book, the list
-    below. Continue reading, first, is drawn in this browser from its
-    own progress (pages/library-shelves.js) and is absent until there is
-    a book to continue; Recommended for you is the starting books until
-    then (pages/library-rec.js); the rest are the themed shelves
-    (src/_data/libraryShelves.js). While a search, a filter or a sort is
-    on, the front steps aside and the list is under the search, as it
-    was before; the script after Continue reading decides before the page is
-    drawn, so nothing moves. -#}
-<div class="lib-page{% if pagination.pageNumber == 0 %} lib-page--front{% endif %}">
 {% import "partials/apple.njk" as apple %}
+{% import "partials/shelf.njk" as shelfUi %}
+{# The front of the Library (plans/quiet.md, the coordinating session's
+   decision of December 26, 2026): the search, the books you have begun,
+   the ways into the library, and one shelf. It was 27 screens of a
+   phone, eight shelves and then every book; now each way in is a page
+   of its own, and every book is at /library/page/1/ and after
+   (src/library-all.njk).
+
+   The search and Filters here run over every book, in place: the front
+   steps aside and the list stands under the search. Nothing of the list
+   is asked for until a person touches one of the two, or the address or
+   this browser holds a search (pages/library-front.js says exactly
+   when). An address such as /library/?genre=mystery opens on the list,
+   as it always has. #}
+{% set cfg = { key: "library", one: "book", many: "books", search: "Search titles and authors", placeholder: "Search books", searchId: "library-search", countId: "library-count", total: books.length,
+  filters: libraryWays.filters, sorts: libraryWays.sorts } %}
+<div class="lib-page lib-page--front">
 {{ apple.title("Books", { cls: "lc-head", back: "Library", backHref: "/menu/library/", lede: "Every book in the library, to read or type.", more: [time.basisText(timeDefaultWpm)], info: { label: "About the library", guide: "library", tip: true } }) }}
-{#- Every author, with all of theirs across the site (src/authors.njk). #}
 {#- A book withdrawn from the library (src/assets/js/engine/gone-books.js):
     its old address leads here with ?gone=1 (src/_redirects), and
-    pages/library-boot.js shows this line. #}
-{% if pagination.pageNumber == 0 %}<p class="lib-gone" id="library-gone" role="status" hidden>What that link opened is no longer here. Pick another from the list below.</p>{% endif %}
+    pages/library-front.js shows this line. #}
+<p class="lib-gone" id="library-gone" role="status" hidden>What that link opened is no longer here. Pick another below.</p>
 {% call lc.bar(cfg) %}<a class="lib-summary__link" href="/authors/">Browse by author</a>{% endcall %}
-{% if pagination.pageNumber == 0 %}
-{% import "partials/shelf.njk" as shelfUi %}
 <div class="lib-front" id="library-front">
 {#- Continue reading: the books this browser has started and not typed
     to the end, the latest first; See all is the list chosen by Started,
     not finished. The script under it opens its room when this browser has
     typed in a book, so the shelf fills without moving the page. -#}
 {% call shelfUi.row("library-reading", "Continue reading", "/library/?status=started", { hidden: true, cls: "shelf--reading", listId: "library-reading-list" }) %}{% endcall %}
-<script>(function(f){try{var k=/[?&](q|sort{% for fl in cfg.filters %}|{{ fl.key }}{% endfor %})=/;if(k.test(location.search)||localStorage.getItem("tt:list:library"))f.hidden=true;var ps=JSON.parse(localStorage.getItem("tt:profiles")||"null"),id=null;try{id=JSON.parse(localStorage.getItem("tt:active-profile"))}catch(e){}var p=null;if(ps&&ps.length){for(var i=0;i<ps.length;i++)if(ps[i]&&ps[i].id===id)p=ps[i];p=p||ps[0]}var bp=p&&p.bookProgress;if(bp)for(var s in bp)if(bp[s]&&bp[s].typed&&Object.keys(bp[s].typed).length){document.getElementById("library-reading").hidden=false;window.__readingNow=p;break}}catch(e){}})(document.currentScript.parentNode)</script>
+<script>(function(f){try{var k=/[?&](q|sort{% for fl in cfg.filters %}|{{ fl.key }}{% endfor %})=/;if(k.test(location.search)||localStorage.getItem("tt:list:library")){f.hidden=true;f.parentNode.setAttribute("data-list","")}var ps=JSON.parse(localStorage.getItem("tt:profiles")||"null"),id=null;try{id=JSON.parse(localStorage.getItem("tt:active-profile"))}catch(e){}var p=null;if(ps&&ps.length){for(var i=0;i<ps.length;i++)if(ps[i]&&ps[i].id===id)p=ps[i];p=p||ps[0]}var bp=p&&p.bookProgress;if(bp)for(var s in bp)if(bp[s]&&bp[s].typed&&Object.keys(bp[s].typed).length){document.getElementById("library-reading").hidden=false;window.__readingNow=p;break}}catch(e){}})(document.currentScript.parentNode)</script>
 {#- The cards it showed last time (tt:library-reading, kept in this
     browser by pages/library-shelves.js) are drawn here, before the lists
     of books and covers have come, so the covers are asked for at once;
     library-shelves.js then sets right whatever has changed. With none
-    kept, the list of covers is asked for now, beside the list of books. -#}
-<script>(function(){try{var p=window.__readingNow,K="tt:library-reading";if(!p){localStorage.removeItem(K);return}
+    kept, the list of covers is asked for now, beside the list of books;
+    with the last visit's record showing none to go on with, the shelf
+    stays shut. -#}
+<script>(function(){try{var p=window.__readingNow,K="tt:library-reading";if(!p)return;
 var r=JSON.parse(localStorage.getItem(K)||"null"),row=document.querySelector("#library-reading [data-shelf-row]"),n=0;
-if(!r||r.id!==p.id||!r.books||!r.books.length){window.__libraryCovers=fetch("/data/library-covers.json?v="+encodeURIComponent(window.__cssVersion||"")).then(function(x){if(!x.ok)throw new Error(String(x.status));return x.json()});window.__libraryCovers.catch(function(){});return}
+if(!r||r.id!==p.id||!r.books){window.__libraryCovers=fetch("/data/library-covers.json?v="+encodeURIComponent(window.__cssVersion||"")).then(function(x){if(!x.ok)throw new Error(String(x.status));return x.json()});window.__libraryCovers.catch(function(){});return}
+if(!r.books.length){document.getElementById("library-reading").hidden=true;return}
 var E=function(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
 r.books.forEach(function(b){var bp=p.bookProgress[b[0]],d=bp&&bp.typed?Object.keys(bp.typed).length:0;if(!d||b[3]&&d>=b[3])return;
 var li=E("li","shelf__item"),a=E("a","author-book shelf__card"),c=E("span","author-book__cover"),t=E("span","author-book__title shelf__name");li.dataset.id=b[0];a.href="/library/"+encodeURIComponent(b[0])+"/";c.setAttribute("aria-hidden","true");
 if(b[2]){var i=new Image(140,210);i.alt="";i.decoding="async";i.loading=n<4?"eager":"lazy";i.fetchPriority="high";i.onerror=function(){i.remove()};c.appendChild(i);i.src=b[2]}else c.appendChild(E("span","author-book__blank",b[1]));
 t.appendChild(E("cite","work",b[1]));a.append(c,t,E("span","author-book__line shelf__line",b[3]?Math.max(1,Math.min(99,Math.floor(d/b[3]*100)))+"% typed":"Started"));li.appendChild(a);row.appendChild(li);n++})}catch(e){}})()</script>
+{#- The ways in. All books keeps the id its heading had, for an old link
+    to /library/#library-all. A child's place has the child's own books
+    in a list here instead (src/child-place-css.njk). -#}
+<nav class="glist ap-rows lib-ways" id="library-ways" aria-label="Ways into the library">
+  <ul class="glist__rows">
+    {{ apple.row({ label: "Kind", href: "/library/kinds/" }) }}
+    {{ apple.row({ label: "Author", href: "/authors/" }) }}
+    {{ apple.row({ label: "Length", href: "/library/lengths/" }) }}
+    {{ apple.row({ label: "All books", href: "/library/page/1/", value: books.length | num, id: "library-all" }) }}
+  </ul>
+</nav>
 {%- if held.similar %}
 {#- Recommended for you (pages/library-rec.js): in the HTML, six short,
     well-known books (src/_data/libraryStarters.js), true for anyone;
@@ -105,48 +78,13 @@ t.appendChild(E("cite","work",b[1]));a.append(c,t,E("span","author-book__line sh
   {%- endfor %}
 {% endcall %}
 {%- endif %}
-{%- for sh in libraryShelves.shelves %}
-{% call shelfUi.row("library-shelf-" + sh.id, sh.name, sh.href) %}
-  {%- for c in sh.cards %}
-  {{ shelfUi.card(c, "", "", "", "later") }}
-  {%- endfor %}
-{% endcall %}
-{%- endfor %}
-<h2 class="lib-front__all" id="library-all">All books</h2>
 </div>
-{% endif %}
-{% import "partials/cover.njk" as covers %}
 <div class="lc-results" data-lc-results>
 {{ lc.wait(cfg) }}
-<ul class="lib-list lib-list--covers" id="library-list" data-from="{{ FROM }}" data-pages="{{ pagination.pages.length }}">
-  {% for book in shelf %}
-  <li class="lib-item lc-row library-row" data-id="{{ book.slug }}">
-    {{ covers.thumb(coverSheets.at("library", book.slug), false, "book:" + book.slug) }}
-    <div class="lib-item__main">
-      <a class="lib-item__title" href="{{ book.permalink }}">{{ book.title }}</a>
-      <p class="lib-item__line">{{ book.author }}{% if book.pubYear %} · {% if book.pubYear > 0 %}{{ book.pubYear }}{% else %}{{ -book.pubYear }} BC{% endif %}{% endif %} · {{ GENRE_ONE[book.genre] or book.genre }} · {{ time.type(book.charCount) }}</p>
-    </div>
-    <span class="library-row__progress" data-slug="{{ book.slug }}" data-total="{{ book.paragraphCount }}"></span>
-  </li>
-  {% endfor %}
-</ul>
+{#- Filled by pages/library-list.js when it is asked for. -#}
+<ul class="lib-list lib-list--covers" id="library-list"></ul>
 {{ lc.tail(cfg) }}
 </div>
 </div>
 
-{% if pagination.pages.length > 1 %}
-<nav class="lib-pager" id="library-pager" aria-label="Pages of the library">
-  {% if pagination.href.previous %}<a class="btn" href="{{ pagination.href.previous }}" rel="prev">{% inlineSvg "chevron-left" %}<span>Previous</span></a>{% endif %}
-  <ol class="lib-pager__list">
-    {% for href in pagination.hrefs %}
-    <li>{% if loop.index0 == pagination.pageNumber %}<span class="lib-pager__here" aria-current="page">{{ loop.index }}</span>{% else %}<a href="{{ href }}">{{ loop.index }}</a>{% endif %}</li>
-    {% endfor %}
-  </ol>
-  {% if pagination.href.next %}<a class="btn" href="{{ pagination.href.next }}" rel="next"><span>Next</span>{% inlineSvg "chevron-right" %}</a>{% endif %}
-</nav>
-{% endif %}
-
-{# The list of every book is asked for at once, before the page's
-   scripts arrive; pages/library-boot.js waits for it. #}
-<script>try{window.__libraryList=fetch("/data/library-list.json").then(function(r){if(!r.ok)throw new Error(String(r.status));return r.json()});window.__libraryList.catch(function(){})}catch(e){}</script>
-<script type="module" src="/assets/js/pages/library-boot.js?v={{ cssVersion }}"></script>
+<script type="module" src="/assets/js/pages/library-front.js?v={{ cssVersion }}"></script>

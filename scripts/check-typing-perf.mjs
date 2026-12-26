@@ -33,7 +33,7 @@ const P99_BUDGET_MS = Number(process.env.TYPING_P99_BUDGET || 4);
 const TEXT_BUDGET_MS = 10;
 
 /* A picture story (story/player.js): the cursor here, and its time at the end. */
-const STORY = "/picture-stories/play/?s=crow";
+const STORY = "/picture-stories/play/?s=crow", TUNE = "/courses/unit/?c=music&u=1", ROUND = "/courses/unit/?c=music&u=5";
 
 const CASES = [
   { name: "time  (scrolling branch)", url: "/practice/?mode=time&duration=60", type: 90 },
@@ -495,14 +495,17 @@ console.log("\na picture story — the picture never waits inside the keypress")
 /* The whole story (story/player.js, story/scene.js), typed twice, with every
    seventh key wrong and its sounds on. A word done changes the picture in the
    frame after the key, so the keydown is held to the same 4 ms, the frame
-   callbacks to the same, and the layout reads to none for a key. */
-{
+   callbacks to the same, and the layout reads to none for a key. A unit of Music
+   is held to the same, since each of its words starts a string of a tune
+   (story/tune.js): it is typed once, for after it comes its check. The last
+   lines of the unit with a round start up to three voices with one word. */
+for (const [name, url, buttons, last] of [["picture story", STORY, ["#story-go", "#story-again"], "end"], ["unit with a tune", TUNE, ["#story-go"], "study"], ["unit with a round, three voices to a word", ROUND, ["#story-go"], "study"]]) {
   const look = async () => {
     const page = await browser.newPage({ viewport: { width: 1366, height: 900 } });
     const errors = [];
     page.on("pageerror", (e) => errors.push(String(e)));
     try {
-      await page.goto(BASE + STORY, { waitUntil: "networkidle" });
+      await page.goto(BASE + url, { waitUntil: "networkidle" });
       await page.waitForSelector("#story[data-ready]", { timeout: 10000 });
       await page.evaluate(() => {
         window.__hs = []; window.__raf = []; window.__gbcr = 0; window.__sets = 0;
@@ -517,7 +520,7 @@ console.log("\na picture story — the picture never waits inside the keypress")
       });
       const hs = [], raf = [];
       let keys = 0, reads = 0, sets = 0;
-      for (const button of ["#story-go", "#story-again"]) {
+      for (const button of buttons) {
         await page.click(button);
         await page.waitForSelector("#story-text .tt-char", { timeout: 10000 });
         await page.waitForTimeout(300);
@@ -532,30 +535,30 @@ console.log("\na picture story — the picture never waits inside the keypress")
         hs.push(...r.hs.slice(1)); raf.push(...r.raf); reads += r.reads; sets += r.sets;
         /* The last key ends the story, and is not what is timed. */
         await page.keyboard.type(text[text.length - 1]);
-        await page.waitForSelector("#story[data-state=end]", { timeout: 10000 });
+        await page.waitForSelector(`#story[data-state=${last}]`, { timeout: 10000 });
       }
       return { p50: pctOf(hs, 0.5), p99: pctOf(hs, 0.99), raf99: pctOf(raf, 0.99), keys, timed: hs.length, reads: reads / keys, sets, errors };
     } finally { await page.close(); }
   };
   try {
     const looks = await looksAt(look, (l) => !(l.p99 <= P99_BUDGET_MS && l.raf99 <= P99_BUDGET_MS));
-    if (looks.length > 1) again.push("picture story");
+    if (looks.length > 1) again.push(name);
     const p99 = middle(looks.map((l) => l.p99)), raf99 = middle(looks.map((l) => l.raf99)), r = looks[0];
     const why = [];
     if (!(p99 <= P99_BUDGET_MS)) why.push(`keydown p99 ${p99.toFixed(2)} over ${P99_BUDGET_MS}`);
     if (!(raf99 <= P99_BUDGET_MS)) why.push(`frame callbacks p99 ${raf99.toFixed(2)} over ${P99_BUDGET_MS}`);
     if (looks.some((l) => l.reads >= 0.5)) why.push("the layout was read for a key");
     if (looks.some((l) => l.keys < 400 || l.timed < l.keys * 0.9)) why.push(`only ${r.timed} keys were timed`);
-    if (looks.some((l) => l.sets < 60)) why.push("the picture did not follow the words");
+    if (looks.some((l) => l.sets < 30 * buttons.length)) why.push("the picture did not follow the words");
     why.push(...looks.flatMap((l) => l.errors));
     const ok = !why.length;
-    console.log(`  ${ok ? "PASS" : "FAIL"}  ${r.keys} keys: keydown p50=${r.p50.toFixed(2)} p99=${p99.toFixed(2)} ms (must be <= ${P99_BUDGET_MS})${ms3(looks.map((l) => l.p99))}, frame callbacks p99=${raf99.toFixed(2)} ms, layout reads ${r.reads.toFixed(2)}/key, ${r.sets} changes to the picture${ok ? "" : "  WHY: " + why.join("; ")}`);
+    console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}, ${r.keys} keys: keydown p50=${r.p50.toFixed(2)} p99=${p99.toFixed(2)} ms (must be <= ${P99_BUDGET_MS})${ms3(looks.map((l) => l.p99))}, frame callbacks p99=${raf99.toFixed(2)} ms, layout reads ${r.reads.toFixed(2)}/key, ${r.sets} changes to the picture${ok ? "" : "  WHY: " + why.join("; ")}`);
     ok ? pass++ : fail++;
-  } catch (e) { console.log(`  FAIL  picture story  ${e.message.split("\n")[0]}`); fail++; }
+  } catch (e) { console.log(`  FAIL  ${name}  ${e.message.split("\n")[0]}`); fail++; }
 }
 
 {
-  const cases = KB_CASES.length * (LIGHTS.length + 1) + 1, ok = again.length <= SECOND_LOOKS;
+  const cases = KB_CASES.length * (LIGHTS.length + 1) + 3, ok = again.length <= SECOND_LOOKS;
   console.log(`\nsecond looks\n  ${ok ? "PASS" : "FAIL"}  ${again.length} of ${cases} cases needed one (at most ${SECOND_LOOKS})${again.length ? `: ${again.join("; ")}` : ""}${ok ? "" : ". That many is no stray: something is slower, or the machine is not quiet."}`);
   ok ? pass++ : fail++;
 }

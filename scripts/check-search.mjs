@@ -277,14 +277,22 @@ console.log("\nB. fast to open and type into");
   chk(slash.open && slash.value === "frost", "\"/\" opens it on a page without a typing test, and is not typed into it", JSON.stringify(slash));
   await p.keyboard.press("Escape");
 
-  /* A "/" typed into a field on the page is typed. */
-  await p.goto(B + "/contact/?about=problem", { waitUntil: "load" });
-  const f = await p.$("main textarea:visible");
-  if (f) {
+  /* A "/" typed into a field on the page is typed. Every build has the
+     field of Add a text. The contact page has its own only in a build
+     that names a message service (GT_API_ORIGIN; src/_data/site.js):
+     without one it says that it has no form, and shows no field. */
+  const typesSlash = async (path, name) => {
+    await p.goto(B + path, { waitUntil: "load" });
+    const f = await p.$("main textarea:visible");
+    if (!f) return chk(false, `${name} has a text area to type in`);
     await f.focus();
     await p.keyboard.type("a/b");
-    chk(!(await isOpen(p)) && (await f.inputValue()).endsWith("a/b"), "a \"/\" typed in a field is typed, and opens nothing");
-  } else chk(false, "the contact page has a text area to type in");
+    return chk(!(await isOpen(p)) && (await f.inputValue()).endsWith("a/b"), `a "/" typed in a field of ${name} is typed, and opens nothing`);
+  };
+  await typesSlash("/texts/add/", "Add a text");
+  await p.goto(B + "/contact/?about=problem", { waitUntil: "load" });
+  if (await p.$("#contact-form")) await typesSlash("/contact/?about=problem", "the contact page");
+  else chk(/no contact form/.test(await p.textContent("main")) && !(await p.$("main textarea")), "the contact page, in a build with no message service, says it has no form and shows no field");
 
   /* The typing test (the owner's request of 8 November 2026): no text
      begins with "/", so it opens search whenever no run is going, focus

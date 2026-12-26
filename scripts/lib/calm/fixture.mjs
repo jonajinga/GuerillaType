@@ -85,6 +85,10 @@ export const FIXTURE = `<!doctype html>
   <div data-calm-grid role="group" aria-label="Good grid" style="left:0;top:1100px;width:200px;height:60px;display:flex"><div role="button" tabindex="0" aria-label="One" style="width:30px;height:30px"></div><div role="button" tabindex="-1" aria-label="Two" style="width:30px;height:30px"></div><div role="button" tabindex="-1" aria-label="Three" style="width:30px;height:30px"></div></div><!-- control: the grid once, 200x60 -->
   <div data-calm-grid role="group" aria-label="Bad grid" style="left:300px;top:1100px;width:200px;height:60px;display:flex"><div role="button" tabindex="0" aria-label="One" style="width:44px;height:44px"></div><div role="button" tabindex="0" aria-label="Two" style="width:44px;height:44px"></div></div><!-- 2 controls, and one bad grid: two members are in the Tab order -->
 
+  <!-- a day's list: a good one counts its titles once in the first screen, a bad one counts each and is listed -->
+  <ol data-calm-list aria-label="Good day" style="left:900px;top:560px;width:200px;margin:0;padding:0;list-style:none"><li style="height:44px"><details><summary style="display:block;height:44px"><h3 style="margin:0;font-size:16px">Alpha</h3></summary></details></li><li style="height:44px"><details><summary style="display:block;height:44px"><h3 style="margin:0;font-size:16px">Beta</h3></summary></details></li><li style="height:44px"><details><summary style="display:block;height:44px"><h3 style="margin:0;font-size:16px">Gamma</h3></summary></details></li></ol><!-- 3 controls, once in the first screen; 3 words -->
+  <ol data-calm-list aria-label="Bad day" style="left:1150px;top:560px;width:200px;margin:0;padding:0;list-style:none"><li style="height:44px"><details><summary style="display:block;height:44px"><h3 style="margin:0;font-size:16px">Delta</h3></summary></details></li><li style="height:44px"><details><summary tabindex="-1" style="display:block;height:44px"><h3 style="margin:0;font-size:16px">Kappa</h3></summary></details></li></ol><!-- 2 controls, and one bad list: Tab does not reach the second title; 2 words -->
+
   <!-- below the first screen -->
   <button type="button" style="left:0;top:1000px;width:44px;height:44px">Below</button><!-- control, not in the first screen -->
   <button type="button" style="left:60px;top:880px;width:44px;height:44px">Edge</button><!-- control: 20 of its 44 px show, under half -->
@@ -103,16 +107,17 @@ export const EXPECT = {
      + "Read the guide for more of it." (7) + "One first and two next here." (6) + Listed (1) + More (1)
      + tiny text, fine text, close text (6) + Half (1) + Five words of the interface (5)
      + Search the books (3) + typed (1) + Twenty seconds (2) + Below Edge Half (3) + Go is in content (0)
-     + the card rules' card (16) */
-  words: 67,
+     + the card rules' card (16) + the good day's titles (3) + the bad day's (2) */
+  words: 72,
   /* 3 tabs + Fits Narrow Short Near Role (5) + 3 with labels + Open Held (2) + guide first next Listed (4)
-     + More (1) + Go (1) + the 4 fields + Half (1); Below and Edge are not */
-  first: 24,
+     + More (1) + Go (1) + the 4 fields + Half (1) + the good day, once (1) + the bad day's titles (2); Below and Edge are not */
+  first: 27,
   screens: 2,
   tabs: 3,
-  /* the 26 above + the good grid (1) + the bad grid's two members (2) */
-  controls: 29,
+  /* the 26 above + the good grid (1) + the bad grid's two members (2) + the good day's titles (3) + the bad day's (2) */
+  controls: 34,
   badGrids: 1,
+  badLists: 1,
   /* the card above: a title on two lines, one count, two things said twice */
   wrapped: 1,
   counts: 1,

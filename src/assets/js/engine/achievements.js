@@ -1577,6 +1577,7 @@ export const ALL_ACHIEVEMENTS = [
   { id: "starbystar-dawn", name: "Until dawn", desc: "Type through a night of Star by Star.", group: "Star by Star", test: (p) => gameSum(p, GAME_KEYS.starbystar, "wins") >= 1, requires: fromGame },
   { id: "worldbyworld-first", name: "Out of the dark", desc: "Type a whole world in World by World.", group: "World by World", test: (p) => figuresFound(p, "worldbyworld") >= 1, requires: fromGame },
   { id: "worldbyworld-5", name: "Five worlds", desc: "Type five worlds in World by World.", group: "World by World", test: (p) => figuresFound(p, "worldbyworld") >= 5, requires: fromGame },
+  { id: "worldbyworld-outward", name: "Five and a half hours", desc: "Go with the light from the Sun to Pluto in World by World.", group: "World by World", test: (p) => !!(((((p && p.gameStats) || {}).worldbyworld || {}).figures || {}).outward || {}).n, requires: fromGame },
   { id: "crew-leg", name: "First leg", desc: "Make a leg of All Hands.", group: "All Hands", test: (p) => gameMax(p, GAME_KEYS.crew, "bestCount") >= 1, requires: fromGame },
   { id: "crew-mail", name: "The mail is in", desc: "Bring the mail in on a run of All Hands.", group: "All Hands", test: (p) => gameSum(p, GAME_KEYS.crew, "wins") >= 1, requires: fromGame },
   { id: "crew-clean", name: "Every word heard", desc: "Finish a run of All Hands with a leg made and every call of yours clean.", group: "All Hands", test: (p) => gameSum(p, GAME_KEYS.crew, "cleanRuns") >= 1, requires: fromGame },

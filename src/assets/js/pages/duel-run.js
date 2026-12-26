@@ -885,11 +885,31 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
      runs is drawn below (social/duel-replay.js says so on `box`): then each
      row wears its line's mark, since on a phone the list is the chart's
      only key. You are the circle and the other the square, as there. */
+  /* Above the list the two of you stand whole and face each other, each in
+     their own stance, you on the left whoever was faster: nothing in the
+     drawing says who won (plans/gorilla-body.md). Only where both pictures
+     are characters. It is drawn once, and the list under it is the text. */
+  async function standTwo(anchor, rows) {
+    try {
+      const you = rows.find((r) => r.you), them = rows.find((r) => !r.you);
+      if (!you || !them) return;
+      const [stand, mine, worn] = await Promise.all([import("../social/body-stand.js"), import("../social/my-picture.js"), import("../social/worn.js")]);
+      if (!anchor.isConnected) return;
+      const pair = document.createElement("div");
+      pair.className = "duel-pair";
+      pair.setAttribute("aria-hidden", "true");
+      const seat = () => { const s = document.createElement("span"), h = document.createElement("span"); h.className = "person-body"; s.append(h); pair.append(s); return h; };
+      const left = stand.standBody(seat(), you.handle, you.pic, { body: mine.myBodyValue(), worn: worn.ownWorn(), size: 160 });
+      const right = stand.standBody(seat(), them.handle, them.pic, { size: 160, turned: true });
+      if (left && right) anchor.after(pair);
+    } catch { /* the list stands without them */ }
+  }
   function drawList(box, anchor, p, rows) {
     let marked = false;
     const worn = (rs) => (marked ? rs.map((r) => ({ ...r, mark: r.you ? 0 : 1 })) : rs);
     let ol = placeList(rows);
     anchor.after(ol);
+    standTwo(anchor, rows);
     box.addEventListener("duel-chart", () => {
       marked = true;
       const next = placeList(worn(rows));

@@ -390,6 +390,7 @@ export async function mountSettings({ signal } = {}) {
     "layoutEmulate",   // M7b: type through the selected layout's key map
     "showVirtualKeyboard", "keyboardFingerColors", "keyboardStill", "keyboardHidden", "plainKeyboard",
     "showTicker", "hideUI", "hideToolbar", "autoScroll",
+    "raceRoad",  // the road in a live race (RC3)
     /* Auto-advance group. Not part of the per-mode autoAdvance map
        below: it is one answer about this device, and the practice page
        reads it beside isMobileLike() rather than per mode. */
@@ -1577,6 +1578,8 @@ export async function mountSettings({ signal } = {}) {
     try { localStorage.removeItem("gt:books"); } catch {}
     // The two names of a race at one keyboard (games/two/rules.js).
     try { localStorage.removeItem("gt:two"); } catch {}
+    // The stops of First keys that are done (firstkeys/kept.js).
+    try { localStorage.removeItem("gt:first-keys"); } catch {}
     // And the counts of a child's letters (key-weeks.js).
     try { localStorage.removeItem("gt:key-weeks"); } catch {}
     location.reload();

@@ -265,6 +265,7 @@ export default withPlaceIcons([
     url: "/practice/fireworks/",
     icon: "sparkles",
     wins: true,
+    music: true,
     rule: "Clean words launch rockets. Set them off before the fuse ends.",
     goal: "Type the line. Each word with no wrong key launches a rocket.",
     hook: "Every clean word is a rocket. Hold them in the sky, and choose when to set them off.",

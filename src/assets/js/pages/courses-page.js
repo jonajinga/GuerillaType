@@ -3,6 +3,7 @@
    coming back. */
 import { getActive } from "../profiles.js";
 import { dueUnits } from "../story/check.js";
+import { keep, soon } from "../story/drawings.js";
 import { writePreference } from "../util/pref-write.js";
 
 const back = document.getElementById("checks-back"), subjects = [...document.querySelectorAll("[data-subject]")];
@@ -18,6 +19,8 @@ function paint() {
     for (const c of cards) {
       const mark = c.querySelector("[data-unit-state]"), state = due.includes(c.dataset.unit) ? "due" : done(c) ? "done" : c === next ? "next" : "";
       mark.dataset.unitState = state;
+      /* One check is drawn in the page, and stands at the units done. */
+      if (state === "done" && !mark.querySelector(".unit-card__tick")) mark.prepend(document.getElementById("unit-tick").content.cloneNode(true));
       const word = mark.querySelector("[data-unit-word]");
       word.textContent = { due: "Check due", done: "Done", next: "Next" }[state] || "";
       word.classList.toggle("visually-hidden", state !== "due");
@@ -38,3 +41,5 @@ for (const s of subjects) s.querySelector("summary").addEventListener("click", (
 back.addEventListener("click", () => { writePreference("checksBack", back.getAttribute("aria-checked") !== "true"); paint(); });
 paint();
 fold();
+for (const s of subjects) soon(s.querySelector("summary"), s);
+keep();

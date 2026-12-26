@@ -47,6 +47,15 @@
  *   order counts as one control, its own box. Any other marked container
  *   counts every member, and is listed in badGrids, which fails the gate.
  *
+ *   A day's list. A list (ol or ul) marked [data-calm-list] with a name,
+ *   whose every item shown has one title that opens it (a summary that
+ *   holds a heading), each in the Tab order, counts its titles as one
+ *   control in the first screen: how many fit there rests on how long
+ *   the day's news is, not on the page. Each title is still measured
+ *   for its size, and anything else in the list still counts. A list
+ *   that fails any of this counts every title, and is listed in
+ *   badLists, which fails the gate.
+ *
  *   First screen. The controls with at least half their target inside
  *   the window before any scrolling. */
 
@@ -335,9 +344,14 @@ export function measureInPage({ content = [], cardRules = null, scope = null, ba
     if (el instanceof SVGElement && el.getScreenCTM) { const m = el.getScreenCTM(); if (m) px *= Math.hypot(m.b, m.d); }
     return px;
   }
+  const KEYBOARD = "aside.vkbd", KEYS = `${KEYBOARD} .vkbd__keys`;
+  const keyboard = { words: 0, controls: 0, share: 0, foreign: [] };
   function take(el, text, isContent) {
     const n = wordsIn(text);
-    if (!n) return;
+    /* The site's keyboard on a phone is counted by itself, as `keys` below, and
+       held to a ceiling of its own (plans/quiet.md, December 26, 2026): a page's
+       ceilings are for the page, and a phone's own keyboard was never in them. */
+    if (!n || el.closest(KEYS)) return;
     const px = sizeOf(el);
     /* A key's name on the drawn keyboard fits its cap, however small the
        drawing (the owner, December 23, 2026). The keyboard's own gate,
@@ -346,6 +360,7 @@ export function measureInPage({ content = [], cardRules = null, scope = null, ba
     const least = el.closest(".live-kb__lbl") ? 6 : minText;
     if (px < least - 0.05) tinyList.push({ name: nameOf(el), px: Math.round(px * 10) / 10, text: clip(text) });
     if (isContent) { contentWords += n; return; }
+    if (el.closest(KEYBOARD)) { keyboard.words += n; return; }
     words += n;
     const where = regionOf(el);
     wordsBy.set(where, (wordsBy.get(where) || 0) + n);
@@ -495,6 +510,16 @@ export function measureInPage({ content = [], cardRules = null, scope = null, ba
     return !(role && !PRESSED.includes(role) && !el.matches(NATIVE)) && !el.closest("[inert]");
   };
   const targets = [], inGrid = new Set(), badGrids = [];
+  const listOf = new Map(), badLists = [];
+  for (const g of root.querySelectorAll("[data-calm-list]")) {
+    if (!shownBox(g) || g.closest("[inert]")) continue;
+    const items = [...g.children].filter((li) => shownBox(li));
+    const titles = items.map((li) => [...li.querySelectorAll("summary")]);
+    const by = (g.getAttribute("aria-labelledby") || "").split(/\s+/).map((id) => (document.getElementById(id) || {}).textContent || "").join("").trim();
+    const good = /^[OU]L$/.test(g.tagName) && !g.getAttribute("role") && !!((g.getAttribute("aria-label") || "").trim() || by) && items.length > 0
+      && titles.every((t) => t.length === 1 && t[0].tabIndex >= 0 && pressable(t[0]) && !!t[0].querySelector("h2, h3, h4"));
+    if (good) for (const [t] of titles) listOf.set(t, g); else badLists.push(nameOf(g));
+  }
   for (const g of root.querySelectorAll("[data-calm-grid]")) {
     const box = shownBox(g);
     if (!box || g.closest("[inert]")) continue;
@@ -511,6 +536,7 @@ export function measureInPage({ content = [], cardRules = null, scope = null, ba
   for (const el of root.querySelectorAll(SELECTOR)) {
     /* In the Tab order but not something to press: a region that scrolls, a group. */
     if (!pressable(el) || inGrid.has(el)) continue;
+    if (el.closest(KEYS)) continue;
     const own = shownBox(el);
     const more = [...[...(el.labels || [])].map(shownBox).filter(Boolean), ...(own ? stretchOf(el) : [])];
     const parts = own ? [own, ...more] : more;
@@ -564,7 +590,7 @@ export function measureInPage({ content = [], cardRules = null, scope = null, ba
   const meet = (a, b) => Math.min(a.r, b.r) - Math.max(a.l, b.l) > 0.5 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 0.5;
   const smallList = [];
   let first = 0;
-  const firstBy = new Map();
+  const firstBy = new Map(), listsSeen = new Set();
   for (const x of targets) {
     let small = false, w = x.w, h = x.h, why = "";
     if (x.lines) {
@@ -578,11 +604,23 @@ export function measureInPage({ content = [], cardRules = null, scope = null, ba
     if (small) smallList.push({ name: nameOf(x.el), w: near(w), h: near(h), text: clip(x.el.getAttribute("aria-label") || x.el.textContent || x.el.value || x.el.getAttribute("title") || ""), why });
     const iw = Math.min(x.r, vw) - Math.max(x.l, 0), ih = Math.min(x.b, vh) - Math.max(x.t, 0);
     if (iw > 0 && ih > 0 && iw * ih >= (x.w * x.h) / 2) {
+      if (x.el.closest(KEYBOARD)) { keyboard.controls++; continue; }
+      const list = listOf.get(x.el);
+      if (list) { if (listsSeen.has(list)) continue; listsSeen.add(list); }
       first++;
       const part = x.el.closest("dialog, header, nav, footer, main, aside");
       const where = part ? nameOf(part) : "body";
       firstBy.set(where, (firstBy.get(where) || 0) + 1);
     }
+  }
+
+  /* Only the keyboard's own parts may stand in it: a word or a control of the
+     page put there would be counted nowhere. */
+  const board = document.querySelector(KEYBOARD);
+  if (board && drawn(board)) {
+    keyboard.share = Math.round((board.getBoundingClientRect().height / vh) * 1000) / 1000;
+    const own = (el) => { for (let a = el; a && a !== board; a = a.parentElement) if ([...a.classList].some((c) => c.startsWith("vkbd__"))) return true; return false; };
+    for (const el of board.querySelectorAll("*")) if (!own(el) && (pressable(el) || [...el.childNodes].some((t) => t.nodeType === 3 && HAS_WORD.test(t.nodeValue)))) keyboard.foreign.push(nameOf(el));
   }
 
   /* ── the page ──────────────────────────────────────────────────── */
@@ -615,6 +653,7 @@ export function measureInPage({ content = [], cardRules = null, scope = null, ba
     first,
     screens: Math.round((tall / vh) * 10) / 10,
     tabs,
+    keyboard,
     barShown: !!barEl && barEl.checkVisibility(VIS),
     /* Dialogs open at once. A dialog opened inside another counts as
        one layer with it only when it takes the outer's place: outside
@@ -640,6 +679,7 @@ export function measureInPage({ content = [], cardRules = null, scope = null, ba
     found,
     seen: { controls: targets.length, contentWords },
     badGrids,
+    badLists,
     worst: {
       small: grouped(smallList, (a, b) => Math.min(a.w, a.h) - Math.min(b.w, b.h) || a.w * a.h - b.w * b.h, keep),
       tiny: grouped(tinyList, (a, b) => a.px - b.px, keep),

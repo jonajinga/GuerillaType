@@ -744,7 +744,11 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
       [pn.last.label, pn.last.href],
     ];
   };
-  const frontWords = (s) => [s.page.panel.first.label, s.front.race.label, "Sign in to get ranked", s.front.now.label, ...s.front.now.items.filter((i) => !i.signedIn).map((i) => i.label), ...s.front.more.map((i) => i.label), s.page.panel.last.label];
+  /* Under Race, Make a competition, and the field for a code with its
+     button (releases 5 and 6): three controls that are not links, and
+     their words. */
+  const FRONT_FIELD = 3;
+  const frontWords = (s) => [s.page.panel.first.label, s.front.race.label, "Make a competition", "Have a code?", "Join", "Sign in to get ranked", s.front.now.label, ...s.front.now.items.filter((i) => !i.signedIn).map((i) => i.label), ...s.front.more.map((i) => i.label), s.page.panel.last.label];
   const menuShown = (m, scriptsOff = false) => {
     if (m.section.front) return frontShown(m.section, scriptsOff);
     const pn = m.section.page.panel, q = pn.quick;
@@ -924,7 +928,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
         const s = m.section, wantMenu = menuShown(m);
         const a = got.all;
         if (!got.page || !a || a.text !== s.everything || a.href !== s.page.all || a.h < 43.5 || a.w < 43.5) bad.everything.push(`${where}: the last row is ${JSON.stringify(a)}, wanted "${s.everything}" to ${s.page.all}`);
-        if (JSON.stringify(got.links) !== JSON.stringify(wantMenu) || JSON.stringify(got.menuLinks) !== JSON.stringify(wantMenu) || got.everyLinks.length || got.controls !== wantMenu.length) bad.links.push(`${where}: ${JSON.stringify(got.links)}, ${got.controls} controls, wanted ${JSON.stringify(wantMenu)}`);
+        if (JSON.stringify(got.links) !== JSON.stringify(wantMenu) || JSON.stringify(got.menuLinks) !== JSON.stringify(wantMenu) || got.everyLinks.length || got.controls !== wantMenu.length + (s.front ? FRONT_FIELD : 0)) bad.links.push(`${where}: ${JSON.stringify(got.links)}, ${got.controls} controls, wanted ${JSON.stringify(wantMenu)}`);
         const twice = repeats(got.links.map(([, h]) => h));
         if (twice.length) bad.repeat.push(`${where}: ${twice.join(" ")}`);
         if (got.menuSmall.length) bad.rowSize.push(`${where}: under 44 px: ${got.menuSmall.join(", ")}`);
@@ -1808,6 +1812,8 @@ for (const w of WIDTHS.filter((x) => x.how === "panels")) {
     "/keyboard/shelf/": { href: "/keyboard/", label: index.get("/keyboard/") },
     "/keyboard/your-hands/": { href: "/keyboard/", label: index.get("/keyboard/") },
   };
+  /* So do the ways into the library, from its front page. */
+  for (const u of pages) if (/^\/library\/(kinds|lengths|translated)\/$/.test(u)) OWN_BACK[u] = { href: "/library/", label: "Books" };
   /* So do the drills of a language, whose title has Drills over it. */
   for (const u of pages) if (/^\/drills\/[^/]+\/$/.test(u)) OWN_BACK[u] = { href: "/drills/", label: "Drills" };
   const twoBacks = [];

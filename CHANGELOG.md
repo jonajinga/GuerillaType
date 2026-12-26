@@ -23,6 +23,267 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - **The hill was the cost.** It is painted a few pieces in a frame, on whichever of two canvases is out of sight, by the engine's own `parts()`.
 - Shared files, additions only: `scenery/engine.js` takes `top`, for a canvas that is a band of the stage; `fx/shell-sky.js` takes `dots`, the caller's own ratio, has `frame()`, a canvas as large as what is open, and wipes an empty sky once and not in every frame, for the best show and Fireworks too; `scripts/lib/stage-picture.mjs` keeps to a box that hides what is outside it.
 - `star-by-star` counts flashes on the stage as the browser lays it, and in the slow state too (`__ttSlowShow`). `starbystar` is off the list in `games-sharp.json`.
+## The games' timings know how fast their machine is (2026-12-26)
+
+- No change a visitor sees. `punctuation-storm`, `ciphers`, `games-frames`, and `boss` read the machine's own pace before and after what they time (`scripts/lib/yardstick.mjs`), and say NOT JUDGED, never a pass, where poor figures come from a slow machine. No limit has moved.
+- `lateness` in `scripts/lib/stage-flash.mjs` types with uneven gaps and slows the processor before the page loads. With even gaps a stage that draws in turns fell in step with the keys, and slowed later it began as on a quick phone.
+- Asked because Storm and Boss Battle failed on a slower machine after the body came into them (releases 1022 and 1036). By turns, with the body and without: Storm's middle key 14.1 to 14.2 ms in both, and Boss Battle's own work a frame within 0.2 ms.
+- `boss` plays at double time. The boss stage of before release 1015 took that for a slow machine and was measured in its poorest state; the stage of today is measured in full. At normal speed the two cost the same.
+
+## Two mends from the look at releases 995 to 1008 (2026-12-26)
+
+## Release 1050: letters stay letters (2026-12-26)
+
+- The look at release 1008a pressed every letter on every page typed on. P and R still left the page where nothing holds the focus and the page takes no key: First keys on arrival and at its end, a race of two at its end, the dispatcher beside its fields, and Set the keys to your hands. `keysTaken()` (shortcuts.js) now holds for every page with `typed: true` in its front matter, which that last page has now too, from its start to its end; the test's results card gives P and R back, as before. Held by `npm run play`.
+- A race of two left out every key pressed while a button held the focus, so the sound button silenced both racers. Only Space and Enter belong to the button now. Held by `npm run race-of-two`.
+
+## Release 1049: the tune is handed on (2026-12-26)
+
+- The sixth unit of Music, The instruments, for age 11 and up, and the last (art/stories/band.mjs, art/subjects/music-instruments.mjs). Twelve lines, six terms, and six questions, from an old book and a page of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-instruments.md). The tune is handed from tone to tone with the families of the orchestra (`tones` in story/tune.js): a plucked string, and four that last, each made in the browser. No word says that they are those instruments. The instruments are drawn in art/stories/music-band.mjs, a family at one scale, by the lengths in the book.
+
+## Release 1048: one tune, three voices (2026-12-26)
+
+- The fifth unit of Music, Scales, melody, and harmony, for age 11 and up (art/stories/scale.mjs, art/subjects/music-scales.mjs). Twelve lines, six terms, and six questions, from two old books and an old dictionary of music, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-scale.md). Its last two lines are a round: each word is a beat of the tune, and three voices come in eight beats apart, in the sound and in the picture alike (`round` in story/tune.js). "Hear the round", on the last page, plays it again in even time, with the picture following (story/hear-round.js). A word can sound a chord, and PITCH knows F sharp.
+
+## The first pictures of Subjects are asked for at once (2026-12-26)
+
+- They waited until the page was laid out, and Lighthouse on a phone wavered between 93 and 99 on `/courses/` and `/picture-stories/`. The first four of a page are asked for as it is read now (`now` in `partials/drawing.njk`).
+
+## Calm counts a day's list once (2026-12-26)
+
+- The titles of the day shown on What's new are one control to `npm run calm`, as the days of its calendar are, so the gate no longer rests on how long the day's news is. The list is named by the day above it, and must keep one heading that opens each entry, in reach of Tab (`scripts/lib/calm/measure.mjs`; `plans/quiet.md`). Nothing a visitor sees has changed.
+
+## Release 1047: other people stand whole (2026-12-26)
+
+- The first release of other people's bodies (`plans/gorilla-body.md`), in the places the coordinating session named: the public profile, the open duel, a duel's finish, a gift and the gift exchange, and a live race's lobby. **Nothing new is read or sent.** The body already came with the picture in every one of these answers (`looksByHandle`, release 986), and a live room's second look message carries it.
+- One piece draws it: `social/body-stand.js`. `standBody(host, handle, pic)` marks the place at once, so its room is kept and the page does not move, and draws when the place comes in view, loading the figure's code only then. `bodyBeside(disc, …)` does the same for a picture already in the page. Where the picture is a character the round picture is put away (`[data-body-alone]` in `components/social.css`); where it is a background or a cover, or there is none, nothing changes. The drawing is hidden from a screen reader, since the name beside it is text. Your own seat takes this browser's body; another person's is read when it is drawn, not when the place is made, because a room names a person first without a body and then with one.
+- On the public profile the body is as tall as the picture was, 160 px and 200 px on a computer, so the page keeps its length. At a duel's finish the two stand above the list, you on the left whoever was faster, the other turned to face you: no pose says who won, and the list under them is the text. They stand only where both pictures are characters. A turned body is mirrored in the styles, and the figure mirrors a flag back.
+- Choices of mine: the heights (7 rem in an open duel, 9 rem at a finish, 4.5 rem for a seat in the lobby, the thing's own 110 px on a gift), and that small pictures in lists stay heads.
+
+## Release 1046: the road in a race (2026-12-26)
+
+- RC3 of plans/racing.md. A live race takes the painted road of Typing Race, above the text: your car, the land going by at your own speed, and every other racer on the same road in their own character, in a car the color of their mark. It is silent; sounds are the next release.
+- The road knew one other car. `games/course/road.js` takes `others` now, in lines read and adjusted by the session that owns it before they went in: the rival is one person from Go to the end, on film as ever; each of the rest is a still picture in its true place with a pip on the line, standing back in a row at the start and along the road past the gate at the end; each is painted once, one a frame, never in a frame that answers a key. With none given, every new line is a loop over nothing, and Typing Race, the race of two and the welcome's room are as they were.
+- `live/road-track.js` is a third form of the race's track, with the calls the lanes and the strip have. It loads when a race starts, is painted in the countdown, and is stepped once a frame from the page's own loop (`moveTrack` in `pages/live-run.js`); a key is never answered there. The car in full beside yours is the first of the others, a person before a recording; where every other is a recording, the one nearest your own average. The land is chosen by the race's code, so everyone in a race has the same one.
+- The cars' paints are the marks' hues in shades chosen so that every pair of the eight stands apart to a person who does not tell red from green: the rust stood beside your own red, and the blue beside the purple. Measured in CIE Lab, plainly and with either kind of red-green blindness, the nearest two of the eight are now about 20 apart in every sight, where they were 1.
+- In words: the list of places says who is where to a screen reader, as it did; on a wide screen the racers are named beneath the road with their marks, where the lanes gave the names; on a phone they are named over the road until Go. "You" carries the red of your car.
+- The text never moves for it. The road's room is kept from the moment the text shows, half a second before the countdown that draws it; before, the track came in at the countdown and pushed the text down (48 px for the strip). Where the road gives way to the strip, the strip stands in the same room.
+- It gives way to the strip on a device that asks to save data, where its code cannot be had, and where frames fall behind (over 42 ms on average across 90). The road in a race, in Settings under While you type, starts on; off, Race track stands as it did.
+- What it costs, measured on a page 390 wide at four times slowdown, 140 keys a run: the first key 20.9 to 24.7 ms with two cars, 21.8 to 23.3 with eight, 22.0 to 22.6 with the strip; a key 2.1 to 2.8 ms, and the slowest in a hundred 4.2 to 6.5, in all three; a frame 16.7 ms in all three. The spread between runs is wider than any difference between them.
+- Not in this release: sounds; the road for a person who watches a race; a sky on a phone, where the low stage shows the road and the land beside it and not what is above (to show more the cars must be smaller or the stage taller, and it takes no height from the text).
+- `race-road` 56, `typing-perf` 61, `race-first-frame` 21, `race-chart` 59 and `race-record` 90 pass with the road's new lines. `live` holds the road on a phone and wide, the names, the text's one place, the strip where it is off, where data is saved, and where the road cannot come.
+
+## Release 1045: First keys: a field to play in, and words that make pictures (2026-12-26)
+
+- Release Y2 of `plans/young-children.md`. The path has twelve stops: Play, the name, the five groups of letters, four stops of words, and the two bumps.
+- Play (`firstkeys/places/play.js`): a field at night with a firefly for every letter of the layout, set out as the keys are. Any key wakes its own for a moment, with its letter and its note. Nothing is asked and it has no end; the stop is done from the first key.
+- Word and picture (`firstkeys/words.js`, `firstkeys/words/`): three words of three letters in one place, and each right key draws one more part of the thing its word names, so the picture after any number of keys is those parts and no more. The words: sun, owl, bee; hen, egg, pig; cat, hat, cup; fox, log, bug. Each passes the word filter. The voice says a word once as it begins. They are English, and stand where the layout has their letters.
+- The log lost its toadstools, which a child might have named in place of the log. If it still reads as wood or tree, the word ready in its place is "web".
+- Decided by the coordinating session in the owner's place: 20 controls on the first screen of /first-keys/ at 1440, since each is a place on the path (`plans/quiet.md`); past twelve stops the path becomes a second hill.
+- `child-start` runs in both builds now, since its checks of a child's page need accounts and most children come to that build. It holds Play, a lesson of words to its end, the words through the word filter, and one screen at four sizes.
+- Not tried yet: no child has played it, no real slow tablet has drawn it, and nobody has listened to its voice or its notes.
+
+## Three mends from the look at releases 995 to 1008 (2026-12-26)
+
+- Surprise me, on a phone, no longer drops the head onto the name when a scarf is worn. The room a picture needs was measured while the picture sprang in, a little small, and so it was given none (src/assets/js/social/person.js).
+- On the page behind a race's link, Join the race stands clear of the list of racers. It lay two pixels over it since release 995.
+- In Everything in Compete, and in every menu with quick choices, a line that has wrapped no longer begins with the rule between two choices.
+
+## Release 1044: Subjects opens at once (2026-12-26)
+
+- `/courses/` held every unit's whole drawing, one for each card, and had grown to 3.1 MB; Lighthouse gave it 63 on a phone. A drawing holds every part it will ever show, so each cover is a small picture of its own now, one in each theme (`src/assets/img/drawings/`, `lib/drawings.js`), which the browser asks for when it is about to be seen. The page is under 150 KB, and `courses` holds it there. `/picture-stories/` had the same fault on a smaller scale and has the same mend.
+- `npm run drawings` makes the pictures from the drawings, and `scripts/lib/drawings.json` says which drawing each came from. The build stops where a unit has none, and `courses` and `picture-story` fail where one is old.
+- A folded subject's pictures are asked for as somebody reaches for it. Where the site is already kept in the browser, the rest are put by once the page is quiet, so that Subjects still opens with its pictures and no connection (`story/drawings.js`).
+- A unit's own page was at 90 on a phone, since its name waited for every level of its scripts and then for its data. The name comes with the page now, and the scripts and the data are asked for together (`preloadModules`), on a picture story's page too.
+
+## Release 1043: shorter notes on the workbench (2026-12-26)
+
+- The notes on the workbench, Your hands, the shelf and the keyboards for sale are cut to what a person needs. Nothing about coins, privacy, errors, or deleting is cut. The notes of the catalog are changed at their source, in `art/keyboards/` and `scripts/keyboards-art.mjs`.
+
+## Release 1042: sharper pictures in Coming to Light (2026-12-26)
+
+- plans/coming-to-light.md. The large picture the live site sent was the library's wide cut, blurred a little and pressed hard to lie behind a page. The game has a cut of its own now, 1,600 by 1,000, from the photograph's own file: `scripts/light-large.mjs`, fifty files of 6,702,019 bytes in all, for the data host. The crop is shared with `fetch-pictures.mjs` in `scripts/lib/picture-cut.mjs`, and a run of that script keeps the new files.
+- Every round opens with the 960 the site holds, and waited for the large one before. The large one is fetched as bytes and decoded away from the page's own thread, and laid in part by part only in a gap: a line's end, or a second without a key, and never within 300 ms of one. A round typed with no gap keeps the 960 to its end, and takes the large one with the finished picture. If it is not on the data host, the wide cut is asked for, as before.
+- Phones and devices that ask to save data keep the 960. A phone on its side was sent the wide cut before, though it draws the picture small.
+- Four lines are closer to the truth or to their page: ospreys eat mostly fish, in both osprey stories (with a note beside each source, since NASA says only), and the lines on lamps at Cyclops Rock and on the clear Red Sea. A story's best is kept by the story's name and the Daily by the deck, so neither changes.
+- Gate: `coming-to-light`, section 12, with a stand-in for the data host.
+
+## Release 1041: a competition with no account (2026-12-26)
+
+- `plans/competing.md`, release 6, its first part: guests, a visitor's making, and the end. Until now a visitor with the link was asked to sign in.
+- A guest: with no account, Join leads straight to the text. The run's page asks for a guest's ticket (`POST /comp/<code>/guest-ticket`, `comp/guests.ts`), which makes a codename for the visit and a row in `competition_guests` (migration 0133), and gives the browser a token it keeps under the code (`lb/comp-guest.js`). The run is replayed as a posted run is, with the same judge of timing, no run shorter than its note has existed, and no copy of a log a board holds (`POST /comp/<code>/guest-run`); it is scored by the rating's points (`pointsOfFixed`) and kept only on the guest's row. A guest is on no board and in no rating, so no run of a guest's waits for review.
+- The standings hold guests and accounts together, a guest marked Guest, with no picture and no rank. Places count both.
+- A visitor makes one: Make a competition on Compete's page shows without an account too (`POST /comp/guest-make`). Its code keeps a scrambled mark of the visit's token and no account. By network, as a race's limits are: ten made a day with nothing asked, then the contact form's check for each, none past sixty; forty guests a day with nothing asked, so that a class behind one address is not turned away, then the check, none past two hundred. The check is drawn where the press was: on Compete's page, on the competition's page, and on the run's panel. The plan's one open competition for a visitor is not held: a visitor has nothing to be known by.
+- The end: when its day is over the page keeps the final standings and its one button reads Again, which makes another with the same settings, for whoever presses it.
+- The hourly sweep deletes a guest's row, and a visitor's competition whole, 30 days after it ends.
+- Sign in stays on the page for a visitor, as the quiet button, and comes back to the competition.
+- Not in this release: the painted stand, and the mark on the page of each who placed.
+- Gates: `competition` (two browsers signed out: made, joined by the code, played, refused once, ended). Worker tests: `competitions.test.ts`.
+
+## Release 1040: the Books page, 27 screens to under 3 (2026-12-26)
+
+- The Books page showed eight shelves and then every book, 27 screens of a phone. It is now the search, the books you have begun, the ways into the library, and one shelf (`src/library.njk`). The coordinating session approved the drawing in the owner's place (plans/quiet.md, December 26, 2026).
+- Four ways in: Kind (`/library/kinds/`, every genre with its count, and the eight themed shelves that stood on the front), Author, Length (`/library/lengths/`), and All books.
+- The list of every book moved from `/library/` to `/library/page/1/` and after (`src/library-all.njk`), a hundred to a page as before. Every address that was there stays: each book, `/library/page/2/` and on, and `/library/?genre=`, `?q=`, and `?status=`, which open the list in place. `#library-all` lands on All books.
+- **What is fetched, and when.** A first visit asks for no data file. The list of books and the script that draws it are asked for at a touch of the search or of Filters; at once when the address or the browser holds a search, or in a child's place, whose page is the list; and once after the page has loaded for someone who has typed in a book since their last visit. What is typed or chosen while the list is on its way counts. A list that does not come says so, and the next touch asks again.
+- `pages/library-boot.js` is now three files: `library-front.js` (the front), `library-list.js` (the list, for both), and `library-boot.js` (a page of all books). Continue reading and Recommended for you are kept in the browser with a mark of the record they came from, so that a visit with nothing new asks for nothing.
+- A list may say that it forgets (`forgets`, `partials/list-controls.njk`): the pages of all books keep no search for the next visit, so All books always means all of them.
+- In a child's place the ways in are hidden, and the page lists the child's books as before.
+- `library-shelves` holds all of this, with covers held back on a slow line keeping their room.
+
+## Release 1039: The site's keyboard everywhere a person types (2026-12-26)
+
+- `plans/touch-keyboard.md`, release two. The owner, December 25, 2026: "yes, bring it up first in the other modes too". `FIRST` in `keyboards/touch-choice.js` has "text" beside "game", and taking it out is the way back.
+- The first paint draws the keys on a touch screen and keeps what is tapped (`partials/practice/early-keys.njk`); the engine types it. A computer runs none of it.
+- The endless runs, the quizzes, and a race against a friend's run have boxes of their own, and ask for the keys through `tapKeys`.
+- `tt:first-test` holds the choice as `tk` 1 or 0, or not at all, when the device decides. It is written where the choice is made, so Close in a game holds for the next test's first paint.
+- The bar at a phone's foot stands on the keys until a run begins, so the way to the rest of the site stays in sight. It goes with the first letter, and no key moves. In a game and a story it gives way, as before.
+- The first paint shows Use the site's keyboard to somebody who closed it, so nothing under the text moves.
+- Two alphabets: where a round's words are in another script and the game adds English ones (Keep the Fire's cards and flare, Catch the Word's freeze and clear), the keyboard has letters for both, and one key beside 123 goes between them. The keys turn by themselves when the next letter is in the other alphabet, and turn back when its word is done. Until now those rounds were left to the phone's keyboard.
+- All Hands on the site's keys: on a phone held sideways the machines stand beside the sky and the order, where the second row had been under the keys; and on a small tablet the sky gives them the height they lacked.
+- Resume shuts the panel of sizes, which had stayed open in play. On a phone held sideways the keyboard's ground runs the whole width.
+- `calm` counts the site's keyboard by itself, against a ceiling of its own (`scripts/lib/calm/keyboard-ceiling.json`): the controls and words of its bar, and its share of the screen at two sizes of phone. A page's ceilings are for the page. The coordinating session decided it (`plans/quiet.md`).
+- Measured against the train without this release. A key typed on a computer: over three runs by turns and 16 ways of typing, the slowest key in a hundred takes 0.75 ms with it and 0.77 without. The first paint on a phone, the median of nine on a processor slowed four times and a slow network: the front page 2,252 ms from 2,244, and a lesson 2,464 from 2,444; the largest thing on the page 2,420 from 2,364, and 2,620 from 2,552. Nothing more moves as they load.
+- Left with the device's keyboard: an answer typed in a course unit, search, and every form. First keys has large drawn keys of its own to press.
+
+## Release 1038: Keep the Fire with friends, one fire side by side (2026-12-26)
+
+- F1 of `plans/games-together.md`, shape A of `plans/keep-the-fire.md`, section 6. Two to four people keep one fire in Play together. The rules are `games/fire-room-rules.js`, shared by the room, the browser and the tests; the wood, the fire, the keeper, the plates and the sounds are the game alone's (`games/fire.js` takes a seat, as `games/boss.js` does for the raid; `together/fire.js` brings the night).
+- The night is laid out from the seed and each side's pace before the first key: every creature's wave, side, kind and moments. A creature's place is worked out from its wave's start and the clock, so nothing is sent for it. A wave starts when the one before it has ended.
+- A creature outside the ring is its own side's; inside it, anyone's. A word begun is its beginner's for 2.5 seconds. The logs are shared (five, and two more for each seat past the first), a wave that costs none mends one, and there is one flare.
+- The room hears three messages (`mine`, `word`, `flare`), bounds a word by its kind's fewest letters and the clock, and wakes on an even beat of four seconds, so that a word heard never moves its alarm. A night counts as two rounds against the day (`counts: 2`).
+- A seat the game plays scatters its own at moments drawn from the seed and loses no log; it also takes three in ten of a person's creatures far into the light, as a friend would.
+- No one side can cost more than half the logs (`mostLost`): past that, a creature of that side that reaches the fire is burned away and takes nothing. So the fire is never out by one side's fault alone, and a person beside seats the game plays cannot lose it (the coordinating session's rule, December 26, 2026).
+- A person with no word begun or done for 20 seconds, while a word of their side is in the light, counts as away, as a dropped seat does (`AWAY_MS`): no new creature starts from their side until they type again, and those already out cost nothing more. Nothing is said of it on the stage (the coordinating session's rule, December 26, 2026).
+- The first letters, and the words: no word is in the wood twice at once, and none begins another that the same hand could be sent to. Another side's creature is anyone's at the ring and a little before it (`REACH`), by one measure for the room and the page, so one whose body stands on the line is never dim. A word someone else has begun is plain, carries their mark, and is underlined.
+- The list of games opens on the chosen game, which carries the check.
+- Balance, by a scripted party whose keys come at uneven gaps as a person's do (three wrong keys in a hundred, each costing two more), held by `keep-the-fire`, part 16: two people at their own paces see dawn in 73 to 90 nights of 100 at every pace from 15 to 130; four in 80 to 90; a person at 25 beside one at 100 in 77, the slower scattering 64 creatures of their own. A tenth quicker than the pace sees dawn every night, and fifteen hundredths slower never: a night turns sharply on speed, as the game alone does.
+- Four seats at 60, 80, 100 and 120 wpm, key by key with the common words: one key in 227 goes to a word its typist did not mean (the bar was one in 50), two words in the light begin alike at 8 first keys in 100, and at most 35 creatures are out at once. With two seats no key goes astray.
+- Left for a second release, and said in the guide: the cards between waves, the gnats and the Elder. The fire gives no proof yet (the room knows no words), so the end card names the game's seats and says nothing of the people's.
+- The games in the lobby are a list that opens (`#tg-game`), where they were a row of tabs. Two set phrases are added at the end of `SAYS`: "Help in the ring." and "Use the flare."
+- Gates: `play` and `play-cost` Worker tests (ten for the fire, and its player in the cost test), `together` (a night on a phone and on a computer, after the other rounds and one at a time, since its frame time is measured), `keep-the-fire` part 16 (the party's balance, the half of the logs, and the four seats' keys), `rooms` (section J: a whole night between two browsers in a real room, one of them reloaded in mid-wave; and one line for the list). Section B of `rooms` watched for an offered button at every frame, and a page not in front may be given no frames: it failed two runs in five for no fault of the page. It watches every change of the page now.
+- The end card's buttons are painted as the room stands when the card is shown. They had kept the words of the round still under way, so a card read "Join the round" after a round that was over. The rooms gate found it, and it was so for every game.
+- `together.json`'s ceilings go down with the list: words from 77 to 59 at 390 and from 120 to 102 at 1440, the first screen from 18 to 16, and the page's height from 2.4 screens to 2.3 at 390.
+
+## Release 1037: First keys, all the way through the letters (2026-12-26)
+
+- Release Y1 of `plans/young-children.md`. The owner, December 24: "the first keys for a young child are fantastic, i feel like once that is done though they are placed right into the adult type lessons which doesn't suit them." Done and Leave led to the list of 501 lessons. They now lead to a path, and nothing on the page links to that list.
+- Decisions here are the coordinating session's, made in the owner's place at the owner's word of December 24: the path as the course's home, with stars over the camp as stops are done; a lesson's place painted in full light, which counts as a stage (`CLAUDE.md`, `docs/rules.md`); no coins and no XP; Done for today after three lessons.
+- `/first-keys/` opens on the path (`firstkeys/places.js`). Its stops: the letters of a name, as before; every letter of the layout, six at a time, the plainest and commonest first (`findGroups` in `firstkeys/steps.js`; in English a m o s t e, n i r l d h, u c p b g f, w y k v j, x q z); and the two bumps where there is a keyboard to feel them on. It is right on each of the 69 layouts that draw a keyboard. A stop is a button; Enter or any letter begins the stop that is next.
+- Each group of letters has a place of its own, so that a child knows a stop by what lives there: a meadow of lanterns, a pond of lilies, an orchard, a windy hill of kites, and a brook (`firstkeys/places/`). A right key lights its thing and sounds a low note; the second time round something else opens. Each is one drawing whose state is classes and one number, so nothing is drawn again while a child types.
+- The voice speaks seldom, as the owner asked: a key the first time it is asked for, once at the turn, when Again calls it, and at the end. It says nothing at a wrong key; the key pressed dips, and the hand and a small light go to the right one. When a child waits seven seconds, the hand and the light go first, and the voice only after seven more.
+- Kept: one line of this browser, `gt:first-keys`, with the stops done (`firstkeys/kept.js`), and two preferences, the voice and the sounds. No key, no time, no count, no name. It is in no profile, so it is never synced or sent; a child's place has its own; deleting everything deletes it; the privacy page says so.
+- Painted in full light, and flat when the middle frame of a lesson's first second takes longer than 45 ms, and in print.
+- The guide says only what the plan's sources hold: sit beside the child, any finger until about eight, fifteen minutes is plenty, and write the letters on paper too.
+- Gate: `child-start` now holds the path in every layout, the five places, what is kept, the quiet voice, a lesson to its end, motion off, the flat drawing, and one screen at five sizes.
+- The letters a child is shown are in the shapes a school teaches: capital I, small l, and small a are our own drawings (`firstkeys/letters.js`), since the site's font files carry no alternates. Voice and Sound are on the sheet behind the i. The calm ceiling of /first-keys/ at 1440 is 15 controls on the first screen, from 13, by the coordinating session's decision (`plans/quiet.md`).
+- Figures: flashing, nought bright changes in any second in both themes; on a phone slowed four times a key reaches the picture in 49 ms at the median and 69 at the slowest; the interface's words, 65,245 of 65,367, of which this release adds about 30.
+- Not tried yet, and said so on the owner's page: no child has played it, no real slow tablet has drawn it, and nobody has listened to its voice or its notes.
+- The drawing of the badges (1018) no longer comes with the typing page: the results card fetches it when a run earns one (`fx/tallies.js`). The front page is back to its 282 files.
+
+## Release 1036: your own body in Boss Battle (2026-12-26)
+
+- The fifth piece of `plans/gorilla-body.md`, begun from the train after Boss Battle's own branch joined it. `games/bout/figures.js` asks for the body (`frame: true`) wherever a figure faces us: the cheer, with one arm up, and the fall. It cuts the picture to the body's own room (`fit`), as the word games do, and scales by `grow`, so the body stands as tall as the old figure sat, with its feet and its hand where the stage places them. Seen from the back a figure is what it was, until the body has a back.
+- The player's own figure takes the player's body. Every other seat stands in the plain body of its kind (`figureFor` in `games/bout/battle.js`), since a seat's body is not yet sent to a room. `boss` and `boss-flash` pass.
+- **Punctuation Storm.** The plate that names a key and its hand lay over the character's head when a fragment came near the lamp. `plateSpot` in `games/storm.js` now chooses the plate's place: beside the fragment, on its other side, under it, over it, and then just past the keeper, taking the first that is inside the stage and clear of the keeper. The scene gives the keeper's room (`keeper` in `games/word/storm-scene.js`). The gate asks the rule for every place a fragment can be, at 390 and at 1440 wide: none of 29,240 and 218,144 places puts a plate on the keeper or off the stage.
+
+## Release 1035: Skyline Guard as sharp as the screen (2026-12-26)
+
+- The stage was at 2 pixels to the point and went to 1.5 after a slow spell, for good. It is on `games/scenery/sharp.js` now: the screen's own ratio, up to 3; every second frame one step down; then 2, in one frame of three; then 1.5; and back when the device is quick again. The kept pictures are shrunk from the large ones, which are kept.
+- A key is answered by the plate of its word alone, on a small canvas over the sheet for one frame (`createCap` in `scenery/flight.js`). The whole sheet used to be laid for each letter. It follows a frame later, or at once where there is no plate to show.
+- Its sheet may have 4.2 million pixels, where the rule's own limit is 3.4, since it had as many before, and it gives way when two frames in ten are late (`bears`), where the others wait for four.
+- `sky-stage` counts its slow state for flashes. `skyline-guard` holds the stage in full while it reads a plate's edge, since a sheet at rest is a frame or two behind the word, and lets the last shot land before it counts what flies.
+
+## Release 1034: the games played together, at their true width (2026-12-26)
+
+- The shared page measured the stage before a game's picture had widened it to the edges of the screen, so Boss raid and Tug of War were painted for 1123 px and stretched over 1440, and for 361 over 393. It measures once the game is made.
+- The layers of a boss's picture had taken their order from the page, so the beast stood in front of the shout, the name, and the health bar. This was in release 1015 and never live. The lair keeps its order to itself, and `boss` checks it.
+- `sharp.js`: one long slow spell goes down several steps and doubled the wait to come back at each; it counts once now. Every frame, as the large sheets, comes back only to a device that does the short sum quickly, by the middle of three tries, since the best of three let a slow device pass now and then. `window.__ttSlowShow` holds a stage in its slow state.
+- `boss-flash` counts the slow state of the bosses, Boss raid, and Tug of War. `games-sharp`, in the build with accounts, plays Boss raid with four and Tug of War with two and four a side.
+
+## Release 1033: a competition in one press (2026-12-26)
+
+- `plans/competing.md`, release 5. Until now a person could race others live or leave a duel open, and could not set a few texts for friends to type over a day.
+- **Make a competition**, under Play on Compete's page, makes one in a press and goes to its page with its link copied: five medium quotes drawn by the service, a day, a name from the lists that name a group (`POST /comp`, `comp/competitions.ts`, migration 0130). Its code is a row of `play_codes`, kind `competition`, so `/d/<code>` and **Have a code?**, now on Compete's page too, find it as they find a race.
+- A text is a quote with a board of its own, so a run in a competition is an ordinary rated run: the ticket is asked for with the code (`POST /lb/ticket { board, comp }`), which puts the person in, and the run that stands adds the rating's own points to their row (`score`). The score is the sum of the best points on each text; a tie goes to whoever was first. Standings are one row a person. A run held for review scores when it is typed again, not when it is cleared.
+- The page behind the link (`pages/competition-view.js`, in the frame of `src/d.njk`): the name, the texts and the time left; the standings, where a row with no run has no place; one black button, Start for the maker, Join, Next text, then Again on the weakest text; the link to share, copy, or scan; and Leave. On the result of a run in it, See the board leads back to the competition and the first action is Next text.
+- Three open at a time for a person. An account is needed to type, and a visitor learns it on the competition's page, not at the run: the one button reads Sign in, to the account page with the way back it already honors (`?from=`), so signing in or making an account lands on the same competition, where the button reads Join. Guests, the end, and marks are release 6. Settings stay at the defaults in this release.
+- The privacy page says what is kept and shown; the guide's Ranked runs article says how it works.
+- Gates: `competition` (new: made in a press, joined from the link, standings, Leave, in a browser against the local service), `play`, `menu-coverage`, `signin-button`, `calm`. Worker tests: `competitions.test.ts`.
+
+## Release 1032: one strong drumbeat (2026-12-26)
+
+- The fourth unit of Music, Beat and measure, for age 11 and up (art/stories/beat.mjs, art/subjects/music-beat.mjs). Twelve lines, six terms, and six questions, from two old books, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-beat.md). A drum sounds at each word beat (`drum` in story/tune.js). The beats are round marks at even distances, and each note stands over the mark on which it begins. The bars of the tune, and where its three staffs break, are worked out from the lengths of its notes. How a staff is drawn is in art/stories/music-staff.mjs, which two units share.
+
+## Release 1031: one red note climbs a staff (2026-12-26)
+
+- The third unit of Music, Notes on the staff, for age 11 and up (art/stories/staff.mjs, art/subjects/music-staff.mjs). Twelve lines, six terms, and six questions, from two old books, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-staff.md). One red note climbs from the line that the clef marks, and then its shape changes. Every note in the drawing says which tone it stands for, and the gate holds its height to the letter and the letter to the pitch that the word sounds. The staff opens without a clef, and the clef is put there first.
+
+## Release 1030: a finger on the string (2026-12-26)
+
+- The second unit of Music, High and low, for age 11 and up (art/stories/high.mjs, art/subjects/music-high.mjs). Twelve lines, six terms, and six questions, from one old book and three pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-high.md). A finger makes one string shorter, and eight marks under it stand at their true places, worked out from the table of pitches that the sound uses. A lone letter sounds its own pitch. What the units of Music share, their tune, their colors, and their room, is in art/stories/music-room.mjs.
+
+## Release 1029: one string, and a tune that you type (2026-12-26)
+
+- A new subject, Music, after The Earth, and its first unit, Tones, for age 11 and up (art/stories/tones.mjs, art/subjects/music-tones.mjs). Twelve lines, six terms, and six questions, from two old books and three pages of public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-tones.md). One string on a wooden box is plucked, stopped, and left still. Most words sound the next note of Frère Jacques when they are finished, by story/tune.js, which works its strings out in the browser before the first key, and is not loaded where sounds are off. The lines keep the tune's own phrases, so that the last word sounds the last note. check-courses reads the pitches from the one table the player uses, and plays the unit to hear that each word sounds the note it should.
+- Subjects sets two folded cards to a row at every width, on a phone with the picture above the name.
+
+## Release 1028: What's new as a month of days (2026-12-26)
+
+- The page held every entry, over a thousand of them, and was 78 phone screens tall. It holds the newest day now, under the calendar Stats has: `monthHtml` in `stats/viz-month.js` draws both, and the build draws this one, so with scripts off each day is a link.
+- The older entries are on a page for each week, from Monday (`src/changelog-week.njk`), titles that open. `pages/changelog-page.js` reads that page for a day pressed, for a search or a filter, and for an address that names an entry, whose day `/changelog/days.json` gives, so no second copy of the entries is built. Every address given out so far (`/changelog/#release-47`) opens its entry; `npm run changelog` tries the first, one in the middle, and one with no number. A day pressed is in the address (`#day-2026-12-23`).
+- From 1024 px the calendar stands beside the entries, and everything ends at one right edge; Roadmap is in the title's row.
+- For calm the page no longer counts as one that grows: its height is held at 3 screens on a phone and 2.4 at 1440. The days of a calendar are one control, since one of them is in the Tab order, and their numbers are content. The titles that open are controls, so the first screen holds 15 on a phone and 22 at 1440, over the ceiling of 11.
+- The list controls can show another set of rows (`restart`), add more at a press than they first show (`moreSize`), and leave no button standing for one to three rows (`spare`).
+
+## Release 1027: six walks on the Moon (2026-12-26)
+
+- World by World: the Moon's own mode, six walks of ten lines (the owner, December 24, 2026): the seas, the craters, the mountains, the landing places, the poles, and the far side. Each line has a picture of its ground, and the light goes over it as the line is typed (`games/moon-walk.js`).
+- The pictures are ours, painted by `art/moon/make.mjs` from the heights that NASA's laser altimeter measured: the shadows are worked out, the tones are painted, and no photograph is used. They are on the data host (`assets/img/moon`, in `PICTURE_DIRS`), and are fetched one at a time, ahead of the line being typed. No view is nearer than nine degrees across, where the heights grow soft. The finer grid has a seam at longitude 0, which is mended, and the tracks of the craft are smoothed on level ground.
+- Every line was read again against its page by a reader who had not written it: none was wrong, and eleven were loose and are corrected (`art/worlds/sources.json`).
+
+## Release 1026: from the Sun to Pluto (2026-12-26)
+
+- World by World: the long way out, one story of twelve lines from the Sun to Pluto with the light, five and a half hours (plans/worlds.md). Each world comes up at the time the light reaches it, and then takes its place on a strip where every average distance is to scale (games/worlds-trip.js). It is the last story in the list, and has an achievement. Its lines were read again against their pages by a reader who had not written them.
+
+## Release 1025: a story is kept under the layout it was typed on (2026-12-26)
+
+- `story/save-run.js` read the layout from the preferences, where it is never kept, so every picture story and unit of a subject was recorded as QWERTY. It reads the profile's settings, as the tests do. Runs kept before this stay as they were written, since what they were typed on is not known.
+
+## The welcome's lines are kept as runs, where nothing links to it (2026-12-25)
+
+- `/welcome/`, release W6 of `plans/home-page.md`. A line typed on the first screen is kept as a run: it is in History, its time and its day count, toward the streak, the daily goal, and Service, and it is synced as any run is. It is a word test of its words ("Words", "13 words"), typed as practice, so it sets no best, and it is marked `line` in the record (`pk`). A room's line is a demonstration and is not kept. With Save results off nothing is kept or written down.
+- A dozen words are no test, so a run so marked is one too short to count (`engine/run-counts.js`, `isLine`): it counts toward no mission, achievement, or coin that counts runs, and ticks no step of the Coach's plan. No average, usual speed, fastest run, starting pace, or class summary is worked out from it, and it feeds no level and no rank, as a picture story feeds none. A newcomer's first test is still the whole of their first average.
+- The mark travels inside the profile's own copy, which the account service stores and returns as it came, without reading it, so an older service keeps the run whole. What the service is told of the run itself is its time, accuracy, and keystrokes (Service), with no kind.
+- The figures are the engine's. The page's inline script judges and counts by the engine's own code, bundled into it at build time (`lib/welcome-engine.js`, 9.7 KB, 3.7 compressed), so typing lines up again at each space, speed counts whole right words, and Backspace with Ctrl takes back a word. Before, a letter left out put the rest of the line wrong, and the line never ended. A person's own typing rules (the assists, Stop on error, and the rest) are not applied here, and the run is recorded as standard.
+- The finished line is written to localStorage at its last key (`gt:welcome-lines`), and `pages/welcome-keep.js` types it again through `TypingEngine` and keeps what the engine says (`story/save-run.js`, which picture stories go on using as they did). The line is taken out of storage before it is recorded, and its id is its run's, so two tabs count it once. One left by a page that was closed is kept at the next visit to the welcome, on its own day. The engine is asked for when the page is idle after the first key, and runs only once the line is done.
+- `recordSession` takes a run's own time and id, for a run kept late, and says on `gt:run-recorded` whether the offer to install may follow. From the welcome it may not.
+- After a first line under 92% accuracy, Learn the keys is the filled button and opens its room. Next test is filled after every other.
+- A screen reader is told the start, each word as it is reached, and the end, in the test's own words, as much as Read the test aloud asks for (`a11y/test-reader.js`). The rooms say what they said.
+- A key typed with the words scrolled out of sight brings them back at once. With the focus on a link or a button down the page, or in the camp's line, the keys are left alone.
+- The race room's car goes by the page's own count of right letters, and Get faster ends on the result's own speed.
+- `welcome` has parts BA to BF: twelve lines typed with the same keys at the same times here and in the typing test, the run kept once, the key time with the engine arriving, the beginner's button, the words said, and the scroll. No word was added to the interface.
+
+## Release 1024: a show in Fireworks swells toward its finale (2026-12-26)
+
+- The theme SHOW is in G major, which the booms are tuned to, and its chords use five notes, so any rocket that joins agrees with any of them. While the music plays, `join` rises by those five and not by semitones.
+- The first act is silent but for its bursts: a show's first word on a slow phone is held to 60 ms, and nothing is added to it. mood() says `hush` there. The player now obeys a hush that stands at the first key, and a theme's `rise` says how slowly it then comes in.
+- `progress` under 0 means no drum yet. The end is played three seconds before the last fireworks are over, as the sky goes dark. Endless has no music.
+- The Settings guide no longer says that game music begins with the first key.
+- `game-music` watches a show act by act, and `game-music-keys` measures its third act and finale.
+
+## Release 1023: 49 more books, 2,107 in all (2026-12-26)
+
+- The tenth batch, chosen as the coordinating session asked: books of other countries, in translations in the public domain. From Spain, Bécquer, Baroja, Blasco Ibáñez, Fernán Caballero, Cervantes's shorter novels, Palacio Valdés, and Pardo Bazán; from Italy, D'Annunzio, Deledda, Leopardi, Petrarch, Serao, and Verga; from France, Benoit, Daudet, Erckmann-Chatrian, Flammarion, France, both Gautiers, Gide, Lesage, Nerval, and Ségur; from Germany, Ebers, Hauff, Jean Paul, and Wassermann; from Hungary, Jókai and Mikszáth; from the North, Bjørnson, Hamsun, Kielland, Lagerlöf, Moe, Rølvaag, and Topelius; and from Holland, Russia, Poland, Brazil, Bengal, Japan, and Ireland. Thirty-two new names on the authors' page.
+- Every book holds every word it was given (0 missing, 0 extra). Two second readers (coding agents, not people) read samples of all, one checked the notes on the authors, and one the descriptions and years against the texts. What they found was mended. The books were not read whole.
+- Left out, since the bar is whole texts only: _Simplicissimus_, _Kādambarī_, and _Hindoo Tales_, whose translators say in their prefaces that they cut; Flaubert's _Bouvard and Pécuchet_, half of which is in another volume; _Lazarillo_, in a translation of 1973; and others with no chapters marked, no named or dated translator, or stories the library has.
+- `/data/search-titles.json`, which the first key pressed in search asks for, had grown past its 160 KB (160.9). An address that the title makes is now left out of it, and it is 112.5 KB. `titleRows` (`search-core.js`) gives the addresses back whole, the build tries every row against it, and the guard of a child's place takes the same function's source (`src/_data/titleRows.js`).
+- Translators' notes set in the middle of _Uarda_ and _Tales of Two Countries_ (Kielland) are taken out, as the notes of every book are.
+
+## The flag on You is held by a gate (2026-12-26)
+
+- No change a visitor sees. On You, where a person's picture is their character's head, the whole body stands in the picture's place and the round picture is hidden (release 968), and with it the pole beside it. The flag was feared lost. It is not: a country flag is one of the things the picture wears, the body wears the same things, and so the body flies it on a pole behind its head. Seen on the page with a flag worn.
+- `npm run flags` now holds it at 390 and 1440 px: with a flag worn, the body on You shows it, whole and inside the body's own frame; with none worn, it shows none.
 
 ## Release 1022: your own body in four games (2026-12-26)
 
@@ -128,6 +389,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - _Uncle Remus_ is among the short fiction and the myths, not on the children's shelf.
 - `child-start` counts Today's six picks without the daily picture, which stands beside them since release 938.
 - plans/library-growth.md says what a book's page from a function would cost, corrects two points of the older design, and recommends raising the limit of files sent instead.
+
+## Release 1008a: a page that uses a key keeps it (2026-12-26)
+
+- With accounts, a plain P goes to Play (release 991). Two pages hear their keys on the window, after the shortcut has had them, so a P in a lesson of First keys, or in a race of two, took the person to Play. A one-key shortcut now waits until every listener has had the key, and gives way to a page that used it (src/assets/js/shortcuts.js).
+- Gate: `play`, two new lines under D.
 
 ## Release 1008: Subjects, two to a row (2026-12-26)
 

@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First keys: the end of a stage, the bridge, and the grown person's view</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+/* Evening, for the two places here that are walked to. The night keeps the kit's own colors. */
+.scene.dusk{--sky:#A9BBDD;--sky2:#F8CB9C;--sun:#FFE3AE;--halo:rgba(255,214,150,.6);--cloud:#F7DDC8;--cloudd:#E6C3BB;--mtn:#9FA9C6;--mtnd:#8B95BA;--far:#AABD9C;--mid:#92AB7E;--midd:#809C6C;--near:#7A9C66;--neard:#5C824F;--nearl:#94B579}
+:root[data-theme="dark"] .scene.dusk{--sky:#1B2850;--sky2:#4A3F73;--sun:#EFE6C4;--halo:rgba(239,230,196,.16);--cloud:#34467C;--cloudd:#2A3A6C;--mtn:#27386A;--mtnd:#223160;--far:#2A3F66;--mid:#27495A;--midd:#21404F;--near:#2C5A55;--neard:#224845;--nearl:#356A60}
+.scene.sign,.scene.tile{background:none;border-radius:0;overflow:visible}
+.scene.sign{width:min(280px,70vw);margin-inline:auto}
+@media (min-width:1000px){.scene.is-wide{width:min(100%,calc((100vh - 390px)*2.4))}
+  #bridge .scene.is-wide{width:min(100%,calc((100vh - 515px)*2.4))}}
+.view{display:contents}
+
+/* ---- the bridge ---- */
+.plank .face{fill:var(--trunk);transition:fill .4s}
+.plank .edge{fill:var(--trunkd);transition:fill .4s}
+.plank .glow{opacity:0;transition:opacity .5s}
+.plank.is-lit .face{fill:var(--key)}.plank.is-lit .edge{fill:var(--key-edge)}.plank.is-lit .glow{opacity:1}
+.walker{transition:transform 1.5s ease-in-out}
+.fire .big-fire{transform:scale(0);transition:transform .8s cubic-bezier(.3,1.4,.5,1)}
+.scene.is-done .fire .big-fire{transform:scale(1)}
+.fire .glow{opacity:0;transition:opacity 1s}.scene.is-done .fire .glow{opacity:1}
+/* The sentence: grey until typed, then the page's ink. The line under the next letter does not blink. */
+.words{--untyped:#8a8a8a;margin:0 auto;font-size:2rem;font-weight:800;line-height:1.5;text-align:center;min-height:3em;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;max-width:100%}
+:root[data-theme="dark"] .words{--untyped:#77777b}
+.words .w{display:inline-flex;white-space:pre}
+.words .c{color:var(--untyped);border-bottom:5px solid transparent;border-radius:2px;min-width:.32em;text-align:center}
+.words .c.is-typed{color:var(--fg)}
+.words .c.is-now{border-bottom-color:var(--key)}
+.cap--space .hand{width:44px;right:22%;bottom:-20px}
+@media (max-height:1050px){#bridge .board .cap{height:min(clamp(50px,8.4vw,78px),58px)}}
+@media (max-height:760px){#bridge .board .cap{height:48px}#bridge .words{line-height:1.3;min-height:2.6em}}
+
+/* ---- the camp at the end of an ordinary lesson ---- */
+.scene.small{width:min(100%,36rem,max(18rem,calc((100vh - 480px)*1.5)));margin-inline:auto}
+#ending .tent circle.lit{r:44px}
+#ending .scene.is-done .tent circle.lit,#ending .fire .glow:not(.pf){opacity:.55}
+.grownup{width:min(100%,26rem);margin:12px auto 0;border-radius:14px;background:var(--soft)}
+.grownup summary{min-height:52px;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:700;cursor:pointer;border-radius:14px;list-style:none}
+.grownup summary::-webkit-details-marker{display:none}
+.grownup summary::after{content:"";width:9px;height:9px;border:solid currentColor;border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+.grownup[open] summary::after{transform:translateY(2px) rotate(-135deg)}
+.grownup table{width:100%;border-collapse:collapse;font-size:1.05rem}
+.grownup th,.grownup td{padding:8px 20px;border-top:1px solid var(--soft-edge);text-align:left}
+.grownup td{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.grownup p{margin:0;padding:10px 20px 14px;color:var(--dim);border-top:1px solid var(--soft-edge);line-height:1.4}
+
+/* ---- the grown person's sheet ---- */
+.behind{position:fixed;inset:0;overflow:hidden}
+.behind .scene{border-radius:0;height:100%}
+.behind .scene svg{height:100%}
+.behind::after{content:"";position:absolute;inset:0;background:rgba(10,12,24,.62)}
+.over{position:relative;min-height:100%;display:flex;align-items:center;justify-content:center;padding:14px}
+.sheet{position:relative;width:100%;max-width:34rem;background:var(--bg);color:var(--fg);border-radius:20px;padding:18px 20px 16px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+:root[data-theme="dark"] .sheet{background:#19191c}
+.sheet header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sheet h1{font-size:1.6rem;margin:0}
+.sheet h2{font-size:1.05rem;margin:14px 0 6px;padding-top:12px;border-top:1px solid var(--soft-edge)}
+.sheet ul{list-style:none;margin:8px 0 0;padding:0}
+.sheet li{display:flex;align-items:center;gap:14px;min-height:52px;font-size:1.1rem;font-weight:700;line-height:1.3}
+.sheet li svg{flex:0 0 44px;width:44px;height:44px}
+.sheet p{margin:0;line-height:1.45}
+.where{display:flex;align-items:center;gap:14px;font-weight:700}
+.where .scene{flex:0 0 108px;width:108px}
+.switches{display:flex;gap:18px;flex-wrap:wrap;margin-top:8px}
+</style>
+</head>
+<body>
+<!-- Four boards (plans/young-children.md), chosen by a word in the address:
+     #stage the end of a stage, #bridge the bridge, typed across, #ending how an
+     ordinary lesson ends for a child, #grown the grown person's sheet. -->
+<div id="root" class="view"></div>
+<script src="kit.js"></script>
+<script>
+"use strict";
+const { $, art, note, say, hush, NOTES, flyTo, flyHide, still } = FK;
+const v = art.v;
+const root = $("root");
+/* His drawing, as it is in gorilla.svg. He is only ever placed and moved whole. */
+const GORILLA = `<path d="M191.25,162.31 C204.75,160.02 218.25,157.68 231.75,155.38 C239.63,154.03 248.58,155.56 255.38,151.38 C262.26,147.14 266.99,139.5 270,131.98 C272.66,125.32 275.36,118.66 278.01,112 C284,97.06 291.02,81.58 302.76,70.6 C310.01,63.81 321.39,62.41 331.29,62.14 C338.04,61.96 344.56,65.69 350.33,69.21 C356.58,73.03 361.76,78.43 366.75,83.79 C375.03,92.74 385.74,100.57 390.02,112 C392,117.36 396,128.02 396,128.02 C396,128.02 400.1,131.22 401.67,133.24 C403.29,135.27 405.23,137.43 405.5,139.99 C405.81,143.32 406.17,146.65 406.49,149.98 C406.98,155.33 407.52,160.64 408.02,166 C408.87,175.09 415.31,183.37 415.04,192.51 C414.72,202.72 411.84,213.34 406.31,221.94 C401.18,229.86 393.12,236.29 384.39,239.89 C375.3,243.63 355.01,243 355.01,243 L354.02,247.99 C354.02,247.99 382.95,259.33 392.67,270.67 C402.3,281.92 409.01,297.18 409.01,311.98 C409.01,348.66 409.01,385.33 409.01,422.01 C409.01,429.12 406.98,436.86 402.35,442.26 C398.25,447.07 391.37,450 385.02,450 C375.35,450 365.67,450 356,450 C351.86,450 347.31,448.42 344.39,445.5 C341.51,442.62 340.02,438.12 340.02,434.02 C340.02,431.68 340.02,429.34 340.02,427 C340.02,424.93 341.42,422.81 343.13,421.69 C345.38,420.25 351,419.98 351,419.98 L323.01,386.01 L251.01,386.01 L251.01,423.99 C251.01,423.99 259.34,425.25 263.07,427.05 C266.49,428.71 270.04,430.87 272.07,434.11 C274.09,437.35 275.94,441.76 274.59,445.31 C273.42,448.38 269.24,450 266,450 C248.67,450 231.34,450 214.02,450 C211.01,450 207.81,448.69 205.61,446.62 C203.22,444.42 202.14,441.04 201.02,437.98 C200.03,435.33 199.26,432.58 198,430.02 C191.34,416.34 178.02,389.02 178.02,389.02 L153,423.99 C153,423.99 160.88,426.24 163.62,428.98 C166.5,431.86 169.02,435.91 169.02,440.01 C169.02,443.34 169.02,450 169.02,450 C169.02,450 139.01,450 124.02,450 C117.36,450 110.12,447.34 105.39,442.62 C100.67,437.89 98.01,430.65 98.01,423.99 C98.01,357.97 98.01,292 98.01,225.99 C98.01,218.88 98.82,211.41 101.79,204.93 C104.35,199.3 108.81,194.4 113.98,191.02 C124.65,184 135.32,177.03 145.98,170.01 C158.76,161.59 176.18,164.88 191.25,162.31 Z M142.02,373.99 C142.02,373.99 138.02,381.33 135.99,385.02 C129.11,397.62 120.02,425.02 120.02,425.02 C120.02,425.02 122.36,429.07 124.38,429.25 C126.54,429.48 128.83,427.86 130.01,426.01 C138.69,412.33 156.02,385.02 156.02,385.02 C156.02,385.02 151.16,381.6 148.82,379.75 C146.48,377.91 142.02,373.99 142.02,373.99 Z M365,373.99 C365,373.99 361.35,378.13 359.24,379.89 C356.99,381.82 351.99,385.02 351.99,385.02 C351.99,385.02 370.67,413.01 379.98,427 C381.11,428.71 383.49,430.24 385.52,429.79 C387.45,429.39 388.98,425.02 388.98,425.02 C388.98,425.02 374.36,392.35 367.02,376.02 C366.84,375.56 366.35,375.34 365.99,374.98 C365.67,374.67 365,373.99 365,373.99 Z" fill="var(--pic-ink, #111)" data-part=body /><path d="M315,140.98 C315,140.98 312.16,138.55 310.46,137.92 C309.33,137.52 307.84,137.43 306.81,138.01 C305.37,138.82 303.8,140.17 303.66,141.83 C303.16,147.23 305.01,157.99 305.01,157.99 C305.01,157.99 299.07,152.86 298.17,149.26 C297,144.63 296.19,138.69 299.16,134.91 C301.77,131.62 307.58,130.95 311.49,132.43 C314.37,133.56 315,140.98 315,140.98 Z" fill="var(--pic-paper, #fff)" data-part=ear /><path d="M280.98,110.02 C280.98,110.02 259.88,111.55 251.46,106.29 C243.32,101.2 235.98,81.99 235.98,81.99 C235.98,81.99 254.16,86.49 262.66,90.35 C266.85,92.25 270.27,95.62 273.42,99 C276.44,102.24 280.98,110.02 280.98,110.02 Z" fill="var(--pic-ink, #111)" data-part=tail-upper /><path d="M280.98,112.99 C280.98,112.99 268.16,127.75 259.7,132.12 C254.88,134.64 248.76,133.29 243.36,132.48 C239.63,131.89 233.01,128.02 233.01,128.02 C233.01,128.02 243.68,120.01 248.99,116.01 C252.72,113.22 258.12,113.85 262.76,113.4 C268.78,112.81 280.98,112.99 280.98,112.99 Z" fill="var(--pic-ink, #111)" data-part=tail-lower /><path d="M277.88,108.13 C282.06,105.39 287.01,103.5 292.01,103 C318.69,100.35 345.33,97.65 372.02,94.99 C374.54,94.72 376.97,96.34 378.99,97.87 C381.11,99.45 382.86,101.6 383.99,103.99 C387.31,111.01 394.02,125.01 394.02,125.01 C394.02,125.01 369.36,120.96 356.94,120.01 C338,118.62 318.96,119.02 300.02,117.98 C294.03,117.67 288,117.31 282.02,117 C279.72,116.86 276.98,115.69 275.99,113.58 C275.17,111.82 276.26,109.21 277.88,108.13 Z" fill="var(--pic-ink, #111)" data-part=band /><path d="M300.02,106.02 L373.01,98.01 L383,121 C383,121 361.08,117.67 350.01,117 C336.69,116.14 310.01,114.52 310.01,114.52 L345.02,111.51 C345.02,111.51 335.07,108.9 329.99,108.49 C320,107.68 300.02,106.02 300.02,106.02 Z" fill="var(--pic-paper, #fff)" data-part=band-line /><path d="M337.01,155.02 C337.01,155.02 336.74,146.11 338.54,142.2 C340.92,136.98 344.12,131.39 349.11,128.65 C353.3,126.36 358.83,127.17 363.42,128.47 C368.82,130.05 378,137.02 378,137.02 C378,137.02 384.3,135.54 387.54,135.54 C390.42,135.54 396,137.02 396,137.02 C396,137.02 397.4,140.94 397.76,143.01 C398.07,144.98 397.98,148.99 397.98,148.99 L392,144.98 C392,144.98 389.25,146.2 387.99,147.01 C387,147.69 385.02,148.99 385.02,148.99 L382.01,147.01 L378,148.99 C378,148.99 375.35,147.69 374,147.01 C367.61,143.82 360.36,141.43 353.21,141.66 C348.89,141.79 345.24,145.3 341.91,148.05 C339.71,149.85 337.01,155.02 337.01,155.02 Z" fill="var(--pic-paper, #fff)" data-part=brow /><path d="M333,164.02 C333,164.02 342.45,160.78 347.4,160.38 C353.7,159.83 366.3,161.27 366.3,161.27 C366.3,161.27 362.75,162.45 360.9,162.85 C359.28,163.21 356,163.52 356,163.52 C356,163.52 349.11,163.66 345.65,163.75 C341.42,163.84 333,164.02 333,164.02 Z" fill="var(--pic-paper, #fff)" data-part=cheek /><path d="M339.35,173.29 C344.07,168.52 356,162 356,162 C356,162 361.31,161.19 364.01,161.01 C368.69,160.69 378,160.02 378,160.02 L383.99,163.48 C383.99,163.48 387.95,162 390.02,162 C392.36,162 396.99,162 396.99,162 C396.99,162 399.51,165.69 400.14,167.76 C400.86,170.1 401,175 401,175 C401,175 405.68,183.46 405.72,188.09 C405.81,195.21 405.18,202.95 401.45,208.98 C396.72,216.67 389.79,223.78 381.51,227.38 C375.21,230.13 367.47,228.73 360.95,226.62 C354.96,224.64 349.83,220.23 345.51,215.64 C341.55,211.41 338.81,206.09 336.65,200.74 C335.25,197.32 335.25,193.5 335.03,189.85 C334.89,187.51 334.89,185.08 335.48,182.79 C336.33,179.5 336.96,175.72 339.35,173.29 Z" fill="var(--pic-paper, #fff)" data-part=muzzle /><path d="M382.73,158.35 C382.73,158.35 383.31,156.91 383.72,156.28 C384.08,155.65 384.48,155.07 384.93,154.48 C385.34,153.98 385.79,153.49 386.24,153 C386.69,152.59 387.18,152.19 387.72,151.82 C388.22,151.47 388.76,151.2 389.3,150.97 C389.84,150.7 390.38,150.52 390.96,150.43 C391.5,150.3 392.09,150.25 392.67,150.25 C393.26,150.25 393.8,150.3 394.38,150.39 C394.92,150.52 395.51,150.7 396.05,150.93 C396.59,151.2 397.58,151.87 397.58,151.87 C397.58,151.87 396.41,151.78 395.82,151.78 C395.28,151.73 394.79,151.73 394.25,151.78 C393.75,151.78 393.3,151.87 392.81,151.92 C392.36,152.01 391.91,152.14 391.46,152.27 C390.96,152.41 390.51,152.59 390.11,152.77 C389.61,152.95 389.16,153.22 388.76,153.45 C388.26,153.72 387.81,154.03 387.36,154.35 C386.87,154.7 386.37,155.07 385.88,155.47 C385.38,155.88 384.89,156.32 384.39,156.82 C383.85,157.32 382.73,158.35 382.73,158.35 Z" fill="var(--pic-paper, #fff)" data-part=eye /><path d="M365.99,157.99 L370.98,160.02 C370.98,160.02 369.05,166.09 369.41,169.2 C369.77,172.35 373.01,178.02 373.01,178.02 L368.01,178.02 C368.01,178.02 363.6,171.67 363.24,167.98 C362.88,164.56 365.99,157.99 365.99,157.99 Z" fill="var(--pic-ink, #111)" data-part=nose /><path d="M374,166.99 C374.18,165.64 376.38,165.28 377.73,165.37 C379.62,165.46 381.6,166.18 383,167.49 C384.35,168.75 385.61,170.68 385.38,172.53 C385.25,173.74 383.45,174.42 382.23,174.28 C380.25,174.06 378.41,172.93 376.92,171.63 C375.57,170.41 373.77,168.79 374,166.99 Z" fill="var(--pic-ink, #111)" data-part=nostril-left /><path d="M390.02,169.02 C389.93,167.76 391.23,166.41 392.45,166.09 C394.02,165.69 395.87,166.32 397.22,167.22 C398.56,168.12 399.47,169.6 400.01,171.13 C400.46,172.35 400.01,175 400.01,175 C400.01,175 398.97,174.69 398.43,174.51 C396.59,173.92 394.47,173.83 392.85,172.75 C391.55,171.9 390.11,170.59 390.02,169.02 Z" fill="var(--pic-ink, #111)" data-part=nostril-right /><path d="M388.98,180 L391.5,180 L395.01,189.99 L392.99,189.99 L388.98,180 Z" fill="var(--pic-ink, #111)" data-part=crease /><path d="M356,192.6 C366,196 382,196 398.4,188.4 L400.8,192 C384,200.6 366,200.8 354.6,196.6 Z" fill="var(--pic-ink, #111)" data-part=smile /><path d="M372.02,207.49 C372.02,207.49 382.91,205.65 388.31,204.48 C392.9,203.49 401.99,201.01 401.99,201.01 C401.99,201.01 393.66,207.04 388.8,208.08 C383.31,209.25 372.02,207.49 372.02,207.49 Z" fill="var(--pic-ink, #111)" data-part=lip /><path d="M369.68,152.14 C369.68,152.14 368.62,152.06 368.08,152.06 C367.59,152.01 367.15,152.01 366.66,152.06 C366.2,152.06 365.79,152.14 365.35,152.19 C364.94,152.27 364.53,152.39 364.12,152.5 C363.67,152.63 363.26,152.79 362.89,152.96 C362.44,153.12 362.03,153.37 361.67,153.58 C361.21,153.82 360.8,154.1 360.39,154.39 C359.95,154.71 359.49,155.05 359.05,155.41 C358.59,155.79 358.15,156.19 357.69,156.64 C357.2,157.09 356.18,158.03 356.18,158.03 C356.18,158.03 356.71,156.72 357.08,156.15 C357.41,155.58 357.78,155.05 358.18,154.51 C358.56,154.06 358.97,153.61 359.38,153.17 C359.78,152.79 360.23,152.43 360.72,152.09 C361.18,151.78 361.67,151.53 362.16,151.32 C362.65,151.08 363.14,150.91 363.67,150.83 C364.16,150.71 364.69,150.67 365.22,150.67 C365.76,150.67 366.25,150.71 366.78,150.79 C367.27,150.91 367.8,151.08 368.29,151.29 C368.78,151.53 369.68,152.14 369.68,152.14 Z" fill="var(--pic-paper, #fff)" data-part=eye-far /><path d="M149,202 C149,192.6,156.6,185,166,185 H250 C289,186,323.5,215,323.5,242 Q323.5,249,316.5,249 H269 A5,5 0 0 0 264,254 V284 A5,5 0 0 0 269,289 H349 A10,10 0 0 1 359,299 V354 C359,363.4,351.4,371,342,371 H166 C156.6,371,149,363.4,149,354 Z" fill="var(--pic-paper, #fff)" data-part=keyboard /><path d="M323.5,242 Q323.5,249 316.5,249 H269 A5,5 0 0 0 264,254 V284 A5,5 0 0 0 269,289 H349 A10,10 0 0 1 359,299 V250 H323.5 Z" fill="var(--pic-ink, #111)" data-part=keys /><rect fill="var(--pic-ink, #111)" height=24 width=24 x=160 y=214 rx=3 /><rect fill="var(--pic-ink, #111)" height=24 width=24 x=195 y=214 rx=3 /><rect fill="var(--pic-ink, #111)" height=24 width=24 x=230 y=214 rx=3 /><rect fill="var(--pic-ink, #111)" height=24 width=24 x=266 y=214 rx=3 /><rect fill="var(--pic-ink, #111)" height=24 width=38 x=160 y=249 rx=3 /><rect fill="var(--pic-ink, #111)" height=24 width=24 x=210 y=249 rx=3 /><rect fill="var(--pic-ink, #111)" height=24 width=57 x=160 y=284 rx=3 /><rect fill="var(--pic-ink, #111)" height=24 width=32 x=228 y=284 rx=3 /><rect fill="var(--pic-ink, #111)" height=24 width=24 x=160 y=319 rx=3 /><rect fill="var(--pic-ink, #111)" height=25 width=119 x=195 y=318 rx=3 />`;
+/* Put at a point, he stands with his feet on it. */
+const gorilla = (s) => `<ellipse cx="0" cy="0" rx="${150 * s}" ry="${17 * s}" fill="#10142c" opacity=".2"/><g transform="scale(${s}) translate(-257 -450)" style="--pic-ink:var(--fg);--pic-paper:var(--bg)">${GORILLA}</g>`;
+const WIDE = ["300 0 600 500", "200 0 800 500", "0 0 1200 500"];
+const picture = (title, body) => `<svg viewBox="0 0 1200 500" role="img" aria-labelledby="sc-t"><title id="sc-t">${title}</title>${art.defs()}${body}</svg>`;
+const hills = () => `<path fill="${v("mtnd")}" d="M0 300L120 214L210 262L330 176L450 268L560 220L690 290L820 206L930 262L1050 190L1200 280V500H0Z"/><path fill="${v("mtn")}" d="M330 176L372 208L352 214L400 250L450 268L330 240L290 250L310 212Z" opacity=".7"/>
+  <rect class="pf" y="160" width="1200" height="190" fill="url(#g-haze)"/><path fill="${v("far")}" d="M0 330Q200 262 420 320T820 304T1200 310V500H0Z"/>`;
+const shade = () => `<rect class="pf cools" width="1200" height="500" fill="${v("shade")}"/>`;
+const vignette = () => `<rect class="pf" width="1200" height="500" fill="url(#g-vig)"/>`;
+let timers = [];
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+
+/* ---- 1. the end of a stage ---- */
+/* The path is one line, sampled, so that it narrows going up and the lanterns can stand beside it. */
+const WAY = [[[430, 520], [560, 480], [660, 440], [590, 405]], [[590, 405], [500, 365], [370, 385], [405, 330]], [[405, 330], [440, 285], [580, 300], [500, 232]]];
+function way(t) {
+  const i = Math.min(2, Math.floor(t * 3)), u = t * 3 - i, [a, b, c, d] = WAY[i], m = 1 - u;
+  const at = (k) => m * m * m * a[k] + 3 * m * m * u * b[k] + 3 * m * u * u * c[k] + u * u * u * d[k];
+  return [at(0), at(1)];
+}
+const wide = (t) => 104 * (1 - t) + 14 * t;
+function stagePlace() {
+  const L = [], R = [];
+  for (let i = 0; i <= 60; i++) { const t = i / 60, [x, y] = way(t), w = wide(t) / 2; L.push(`${(x - w).toFixed(1)} ${y.toFixed(1)}`); R.unshift(`${(x + w).toFixed(1)} ${y.toFixed(1)}`); }
+  /* Six or seven lanterns: seven, lit, with no letters. The far ones first, so that the near ones stand in front. */
+  /* Feet of the post and size; the far ones first, so that the near ones stand in front. */
+  const posts = [[466, 260, .3], [598, 298, .36], [394, 322, .43], [612, 372, .5], [362, 406, .57], [622, 456, .65], [384, 488, .74]].map(([x, y, k]) => {
+    const px = x, top = y - 150 * k;
+    return `<ellipse class="pf" cx="${px}" cy="${y}" rx="${90 * k}" ry="${22 * k}" fill="url(#g-glow)"/>
+      <path d="M${px - 46 * k} ${y + 4}V${top - 6 * k}q0 ${-6 * k} ${8 * k} ${-6 * k}H${px + 4 * k}v${8 * k}H${px - 36 * k}V${y + 4}Z" fill="${v("post")}"/>
+      <g class="lan is-lit" transform="translate(${px} ${top}) scale(${k})">${art.lantern("")}</g>`;
+  }).join("");
+  return picture("Evening. A path climbs a hill, with a lit lantern at every turn, to a camp with a lit tent. The gorilla stands beside the path.", `
+    ${art.sky(1200, 500, { sun: [760, 190] })}${hills()}
+    <path fill="${v("mid")}" d="M0 390C220 370 350 220 500 214S760 330 920 350S1100 330 1200 340V500H0Z"/>
+    ${art.pine(385, 278, .9)}${art.pine(412, 264, .7)}${art.pine(590, 244, .8)}${art.pine(622, 258, 1)}${art.pine(890, 342, .9)}${art.pine(920, 348, 1.2)}
+    <path fill="${v("near")}" d="M0 430Q240 395 420 430Q640 470 820 425T1200 420V500H0Z" opacity=".55"/>
+    <path fill="${v("path")}" d="M${L.join("L")}L${R.join("L")}Z"/>
+    ${art.tree(245)}${art.tree(962, 0, 1, true)}
+    ${shade()}
+    ${art.tent(500, 196, 1.5)}${posts}
+    <g transform="translate(776 462)">${gorilla(.62)}</g>
+    <ellipse class="pf" cx="500" cy="230" rx="260" ry="150" fill="url(#g-glow)" opacity=".45"/>${vignette()}
+    ${art.sparks([[470, 215], [530, 200], [505, 165], [440, 240], [575, 225], [380, 300], [640, 180], [330, 260], [860, 280], [610, 330], [420, 180]])}`);
+}
+function stage() {
+  root.innerHTML = `<div class="fk" id="stage">
+    <header class="bar"><a class="btn btn--quiet" href="path.html" aria-label="Leave">${ICON.leave}</a></header>
+    <div class="scene dusk is-wide is-done" id="scene">${stagePlace()}</div>
+    <div class="scene sign"><svg viewBox="-140 -80 280 142" role="img" aria-label="A keyboard with every letter in brass">${art.plate("abcdefghijklmnopqrstuvwxyz", 3)}</svg></div>
+    <h1 class="line">You found every letter!</h1>
+    <div class="acts"><a class="btn btn--primary" id="next" href="path.html">Next</a><a class="btn btn--quiet" href="path.html">Done for today</a></div></div>`;
+  FK.fit(root.querySelector("#scene svg"), WIDE);
+  say("You found every letter!");
+  [0, 1, 2, 4, 5].forEach((n, i) => later(() => note(NOTES[n], .07, 1.6), i * 220));
+  $("next").focus({ preventScroll: true });
+}
+
+/* ---- 2. the bridge ---- */
+const SENTENCES = ["the sun is up.", "a frog sat on a log.", "we lit the lamps."];
+const WORDS = SENTENCES.join(" ").split(" ").length;
+const deck = (t) => [420 + 280 * t, 332 * ((1 - t) ** 2 + t * t) + 2 * t * (1 - t) * 388];
+/* Where he waits: before the bridge, a third over, two thirds over, and at the camp. */
+const STOPS = [[374, 334], [deck(.36)[0], deck(.36)[1] - 4], [deck(.69)[0], deck(.69)[1] - 4], [728, 334]];
+function bridgePlace() {
+  const planks = Array.from({ length: WORDS }, (_, i) => {
+    const t = (i + .5) / WORDS, [x, y] = deck(t), [x2, y2] = deck(t + .01), a = Math.atan2(y2 - y, x2 - x) * 180 / Math.PI;
+    return `<g class="plank" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(1)})"><ellipse class="glow pf" cy="4" rx="22" ry="22" fill="url(#g-glow)"/><rect class="edge" x="-8.5" y="-1" width="17" height="14" rx="3"/><rect class="face" x="-8.5" y="-3" width="17" height="11" rx="3"/></g>`;
+  }).join("");
+  const stays = [.12, .27, .42, .58, .73, .88].map((t) => { const [x, y] = deck(t); const top = 270 * ((1 - t) ** 2 + t * t) + 2 * t * (1 - t) * 334; return `<path d="M${x} ${top}V${y}" stroke="${v("rope")}" stroke-width="2.5"/>`; }).join("");
+  const post = (x) => `<rect x="${x - 7}" y="256" width="14" height="92" rx="4" fill="${v("trunk")}"/><rect x="${x}" y="256" width="7" height="92" rx="3" fill="${v("trunkd")}"/>`;
+  return picture("Evening. A rope bridge of planks crosses high over a brook, from a hill to a camp with a tent and a small fire. The gorilla waits to cross.", `
+    ${art.sky(1200, 500, { sun: [372, 150] })}${hills()}
+    ${art.pine(470, 322, .7)}${art.pine(498, 326, .9)}${art.pine(668, 310, .8)}${art.pine(697, 314, .55)}
+    <path fill="${v("mid")}" d="M0 392Q300 350 560 410T1200 380V500H0Z"/>
+    <path class="ff" fill="${v("water")}" d="M330 452Q470 438 580 456T820 446V500H330Z"/><path class="pf" fill="url(#g-water)" d="M330 452Q470 438 580 456T820 446V500H330Z"/>
+    <path d="M440 470q22-6 44 0M540 486q26-6 52 0M650 468q20-6 40 0" fill="none" stroke="${v("waterl")}" stroke-width="4" stroke-linecap="round"/>
+    ${art.pine(70, 334, 1.7)}${art.pine(135, 334, 1.2)}${art.pine(292, 334, 1.5)}${art.pine(942, 334, 1.7)}${art.pine(1000, 334, 1.2)}${art.pine(1110, 334, 1.9)}
+    <path fill="${v("stoned")}" d="M0 330H424L404 372L418 418L386 500H0ZM696 330H1200V500H746L708 432L722 384Z"/>
+    <path fill="${v("stone")}" d="M0 330H424L404 372L380 362L352 420L300 500H0ZM696 330H1200V500H830L790 420L750 440L722 384Z" opacity=".35"/>
+    <path fill="${v("near")}" d="M0 328H426L416 350Q300 344 200 352T0 346ZM694 328H1200V346Q1060 354 940 344T704 350Z"/>
+    <path fill="${v("nearl")}" d="M0 328H426L423 335H0ZM694 328H1200V335H697Z"/>
+    ${post(420)}${post(700)}${stays}
+    <path d="M420 270Q560 334 700 270" fill="none" stroke="${v("rope")}" stroke-width="4"/>
+    <path d="M420 334Q560 390 700 334" fill="none" stroke="${v("rope")}" stroke-width="5"/>
+    ${shade()}
+    ${planks}
+    ${art.tent(856, 304, 1.1)}
+    <g class="fire" transform="translate(805 334)"><circle class="glow" cy="-12" r="54" fill="${v("glow")}"/><circle class="glow pf" cy="-12" r="120" fill="url(#g-glow)"/>
+      <path d="M-18-2L16 6M-16 6L18-2" stroke="${v("trunkd")}" stroke-width="7" stroke-linecap="round"/>
+      <path fill="${v("red")}" d="M-6 0q-4-8 5-17q9 10 4 17z"/>
+      <g class="big-fire"><path fill="${v("red")}" d="M-15 0C-19-18-4-22-3-42C10-32 20-18 14 0Z"/><path fill="${v("key")}" d="M-9 0C-11-12-1-16 1-28C9-19 13-10 8 0Z"/><path fill="#FFE58A" d="M-4 0q-2-7 5-14q6 8 3 14z"/></g></g>
+    <g class="walker" id="walker">${gorilla(.39)}</g>
+    ${vignette()}
+    ${art.sparks([[800, 300], [820, 285], [790, 270], [831, 260], [809, 240], [855, 250], [775, 250]])}`);
+}
+let sent = 0, at = 0, words = 0, busy = false, done = false, kb = null;
+const nameOf = (ch) => (ch === " " ? "space" : ch === "." ? "period" : ch.toUpperCase());
+const stand = (n) => { $("walker").style.transform = `translate(${STOPS[n][0]}px,${STOPS[n][1]}px)`; };
+function idle() { clearTimeout(idle.t); idle.t = setTimeout(() => { if (!done && !busy && $("words")) kb.light(SENTENCES[sent][at]); }, 7000); }
+function sentence() {
+  const s = SENTENCES[sent];
+  let html = '<span class="w">';
+  [...s].forEach((ch, i) => { html += `<span class="c" data-i="${i}">${ch}</span>`; if (ch === " ") html += '</span><span class="w">'; });
+  $("words").innerHTML = html + "</span>";
+  $("live").textContent = `Type: ${s}`;
+  at = 0; mark(); idle();
+}
+function mark() {
+  for (const c of $("words").querySelectorAll(".c")) { const i = +c.dataset.i; c.classList.toggle("is-typed", i < at); c.classList.toggle("is-now", i === at); }
+}
+function press(ch) {
+  if (done || busy || !$("words")) return;
+  const s = SENTENCES[sent];
+  if (ch !== s[at]) {
+    /* No word, no sound, no mark: the key pressed dips, and the right one lights. */
+    if (kb.cap(ch)) kb.near(ch);
+    const here = at, part = sent;
+    later(() => { if (at === here && sent === part) kb.light(s[at]); }, still() ? 0 : 450);
+    $("live").textContent = `Here is the ${nameOf(s[at])}.`;
+    return;
+  }
+  kb.light(null); flyHide(); at++; mark(); idle();
+  /* A key answers in the place with a very soft note; a word, with a plank. */
+  note(NOTES[at % 5] / 2, .035, .35);
+  if (ch === " " || at === s.length) {
+    $("scene").querySelectorAll(".plank")[words].classList.add("is-lit");
+    note(NOTES[words % NOTES.length], .09);
+    words++;
+    $("scene").style.setProperty("--lit", words / WORDS);
+  }
+  if (at < s.length) return;
+  busy = true; clearTimeout(idle.t);
+  later(() => {
+    sent++; stand(sent);
+    later(() => { if (sent < SENTENCES.length) { busy = false; sentence(); } else arrive(); }, still() ? 250 : 1600);
+  }, 350);
+}
+function arrive() {
+  done = true; flyHide();
+  $("scene").classList.add("is-done");
+  $("play").hidden = true; $("end").hidden = false; $("hear").hidden = true;
+  $("live").textContent = "";
+  say("You are ready for the lessons.");
+  [0, 2, 3, 5].forEach((n, i) => later(() => note(NOTES[n], .06, 1.5), i * 180));
+  $("lessons").focus({ preventScroll: true });
+}
+function bridge() {
+  sent = 0; at = 0; words = 0; busy = false; done = false;
+  root.innerHTML = `<div class="fk" id="bridge">
+    <header class="bar"><a class="btn btn--quiet" href="path.html" aria-label="Leave">${ICON.leave}</a><span class="room"></span><button class="btn" id="hear">${ICON.speaker}<span>Again</span></button></header>
+    <div class="scene dusk is-wide" id="scene">${bridgePlace()}</div>
+    <h1 class="sr">The bridge</h1><p class="sr" id="live" aria-live="polite"></p>
+    <div id="play" class="view"><p class="words" id="words" aria-hidden="true"></p><div id="board"></div></div>
+    <div class="acts" id="end" hidden><p class="line" style="flex-basis:100%">You are ready for the lessons.</p><a class="btn btn--primary" id="lessons" href="ends.html#ending">Lessons</a><button class="btn btn--quiet" id="again">Again</button></div></div>`;
+  FK.fit(root.querySelector("#scene svg"), WIDE);
+  stand(0);
+  kb = FK.board($("board"), { onPress: press, space: true });
+  /* The kit's keyboard has no period, so it is added at the end of the bottom row. */
+  const dot = document.createElement("button");
+  dot.type = "button"; dot.className = "cap"; dot.dataset.ch = "."; dot.textContent = "."; dot.setAttribute("aria-label", "Period");
+  dot.addEventListener("click", () => press("."));
+  $("board").children[2].append(dot);
+  $("hear").addEventListener("click", () => { say("Type the words to cross the bridge."); if (!busy && !done) kb.light(SENTENCES[sent][at]); });
+  $("again").addEventListener("click", () => { clear(); bridge(); });
+  $("lessons").addEventListener("click", (e) => { e.preventDefault(); go("ending"); });
+  sentence();
+  say("Type the words to cross the bridge.");
+}
+
+/* ---- 3. how an ordinary lesson ends for a child ---- */
+function campPlace() {
+  return picture("The camp at evening: a tent, a fire, and the gorilla beside it.", `
+    ${art.sky(1200, 500, { sun: [430, 140] })}${hills()}
+    <path fill="${v("mid")}" d="M0 380Q250 326 520 372T1000 360T1200 372V500H0Z"/>
+    ${art.pine(350, 366, 1.3)}${art.pine(390, 372, .9)}${art.pine(640, 362, .8)}${art.pine(850, 368, 1.4)}${art.pine(884, 372, 1)}
+    <path class="ff" fill="${v("near")}" d="M0 420Q300 386 600 414T1200 404V500H0Z"/><path class="pf" fill="url(#g-ground)" d="M0 420Q300 386 600 414T1200 404V500H0Z"/>
+    ${shade()}
+    ${art.tent(462, 380, 2.1)}
+    <g class="fire" transform="translate(605 450)"><circle class="glow" cy="-24" r="70" fill="${v("glow")}"/><circle class="glow pf" cy="-24" r="220" fill="url(#g-glow)"/>
+      <g transform="scale(1.9)"><path d="M-18-2L16 6M-16 6L18-2" stroke="${v("trunkd")}" stroke-width="7" stroke-linecap="round"/>
+      <path fill="${v("red")}" d="M-15 0C-19-18-4-22-3-42C10-32 20-18 14 0Z"/><path fill="${v("key")}" d="M-9 0C-11-12-1-16 1-28C9-19 13-10 8 0Z"/><path fill="#FFE58A" d="M-4 0q-2-7 5-14q6 8 3 14z"/></g></g>
+    <g transform="translate(755 462)">${gorilla(.52)}</g>
+    ${vignette()}
+    ${art.sparks([[600, 380], [625, 360], [585, 340], [640, 320], [610, 300], [575, 310]])}`);
+}
+function ending() {
+  root.innerHTML = `<div class="fk" id="ending">
+    <header class="bar"><a class="btn btn--quiet" href="path.html" aria-label="Leave">${ICON.leave}</a></header>
+    <div class="scene dusk small is-done" id="scene">${campPlace()}</div>
+    <h1 class="line">Done.</h1>
+    <div class="acts"><a class="btn btn--primary" id="next" href="path.html">Next</a><button class="btn btn--quiet" id="again">Again</button></div>
+    <details class="grownup"><summary>For a grown-up</summary>
+      <table><tr><th scope="row">Speed</th><td>9 wpm</td></tr><tr><th scope="row">Accuracy</th><td>96%</td></tr><tr><th scope="row">Time</th><td>2:10</td></tr></table>
+      <p>Examples. A child does not see these unless this is opened.</p></details></div>`;
+  root.querySelector("#scene svg").setAttribute("viewBox", "300 100 600 400");
+  $("again").addEventListener("click", () => { clear(); ending(); });
+  say("Done.");
+  note(NOTES[0], .07, 1.5); later(() => note(NOTES[3], .07, 1.5), 200);
+  $("next").focus({ preventScroll: true });
+}
+
+/* ---- 4. the grown person's sheet, over the path ---- */
+const DRAW = {
+  lantern: `<svg viewBox="0 0 44 44" aria-hidden="true"><rect x="21" y="1" width="2" height="6" fill="var(--dim)"/><rect x="15" y="6" width="14" height="5" rx="2" fill="#8A4B32"/><ellipse cx="22" cy="23" rx="15" ry="14" fill="var(--key)"/><path fill="var(--key-edge)" d="M29 11c10 6 10 18 0 24c5-8 5-16 0-24z"/><ellipse cx="16" cy="18" rx="3.5" ry="5" fill="#FFF1C9"/><rect x="15" y="35" width="14" height="5" rx="2" fill="#8A4B32"/></svg>`,
+  hand: `<svg viewBox="0 0 44 44" aria-hidden="true"><path fill="var(--key)" d="M12 6c0-5 7-5 7 0v13l1-2c1-4 7-3 7 1c1-4 7-3 7 1c2-3 6-2 6 2v9c0 8-5 13-13 13h-4c-5 0-8-2-11-6L5 27c-3-4 2-8 5-5l2 3z"/><path fill="var(--key-edge)" d="M34 19c2-3 6-2 6 2v9c0 8-5 13-13 13h-3c8-2 10-8 10-14z"/></svg>`,
+  eye: `<svg viewBox="0 0 44 44" aria-hidden="true"><path fill="var(--soft)" d="M2 22Q22 0 42 22Q22 44 2 22Z"/><path fill="var(--soft-edge)" d="M2 22Q22 6 42 22Q22 14 2 22Z"/><circle cx="22" cy="23" r="10" fill="#4FA3BA"/><circle cx="22" cy="23" r="5" fill="#1B2340"/><circle cx="19" cy="20" r="2.4" fill="#fff"/></svg>`,
+  sun: `<svg viewBox="0 0 44 44" aria-hidden="true">${[0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<rect x="20" y="1" width="4" height="8" rx="2" fill="var(--key-edge)" transform="rotate(${a} 22 22)"/>`).join("")}<circle cx="22" cy="22" r="10" fill="var(--key)"/><circle cx="19" cy="19" r="4" fill="#FFE58A"/></svg>`,
+};
+function grown() {
+  root.innerHTML = `<div class="behind" aria-hidden="true"><div class="scene dusk is-done" id="scene">${stagePlace()}</div></div>
+    <main class="over"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="about">
+      <header><h1 id="about">About First keys</h1><a class="btn btn--quiet" id="close" href="path.html" aria-label="Close">${ICON.leave}</a></header>
+      <ul><li>${DRAW.lantern}<span>Sit beside them the first time.</span></li><li>${DRAW.hand}<span>Any finger is right until Two bumps.</span></li><li>${DRAW.eye}<span>Looking at the keys is fine.</span></li><li>${DRAW.sun}<span>Five minutes is enough.</span></li><li><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#E2A52B" d="M8 26L26 8l6 6L14 32z"/><path fill="#B47D18" d="M26 8l3-3a3 3 0 014 0l2 2a3 3 0 010 4l-3 3z"/><path fill="currentColor" d="M8 26l6 6l-9 3z"/></svg><span>Write each letter on paper too.</span></li></ul>
+      <h2>Where they are</h2>
+      <div class="where"><div class="scene tile"><svg viewBox="-47 -27 94 48" role="img" aria-label="A keyboard with A, M, O, S, T, and E in brass">${art.plate("amoste")}</svg></div><span>Lanterns, the second stop</span></div>
+      <h2>What is kept</h2>
+      <p>Which stops are done, and whether the voice and the sound are on. It stays in this browser. Nothing is sent.</p>
+      <div class="switches"><label class="switch"><input type="checkbox" role="switch" checked> Voice</label><label class="switch"><input type="checkbox" role="switch" checked> Sound</label></div>
+    </div></main>`;
+  const svg = root.querySelector("#scene svg");
+  svg.setAttribute("preserveAspectRatio", "xMidYMid slice");
+  $("close").focus({ preventScroll: true });
+}
+
+/* ---- which board ---- */
+const ICON = {
+  leave: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>`,
+  speaker: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>`,
+};
+const BOARDS = { stage, bridge, ending, grown };
+const which = () => ["bridge", "ending", "grown"].find((w) => location.hash.includes(w)) || "stage";
+let shown = "";
+function clear() { timers.forEach(clearTimeout); timers = []; clearTimeout(idle.t); hush(); flyHide(); }
+function show() { clear(); shown = which(); BOARDS[shown](); }
+/* The hash also carries the theme and the paint, so they are kept when a board leads to another. */
+function go(word) { history.replaceState(null, "", `#${document.documentElement.dataset.theme}-${document.documentElement.dataset.paint}-${word}`); show(); }
+addEventListener("hashchange", () => { if (which() !== shown) show(); });
+FK.keys(press);
+/* The long key is taken only while the bridge is being typed, so that it still presses buttons and switches elsewhere. */
+addEventListener("keydown", (e) => { if (e.key === " " && shown === "bridge" && !done && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); press(" "); } });
+addEventListener("keydown", (e) => { if (e.key === "Escape" && shown === "grown") $("close").click(); });
+addEventListener("resize", () => { const c = shown === "bridge" && root.querySelector(".cap.is-lit"); if (c) flyTo(c, 0, -c.offsetHeight * .62); });
+show();
+</script>
+</body>
+</html>

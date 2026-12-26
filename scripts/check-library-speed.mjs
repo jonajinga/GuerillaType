@@ -13,15 +13,16 @@
    nears the screen (content-visibility, quotes.css), the header is
    measured before the list is in (base.njk), only a changed value is
    written (main.js, look.js), and the Books list puts its rows in a few
-   hundred at a time (pages/library-boot.js).
+   hundred at a time (pages/library-list.js).
 
    The build (_site):
      A. The stylesheet of each list page skips the rows out of sight
         (.lib-list > .lib-item, content-visibility:auto, with a height
         to stand in), and base.njk measures the header just after it.
    Browser (BASE_URL), a first visit, the CPU slowed four times:
-     B. Every row is still in the page: the Books list holds every book
-        of /data/library-list.json once it is drawn, and a book from far
+     B. Every row is still in the page: the Books page holds no row until
+        its search is touched, and then every book of
+        /data/library-list.json, and a book from far
         down the list is found by the search; on the other lists the
         rows in the page are the rows in the HTML.
      C. Each page at 390 px (and the Books list and Recipes at 1440 px),
@@ -36,9 +37,9 @@
    a slowed network would time the server, not the page.
 
    What it covers, so release-check chooses it when they change:
-   src/library.njk, src/stories.njk, src/speeches.njk, src/poetry.njk,
+   src/library.njk, src/library-all.njk, src/stories.njk, src/speeches.njk, src/poetry.njk,
    src/shelf.njk, src/songs.njk, partials/corpus/list.njk,
-   pages/library-boot.js, pages/corpus-boot.js, util/list-controls.js,
+   pages/library-boot.js, pages/library-front.js, pages/library-list.js, pages/corpus-boot.js, util/list-controls.js,
    main.js, look.js, quotes.css, base.njk, page-speed.mjs, and the
    pages /library/, /stories/, /speeches/, /poetry/, /songs/,
    /recipes/, /proverbs/, /idioms/, /parables/, /myths/ and
@@ -75,7 +76,10 @@ const chk = (ok, name, extra = "") => {
    seconds. The largest paint is often a row redrawn when the site's own
    font arrives, so its limit is wide. */
 const PAGES = [
-  { name: "Books", path: "/library/", widths: [390, 1440], lcp: 2000, long: 250, ready: 2000 },
+  /* The front asks for no list until it is touched, so its controls are
+     ready as soon as its own small script has run (`asks`). */
+  { name: "Books", path: "/library/", widths: [390, 1440], lcp: 2000, long: 250, ready: 2000, asks: true },
+  { name: "All books", path: "/library/page/1/", widths: [390, 1440], lcp: 2000, long: 250, ready: 2000 },
   { name: "Recipes", path: "/recipes/", widths: [390, 1440], lcp: 2000, long: 250, ready: 2000 },
   { name: "Proverbs", path: "/proverbs/", widths: [390], lcp: 2000, long: 250, ready: 2000 },
   { name: "Songs", path: "/songs/", widths: [390], lcp: 2000, long: 250, ready: 2000 },
@@ -149,6 +153,9 @@ if (!B) {
     const data = JSON.parse(readFileSync(join(SITE, "data", "library-list.json"), "utf8"));
     const books = data.books || [];
     const { ctx, page } = await open("/library/", 390);
+    await page.waitForSelector('[data-lc="library"][data-lc-asks]', { timeout: 30000 }).catch(() => {});
+    chk(await page.evaluate(() => document.querySelectorAll("#library-list .lc-row").length) === 0, "Books: the front holds no row before its search is touched");
+    await page.focus("#library-search");
     await page.waitForSelector('[data-lc="library"][data-lc-ready]', { timeout: 30000 }).catch(() => {});
     const got = await page.evaluate(() => [...document.querySelectorAll("#library-list .lc-row")].map((r) => r.dataset.id));
     const want = books.map((b) => b[0]);
@@ -159,7 +166,7 @@ if (!B) {
     const found = await page.waitForFunction((id) => { const r = document.querySelector(`#library-list .lc-row[data-id="${CSS.escape(id)}"]`); return r && !r.hidden && r.isConnected; }, far[0], { timeout: 10000 }).then(() => true, () => false);
     chk(found, `Books: the last book of the list, "${far[1]}", is found by the search`);
     await ctx.close();
-    for (const pg of PAGES.filter((p) => p.path !== "/library/")) {
+    for (const pg of PAGES.filter((p) => !p.path.startsWith("/library/"))) {
       const html = readFileSync(join(SITE, pg.path, "index.html"), "utf8");
       const inHtml = (html.match(/<li class="?[^">]*\blc-row\b/g) || []).length;
       const { ctx: c2, page: p2 } = await open(pg.path, 390);
@@ -175,7 +182,7 @@ if (!B) {
   console.log(`\n## C. First visits, the CPU slowed ${SLOW} times, ${SAMPLES} samples each, by the median`);
   const median = (a) => { const s = [...a].sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
   async function sample(pg, width) {
-    const { ctx, page, errors } = await open(pg.path, width, `() => !!document.querySelector("[data-lc][data-lc-ready]")`);
+    const { ctx, page, errors } = await open(pg.path, width, `() => !!document.querySelector("[data-lc][${pg.asks ? "data-lc-asks" : "data-lc-ready"}]")`);
     const r = await readProbe(page);
     r.lcp = Math.round(await page.evaluate(() => window.__lcp.at));
     r.busy = await page.evaluate(() => {

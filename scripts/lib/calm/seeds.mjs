@@ -5,6 +5,18 @@
  * They follow check-missions.mjs (seed) and check-achievements.mjs
  * (section M). */
 export const SEEDS = {
+  /* Two books of the library begun, for the Books page (/library/). */
+  books: {
+    arg: { slugs: ["dracula", "pride-and-prejudice"] },
+    run: async ({ slugs }) => {
+      const m = await import("/assets/js/profiles.js");
+      const at = "2026-12-10T09:00:00.000Z";
+      m.updateActive((x) => {
+        x.bookProgress = Object.fromEntries(slugs.map((s) => [s, { typed: Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`0:p${i}`, { wpm: 44, acc: 97, at }])), lastChapter: 0, lastPage: 0 }]));
+        return x;
+      });
+    },
+  },
   /* A text of your own with a place and runs in it (release 487): the
      text's page with its four numbers, Speed by chapter and a contents of
      six chapters, one done, one part typed. Follows seedTexts

@@ -49,6 +49,7 @@ import * as D from "../src/assets/js/engine/depot.js";
 import { KIND_GROUP, lineFor } from "../src/assets/js/social/push-rules.js";
 import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
 import { QUARTERS_SHOWN } from "./lib/help-switch.mjs";
+import { whatsNew } from "./lib/whats-new.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -282,7 +283,7 @@ if (!built) {
   console.log(`\n## D. The build, with accounts ${API ? "on" : "off"}`);
   const text = (html) => squash(html.replace(/<[^>]+>/g, " "));
   const guide = text(site(GUIDE_ALL_FILE)), priv = text(site("privacy/index.html"));
-  const changes = existsSync(join(SITE, "changelog/index.html")) ? text(site("changelog/index.html")) : "";
+  const changes = text(whatsNew(SITE));
   const play = existsSync(join(SITE, "menu/you/index.html")) ? site("menu/you/index.html") : "";
   const page = join(SITE, "you/trades/index.html");
   if (!API) {

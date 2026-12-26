@@ -14,6 +14,7 @@
    the start screen is then the room's lobby. */
 import { speaksNot, notText } from "../social/speaks.js";
 import raid from "../together/raid.js";
+import fire from "../together/fire.js";
 import tug from "../together/tug.js";
 import { localRoom } from "../together/local-room.js";
 import { netRoom } from "../together/net-room.js";
@@ -47,7 +48,7 @@ const root = $("tg");
    circle, and each other seat its own while it is there. */
 let marks = new Map();
 const mark = (n) => { marks = marksFor(Array.from({ length: ROOMS[game.id].seats(size) }, (_, i) => i), myN(), marks); return markNode(marks.get(n), "tg-mark").outerHTML; };
-const GAMES = [raid, tug];
+const GAMES = [raid, tug, fire];
 let game = GAMES.find((g) => g.id === new URLSearchParams(location.search).get("game")) || raid;
 /* ---- the room of other people, when there is one ---- */
 /* `joining` is the code of a link just opened; `asked` is true once the page
@@ -75,7 +76,8 @@ const kept = () => (((getActive() || {}).gameStats || {}).byMode || {})[game.key
 let size = game.sizes[0].v;
 let pace = paceOf(getActive(), game.key);
 function paintStart() {
-  document.querySelectorAll("[data-tg-game]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tgGame === game.id)));
+  document.querySelectorAll("[data-tg-game]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.tgGame === game.id)));
+  $("tg-game-text").textContent = game.title;
   /* Where a game is still to be chosen the page goes by its own name; in
      a room, by the game's. */
   $("tg-title").textContent = net || joining ? game.title : "Play together";
@@ -151,6 +153,8 @@ function note(text) {
   $("tg-note").textContent = text; $("tg-end-note").textContent = net ? text : "";
 }
 const ABOUT = JSON.parse($("tg-abouts").textContent);
+/* The list opens on the game that is chosen, which carries the check. */
+menuButton($("tg-game"), $("tg-games"), { onOpen() { setTimeout(() => { const on = $("tg-games").querySelector('[aria-checked="true"]'); if (on) on.focus({ preventScroll: true }); }, 0); } });
 document.querySelectorAll("[data-tg-game]").forEach((b) => b.addEventListener("click", () => {
   game = GAMES.find((g) => g.id === b.dataset.tgGame);
   size = game.sizes[0].v; pace = paceOf(getActive(), game.key);
@@ -383,7 +387,7 @@ function hud(id, value, max) {
   else v.innerHTML = Array.from({ length: max }, (_, i) => `<span class="gx-heart${i < value ? " is-full" : ""}">${icon("heart")}</span>`).join("") + `<span class="visually-hidden">${value} of ${max}</span>`;
 }
 const api = {
-  stage, reduced, hud, say, rand: null, lost() {},
+  stage, line: $("gx-line"), reduced, hud, say, rand: null, lost() {},
   get weight() { return paceWeight(pace); },
   get pace() { return pace; }, get width() { return W; }, get height() { return H; }, get gameMs() { return ms; },
   sound: (name, opts) => player.play(name, opts),
@@ -427,7 +431,7 @@ for (const [t, e] of [[window, "resize"], [window.visualViewport, "resize"], [wi
 document.addEventListener("touchmove", (e) => { if (!$("tg-arena").hidden && !(e.target.closest && e.target.closest(".vkbd"))) e.preventDefault(); }, { passive: false });
 
 /* The words' letters choose the keys, in the tap that begins. */
-if (siteKeyboard("game")) for (const g of GAMES) loadWords(g.wordsFrom);
+if (siteKeyboard("game")) for (const g of GAMES) if (g.wordsFrom) loadWords(g.wordsFrom);
 
 async function begin() {
   if (state === "loading" || state === "play") return;
@@ -440,7 +444,7 @@ async function begin() {
   const tapped = siteKeyboard("game") && keysForRound(((getActive() || {}).settings || {}).layout || "qwerty", lang === "en" ? own : roundLetters(words, own), lang);
   if (tapped) {
     /* A round together has no pause, so the layout is a name here. */
-    mountVirtualKeyboard({ input: $("tg-input"), layout: tapped.id, needed: tapped.needed, lights: "next", look: touchLook(), still: () => true, onHeight: layout, onClose: () => { vkbd = false; usePhones(); layout(); } });
+    mountVirtualKeyboard({ input: $("tg-input"), layout: tapped.id, needed: tapped.needed, second: tapped.second, lights: "next", look: touchLook(), still: () => true, onHeight: layout, onClose: () => { vkbd = false; usePhones(); layout(); } });
     vkbd = true;
   }
   Object.keys(hudWas).forEach((k) => delete hudWas[k]);
@@ -454,7 +458,9 @@ async function begin() {
   room = net ? net.round() : localRoom({ game: game.id, size, pace, won: Number(kept().wins) > 0 });
   live = await game.start({ api, size, room, who, say, seatArt: (n) => ({ pic: (seatOf(n) || {}).pic || null, mark: marks.get(n) || 0, game: !seatOf(n) }) });
   round = live.round;
-  round.resize(W, H);
+  /* Measured anew: a game's picture runs to the edges of the screen, and its
+     stage has only now taken that width. */
+  W = 0; layout();
   music.ready(round.mood ? round.mood().theme : null);
   setRunning(true);
   state = "play";
@@ -576,6 +582,8 @@ function finish({ won = false, quit = false }) {
   if (net && !quit && live.log) { const keys = live.log(); if (keys) { proof = { round: begun, keys }; sendProof(); } }
   root.dataset.state = "end";
   state = "end"; endedAt = performance.now();
+  /* The room may have said the round was over while the page still showed its end: the buttons are painted as the room stands now. */
+  if (net) paintStart();
   $("tg-input").blur();
   $("tg-again").focus({ preventScroll: true });
   $("tg-end").scrollIntoView({ block: "start", behavior: "instant" });

@@ -51,6 +51,7 @@ import { RANKED_ENGINE } from "../src/assets/js/lb/boards.js";
 import { qualifyingBoard, engineMatches, boardExtras, boardWords } from "../src/assets/js/lb/qualifying.js";
 import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
 import { competeGuide, competePart } from "./lib/guide-compete.mjs";
+import { whatsNew } from "./lib/whats-new.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -239,7 +240,7 @@ let API = null;
 if (!built) {
   console.log("\n(no _site: the build checks C and the browser checks D are skipped)");
 } else {
-  const site = (p) => (existsSync(join(SITE, p)) ? readFileSync(join(SITE, p), "utf8") : "");
+  const site = (p) => (p === "changelog/index.html" ? whatsNew(SITE) : existsSync(join(SITE, p)) ? readFileSync(join(SITE, p), "utf8") : "");
   API = apiOf(site("index.html"));
   console.log(`\n## C. The build, with accounts ${API ? "on" : "off"}`);
   const plain = (p) => squash(site(p).replace(/<[^>]+>/g, " ").replace(/&#39;|&#x27;|&rsquo;|’/g, "'"));

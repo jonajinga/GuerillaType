@@ -48,3 +48,49 @@
   .changelog__entry--lead{padding:var(--space-4)}
   .changelog__entry--lead .changelog__title{font-size:var(--fs-600)}
 }
+
+/* The newest day under the calendar Stats has (month.css): its first
+   entry open, the others titles that open, 44 px each. */
+.changelog__when[hidden],.changelog__dayhead[hidden]{display:none}
+.changelog__dayhead{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-3);max-width:42rem;margin:var(--space-5) 0 var(--space-3);font-family:var(--font-sans);font-size:var(--fs-500);font-weight:var(--fw-semibold)}
+.changelog__dayhead span{font-size:var(--fs-200);font-weight:var(--fw-regular);color:var(--fg-2);font-variant-numeric:tabular-nums}
+.changelog__entry,.changelog__entry--lead{padding-block:0}
+.changelog__entry summary{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);min-height:var(--tap-target);padding:var(--space-2) 0;list-style:none;cursor:pointer}
+.changelog__entry summary::-webkit-details-marker{display:none}
+.changelog__entry summary::after{content:"";flex:none;width:.5rem;height:.5rem;margin:0 .375rem .25rem;border:solid var(--fg-2);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.changelog__entry details[open] > summary::after{margin:.25rem .375rem 0;transform:rotate(-135deg)}
+.changelog__entry details:not([open]) .changelog__title{font-size:var(--fs-300);font-weight:var(--fw-medium)}
+.changelog__entry details[open]{padding-bottom:var(--space-4)}
+.changelog__entry--lead{padding-top:var(--space-3);padding-bottom:0}
+.changelog__entry summary:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px;border-radius:var(--radius)}
+.changelog__months{display:flex;flex-wrap:wrap;gap:0 var(--space-5);max-width:42rem;margin-top:var(--space-5);font-family:var(--font-sans)}
+.changelog__months a{display:inline-flex;align-items:center;min-height:var(--tap-target)}
+/* Under a day's heading an entry does not say the date again; a search,
+   which has no heading, does. */
+:is(.changelog__dayhead:not([hidden]) ~ .changelog,.changelog__oneday) .changelog__day time{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+:is(.changelog__dayhead:not([hidden]) ~ .changelog,.changelog__oneday) .changelog__labels::before{content:none}
+.changelog__dayhead{scroll-margin-top:calc(var(--header-h,4rem) + var(--space-3))}
+@media (max-width:767.98px){
+  .changelog__entry{padding-block:0}
+  .changelog__entry--lead{padding:var(--space-2) var(--space-4) 0}
+}
+/* One column with one right edge. From 1024 px the calendar stands beside
+   the day's entries, and stays while they scroll. */
+.changelog,.changelog__dayhead,.changelog__months{max-width:none}
+#changelog-month{margin-inline:auto}
+@media (min-width:1024px){
+  body[data-page="changelog"]{--col-list:62rem}
+  [data-page="changelog"] .lc-results{display:grid;grid-template-columns:21.5rem minmax(0,1fr);column-gap:var(--space-6);align-items:start}
+  [data-page="changelog"] .lc-results > *{grid-column:2;min-width:0}
+  [data-page="changelog"] .lc-results > .changelog__when{grid-column:1;grid-row:1 / span 9;position:sticky;top:calc(var(--header-h,4rem) + var(--space-4))}
+  [data-page="changelog"] .lc-results > .changelog__when + .changelog__dayhead{margin-top:var(--space-2)}
+  [data-page="changelog"] .lc-results:has(> .changelog__when[hidden]) > *{grid-column:1 / -1}
+}
+.changelog__oneday,.changelog__oneday ~ .changelog__months{max-width:48rem;margin-inline:auto}
+/* The title and its two buttons share a phone's row; in em, so that with a
+   browser's text at twice its size the title wraps as it did. */
+@media (min-width:20em) and (max-width:479.98px){
+  [data-page="changelog"] .page-title__heading{white-space:nowrap}
+  [data-page="changelog"] .page-title__actions{gap:0}
+  [data-page="changelog"] .page-title__actions .btn:not(.btn--icon){padding-inline:var(--space-3)}
+}

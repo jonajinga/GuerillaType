@@ -11,12 +11,19 @@ eleventyImport:
    15 November 2026: the page is What's new, at /changelog/, with one
    Filter button that opens a sheet, and no "New" mark on its link).
 
+   Since December 2026 the page holds the newest day, under the calendar
+   Stats has (stats/viz-month.js, drawn by the build); the older entries
+   are on a page for each week (changelog-week.njk), which the script
+   reads for a day pressed, a search, a filter, or an address that names
+   an entry (pages/changelog-page.js).
+
    One entry per release, from src/changelog/ (the collection whatsNew,
    eleventy.config.js), newest first. Each is a row of the shared list
    controls (partials/list-controls.njk): the date with its labels
    (src/_data/changeLabels.js) on one line, the title, and its lines,
    each with New, Better or Fixed before it. Filters, one level down in the shared sheet,
-   choose a label and a kind; with no script the list is whole. An entry
+   choose a label and a kind; with no script the newest day is whole and each day of the
+   calendar leads to its week. An entry
    about something only the build with accounts has is not in the other
    build at all. scripts/check-changelog.mjs holds the entries to their
    rules, and this page and its feed to theirs. #}
@@ -24,17 +31,18 @@ eleventyImport:
     "whats new is now The Wire"); its address, its files and the
     collection keep the old name. -#}
 {% import "partials/list-controls.njk" as lc %}
+{% import "partials/changelog-entry.njk" as cl with context %}
 {% set entries = collections.whatsNew %}
 <header class="page-title ap-title lc-head">
   <h1 class="page-title__heading">What's new</h1>
-  <div class="page-title__actions"><a class="btn btn--icon" href="/changelog/feed.xml" id="changelog-feed" aria-label="Follow by RSS" data-tip="Follow by RSS">{% inlineSvg "rss" %}</a></div>
+  <div class="page-title__actions"><a class="btn" href="/roadmap/">Roadmap</a><a class="btn btn--icon" href="/changelog/feed.xml" id="changelog-feed" aria-label="Follow by RSS" data-tip="Follow by RSS">{% inlineSvg "rss" %}</a></div>
     {%- if support.on %}
   <p class="page-title__lede gift-line">{{ support.words.LINES.changelog.text }} <a href="/support/" data-gift-link="changelog">{{ support.words.LINES.changelog.link }}</a></p>
   {%- endif %}
 </header>
 {% set labelOpts = entries | whatsNewLabelOptions %}
 {% set kindOpts = entries | whatsNewKindOptions %}
-{% set cfg = { key: "changelog", one: "change", many: "changes", search: "Search What's new", placeholder: "Search changes", searchId: "changelog-search", countId: "changelog-count", total: entries.length, summaryButton: { href: "/roadmap/", label: "Roadmap" },
+{% set cfg = { key: "changelog", one: "change", many: "changes", search: "Search What's new", placeholder: "Search changes", page: 9, searchId: "changelog-search", countId: "changelog-count", total: entries.length,
   filters: [
     { key: "label", label: "Label", all: "Every label", options: labelOpts },
     { key: "kind", label: "New, better or fixed", all: "New, better and fixed", options: kindOpts }
@@ -43,27 +51,28 @@ eleventyImport:
 {{ lc.bar(cfg) }}
 <div class="lc-results" data-lc-results>
 {{ lc.wait(cfg) }}
-<ol class="changelog" id="changelog-list">
-  {%- for e in entries %}
-  <li class="changelog__entry{% if loop.first %} changelog__entry--lead{% endif %} lc-row" id="{{ e.fileSlug }}" data-id="{{ e.fileSlug }}"{% if e.data.release %} data-release="{{ e.data.release }}"{% endif %} data-date="{{ e.date | htmlDateString }}" data-f-label="{{ e.data.labels | join(' ') }}" data-f-kind="{{ e.content | whatsNewKinds }}" data-s-oldest="{{ e.data.order }}">
-    <div class="lib-item__main">
-      <p class="changelog__date"><span class="changelog__day"><time datetime="{{ e.date | htmlDateString }}">{{ e.date | readableDate }}</time> <span class="changelog__labels"><span class="visually-hidden">Labels: </span>{% for l in e.data.labels %}<span class="changelog__tag">{{ l | labelName }}</span>{% endfor %}</span></span>{#- The release's number, as the footer names it: a plate on the newest entry. An entry with none says nothing. -#}{% if e.data.release and e.data.release != "tba" %}<span class="changelog__no{% if loop.first %} changelog__no--plate{% endif %}"><span>Release</span> <b>{{ e.data.release }}</b></span>{% endif %}</p>
-      <h2 class="changelog__title">{{ e.data.title }}</h2>
-      {{ e.content | whatsNewLines | safe }}
-    </div>
-  </li>
+{% set newest = (entries | whatsNewDays)[0] %}
+<div class="changelog__when" id="changelog-when">
+  <div class="month" id="changelog-month" data-days='{{ entries | whatsNewCounts | dump | safe }}'>{{ entries | whatsNewCalendar | safe }}</div>
+</div>
+<h2 class="changelog__dayhead" id="changelog-day" aria-live="polite"><time datetime="{{ newest.day }}">{{ newest.date | monthDay }}</time> <span>{{ newest.entries.length }} {{ "change" if newest.entries.length == 1 else "changes" }}</span></h2>
+{#- Past the ninth of more than twelve, an entry waits for Show more;
+    with scripts off all show. -#}
+<noscript><style>.changelog__entry[hidden]{display:block !important}</style></noscript>
+<ol class="changelog" id="changelog-list" aria-labelledby="changelog-day" data-calm-list>
+  {%- for e in newest.entries %}
+  {{ cl.entry(e, { lead: loop.first, open: loop.first, hidden: newest.entries.length > 12 and loop.index > 9 }) }}
   {%- endfor %}
 </ol>
 {{ lc.tail(cfg) }}
+{#- With scripts the calendar's arrows go to every month. -#}
+<noscript><nav class="changelog__months" aria-label="Months">{% for m in entries | whatsNewMonths %}<a href="/changelog/{{ m.week }}/">{{ m.name }}</a>{% endfor %}</nav></noscript>
 </div>
 {%- if support.on %}
 <p class="gift-campaign" data-gift-campaign hidden>{{ support.words.LINES.campaign.text }} <a href="/support/" data-gift-link="changelog-campaign">{{ support.words.LINES.campaign.link }}</a></p>
 {%- endif %}
 
 <script type="module">
-  import { mountListControls } from "/assets/js/util/list-controls.js?v={{ cssVersion }}";
-  mountListControls({
-    root: document.querySelector('[data-lc="changelog"]'),
-    results: document.querySelector("[data-lc-results]"),
-  });
+  import { mountWhatsNew } from "/assets/js/pages/changelog-page.js?v={{ cssVersion }}";
+  mountWhatsNew();
 </script>

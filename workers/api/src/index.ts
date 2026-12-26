@@ -82,6 +82,8 @@ import * as coach from "./coach/ask.js";
 import * as chat from "./chat/routes.js";
 import * as live from "./live/routes.js";
 import * as codes from "./live/codes.js";
+import * as competitions from "./comp/competitions.js";
+import * as compGuests from "./comp/guests.js";
 import * as play from "./play/routes.js";
 import { withRanks, putMyRank, provenPlace } from "./social/ranks.js";
 import type { Env } from "./env.js";
@@ -745,6 +747,16 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     const liveResponse = await live.route(request, env, ctx, pathname);
     if (liveResponse) return liveResponse;
   }
+  // A competition, made in one press. See src/comp/competitions.ts.
+  if (m === "POST" && pathname === "/comp") return competitions.make(request, env, ctx);
+  // Guests in a competition, and one made with no account. See src/comp/guests.ts.
+  if (m === "POST" && pathname === "/comp/guest-make") return compGuests.guestMake(request, env);
+  const compTicket = match(pathname, "/comp/:code/guest-ticket");
+  if (m === "POST" && compTicket) return compGuests.guestTicket(request, env, compTicket.code!);
+  const compRun = match(pathname, "/comp/:code/guest-run");
+  if (m === "POST" && compRun) return compGuests.guestRun(request, env, compRun.code!);
+  const compLeave = match(pathname, "/comp/:code/leave");
+  if (m === "POST" && compLeave) return competitions.leave(request, env, ctx, compLeave.code!);
   // What a code is, for the page behind /d/<code>. See src/live/codes.ts.
   if (pathname.startsWith("/codes/")) {
     const codesResponse = await codes.route(request, env, ctx, pathname);

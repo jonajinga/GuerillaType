@@ -349,8 +349,9 @@ try {
   await pA.waitForSelector(".suggest-choosing", { timeout: 10000 });
   chk((await pA.textContent(".suggest-choosing__text")) === `Choosing for ${b.handle}. Press a book to suggest it.`, "the Library says whom it is choosing for");
   chk(!/suggest|for=/i.test(new URL(pA.url()).search), "the address does not name the friend", pA.url());
-  /* The Library's script sorts and hides rows, so the first row in the
-     page may be a hidden one: take the first the page shows. */
+  /* The search finds a book in place; its script sorts and hides rows, so
+     take the first the page shows. */
+  await pA.fill("#library-search", "dracula");
   const firstBook = pA.locator("#library-list .lib-item__title:visible").first();
   const first = await firstBook.getAttribute("href");
   await firstBook.click();

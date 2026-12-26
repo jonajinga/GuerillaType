@@ -224,11 +224,12 @@ const POS = () => {
 async function setUp(page, combo, theme) {
   await page.goto(BASE + "/privacy/");
   await page.evaluate(async ([prefs, speed, theme, runs]) => {
-    localStorage.removeItem("tt:first-test");
+    /* The drawing under the text, which a phone shows with its own keyboard. */
+    localStorage.setItem("tt:first-test", JSON.stringify({ tk: 0 }));
     localStorage.setItem("tt:theme", theme);
     const m = await import("/assets/js/profiles.js");
     m.updateActive((p) => {
-      p.preferences = { ...(p.preferences || {}), ...prefs, themePreset: "" };
+      p.preferences = { ...(p.preferences || {}), mobileKeyboard: "off", ...prefs, themePreset: "" };
       p.settings = { ...(p.settings || {}), punctuation: false, numbers: false };
       p.sessions = runs;
       return p;

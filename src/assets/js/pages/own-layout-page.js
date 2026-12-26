@@ -72,7 +72,7 @@ export function mountOwn(env) {
       let at = "", save = (types, words) => { if (writePreference("keyJobs", { ...jobs, types }, { quiet: true })) { readKeyJobs(); paint(true); say(words); } };
       const mark = h("select", { id: "own-mark", class: "br-select" }, h("option", { value: "", text: "Choose a mark" }), [...HOLD_MARKS].map((m) => h("option", { value: m, text: m })));
       mark.addEventListener("change", () => { if (at && mark.value) save({ ...(jobs.types || {}), [at]: mark.value }, `${keyTitle(jobs.hold)} and ${cap(at)} type ${mark.value}.`); });
-      body.append(h("p", { class: "br-note", text: `Hold ${keyTitle(jobs.hold)} and press a letter to type a mark, so your hands stay on the home row.` }), h("div", { class: "br-pair" }, pick("own-layer-key", "This key", "", (v) => { at = v; if (at && mark.value) mark.dispatchEvent(new Event("change")); }), h("div", { class: "br-field" }, h("label", { for: "own-mark", text: "Types" }), mark)));
+      body.append(h("p", { class: "br-note", text: `Hold ${keyTitle(jobs.hold)} and press a letter to type a mark.` }), h("div", { class: "br-pair" }, pick("own-layer-key", "This key", "", (v) => { at = v; if (at && mark.value) mark.dispatchEvent(new Event("change")); }), h("div", { class: "br-field" }, h("label", { for: "own-mark", text: "Types" }), mark)));
       if (have.length) body.append(h("ul", { class: "glist__rows br-letters" }, have.map(([c, m]) => h("li", {}, h("div", { class: "glist__row" }, h("span", { class: "glist__label", text: `${cap(c) || keyTitle(c)} types ${m}` }), h("button", { type: "button", class: "btn", "aria-label": `Take ${m} off ${cap(c) || keyTitle(c)}`, text: "Take off", on: ["click", () => { const t = { ...jobs.types }; delete t[c]; save(t, `${cap(c)} types nothing more.`); }] }))))));
     }
     return h("details", { id: "own-layer" }, h("summary", { class: "br-sum", text: "Marks on a held key" }), body);
@@ -87,7 +87,7 @@ export function mountOwn(env) {
     sel.value = base(); sel.addEventListener("change", () => { turned = new Set(); set(sel.value, `${env.title(sel.value)}, as it is.`); document.getElementById("own-base").focus({ preventScroll: true }); });
     room.replaceChildren(...[
       h("div", { class: "br-field" }, h("label", { for: "own-base", text: "Begin with" }), sel),
-      h("p", { class: "br-note", text: `Press two keys on the keyboard, and they trade places. ${own ? "The figures are worked out from the pairs you type most." : "The figures are worked out from common English, until you have typed more."}` }),
+      h("p", { class: "br-note", text: `Press two keys on the keyboard, and they trade places. ${own ? "From the pairs you type most." : "From common English, until you have typed more."}` }),
       h("div", { class: "br-pair" }, pick("own-a", "This key", first, (v) => { first = v; mark(); const b = document.getElementById("own-b").value; if (v && b) trade(v, b); }), pick("own-b", "Trades with", "", (v) => { if (first && v) trade(first, v); })),
       table(),
       offer ? h("div", { class: "br-offer", role: "group", "aria-label": "A trade that would help" }, h("p", { id: "own-why", text: why(offer) }), h("div", { class: "br-pair" }, btn("own-take", "Trade them", () => { const o = offer; set(o.id, `${up(o.letters[0])} and ${up(o.letters[1])} trade places.`); document.getElementById("own-suggest").focus({ preventScroll: true }); }, "btn btn--primary"), btn("own-other", "Another", () => { turned.add(offer.letters[0]); suggest(); })))

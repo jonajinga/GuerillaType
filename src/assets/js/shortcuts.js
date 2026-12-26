@@ -62,11 +62,20 @@ function raceHref() {
   if (d.hasAttribute("data-child") || !document.querySelector('meta[name="gt-api"]')) return "";
   return "/race/#now";
 }
+/* A page may use a letter itself, as First keys and the race of two do, and
+   some hear it only after this file has. So a one-key shortcut waits until
+   every listener has had the key, and gives way to a page that used it. */
+function unlessUsed(e, go) {
+  setTimeout(() => { if (!e.defaultPrevented) go(); });
+}
 /* A page whose keys belong to a test or a game: any letter begins or
-   goes on with the run there, until the results card shows. */
+   goes on with the run there, until the test's results card shows. */
 function keysTaken() {
   if (document.body && document.body.hasAttribute("data-running")) return true;
-  if (![...TYPING_INPUTS].some((id) => document.getElementById(id))) return false;
+  /* Every page typed on says so (`typed: true` in its front matter), its
+     start and its end among them: a letter there may be the child's name, or
+     the last of a race. */
+  if (!document.documentElement.hasAttribute("data-typing-page") && ![...TYPING_INPUTS].some((id) => document.getElementById(id))) return false;
   const card = document.getElementById("tt-results");
   return !(card && !card.hidden);
 }
@@ -283,7 +292,7 @@ document.addEventListener("keydown", (e) => {
       && !(e.target && e.target.closest && e.target.closest('[role="menu"], [role="listbox"]'))
       && !document.querySelector("dialog[open]")) {
     const play = playHref();
-    if (play) { e.preventDefault(); e.stopPropagation(); window.location.href = play; return; }
+    if (play) { unlessUsed(e, () => { window.location.href = play; }); return; }
   }
 
   /* A plain "r" is Race now (plans/racing.md, RC1), under the rule P
@@ -297,10 +306,11 @@ document.addEventListener("keydown", (e) => {
       && !document.querySelector("dialog[open]")) {
     const race = raceHref();
     if (race) {
-      e.preventDefault(); e.stopPropagation();
-      const here = document.getElementById("race-now");
-      if (here && here.getClientRects().length) { if (!here.disabled) here.click(); }
-      else window.location.href = race;
+      unlessUsed(e, () => {
+        const here = document.getElementById("race-now");
+        if (here && here.getClientRects().length) { if (!here.disabled) here.click(); }
+        else window.location.href = race;
+      });
       return;
     }
   }
