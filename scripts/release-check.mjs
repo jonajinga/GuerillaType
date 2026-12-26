@@ -675,8 +675,8 @@ async function runGate(g, { cwd = ROOT, env = {}, suffix = "" } = {}) {
      (December 24, 2026). */
   /* fireworks-flash draws each frame of eleven shows, however long that takes: nine were stopped at 15 minutes beside other gates
      and passed alone (December 25, 2026). */
-  /* live with accounts plays 548 lines of races, the road among them: about 13 minutes beside two other gates (release 1046). */
-  const LONG = { "sync-e2e": 25, "fireworks-flash": 30, "results-card-whole": 25, "cursor-fit": 25, combinations: 25, quarters: 20, "guide-media": 25, "shop-previews": 25, welcome: 30, live: 25 };
+  /* live was one gate of 560 checks and took over half an hour alone; since December 26, 2026 it is live and live-2, which took 504 and 640 seconds beside each other and a third gate. */
+  const LONG = { "sync-e2e": 25, "fireworks-flash": 30, "results-card-whole": 25, "cursor-fit": 25, combinations: 25, quarters: 20, "guide-media": 25, "shop-previews": 25, welcome: 30, live: 20, "live-2": 20 };
   const mins = LONG[g] || 15;
   const timer = setTimeout(() => { out += `\n[release-check] stopped after ${mins} minutes\n`; killTree(child); }, mins * 60 * 1000);
   const code = await new Promise((r) => child.on("close", (c) => r(c)));
