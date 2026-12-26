@@ -4,7 +4,7 @@ import { NO_STORE, limitClient, limitUser } from "../social/common.js";
 import { normalizeInvite } from "../../../../src/assets/js/social/invites.js";
 import type { Env } from "../env.js";
 
-/* What a code is (release tba; plans/racing.md, section 3; migration 0129).
+/* What a code is (release 995; plans/racing.md, section 3; migration 0129).
 
    One address, /d/<code>, stands behind every race and every competition,
    and the page there asks one thing:

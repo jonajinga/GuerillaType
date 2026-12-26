@@ -1,7 +1,7 @@
 ---
-release: tba
+release: 995
 date: 2026-12-26
-order: 1030
+order: 1036
 accounts: true
 title: "Who is in a race, before you join"
 labels: [compete]

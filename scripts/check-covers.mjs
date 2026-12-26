@@ -170,7 +170,7 @@ if (fs.existsSync(site("library/index.html"))) {
   const sizes = await Promise.all(have.map(async (f) => { const m = await sharp(path.join(dir, f)).metadata(); return [f, m.width, m.height, fs.statSync(path.join(dir, f)).size]; }));
   const off = sizes.filter(([, w, h, n]) => w !== SMALL[0] || h !== SMALL[1] || n > 40 * 1024);
   chk(!off.length, `each is ${SMALL.join(" by ")} and under 40 KB`, off.slice(0, 4).join(" "));
-  const large = SHELF_PAGES.flatMap((p) => [...fs.readFileSync(site(`${p}/index.html`), "utf8").matchAll(/author-book__cover[^>]*>\s*<img\b[^>]*\ssrc="?([^" >]+)/g)].map((m) => m[1])).filter((u) => !u.startsWith("/assets/img/shelf/"));
+  const large = SHELF_PAGES.flatMap((p) => [...fs.readFileSync(site(`${p}/index.html`), "utf8").matchAll(/(?:author-book__|class="?welcome-)cover[^>]*>\s*<img\b[^>]*\ssrc="?([^" >]+)/g)].map((m) => m[1])).filter((u) => !u.startsWith("/assets/img/shelf/"));
   chk(!large.length, "no built shelf asks for a cover's large file", large.slice(0, 4).join(" "));
 }
 if (!fs.existsSync(site("index.html"))) {

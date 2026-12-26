@@ -350,7 +350,7 @@ console.log("\nG. nothing under functions/ may reach a bundler it cannot survive
     "lib/og/look.js",
     "lib/og/body.js",
     "lib/og/outfit-core.js",
-    "lib/og/layers.js",
+    "lib/og/layers.js", "lib/og/dye.js",
     "lib/og/depot-anchors.js",
     "lib/og/flags.js",
     /* The characters beside the gorilla (plans/boards.md, "Characters"):

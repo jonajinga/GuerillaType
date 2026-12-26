@@ -85,7 +85,7 @@ export const makeLiveGroup = (code) => apiFetch("/live/race", { method: "POST", 
 export const askLiveRace = (code, to) => apiFetch(`/live/race/${enc(code)}/ask`, { method: "POST", body: JSON.stringify({ to }) });
 /* GET /live/race/<code> -> { open, kind, state, seats, cap, here, watching, watch } */
 /* GET /codes/<code> -> { kind, maker, board, state, cap, seats } or
-   { kind: null } (release tba): what a code is and who is in it, for the
+   { kind: null } (release 995): what a code is and who is in it, for the
    page behind its link. The asker's own session is sent, so that nobody
    they have a block with is listed. */
 export const getCode = (code) => apiFetch(`/codes/${enc(code)}`, { quiet: true });

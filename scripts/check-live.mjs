@@ -1050,7 +1050,7 @@ async function browserHalf() {
     await openDOn(pG, made2.code);
     await pG.waitForSelector("#od-join:not([hidden])", { timeout: 20000 });
     chk(await pG.evaluate(() => document.getElementById("od-join").textContent === "Join the race"), "signed out, /d/<code> with a room open offers Join the race");
-    /* Who is in it (release tba): the page behind the link lists each
+    /* Who is in it (release 995): the page behind the link lists each
        seat as the room shows it, to somebody with no account too, with
        one filled button and nothing that names an account's id. */
     await pG.waitForSelector("#od-who:not([hidden]) > li", { timeout: 15000 }).catch(() => {});

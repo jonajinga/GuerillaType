@@ -1,7 +1,7 @@
 ---
-release: tba
+release: 996
 date: 2026-12-26
-order: 1031
+order: 1037
 accounts: true
 title: "Make a race without an account"
 labels: [compete]
