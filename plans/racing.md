@@ -120,6 +120,23 @@ Each stands whole and can go live alone. Sizes: S is a day, M two to three, L ab
 
 **Rooms and requests.** A race of four costs about 50 requests to rooms (`duels-and-live-races.md`, B15). The open track adds none: a late person is one more seat. At 500 races a day the site would use a quarter of the free plan's daily requests to rooms.
 
+### Where the releases stand (December 26, 2026)
+
+Built, each on a branch of its own from the release train, and joined by the coordinating session:
+
+| Part | What it did | Measured |
+|---|---|---|
+| RC0, release 978 | Race now starts at once; a person is seated in an open race first | 15.1 s to 5.0 s from the press to the first key |
+| RC2, release 983 | No Ready. A duel starts when both are in view; a group starts 10 seconds after the latest arrival; the maker may hold it; a racer who looks away is called back | The lobby lost a control and a wait |
+| RC2, releases 989 and 990 | Make a race in one press, the link copied in the press; Ask friends and Words in the room | 3 presses to 1 |
+| Release 994 | A finished run never reads an impossible speed; the room passes on no time shorter than it saw | Top speed shown is held under 400 wpm in the gate |
+| RC2, the page behind the link | `/d/<code>` lists who is in a race above Join the race; migration 0129, `play_codes`, and `GET /codes/<code>`, the frame both plans build into | One lookup says what a code is |
+| RC2, a visitor makes | Make a race with no account: a row with a scrambled mark of the visit, ten a day from a network, then the check | 1.3 s from the press to the room |
+
+RC2 is whole with the last row. What changed from the table above as it was built: the page behind the link took a migration (0129), which the table said RC2 would not need; a visitor's race has no open duel behind it, so the room's facts say so and the page offers Race now in place of the recorded duel; and the visitor's count is ten free and sixty in all, with the check between.
+
+Next, in order: RC4 (the open track), then the rest of RC1, RC3, and RC5 to RC9.
+
 ## 7. What a cheat or an attacker would try
 
 | What | Why it fails, or what stops it |
