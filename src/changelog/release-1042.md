@@ -1,7 +1,7 @@
 ---
 release: 1042
 date: 2026-12-26
-order: 1083
+order: 1084
 title: "Sharper pictures in Coming to Light"
 labels: [games]
 ---

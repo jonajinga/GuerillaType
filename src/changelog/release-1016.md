@@ -1,7 +1,7 @@
 ---
 release: 1016
 date: 2026-12-26
-order: 1057
+order: 1058
 title: "Music for All Hands"
 labels: [games]
 ---

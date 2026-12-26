@@ -1,7 +1,7 @@
 ---
 release: 1036
 date: 2026-12-26
-order: 1077
+order: 1078
 title: "Your own body in Boss Battle"
 labels: [games, profiles]
 ---

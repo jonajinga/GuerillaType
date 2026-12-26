@@ -89,16 +89,16 @@ export async function codeFiles() {
    them (plans/keyboards.md, WQ7). */
 const GROUP = { Keyboard: "boards", "Keycap set": "keycaps", Case: "cases", "Artisan key": "artisan", Cable: "cables", "Wrist rest": "rests", Profile: "profiles", Voice: "voices", Lights: "lights", Mat: "mats" };
 export const GROUPS = [
-  { id: "boards", head: "Boards", note: "A whole keyboard in the shape you choose: from 60 percent to full size, split, ortholinear, and the typewriter." },
+  { id: "boards", head: "Boards", note: "A whole keyboard: from 60 percent to full size, split, ortholinear, and the typewriter." },
   { id: "keycaps", head: "Keycaps", note: "A set of keycaps for your keyboard." },
   { id: "cases", head: "Cases", note: "A case of metal, acrylic, or walnut." },
   { id: "artisan", head: "Artisan keys", note: "One key of its own, for Escape." },
   { id: "cables", head: "Cables", note: "A coiled cable for your keyboard." },
   { id: "rests", head: "Wrist rests", note: "A wrist rest to lie in front of your keyboard." },
-  { id: "profiles", head: "Profiles", note: "The shape of the keycaps: Sculpted, with each row set at its own height, and Round, tall with round tops." },
+  { id: "profiles", head: "Profiles", note: "The shape of the keycaps: Sculpted, each row at its own height, and Round, tall with round tops." },
   { id: "voices", head: "Voices", note: "How your keyboard sounds: deep, quiet, or a typewriter's strike." },
-  { id: "lights", head: "Lights", note: "How your keyboard glows: a ring from each key, a wave of two colors, or a slow cycle of color." },
-  { id: "mats", head: "Mats", note: "A mat under the keyboard, in a color that reads on light and dark." },
+  { id: "lights", head: "Lights", note: "A ring from each key, a wave of two colors, or a slow cycle of color." },
+  { id: "mats", head: "Mats", note: "A mat under the keyboard." },
 ];
 export async function catalogFile() {
   const I = await import(join(ART, "keyboards/items.mjs"));

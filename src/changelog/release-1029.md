@@ -1,7 +1,7 @@
 ---
 release: 1029
 date: 2026-12-26
-order: 1070
+order: 1071
 title: "One string, and a tune that you type"
 labels: [lessons]
 ---

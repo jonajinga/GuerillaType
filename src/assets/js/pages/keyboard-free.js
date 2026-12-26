@@ -75,7 +75,7 @@ export function mountFree(env) {
     const all = places(); if (all.length >= KEYS_MAX) { env.say(`A board has at most ${KEYS_MAX} keys.`, true); return; }
     const b = bounds(all); let x = b.x0 * UNIT + 32; const y = b.y0 * UNIT - 40;
     chosen = new Set([key]);
-    put([...all, { key, x: Math.round(x), y: Math.round(y), w: UNIT, h: UNIT, r: 0 }], `${nameOf(key)} is on the board, at the top left. Move it where you want it.`);
+    put([...all, { key, x: Math.round(x), y: Math.round(y), w: UNIT, h: UNIT, r: 0 }], `${nameOf(key)} is at the top left. Move it where you want it.`);
   }
 
   /* ---- the hand on the drawn keys ---- */
@@ -127,7 +127,7 @@ export function mountFree(env) {
     if (!saveFree(next, writePlaces(from), env.buildId())) { env.say(Object.keys(freeNow()).length >= FREE_MAX ? `You have ${FREE_MAX} boards of your own. Delete one first.` : "This browser has no room left, so that was not kept.", true); return; }
     asking = false; id = next; chosen = new Set();
     env.keep(before); env.refresh();
-    env.say("Your board is on the workbench. Press a key to choose it, and drag it where you want it.");
+    env.say("Your board is on the workbench. Press a key, then drag it.");
   }
   /* Before one is made: what to begin from. */
   function startFields() {
@@ -147,7 +147,7 @@ export function mountFree(env) {
   function editFields() {
     const none = !chosen.size, bad = paint(), more = missing();
     const out = [
-      h("p", { class: "wb-note", id: "wb-free-line", text: none ? "Press a key on the keyboard to choose it. Drag it, or use the buttons, or the arrow keys." : words() }),
+      h("p", { class: "wb-note", id: "wb-free-line", text: none ? "Press a key to choose it, then drag it or use the arrow keys." : words() }),
       env.seg(Object.keys(SCOPES), scope, SCOPES, (v) => { scope = v; const k = [...chosen][0]; if (k) choose(k); else env.redraw(); }, "A press chooses"),
       env.picker("wb-free-key", "Or choose by name", [h("option", { value: "", text: "No key" }), ...places().map((p) => h("option", { value: p.key, text: nameOf(p.key) }))], chosen.size === 1 ? [...chosen][0] : "", (v) => (v ? choose(v) : (chosen = new Set(), env.redraw()))),
       h("div", { class: "wb-field", role: "group", "aria-label": "Move" }, h("p", { class: "wb-field__name", text: "Move", "aria-hidden": "true" }), h("div", { class: "wb-pair" },
@@ -162,7 +162,7 @@ export function mountFree(env) {
       slide("wb-hand-gap", "Space between the hands", HAND_LIMITS.gap, hand.gap, 0.25, (v) => `${v} keys`, (v) => shape({ gap: v })),
       slide("wb-hand-fan", "The columns follow the fingers", HAND_LIMITS.fan, hand.fan, 0.05, (v) => `${Math.round(v * 100)} percent`, (v) => shape({ fan: v })),
       env.measure ? env.measure((m) => shape(m)) : null,
-      h("p", { class: "wb-note", text: "These set every key again, so use them before you move keys one by one." })));
+      h("p", { class: "wb-note", text: "These set every key again. Use them first." })));
     out.push(btn("wb-free-delete", "Delete this board", () => { const before = env.mark(), was = id; id = ""; chosen = new Set(); if (dropFree(was)) { env.keep(before); env.refresh(); env.say("Your board is deleted. Undo brings it back."); } }));
     return out;
   }

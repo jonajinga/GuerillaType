@@ -366,6 +366,14 @@ html:not([data-signed-in]) .ev .mc-rows > [data-signed-in-only]:first-child + li
      (check-menu-coverage, J). */
   html:not([data-signed-in]) .section-page[data-section-page="you"]:has(> .you-head-signin){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--space-5);align-items:start}
   html:not([data-signed-in]) .section-page[data-section-page="you"]:has(> .you-head-signin) > *{grid-column:1 / -1}
+  /* Who you are keeps the width it has without the grid. As a grid's item
+     with its margins on auto the head shrank to what it holds, 288 px
+     where it is 544 px as a block. The grid begins only once the Sign in
+     row, further down the page, has been read in, so when the page came
+     in two pieces the head was painted wide and then narrowed, with its
+     background (check-ribbons, K, found it). At its full width it is one
+     width before the grid and in it, and the same as when signed in. */
+  html:not([data-signed-in]) .section-page[data-section-page="you"]:has(> .you-head-signin) > .you-head{width:100%}
   html:not([data-signed-in]) .section-page[data-section-page="you"] > .you-head-signin{grid-column:1;justify-self:end;width:100%;max-width:26rem;margin:0 0 var(--space-4)}
   html:not([data-signed-in]) .section-page[data-section-page="you"]:has(> .you-head-signin) > .ev-find{grid-column:2;justify-self:start;width:100%;margin:0 0 var(--space-4)}
 }

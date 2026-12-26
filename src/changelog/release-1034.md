@@ -1,7 +1,7 @@
 ---
 release: 1034
 date: 2026-12-26
-order: 1075
+order: 1076
 accounts: true
 title: "Boss raid and Tug of War at their true width"
 labels: [games]
