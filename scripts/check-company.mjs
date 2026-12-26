@@ -16,6 +16,11 @@
         the person's own speed; speeds stay between 10 and 150, and
         Acorn's under 30; the switch turns all of it off.
 
+     C. The pacers of one race, in node (live/pacers.js): each carries
+        a flag of its own and never a recording's, sits in a seat
+        numbered apart, finishes at the speed beside its name, and
+        reaches no service.
+
    The parts that open a browser (every seat signed wherever it shows,
    and counts that count people) join this gate with the pages.
 
@@ -108,6 +113,20 @@ console.log("\nB. the rule of stepping aside");
   const first = F.fillSeats({ seats: 4 });
   ok(first.map((p) => `${p.id} ${p.wpm}`).join() === "lichen 50,moss 35,acorn 20", "a first visit, with no speed yet: Lichen at 50, Moss at 35, Acorn at 20", JSON.stringify(first));
   ok(JSON.stringify(F.fillSeats({ seats: 4, speed: 70, seed: 2 })) === JSON.stringify(F.fillSeats({ seats: 4, speed: 70, seed: 2 })), "the same race, the same pacers");
+}
+
+console.log("\nC. the pacers of one race");
+{
+  const P = await mod("src/assets/js/live/pacers.js"), text = textOf(3, 25);
+  const three = P.pacersOf(text, { seats: 4, speed: 44, seed: 9 });
+  ok(three.length === 3 && three.every((r) => r.pacer === true && r.rec === undefined && r.tr.pacer === true && r.tr.rec === undefined), "each carries a flag of its own, and never a recording's");
+  ok(three.every((r, k) => r.n === P.PACER_N + k) && P.PACER_N >= 300, "their seats are numbered apart from people's and recordings'");
+  ok(three.every((r) => r.tr.fin === r.ms && r.tr.samples[r.tr.samples.length - 1].i === text.length && r.tr.samples.every((x, i, all) => !i || (x.ms > all[i - 1].ms && x.i >= all[i - 1].i))), "a track ends with the whole text, in order of time");
+  ok(three.every((r) => Math.abs((text.length / 5) / (r.ms / 60000) / r.wpm - 1) <= 0.035), "each finishes at the speed beside its name");
+  ok(P.pacersOf(text, { seats: 4, others: 1, speed: 44 }).length === 0 && P.pacersOf(text, { seats: 4, recordings: 3, speed: 44 }).length === 0 && P.pacersOf("", { seats: 4 }).length === 0, "none beside a person, none in a full race, none with no text");
+  ok(JSON.stringify(P.pacersOf(text, { seats: 4, speed: 44, seed: 9 })) === JSON.stringify(three) && JSON.stringify(P.pacersOf(text, { seats: 4, speed: 44, seed: 10 })) !== JSON.stringify(three), "the same race, the same pacers; another race, others");
+  const src = readFileSync(resolve(ROOT, "src/assets/js/live/pacers.js"), "utf8") + readFileSync(resolve(ROOT, "src/assets/js/live/fill-seats.js"), "utf8");
+  ok(!/\bfetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon|share\/|codec|api\b/.test(src.replace(/\/\*[\s\S]*?\*\//g, "")), "a pacer can post nothing: these files reach no service and no code that sends");
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);
