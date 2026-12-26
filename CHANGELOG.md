@@ -2,6 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Two articles of the guide are found by the words people ask with (2026-12-26)
+
+- `guide-questions` missed 2 of 625: which keys go to the lessons or the stats, and how long a race can be seen. Newer articles on starting out and on watching a race had taken their places. The two articles' `asks` hold those words now; no page of the guide changes.
+- `search` waits a second on the results card before it presses "/", since a key within a second of typing is no shortcut there (release 1057). `site-hygiene` knows how the welcome's own script adds the version to the modules it asks for.
+
 ## Release 1071: puzzles, dictation, and endurance come when asked for (2026-12-26)
 
 - `pages/puzzle-run.js`, `dictation-run.js`, and `endurance-run.js` are asked for by the address that names them, before its first text, and by no other run: 228 scripts in place of 234 (`plans/front-page-speed.md`, step 2). Speech stays: the test reader is there for every screen reader, and the rest shares its files.
