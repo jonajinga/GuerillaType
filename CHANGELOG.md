@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release TBA (books-ten): 49 more books, 2,107 in all (2026-12-26)
+
+- The tenth batch, chosen as the coordinating session asked: books of other countries, in translations in the public domain. From Spain, Bécquer, Baroja, Blasco Ibáñez, Fernán Caballero, Cervantes's shorter novels, Palacio Valdés, and Pardo Bazán; from Italy, D'Annunzio, Deledda, Leopardi, Petrarch, Serao, and Verga; from France, Benoit, Daudet, Erckmann-Chatrian, Flammarion, France, both Gautiers, Gide, Lesage, Nerval, and Ségur; from Germany, Ebers, Hauff, Jean Paul, and Wassermann; from Hungary, Jókai and Mikszáth; from the North, Bjørnson, Hamsun, Kielland, Lagerlöf, Moe, Rølvaag, and Topelius; and from Holland, Russia, Poland, Brazil, Bengal, Japan, and Ireland. Thirty-two new names on the authors' page.
+- Every book holds every word it was given (0 missing, 0 extra). Two second readers (coding agents, not people) read samples of all, one checked the notes on the authors, and one the descriptions and years against the texts. What they found was mended. The books were not read whole.
+- Left out, since the bar is whole texts only: _Simplicissimus_, _Kādambarī_, and _Hindoo Tales_, whose translators say in their prefaces that they cut; Flaubert's _Bouvard and Pécuchet_, half of which is in another volume; _Lazarillo_, in a translation of 1973; and others with no chapters marked, no named or dated translator, or stories the library has.
+- Translators' notes set in the middle of _Uarda_ and _Tales of Two Countries_ (Kielland) are taken out, as the notes of every book are.
+
 ## Release 1009: 51 more books, 2,058 in all (2026-12-26)
 
 - The next 51 books from Project Gutenberg. First books by 43 authors the library lacked, among them Aldrich, Bell, Burroughs, Cable, Corelli, Dunne, Fabre, Garland, Glasgow, Gorky, Grossmith, Harris, Harte, Keller, Kinglake, Lennox, Levy, Marryat, Mencken, Merezhkovsky, Morrison, Ouida, Schnitzler, Stockton, and Symons; and gaps in E. F. Benson, Haggard, Hawthorne, Jacobs, Kipling, Lie, and Zangwill.
