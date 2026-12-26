@@ -2,6 +2,12 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba-snow-edges: snow with an edge, and shadows that are shadows (2026-12-26)
+
+- Day, night, and seasons, sentences 3 and 9 (art/stories/seasons.mjs): the ground was the white of the page, so the picture had no lower edge, and the noon shadows were gray slabs that looked like pedestals. The snow now has a blue cast and low drifts, darker at the foot. A shadow is blue on snow, rounded as the thing is that casts it, as long as before for the height of the Sun, and leans away from the point under the Sun.
+- The words "day" and "night" stand on the open sea, clear of the two flags.
+- Every picture of every story and unit, at each of its beats, was drawn in the light theme and its four edges measured. One more was white at the foot, the mountain in States of matter, and it has a drift there now.
+
 ## Release 997: colors for the bandana, the hat, and the scarf (2026-12-26)
 
 - Release 4 of `plans/avatar-engine.md`. The owner chose on December 13 that further colors are items sold for GuerillaCoin; the coordinating session, in the owner's place on December 25, chose the twelve, their names, the price, the parts, and what follows here.
