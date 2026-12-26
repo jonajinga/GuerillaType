@@ -374,8 +374,10 @@ html:not([data-signed-in]) .ev .mc-rows > [data-signed-in-only]:first-child + li
    across the page, the card two thirds and Play one third and as tall. */
 .cp-stand{display:flex;flex-direction:column;gap:var(--space-1);margin:0 0 var(--space-4);padding:var(--space-4) .9rem;border-radius:16px;background:var(--bg-1);color:var(--fg-0);text-decoration:none;font-family:var(--font-sans)}
 .cp-stand[hidden]{display:none}
-[data-stand] > .cp-stand{min-height:calc(4.6rem + 1.05 * clamp(2.75rem,2rem + 3vw,4rem))}
-[data-stand="line"] > .cp-stand{min-height:calc(7.9rem + 1.05 * clamp(2.75rem,2rem + 3vw,4rem))}
+[data-stand] > .cp-stand{--stand-figs:1.5rem;min-height:calc(3.9rem + var(--stand-figs) + 1.05 * clamp(2.75rem,2rem + 3vw,4rem))}
+[data-stand="line"] > .cp-stand{min-height:calc(7.4rem + var(--stand-figs) + 1.05 * clamp(2.75rem,2rem + 3vw,4rem))}
+/* On the narrowest phones today's gain and the league take a line each. */
+@media (max-width:359.98px){[data-stand] > .cp-stand{--stand-figs:3.25rem}}
 [data-stand] > .cp-stand[hidden]{display:flex;visibility:hidden}
 .cp-stand:hover{background:var(--bg-2)}
 .cp-stand__label{font-size:var(--fs-200);color:var(--fg-2);line-height:1.4}
