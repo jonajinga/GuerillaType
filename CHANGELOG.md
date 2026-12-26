@@ -2,7 +2,19 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
-## Release TBA (a day's titles): calm counts a day's list once (2026-12-26)
+## Release 1049: the tune is handed on (2026-12-26)
+
+- The sixth unit of Music, The instruments, for age 11 and up, and the last (art/stories/band.mjs, art/subjects/music-instruments.mjs). Twelve lines, six terms, and six questions, from an old book and a page of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-instruments.md). The tune is handed from tone to tone with the families of the orchestra (`tones` in story/tune.js): a plucked string, and four that last, each made in the browser. No word says that they are those instruments. The instruments are drawn in art/stories/music-band.mjs, a family at one scale, by the lengths in the book.
+
+## Release 1048: one tune, three voices (2026-12-26)
+
+- The fifth unit of Music, Scales, melody, and harmony, for age 11 and up (art/stories/scale.mjs, art/subjects/music-scales.mjs). Twelve lines, six terms, and six questions, from two old books and an old dictionary of music, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-scale.md). Its last two lines are a round: each word is a beat of the tune, and three voices come in eight beats apart, in the sound and in the picture alike (`round` in story/tune.js). "Hear the round", on the last page, plays it again in even time, with the picture following (story/hear-round.js). A word can sound a chord, and PITCH knows F sharp.
+
+## The first pictures of Subjects are asked for at once (2026-12-26)
+
+- They waited until the page was laid out, and Lighthouse on a phone wavered between 93 and 99 on `/courses/` and `/picture-stories/`. The first four of a page are asked for as it is read now (`now` in `partials/drawing.njk`).
+
+## Calm counts a day's list once (2026-12-26)
 
 - The titles of the day shown on What's new are one control to `npm run calm`, as the days of its calendar are, so the gate no longer rests on how long the day's news is. The list is named by the day above it, and must keep one heading that opens each entry, in reach of Tab (`scripts/lib/calm/measure.mjs`; `plans/quiet.md`). Nothing a visitor sees has changed.
 
