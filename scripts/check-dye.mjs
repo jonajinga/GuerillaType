@@ -116,6 +116,13 @@ console.log("\n4. The one call draws it");
   chk(old(["head-cap", "dye-head-cobalt", "dye-band-brick"]) === cap, "a reader that does not know the entry leaves it out, and the part keeps its own color");
   const all = draw(["head-beanie", "neck-scarf", "dye-band-plum", "dye-head-fern", "dye-neck-wine"], 128);
   chk(["#7D4A9A", "#708F14", "#894D66"].every((h) => all.includes(h)) && all.includes("#F3F0EA"), "three parts at once, each in its own color, and the beanie's cuff as drawn");
+  {
+    /* The camp's figure (lib/og/figure.js): it paints the bandana's tails itself, beside the head's knot. */
+    const { drawLook: drawAny } = await import("../lib/og/look-figure.js");
+    const fig = (worn, view) => drawAny(artOf, { pic: "m:head:grin:teal", worn }, { surface: "figure", size: 200, view, pose: "sit" }).svg;
+    const count = (s, h) => s.split(h).length - 1;
+    chk(["side", "front"].every((v) => { const plain = fig([], v), inColor = fig(["dye-band-cobalt"], v), over = fig(["band-rust", "dye-band-cobalt"], v); return count(plain, "#1F8585") > 0 && count(inColor, "#2050DF") === count(plain, "#1F8585") && count(inColor, "#1F8585") === 0 && count(over, "#2050DF") === 0; }) && count(fig(["dye-band-cobalt"], "side"), "#2050DF") >= 5, "the figure at the camp: the knot on the head and the tails it paints are one fill, the color worn on the bandana, and a bandana of the Shop over it keeps today's look");
+  }
   chk(draw(["head-straw", "dye-head-cobalt"]) === draw(["head-straw"]) && draw(["head-beret-olive", "dye-head-cobalt"]) === draw(["head-beret-olive"]), "a hat that takes no color, a beret among them, is drawn as it is");
 }
 

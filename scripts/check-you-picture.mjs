@@ -573,7 +573,7 @@ console.log("\nC. A color on a part (lib/og/dye.js)");
   await p.locator('input[name="picture-part"][value="head"]').check({ force: true });
   const head = await lines("head");
   chk(head.length === 2 && head[0].names[0] === "Field cap" && head[0].names.length === 9 && head[1].names.length === 3 && head[1].on.join() === "Cobalt" && head.every((b) => b.titled) && (await partsNow()).sets.join() === "head", "the hat: its own color first, then the free eight in the same place, then the colors held on their own line, with the one worn marked", JSON.stringify(head));
-  const row = await p.evaluate(() => { const a = document.querySelector('#picture-panel-bandana a[href="/you/shop/#depot-sec-color"]'); return a ? { text: a.textContent.replace(/\s+/g, " ").trim(), shown: a.getClientRects().length > 0, n: document.querySelectorAll('#picture-panel-bandana a[href^="/you/shop/"]').length } : null; });
+  const row = await p.evaluate(() => { const a = document.querySelector('#picture-panel-bandana a[href="/you/shop/#depot-sec-bandana"]'); return a ? { text: a.textContent.replace(/\s+/g, " ").trim(), shown: a.getClientRects().length > 0, n: document.querySelectorAll('#picture-panel-bandana a[href^="/you/shop/"]').length } : null; });
   chk(!!row && row.text === "More colors Shop" && row.shown && row.n === 1, "one row under every part leads to the Shop's shelf", JSON.stringify(row));
   const cap = await p.locator("#picture-name").textContent();
   chk(cap.trim() === "Chimpanzee, grin, teal", "the caption under the picture names the picture alone", cap);
@@ -588,6 +588,8 @@ console.log("\nC. A color on a part (lib/og/dye.js)");
   await p.locator("#picture-band-red").check({ force: true });
   await p.waitForFunction(() => !document.querySelector("[data-picture-preview]").innerHTML.includes("#7D4A9A"), null, { timeout: 8000 }).catch(() => {});
   chk(!(await stored()).some((id) => id.startsWith("dye-band-")) && await p.locator("#picture-band-red").isChecked(), "and a free color chosen takes its place again");
+  /* The bandana in a color held, for the camp: its knot and its tails are one fill there. */
+  await p.evaluate(async () => { const m = await import("/assets/js/social/my-outfit.js"); m.setDye("band", "plum"); });
   /* The You page and the camp at the foot of the page. */
   await p.goto(`${B}/menu/you/`, { waitUntil: "load" });
   await p.waitForFunction((hex) => { const b = document.querySelector("[data-you-body]"); return b && b.innerHTML.includes(hex); }, CHERRY, { timeout: 15000 }).catch(() => {});
@@ -595,16 +597,18 @@ console.log("\nC. A color on a part (lib/og/dye.js)");
   await p.evaluate(() => document.querySelector(".site-footer").scrollIntoView({ block: "end" }));
   await p.waitForFunction((hex) => { const c = document.querySelector(".site-footer .foot-camp"); return c && c.innerHTML.toUpperCase().includes(hex); }, CHERRY, { timeout: 15000 }).catch(() => {});
   chk(await has(".site-footer .foot-camp", CHERRY) && !(await has(".site-footer .foot-camp", CAP)), "the camp at the foot of the page: the gorilla there wears the same cap");
+  const tails = await p.evaluate(() => { const c = document.querySelector(".site-footer .foot-camp"), s = c ? c.innerHTML.toUpperCase() : ""; return { plum: s.split("#7D4A9A").length - 1, red: s.split("#C8372D").length - 1 }; });
+  chk(tails.plum >= 2 && tails.red === 0, "and its bandana is one color, knot and tails: the color held, with none of the picture's own left", JSON.stringify(tails));
   chk(await has("[data-you-button]", CHERRY) && await has("[data-you-disc]", CHERRY), "the header's picture and the You page's own wear it too");
   /* The hat taken off: the choice of parts leaves with it, and the color is kept for when it is back. */
   await p.evaluate(async () => { const m = await import("/assets/js/social/my-outfit.js"); m.setWorn([]); });
   await p.goto(`${B}/you/picture/#hat`, { waitUntil: "load" });
   await p.waitForFunction(() => document.querySelector('[data-picture-tab][aria-selected="true"]'), null, { timeout: 8000 }).catch(() => {});
   const bare = await partsNow();
-  chk(!bare.shown && bare.sets.join() === "band" && (await stored()).join() === "dye-head-cherry,dye-neck-cherry", "with nothing worn that takes color there is no choice of parts, as before, and the colors chosen are kept for when the hat is back", JSON.stringify([bare, await stored()]));
+  chk(!bare.shown && bare.sets.join() === "band" && (await stored()).join() === "dye-band-plum,dye-head-cherry,dye-neck-cherry", "with nothing worn that takes color there is no choice of parts, as before, and the colors chosen are kept for when the hat is back", JSON.stringify([bare, await stored()]));
   /* A color sold back leaves every part at once. */
   await p.evaluate(async () => { const m = await import("/assets/js/social/my-outfit.js"); m.setWorn(["head-cap", "neck-scarf"]); const p0 = (await import("/assets/js/profiles.js")).getActive(); const d = (await import("/assets/js/engine/depot.js")); (await import("/assets/js/profiles.js")).updateActive((x) => { m.takeOffEverywhere(x, "color-cherry"); delete x.depot.bought["color-cherry"]; return x; }); });
-  chk((await stored()).join() === "head-cap,neck-scarf", "a color that is yours no longer leaves every part it was on, that same moment", (await stored()).join());
+  chk((await stored()).join() === "head-cap,neck-scarf,dye-band-plum", "a color that is yours no longer leaves every part it was on, that same moment, and a color still held stays", (await stored()).join());
   await ctx.close();
 }
 

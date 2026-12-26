@@ -29,6 +29,7 @@
    panels/depot-keyboards.js's, and the room's, while it is shown,
    panels/depot-quarters.js's. */
 
+import { DYE_SOURCES } from "../og/dye.js";
 import { getActive } from "../profiles.js";
 import { ITEMS, PRICES, GRADE_NAMES, SEASON_NAMES, SEASON_WHEN, FEATS, catalogNow, inSeason, priceOf, owns, ownedIds, itemById, tryOn } from "../engine/depot.js";
 import { myLedger, buyItem, recordBought, myWorn, setWorn } from "../social/my-outfit.js";
@@ -99,7 +100,7 @@ const n = (v) => COUNT.format(Number(v));
 /* The shelves of each part, in order: a slot and its name. The country
    flags are a shelf of their own, after the camp flags. */
 const SHELVES = {
-  you: [["head", "Head"], ["face", "Face"], ["neck", "Neck"], ["back", "Back"], ["flag", "Flag"], ["country", "Country flags"], ["look", "Looks"], ["frame", "Frame"], ["bandana", "Bandana"], ["color", "Colors"], ["background", "Background"], ["nameplate", "Nameplate"]],
+  you: [["head", "Head"], ["face", "Face"], ["neck", "Neck"], ["back", "Back"], ["flag", "Flag"], ["country", "Country flags"], ["look", "Looks"], ["frame", "Frame"], ["bandana", "Colors and bandanas"], ["background", "Background"], ["nameplate", "Nameplate"]],
   typing: [["cursor", "Cursor"], ["effect", "Effects"]],
 };
 const COUNTRY_NOTE = "Every country and territory in ISO 3166-1. A flag says nothing about where you live.";
@@ -149,7 +150,10 @@ function paintComing() {
 const cap = (t) => t.replace(/^./, (c) => c.toUpperCase());
 /* One thing for sale, or earned: the same few fields for gear and for a
    keyboard. `on` is whether it can be bought today. */
-const gearEntry = (it, sale) => ({ key: it.id, name: it.country ? cap(flagOfText(it.country).replace(/^the /, "")) : it.name, grade: it.grade, price: priceOf(it), season: it.season || "", on: sale.has(it.id), earn: FEATS[it.id] ? FEATS[it.id].how : "", slot: it.country ? "country" : it.slot, kb: false });
+const gearEntry = (it, sale) => ({ key: it.id, name: it.country ? cap(flagOfText(it.country).replace(/^the /, "")) : it.name, grade: it.grade, price: priceOf(it), season: it.season || "", on: sale.has(it.id), earn: FEATS[it.id] ? FEATS[it.id].how : "", slot: it.country ? "country" : it.slot === "color" ? "bandana" : it.slot, kb: false });
+/* Colors and bandanas share one shelf (the coordinating session in the owner's place, December 26, 2026): a solid bandana is a color already, and the page gains no height. The colors stand first, then the solid bandanas, then the patterned ones. */
+const SOLID_BANDS = new Set(DYE_SOURCES.filter((id) => id.startsWith("band-")));
+const bandRank = (e) => (e.key.startsWith("color-") ? 0 : SOLID_BANDS.has(e.key) ? 1 : 2);
 const kbEntry = (e, slot) => ({ key: e.key, name: e.name, grade: e.grade, price: PRICES[e.grade] ?? null, season: "", on: !e.earn, earn: e.earn || "", slot, kb: true });
 
 /* Everything in the Shop that is not yours, by part, read once a paint. */
@@ -206,7 +210,11 @@ function shelvesFor(which, st, bal) {
     out.push(...bySeason(mine.filter((e) => e.on)));
   }
   const slots = which === "keyboards" ? st.kbShelves.map((s) => [s.slot, s.head]) : SHELVES[which];
-  for (const [slot, head] of slots) out.push({ id: slot, head, sub: slot === "country" ? COUNTRY_NOTE : "", list: mine.filter((e) => e.slot === slot && pass(e, bal)), named: true, count: true });
+  for (const [slot, head] of slots) {
+    const list = mine.filter((e) => e.slot === slot && pass(e, bal));
+    if (slot === "bandana") list.sort((a, b) => bandRank(a) - bandRank(b));
+    out.push({ id: slot, head, sub: slot === "country" ? COUNTRY_NOTE : "", list, named: true, count: true });
+  }
   if (show === "all") out.push({ id: `earned-${which}`, head: "Earned, never sold", list: mine.filter((e) => e.earn), named: true });
   return out.filter((x) => x.list.length);
 }
