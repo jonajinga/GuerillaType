@@ -2,6 +2,12 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: a friend's own body in a Boss raid (2026-12-26)
+
+- In a raid every seat but the player's own turned to face us in the plain body of its kind (release 1036), because a room carried no body. The room now tells each page how every seat looks (release 1055's look message), and the page's `seatArt` gives a seat's `worn` and `body`. `figureFor` in `games/bout/battle.js` takes both: a friend's seat stands in the body they chose, wearing what their picture wears. A seat the game plays, a guest, and a person who chose no body stand in the plain body of their kind, as before.
+- What the other seats wear is loaded before the figures are made (`loadDepotItems`), since the loaded drawer leaves out, without a word, anything whose drawing has not arrived. Everything is read once as the round's figures are made, so nothing changes in the middle of a round.
+- The word-games session, whose file it is, asked that this session make the change. Tug of War makes its seats in `bout/pull.js` from the side and waits for the side body.
+
 ## Release 1065: the two of a duel by name, and first load under its ceiling (2026-12-26)
 
 - **First load.** The typing page reached 284 files where the ceiling is 282. The cause was one import: `share/share.js`, which every page loads, took `myBodyValue` from `social/my-picture.js` for the shared picture's body, and that module brought `og/picture.js` and `og/characters.js` with it. The value is one short field of the open profile, so `social/worn.js`, already in every first load, now gives it as `ownBody`, and `share.js` reads it there. Three files leave the first load: `first-load` passes in both builds.
