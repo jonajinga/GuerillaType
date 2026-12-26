@@ -1029,6 +1029,62 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx[data-reduced] .gx-crew *,:root[data-motion="off"] .gx-crew *{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){.gx-crew *{animation:none!important;transition:none!important}}
 
+/* All Hands, the trial's (games/crew.js, ?pick=letters and ?pick=numbers):
+   the key that picks each machine and the order, the order's small row over
+   the words of a picked machine, the clock of a call that rang along its
+   machine's foot, faces beside the calls, and the keys of the site's own
+   keyboard that would pick. Nothing here shows without the query. */
+.gx-crew__cap{display:inline-flex;flex:none;align-items:center;justify-content:center;box-sizing:border-box;min-width:18px;height:18px;padding:0 3px;border:1.5px solid var(--fg-0);border-radius:4px;box-shadow:0 2px 0 var(--rule);background:var(--bg-0);color:var(--fg-0);font:700 .75rem/1 var(--font-sans)}
+.gx-crew--pick .ctl>.gx-crew__cap{position:absolute;z-index:1;top:4px;left:4px}
+.gx-crew--pick .ctl::before{display:none}
+.gx-crew--pick .ctl{cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
+.gx-crew--pick .ctl-name{padding-inline:22px}
+.gx-crew--pick .ctl.rung>.gx-crew__cap{animation:gx-crew-cap 1s ease-in-out infinite}
+@keyframes gx-crew-cap{50%{transform:scale(1.35)}}
+.gx-crew--pick .gx-crew__tileclock{position:absolute;left:8px;right:8px;bottom:2px;height:3px}
+.gx-crew--pick .gx-crew__order>.gx-crew__cap{float:left;margin:3px 8px 0 0}
+.gx-crew--pick .gx-crew__order.is-held{outline:3px solid var(--focus);outline-offset:1px}
+.gx-crew--pick .gx-crew__order .gx-crew__clock{clear:both}
+.gx-crew--pick .gx-crew__alt{font-weight:400;white-space:nowrap}
+/* They stand in the box's own foot and give it no height. */
+.gx-crew__away{position:absolute;left:10px;right:10px;bottom:1px;display:flex;gap:12px}
+.gx-crew__away .gx-crew__clock{flex:0 0 calc(50% - 6px);height:3px}
+.gx-crew__pickrow{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:6px;position:relative;padding:2px 8px 6px;border-radius:var(--radius-sm);cursor:pointer;pointer-events:auto}
+.gx-crew__pickrow .gx-crew__said .is-typed{color:var(--fg-2)}
+.gx-crew__pickrow .gx-crew__said .is-cur{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.gx-crew__pickrow .gx-crew__clock{position:absolute;left:8px;right:8px;bottom:1px;height:3px}
+.gx-crew--pick .gx-crew__who{display:inline-flex;align-items:center}
+.gx-crew__face{display:inline-block;flex:none;width:20px;height:20px;margin-right:3px;border-radius:50%}
+.gx-crew--pick .gx-crew__wait.is-empty{display:none}
+.gx-crew--pick .gx-crew__calls .gx-crew__waiting{width:auto;margin:0!important;padding:0!important}
+.gx-crew--pick .gx-crew__calls .gx-crew__wait{border-radius:var(--radius-sm)}
+.vkbd .is-pick{outline:3px solid var(--fg-0);outline-offset:-3px}
+@media (max-width:899.98px){
+  .gx-arena[data-short] .gx-crew--pick .gx-crew__call{align-items:center}
+  /* The row is a button, and a site's button is 44 px tall: there is not
+     that room over the big box, so it is as tall as a thumb can still find. */
+  .gx-arena[data-short] .gx-crew__pickrow{min-height:30px;padding-block:1px 5px}
+  .gx-arena[data-short] .gx-crew--pick .gx-crew__who .gx-crew__mark{margin-right:2px}
+  .gx-arena[data-short] .gx-crew--pick .gx-crew__face{margin-right:2px}
+  /* The lowest stages have no room for faces. */
+  .gx-arena[data-short] .gx-crew__flight[data-low] .gx-crew__face{display:none}
+  .gx-arena[data-short] .gx-crew__flight[data-low] .gx-crew__pickrow{min-height:24px}
+  /* Little room under the stage: the cap stands at the top left of the
+     machine's drawing, under its name, and the name keeps the whole width. */
+  .gx-arena[data-short] .gx-crew--pick .ctl-name{padding-inline:2px}
+  .gx-arena[data-short] .gx-crew--pick .ctl>.gx-crew__cap{top:19px;left:2px;min-width:15px;height:15px;font-size:.6875rem}
+  .gx-arena[data-short] .gx-crew__away{left:8px;right:8px;bottom:0}
+  .gx-arena[data-short] .gx-crew__away .gx-crew__clock{height:2px}
+  .gx-arena[data-short] .gx-crew--pick .gx-crew__tileclock{left:5px;right:5px;bottom:0;height:2px}
+  .gx-arena[data-short] .gx-crew--pick .gx-crew__order>.gx-crew__cap{margin-top:2px;margin-right:6px}
+}
+@media (min-width:900px){
+  .gx-crew--pick .gx-crew__mine{flex-direction:column;align-items:flex-start;gap:4px}
+  .gx-crew--pick .gx-crew__pickrow{width:min(620px,52%)}
+  .gx-crew__away{left:14px;right:14px;bottom:2px}
+  .gx-crew--pick .gx-crew__pickrow .gx-crew__said{font-size:.9375rem}
+}
+
 /* ── Coming to Light (games/light.js; plans/coming-to-light.md). The line and
    its words are Star by Star's. The sheet is blank paper in both themes, and
    slides under the stage on a phone. ── */

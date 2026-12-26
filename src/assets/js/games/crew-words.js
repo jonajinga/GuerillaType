@@ -39,6 +39,7 @@ export const LINES = {
     missed: "Missed by {}.",
     legMade: "Leg made: {}.",
     runOver: "The run is over. Legs made: {}.",
+    picked: "Picked: {}.",
   },
   hud: { leg: "Leg", score: "Score", of: "{} of {}", legOf: "Leg {} of {}", orders: "Orders worked: {} of {}", height: "Height: {} of 100", more: "{} more" },
   order: {

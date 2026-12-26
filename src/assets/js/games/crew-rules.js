@@ -427,6 +427,21 @@ export function voyage({ seats, deck, hands, solo = false, legs = 5, startLeg = 
     s.tally[seat].idle++;
     return "ignore";
   }
+  /* The trial's (games/crew.js, ?pick=): a control, or the order, picked by
+     hand with nothing typed. The control's first key is then its name's
+     first letter. */
+  const shut = () => !!(s.over || s.rest > 0 || s.hands);
+  function pick(seat, name) {
+    const control = s.panels[seat].find((c) => c.name === name);
+    if (shut() || !control) return false;
+    if (s.targets[seat]?.control !== control) s.targets[seat] = { kind: "control", control, typed: 0, setting: -1 };
+    return true;
+  }
+  function pickOrder(seat) {
+    if (shut() || !orderOf(seat)) return false;
+    s.targets[seat] = { kind: "order" };
+    return true;
+  }
   /* A call keeps its letters; work on a control is lost. */
   function letGo(seat) { s.targets[seat] = null; }
   /* Backspace takes back the last letter, and with none left lets go. */
@@ -530,5 +545,5 @@ export function voyage({ seats, deck, hands, solo = false, legs = 5, startLeg = 
     };
   }
 
-  return { state: s, key, letGo, back, step, view, strain, holderOf, said: saidOf, consts: R, LEGS: legs };
+  return { state: s, key, pick, pickOrder, letGo, back, step, view, strain, holderOf, said: saidOf, consts: R, LEGS: legs };
 }

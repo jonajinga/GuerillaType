@@ -18,7 +18,7 @@ import { voyage } from "./crew-rules.js";
 import { crewFor, mate } from "./crew-mates.js";
 import { CONTROLS, HANDS, LEGS, LINES } from "./crew-words.js";
 import { createSky } from "./crew-scene.js";
-import { BANDS, seatShape } from "./crew-ship.js";
+import { BANDS, createPeople, seatShape } from "./crew-ship.js";
 import { controlTile } from "./crew-controls.js";
 import sounds from "./crew-sounds.js";
 import { getActive } from "../profiles.js";
@@ -59,6 +59,25 @@ const WIND = '<svg class="gx-crew__wind" viewBox="0 0 12 10" aria-hidden="true">
 /* Orders worked are mail delivered: an envelope before the ring of dots. */
 const MAIL = '<svg class="gx-crew__mail" viewBox="0 0 18 14" aria-hidden="true"><path d="M1.500 1.500h15v11h-15ZM1.500 2.500l7.500 6 7.500-6"/></svg>';
 const PINE = '<svg viewBox="0 0 14 14" aria-hidden="true"><path fill="currentColor" d="M7 0l4 6H9l4 6H8v2H6v-2H1l4-6H3Z"/></svg>';
+
+/* A trial, by the page's address: ?pick=letters or ?pick=numbers shows what
+   to type for a picked machine, and takes a tap or a click for the pick.
+   With neither, the game is as it was. */
+const PICK = (() => {
+  const by = typeof location === "object" ? new URLSearchParams(location.search).get("pick") : null;
+  return by === "letters" || by === "numbers" ? by : "";
+})();
+const keyCap = () => {
+  const cap = el("kbd", "gx-crew__cap");
+  cap.setAttribute("aria-hidden", "true");
+  return cap;
+};
+const clockBar = (cls) => {
+  const clock = el("span", cls), bar = el("i");
+  clock.setAttribute("aria-hidden", "true");
+  clock.append(bar);
+  return { clock, bar };
+};
 
 /* Three different heads for the three game crew, none like the person's. */
 const KIN = { "female-tuft": "female", "orangutan-pads": "orangutan" };
@@ -147,11 +166,39 @@ export default {
     const people = crewPeople();
     const sky = createSky(ui.canvas, { reduced: api.reduced, people, theme: themeNow(stage) });
 
+    /* The trial's own parts: the order's small row, its key cap, and a face
+       for each seat, cut once from the figures at the windows. */
+    const trial = PICK ? {} : null;
+    const faces = [];
+    if (trial) {
+      stage.classList.add("gx-crew--pick");
+      ui.head = ui.order.querySelector(".gx-crew__orderhead span");
+      trial.cap = keyCap();
+      ui.sentence.before(trial.cap);
+      trial.row = el("div", "gx-crew__pickrow gx-crew__slip");
+      trial.row.hidden = true;
+      trial.row.setAttribute("role", "button");
+      trial.row.tabIndex = -1;
+      trial.rowCap = keyCap();
+      trial.rowText = el("span", "gx-crew__said");
+      const { clock, bar } = clockBar("gx-crew__clock");
+      trial.rowClock = bar;
+      trial.row.append(trial.rowCap, trial.rowText, clock);
+      /* The person's calls that rang a mate's machine: a bare clock each,
+         along the big box's foot. */
+      trial.away = el("div", "gx-crew__away");
+      trial.away.setAttribute("aria-hidden", "true");
+      trial.bars = [0, 1].map(() => clockBar("gx-crew__clock"));
+      trial.away.append(...trial.bars.map((b) => b.clock));
+      ui.order.append(trial.away);
+    }
+
     /* ---------------- the run ---------------- */
     const run = {
       t: 0, dirty: true, painted: 0, over: 0, typedAt: crew.map(() => -9), mood: crew.map(() => null), ranOut: null, gone: [],
       ordersSeen: 0, callsDone: 0, hintFirst: 0, taught: null, badRun: 0, combo: 0, rungAt: new Map(), rungWaits: [], wrongControl: 0, missedKeys: {},
       hands: null, handsEnd: null, handsMissed: 0, legsMade: 0, live: [],
+      started: false, pointAt: 0, picked: "", back: false,
     };
     const announce = (text) => run.live.push(text);
     const mates = crew.map((s, i) => (i ? mate({ ...s.temper }, { rand: mulberry32(Math.floor(rand() * 1e9) + i) }) : null));
@@ -275,10 +322,51 @@ export default {
       return null;
     }
     /* One key from any seat. */
+    /* In the numbers trial the order is what is typed: its first letter takes
+       it up as ever. A digit, 1 to 6, picks the machine in that place and is no
+       part of any word, and 0 lets a machine go. Any other letter with nothing
+       picked only counts as idle. */
+    function byDigit(ch) {
+      const h = S.hands?.seats[0];
+      if (S.over || S.rest > 0 || (h && !h.landed && h.left > 0)) return null;
+      if (/^[0-9]$/.test(ch)) {
+        if (ch === "0") {
+          if (S.targets[0]?.kind !== "control") return "ignore";
+          game.letGo(0);
+          settle();
+          run.dirty = true;
+          return "ok";
+        }
+        const c = S.panels[0][Number(ch) - 1];
+        return c && game.pick(0, c.name) ? "ok" : "ignore";
+      }
+      if (S.targets[0] || ch.toLowerCase() === myOrder()?.text[0].toLowerCase()) return null;
+      S.tally[0].idle++;
+      return "ignore";
+    }
+    const myOrder = () => S.orders.find((o) => o.caller === 0 && !o.called);
+    /* The trial's big box always shows the next key, so a call with letters
+       already typed is in hand again as soon as nothing else is: its next
+       letter goes on with it. */
+    function settle() {
+      if (PICK && !S.targets[0] && !S.hands && !S.over && !(S.rest > 0) && myOrder()?.typed > 0 && game.pickOrder(0)) run.back = true;
+    }
+    /* A call taken up again that way does not hold the person to it: the
+       call's first letter, which takes it up in the game as it was, is no
+       wrong key, and in the letters trial a machine's letter that is not the
+       call's next still picks the machine. */
+    function fromCall(ch) {
+      const o = myOrder();
+      if (!run.back || S.targets[0]?.kind !== "order" || !o || ch === o.text[o.typed]) return null;
+      if (PICK === "letters" && S.panels[0].some((c) => c.name[0] === ch)) { game.letGo(0); return null; }
+      return ch === o.text[0] ? "ignore" : null;
+    }
     function press(seat, ch) {
+      settle();
       const want = seat === 0 ? wanted(0) : null;
       const target = S.targets[seat];
-      const result = game.key(seat, ch);
+      const result = (PICK === "numbers" && seat === 0 && byDigit(ch)) || (PICK && seat === 0 && fromCall(ch)) || game.key(seat, ch);
+      if (PICK && seat === 0 && (result === "ok" || result === "done")) run.back = false;
       if (seat === 0 || result === "done") run.dirty = true;
       if (result === "ok" || result === "done") {
         run.typedAt[seat] = run.t;
@@ -335,6 +423,21 @@ export default {
       return out;
     }
 
+    /* A seat on a call's row: its mark, on the trial's short stage its face,
+       and its name. */
+    function whoIs(seat) {
+      const who = el("span", "gx-crew__who");
+      who.innerHTML = markSvg(seat);
+      if (short && faces[seat]) {
+        const face = el("img", "gx-crew__face");
+        face.alt = "";
+        face.src = faces[seat];
+        who.append(face);
+      }
+      who.append(crew[seat].name);
+      return who;
+    }
+
     /* The calls of the line, each in a place it keeps. */
     const slots = [0, 1, 2, 3].map(() => {
       const li = el("li", "gx-crew__call is-empty gx-crew__slip");
@@ -342,8 +445,12 @@ export default {
       return { li, id: null, key: "", caller: null };
     });
     let most = 0;
+    /* Two calls on a short stage. In the trial, on the lowest of them, one
+       while a machine is picked: the order's small row takes the other's
+       room, and the count says there is one more. */
+    const shortPlaces = () => (PICK && flight.hasAttribute("data-low") && S.targets[0]?.kind === "control" ? 1 : 2);
     function paintLine(v) {
-      const places = Math.min(byLeg(game.consts.LINE_MOST, v.leg), short ? 2 : 4);
+      const places = Math.min(byLeg(game.consts.LINE_MOST, v.leg), short ? shortPlaces() : 4);
       if (places !== most) {
         most = places;
         slots.forEach((s, i) => { s.li.hidden = i >= most; if (i >= most) s.id = null; });
@@ -364,12 +471,10 @@ export default {
           continue;
         }
         s.caller = c.caller;
-        const key = `${c.id}|${c.said}|${c.done}|${short}|${wideNow()}`;
+        const key = `${c.id}|${c.said}|${c.done}|${short}|${wideNow()}|${faces.length}`;
         if (s.key !== key) {
           s.key = key;
-          const who = el("span", "gx-crew__who");
-          who.innerHTML = markSvg(c.caller);
-          who.append(crew[c.caller].name);
+          const who = whoIs(c.caller);
           const said = el("span", "gx-crew__said");
           c.said.split(" ").forEach((word, i) => {
             if (i) said.append(" ");
@@ -402,7 +507,10 @@ export default {
     });
     function paintWaiting(v) {
       run.gone = run.gone.filter((g) => run.t - g.at < 2.5);
-      const live = v.waiting.concat(run.gone.map((g) => ({ ...g, out: true, left: 0, total: 1, rung: false })));
+      /* In the trial a call that rang is marked on its own machine, and only
+         one that rang nothing keeps a row. */
+      const open = PICK ? v.waiting.filter((w) => !w.rung) : v.waiting;
+      const live = open.concat(run.gone.map((g) => ({ ...g, out: true, left: 0, total: 1, rung: false })));
       for (const w of waits) if (w.id !== null && !live.some((o) => o.id === w.id)) w.id = null;
       for (const o of live) {
         if (waits.some((w) => w.id === o.id)) continue;
@@ -432,7 +540,78 @@ export default {
     }
 
     let sentenceWas = "";
+    /* The words to type for a picked machine: its name and the setting that
+       rang, or else the one it does not stand at. With two to choose from
+       (three settings and no ring, or fog) both stand after the name, until
+       the first letter of one is typed. */
+    function machineWords(target) {
+      const c = target.control;
+      const rang = !(S.fog > 0) && c.rung >= 0 && c.rung !== c.at;
+      const open = target.setting >= 0 ? [target.setting] : rang ? [c.rung] : c.settings.map((_, i) => i).filter((i) => i !== c.at);
+      if (open.length === 1) return words(`${c.name} ${c.settings[open[0]]}`, [], target.typed);
+      const at = c.name.length;
+      const out = words(c.name, [], target.typed);
+      out.push(target.typed === at ? el("span", "is-cur", " ") : " ");
+      open.forEach((i, k) => {
+        const word = c.settings[i], alt = el("span", "gx-crew__alt");
+        alt.append(target.typed === at + 1 ? el("span", "is-cur", word[0]) : word[0], word.slice(1));
+        if (k) out.push(" ");
+        out.push(alt);
+      });
+      return out;
+    }
+    function paintHeld(v, target) {
+      const c = target.control;
+      const key = `held|${c.name}|${c.at}|${c.rung}|${target.typed}|${target.setting}|${S.fog > 0}`;
+      if (key !== sentenceWas) {
+        sentenceWas = key;
+        ui.sentence.className = "gx-crew__sentence";
+        ui.sentence.replaceChildren(...machineWords(target));
+      }
+      const rang = S.orders.find((o) => o.holder === 0 && o.control === c && o.called && o.rang);
+      ui.clock.parentNode.style.visibility = rang ? "" : "hidden";
+      if (rang) drain(ui.clock, rang.left / rang.total);
+      setText(ui.head, LINES.labels.panel);
+      setText(ui.state, "");
+      ui.order.classList.remove("has-state", "is-held");
+      trial.cap.hidden = true;
+      const o = v.order;
+      trial.row.hidden = !o;
+      if (!o) return;
+      setText(trial.rowCap, capOfOrder(o));
+      const was = `${o.text}|${o.typed}|${o.lostWords.join()}`;
+      if (trial.rowWas !== was) {
+        trial.rowWas = was;
+        trial.rowText.replaceChildren(...words(o.text, o.lostWords, o.typed));
+      }
+      drain(trial.rowClock, o.left / o.total);
+    }
+    /* On the small row: how to come back to the order. */
+    const capOfOrder = (o) => (PICK === "numbers" ? "0" : o.text[0]);
+
+    function paintAway() {
+      const away = S.orders.filter((o) => o.caller === 0 && o.holder !== 0 && o.called && o.rang);
+      trial.bars.forEach((b, i) => {
+        const o = away[i];
+        b.clock.hidden = !o;
+        if (o) drain(b.bar, o.left / o.total);
+      });
+    }
+
     function paintOrder(v) {
+      if (trial) {
+        paintAway();
+        const target = S.targets[0];
+        if (target?.kind === "control") { paintHeld(v, target); return; }
+        trial.row.hidden = true;
+        ui.clock.parentNode.style.visibility = "";
+        setText(ui.head, LINES.labels.order);
+        /* The order in the big box is typed as it reads: in the numbers
+           trial it needs no cap there. */
+        trial.cap.hidden = PICK === "numbers" || !v.order;
+        if (v.order) setText(trial.cap, capOfOrder(v.order));
+        ui.order.classList.toggle("is-held", target?.kind === "order");
+      }
       const o = v.order;
       let word = "";
       if (o) {
@@ -458,7 +637,8 @@ export default {
       setText(ui.state, word);
       ui.order.classList.toggle("has-state", !!word);
       let tip = "";
-      if (run.hintFirst > run.t) tip = LINES.order.first;
+      if (PICK) tip = "";
+      else if (run.hintFirst > run.t) tip = LINES.order.first;
       else if (o && v.leg === 0 && run.ordersSeen <= 2) tip = LINES.order.toCall;
       /* With the keyboard up there is no room in the tile for its hint. */
       else if (short && teachTile(v)) tip = LINES.order.toWork;
@@ -503,7 +683,17 @@ export default {
           const tile = controlTile(CONTROLS.find((x) => x.name === c.name));
           const li = el("li");
           li.append(tile.el);
-          return { name: c.name, li, tile, key: null, at: c.at, note: null };
+          const made = { name: c.name, li, tile, key: null, at: c.at, note: null };
+          if (PICK) {
+            made.cap = keyCap();
+            const { clock, bar } = clockBar("gx-crew__clock gx-crew__tileclock");
+            made.clock = clock;
+            made.bar = bar;
+            tile.el.append(made.cap, clock);
+            tile.el.setAttribute("role", "button");
+            tile.el.tabIndex = -1;
+          }
+          return made;
         });
         ui.panel.replaceChildren(...tiles.map((t) => t.li));
         ui.panel.dataset.n = String(tiles.length);
@@ -514,15 +704,25 @@ export default {
         const held = target?.kind === "control" && target.control.name === c.name;
         const setting = held ? target.setting : -1;
         const rung = c.rung >= 0 && c.rung !== c.at;
-        const teach = teachTile(v) === c.name;
+        const teach = !PICK && teachTile(v) === c.name;
+        const cap = PICK === "numbers" ? String(i + 1) : c.name[0].toUpperCase();
+        if (PICK) {
+          const call = rung && S.orders.find((o) => o.holder === 0 && o.control.name === c.name && o.called && o.rang);
+          t.clock.hidden = !call;
+          if (call) drain(t.bar, call.left / call.total);
+        }
         const fresh = run.t - arrived.get(c.name) < 4;
         const urgent = urgency(c.name, rung);
-        const key = `${c.at}|${c.rung}|${c.typed}|${held}|${setting}|${urgent}|${teach}|${fresh}`;
+        const key = `${c.at}|${c.rung}|${c.typed}|${held}|${setting}|${urgent}|${teach}|${fresh}|${PICK && cap}`;
         if (t.key === key) return;
         t.key = key;
         const worked = c.at !== t.at;
         t.at = c.at;
         t.tile.update({ at: c.at, wanted: c.rung, typed: c.typed, held, urgent, worked, setting });
+        if (PICK) {
+          setText(t.cap, cap);
+          t.tile.el.setAttribute("aria-label", `${t.tile.el.getAttribute("aria-label")}, ${cap}`);
+        }
         t.li.classList.toggle("is-new", fresh);
         if (teach && !t.note) { t.note = el("p", "gx-crew__hint", LINES.order.toWork); t.li.append(t.note); }
         if (!teach && t.note) { t.note.remove(); t.note = null; }
@@ -554,10 +754,34 @@ export default {
       setText(ui.handsEnd, !ending ? "" : ending.inStep ? LINES.labels.inStep : fill(LINES.live.missed, ending.missed.map((i) => crew[i].name).join(", ")));
     }
 
+    /* The trial's: the keys of the site's own keyboard that would pick
+       something now. Found by their letter, and marked again on each paint,
+       since the keyboard draws its keys anew. */
+    function lightKeys() {
+      const board = document.querySelector(".vkbd");
+      if (!board) return;
+      const want = new Set();
+      if (!S.over && !(S.rest > 0) && !S.hands && !S.targets[0]) {
+        const order = S.orders.find((o) => o.caller === 0 && !o.called);
+        if (order) want.add(order.text[0].toLowerCase());
+        S.panels[0].forEach((c, i) => want.add(PICK === "numbers" ? String(i + 1) : c.name[0].toLowerCase()));
+      }
+      let digits = 0;
+      for (const key of board.querySelectorAll("[data-k]")) {
+        const on = want.has(key.dataset.k.toLowerCase());
+        if (on && /[0-9]/.test(key.dataset.k)) digits++;
+        key.classList.toggle("is-pick", on);
+      }
+      /* The digits are on another page: the key that turns to it. */
+      const turn = PICK === "numbers" && want.size > 0 && !digits;
+      for (const key of board.querySelectorAll('[data-action="layer"]')) key.classList.toggle("is-pick", turn && key.dataset.to !== "letters");
+    }
+
     function paintPage() {
       run.dirty = false;
       run.painted = performance.now();
-      const v = game.view(0, { places: short ? 2 : Infinity });
+      settle();
+      const v = game.view(0, { places: short ? shortPlaces() : Infinity });
       setText(ui.legName, LEGS[S.leg].name);
       api.hud("leg", fill(LINES.hud.of, S.leg + 1, game.LEGS));
       api.hud("score", S.tally[0].score.toLocaleString("en-US"));
@@ -580,6 +804,13 @@ export default {
       paintWaiting(v);
       paintPanel(v);
       paintHands(v);
+      if (PICK) {
+        /* What was picked is said once, by a key or by a tap. */
+        const held = S.targets[0]?.kind === "control" ? S.targets[0].control.name : "";
+        if (held && held !== run.picked) announce(fill(LINES.live.picked, held));
+        run.picked = held;
+        lightKeys();
+      }
       const resting = S.rest > 0 && !S.over;
       if (resting && ui.rest.hidden) {
         setText(ui.made, fill(LINES.rest.made, LEGS[S.leg].name));
@@ -588,7 +819,7 @@ export default {
       }
       if (ui.rest.hidden === resting) ui.rest.hidden = !resting;
       if (run.live.length) { api.say(run.live.join(" ")); run.live = []; }
-      api.nextKey(wanted(0) ?? (v.order ? v.order.text[0] : null));
+      api.nextKey(wanted(0) ?? (!PICK && v.order ? v.order.text[0] : null));
     }
 
     /* What the stage is told each frame. */
@@ -635,7 +866,14 @@ export default {
          their list, which grows over the stage's foot and moves nothing
          (game.css). Elsewhere they stand under the order. */
       const home = short ? q("calls") : q("mine");
-      if (ui.waiting.parentNode !== home) home.append(ui.waiting);
+      /* The trial keeps the rows left with the calls at every size, and the
+         order's small row directly over the big box. */
+      const rows = PICK ? q("calls") : home;
+      if (ui.waiting.parentNode !== rows) rows.append(ui.waiting);
+      if (trial) {
+        if (!wideNow()) q("calls").append(trial.row);
+        else if (trial.row.parentNode !== q("mine")) q("mine").prepend(trial.row);
+      }
       /* The note is the list's first line there, over the calls however
          tall they are, and never over a call's words. */
       if (short) { if (ui.hint.parentNode !== home) home.prepend(ui.hint); } else if (ui.hint.parentNode !== ui.order) ui.order.append(ui.hint);
@@ -645,6 +883,69 @@ export default {
       draw(0);
       /* The place is painted off the page's thread: draw it when it comes. */
       sky.prepare(S.leg).then(() => { if (stage.isConnected) { draw(0); draw(0); } });
+    }
+
+    /* The trial's second way, after typing: a tap or a click. The press is
+       kept from the page, so that the typing field keeps its focus and a
+       phone's keyboard stays up. A null name is the order's small row: what
+       is held is let go, and the order is back. */
+    function choose(name) {
+      if (!run.started || S.over) return;
+      if (name !== null) game.pick(0, name);
+      else game.letGo(0);
+      run.badRun = 0;
+      if (name !== null) run.back = false;
+      paintPage();
+    }
+    function tappable(node, nameAt) {
+      node.addEventListener("pointerdown", (e) => {
+        const name = nameAt(e);
+        if (name === undefined || e.button !== 0) return;
+        e.preventDefault();
+        run.pointAt = performance.now();
+        choose(name);
+      });
+      /* A screen reader's activation comes as a click with no press. */
+      node.addEventListener("click", (e) => {
+        const name = nameAt(e);
+        if (name === undefined || performance.now() - run.pointAt < 1000) return;
+        document.getElementById("game-input")?.focus({ preventScroll: true });
+        choose(name);
+      });
+    }
+    const escape = (e) => {
+      if (e.key !== "Escape" || S.targets[0]?.kind !== "control" || document.getElementById("gx-pause-menu")?.hidden === false) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      game.letGo(0);
+      paintPage();
+    };
+    if (trial) {
+      tappable(ui.panel, (e) => tiles.find((t) => t.li.contains(e.target))?.name);
+      tappable(trial.row, () => null);
+      window.addEventListener("keydown", escape, true);
+      const figures = createPeople(people, themeNow(stage));
+      const paper = themeNow(stage).paper;
+      figures.loaded.then(() => new Promise((done) => setTimeout(done, 50))).then(() => {
+        if (!stage.isConnected) return;
+        const size = 60, unit = size / 140;
+        people.forEach((_, i) => {
+          const s = figures.sprite(i, unit);
+          if (!s) return;
+          const canvas = el("canvas");
+          canvas.width = canvas.height = size;
+          const g = canvas.getContext("2d");
+          g.beginPath();
+          g.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+          g.clip();
+          g.fillStyle = paper;
+          g.fillRect(0, 0, size, size);
+          g.drawImage(s.canvas, size / 2 + s.x * unit, size / 2 + s.y * unit, s.w * unit, s.h * unit);
+          faces[i] = canvas.toDataURL();
+        });
+        for (const s of slots) if (s.id !== null) s.key = "x";
+        run.dirty = true;
+      });
     }
 
     paintPage();
@@ -660,6 +961,7 @@ export default {
     return {
       start() { paintPage(); if (sized) sized.observe(ui.canvas); if (roomy) for (const e of [ui.linebox, ui.waiting, ui.hint, ui.canvas]) roomy.observe(e); },
       frame(dt, _ms, last = true) {
+        run.started = true;
         const d = dt / 1000;
         drawn += d;
         if (!S.over) advance(d);
@@ -729,6 +1031,11 @@ export default {
         if (sized) sized.disconnect();
         if (roomy) roomy.disconnect();
         sky.close();
+        if (trial) {
+          window.removeEventListener("keydown", escape, true);
+          for (const key of document.querySelectorAll(".vkbd .is-pick")) key.classList.remove("is-pick");
+          stage.classList.remove("gx-crew--pick");
+        }
         stage.classList.remove("gx-crew");
         stage.setAttribute("aria-hidden", "true");
         line.classList.remove("gx-crew-line");
