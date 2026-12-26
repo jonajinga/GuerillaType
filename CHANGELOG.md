@@ -119,8 +119,6 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Asked because Storm and Boss Battle failed on a slower machine after the body came into them (releases 1022 and 1036). By turns, with the body and without: Storm's middle key 14.1 to 14.2 ms in both, and Boss Battle's own work a frame within 0.2 ms.
 - `boss` plays at double time. The boss stage of before release 1015 took that for a slow machine and was measured in its poorest state; the stage of today is measured in full. At normal speed the two cost the same.
 
-## Two mends from the look at releases 995 to 1008 (2026-12-26)
-
 ## Release 1053: the league is the rating's week (2026-12-26)
 
 - `plans/competing.md`, release 4. The weekly league scores by the rating's own points from Monday to Sunday, and had a page of its own beside Rating.
