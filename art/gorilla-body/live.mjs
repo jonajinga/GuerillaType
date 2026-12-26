@@ -25,7 +25,9 @@ let n = 0;
 /* o: build, stance, wear (garments), cloth, worn (item ids), who, face, band,
    size (height in px), slant, label, inline (write the head out in full). */
 export function whole(o = {}) {
-  const fig = o.view === "side" ? side(o.build, o.pose || "stand", { kind: o.who, t: o.t || 0, lean: o.lean, wear: o.wear, shape: o.shape, own: o.own }) : (o.first ? front : body3)(o.build, o.stance, { wear: o.wear, slant: o.slant, kind: o.who, shape: o.shape, own: o.own }), th = o.theme === "dark" ? "dark" : "light", ct = o.coat && COATS[o.coat] && !fig.fur ? coatTones(COATS[o.coat][th]) : fig.fur, c2 = o.own && o.own.second && COATS[o.own.second] ? COATS[o.own.second][th] : "", id = PRE + n++, [bx, by, bw, bh] = fig.box, size = o.size || 400;
+  /* What is carried on the back or at the hip: the body draws its straps and makes its place. */
+  const back = (o.size || 400) < 40 ? [] : (o.worn || []).filter((w) => BACK[w]);
+  const fig = o.view === "side" ? side(o.build, o.pose || "stand", { kind: o.who, t: o.t || 0, lean: o.lean, wear: o.wear, shape: o.shape, own: o.own, back }) : (o.first ? front : body3)(o.build, o.stance, { wear: o.wear, slant: o.slant, kind: o.who, shape: o.shape, own: o.own, back }), th = o.theme === "dark" ? "dark" : "light", ct = o.coat && COATS[o.coat] && !fig.fur ? coatTones(COATS[o.coat][th]) : fig.fur, c2 = o.own && o.own.second && COATS[o.own.second] ? COATS[o.own.second][th] : "", id = PRE + n++, [bx, by, bw, bh] = fig.box, size = o.size || 400;
   const H = fig.head, hp = [H.x, H.y], hs = H.s, tf = (q, cx = HEAD.cx, cy = HEAD.cy) => `transform="translate(${(q[0] - cx * hs).toFixed(1)} ${(q[1] - cy * hs).toFixed(1)}) scale(${hs})"`;
   const worn = size < 40 ? [] : o.worn || [];
   let behind = "", onTrunk = "", onHead = "";
@@ -33,6 +35,10 @@ export function whole(o = {}) {
   function place(w, piece) { const L = layerOf(w), r = BACK[w];
     if (L === "head") onHead += `<g ${tf(hp)}>${piece}</g>`;
     else if (L === "pole" || L === "behind") behind += `<g ${tf(hp)}>${piece}</g>`;
+    /* From the side a pack is seen on the back, over the cloth, narrower than from the front. */
+    else if (L === "shoulder" && fig.slots.pack) { const q = fig.slots.pack; onTrunk = `<g transform="translate(${q.x.toFixed(1)} ${q.y.toFixed(1)}) rotate(${q.rot.toFixed(1)}) scale(${(hs * 0.72).toFixed(3)} ${hs}) translate(${-r[1]} ${-r[2]})">${piece}</g>` + onTrunk; }
+    /* On a back that leans well over, what hangs at the hip turns with it, so that its own strap lies along the back. */
+    else if (L === "hip" && fig.slots.hipRot) onTrunk += `<g transform="rotate(${fig.slots.hipRot.toFixed(1)} ${fig.slots.hip[0].toFixed(1)} ${fig.slots.hip[1].toFixed(1)})"><g ${tf(fig.slots[L], r[1], r[2])}>${piece}</g></g>`;
     else { const g = `<g ${tf(fig.slots[L], r[1], r[2])}>${piece}</g>`; if (L === "shoulder") behind += g; else onTrunk += g; } }
   const cut = fig.ops.findIndex((p) => p.slot === "trunk"), sk = `${typeof o.build === "string" ? o.build : "x"}-${o.shared}`;
   const body = o.shared ? `<use href="#b-${sk}-a"/>${onTrunk}<use href="#b-${sk}-b"/>` : paint(fig.ops, { cloth: o.cloth, id, size, unit: bh / size, slots: { trunk: onTrunk }, vars: true, planes: o.planes });

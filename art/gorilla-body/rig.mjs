@@ -365,9 +365,28 @@ export function drape(ops, a, b, r0, r1, n, len, tone) {
   ops.push({ d: s, fill: "fur", tone, part: "hair", min: 40 });
 }
 
+/* The things carried on the back that hang from straps, each with its strap's
+   webbing color, read off the item's own drawing, and
+   how far its drawing reaches from the point it is placed by: two shoulder straps for a
+   pack, one across the chest for a radio or a map tube. */
+export const PACKS = Object.freeze({
+  "back-rucksack": { two: true, color: "#777e44", reach: 92 },
+  "back-radio": { color: "#5f6b3a", reach: 178 },
+  "back-maptube": { color: "#7a4e2d", reach: 135 },
+});
+/* A strap along three points: a band between two dark edges, and a buckle
+   that shows from 120 px. */
+export function strap(ops, a, via, b, color, clip = true) {
+  const d = `M${pt(a)}Q${pt(via)} ${pt(b)}`, extra = clip ? { clip: "trunk" } : {}, k = 0.56;
+  const at = [0, 1].map((i) => (1 - k) * (1 - k) * a[i] + 2 * (1 - k) * k * via[i] + k * k * b[i]), way = [0, 1].map((i) => (1 - k) * (via[i] - a[i]) + k * (b[i] - via[i]));
+  const n = Math.hypot(...way) || 1, u = [way[0] / n, way[1] / n], q = (l, s) => pt([at[0] + u[0] * l - u[1] * s, at[1] + u[1] * l + u[0] * s]);
+  ops.push({ d, stroke: LINE, w: 17, cap: "butt", part: "packstrap", ...extra }, { d, stroke: color, w: 10, cap: "butt", part: "packstrap", ...extra });
+  ops.push({ d: `M${q(-7, -10)}L${q(7, -10)}L${q(7, 10)}L${q(-7, 10)}Z`, fill: "#cfa032", stroke: LINE, w: 3.4, min: 120, part: "packstrap", ...extra });
+  ops.push({ d: `M${q(0, -6)}L${q(0, 6)}`, stroke: LINE, w: 3, min: 120, part: "packstrap", ...extra });
+}
 /* What a list of garments comes to on a person: wear/index.mjs puts its
    dress() here, which leaves out what cannot be worn with the rest. */
-export const DRESSER = { dress: null };
+export const DRESSER = { dress: null, draped: null };
 /* The order garments are drawn in, lowest first, from each one's z (which
    wear/index.mjs copies from its side drawing), so that both views agree. A
    garment with no z, as the seven old ones, keeps its place in the list. */
@@ -461,10 +480,19 @@ export function body(build = "oak", stance = "ready", o = {}) {
   /* What is worn at the hip or across the chest (live.mjs's worn items) goes
      here: under the seven old garments, as ever, and over any garment with a
      layer, so that a canteen or a strap is not lost under a coat. */
-  const over = wear.some((w) => WEAR3[typeof w === "string" ? w : w.id]?.z !== undefined);
+  /* With something worn on the back (o.back, from live.mjs) it comes after
+     any clothing, and a pack's straps with it; a poncho covers all of it. */
+  const back = o.back || [], draped = !!(back.length && DRESSER.draped?.(wear));
+  const over = !draped && (back.length > 0 || wear.some((w) => WEAR3[typeof w === "string" ? w : w.id]?.z !== undefined));
   if (!over) ops.push({ slot: "trunk" });
   if (held === "back") ops.push({ d: curve([[Sn[0] + 10, sc[1] - B.trap * 0.2], [sc[0] + 6, yc + 10], [hc[0] + B.ww * 0.8 + belly, yw + 10]]), stroke: "#7a5a2e", w: 10, clip: "trunk", cap: "butt", part: "strap" });
   cloth("trunk", { B, sc, hc, yc, yw, Sn, Sf, sw, sf, belly, trunk, tor, legs: { Kn, Kf } });
+  if (!draped) for (const id of back) { const P = PACKS[id]; if (!P) continue;
+    const near = [sc[0] - sw * 0.42, sc[1] - B.trap * 0.72 - 4];
+    if (P.two) {
+      strap(ops, near, [Sn[0] + B.ur * 1.35, sc[1] + 2], [Sn[0] + B.ur * 0.55, Sn[1] + B.ur * 2.3], P.color);
+      strap(ops, [sc[0] + sf * 0.5, sc[1] - B.trap * 0.5 - 4], [Sf[0] - B.ur * 0.75, sc[1] + 4], [Sf[0] + B.ur * 0.1, Sf[1] + B.ur * 2.2], P.color);
+    } else { const hip = [hc[0] + B.ww * 0.86 + belly * 0.8, yw + 6]; strap(ops, near, [sc[0] + B.cw * 0.05, yc + 12], hip, P.color); } }
   if (over) ops.push({ slot: "trunk" });
   /* The far forearm comes round to the board's far end. */
   const forearm = ops.length;

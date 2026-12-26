@@ -75,3 +75,5 @@ export function dress(list = []) {
   return out;
 }
 DRESSER.dress = dress;
+/* Whether something worn falls over the back and the hips, as a poncho does. */
+DRESSER.draped = (list) => list.some((w) => says(typeof w === "string" ? w : w.id, "drape"));

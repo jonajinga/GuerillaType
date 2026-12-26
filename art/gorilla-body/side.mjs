@@ -23,7 +23,7 @@
 
    side() returns what body() in rig.mjs returns, and paint() draws it. It
    takes o.shape and o.own as body() does. */
-import { BUILDS, KINDS, ofKind, shaped, rad, f, pt, mix, capsule, blob, curve, tufts, drape, grounds, LINE, DRESSER } from "./rig.mjs";
+import { BUILDS, KINDS, ofKind, shaped, rad, f, pt, mix, capsule, blob, curve, tufts, drape, grounds, LINE, DRESSER, PACKS, strap } from "./rig.mjs";
 
 const TAU = Math.PI * 2;
 export const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -289,6 +289,9 @@ export function side(build = "oak", pose = "stand", o = {}) {
   const K0 = KINDS[o.kind] || KINDS.gorilla, own = o.own || {}, K = K0.hair ? { ...K0, hair: K0.hair * ({ short: 0.55, long: 1, longest: 1.45 }[own.hair] || 1) } : K0;
   const raw = typeof build === "string" ? BUILDS[build] || BUILDS.oak : build, plain = ofKind(raw, K), B = shaped(plain, o.shape), G = B.g || {};
   const P = typeof pose === "string" ? (SIDE_POSES[pose] || SIDE_POSES.stand)(o.t || 0, o) : pose;
+  /* What is carried on the back or at the hip (from live.mjs) lies over the
+     clothing, unless a poncho covers it. */
+  const carried = o.back || [], onTop = carried.length > 0 && !DRESSER.draped?.(o.wear || []), packed = onTop && carried.some((id) => PACKS[id]);
   const ops = [], wear = DRESSER.dress ? DRESSER.dress(o.wear || []) : o.wear || [], tk = (K.tuft ?? 1) * ({ short: 0.35, shaggy: 1.7 }[own.shag] || 1), hs = B.hs || 1;
   const worn = wear.map((w) => (typeof w === "string" ? { id: w } : w)).filter((w) => WEAR_SIDE[w.id]).sort((a, b) => WEAR_SIDE[a.id].z - WEAR_SIDE[b.id].z);
   const dress = (hook, ...args) => { for (const w of worn) { const def = WEAR_SIDE[w.id]; if (def[hook]) def[hook](ops, ...args, grounds({ ...def.colors, ...w })); } };
@@ -416,15 +419,27 @@ export function side(build = "oak", pose = "stand", o = {}) {
   const T = { B, at, hip, tor, cd, belly: front, headC, trunk, hs, rise, thick, legs: [Ln, Lf], gait: typeof pose === "string" && /^(walk|run|knuckle)$/.test(pose) };
   dress("trunk", T);
 
-  /* A board slung along the back, its strap over the shoulder. */
+  /* How far the cloth stands off the back. */
+  const proud = Math.max(0, ...worn.map((w) => WEAR_SIDE[w.id].g || 0));
+  /* A board slung along the back, its strap over the shoulder. Where a pack
+     is worn, the board is lashed to the pack's outer face. */
+  const unslung = ops.length;
   if (P.board === "back") {
     /* Over a top, the board lies on the cloth: see slung(). */
-    const proud = Math.max(0, ...worn.map((w) => WEAR_SIDE[w.id].g || 0));
-    if (proud) slung(ops, T, proud);
-    const top = proud ? null : backBoard(ops, spineLine, slabLen);
+    const off_ = proud + (packed ? 50 * hs : 0);
+    if (off_) slung(ops, T, off_);
+    const top = off_ ? null : backBoard(ops, spineLine, slabLen);
     if (top) ops.push({ d: curve([top, at(tor * 0.96, -cd * 0.14), at(tor * 0.74, cd * 0.4), at(tor * 0.42, front * 0.82)]), stroke: "paper", w: 6, clip: "trunk", part: "strap" });
   }
-  ops.push({ slot: "trunk" });
+  const slungOps = ops.slice(unslung);
+  if (!onTop) ops.push({ slot: "trunk" });
+  /* A pack's place: against the upper back, turned as the back leans. */
+  let pack = null;
+  if (packed) {
+    const s = normals(spineLine), up_ = (p) => (p[0] - hip[0]) * up[0] + (p[1] - hip[1]) * up[1];
+    const q = s.reduce((a, b) => (Math.abs(up_(b.p) - tor * 0.66) < Math.abs(up_(a.p) - tor * 0.66) ? b : a)), c = off(q, proud + 11 * hs), n = off(q, 1);
+    pack = { x: c[0], y: c[1], rot: (Math.atan2(q.p[1] - n[1], q.p[0] - n[0]) * 180) / Math.PI };
+  }
 
   /* ---- The near leg, over the trunk and the far leg. ---- */
   const nl = legSegs(Ln);
@@ -439,6 +454,15 @@ export function side(build = "oak", pose = "stand", o = {}) {
   sole(ops, Ln.F, B.foot * (0.96 + 0.08 * (K.long || 1)), Ln.tip);
   dress("leg", { B, leg: Ln, foot: B.foot * (0.96 + 0.08 * (K.long || 1)), thick }, T);
   if (lap) slab(ops, lap.c, lap.deg, slabLen, slabTh, -1);
+  if (onTop) {
+    for (let i = ops.length - 1; i >= 0; i--) if (slungOps.includes(ops[i])) ops.splice(i, 1);
+    for (const id of carried) { const S_ = PACKS[id]; if (!S_) continue;
+      const rear = at(tor * 0.93, -cd * 0.5 - rise * 1.5 - proud), chest = at(tor * 0.86, cd * 0.62 + proud);
+      strap(ops, rear, at(tor * 1.12, cd * 0.12), chest, S_.color, false);
+      if (S_.two) { strap(ops, chest, at(tor * 0.6, cd * 0.66 + proud), at(tor * 0.54, cd * 0.12), S_.color, false); }
+      else strap(ops, chest, at(tor * 0.5, cd * 0.72 + proud), at(tor * 0.12, front * 0.55), S_.color, false); }
+    ops.push({ slot: "trunk" }, ...slungOps);
+  }
 
   /* A club, held where the two hands meet. */
   if (P.club !== undefined) {
@@ -466,11 +490,17 @@ export function side(build = "oak", pose = "stand", o = {}) {
   /* The box: every shape, and room round the head for what is worn on it. */
   const e = [headC[0] - 130 * hs, headC[1] - 140 * hs, headC[0] + 130 * hs, 0];
   for (const p of ops) if (p.d) extent(p.d, e);
+  if (pack) for (const id of carried) if (PACKS[id]) { const far = PACKS[id].reach * hs, tip = [pack.x + Math.sin(rad(pack.rot)) * far, pack.y - Math.cos(rad(pack.rot)) * far];
+    for (const [x, y] of [[pack.x, pack.y], tip]) { e[0] = Math.min(e[0], x - 56 * hs); e[1] = Math.min(e[1], y - 30 * hs); e[2] = Math.max(e[2], x + 30 * hs); }
+    /* The map tube hangs well below its place, which a leaning back swings out behind. */
+    if (id === "back-maptube") e[0] = Math.min(e[0], pack.x - (Math.sin(rad(pack.rot)) * 130 + 40) * hs);
+    e[1] = Math.min(e[1], pack.y - 92 * hs); }
+  if (onTop && carried.includes("back-gloves")) e[0] = Math.min(e[0], at(tor * 0.2, -B.hw * 0.42)[0] - 62 * hs);
   const box = [Math.floor(e[0] - 8), Math.floor(e[1] - 8), 0, 0];
   box[2] = Math.ceil(e[2] + 8) - box[0]; box[3] = Math.ceil(e[3] + 8) - box[1];
   return {
     ops, head: { x: headC[0], y: headC[1], s: hs, rot: (P.head || 0) + (G.tilt || 0) },
-    slots: { head: headC, shoulder: at(tor + B.trap * 0.3, -cd * 0.5), hip: at(tor * 0.2, -B.hw * 0.42), strap: at(tor * 0.68, cd * 0.4) },
+    slots: { head: headC, shoulder: at(tor + B.trap * 0.3, -cd * 0.5), hip: at(tor * 0.2, -B.hw * 0.42), strap: at(tor * 0.68, cd * 0.4), pack, hipRot: onTop ? Math.max(0, sp - 30) : 0 },
     box, points: { head: headC, hand: An.W, hands: [An.W, Af.W], feet: [0, 0], hip }, fur: K.fur || null,
   };
 }
