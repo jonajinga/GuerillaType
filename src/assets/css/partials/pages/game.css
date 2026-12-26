@@ -198,7 +198,7 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-count.is-tick{animation:gx-count .7s var(--ease)}
 @keyframes gx-count{from{transform:scale(1.25);opacity:.4}to{transform:scale(1);opacity:1}}
 
-.gx-pause{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;max-width:none;background:color-mix(in srgb, var(--bg-0) 86%, transparent);padding:var(--space-4)}
+.gx-pause{position:absolute;inset:0;z-index:2;display:flex;align-items:safe center;justify-content:center;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;max-width:none;background:color-mix(in srgb, var(--bg-0) 86%, transparent);padding:var(--space-4)}
 .gx-pause[hidden]{display:none}
 .gx-pause__card{width:100%;max-width:24rem;padding:var(--space-5);background:var(--bg-0);border:1px solid var(--rule);border-radius:var(--radius);box-shadow:var(--shadow-2);text-align:center}
 .gx-pause__card h2{margin:0 0 var(--space-2);font-size:var(--fs-600)}
@@ -216,6 +216,14 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-arena[data-compact] .gx-typed{min-height:44px}
 .gx-arena[data-compact] .gx-input{height:44px}
 .gx-arena[data-compact] .gx-hint{display:none}
+/* The card stands whole over the keys: its buttons side by side, and no more
+   than its name over them. Past that it scrolls. */
+.gx-arena[data-compact] .gx-pause{padding:var(--space-2)}
+.gx-arena[data-compact] .gx-pause__card{max-width:44rem;padding:var(--space-3)}
+.gx-arena[data-compact] .gx-pause__card h2{margin-bottom:var(--space-2);font-size:var(--fs-400);line-height:1.2}
+.gx-arena[data-compact] .gx-pause__card p{display:none}
+.gx-arena[data-compact] .gx-pause__actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5rem,1fr))}
+.gx-arena[data-compact] .gx-pause__actions .btn{padding-inline:var(--space-2);white-space:normal}
 .gx-arena[data-tiny] .gx-hud__mode,.gx-arena[data-tiny] .gx-hud__best{display:none}
 @media (max-width:479.98px){
   .gx-hud__mode,.gx-hud__best{display:none}

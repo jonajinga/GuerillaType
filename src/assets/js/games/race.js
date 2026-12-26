@@ -78,7 +78,8 @@ export default {
   id: "race",
   ownsLine: true,
   /* The record's text is a quote, with its capitals and marks. */
-  needed: (mode) => "abcdefghijklmnopqrstuvwxyz " + (mode === "record" ? "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,;:?!-()'\"" : ""),
+  wordsFrom: (mode) => (mode === "record" ? null : "race"),
+  needed: (mode, lang = "en") => lang !== "en" ? " " : "abcdefghijklmnopqrstuvwxyz " + (mode === "record" ? "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,;:?!-()'\"" : ""),
   /* A wrong key is a tire that slips. The rest is games/course/tunes.js. */
   sounds: { wrong: { ms: 170, make: (v) => { v.noise({ band: 1100, ms: 140, peak: 0.24 }); v.tone({ from: 120, to: 72, ms: 160, peak: 0.26 }); } } },
   score: () => RACE,

@@ -86,7 +86,7 @@ import { PACE, HARD_PACE, clampPace, nextPace, paceOf, paceWeight, topPaceOf } f
 import { tipFor, strip } from "./end-lines.js";
 import { writePreference } from "../util/pref-write.js";
 import { mountVirtualKeyboard, unmountVirtualKeyboard, highlightNextKey, syncVirtualKeyboard } from "../engine/virtual-keyboard.js";
-import { siteKeyboard, layoutToTap, usePhones, useSites, onPhones, touchLook, keepLook } from "../keyboards/touch-choice.js";
+import { siteKeyboard, keysForRound, usePhones, useSites, onPhones, touchLook, keepLook } from "../keyboards/touch-choice.js";
 import { writeSetting } from "../util/pref-write.js";
 import { getActive, updateActive } from "../profiles.js";
 import { activeClock } from "../engine/active-time.js";
@@ -99,7 +99,7 @@ import { speedUnit, speedText, ruleText } from "../util/speed-unit.js";
 import { icon } from "../util/icons.js";
 import { countUp } from "../fx/count-up.js";
 import { Analytics } from "../analytics.js";
-import { loadWords } from "./words.js";
+import { loadWords, wordsGot, roundLetters } from "./words.js";
 /* Recent (release 43): a round begun is something started. */
 import { noteStarted } from "../pins.js";
 import { pinHereTarget } from "../pins-ui.js";
@@ -342,6 +342,7 @@ export function runGame(game) {
   function choose(tab) {
     mode = formOf(tab);
     paintModes();
+    paintKeys();
     const u = new URL(location.href);
     if (mode === data.modes[0].id) u.searchParams.delete("mode"); else u.searchParams.set("mode", mode);
     /* So a pin or a bookmark opens the form it was made on. */
@@ -359,6 +360,7 @@ export function runGame(game) {
     let names = {};
     try { names = JSON.parse(($("gx-langs") || {}).textContent || "{}") || {}; } catch {}
     loadWords(game.id).then((src) => {
+      paintKeys();
       const line = wordsLine(src, names);
       const p = $("gx-words");
       if (!p || !line) return;
@@ -549,7 +551,7 @@ export function runGame(game) {
     if (el.arena.hidden) return;
     if (e.touches && e.touches.length > 1) { e.preventDefault(); return; }
     const t = e.target;
-    if (t && t.closest && t.closest(".vkbd")) return;
+    if (t && t.closest && t.closest(".vkbd,.gx-pause")) return;
     e.preventDefault();
   };
   document.addEventListener("touchmove", stopTouch, { passive: false });
@@ -824,6 +826,7 @@ export function runGame(game) {
     /* A round that could not be had (Typing Race's record): back to the
        start screen, with another mode chosen and the reason said. */
     if (!round) { backToStart(); return; }
+    if (siteKeyboard("game", prefsNow()) && signOf(roundKeys()) !== keysAre) { unmountKeyboard(); mountKeyboard(); layout(); }
     if (round.resize) round.resize(stageW, stageH);
     paintLine();
     setRunning(true);
@@ -1249,12 +1252,24 @@ export function runGame(game) {
      on the start screen, and where a round is paused. */
   const prefsNow = () => ((getActive() || {}).preferences) || {};
   const backKeys = root.querySelectorAll("[data-gx-keys]");
-  const paintKeys = () => { for (const b of backKeys) b.hidden = !onPhones(prefsNow()); };
+  const paintKeys = () => { for (const b of backKeys) b.hidden = !onPhones(prefsNow()) || !roundKeys(); };
   for (const b of backKeys) b.addEventListener("click", () => { useSites(); paintKeys(); if (state === "pause") { mountKeyboard(); layout(); el.resumeBtn.focus({ preventScroll: true }); } else el.startBtn.focus({ preventScroll: true }); });
   paintKeys();
+  /* The keys of this round, by the letters of its own words. Where those are
+     not read yet, by English; begin() asks again when the round has them. */
+  function roundKeys() {
+    const from = game.wordsFrom ? game.wordsFrom(mode) : data.words ? game.id : null, src = from && wordsGot(from), lang = src ? src.lang : "en";
+    const own = (typeof game.needed === "function" ? game.needed(mode, lang) : game.needed) || (lang === "en" ? "abcdefghijklmnopqrstuvwxyz" : "");
+    return keysForRound(((getActive() || {}).settings || {}).layout || "qwerty", lang === "en" ? own : roundLetters(src, own), lang);
+  }
+  let keysAre = "";
+  const signOf = (k) => (k ? `${k.id} ${k.needed}` : "");
   function mountKeyboard() {
     if (!siteKeyboard("game", prefsNow())) return;
-    const needed = (typeof game.needed === "function" ? game.needed(mode) : game.needed) || "abcdefghijklmnopqrstuvwxyz", put = (id) => mountVirtualKeyboard({
+    const keys = roundKeys();
+    keysAre = signOf(keys);
+    if (!keys) return;
+    const { needed } = keys, put = (id) => mountVirtualKeyboard({
       input: el.input,
       layout: id,
       needed,
@@ -1266,9 +1281,7 @@ export function runGame(game) {
       onHeight: layout,
       onClose() { vkbd = false; usePhones(); paintKeys(); layout(); },
     });
-    const id = layoutToTap((profile.settings || {}).layout || "qwerty", needed);
-    if (!id) return;
-    put(id);
+    put(keys.id);
     vkbd = true;
     requestAnimationFrame(layout);
   }
