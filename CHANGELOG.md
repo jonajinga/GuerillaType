@@ -12,14 +12,19 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - `child-start` holds the two hills, the way between them, the hands under the keys, and the stop with no keyboard.
 - Not tried yet: no child has played it, no real slow tablet has drawn it, and nobody has listened to its voice or its notes.
 ## Release tba: a room of a game with friends carries how each seat looks (2026-12-26)
+## Release 1054: a late picture holds up no key in Coming to Light (2026-12-26)
+
+- plans/coming-to-light.md. On a slow line the round's small picture can come after the typing has begun. All its parts were then cut and laid down at once, and a key typed in that moment waited 688 to 888 ms on a computer four times slowed, in 7 rounds of 40. The parts' outlines are worked out in the count of three now, before the picture is here, and each part is cut and laid down by itself while the page is idle, the one being typed first. In forty rounds by turns with the old way, the slowest key was 216 ms.
+- The whole sheet is there about half a second later than before when it comes late, but the part being typed comes first.
+- Gate: `coming-to-light`, section 13, in each of the three ways.
+
+## A room of a game with friends carries how each seat looks (2026-12-26)
 
 - No public entry: this shows nothing by itself. It joins with Keep the Fire's four friends, whose session draws from it.
 - A room of Boss raid, Tug of War, or Keep the Fire with friends carried a seat's picture and nothing with it, so every seat was a plain head. As a signed-in person comes in, `play/routes.ts` now reads what their picture wears and their body (`looksByHandle`, one read) and their flag (one read), as a race's room does, and passes them in three headers. The room keeps them in a table of its own by the person's key (`look` in `play/seats.ts`), written again each time that person's socket is accepted, so a change between rounds shows in the next, and a person who shows nothing has no row. A room made before this gains the table when it is first written.
 - Before each `room` message the room sends `{ t: "look", list }`, one row for each seat that has anything: `handle`, `pic`, and where they exist `worn`, `flagCc`, and `body`. The seat's row in `room` is unchanged, and a page from before this drops the new message whole. `together/net-room.js` takes it and remembers it where every place reads a person's look (`noteWorn`, `noteFlags`), so whoever draws a seat asks `wornBy(handle)` and `bodyBy(handle)` and reads no message. A guest keeps the letter.
 - The privacy page's paragraph on games played together now names what the room holds: the picture with what it wears, the flag, and the character's body. The words are the coordinating session's, in the owner's place (December 26, 2026). A room's look goes when the room goes.
 - Measured: the Worker's typecheck; the play, play-cost, and live tests, 191 passed, with a new test that the message comes before the room, names only the seat that has something, and leaves the seat's row as it was.
-
-## Release tba: other people stand whole (2026-12-26)
 
 ## The dialogue's data: twice as many files, each half the size (2026-12-26)
 

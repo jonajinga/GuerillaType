@@ -1,6 +1,6 @@
 ---
 date: 2026-12-26
-order: 1096
+order: 1097
 title: "First keys: a second hill, for the hands"
 labels: [lessons, accessibility]
 ---
