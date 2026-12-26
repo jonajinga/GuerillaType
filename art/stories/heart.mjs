@@ -145,10 +145,10 @@ ${S} g[class]{transition:opacity .4s}
 ${all.map((n) => on("view", [n], `.ht-${n}`, SHOW)).join("")}${on("step", [1], ".ht-more", SHOW)}${on("step", [1], ".ht-less", HIDE)}
 ${on("fig", ["heart"], ".ht-hlit", SHOW)}${on("fig", ["0", "heart"], ".ht-vessels", "opacity:.35")}${on("fig", ["round", "home", "new"], ".ht-vessels", SHOW)}${on("fig", ["0", "heart"], ".ht-dot1", SHOW)}${on("fig", ["round", "home"], ".ht-dot2", SHOW)}${on("fig", ["new"], ":is(.ht-legb,.ht-dot3)", SHOW)}
 ${on("lit", ["atria"], ".ht-lup", SHOW)}${on("lit", ["vents"], ".ht-llo", SHOW)}${on("lit", ["right"], ".ht-wr", SHOW)}${on("lit", ["left"], ".ht-wl", SHOW)}${on("spark", [1], ".ht-spark", SHOW)}
-${on("beat", [2], ".ht-b2", SHOW)}${on("beat", [2], ".ht-b1", HIDE)}${S} :is(.ht-up,.ht-lo){transition:transform .5s ease-in-out}
+${on("beat", [2], ".ht-b2", SHOW)}${on("beat", [2], ".ht-b1", HIDE)}${S} g:is(.ht-up,.ht-lo){transition:transform .5s ease-in-out}
 ${on("cell", Object.keys(AT), ".ht-cell", SHOW)}${S} .ht-cell{${tr(AT.ra)}}${Object.entries(AT).map(([n, q]) => on("cell", [n], ".ht-cell", tr(q))).join("")}
 ${TRIP("rv", AT.ra, [546, 372])}${TRIP("pa", AT.rv, [620, 400], [620, 150], [660, 106])}${TRIP("pv", [1000, 286])}${TRIP("la", AT.pv, [800, 296])}${TRIP("lv", AT.pv, [770, 292], [741, 330], [741, 380])}${TRIP("ao", AT.lv, [661, 400], [661, 130])}
-${S} .ht-art{transform:translate(630px,300px);transition:transform .8s ease-in-out}${two("view", "wall", "step", 1, ".ht-art", "transform:translate(476px,300px)")}
+${S} g.ht-art{transform:translate(630px,300px);transition:transform .8s ease-in-out}${two("view", "wall", "step", 1, ".ht-art", "transform:translate(476px,300px)")}
 ${two("view", "fig", "fig", "heart", ".ht-nheart")}${two("view", "big", "lit", ["atria", "vents"], ":is(.ht-natria,.ht-nvents)")}${["sac", "wall", "net", "near", "leg", "flaps"].map((n) => on("view", [n], `.ht-n${n}`, SHOW)).join("")}${two("view", "fig", "fig", "new", ".ht-nmarrow")}
 ${S}${sel("names", "off")} .ht-names{opacity:0}${S}[data-box="narrow"] .ht-names text{font-weight:800}`;
 

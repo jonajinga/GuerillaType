@@ -174,7 +174,7 @@ ${S} g[class]{transition:opacity .4s}
 ${all.map((n) => on("view", [n], `.et-${n}`, SHOW)).join("")}
 ${on("at", ["wait"], ":is(.et-fwait,.et-sandy)", SHOW)}${on("at", ["teeth"], ".et-bteeth", SHOW)}${on("at", ["back"], ":is(.et-bback,.et-tback)", SHOW)}${on("at", ["back"], ".et-tfront", HIDE)}${on("at", ["throat"], ".et-bthroat", SHOW)}${on("at", ["eso"], ".et-beso", SHOW)}${on("at", ["mid"], ".et-fmid", SHOW)}${on("at", ["gone"], ".et-fgone", SHOW)}
 ${on("wet", [1], ".et-wetd", SHOW)}${on("loose", [1], ".et-some", SHOW)}${on("loose", [1], ".et-whole", HIDE)}${on("flap", [1], ".et-down", SHOW)}${on("flap", [1], ".et-up", HIDE)}
-${S} .et-wavy{transition:transform 1.1s ease-in-out}${on("push", [1], ".et-wavy", "transform:translateY(190px)")}
+${S} g.et-wavy{transition:transform 1.1s ease-in-out}${on("push", [1], ".et-wavy", "transform:translateY(190px)")}
 ${on("sig", [1], ".et-brainy", SHOW)}${on("tract", [1], ".et-bright", SHOW)}${on("tract", [1], ".et-pale", HIDE)}
 ${on("ring", [1], ".et-ropen", SHOW)}${on("ring", [1], ".et-rshut", HIDE)}${two("ring", 0, "mix", 0, ".et-babove")}${two("ring", 1, "mix", 0, ".et-bthrough")}${on("mix", [1, 2], ":is(.et-bin,.et-churn)", SHOW)}${on("mix", [2], ".et-lens", SHOW)}
 ${S} :is(.et-gsmall,.et-glarge,.et-gstom,.et-gliver,.et-gpanc){opacity:.3}${on("lit", ["small", "in", "all"], ":is(.et-gsmall,.et-gstom)", SHOW)}${on("lit", ["three", "juice", "all"], ":is(.et-gliver,.et-gpanc,.et-ggall)", SHOW)}${on("lit", ["three", "juice"], ".et-gsmall", SHOW)}${on("lit", ["large", "all"], ".et-glarge", SHOW)}${on("lit", ["in"], ".et-gin", SHOW)}${on("lit", ["juice"], ".et-gjuice", SHOW)}${on("lit", ["large"], ".et-gwater", SHOW)}

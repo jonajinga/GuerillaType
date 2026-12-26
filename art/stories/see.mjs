@@ -148,7 +148,7 @@ ${S}.is-still *{transition:none!important;animation:none!important}
 ${S} g[class]{transition:opacity .4s}
 :is(${[...all, ...HID].map((n) => `.se-${n}`).join()},${Object.keys(NAMES).map((n) => `.se-n${n}`).join()}){opacity:0}
 ${all.map((n) => on("view", [n], `.se-${n}`, SHOW)).join("")}
-${S} .se-ball{transition:transform .9s ease-in-out}${S} .se-ball{transform:translate(216px,63px) scale(.8)}${on("near", [1], ".se-ball", "transform:translate(-560px,-409px) scale(2.3)")}${on("near", [1], ".se-ebell", HIDE)}${on("near", [1], ".se-lash", HIDE)}
+${S} g.se-ball{transition:transform .9s ease-in-out}${S} .se-ball{transform:translate(216px,63px) scale(.8)}${on("near", [1], ".se-ball", "transform:translate(-560px,-409px) scale(2.3)")}${on("near", [1], ".se-ebell", HIDE)}${on("near", [1], ".se-lash", HIDE)}
 ${on("ray", [1, 2, 3], ".se-rb", SHOW)}${on("ray", [2, 3], ".se-rc", SHOW)}${on("ray", [3], ".se-rd", SHOW)}${on("bend", [1], ".se-bends", SHOW)}${on("pupil", [1], ".se-wide", SHOW)}${on("pupil", [1], ".se-small", HIDE)}${on("lens", [1], ".se-lensl", SHOW)}
 ${on("sig", [1], ".se-sigs", SHOW)}${on("way", ["eye", "both"], ".se-wo", SHOW)}${on("way", ["ear", "both"], ".se-wa", SHOW)}
 ${on("wave", [1], ".se-canal", SHOW)}${on("drum", [1, 2, 3], ".se-shake", SHOW)}${on("drum", [2, 3], ".se-bonelit", SHOW)}${on("drum", [3], ".se-onward", SHOW)}${on("coch", [1], ".se-cochlit", SHOW)}${on("step", [1], ".se-one", SHOW)}${on("step", [1], ".se-row", HIDE)}

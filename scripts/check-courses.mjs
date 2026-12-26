@@ -32,7 +32,7 @@
    sources: that a sentence is true is the second reader's signature.
    Run: BASE_URL=http://127.0.0.1:8765 npm run courses */
 import { COVERS } from "../art/stories/covers.mjs";
-import { isFresh } from "../lib/drawings.js";
+import { isFresh, stuckMoves } from "../lib/drawings.js";
 import { gzipSync } from "node:zlib";
 import { SUBJECTS } from "../art/subjects/index.mjs";
 import { beatsOf, countWords, linesOf, stateAt } from "../src/assets/js/story/shape.js";
@@ -98,6 +98,7 @@ for (const { s, u } of UNITS) {
   console.log("B. the drawing");
   const unknown = beatsOf(story).flatMap((b) => Object.entries(b.set).filter(([k, v]) => !(k in story.start.set) || (String(v) !== String(story.start.set[k]) && !scene.css.includes(`[data-${k}="${v}"]`))).map((x) => x.join("=")));
   chk(!unknown.length, "its style sheet knows every state", unknown.join());
+  chk(!stuckMoves(scene.css).length, "each movement it writes is one a browser shows", stuckMoves(scene.css).join(" | "));
   const beats = beatsOf(story); let w = 0;
   chk(lines.every((l) => { const from = w; w += l.split(" ").length; return beats.some((b) => b.say && b.after > from && b.after <= w); }) && beats.at(-1).look, "every sentence has a caption, and the last picture is told whole");
   chk(!/infinite/.test(scene.css) && scene.css.includes('[data-names="off"]') && scene.css.includes('[data-box="narrow"') && /class="(?:[^"]* )?[a-z]+-names"/.test(scene.svg), "nothing runs by itself, and the names can be taken away");
