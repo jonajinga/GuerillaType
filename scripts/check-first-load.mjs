@@ -217,13 +217,13 @@ console.log("\nE. the end of a run, before its parts have come");
     await o.p.route(/\/practice-end\.js/, async (r) => { if (line.how === "cut") return r.abort(); if (line.how) await line.how; return r.continue().catch(() => {}); });
     return { ...o, line };
   };
-  const type = async (p) => {
+  const type = async (p, even = false) => {
     await p.waitForFunction(() => window.__ttBooted && window.__tt && window.__tt.target && !window.__tt.finished, null, { timeout: 30000 });
     await p.waitForTimeout(200);
     /* As uneven as a hand: a run whose keys come too evenly is taken for a
        program's and earns nothing (engine/active-time.js), and then its card
        has no line for what was earned. */
-    let i = 0; for (const c of await p.evaluate(() => window.__tt.target)) await p.keyboard.type(c, { delay: 0 }).then(() => p.waitForTimeout([95, 60, 130, 75, 110, 50, 150][i++ % 7]));
+    let i = 0; for (const c of await p.evaluate(() => window.__tt.target)) await p.keyboard.type(c, { delay: 0 }).then(() => p.waitForTimeout(even ? 85 : [95, 60, 130, 75, 110, 50, 150][i++ % 7]));
   };
   const kept = (p) => p.evaluate(async () => {
     const q = JSON.parse(localStorage.getItem("tt:profiles"))[0], held = JSON.parse(localStorage.getItem("tt:held-runs") || "[]"), s = q.sessions || [];
@@ -240,6 +240,13 @@ console.log("\nE. the end of a run, before its parts have come");
       let come; line.how = new Promise((f) => { come = f; }); await p.goto(B + RUN, { waitUntil: "load" }); await type(p); await p.waitForTimeout(600);
       const early = await places(p), held = (await kept(p)).held; come(); await whole(p); await p.waitForTimeout(900); const late = await places(p), k = await kept(p);
       chk(!early.whole && held === 1 && near(early, late) && k.held === 0 && k.n === n && k.runs === n, `end, slow, ${where}, run ${n}: its figures at once, and nothing moves when the rest comes`, JSON.stringify([early, late, held, k.n, k.runs]));
+    }
+    /* Two that earn nothing keep their places as well: keys too even for a hand's, and Save results off. */
+    for (const [n, name] of [[6, "keys as even as a program's"], [6, "Save results off"]]) {
+      if (/^Save/.test(name)) await p.evaluate(() => { const l = JSON.parse(localStorage.getItem("tt:profiles")); l[0].preferences = { ...(l[0].preferences || {}), saveResults: false }; localStorage.setItem("tt:profiles", JSON.stringify(l)); });
+      let come; line.how = new Promise((f) => { come = f; }); await p.goto(B + RUN, { waitUntil: "load" }); await type(p, /^keys/.test(name)); await p.waitForTimeout(600);
+      const early = await places(p); come(); await whole(p); await p.waitForTimeout(900); const late = await places(p), k = await kept(p);
+      chk(!early.whole && near(early, late) && k.n === n, `end, slow, ${where}, ${name}: nothing moves`, JSON.stringify([early, late, k.n]));
     }
     chk(!errors.length, `end, slow, ${where}: no page error`, errors.join(" | ")); await ctx.close();
   }

@@ -4682,6 +4682,22 @@ function showCard(result) {
   quickCard(result);
   loadLate().then(() => { if (resultsEl._quick === result) showCard(result); }, (err) => console.warn("[results]", err));
 }
+/* The card's own head: why a run is not kept, where it is not. In the first
+   look too, so that nothing under it moves when the whole card comes. */
+function introHtml(r) {
+  return `<header class="results__intro">
+      ${r.failed && r.failed.reason === "short" ? `
+      <h2 class="results__heading" id="tt-failed" data-reason="short">Too short to count</h2>
+      <p class="results__sub">${htmlEscape(SHORT_RUN_MESSAGE)} ${htmlEscape(shortfallText(r))}</p>` : r.failed ? `
+      <h2 class="results__heading" id="tt-failed" data-reason="${htmlEscape(r.failed.reason || "")}">Failed: ${htmlEscape(failReasonText(r.failed))}</h2>
+      <p class="results__sub">This run is not saved: it sets no best and counts toward nothing.${htmlEscape(failedScopeText())}</p>` : r._saveOff ? `
+      <h2 class="results__heading" id="tt-save-off">Not saved</h2>
+      <p class="results__sub">Save results is off, so this run is not in your stats and counts toward nothing. <button type="button" class="tt-flags__btn" id="tt-save-on" data-save-on>Turn saving on</button></p>` : r._notSaved ? `
+      <h2 class="results__heading sr-only">Here's how you did</h2>
+      <p class="results__sub results__sub--warn" id="tt-not-saved" role="alert">${htmlEscape(NO_ROOM_MESSAGE)}</p>` : `
+      <h2 class="results__heading sr-only">Here's how you did</h2>`}
+    </header>`;
+}
 /* The card's first look, before its parts have come: the figures of the top
    row, laid out by the same code in the same places, and what comes next. The
    verdict and what was earned have their room, so that nothing moves when
@@ -4696,10 +4712,12 @@ function quickCard(r, line = "") {
   dropResultsReplay();
   resultsEl._quick = r;
   resultsEl._quickLate = lateGuess(r, meta);
-  resultsEl.innerHTML = `<header class="results__intro"><h2 class="results__heading sr-only">Here's how you did</h2></header><div class="results__head"></div>${line ? `<p class="results__note" role="status">${htmlEscape(line)}</p>` : ""}
+  resultsEl._quickRoom = null;
+  resultsEl.innerHTML = `${introHtml(r)}<div class="results__head"></div>${line ? `<p class="results__note" role="status">${htmlEscape(line)}</p>` : ""}
     <div class="results__parts"><div class="results__actions" data-part="actions">${ranked ? "" : next + button("Repeat", 'id="tt-repeat" onclick="window.ttRepeat && window.ttRepeat()"', !next)}</div></div>`;
   const spot = document.createElement("div");
   spot.className = `results__room${(getActive() || profile).lifetime?.sessions ? "" : " results__room--first"}`;
+  if (!r.failed && !r._notSaved) resultsEl._quickRoom = spot;
   resultsEl._card = {
     measures: {
       speed: { value: cardSpeed(r.wpm, r._wpmExact), label: unitNow }, cpm: { value: speedValue(exactWpm(r), "cpm"), label: "cpm" },
@@ -4708,7 +4726,7 @@ function quickCard(r, line = "") {
     },
     pbHtml: verdictLine(r, meta), whyHtml: whyHtml(meta, whyLine(r, meta)),
     leadHtml: `<p class="results__meta">${htmlEscape(cardLineFor(r))}</p>`,
-    metaHtml: "", coins: r.failed ? null : spot, late: resultsEl._quickLate,
+    metaHtml: "", coins: resultsEl._quickRoom, late: resultsEl._quickLate,
   };
   layoutCard();
   resultsEl.dataset.guard = "";
@@ -7740,18 +7758,7 @@ function renderResults(r) {
     return sectionHtml({ id, title, rows, open: sectionOpen(id, r), hidden: cardSectionHidden(id) });
   }).join("");
   resultsEl.innerHTML = `
-    <header class="results__intro">
-      ${r.failed && r.failed.reason === "short" ? `
-      <h2 class="results__heading" id="tt-failed" data-reason="short">Too short to count</h2>
-      <p class="results__sub">${htmlEscape(SHORT_RUN_MESSAGE)} ${htmlEscape(shortfallText(r))}</p>` : r.failed ? `
-      <h2 class="results__heading" id="tt-failed" data-reason="${htmlEscape(r.failed.reason || "")}">Failed: ${htmlEscape(failReasonText(r.failed))}</h2>
-      <p class="results__sub">This run is not saved: it sets no best and counts toward nothing.${htmlEscape(failedScopeText())}</p>` : r._saveOff ? `
-      <h2 class="results__heading" id="tt-save-off">Not saved</h2>
-      <p class="results__sub">Save results is off, so this run is not in your stats and counts toward nothing. <button type="button" class="tt-flags__btn" id="tt-save-on" data-save-on>Turn saving on</button></p>` : r._notSaved ? `
-      <h2 class="results__heading sr-only">Here's how you did</h2>
-      <p class="results__sub results__sub--warn" id="tt-not-saved" role="alert">${htmlEscape(NO_ROOM_MESSAGE)}</p>` : `
-      <h2 class="results__heading sr-only">Here's how you did</h2>`}
-    </header>
+    ${introHtml(r)}
     <div class="results__head"></div>
     ${teasingOn ? `<p class="results__note results__tease" id="tt-tease" hidden></p>` : ""}
     ${glarsesOn ? `<p class="results__note results__glarses" id="tt-glarses">Results in the console is on. To see them here, turn it off in Settings, under After a run.</p>` : ""}
@@ -7834,6 +7841,9 @@ function renderResults(r) {
     if (r._coinNode === undefined) r._coinNode = earnedNode(r);
     if (r._coinNode) resultsEl._card.coins = r._coinNode;
   }
+  /* A run that earned nothing keeps the room its first look had for what it
+     might, so the buttons stay where they were (quickCard). */
+  if (!resultsEl._card.coins && resultsEl._quick === r) resultsEl._card.coins = resultsEl._quickRoom;
   layoutCard();
   /* The Earned section's tallies roll once, when it first shows. */
   rollWhenShown(resultsEl.querySelector("#tt-results-details"), resultsEl.querySelector("#results-sec-earned"));
