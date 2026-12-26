@@ -2196,6 +2196,23 @@ async function browserHalf() {
             await pR.keyboard.press("r");
             const raced = await pR.waitForFunction(() => document.querySelectorAll("#tt-text .tt-char").length > 0 && !!document.getElementById("tt-stage").dataset.liveGo, null, { timeout: 40000 }).then(() => Date.now() - tR, () => -1);
             chk(raced > 0 && /[?&]race=now/.test(pR.url()), `one key from a page with no test to a race that has begun (${raced} ms)`, pR.url());
+            /* A game's keys are the game's: on a page with a game's input,
+               R does nothing of the site's, at the start screen or at
+               any card of the game (keysTaken in shortcuts.js holds
+               every key there until a test's results card shows, and a
+               game has none). Two games, at their start screens. */
+            for (const game of ["/practice/boss/", "/practice/all-hands/"]) {
+              const pGm = await ctxR.newPage();
+              watchErrors("R " + game, pGm);
+              await pGm.goto(BASE + game, { waitUntil: "load" });
+              await pGm.waitForSelector("#game-input", { state: "attached", timeout: 15000 }).catch(() => {});
+              await pGm.waitForTimeout(800);
+              await pGm.keyboard.press("r");
+              await pGm.waitForTimeout(800);
+              chk(new URL(pGm.url()).pathname === game, `on ${game}, a game's page, R is the game's and goes nowhere`, pGm.url());
+              await pGm.close();
+            }
+            chk(/TYPING_INPUTS = new Set\(\["tt-input", "tt-ghost-input", "game-input"\]\)/.test(sc) && /if \(!\[\.\.\.TYPING_INPUTS\]\.some\(\(id\) => document\.getElementById\(id\)\)\) return false;\s+const card = document\.getElementById\("tt-results"\);\s+return !\(card && !card\.hidden\);/.test(sc), "and by the rule itself: a page with a game's input keeps its keys whatever card the game shows");
             /* While a person types, R is a letter. */
             await pR.keyboard.type("r");
             await pR.waitForTimeout(400);
