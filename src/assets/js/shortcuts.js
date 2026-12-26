@@ -69,10 +69,13 @@ function unlessUsed(e, go) {
   setTimeout(() => { if (!e.defaultPrevented) go(); });
 }
 /* A page whose keys belong to a test or a game: any letter begins or
-   goes on with the run there, until the results card shows. */
+   goes on with the run there, until the test's results card shows. */
 function keysTaken() {
   if (document.body && document.body.hasAttribute("data-running")) return true;
-  if (![...TYPING_INPUTS].some((id) => document.getElementById(id))) return false;
+  /* Every page typed on says so (`typed: true` in its front matter), its
+     start and its end among them: a letter there may be the child's name, or
+     the last of a race. */
+  if (!document.documentElement.hasAttribute("data-typing-page") && ![...TYPING_INPUTS].some((id) => document.getElementById(id))) return false;
   const card = document.getElementById("tt-results");
   return !(card && !card.hidden);
 }

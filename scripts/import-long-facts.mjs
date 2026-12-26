@@ -19,7 +19,7 @@
      npm run long-facts -- --compare=<batch>             for each fact, the numbers its article does
                                                          not have, and what the article says
                                                          nearest to it (needs the fetched pages)
-     npm run long-facts -- --sample=<batch>              print 20 facts for the read
+     npm run long-facts -- --sample=<batch>              print 20 facts for the read, or --count=10
 
    The fetched pages are the gate's evidence (scripts/check-long-facts.mjs
    reads them offline). They are never written into the repository; a
@@ -56,7 +56,7 @@ export function signOff(name, dir = NOTES_DIR) {
   if (!fs.existsSync(p)) return { ok: false, why: "no note" };
   const t = fs.readFileSync(p, "utf8");
   const day = /^Signed off: (20\d\d-\d\d-\d\d)\s*$/m.exec(t);
-  const faults = /^Faults in the sample of 20: (\d+)\s*$/m.exec(t);
+  const faults = /^Faults in the sample of (?:10|20): (\d+)\s*$/m.exec(t);
   if (!day) return { ok: false, why: "no \"Signed off: <date>\" line" };
   if (!faults) return { ok: false, why: "no \"Faults in the sample of 20: <n>\" line" };
   if (Number(faults[1]) > 1) return { ok: false, why: `${faults[1]} faults in the sample of 20, so the batch is read again in full` };
@@ -211,7 +211,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const want = arg("sample");
   if (want) {
     if (!batchNames().includes(want)) { console.error(`no batch "${want}" in ${BATCH_DIR}/`); process.exit(1); }
-    sample(want).forEach((f, i) => {
+    sample(want, Number(arg("count")) || 20).forEach((f, i) => {
       console.log(`${i + 1}. [${f.id}] ${f.topic}, ${f.band}, ${f.text.length} characters, ${wordCount(f.text)} words`);
       console.log(`   ${f.text}`);
       console.log(`   Source: ${f.source.title}, ${f.source.publisher}, ${f.source.url} (article "${f.article.title}", revision ${f.article.revision}; checked ${f.checked})\n`);

@@ -1,0 +1,405 @@
+{
+ "batch": "pages-7",
+ "facts": {
+  "lf-animals-0138": {
+   "text": "839270d27c58adfb39ceda46ddb3b770b341abb081b366c794d8322f3aa99a71",
+   "revision": "1391082691",
+   "article": "79ddf67afa7dd85286ee5fc9bfe858e97a9d359b987f9c7c8b8e9060b7be26d7",
+   "source": "45f9f6eb85b612ae2e945c1fbe93f7ddf9baabe8dd074bc3ce32440b9ad4cf90",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-earth-0109": {
+   "text": "b08e4c87b3e79c947f1e41b4d8bb746345e842265ed6a4fd55214b9c5ea52ff7",
+   "revision": "1391430482",
+   "article": "ce7f1c9a8d0da7243e5c5b4d937f53c2bfa741531d42a28693f61f183f94c558",
+   "source": "cc34f9546b5be5ea8a841608d82354383815ae4a35a5760baf014c52742d433d",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "120",
+     "quote": "high and in places more than 120 metres wide. An underground torrent runs"
+    },
+    {
+     "in": "two",
+     "quote": "the celebrated underground river resurfaces in two picturesque collapsed dolines named Velika and"
+    }
+   ]
+  },
+  "lf-earth-0110": {
+   "text": "2af1ca476d983d84169d0b4e74ba10fb9f8470cb4aef0a78746a5a6dd85088a3",
+   "revision": "1391946906",
+   "article": "d2bd05a8867af93a0784be8435a1d13231fa5c64086206ce5d2b6e81257ee571",
+   "source": "cc34f9546b5be5ea8a841608d82354383815ae4a35a5760baf014c52742d433d",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-earth-0111": {
+   "text": "838f935be4b9cb9f8a80c68c6c0cd3734aafb1158c695c74cc3b9fed2bb9a18b",
+   "revision": "1391430482",
+   "article": "ce7f1c9a8d0da7243e5c5b4d937f53c2bfa741531d42a28693f61f183f94c558",
+   "source": "cc34f9546b5be5ea8a841608d82354383815ae4a35a5760baf014c52742d433d",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "two",
+     "quote": "the celebrated underground river resurfaces in two picturesque collapsed dolines named Velika and"
+    }
+   ]
+  },
+  "lf-earth-0112": {
+   "text": "53aa3614aae3435a4a18f3ae8d6f36f21041e2636bd7def56ecf3e41073b911d",
+   "revision": "1390640602",
+   "article": "59cfeae22553b10207164f16cb4dd04c791c7ef1d640011f253ed3c3db3490ce",
+   "source": "45f9f6eb85b612ae2e945c1fbe93f7ddf9baabe8dd074bc3ce32440b9ad4cf90",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-earth-0113": {
+   "text": "4228b0b0b539b0285cf841b768b63d9d44159b6254fed55d4ba27b2f5f793e7b",
+   "revision": "1391158900",
+   "article": "bacf3070609c51d35a3917c8a8efc9c51b0d04a10bfe7b62b3ccdce227cb18ab",
+   "source": "2941feff495a15673508b906c3f91eb2c62fa4541c8b4215c2708b3e04417927",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-earth-0114": {
+   "text": "c69ec006169b7aef506b9bc48f5ca8593b51c8bb6d4580479e383ced06231010",
+   "revision": "1391424001",
+   "article": "aea8791260d1e2a81192fc120d3e50a6e7c1ae7765b27d802dffe2a528584de2",
+   "source": "2941feff495a15673508b906c3f91eb2c62fa4541c8b4215c2708b3e04417927",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-earth-0115": {
+   "text": "c13cc7523fac310e119a0223ee855eb24e8728a43ff911cfc7f3989c7c2c9235",
+   "revision": "1393218205",
+   "article": "151c05b2237e8615e9fc741d7eff494268bd99482545625fc5405067d55fc57d",
+   "source": "82cfc00c37dfbedc9760338948365efe254ed500db0e5171270b316c6e6523e1",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-earth-0116": {
+   "text": "153cff0ffa93296b19502fd117ad208c9c3fe7ea842b5f20c6e66d936ddfea40",
+   "revision": "1392288780",
+   "article": "a298bf2c3faef7a17788bc3afcbfec77654ca0e03aa0bea8bf92e5db4d344f68",
+   "source": "82cfc00c37dfbedc9760338948365efe254ed500db0e5171270b316c6e6523e1",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-history-0123": {
+   "text": "79e8cfc081c259dd57a11df3eb2c135b6983a7752e61f8fc1608a0a81c93663e",
+   "revision": "1382902319",
+   "article": "c483b71540c80189b3f1f65d94dc6faa6ff5a1a32958d30391404256d469c10d",
+   "source": "a51f10d38cf4455e566542dec5e4e5ba2d88c7cf5f3f68176aaaeed53b27f0a5",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-history-0124": {
+   "text": "88f8c6ac1ad820b0de05dd39c8141a6e9cbe77662427b2e5088645ce67cf211f",
+   "revision": "1389881443",
+   "article": "f2a03e86c8a393e115578045bf77580363527f3714c49083dd95eb1d4174accd",
+   "source": "a51f10d38cf4455e566542dec5e4e5ba2d88c7cf5f3f68176aaaeed53b27f0a5",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1770",
+     "quote": "and in London. \"The Boston Massacre,\" 1770, by Paul Revere, (left). THE BOSTON"
+    },
+    {
+     "in": "200",
+     "quote": "image of the incident. Revere printed 200 copies from his copper-plate engraving and"
+    }
+   ]
+  },
+  "lf-history-0125": {
+   "text": "22de43dada4f1a57e2507f425361e500bc41b0ce6712b33ceef3604035fe9dc9",
+   "revision": "1392597494",
+   "article": "7bd005f500a3d7c3b6299c029280055a4871161bc1acdc93a93eb49b9492ef84",
+   "source": "a51f10d38cf4455e566542dec5e4e5ba2d88c7cf5f3f68176aaaeed53b27f0a5",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1754",
+     "quote": "Woodcut created by Benjamin Franklin in 1754. Library of Congress A tea tax"
+    },
+    {
+     "in": "1774",
+     "quote": "early years. \"Massachusetts Spy,\" July 7, 1774, with \"Join or Die\" snake. Library"
+    }
+   ]
+  },
+  "lf-history-0126": {
+   "text": "b449fdf3ba87b56e7577a819994875f04fb3f410547856a60585f328acf7cd1e",
+   "revision": "1369492347",
+   "article": "d1df7ccbfca4bf5f8c8b20ded76ec4ea1bfc9b092d48857d8a240de058d37d32",
+   "source": "a51f10d38cf4455e566542dec5e4e5ba2d88c7cf5f3f68176aaaeed53b27f0a5",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1775",
+     "quote": "south part of Lexington,\" Amos Doolittle, 1775. From The New York Public Library"
+    }
+   ]
+  },
+  "lf-history-0127": {
+   "text": "59dad75c9b17fe0d5b5862c0e460543ed0245913b0ec5c5d283f7ad362d2c7ef",
+   "revision": "1390759978",
+   "article": "91028b20169435e250df9e0536d1b3b62ce1a677b834008c65daad3314c7662d",
+   "source": "a51f10d38cf4455e566542dec5e4e5ba2d88c7cf5f3f68176aaaeed53b27f0a5",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1765",
+     "quote": "Starting with the Stamp Act in 1765 and for the next ten years,"
+    },
+    {
+     "in": "1766",
+     "quote": "repealed it a year later in 1766. In 1768, British troops arrived in"
+    }
+   ]
+  },
+  "lf-history-0128": {
+   "text": "dcdf3397977adc6da9818c7210c0bc2e0a0a7034064022184d39db7522b62095",
+   "revision": "1391888483",
+   "article": "2a6dff006bd238bc0c120214d9e4aa074dc21b1961dc5f988d97301472c30b11",
+   "source": "434558813491df3ee5d14df7d7072b595f0bc9c297eb48e3ae069be2da6e968a",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-history-0129": {
+   "text": "7e88a194caeea2e2a529d075a61afb9cdb2681d4d68989d0f96a76f2659885c5",
+   "revision": "1391888483",
+   "article": "2a6dff006bd238bc0c120214d9e4aa074dc21b1961dc5f988d97301472c30b11",
+   "source": "434558813491df3ee5d14df7d7072b595f0bc9c297eb48e3ae069be2da6e968a",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-history-0130": {
+   "text": "791bace6cb58a4a64d3a22bfae07ecad5b6989654a8fd0c1876cfdc24b172128",
+   "revision": "1366154769",
+   "article": "2ec94f41d90e4036d90e1552797d43237aab4a2d76d7a6f64797621795d00353",
+   "source": "9a5abaab882e42eae0678582e2b3864753e5c9c4a904d1bcbeafc98170ed93b9",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "3900",
+     "quote": "Neolithic to the Bronze Age (about 3900 to 1600 BCE), dedicated to the"
+    },
+    {
+     "in": "1600",
+     "quote": "the Bronze Age (about 3900 to 1600 BCE), dedicated to the extraction and"
+    }
+   ]
+  },
+  "lf-history-0131": {
+   "text": "7d2966c94784078f3e96ef2639b18f10a1147c378281c65ad55e837465a66c3d",
+   "revision": "1393206992",
+   "article": "4f18b30f420c31d4f354a3b56b0594d54636b84cf433cebcbc5399e0e052cf66",
+   "source": "9a5abaab882e42eae0678582e2b3864753e5c9c4a904d1bcbeafc98170ed93b9",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "500",
+     "quote": "with a floor area of over 500 m 2 that are unknown from"
+    }
+   ]
+  },
+  "lf-history-0132": {
+   "text": "d8513e1094284a50f81e0503928cce45df620992e2793bdbb7630bb000999c38",
+   "revision": "1366154769",
+   "article": "2ec94f41d90e4036d90e1552797d43237aab4a2d76d7a6f64797621795d00353",
+   "source": "9a5abaab882e42eae0678582e2b3864753e5c9c4a904d1bcbeafc98170ed93b9",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-history-0133": {
+   "text": "141a19c0cad687d5ef5fe14462c398037c569c04b14eb712a31a154ab1770f77",
+   "revision": "1388112031",
+   "article": "3706a5b06e4333aabe001af708821f66c8eba854e460cbcdcb8e704cd97f7ed7",
+   "source": "9a5abaab882e42eae0678582e2b3864753e5c9c4a904d1bcbeafc98170ed93b9",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-history-0134": {
+   "text": "e45a1d6c4a6e9915108ff702ce7d5d147f0300bcb4b584750b653754abc73402",
+   "revision": "1392469514",
+   "article": "0e89a4d5ce17c6acb9b1633864aa977f204b3ce59ea7ca2398425a549324dbec",
+   "source": "e0c86780ccfccf8c22b04f90f5ba5cc50b0ce35d8b7b9b5b14a5a5c11351856f",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-history-0135": {
+   "text": "293e0c8b5c00db7c0af95630fc80cc18389eb5d0f45870075a5ae90a8ba876fe",
+   "revision": "1392469514",
+   "article": "0e89a4d5ce17c6acb9b1633864aa977f204b3ce59ea7ca2398425a549324dbec",
+   "source": "e0c86780ccfccf8c22b04f90f5ba5cc50b0ce35d8b7b9b5b14a5a5c11351856f",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "two",
+     "quote": "all parts of the world for two centuries. Criterion (iii): The entire Falun"
+    }
+   ]
+  },
+  "lf-history-0136": {
+   "text": "4ee8d914ecbc6a974f510739bb205ca8ff850e3f2ba30f977d9d02def080343c",
+   "revision": "1388719651",
+   "article": "3e3c82a3d8f61c948ca8396bfe580e37b808806416441009999842c2205fadc7",
+   "source": "e0c86780ccfccf8c22b04f90f5ba5cc50b0ce35d8b7b9b5b14a5a5c11351856f",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-history-0137": {
+   "text": "24fd8c16be9f57641d0fd4c33b5b58f76437374ce838483252123104530b0c4f",
+   "revision": "1392469514",
+   "article": "0e89a4d5ce17c6acb9b1633864aa977f204b3ce59ea7ca2398425a549324dbec",
+   "source": "e0c86780ccfccf8c22b04f90f5ba5cc50b0ce35d8b7b9b5b14a5a5c11351856f",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-history-0138": {
+   "text": "99b9f34a22dcdc65870e3a0e0ecc14a2b6b4f0ab783498a5be76a2b7916c94c2",
+   "revision": "1379961005",
+   "article": "7eb3ff78f1c49e7c69c84f51957233cd7d69ed9ad7c33568fb4e8b64f999656f",
+   "source": "701c8cab64e257877feda2bffddd52defaccbaf45e6af155db1cd62e62330ec8",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-history-0139": {
+   "text": "d593d721fb9b5010c5c4bdf45f78b172bf5860ceb6c6d2e33b940e29b715bbd2",
+   "revision": "1379961005",
+   "article": "7eb3ff78f1c49e7c69c84f51957233cd7d69ed9ad7c33568fb4e8b64f999656f",
+   "source": "701c8cab64e257877feda2bffddd52defaccbaf45e6af155db1cd62e62330ec8",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-history-0140": {
+   "text": "cb7b0f55a992ddc28281c0ca7cbb2a1c680389516ed86766e8610564d3ceda13",
+   "revision": "1379961005",
+   "article": "7eb3ff78f1c49e7c69c84f51957233cd7d69ed9ad7c33568fb4e8b64f999656f",
+   "source": "701c8cab64e257877feda2bffddd52defaccbaf45e6af155db1cd62e62330ec8",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "Two",
+     "quote": "of 1,826.39 hectares that encompasses the two main sites which stand at a"
+    }
+   ]
+  },
+  "lf-history-0141": {
+   "text": "e2546f206921a30be042e871cc7889c99c1a3b35a8f9bcf4f9e4973011732d66",
+   "revision": "1379961005",
+   "article": "7eb3ff78f1c49e7c69c84f51957233cd7d69ed9ad7c33568fb4e8b64f999656f",
+   "source": "701c8cab64e257877feda2bffddd52defaccbaf45e6af155db1cd62e62330ec8",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-history-0142": {
+   "text": "c4e0379e3fad63ca3be9e1759fac0e5960d13e468ea022688dfd69ca29a08520",
+   "revision": "1379961005",
+   "article": "7eb3ff78f1c49e7c69c84f51957233cd7d69ed9ad7c33568fb4e8b64f999656f",
+   "source": "701c8cab64e257877feda2bffddd52defaccbaf45e6af155db1cd62e62330ec8",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-inventions-0081": {
+   "text": "13c5ea5cceb6559c49b081457f84df954930dae14e6f9323f61c24a390af47c2",
+   "revision": "1391888483",
+   "article": "2a6dff006bd238bc0c120214d9e4aa074dc21b1961dc5f988d97301472c30b11",
+   "source": "434558813491df3ee5d14df7d7072b595f0bc9c297eb48e3ae069be2da6e968a",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-inventions-0082": {
+   "text": "ce892baa11d05decfd850dc3c745e72cfb915019c14b1ccd4a3235904f9490c3",
+   "revision": "1391888483",
+   "article": "2a6dff006bd238bc0c120214d9e4aa074dc21b1961dc5f988d97301472c30b11",
+   "source": "434558813491df3ee5d14df7d7072b595f0bc9c297eb48e3ae069be2da6e968a",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-inventions-0083": {
+   "text": "c1eae782bd6215c78fd9d45f89198b7b2aad45b8cb98a0e3de4ba5ecfe07a74f",
+   "revision": "1391888483",
+   "article": "2a6dff006bd238bc0c120214d9e4aa074dc21b1961dc5f988d97301472c30b11",
+   "source": "434558813491df3ee5d14df7d7072b595f0bc9c297eb48e3ae069be2da6e968a",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-oceans-0076": {
+   "text": "5fb4295866ebbd2675e3f07e15b09e47b3e54e6a60c03a1a531d16cd98a79889",
+   "revision": "1391082691",
+   "article": "79ddf67afa7dd85286ee5fc9bfe858e97a9d359b987f9c7c8b8e9060b7be26d7",
+   "source": "45f9f6eb85b612ae2e945c1fbe93f7ddf9baabe8dd074bc3ce32440b9ad4cf90",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-physics-0027": {
+   "text": "265b153d2e3b8c28f21bd751cf51a86faad60cc6aeb7b418d76a7397c8df2d5a",
+   "revision": "1391200950",
+   "article": "0b14de2b64a941e45c890cfd4c7488821adadb6814807b081fa8ef8a526f1f7e",
+   "source": "82cfc00c37dfbedc9760338948365efe254ed500db0e5171270b316c6e6523e1",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "14",
+     "quote": "down on your head is about 14 ½ pounds (6.6 kilograms) per square"
+    }
+   ]
+  },
+  "lf-physics-0028": {
+   "text": "050952e571af71c80af94aca6373310de02f63602ec72b89475fb4c066150061",
+   "revision": "1377175610",
+   "article": "c3ba8001d97778f1342f211daeba92f1e85de74dfd09adb3322b940afa66cc35",
+   "source": "82cfc00c37dfbedc9760338948365efe254ed500db0e5171270b316c6e6523e1",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-physics-0029": {
+   "text": "7aa74977bc2839ece70b8dfec8b9fc3201fdee9f43b2e4cd1cd82b9efc14ada5",
+   "revision": "1391582550",
+   "article": "a4076edcc55f73d242b4451ab9479f5fdcef0318ce5c89d8bd4c986a048488aa",
+   "source": "36a8f837de594a821ef45b6bdf92f04c049d2af63a1fa055f9c2868f3b42d29c",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-physics-0030": {
+   "text": "5bb2a194ecce637707f5985c26527cf77a747b8d9504e1c4ba493b12b72c0d26",
+   "revision": "1328290485",
+   "article": "a1c2b61625bdf93b22c4ab354b6f58b3c32d60c3a9d936aa9ff8dd976fda8fc9",
+   "source": "36a8f837de594a821ef45b6bdf92f04c049d2af63a1fa055f9c2868f3b42d29c",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-physics-0031": {
+   "text": "b6d6a9d8b4dc4416fc19b2454ddc2e12a42431046e9d21b604004fa78be79599",
+   "revision": "1393080975",
+   "article": "9d97b9dd58415223da2e33b25aaa26e8b5aa3490fa6f59275920d7cce410a332",
+   "source": "36a8f837de594a821ef45b6bdf92f04c049d2af63a1fa055f9c2868f3b42d29c",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "10 degrees Celsius",
+     "quote": "surface temperature by as much as 10° Celsius. The Landsat 7 satellite image"
+    }
+   ]
+  },
+  "lf-physics-0032": {
+   "text": "543703868e5d178375a19345380ce4a2729c87abc2f018ec78a1b2d6bd481b09",
+   "revision": "1389756917",
+   "article": "52d952d5dbc7ba08a019dd024492bfe163db3e951fb65f0b1eca0d00a77144d4",
+   "source": "36a8f837de594a821ef45b6bdf92f04c049d2af63a1fa055f9c2868f3b42d29c",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-space-0107": {
+   "text": "4abea6698c3b5b54289a080ead589a72e46bacba1470323b2f0f0a7fa3db7a0e",
+   "revision": "1390221677",
+   "article": "477920fa38c15578847a7be99f059d4d3af148473692eb98ed37e5e70bac795e",
+   "source": "36a8f837de594a821ef45b6bdf92f04c049d2af63a1fa055f9c2868f3b42d29c",
+   "shared8": 0,
+   "numbers": []
+  }
+ }
+}

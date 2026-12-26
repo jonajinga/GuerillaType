@@ -1,0 +1,567 @@
+{
+ "batch": "pages-2",
+ "facts": {
+  "lf-animals-0123": {
+   "text": "cef71d09777109551083fe833845cbe0f13f1ab97bce0917c302ea3278ee9c32",
+   "revision": "1386404214",
+   "article": "ab30dc7af5d114e56cb501f9086bf33d725a02a3fd36bf9ecb6829ab0b545d3c",
+   "source": "7a8a5acfd8d0753581fe341f4797bf2e6f0b1913d2790668a9084a13e37bc260",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0124": {
+   "text": "37257a4221ffdbd80bb3f07f2560b284ad8d2df7a713767b71c35fbf565d51a9",
+   "revision": "1391417677",
+   "article": "124fed0067be6e9335fc35d0699e5a20655b7cc70a76a11246c6c6ac26282155",
+   "source": "8e97157e2840b9d647b79820b526a9fa393816e6613f88bd3a0e358345c7da5f",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-chemistry-0003": {
+   "text": "b1d603e153f0cf2582df6d187b671a434a5277facb0e1245b710e13ad9d37a88",
+   "revision": "1388836506",
+   "article": "872016f42b7e8013d821a36da2bcbc53acb91de2220c55ef7f713dd47f384725",
+   "source": "d65ac8279449d89cc7d8755563c13149f67d25387a4a891b7f7e771b981093f8",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "10.6",
+     "quote": "than normal water. \"Heavy ice\" is 10.6 percent denser than normal water because"
+    }
+   ]
+  },
+  "lf-chemistry-0004": {
+   "text": "7ec6a99197b1270c47b5a18868f422cbe772cd01be5458912f1f377e807d8d7f",
+   "revision": "1392273063",
+   "article": "dbb6263ce6e2e233f04224c7f351e3d584cb4549bacc84d1bb73725c05b3b11c",
+   "source": "99b2c94e11d397f148c64fcb5787182ab0a03a01847ab77fb142ff6ed6dbe6d8",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "0",
+     "quote": "water is. The range goes from 0 to 14, with 7 being neutral."
+    },
+    {
+     "in": "14",
+     "quote": "The range goes from 0 to 14, with 7 being neutral. pHs of"
+    },
+    {
+     "in": "7",
+     "quote": "goes from 0 to 14, with 7 being neutral. pHs of less than"
+    },
+    {
+     "in": "5",
+     "quote": "water. Water with a pH of five is ten times more acidic than"
+    },
+    {
+     "in": "6",
+     "quote": "than water having a pH of six. Importance of pH The pH of"
+    },
+    {
+     "in": "ten",
+     "quote": "with a pH of five is ten times more acidic than water having"
+    }
+   ]
+  },
+  "lf-chemistry-0006": {
+   "text": "254b1a364f1363d1208f721f1cca72f3d70511c6c08d21da240088dd2d1148c0",
+   "revision": "1388592384",
+   "article": "8f9c28056af2f30a4718529763a9b9a8bd6d4c5fd359b7e89dd17b5553aba2f5",
+   "source": "99b2c94e11d397f148c64fcb5787182ab0a03a01847ab77fb142ff6ed6dbe6d8",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-chemistry-0007": {
+   "text": "39bcd45d762b48b86d42c360462ca400dd90c72ea6a7b31140020567505cbf66",
+   "revision": "1359563466",
+   "article": "b5124752fb1d488bbfb9b34638250092c622071fee8d48accbd3e3ef2da2af63",
+   "source": "99b2c94e11d397f148c64fcb5787182ab0a03a01847ab77fb142ff6ed6dbe6d8",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "two",
+     "quote": "end of the probe there are two electrodes that measure voltage. One electrode"
+    }
+   ]
+  },
+  "lf-chemistry-0008": {
+   "text": "7e0f73cc3e4432843367ea887236d7eb6ed4d90b6099df6beb80a8de19d0730b",
+   "revision": "1393105901",
+   "article": "2625d331733d4de98335f25197f547720c5062ff6ac59ddd90f8b1357772998c",
+   "source": "99b2c94e11d397f148c64fcb5787182ab0a03a01847ab77fb142ff6ed6dbe6d8",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "2",
+     "quote": "mine can have a pH of 2, which is very acidic andcan lead"
+    },
+    {
+     "in": "100,000",
+     "quote": "scale, this mine-drainage water would be 100,000 times more acidic than neutral water"
+    },
+    {
+     "in": "ten",
+     "quote": "with a pH of five is ten times more acidic than water having"
+    }
+   ]
+  },
+  "lf-chemistry-0009": {
+   "text": "5d2c249903441632456c6db06c0d7734edfe91ef5b1bffcc7252ccea1e914879",
+   "revision": "1389876124",
+   "article": "ab10e5273e2b7b04728d40979e91d9d6cd67957e4df35852cd90799a1176a7e0",
+   "source": "9408bc1542344e6d45b044379f9882137935f4546c1e5785d619ee0b9f470780",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-chemistry-0010": {
+   "text": "6adc8666a7d8fc6b1d805a5c84caa74e91634966b40ddf1b49dfc1653978e6a0",
+   "revision": "1389876124",
+   "article": "ab10e5273e2b7b04728d40979e91d9d6cd67957e4df35852cd90799a1176a7e0",
+   "source": "9408bc1542344e6d45b044379f9882137935f4546c1e5785d619ee0b9f470780",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-chemistry-0011": {
+   "text": "8b98099c9c899004b0b0fc4f4d2c296a4b70b16a775872cc73caab2c26c6b4af",
+   "revision": "1391171686",
+   "article": "412147fe9175d52d4cfc811c88afb76d55ea1f78901ae5af2c64bb53e58e6641",
+   "source": "9408bc1542344e6d45b044379f9882137935f4546c1e5785d619ee0b9f470780",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-chemistry-0012": {
+   "text": "3779197d56533cfd5b400b122145fd97f72d4d31adb99f9f3a0473661d9902e8",
+   "revision": "1391417525",
+   "article": "dad89fcbd1aebe36db020ff003ffd5991bcc15401a6a0e309d7269fcc88613e3",
+   "source": "9408bc1542344e6d45b044379f9882137935f4546c1e5785d619ee0b9f470780",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-chemistry-0013": {
+   "text": "213e4f0b9aa44e91c2d44175b89cf1445408a0f4c0c2a8e88e3aa5a3be63c8e3",
+   "revision": "1389876124",
+   "article": "ab10e5273e2b7b04728d40979e91d9d6cd67957e4df35852cd90799a1176a7e0",
+   "source": "9408bc1542344e6d45b044379f9882137935f4546c1e5785d619ee0b9f470780",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "60",
+     "quote": "classification of waters are: 0 to 60 mg/L (milligrams per liter) as calcium"
+    },
+    {
+     "in": "61",
+     "quote": "calcium carbonate is classified as soft; 61 to 120 mg/L as moderately hard;"
+    },
+    {
+     "in": "120",
+     "quote": "is classified as soft; 61 to 120 mg/L as moderately hard; 121 to"
+    },
+    {
+     "in": "121",
+     "quote": "to 120 mg/L as moderately hard; 121 to 180 mg/L as hard; and"
+    },
+    {
+     "in": "180",
+     "quote": "mg/L as moderately hard; 121 to 180 mg/L as hard; and more than"
+    },
+    {
+     "in": "180",
+     "quote": "mg/L as moderately hard; 121 to 180 mg/L as hard; and more than"
+    }
+   ]
+  },
+  "lf-earth-0074": {
+   "text": "c74f1803a9fd3eb782bb0cf6b179ab70a9928a8d236cd9d61dd811a3fbe3e841",
+   "revision": "1386404214",
+   "article": "ab30dc7af5d114e56cb501f9086bf33d725a02a3fd36bf9ecb6829ab0b545d3c",
+   "source": "7a8a5acfd8d0753581fe341f4797bf2e6f0b1913d2790668a9084a13e37bc260",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "three",
+     "quote": "natural phenomenon on account of the three-part ‘conveyor system’ which has produced the"
+    }
+   ]
+  },
+  "lf-earth-0075": {
+   "text": "ce6cbb03612942e345187330c0e491c63785b3102a689586d2832947cadeb722",
+   "revision": "1390458797",
+   "article": "3397a58e5b3253fa31ee5b374e270f9c6493faeac58405e9bdfb229a613b2146",
+   "source": "7a8a5acfd8d0753581fe341f4797bf2e6f0b1913d2790668a9084a13e37bc260",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "two",
+     "quote": "hectares, the site is composed of two dune systems, an ancient semi-consolidated one"
+    }
+   ]
+  },
+  "lf-earth-0076": {
+   "text": "142ffd6602f6c82de2a9f8f6b6895215fd8dab156a8e22cc2605aac8bd36c71c",
+   "revision": "1391417677",
+   "article": "124fed0067be6e9335fc35d0699e5a20655b7cc70a76a11246c6c6ac26282155",
+   "source": "8e97157e2840b9d647b79820b526a9fa393816e6613f88bd3a0e358345c7da5f",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-earth-0077": {
+   "text": "3d77cb767622f4b423f1fdb4fd6283ab39758d755833a8e027a68bf815c97c61",
+   "revision": "1391576262",
+   "article": "5ce4832323cd8fe547990928ec39b6cc80489de358de38d1b6862384effd09e2",
+   "source": "6d9cd9e13fbeb7f6b644d3c2e32ef1e64b2b69dbe3519502fd3184bb8aae880d",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-geography-0007": {
+   "text": "767ee11b7860c01bf552d4e7e335b5b17528d9ffd7147481a2760e1973537a70",
+   "revision": "1386404214",
+   "article": "ab30dc7af5d114e56cb501f9086bf33d725a02a3fd36bf9ecb6829ab0b545d3c",
+   "source": "7a8a5acfd8d0753581fe341f4797bf2e6f0b1913d2790668a9084a13e37bc260",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-geography-0008": {
+   "text": "eae7d8a8a26636fa1535ae82b8412aa82e472c5646bf9dc72941f5621e70f774",
+   "revision": "1391417677",
+   "article": "124fed0067be6e9335fc35d0699e5a20655b7cc70a76a11246c6c6ac26282155",
+   "source": "8e97157e2840b9d647b79820b526a9fa393816e6613f88bd3a0e358345c7da5f",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-geography-0009": {
+   "text": "adf97fc32dae374a185d825d12ed67d04f46d033da12f73e9bdbb779b7115e2d",
+   "revision": "1367738756",
+   "article": "8fd69d4deabb524688d773bfbf32da7d45f7910bee693f05bd9423de7a32ead1",
+   "source": "8e97157e2840b9d647b79820b526a9fa393816e6613f88bd3a0e358345c7da5f",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "three",
+     "quote": "or significant water abstraction and the three riparian states have established a protocol"
+    }
+   ]
+  },
+  "lf-history-0096": {
+   "text": "243de426a717b5bed896bb6581d458f0c460cc7f1e23f60b27581fc51c225fcc",
+   "revision": "1390671703",
+   "article": "2f3d476288f7d264775ced58c395e5dd88223d567fed875b958873d02fe887ed",
+   "source": "d5e6727d257704def9c2eb366818abb7c033196c15b042346c545d3220783482",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-history-0097": {
+   "text": "b51eb9589c9e2708ad828eef2e68974069fe9a853254ef40ccd5304ff3c71983",
+   "revision": "1393046547",
+   "article": "b1d06f5ada08a1e1487c5ffb765f05c8d3595427750741500d765dbaa2515aa7",
+   "source": "d5e6727d257704def9c2eb366818abb7c033196c15b042346c545d3220783482",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-history-0098": {
+   "text": "24c9f00021f38d9ccd15d1a05d91400c769734241305d86c333ffec27348ec14",
+   "revision": "1391561955",
+   "article": "30ec7833728a446e148ecc228382e52e783aeac6a0e1cb4be87df8f7893692a7",
+   "source": "09f4b05543acb8bc3e7ff00d8e29972cb6f32ffdfca7eee15438a55cd0d2786a",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "250",
+     "quote": "relatively brief period of time between 250 and 200 BC, during a late"
+    },
+    {
+     "in": "200",
+     "quote": "period of time between 250 and 200 BC, during a late phase of"
+    }
+   ]
+  },
+  "lf-history-0099": {
+   "text": "8a29f00cd9c8e9c0848d3d3625c310391eb64c64d988a0ae033adaa924c0425a",
+   "revision": "1389849374",
+   "article": "f5a0f126c90c8cf4c524b951ef271fd89cd037cf8c6e487cdf5c7ffcfacedd75",
+   "source": "a607370652c19c191f88a90e813f58f8d14f70f8171b786294177cb9f53fb377",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-history-0100": {
+   "text": "a6dad474ab3fd159f48d65b0824e0b1076cc1d200cac1c86ddc2acd478190fd4",
+   "revision": "1391771421",
+   "article": "743348a977e2160e2c9e0c70ba835d39dbf2a1b8a65079a966f9c8e5d62a097d",
+   "source": "a607370652c19c191f88a90e813f58f8d14f70f8171b786294177cb9f53fb377",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "15",
+     "quote": "“place of gods”), which is about 15 m high by 25 m wide,"
+    },
+    {
+     "in": "25",
+     "quote": "is about 15 m high by 25 m wide, was created on the"
+    }
+   ]
+  },
+  "lf-history-0101": {
+   "text": "797e7abccea98000e8dbd31fb22ecedab7f21163dbf6e1ca7227d24280a5c6ce",
+   "revision": "1392534532",
+   "article": "2d9fbfcad490eb653665a6f1d91574685710075394fd9a117783957f5dbd5e13",
+   "source": "0a7ae73d9f17010c9ed3093cf86fda698f443e5c0888f83b5a1386f267e9954e",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "3,300",
+     "quote": "of the Shang Dynasty of China 3,300 years ago and the splendid Yin-Shang"
+    },
+    {
+     "in": "255",
+     "quote": "lasting and stable capital. It spanned 255 years with 12 kings and 8"
+    },
+    {
+     "in": "12",
+     "quote": "capital. It spanned 255 years with 12 kings and 8 generations and created"
+    }
+   ]
+  },
+  "lf-history-0102": {
+   "text": "6fa271b7cf5dfd2c556c0fdd940acf1ce9fc6dca633bdf14a12b302478f90fd5",
+   "revision": "1389750848",
+   "article": "1ff2dd711cbbd73c935f56693112b58b15ec314352e6e4c53b5ceab93f46ce08",
+   "source": "0a7ae73d9f17010c9ed3093cf86fda698f443e5c0888f83b5a1386f267e9954e",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1300",
+     "quote": "city of the late Shang Dynasty (1300 - 1046 BC). It testifies to"
+    },
+    {
+     "in": "1046",
+     "quote": "the late Shang Dynasty (1300 - 1046 BC). It testifies to the golden"
+    }
+   ]
+  },
+  "lf-inventions-0063": {
+   "text": "de24ddb566d72a21d88dd91791c017c368ad3d1fb9caffaa6320496d6c1ebb08",
+   "revision": "1393046547",
+   "article": "b1d06f5ada08a1e1487c5ffb765f05c8d3595427750741500d765dbaa2515aa7",
+   "source": "d5e6727d257704def9c2eb366818abb7c033196c15b042346c545d3220783482",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-language-0001": {
+   "text": "8ccf10e0d6cde377fd8e04a8bc3fe1bcc79a3a83a36e780e9114370a4756004c",
+   "revision": "1391771421",
+   "article": "743348a977e2160e2c9e0c70ba835d39dbf2a1b8a65079a966f9c8e5d62a097d",
+   "source": "a607370652c19c191f88a90e813f58f8d14f70f8171b786294177cb9f53fb377",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "521",
+     "quote": "orders of King Darius I in 521 BC. Much of it celebrates his"
+    },
+    {
+     "in": "three",
+     "quote": "throne. The inscription was written in three different cuneiform script languages: Old Persian,"
+    }
+   ]
+  },
+  "lf-language-0002": {
+   "text": "a90833a63ebd86938d1ef3de78a69b7e547394619f18b055a7ae29f3185b58b2",
+   "revision": "1391771421",
+   "article": "743348a977e2160e2c9e0c70ba835d39dbf2a1b8a65079a966f9c8e5d62a097d",
+   "source": "a607370652c19c191f88a90e813f58f8d14f70f8171b786294177cb9f53fb377",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "three",
+     "quote": "of the same text written in three different languages, was the first cuneiform"
+    }
+   ]
+  },
+  "lf-language-0003": {
+   "text": "8d130a8ce566d33a4a57d1a8d7e29d13cfb5cee3a590bace244fa5e4a4d2636a",
+   "revision": "1389951702",
+   "article": "d88fce9fd66b8668eb417c15bf027a251938f540a03b86573ab58690c32f85ff",
+   "source": "a607370652c19c191f88a90e813f58f8d14f70f8171b786294177cb9f53fb377",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-language-0004": {
+   "text": "dc40b23adad4895731d47fd5ab654ce5d694f86e4e8e528d6579f4f3d25c63a5",
+   "revision": "1385830289",
+   "article": "9d53576e966f69425e5d89ebd9857813a1c2648aa33af7f3a9925b5404c821da",
+   "source": "0a7ae73d9f17010c9ed3093cf86fda698f443e5c0888f83b5a1386f267e9954e",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "3,300",
+     "quote": "of the Shang Dynasty of China 3,300 years ago and the splendid Yin-Shang"
+    }
+   ]
+  },
+  "lf-language-0005": {
+   "text": "2d1e71135771d8d1b85c469ec5fadf84e48499edd67a9848d72a402ab53a7df6",
+   "revision": "1387651602",
+   "article": "eea38d773a017ac7b51bb094b3a30d3852ea334af65f1fae24bce0ee311efd9e",
+   "source": "0a7ae73d9f17010c9ed3093cf86fda698f443e5c0888f83b5a1386f267e9954e",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-numbers-0001": {
+   "text": "a15c3d6a45bd4c3053ded596a0fc3519ee818eb09e1af3f9e154811678a5ebaf",
+   "revision": "1391561955",
+   "article": "30ec7833728a446e148ecc228382e52e783aeac6a0e1cb4be87df8f7893692a7",
+   "source": "09f4b05543acb8bc3e7ff00d8e29972cb6f32ffdfca7eee15438a55cd0d2786a",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "13",
+     "quote": "and Administrative Centre, a line of 13 cuboidal towers stretching along the ridge"
+    },
+    {
+     "in": "two",
+     "quote": "the year with a precision of 1-2 days. The solar observatory at Chankillo"
+    }
+   ]
+  },
+  "lf-numbers-0002": {
+   "text": "ced0ebba2d860bd417b868dc1d26ab45735fe1dca825a7dace4ce671c609df13",
+   "revision": "1391561955",
+   "article": "30ec7833728a446e148ecc228382e52e783aeac6a0e1cb4be87df8f7893692a7",
+   "source": "09f4b05543acb8bc3e7ff00d8e29972cb6f32ffdfca7eee15438a55cd0d2786a",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "13",
+     "quote": "and Administrative Centre, a line of 13 cuboidal towers stretching along the ridge"
+    },
+    {
+     "in": "two",
+     "quote": "setting arcs as viewed, respectively, from two distinct observation points, one of which"
+    }
+   ]
+  },
+  "lf-numbers-0003": {
+   "text": "69b8708a496c29c126beabb8f9ccc41b8fbda13dc45d875f454a77c27562364f",
+   "revision": "1391561955",
+   "article": "30ec7833728a446e148ecc228382e52e783aeac6a0e1cb4be87df8f7893692a7",
+   "source": "09f4b05543acb8bc3e7ff00d8e29972cb6f32ffdfca7eee15438a55cd0d2786a",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "13",
+     "quote": "Cerro Mucho Malo that complements the Thirteen Towers as a natural marker. The"
+    }
+   ]
+  },
+  "lf-physics-0006": {
+   "text": "7cb853aa91704f73999a84e403d8a48f9d64b9ba94eacad138788d44d86391f8",
+   "revision": "1384363413",
+   "article": "5ea6d4f88624621d5d48f91bf09154b7fc6089bec9641dc468a305ab5544566a",
+   "source": "6d9cd9e13fbeb7f6b644d3c2e32ef1e64b2b69dbe3519502fd3184bb8aae880d",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-physics-0007": {
+   "text": "a6b7188e0e7b915952d2e88fa801b78868b3f780a345d992a5565e894c990a04",
+   "revision": "1376190016",
+   "article": "bb53b0346a3e8f2f2bad24c591fef2714ee1bf710b782fa327b2f14c10b5b9a8",
+   "source": "6d9cd9e13fbeb7f6b644d3c2e32ef1e64b2b69dbe3519502fd3184bb8aae880d",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-physics-0008": {
+   "text": "400f1df8093d466932a5b3dd4da17f9489eaaf7b3daa86fc040b232209e295d7",
+   "revision": "1390469218",
+   "article": "db816e9f36cf367a80b984340b473c2ba4b4761d4e042e76052ffc8a665e8ab7",
+   "source": "6d9cd9e13fbeb7f6b644d3c2e32ef1e64b2b69dbe3519502fd3184bb8aae880d",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "3,000 degrees Celsius",
+     "quote": "If the Sun's surface were cooler—say 3,000°C—it would look reddish, like the star"
+    },
+    {
+     "in": "12,000",
+     "quote": "Betelgeuse. If the Sun were hotter—say, 12,000°C—it would look blue, like the star"
+    }
+   ]
+  },
+  "lf-physics-0009": {
+   "text": "dd0ab90ffccb968bf37c8e025dad8972636b02ede748540f9a436da474079367",
+   "revision": "1358424640",
+   "article": "23509f98d9fff51dc898e7a92798e82857cf47ea95dd73cb7d0496259bc1c40f",
+   "source": "6d9cd9e13fbeb7f6b644d3c2e32ef1e64b2b69dbe3519502fd3184bb8aae880d",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-physics-0010": {
+   "text": "4ca82c05d0382eb9c17baeb76a10c23b7fbb8365556e526983098d0f86fefc4f",
+   "revision": "1390796643",
+   "article": "cd978a0513c360a2d1acebaed47047bfda848dda3b3ef5d8d40d05884afc1e02",
+   "source": "d65ac8279449d89cc7d8755563c13149f67d25387a4a891b7f7e771b981093f8",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "90",
+     "quote": "teaThe density of ice is about 90 percent that of water, but that"
+    }
+   ]
+  },
+  "lf-physics-0011": {
+   "text": "432a04a64eeff56c227f33b59bbc7f83e892992a4572b656e273f6d7261cb5b2",
+   "revision": "1390426803",
+   "article": "ce6c569f78c7c927d78852762cb24d67dcf134d170ba670702c779ee6ac8694f",
+   "source": "d65ac8279449d89cc7d8755563c13149f67d25387a4a891b7f7e771b981093f8",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "4 degrees Celsius",
+     "quote": "little less), at 0.9998395 g/ml at 4.0° Celsius (39.2° Fahrenheit). The rounded value"
+    }
+   ]
+  },
+  "lf-physics-0012": {
+   "text": "ffcb30a6e9749f37a17e1d4e03c8a96877a14572419f433e48fd5dbd5b0dbd45",
+   "revision": "1391912707",
+   "article": "6a243aed0f8c4297c90f76315480c2e0bc67605309390993a56088496b5f29d6",
+   "source": "d65ac8279449d89cc7d8755563c13149f67d25387a4a891b7f7e771b981093f8",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-physics-0013": {
+   "text": "546f9be0aa83629aa4638dd9d8b65cc2d76531509931b6c106b47e2d977042ab",
+   "revision": "1390660295",
+   "article": "4cdbbb419526733c6734c3a814c3fcff6a9ae0dce179486271d97785e25d233d",
+   "source": "d65ac8279449d89cc7d8755563c13149f67d25387a4a891b7f7e771b981093f8",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-space-0092": {
+   "text": "f0bd17b73be5ac29e17e666d87629777c381a541dfe423d5d80c10efdaabdaa0",
+   "revision": "1393046547",
+   "article": "b1d06f5ada08a1e1487c5ffb765f05c8d3595427750741500d765dbaa2515aa7",
+   "source": "d5e6727d257704def9c2eb366818abb7c033196c15b042346c545d3220783482",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "20",
+     "quote": "It includes a set of some 20 main fixed instruments. They are monumental"
+    }
+   ]
+  },
+  "lf-space-0093": {
+   "text": "c7ece77504313b14d7ef9700ecf1be0e85b76a7f30e466354b00e0ad3ffa23b3",
+   "revision": "1321458083",
+   "article": "c3fa14a3876178989bf1cc3d4f5b1b301abf08edeb3da630a3c8ab9a436ed6b2",
+   "source": "d5e6727d257704def9c2eb366818abb7c033196c15b042346c545d3220783482",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-space-0094": {
+   "text": "574071e12b620c661a4c81f9d3d47eaa1b68ba76d166a63dbe3bb02d4176a8c9",
+   "revision": "1387240199",
+   "article": "2f24f74b66537bc5f7d1263ed69e004ec3c47b36e83c92b45e80bfbf3e5a0d5b",
+   "source": "09f4b05543acb8bc3e7ff00d8e29972cb6f32ffdfca7eee15438a55cd0d2786a",
+   "shared8": 0,
+   "numbers": []
+  }
+ }
+}

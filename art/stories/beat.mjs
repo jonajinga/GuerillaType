@@ -16,7 +16,7 @@
 import { room, TUNE } from "./music-room.mjs";
 import { STEP, upAt, written } from "./music-staff.mjs";
 const { r1, v, p, l, o, el, rect, g, k, T, FLOORS, S, head } = room("pu");
-const { LINES, CLEF, TONE, HEAD, NOTE } = written({ r1, v, p, l, o, g });
+const { LINES, CLEF, TONE, HEAD, NOTE, SIGN, BARLINE, TUNEROWS } = written({ r1, v, p, l, o, g });
 
 /* ---------- The drum ---------- */
 const DRUM = g("translate(612 500) scale(.78)", `${el("tabled", 0, 104, 122, 20, ' opacity=".6"')}${p("blued", "M-104-58V78C-104 112 104 112 104 78V-58Z")}${p("blue", "M-104-58V72C-104 98 60 106 60 72V-58Z")}${l("linen", 6, "M-104-46L-60 92L-12-30L36 96L80-40L104 60")}${el("hole", 0, -56, 110, 34)}${el("skin", 0, -60, 102, 27)}${l("hole", 10, "M-106 76C-104 112 104 112 106 76")}`);
@@ -31,8 +31,6 @@ const MARK = (x, y, n, s = 1) => { const at = ((n - 1) % 4) + 1, one = (c, r) =>
 const FIX = (x, y, n, s = 1) => o("red", x, y, r1([BIG, LOW, MID, LOW][(n - 1) % 4] * s));
 const NUM = (x, y, n, z = 30) => T(x, y, z, String(((n - 1) % 4) + 1));
 const H = 13, Y = 214, MY = 290;
-const SIGN = (x, y0, h, c = "ink") => `<path fill="none" stroke="${v(c)}" stroke-width="${r1(h * 0.62)}" stroke-linecap="round" d="M${r1(x + h * 1.35)} ${r1(y0 - 5.35 * h)}A${r1(h * 1.75)} ${r1(h * 1.9)} 0 1 0 ${r1(x + h * 1.35)} ${r1(y0 - 2.65 * h)}"/>`;
-const BARLINE = (x, y0, h, w = 4) => l("ink", w, `M${r1(x)} ${y0 - 8 * h}V${y0}`);
 
 const MARKS = k("marks", [0, 1, 2, 3].map((i) => MARK(440 + i * 126, 196, i + 1, 1.6)).join(""));
 const TWOS = k("two", `${[0, 4].map((a) => rect("paperd", 366 + (a / 4) * 268, 130, 258, 132, 16)).join("")}${[...Array(8)].map((_, i) => o("red", 405 + i * 65.5, 196, i % 4 ? 10 : 22)).join("")}`);
@@ -51,18 +49,7 @@ const RESTS = (x, y, s) => g(`translate(${x} ${y}) scale(${s})`, p("ink", "M-6-3
 const REST = k("rest", `${LINES(Y, H, 3, 364, 894)}${CLEF(392, Y, H)}${NOTE(VX(0), "A4", Y, H, 1)}${RESTS(VX(1), Y - 4 * H, 1.15)}${NOTE(VX(2), "F4", Y, H, 1)}${NOTE(VX(3), "A4", Y, H, 1)}${[0, 1, 2, 3].map((i) => FIX(VX(i), MY, i + 1)).join("")}${k("more", l("red", 4, `M${VX(1) - 24} ${MY + 38}H${VX(1) + 24}`))}`);
 
 /* The whole tune, on three staffs that end at a bar. */
-const h2 = 7, BREAKS = [[0, 10, 99, 41, 470, 0], [10, 24, 249, 33, 440, 14], [24, 32, 347, 42, 440, 0]];
-const beats = []; { let t = 3; for (const [, d] of TUNE) { beats.push(t); t += d; } beats.push(t); }       // the first note is on beat 3
-const WHOLE = k("whole", BREAKS.map(([a, b2, y0, gap, x0, pad], row) => {
-  const barsTo = (i) => Math.floor((beats[i] - 1) / 4) - Math.floor((beats[a] - 1) / 4), X = (i) => x0 + (beats[i] - beats[a]) * gap + barsTo(i) * pad; let out = LINES(y0, h2, 2, 364, 894) + CLEF(386, y0, h2) + (row ? "" : SIGN(422, y0, h2));
-  for (let i = a; i < b2; i++) {
-    const [n, d] = TUNE[i], ny = y0 - STEP(n) * h2, last = i === b2 - 1;
-    if (d === 0.5) { out += TONE(n, y0, h2, l("ink", 2, `M${r1(X(i) - h2 * 1.12)} ${r1(ny + 2)}V${y0 + 10}`) + HEAD(X(i), ny, h2, "ink")); if (TUNE[i - 1][1] !== 0.5) out += l("ink", 5, `M${r1(X(i) - h2 * 1.12)} ${y0 + 10}H${r1(X(i + 3) - h2 * 1.12)}`); }
-    else out += NOTE(X(i), n, y0, h2, upAt(i), "ink", d === 2 ? "half" : "quarter");
-    if ((beats[i + 1] - 1) % 4 === 0 && !last) out += BARLINE(X(i + 1) - 17, y0, h2, 2.5);
-  }
-  const end = 892; return out + (row < 2 ? BARLINE(end, y0, h2, 2.5) : l("ink", 2.5, `M${end - 10} ${y0 - 8 * h2}V${y0}`) + l("ink", 7, `M${end - 1} ${y0 - 8 * h2 + 2}V${y0 - 2}`));
-}).join("") + [...Array(12)].map((_, i) => FIX(388 + i * 41, 134, i + 1, 0.62)).join("") + k("names", [...Array(12)].map((_, i) => T(388 + i * 41, 167, 21, String((i % 4) + 1))).join("")));
+const WHOLE = k("whole", TUNEROWS(7, [[0, 10, 99, 41, 470, 0], [10, 24, 249, 33, 440, 14], [24, 32, 347, 42, 440, 0]]).join("") + [...Array(12)].map((_, i) => FIX(388 + i * 41, 134, i + 1, 0.62)).join("") + k("names", [...Array(12)].map((_, i) => T(388 + i * 41, 167, 21, String((i % 4) + 1))).join("")));
 
 export const svg = `<svg class="pu-pic" viewBox="0 0 1260 630" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
 ${FLOORS}${SHEET}${MARKS}${TWOS}${OPENS}${VALUES}${SIGNS}${ROWS}${REST}${WHOLE}${DRUM}${STICKS}</svg>`;

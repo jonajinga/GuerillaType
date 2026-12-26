@@ -358,10 +358,13 @@ if (!BASE) {
       await p.route(`${BASE}/u/BraveHeron`, (r) => r.fulfill({ status: 200, headers: { "content-type": "text/html; charset=utf-8" }, body: html }));
       await p.goto(`${BASE}/u/BraveHeron`, { waitUntil: "load" });
       await p.waitForSelector("#u-card:not([hidden])", { timeout: 10000 }).catch(() => {});
+      await p.waitForSelector("[data-u-body] svg", { timeout: 5000 }).catch(() => {});
       await p.waitForTimeout(300);
       const r = await p.evaluate(() => {
-        const el = document.getElementById("u-disc");
-        if (!el || !el.getClientRects().length) return { none: true };
+        /* The round picture, or the whole body that stands in its place (social/body-stand.js). */
+        const disc = document.getElementById("u-disc"), body = document.querySelector("[data-u-body]");
+        const el = disc && disc.getClientRects().length ? disc : body && body.getClientRects().length && body.querySelector("svg") ? body : null;
+        if (!el) return { none: true };
         const tag = document.querySelector("#u-handle .rank-tag svg");
         return { patch: !!el.querySelector(".disc__patch"), tag: !!tag && tag.getClientRects().length > 0, gear: !!el.querySelector("[data-gear]") };
       });

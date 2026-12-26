@@ -139,6 +139,7 @@ export const DEFAULTS = {
   "pref-plainKeyboard": false,
   "pref-handGuide": "lessons",
   "pref-showTicker": false,
+  "pref-raceRoad": true,
   "pref-testBar": "shown",   // one list for the two below, which stay as its aliases (pages/settings-typing.js)
   "pref-hideUI": false,
   "pref-hideToolbar": false,
@@ -422,6 +423,7 @@ export const KEYWORDS = {
   "pref-askCoach": "coach ask question answer stats summary privacy field model advice",
   "pref-crowdGhosts": "ghosts crowd daily text faint cursors earlier runs race",
   "pref-raceTrack": "race track lanes strip live duel racers progress bar",
+  "pref-raceRoad": "road race cars stage painted live duel racers gorilla",
   "pref-breakReminder": "break breaks rest stretch stretches pause eyes reminder wrists",
   "pref-smoothLines": "scroll smooth lines slide",
   "pref-highlightWord": "highlight current word next words band ahead",

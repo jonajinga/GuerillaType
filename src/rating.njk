@@ -9,7 +9,12 @@ pageSlug: rating
   574, plans/rating-and-competition.md, P1): Compete's Rating row opens
   this page. Built only with accounts (rating.11tydata.js),
   and painted by assets/js/pages/rating-boot.js from the account
-  service (GET /rating/me, GET /rating).
+  service (GET /rating/me, GET /rating). Its second part, This week, is
+  the weekly league (release 55), painted by pages/leagues-boot.js from
+  GET and PUT /leagues with the rules of engine/leagues.js: signed out
+  or after leaving, what the leagues are and Join weekly leagues; a
+  member, the league's name, last week's move, and this week's board in
+  three groups, Moves up, Stays and Moves down; Leave, in one step.
 
   Signed in, the first group is your own rating, place and runs, seen by
   you alone. The season's list holds only people who have Show my
@@ -22,10 +27,86 @@ pageSlug: rating
     <a class="page-title__back" href="/menu/compete/">{% inlineSvg "chevron-left" %}<span>Compete</span></a>
     <h1 class="page-title__heading" id="rating-title">Rating</h1>
     <div class="page-title__actions">
-      <a class="info-btn" href="/guide/rating/" aria-label="How the rating works">{% inlineSvg "info" %}</a>
+      {#- The information button opens the guide for the part in view:
+          the rating's article, or the weekly leagues' (rating-boot.js). -#}
+      <a class="info-btn" id="rating-info" href="/guide/rating/" aria-label="How the rating works" data-week-href="/guide/weekly-leagues/" data-week-label="How the leagues work">{% inlineSvg "info" %}</a>
     </div>
   </header>
-  <div class="glist">
+  {#- This season, and This week (plans/competing.md, release 4): the
+      weekly league is the rating's week, the same points from Monday to
+      Sunday, so it is a part of this page and no page of its own. The
+      address /rating/#week opens on it, and the old /leagues/ leads
+      there. pages/rating-boot.js switches; pages/leagues-boot.js paints
+      the week, loaded when it is first shown. -#}
+  <div class="seg seg--full rating-view" id="rating-view" role="group" aria-label="Show">
+    <button type="button" class="seg__opt" data-view="season" aria-pressed="true">This season</button>
+    <button type="button" class="seg__opt" data-view="week" aria-pressed="false">This week</button>
+  </div>
+  {#- #week is the part the address names (check-menu-coverage, A). -#}
+  <div id="week">
+  <div class="lb lb--list rating-week" id="wl" hidden>
+  {#- The Apple way (family E): your league first and large, the week
+      and its reset over it, your place in it under it. -#}
+  <section class="cp-hero wl-hero" id="wl-head" aria-labelledby="wl-heading" hidden>
+    <p class="cp-hero__label"><span>This week</span><span class="lb__reset" id="wl-reset" hidden></span></p>
+    <h2 class="cp-hero__big cp-hero__big--name" id="wl-heading" tabindex="-1"></h2>
+    <p class="cp-hero__line" id="wl-place" hidden></p>
+  </section>
+
+  <p class="lb__status" id="wl-status" role="status">Loading…</p>
+
+  <div class="glist wl-before">
+    {#- Signed out, or after leaving. -#}
+    <div class="glist__group" id="wl-join" hidden>
+      <p class="glist__footnote" id="wl-intro"></p>
+      <p class="glist__footnote" id="wl-note"></p>
+      <p class="glist__footnote" id="wl-join-row"><button type="button" class="btn btn--primary" id="wl-join-btn">Join weekly leagues</button></p>
+      <p class="glist__footnote" id="wl-signed-out" hidden>This needs an account. <a href="/you/account/">Sign in</a></p>
+    </div>
+
+    {#- A member: last week's move, in one line at the top (55.3 A). -#}
+    <p class="wl-line" id="wl-moved" hidden></p>
+    <div class="glist__group wl-note" id="wl-none" hidden>
+      <p id="wl-none-text"></p>
+    </div>
+
+    {#- Find a codename (lb/find-field.js): among the places below. -#}
+    <div class="glist__group lb-findname" id="wl-find" hidden></div>
+
+  </div>
+
+  {#- This week's board, in three groups (55.2 A). A part of its own, so
+      that on a wide screen it stands beside your league and not under it. -#}
+  <div class="glist wl-board">
+    <div class="glist__group" id="wl-up" hidden>
+      <h2 class="glist__title" id="wl-up-h">Moves up</h2>
+      <ol class="glist__rows" id="wl-up-rows" aria-labelledby="wl-up-h"></ol>
+    </div>
+    <div class="glist__group" id="wl-stay" hidden>
+      <h2 class="glist__title" id="wl-stay-h">Stays</h2>
+      <ol class="glist__rows" id="wl-stay-rows" aria-labelledby="wl-stay-h"></ol>
+    </div>
+    <div class="glist__group" id="wl-down" hidden>
+      <h2 class="glist__title" id="wl-down-h">Moves down</h2>
+      <ol class="glist__rows" id="wl-down-rows" aria-labelledby="wl-down-h"></ol>
+    </div>
+    <p class="wl-line" id="wl-empty" hidden></p>
+    <p class="wl-line" id="wl-unlisted" hidden></p>
+  </div>
+
+  <div class="glist wl-after">
+    <p class="wl-actions" id="wl-play-row" hidden><a class="btn btn--primary" id="wl-play" data-start-key href="/ranked/">Start a ranked run</a></p>
+
+    {#- Off again in one step. -#}
+    <div class="glist__group wl-leave" id="wl-leave" hidden>
+      <div class="glist__rows">
+        <button type="button" class="glist__row glist__row--danger" id="wl-leave-btn"><span class="glist__label">Leave weekly leagues</span></button>
+      </div>
+    </div>
+  </div>
+  </div>
+  </div>
+  <div class="glist" id="rating-season-view">
     {#- The Apple way (family E): your rating first and large, your place
         under it, the rest as rows. -#}
     <div class="glist__group" id="rating-mine" hidden>
@@ -72,4 +153,6 @@ pageSlug: rating
   </div>
 </div>
 
+{#- Before the first paint: /rating/#week opens on the week. -#}
+<script>if(location.hash==="#week"){document.getElementById("wl").hidden=false;document.getElementById("rating-season-view").hidden=true;for(const b of document.querySelectorAll("#rating-view [data-view]"))b.setAttribute("aria-pressed",String(b.dataset.view==="week"));var i=document.getElementById("rating-info");i.setAttribute("href",i.dataset.weekHref);i.setAttribute("aria-label",i.dataset.weekLabel)}</script>
 <script type="module" src="/assets/js/pages/rating-boot.js?v={{ cssVersion }}"></script>

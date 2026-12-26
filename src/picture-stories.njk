@@ -18,7 +18,7 @@ pageSlug: picture-stories
     <span class="story-cover__title">{{ s.title }}</span>
     <span class="story-cover__ages">{{ s.ages }}</span>
     <span class="story-cover__done" data-story-done="{{ s.id }}" hidden>{% inlineSvg "check" %}<span></span></span>
-  </a></li>
+  </a>{% if loop.index < 5 %}{{ drawing.now() }}{% endif %}</li>
   {%- endfor %}
 </ul>
 </div>
