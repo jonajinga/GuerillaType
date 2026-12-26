@@ -22,7 +22,7 @@ const WAYS = {
 
 /* ---- From the front. ---- */
 {
-  const { inked, stitch, ball, unit, off, poly, run, shear, frame, neck, girth, under } = F;
+  const { inked, stitch, ball, unit, off, poly, run, shear, frame, neck, girth, under, within } = F;
   const rect = (c, w, h) => `M${pt([c[0] - w / 2, c[1] - h / 2])}h${f(w)}v${f(h)}h${f(-w)}Z`;
   /* Take out the first tuft and the first hair drawn after the part named: the
      upper arm's, which a short sleeve covers; the forearm keeps its own. */
@@ -100,7 +100,7 @@ const WAYS = {
       },
     },
     desertboots: { name: "Desert boots", slot: "feet", ways: WAYS.desertboots, colors: COLORS.desertboots,
-      leg(ops, J, C) {
+      leg(ops, J, C) { within(ops, J, () => {
         const body = ops.find((p) => p.part === "trunk"), feet = ops.slice(0, ops.indexOf(body));
         shear(ops, null, (p) => p.part === "foot" || p.part === "toe" || (p.stroke === "paper" && !p.part && feet.includes(p)));
         for (const [part, H, K, Ft, a, b] of [["leg-far", J.Hf, J.Kf, J.Ff, 1, 0.84], ["leg-near", J.Hn, J.Kn, J.Fn, 1.06, 0.9]]) { const i = ops.findIndex((p) => p.part === part), r = J.B.shin * 0.8; if (i >= 0) ops[i] = { ...ops[i], d: capsule(H, J.B.thigh * a, K, J.B.thigh * b) + capsule(K, J.B.thigh * b, [Ft[0], Math.min(Ft[1], -r - 8)], r) }; }
@@ -119,7 +119,7 @@ const WAYS = {
           let ridge = ""; for (let v = -back + 7; v < toe - 3; v += 9) ridge += `M${pt([X(v), -3])}l${f(2 * dir)},-4`;
           stitch(ops, ridge, C.c2, 2, 130);
         }
-      },
+      }); },
     },
     mapcase: { name: "Map case", slot: "across", ways: WAYS.mapcase, colors: COLORS.mapcase,
       trunk(ops, T, C) { const F = frame(T, T.topped), { P } = F, c = P(-0.5, T.hc[1] - 30), w = Math.max(52, Math.min(70, T.sw * 0.6)), h = w * 0.74;
@@ -163,7 +163,9 @@ const WAYS = {
   /* A leg of the shorts: the thigh, cut off above the knee. */
   function short_leg(J, L) {
     const t = J.thick, e = mix(L.H, L.K, 0.84), u = unit(L.H, L.K), ra = t[0] + 5, re = t[0] + (t[1] - t[0]) * 0.84 + 6;
-    return { e, u, ra, re, thigh: ball(L.H, ra) + tube(L.H, ra, e, re) };
+    /* A hip low in a deep crouch: the thigh's round keeps its outline above the ground. */
+    const H = [L.H[0], Math.min(L.H[1], -ra - 5.5)];
+    return { e, u, ra, re, thigh: ball(H, ra) + tube(H, ra, e, re) };
   }
   Object.assign(WEAR_SIDE, {
     safarishirt: { z: Z.knit, g: 4, colors: COLORS.safarishirt,

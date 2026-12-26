@@ -26,7 +26,7 @@ const WAYS = {
 
 /* ---- From the front. ---- */
 {
-  const { inked, stitch, ball, unit, off, tube, poly, run, shear, fuzz, frame, neck, girth, sleeves, under, creases, cuff } = F;
+  const { inked, stitch, ball, unit, off, tube, poly, run, shear, fuzz, frame, neck, girth, sleeves, under, creases, cuff, within } = F;
   /* The way down a shin, never far from upright, so that a hem lies level on a leg bowed flat. */
   const downward = (a, b) => { const u = unit(a, b), x = Math.max(-0.4, Math.min(0.4, u[0])); return [x, Math.sqrt(1 - x * x)]; };
   /* A foot's end of a bare leg, high enough that no fur shows under the ground line. */
@@ -82,7 +82,7 @@ const WAYS = {
       },
     },
     worktrousers: { name: "Work trousers", slot: "legs", ways: WAYS.worktrousers, colors: COLORS.worktrousers,
-      leg(ops, J, C) { const waist = J.hc[1] - 26 + Math.min(10, Math.max(0, J.belly) * 0.2), { d, legs, F, crotch } = trousersPath(J, waist, 0.5, 6), { P } = F, dark = lo(C.c0);
+      leg(ops, J, C) { within(ops, J, () => { const waist = J.hc[1] - 26 + Math.min(10, Math.max(0, J.belly) * 0.2), { d, legs, F, crotch } = trousersPath(J, waist, 0.5, 6), { P } = F, dark = lo(C.c0);
         shear(ops, "leg-near", (p) => p.part === "tuft" || p.part === "plane" && !p.clip); shear(ops, "trunk", fuzz);
         /* The bare legs come out, so no knee shows past the cloth: each leaves an ankle, where it lay. */
         for (const L of legs) { const i = ops.findIndex((p) => p.part === (L.dir < 0 ? "leg-near" : "leg-far")); if (i >= 0) ops.splice(i, 1, { d: capsule(mix(L.e, [L.e[0], L.K[1]], 0.3), L.c - 8, raised(L.dir < 0 ? J.Fn : J.Ff, J.B.shin * 0.8), J.B.shin * 0.8), fill: "fur", ...(L.dir > 0 ? { tone: "far" } : {}) }); }
@@ -112,10 +112,10 @@ const WAYS = {
         ops.push({ d: ball([q(0)[0] + 2, q(0)[1] + 8], 7), fill: C.c2, stroke: LINE, w: 2.6, min: 90 });
         /* A big belly hangs over the band. */
         if (J.belly > 14) stitch(ops, curve([P(-0.62, waist - 8), P(0, waist + 6), P(0.62, waist - 8)]), LINE, 5, 80);
-      },
+      }); },
     },
     laceboots: { name: "Lace boots", slot: "feet", ways: WAYS.laceboots, colors: COLORS.laceboots,
-      leg(ops, J, C) {
+      leg(ops, J, C) { within(ops, J, () => {
         /* The boot stands in for the foot, so the bare foot and its toes come out. */
         const body = ops.find((p) => p.part === "trunk"), feet = ops.slice(0, ops.indexOf(body));
         shear(ops, null, (p) => p.part === "foot" || p.part === "toe" || (p.stroke === "paper" && !p.part && feet.includes(p)));
@@ -146,7 +146,7 @@ const WAYS = {
           stitch(ops, lace + `M${pt(e(2, -1))}L${pt(e(2, 1))}`, C.c2, 3.2, 56);
           for (let i = 0; i < 3; i++) for (const s of [-1, 1]) ops.push({ d: ball(e(i, s), 2.6), fill: C.c2, stroke: C.c1, w: 1.4, min: 130 });
         }
-      },
+      }); },
     },
     gaiters: { name: "Canvas gaiters", slot: "shin", ways: WAYS.gaiters, colors: COLORS.gaiters,
       leg(ops, J, C) {
