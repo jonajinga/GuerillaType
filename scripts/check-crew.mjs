@@ -79,7 +79,37 @@ console.log("\n## 2. The rules");
   g.key(0, c.name[1]); g.back(0);
   chk(g.view(0).target?.name === c.name && g.view(0).panel[0].typed === 1, "Backspace takes back a control's last letter");
   g.back(0);
-  chk(!g.view(0).target, "and with none left lets it go");
+  chk(g.view(0).target?.kind === "order" && !g.view(0).panel[0].typed, "and with none left lets it go, and the order begun is in hand again");
+  {
+    /* Picking: who is at the seat changes nothing here. */
+    const v = voyage({ seats: crewFor(40).map((c2) => ({ pace: c2.pace, game: c2.game })), deck: CONTROLS, hands: HANDS, solo: true, rand: mulberry32(9) });
+    while (!v.view(0).order) v.step(0.1);
+    const text = v.view(0).order.text, first = text[0], panel = v.view(0).panel;
+    const free = [..."abcdefghijklmnopqrstuvwxyz"].filter((x) => !"sopt".includes(x) && !panel.some((m) => m.name[0] === x));
+    const tally = () => JSON.stringify([v.state.tally[0].score, v.view(0).order.lostWords, v.view(0).order.typed, v.view(0).target]);
+    let was = tally();
+    chk(free.every((x) => v.key(0, x) === "ignore" && v.key(0, x.toUpperCase()) === "ignore") && tally() === was, "a letter that names no machine does nothing and costs nothing, small or capital");
+    chk([..."sopt"].filter((x) => x !== first.toLowerCase()).every((x) => v.key(0, x) === "ignore") && tally() === was, "so does a small s, o, p, or t that is not the order's own first letter");
+    chk(v.key(0, first.toLowerCase()) === "bad" && tally() === was, "the small letter for the order's capital is a wrong key, takes no word, and picks nothing", first);
+    for (const x of [panel[0].name[0], panel[0].name[0].toUpperCase()]) {
+      const r = v.key(0, x), t = v.view(0);
+      chk(r === "ok" && t.target?.name === panel[0].name && t.panel[0].typed === 1, "a machine's letter picks it, in either case, as its name's first letter", x);
+      v.letGo(0);
+    }
+    v.key(0, first); v.key(0, text[1]);
+    for (const m of panel) v.key(0, m.name[0] === text[2] ? "q" : m.name[0]);
+    chk(v.view(0).target?.kind === "order", "while an order is begun every letter goes to it, a machine's letter too");
+    const typed = v.view(0).order.typed;
+    chk(v.pick(0, panel[1].name) && v.view(0).target.name === panel[1].name, "a machine picked by hand takes the order's place");
+    v.letGo(0);
+    chk(v.view(0).target?.kind === "order" && v.view(0).order.typed === typed, "and when it is let go the order is in hand again, where it was");
+    for (const ch of `${panel[1].name} ${panel[1].settings[(panel[1].at + 1) % panel[1].settings.length]}`) { if (v.view(0).target?.kind === "order") v.pick(0, panel[1].name); v.key(0, ch); }
+    chk(v.view(0).target?.kind === "order", "so it is after the machine is worked");
+    v.letGo(0);
+    const c3 = v.view(0).panel[2];
+    chk(!v.view(0).target && v.key(0, c3.name[0]) === "ok" && v.view(0).target.name === c3.name, "only letting the order go (Enter) frees the letters for a machine", c3.name);
+    v.letGo(0);
+  }
   g.key(0, o.text[0]);
   const r = g.key(0, "7");
   const line = [1, 2, 3].map((i) => g.view(i).line.find((l) => l.caller === 0)).find(Boolean);
@@ -288,9 +318,11 @@ for (const [view, scheme] of [[WIDE, "light"], [PHONE, "dark"]]) {
   const text = (await snap(p)).order.text;
   await p.keyboard.type(text);
   await p.waitForTimeout(150);
-  const rung = await p.evaluate(() => [...document.querySelectorAll(".gx-crew__wait")].map((e) => e.textContent));
+  /* A call that rang stands on its machine, or, for a mate's, as a bare clock
+     along the order's foot. */
+  const bars = await p.evaluate(() => [...document.querySelectorAll(".gx-crew__away .gx-crew__clock")].filter((e) => !e.hidden).length);
   const mine = await snap(p);
-  chk(rung.some((t) => t.startsWith(text) && t.endsWith(LINES.labels.rang)) || mine.panel.some((x) => x.rung >= 0), `${tag}: a clean call rings`, rung.join(" | "));
+  chk(bars > 0 || mine.panel.some((x) => x.rung >= 0), `${tag}: a clean call rings`, `${bars} bars; ${JSON.stringify(mine.waiting)}`);
   /* A machine moves when its control is worked. */
   const panel = (await snap(p)).panel, m = panel[0], to = m.settings.findIndex((_, i) => i !== m.at);
   const look = () => p.evaluate((name) => { const e = [...document.querySelectorAll(".gx-crew .ctl")].find((x) => x.getAttribute("aria-label").startsWith(`${name},`)); return { label: e.getAttribute("aria-label"), pose: [...e.querySelectorAll("[data-m]")].map((x) => `${x.style.transform}|${x.style.opacity}`).join(";") }; }, m.name);
@@ -342,7 +374,9 @@ for (const [view, scheme] of [[WIDE, "dark"], [PHONE, "light"]]) {
   /* None is left unsaid. The end's own line takes the place of what was
      still waiting to be said, so the last one or two may be missing, and the count is read
      every 80 ms, so it may be one behind. */
-  chk(e.done >= 5 && Math.abs(calls.length - e.done) <= 2, `${tag}: every finished call of the crew is spoken, whether the line had a place for it or not`, `${calls.length} spoken of ${e.done} finished`);
+  /* A call that rang the person's own machine is spoken by its ring alone. */
+  const rings = e.live.flatMap((t) => t.match(/The [a-z ]+ rang\. Set it to [a-z]+\./g) || []).length;
+  chk(e.done >= 5 && calls.length <= e.done + 1 && calls.length + rings >= e.done - 2, `${tag}: every finished call of the crew is spoken, whether the line had a place for it or not`, `${calls.length} spoken and ${rings} rings, of ${e.done} finished`);
   const m = e.kept["crew-mail"] || {};
   const made = end && /Legs made5 of 5/.test(e.stats);
   chk(made && /personal best|mail is in/i.test(e.title), `${tag}: a quick typist brings the mail in`, `${e.title}: ${e.stats}`);
@@ -364,11 +398,12 @@ for (const [view, scheme] of [[WIDE, "dark"], [PHONE, "light"]]) {
   /* Two calls in a row with the same words: the region is emptied and a new
      line written, or a screen reader would say nothing the second time. */
   const { ctx, p } = await open({ view: PHONE, rate: 2 });
-  await p.waitForFunction(() => window.__ttCrew.run.orders.some((o) => o.called && o.caller !== 0), null, { timeout: 60000, polling: "raf" }).catch(() => {});
+  await p.waitForFunction(() => window.__ttCrew.run.orders.some((o) => o.called && o.caller !== 0 && !(o.holder === 0 && o.rang)), null, { timeout: 60000, polling: "raf" }).catch(() => {});
   await rate(p, 0.01);
   await p.waitForTimeout(600);
   const said = await p.evaluate(async () => {
-    const { run, tell } = window.__ttCrew, order = run.orders.find((o) => o.called && o.caller !== 0), region = document.getElementById("gx-live"), seen = [];
+    /* Not one that rang the person's own machine: that is heard by its ring. */
+    const { run, tell } = window.__ttCrew, order = run.orders.find((o) => o.called && o.caller !== 0 && !(o.holder === 0 && o.rang)), region = document.getElementById("gx-live"), seen = [];
     if (!order) return null;
     const watch = new MutationObserver((list) => { for (const m of list) { if (m.removedNodes.length && !region.textContent) seen.push("empty"); for (const n of m.addedNodes) if (n.textContent.trim()) seen.push(n.textContent); } });
     watch.observe(region, { childList: true, subtree: true });
@@ -446,13 +481,12 @@ console.log("\n## 9c. Small phones with a keyboard up: every machine in sight");
 /* A machine that cannot be seen cannot be worked. 360 by 389 and 320 by
    340 are what a keyboard, the site's own or the phone's, leaves of 360 by
    640 and 320 by 568. A whole run is played, so that every count of
-   machines a leg has is looked at, with a waiting call and with a note
-   over the machines, and once on the site's own keys in the whole of 320 by
+   machines a leg has is looked at, with a waiting call, and once on the site's own keys in the whole of 320 by
    568. Nothing scrolls there. */
 for (const [width, tall, scheme, sites = tall >= 560] of [[360, 389, "light"], [320, 340, "dark"], [320, 568, "light"], [844, 390, "light", true], [667, 375, "dark", true], [768, 1024, "light"]]) {
   const tag = `${width} by ${tall}${sites ? ", on the site's keys" : ""}`, { ctx, p, errors } = await open({ view: { width, height: tall }, scheme, rate: 4, ...(sites ? { mobile: true, prefs: { mobileKeyboard: "auto" } } : {}) });
   p.taps = sites;
-  const seen = [], counts = new Set(), withWait = new Set(), withNote = new Set();
+  const seen = [], counts = new Set(), withWait = new Set();
   let looks = 0, scrolls = 0, stageMin = 1e9, stageMax = 0;
   const worst = {};
   const t0 = Date.now();
@@ -462,16 +496,16 @@ for (const [width, tall, scheme, sites = tall >= 560] of [[360, 389, "light"], [
     if (++looks % 2) continue;
     const m = await p.evaluate(() => {
       const box = document.querySelector(".gx-crew__console"), shown = (q) => [...document.querySelectorAll(q)].some((e) => e.getClientRects().length && e.textContent.trim() && getComputedStyle(e).visibility !== "hidden");
-      return { n: document.querySelectorAll(".gx-crew__panel > li").length, wait: shown(".gx-crew__wait:not(.is-empty)"), note: shown(".gx-crew__calls > .gx-crew__hint, .gx-crew__mine .gx-crew__hint"), scroll: box.scrollHeight > box.clientHeight + 1, over: box.scrollHeight - box.clientHeight, stage: document.querySelector(".gx-crew__scene").getBoundingClientRect().height };
+      return { n: document.querySelectorAll(".gx-crew__panel > li").length, wait: shown(".gx-crew__wait:not(.is-empty)"), scroll: box.scrollHeight > box.clientHeight + 1, over: box.scrollHeight - box.clientHeight, stage: document.querySelector(".gx-crew__scene").getBoundingClientRect().height };
     });
-    counts.add(m.n); if (m.wait) withWait.add(m.n); if (m.note) withNote.add(m.n);
+    counts.add(m.n); if (m.wait) withWait.add(m.n);
     if (m.scroll) scrolls++;
     worst[m.n] = Math.max(worst[m.n] || 0, m.over);
     stageMin = Math.min(stageMin, m.stage); stageMax = Math.max(stageMax, m.stage);
-    seen.push(...(await cut(p)).map((x) => `${m.n} machines${m.wait ? ", a call waiting" : ""}${m.note ? ", a note" : ""}: ${x}`));
+    seen.push(...(await cut(p)).map((x) => `${m.n} machines${m.wait ? ", a call waiting" : ""}: ${x}`));
   }
   const list = (x) => [...x].sort().join(", ");
-  chk([4, 5, 6].every((n) => counts.has(n)) && withWait.size >= 2 && withNote.size >= 1, `${tag}: panels of four, five, and six machines were looked at, with a call waiting and with a note`, `machines ${list(counts)}; waiting with ${list(withWait)}; a note with ${list(withNote)}; ${looks} turns`);
+  chk([4, 5, 6].every((n) => counts.has(n)) && withWait.size >= 1, `${tag}: panels of four, five, and six machines were looked at, with a call waiting`, `machines ${list(counts)}; waiting with ${list(withWait)}; ${looks} turns`);
   chk(!seen.length, `${tag}: no machine and no word is cut off`, [...new Set(seen)].slice(0, 6).join(" | "));
   chk(!scrolls, `${tag}: the machines do not scroll`, `${scrolls} looks; most over, by machines: ${JSON.stringify(worst)}`);
   chk(stageMin >= 44, `${tag}: the stage keeps a height the ship can be seen in`, `${Math.round(stageMin)} to ${Math.round(stageMax)} px`);
@@ -485,12 +519,13 @@ console.log("\n## 9d. Small phones: the worst words the game can put together");
    then. Here the round is paused and the page is filled with the widest
    words there are, measured in the page's own type: the widest names on
    four machines and on six, the widest settings, the longest order with
-   its state, two calls of the longest order, each finished, two calls
-   waiting, and the note. Every machine must still stand whole. */
-for (const [width, tall, scheme] of [[360, 389, "light"], [320, 340, "dark"], [393, 400, "light"], [320, 400, "light"], [340, 400, "dark"]]) {
+   its state, two calls of the longest order, each finished, and two calls
+   waiting, each with its face. Every machine must still stand whole, and
+   no lettering on one is under 11 px. */
+for (const [width, tall, scheme] of [[360, 389, "light"], [320, 340, "dark"], [393, 400, "light"], [320, 400, "light"], [340, 400, "dark"], [390, 844, "light"], [1440, 900, "dark"]]) {
   const { ctx, p, errors } = await open({ view: { width, height: tall }, scheme });
   await p.waitForTimeout(1500);
-  await p.tap("#game-pause");
+  await (width < 640 ? p.tap("#game-pause") : p.click("#game-pause"));
   await p.waitForFunction(() => window.__ttGame.state === "pause", null, { timeout: 5000 });
   for (const n of [4, 6]) {
     const m = await p.evaluate(async (count) => {
@@ -507,28 +542,27 @@ for (const [width, tall, scheme] of [[360, 389, "light"], [320, 340, "dark"], [3
       const wideSet = widest(CONTROLS.flatMap((c) => c.settings), $(".gx-crew .ctl-set"), 1)[0];
       const picked = [...new Set([CONTROLS.find((c) => c.settings.includes(wideSet)), CONTROLS.filter((c) => c.settings.length === 3).sort((x, y) => y.name.length - x.name.length)[0], ...widest(CONTROLS.map((c) => c.name), $(".gx-crew .ctl-name"), count).map(byName)])].slice(0, count);
       const names = picked.map((c) => c.name);
-      panel.replaceChildren(...picked.map((c) => { const li = document.createElement("li"), t = controlTile(c); t.update({ at: 0, wanted: c.settings.length - 1 }); li.className = "is-new"; li.append(t.el); return li; }));
+      panel.replaceChildren(...picked.map((c) => { const li = document.createElement("li"), t = controlTile(c); t.update({ at: 0, wanted: c.settings.length - 1 }); li.className = "is-new"; t.el.append(el("kbd", "gx-crew__cap", c.name[0].toUpperCase())); li.append(t.el); return li; }));
       panel.dataset.n = String(count);
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
       const order = widest(CONTROLS.flatMap((c) => c.orders), $(".gx-crew__sentence"), 1)[0];
       const sentence = $(".gx-crew__sentence"); sentence.className = "gx-crew__sentence"; sentence.textContent = order;
       $(".gx-crew__order").classList.add("has-state"); $(".gx-crew__orderstate").textContent = widest(Object.values(LINES.labels), $(".gx-crew__orderstate"), 1)[0];
       const who = MATES.map((x) => x.name).sort((a, b) => b.length - a.length)[0];
-      all(".gx-crew__call").slice(0, 2).forEach((li) => { li.hidden = false; li.className = "gx-crew__call gx-crew__slip"; li.replaceChildren(el("span", "gx-crew__who", who), el("span", "gx-crew__said", order), el("span", "gx-crew__clock"), el("span", "gx-crew__done", LINES.labels.called)); });
+      all(".gx-crew__call").slice(0, 2).forEach((li) => { li.hidden = false; li.className = "gx-crew__call gx-crew__slip"; const face = () => Object.assign(el("img", "gx-crew__face"), { alt: "", src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='60' height='60'/>" }), by = el("span", "gx-crew__who", who); by.prepend(face()); li.replaceChildren(by, el("span", "gx-crew__said", order), el("span", "gx-crew__clock"), el("span", "gx-crew__done", LINES.labels.called)); });
       const more = $(".gx-crew__more"); more.hidden = false; more.textContent = "8 more";
-      all(".gx-crew__wait").forEach((li) => { li.className = "gx-crew__wait gx-crew__slip"; li.replaceChildren(el("span", "gx-crew__said", order), el("span", "gx-crew__waitstate", LINES.labels.rang), el("span", "gx-crew__clock")); });
-      const hint = $(".gx-crew__hint"); hint.hidden = false; hint.textContent = Object.values(LINES.order).sort((a, b) => b.length - a.length)[0];
+      all(".gx-crew__wait").forEach((li) => { li.className = "gx-crew__wait gx-crew__slip"; li.replaceChildren(Object.assign(el("img", "gx-crew__face"), { alt: "", src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='60' height='60'/>" }), el("span", "gx-crew__said", order), el("span", "gx-crew__waitstate", LINES.labels.rang), el("span", "gx-crew__clock")); });
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
       const arena = document.getElementById("gx-arena").getBoundingClientRect(), box = $(".gx-crew__console");
       const low = Math.max(...all(".gx-crew .ctl").map((e) => e.getBoundingClientRect().bottom));
-      const clip = all(".gx-crew .ctl-name, .gx-crew .ctl-set, .gx-crew__said, .gx-crew__sentence, .gx-crew__waitstate, .gx-crew__done, .gx-crew__orderstate, .gx-crew__flight > * > .gx-crew__hint").filter((e) => { const r = e.getBoundingClientRect(); return r.left < -1 || r.right > innerWidth + 1 || r.bottom > arena.bottom + 1 || (getComputedStyle(e).display !== "inline" && e.scrollWidth > e.clientWidth + 2); }).map((e) => `${e.className.split(" ").pop()}: ${e.textContent.slice(0, 24)}`);
-      /* The note lies over no call's words, waiting or not, nor over the order's. */
-      const nr = hint.getBoundingClientRect(), under = all(".gx-crew__call:not(.is-empty), .gx-crew__wait:not(.is-empty), .gx-crew__sentence").filter((e) => { const r = e.getBoundingClientRect(); return r.width > 2 && nr.left < r.right - 1 && nr.right > r.left + 1 && nr.top < r.bottom - 1 && nr.bottom > r.top + 1; }).map((e) => e.className.split(" ")[0]);
+      const clip = all(".gx-crew .ctl-name, .gx-crew .ctl-set, .gx-crew__said, .gx-crew__sentence, .gx-crew__waitstate, .gx-crew__done, .gx-crew__orderstate").filter((e) => { const r = e.getBoundingClientRect(); return r.left < -1 || r.right > innerWidth + 1 || r.bottom > arena.bottom + 1 || (getComputedStyle(e).display !== "inline" && e.scrollWidth > e.clientWidth + 2); }).map((e) => `${e.className.split(" ").pop()}: ${e.textContent.slice(0, 24)}`);
+      /* Every letter on a tile, the ringing machine's too: at least 11 px. */
+      const small = all(".gx-crew .ctl *").filter((e) => !e.closest("svg") && [...e.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim()) && e.getClientRects().length && parseFloat(getComputedStyle(e).fontSize) < 11).map((e) => `${e.textContent} ${getComputedStyle(e).fontSize}`);
       const stageTop = $(".gx-crew__scene").getBoundingClientRect().top, listTop = Math.min(...all(".gx-crew__call:not(.is-empty), .gx-crew__wait:not(.is-empty)").map((e) => e.getBoundingClientRect().top));
-      return { names, order, under, noteShown: nr.width > 20, noteWhole: nr.width <= 20 || nr.top >= stageTop - 1, listOver: Math.round(stageTop - listTop),
+      return { names, order, small, listOver: Math.round(stageTop - listTop),
         over: Math.round(Math.max(low - box.getBoundingClientRect().bottom, low - arena.bottom, box.scrollHeight - box.clientHeight)), clip, stage: Math.round($(".gx-crew__scene").getBoundingClientRect().height), tiles: all(".gx-crew .ctl").length };
     }, n);
-    chk(m.noteWhole && !m.under.length, `${width} by ${tall}, ${n} machines: the note stands whole over the calls and over no call's words, or steps aside`, `${m.noteShown ? "shown" : "aside"}; the list passes the stage's top by ${m.listOver} px; ${m.under.join(" | ")}`);
+    chk(!m.small.length, `${width} by ${tall}, ${n} machines: no lettering on a tile is under 11 px`, [...new Set(m.small)].slice(0, 6).join(" | "));
     chk(m.tiles === n && m.over <= 0 && !m.clip.length, `${width} by ${tall}, ${n} machines with the widest words: every machine stands whole and no word is cut`, `over by ${m.over} px; stage ${m.stage} px; ${m.clip.slice(0, 4).join(" | ")}; names: ${m.names.join(", ")}; order: ${m.order}`);
   }
   chk(!errors.length, `${width} by ${tall}: no console errors`, errors.join(" | "));

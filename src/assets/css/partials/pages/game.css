@@ -778,7 +778,6 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-crew__sentence .is-cur{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}
 .gx-crew__sentence.is-idle{font:.875rem/1.4 var(--font-sans);color:var(--fg-2)}
 .gx-crew__order .gx-crew__clock{height:4px}
-.gx-crew__hint{font-size:.75rem;font-weight:var(--fw-semibold);margin-top:3px!important}
 .gx-crew__waiting{display:flex;flex-direction:column;gap:2px;margin:0 8px!important;padding-top:2px!important}
 .gx-crew__wait{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px;min-height:20px;padding:0 8px 3px;border-radius:0 0 6px 6px;position:relative}
 .gx-crew__waitstate{font-size:.75rem;font-weight:700;text-align:right}
@@ -790,7 +789,6 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-crew__panel li{display:flex;flex-direction:column;gap:2px;min-width:0;min-height:0}
 .gx-crew__panel li>.ctl{flex:1;justify-content:center}
 .gx-crew__panel li.is-new>.ctl{border:2px dashed var(--fg-0)}
-.gx-crew__panel li>.gx-crew__hint{margin:0!important;line-height:1.25;text-align:center}
 
 /* All hands, over the stage. */
 .gx-crew__hands{position:absolute;z-index:4;left:6px;right:6px;bottom:6px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;text-align:center;border:3px solid var(--fg-0);border-radius:var(--radius);background:var(--bg-0)}
@@ -829,9 +827,9 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
   --brass:#B88F2E;--glass:#73B4C8;--liquid:#D27B45;--glow:#F0B445;--wood:#A9744A;
 }
 /* the two screws of the console plate */
-.gx-crew .ctl::before,.gx-crew .ctl::after{content:"";position:absolute;top:5px;width:7px;height:7px;border-radius:50%;
+.gx-crew .ctl::after{content:"";position:absolute;top:5px;width:7px;height:7px;border-radius:50%;
   background:linear-gradient(135deg,transparent 42%,var(--line) 43% 57%,transparent 58%),var(--brass)}
-.gx-crew .ctl::before{left:5px}.ctl::after{right:5px}
+.gx-crew .ctl::after{right:5px}
 .gx-crew .ctl-name{min-height:20px;padding:0 17px;font-size:16px;font-weight:600;line-height:20px;text-align:center}
 .gx-crew .ctl-name b,.gx-crew .ctl-word b{font-weight:900;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 .gx-crew .ctl-stage{flex:1;display:flex;min-width:0}
@@ -952,10 +950,6 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
   .gx-arena[data-short] .gx-crew__calls > *{flex:0 0 auto}
   .gx-arena[data-short] .gx-crew__calls .gx-crew__waiting{margin:0!important;padding:0!important}
   .gx-arena[data-short] .gx-crew__order{min-height:72px}
-  /* The note is the first line of that list (games/crew.js moves it
-     there): it stands over the calls however tall they are, takes no
-     room under the stage, and never lies over a call's words. */
-  .gx-arena[data-short] .gx-crew__calls > .gx-crew__hint{align-self:flex-start;max-width:100%;margin:0 0 1px 26px!important;padding:1px 8px;border-radius:var(--radius-sm);background:var(--bg-0);box-shadow:0 1px 6px rgba(0,0,0,.35)}
   .gx-arena[data-short] .gx-crew__legname{display:none}
   .gx-arena[data-short] .gx-crew__top{left:auto;right:4px;top:auto;bottom:4px;flex-direction:column;align-items:flex-end}
   .gx-arena[data-short] .gx-crew__orders{flex-direction:column;gap:2px;padding:3px 8px}
@@ -971,7 +965,6 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
   .gx-arena[data-short] .gx-crew__order:not(.has-state) .gx-crew__orderhead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
   .gx-arena[data-short] .gx-crew__sentence{font-size:1.0625rem;line-height:1.2;min-height:2.4em;margin:0 0 2px!important}
   .gx-arena[data-short] .gx-crew__sentence.is-idle{font-size:.8125rem}
-  .gx-arena[data-short] .gx-crew__hint{margin-top:1px!important;line-height:1.25}
   .gx-arena[data-short] .gx-crew__waiting{gap:1px;padding-top:0!important}
   .gx-arena[data-short] .gx-crew__wait{min-height:17px;padding-bottom:2px}
   .gx-arena[data-short] .gx-crew__wait.is-empty{display:none}
@@ -981,7 +974,6 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
   .gx-arena[data-short] .gx-crew__console{padding:2px 3px}
   .gx-arena[data-short] .gx-crew__panel{gap:2px;grid-auto-rows:auto;align-content:start}
   .gx-arena[data-short] .gx-crew__panel:is([data-n="5"],[data-n="6"]){grid-template-columns:repeat(3,minmax(0,1fr))}
-  .gx-arena[data-short] .gx-crew__panel li>.gx-crew__hint{display:none}
   .gx-arena[data-short] .gx-crew .ctl{--stage:42px;--col:64px;min-height:0;padding:1px 4px 2px;gap:0}
   .gx-arena[data-short] .gx-crew .ctl-sets{font-size:.75rem;line-height:1.2}
   .gx-arena[data-short] .gx-crew .ctl-name{font-size:.875rem;line-height:1.2;min-height:0;padding:0 8px;letter-spacing:-.01em}
@@ -996,16 +988,13 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
   }
   .gx-arena[data-short] .gx-crew__panel:is([data-n="5"],[data-n="6"]) .ctl-under .ctl-sets[data-n="3"] .ctl-set{position:relative;gap:0;letter-spacing:-.01em}
   .gx-arena[data-short] .gx-crew__panel:is([data-n="5"],[data-n="6"]) .ctl-under .ctl-sets[data-n="3"] .ctl-arrow{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);width:7px;height:7px}
-  /* When the list has no room for the note over it, the note steps aside
-     (games/crew.js): it is advice, and the calls are the game. */
-  .gx-arena[data-short] .gx-crew__calls.is-crowded > .gx-crew__hint{display:none}
   /* A stage too low for the plates one under another (games/crew.js sets
      data-low): the height stands beside the pause, and the mail beside
      the leg and the score. The ship is small there and stands between. */
   .gx-arena[data-short] .gx-crew__flight[data-low] .gx-crew__gauge{left:52px;top:3px;bottom:3px}
   .gx-arena[data-short] .gx-crew__flight[data-low] .gx-crew__top{top:3px;bottom:auto;right:58px}
   .gx-arena[data-short] .gx-crew .ctl-under .ctl-art{height:calc(var(--stage) - 16px)}
-  .gx-arena[data-short] .gx-crew .ctl::before,.gx-arena[data-short] .gx-crew .ctl::after{display:none}
+  .gx-arena[data-short] .gx-crew .ctl::after{display:none}
   .gx-arena[data-short] .gx-crew .ctl-bell{width:13px;height:13px;top:1px;right:1px}
   .gx-arena[data-short] .gx-crew__hands{gap:2px;padding:4px}
   .gx-arena[data-short] .gx-crew__word{font-size:1.625rem}
@@ -1057,28 +1046,26 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx[data-reduced] .gx-crew *,:root[data-motion="off"] .gx-crew *{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){.gx-crew *{animation:none!important;transition:none!important}}
 
-/* All Hands, the trial's (games/crew.js, ?pick=letters and ?pick=numbers):
-   the key that picks each machine and the order, the order's small row over
-   the words of a picked machine, the clock of a call that rang along its
-   machine's foot, faces beside the calls, and the keys of the site's own
-   keyboard that would pick. Nothing here shows without the query. */
+/* All Hands, picking a machine (games/crew.js): the key on each machine and
+   on the order, the order's small row over the words of a picked machine,
+   the clock of a call that rang along its machine's foot, and the faces
+   beside the calls. */
 .gx-crew__cap{display:inline-flex;flex:none;align-items:center;justify-content:center;box-sizing:border-box;min-width:18px;height:18px;padding:0 3px;border:1.5px solid var(--fg-0);border-radius:4px;box-shadow:0 2px 0 var(--rule);background:var(--bg-0);color:var(--fg-0);font:700 .75rem/1 var(--font-sans)}
-.gx-crew--pick .ctl>.gx-crew__cap{position:absolute;z-index:1;top:4px;left:4px}
-.gx-crew--pick .ctl::before{display:none}
-.gx-crew--pick .gx-crew__panel li{position:relative}
-.gx-crew--pick .gx-crew__hit{position:absolute;inset:0;z-index:2;width:100%;height:100%;min-height:0;margin:0;padding:0;border:0;border-radius:10px;background:transparent;box-shadow:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.gx-crew--pick .gx-crew__hit:hover,.gx-crew--pick .gx-crew__hit:active{background:transparent;box-shadow:none;transform:none}
-.gx-crew--pick .gx-crew__hit:focus-visible{outline:none}
-.gx-crew--pick .gx-crew__panel li:has(>.gx-crew__hit:focus-visible)>.ctl{outline:3px dashed var(--fg-0);outline-offset:3px}
-.gx-crew--pick .ctl{user-select:none}
-.gx-crew--pick .ctl-name{padding-inline:22px}
-.gx-crew--pick .ctl.rung>.gx-crew__cap{animation:gx-crew-cap 1s ease-in-out infinite}
+.gx-crew .ctl>.gx-crew__cap{position:absolute;z-index:1;top:4px;left:4px}
+.gx-crew .gx-crew__panel li{position:relative}
+.gx-crew .gx-crew__hit{position:absolute;inset:0;z-index:2;width:100%;height:100%;min-height:0;margin:0;padding:0;border:0;border-radius:10px;background:transparent;box-shadow:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.gx-crew .gx-crew__hit:hover,.gx-crew .gx-crew__hit:active{background:transparent;box-shadow:none;transform:none}
+.gx-crew .gx-crew__hit:focus-visible{outline:none}
+.gx-crew .gx-crew__panel li:has(>.gx-crew__hit:focus-visible)>.ctl{outline:3px dashed var(--fg-0);outline-offset:3px}
+.gx-crew .ctl{user-select:none}
+.gx-crew .ctl-name{padding-inline:22px}
+.gx-crew .ctl.rung>.gx-crew__cap{animation:gx-crew-cap 1s ease-in-out infinite}
 @keyframes gx-crew-cap{50%{background:var(--fg-0);color:var(--bg-0)}}
-.gx-crew--pick .gx-crew__tileclock{position:absolute;left:8px;right:8px;bottom:2px;height:3px}
-.gx-crew--pick .gx-crew__order>.gx-crew__cap{float:left;margin:3px 8px 0 0}
-.gx-crew--pick .gx-crew__order.is-held{outline:3px solid var(--focus);outline-offset:1px}
-.gx-crew--pick .gx-crew__order .gx-crew__clock{clear:both}
-.gx-crew--pick .gx-crew__alt{font-weight:400;white-space:nowrap}
+.gx-crew .gx-crew__tileclock{position:absolute;left:8px;right:8px;bottom:2px;height:3px}
+.gx-crew .gx-crew__order>.gx-crew__cap{float:left;margin:3px 8px 0 0}
+.gx-crew .gx-crew__order.is-held{outline:3px solid var(--focus);outline-offset:1px}
+.gx-crew .gx-crew__order .gx-crew__clock{clear:both}
+.gx-crew .gx-crew__alt{font-weight:400;white-space:nowrap}
 /* They stand in the box's own foot and give it no height. */
 .gx-crew__away{position:absolute;left:10px;right:10px;bottom:1px;display:flex;gap:12px}
 .gx-crew__away .gx-crew__clock{flex:0 0 calc(50% - 6px);height:3px}
@@ -1086,46 +1073,53 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-crew__pickrow .gx-crew__said .is-typed{color:var(--fg-2)}
 .gx-crew__pickrow .gx-crew__said .is-cur{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 .gx-crew__pickrow .gx-crew__clock{position:absolute;left:8px;right:8px;bottom:1px;height:3px}
-.gx-crew--pick .gx-crew__who{display:inline-flex;align-items:center}
+.gx-crew .gx-crew__who{display:inline-flex;align-items:center}
 .gx-crew__face{display:inline-block;flex:none;width:20px;height:20px;margin-right:3px;border-radius:50%}
-.gx-crew--pick .gx-crew__wait.is-empty{display:none}
-.gx-crew--pick .gx-crew__calls .gx-crew__waiting{width:auto;margin:0!important;padding:0!important}
-.gx-crew--pick .gx-crew__calls .gx-crew__wait{border-radius:var(--radius-sm)}
-.vkbd .is-pick{outline:3px solid var(--fg-0);outline-offset:-3px}
+.gx-crew .gx-crew__wait.is-empty{display:none}
+.gx-crew .gx-crew__wait:has(>.gx-crew__face){grid-template-columns:auto minmax(0,1fr) auto}
+.gx-crew .gx-crew__calls .gx-crew__waiting{width:auto;margin:0!important;padding:0!important}
+.gx-crew .gx-crew__calls .gx-crew__wait{border-radius:var(--radius-sm)}
 @media (max-width:899.98px){
-  .gx-arena[data-short] .gx-crew--pick .gx-crew__call{align-items:center}
+  .gx-arena[data-short] .gx-crew .gx-crew__call{align-items:center}
   /* The row is a button, and a site's button is 44 px tall: there is not
      that room over the big box, so it is as tall as a thumb can still find. */
   .gx-arena[data-short] .gx-crew__pickrow{min-height:30px;padding-block:1px 5px}
-  .gx-arena[data-short] .gx-crew--pick .gx-crew__who .gx-crew__mark{margin-right:2px}
-  .gx-arena[data-short] .gx-crew--pick .gx-crew__face{margin-right:2px}
-  /* The lowest stages have no room for faces. */
-  .gx-arena[data-short] .gx-crew__flight[data-low] .gx-crew__face{display:none}
+  .gx-arena[data-short] .gx-crew .gx-crew__who .gx-crew__mark{margin-right:2px}
+  .gx-arena[data-short] .gx-crew .gx-crew__face{margin-right:2px}
+  /* The lowest stages: smaller faces, which keep a row to its height. */
+  .gx-arena[data-short] .gx-crew__flight[data-low] .gx-crew__face{width:15px;height:15px;margin-block:-3px}
   .gx-arena[data-short] .gx-crew__flight[data-low] .gx-crew__pickrow{min-height:24px}
   /* Little room under the stage: a smaller cap in the tile's own corner,
      beside the name, which is centered in the rest of the row and takes the
-     tile's side padding too, so that it keeps to the lines it had. A rung
-     machine's bell has the other corner. */
-  .gx-arena[data-short] .gx-crew--pick .ctl>.gx-crew__cap{top:0;left:0;min-width:12px;height:13px;padding:0 1px;border-width:1px;box-shadow:none;font-size:.625rem}
-  .gx-arena[data-short] .gx-crew--pick .gx-crew__panel .ctl-name{margin-inline:-4px;padding-inline:13px 1px}
-  .gx-arena[data-short] .gx-crew--pick .gx-crew__panel .ctl.rung .ctl-name{padding-inline:13px}
-  .gx-arena[data-short] .gx-crew--pick .gx-crew__panel[data-n="4"] .ctl .ctl-name{padding-inline:16px 4px}
-  .gx-arena[data-short] .gx-crew--pick .gx-crew__panel[data-n="4"] .ctl.rung .ctl-name{padding-inline:16px}
-  .gx-arena[data-short] .gx-crew--pick .gx-crew__panel:is([data-n="5"],[data-n="6"]) .ctl-bell{width:11px;height:11px}
-  /* Three in a row: the name's size follows the width, so that the widest
-     stays on one line between the cap and the tile's edge, or the bell. */
-  .gx-arena[data-short] .gx-crew--pick .gx-crew__panel:is([data-n="5"],[data-n="6"]) .ctl-name{font-size:min(.8125rem,calc((100cqw - 70px) / 22.2));line-height:14px;min-height:14px;letter-spacing:-.02em}
-  .gx-arena[data-short] .gx-crew--pick .gx-crew__panel:is([data-n="5"],[data-n="6"]) .ctl.rung .ctl-name{font-size:min(.8125rem,calc((100cqw - 94px) / 22.2));padding-inline:12px;letter-spacing:-.03em}
+     tile's side padding too. A rung machine's bell has the other corner.
+     Nothing on a tile is under 11 px: where a name has no room on one line,
+     it takes a second. */
+  .gx-arena[data-short] .gx-crew .ctl>.gx-crew__cap{top:0;left:0;min-width:13px;height:14px;padding:0 1px;border-width:1px;box-shadow:none;font-size:.6875rem}
+  .gx-arena[data-short] .gx-crew .gx-crew__panel .ctl-name{margin-inline:-4px;padding-inline:14px 1px;line-height:14px;min-height:14px}
+  .gx-arena[data-short] .gx-crew .gx-crew__panel .ctl.rung .ctl-name{padding-inline:14px}
+  .gx-arena[data-short] .gx-crew .gx-crew__panel[data-n="4"] .ctl .ctl-name{padding-inline:17px 5px;line-height:1.2}
+  .gx-arena[data-short] .gx-crew .gx-crew__panel[data-n="4"] .ctl.rung .ctl-name{padding-inline:17px}
+  .gx-arena[data-short] .gx-crew .gx-crew__panel:is([data-n="5"],[data-n="6"]) .ctl-bell{width:11px;height:11px}
+  @container (max-width:429.98px){
+    .gx-arena[data-short] .gx-crew .gx-crew__panel:is([data-n="5"],[data-n="6"]) .ctl.rung .ctl-name{font-size:.6875rem;padding-inline:13px 11px;letter-spacing:-.03em}
+  }
+  @container (max-width:339.98px){
+    .gx-arena[data-short] .gx-crew .gx-crew__panel:is([data-n="5"],[data-n="6"]) .ctl-name{font-size:.6875rem}
+    /* There a long name takes two lines on each row of machines: the sky
+       gives up their height. */
+    .gx-arena[data-short] .gx-crew__flight:has(~ .gx-crew__console [data-n="5"]),
+    .gx-arena[data-short] .gx-crew__flight:has(~ .gx-crew__console [data-n="6"]){--under:290px}
+  }
   .gx-arena[data-short] .gx-crew__away{left:8px;right:8px;bottom:0}
   .gx-arena[data-short] .gx-crew__away .gx-crew__clock{height:2px}
-  .gx-arena[data-short] .gx-crew--pick .gx-crew__tileclock{left:5px;right:5px;bottom:0;height:2px}
-  .gx-arena[data-short] .gx-crew--pick .gx-crew__order>.gx-crew__cap{margin-top:2px;margin-right:6px}
+  .gx-arena[data-short] .gx-crew .gx-crew__tileclock{left:5px;right:5px;bottom:0;height:2px}
+  .gx-arena[data-short] .gx-crew .gx-crew__order>.gx-crew__cap{margin-top:2px;margin-right:6px}
 }
 @media (min-width:900px){
-  .gx-crew--pick .gx-crew__mine{flex-direction:column;align-items:flex-start;gap:4px}
-  .gx-crew--pick .gx-crew__pickrow{width:min(620px,52%)}
+  .gx-crew .gx-crew__mine{flex-direction:column;align-items:flex-start;gap:4px}
+  .gx-crew .gx-crew__pickrow{width:min(620px,52%)}
   .gx-crew__away{left:14px;right:14px;bottom:2px}
-  .gx-crew--pick .gx-crew__pickrow .gx-crew__said{font-size:.9375rem}
+  .gx-crew .gx-crew__pickrow .gx-crew__said{font-size:.9375rem}
 }
 
 /* ── Coming to Light (games/light.js; plans/coming-to-light.md). The line and

@@ -99,6 +99,8 @@ export function voyage({ seats, deck, hands, solo = false, legs = 5, startLeg = 
     tally: seats.map(() => ({ score: 0, points: 0, calls: 0, clean: 0, worked: 0, early: 0, missed: 0, landed: 0, idle: 0 })),
   };
   let id = 0, started = false, wait = [], plan = [], streak = 0;
+  /* A seat that let its begun order go (Enter): its letters pick again. */
+  const freed = seats.map(() => false);
 
   const pickOf = (list) => list[Math.floor(rand() * list.length)];
   function shuffled(list) {
@@ -173,6 +175,7 @@ export function voyage({ seats, deck, hands, solo = false, legs = 5, startLeg = 
     s.hands = null;
     s.fog = 0;
     s.targets = seats.map(() => null);
+    freed.fill(false);
     deal();
     draw();
     wait = seats.map((_, i) => 0.3 + rand() * gapOf(i));
@@ -221,6 +224,7 @@ export function voyage({ seats, deck, hands, solo = false, legs = 5, startLeg = 
     const decoy = solo && !!seats[caller].game && !!seats[holder].game;
     const o = { id: ++id, caller, holder, control, setting, text, words: text.split(" "), typed: 0, lost: new Set(), called: false, left: total, total, decoy };
     s.orders.push(o);
+    freed[caller] = false;
     on("order", { order: o });
     return true;
   }
@@ -405,45 +409,69 @@ export function voyage({ seats, deck, hands, solo = false, legs = 5, startLeg = 
     return "done";
   }
 
+  /* An order begun (some of it typed) is in hand whenever nothing else is,
+     so that its letters are never taken for a machine's: after a machine is
+     worked or let go, and after all hands. Only the seat itself takes it out
+     of hand, by letting it go. */
+  function settle(seat) {
+    if (s.over || s.rest > 0 || s.hands || s.targets[seat] || freed[seat] || !(orderOf(seat)?.typed > 0)) return;
+    s.targets[seat] = { kind: "order" };
+  }
+  function takeUp(seat) {
+    freed[seat] = false;
+    s.targets[seat] = { kind: "order" };
+  }
+  /* With nothing held, a letter picks: the order's first letter takes it up,
+     and a machine's letter (its name's first, in either case, as the cap on
+     it shows a capital) takes that machine. Any other letter does nothing and
+     costs nothing, but a small letter for the capital that begins the order,
+     which is a wrong key as it is in every game. */
+  function choose(seat, ch) {
+    const o = orderOf(seat);
+    if (o && same(ch, o.text[0])) {
+      takeUp(seat);
+      /* A call taken up again goes on from where it was. */
+      return o.typed > 0 ? "ok" : callKey(seat, ch);
+    }
+    const c = s.panels[seat].find((x) => near(ch, x.name[0]));
+    if (c) {
+      freed[seat] = false;
+      s.targets[seat] = { kind: "control", control: c, typed: 1, setting: -1 };
+      return "ok";
+    }
+    /* A call let go may also go on by its next letter. */
+    if (o && o.typed > 0 && same(ch, o.text[o.typed])) {
+      takeUp(seat);
+      return callKey(seat, ch);
+    }
+    if (o && near(ch, o.text[0])) return "bad";
+    s.tally[seat].idle++;
+    return "ignore";
+  }
   function key(seat, ch) {
     if (s.over || s.rest > 0 || typeof ch !== "string" || ch.length !== 1) return "ignore";
     const h = s.hands?.seats[seat];
     if (h && !h.landed && h.left > 0) return handsKey(seat, ch);
-    if (s.targets[seat]) return s.targets[seat].kind === "order" ? callKey(seat, ch) : controlKey(seat, ch);
-    const o = orderOf(seat);
-    if (o && same(ch, o.text[0])) {
-      s.targets[seat] = { kind: "order" };
-      /* A call taken up again goes on from where it was. */
-      if (o.typed > 0) return "ok";
-      return callKey(seat, ch);
-    }
-    const c = s.panels[seat].find((x) => same(ch, x.name[0]));
-    if (c) {
-      s.targets[seat] = { kind: "control", control: c, typed: 0, setting: -1 };
-      return controlKey(seat, ch);
-    }
-    /* A small letter for the capital that begins an order is a wrong key. */
-    if ((o && near(ch, o.text[0])) || s.panels[seat].some((x) => near(ch, x.name[0]))) return "bad";
-    s.tally[seat].idle++;
-    return "ignore";
+    settle(seat);
+    const target = s.targets[seat];
+    const result = !target ? choose(seat, ch) : target.kind === "order" ? callKey(seat, ch) : controlKey(seat, ch);
+    settle(seat);
+    return result;
   }
-  /* The trial's (games/crew.js, ?pick=): a control, or the order, picked by
-     hand with nothing typed. The control's first key is then its name's
-     first letter. */
-  const shut = () => !!(s.over || s.rest > 0 || s.hands);
+  /* A machine picked by hand (a tap or a click), with nothing typed yet. */
   function pick(seat, name) {
     const control = s.panels[seat].find((c) => c.name === name);
-    if (shut() || !control) return false;
+    if (s.over || s.rest > 0 || s.hands || !control) return false;
+    freed[seat] = false;
     if (s.targets[seat]?.control !== control) s.targets[seat] = { kind: "control", control, typed: 0, setting: -1 };
     return true;
   }
-  function pickOrder(seat) {
-    if (shut() || !orderOf(seat)) return false;
-    s.targets[seat] = { kind: "order" };
-    return true;
-  }
   /* A call keeps its letters; work on a control is lost. */
-  function letGo(seat) { s.targets[seat] = null; }
+  function letGo(seat) {
+    if (s.targets[seat]?.kind === "order") freed[seat] = true;
+    s.targets[seat] = null;
+    settle(seat);
+  }
   /* Backspace takes back the last letter, and with none left lets go. */
   function back(seat) {
     const h = s.hands?.seats[seat], target = s.targets[seat];
@@ -469,6 +497,7 @@ export function voyage({ seats, deck, hands, solo = false, legs = 5, startLeg = 
       return;
     }
     s.t += dt;
+    seats.forEach((_, i) => settle(i));
     /* All hands: everything else waits. */
     if (s.hands) {
       for (const h of s.hands.seats) if (!h.landed) h.left = Math.max(0, h.left - dt);
@@ -545,5 +574,5 @@ export function voyage({ seats, deck, hands, solo = false, legs = 5, startLeg = 
     };
   }
 
-  return { state: s, key, pick, pickOrder, letGo, back, step, view, strain, holderOf, said: saidOf, consts: R, LEGS: legs, DROP: drop };
+  return { state: s, key, pick, letGo, back, step, view, strain, holderOf, said: saidOf, consts: R, LEGS: legs, DROP: drop };
 }

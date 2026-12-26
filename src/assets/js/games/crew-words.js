@@ -45,10 +45,9 @@ export const LINES = {
   order: {
     waiting: "The next order is on its way.",
     full: "The next order comes when a waiting call closes.",
-    toCall: "Type this to call it to the crew.",
-    toWork: "Type the name, a space, then the setting.",
-    first: "The first letter picks your order or a control. Enter lets go.",
   },
+  /* A machine's button, by its name, its key, and where it stands. */
+  tile: { at: "{}, {}, at {}", wanted: "{}, {}, at {}, wanted {}" },
   rest: { made: "Leg made: {}" },
   end: {
     landed: "The mail is in", down: "Down in the treetops", quit: "Run ended",

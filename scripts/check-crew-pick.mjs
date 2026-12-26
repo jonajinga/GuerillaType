@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-/* All Hands, the trial of picking a machine (games/crew.js, ?pick=letters and
-   ?pick=numbers). A trial's own check, not a part of a release's.
+/* All Hands, picking a machine (games/crew.js): by its letter, or by a tap or
+   a click. A check of its own until it is folded into check-crew.mjs.
 
-   Usage: BASE_URL=http://127.0.0.1:8771 node scripts/check-crew-pick.mjs
+   Usage: BASE_URL=http://127.0.0.1:8766 node scripts/check-crew-pick.mjs
    SHOTS=<folder> also takes its photographs there. */
 import { chromium } from "./lib/gate-browser.mjs";
 
@@ -21,7 +21,7 @@ async function open(pick, { width, height, scheme = "light", scale = 1 }) {
   p.on("pageerror", (e) => errors.push(String(e.stack || e).slice(0, 300)));
   p.on("console", (m) => { if (m.type() === "error" && !/bunny|umami/.test(m.location()?.url || "")) errors.push(`${m.text().slice(0, 200)} ${m.location()?.url || ""}`); });
   await p.route(/bunny\.net|umami/, (r) => r.fulfill({ body: "" }));
-  const url = `${B}/practice/all-hands/${pick ? `?pick=${pick}` : ""}`;
+  const url = `${B}/practice/all-hands/`;
   await p.goto(url, { waitUntil: "load" });
   await p.waitForFunction(() => !!window.__ttGame, null, { timeout: 8000 });
   /* A short window stands for a phone whose own keyboard is up. */
@@ -115,7 +115,7 @@ const faults = (p) => p.evaluate(() => {
   return out;
 });
 
-for (const pick of ["letters", "numbers"]) {
+for (const pick of ["letters"]) {
   for (const [width, height, scheme] of [[390, 480, "light"], [1440, 900, "dark"]]) {
     const tag = `${pick}, ${width} by ${height}`;
     const o = await open(pick, { width, height, scheme, scale: SHOTS ? 2 : 1 }), { p, errors } = o;
@@ -127,7 +127,7 @@ for (const pick of ["letters", "numbers"]) {
     await set(p, scene); await paint(p);
     let s = await state(p);
     const mine = s.box;
-    chk(s.caps === (pick === "numbers" ? "1234" : deal[0].map((c) => c.name[0].toUpperCase()).join("")), `${tag}: each machine shows the key that picks it`, s.caps);
+    chk(s.caps === (deal[0].map((c) => c.name[0].toUpperCase()).join("")), `${tag}: each machine shows the key that picks it`, s.caps);
     chk(deal[0].every((c, i) => s.labels[i] === `${c.name[0].toUpperCase()}${c.name.slice(1)}, ${s.caps[i]}, at ${c.settings[c.at]}`), `${tag}: each is a button named by the machine, its key, and where it stands`, s.labels.join(" | "));
     chk(!s.hints, `${tag}: no note under the order`);
     await shot("1-nothing");
@@ -148,10 +148,10 @@ for (const pick of ["letters", "numbers"]) {
     await press(o, tile(1)); await p.keyboard.press("Backspace"); await paint(p);
     chk((await state(p)).target === "", `${tag}: Backspace with nothing typed lets go`);
 
-    await type(p, pick === "numbers" ? "1" : A.name[0]); await paint(p);
+    await type(p, A.name[0]); await paint(p);
     s = await state(p);
-    chk(s.target === A.name && s.typed === (pick === "numbers" ? 0 : 1), `${tag}: the ${pick === "numbers" ? "digit" : "first letter"} picks`, JSON.stringify(s));
-    await type(p, pick === "numbers" ? A.name.slice(0, 4) : A.name.slice(1, 4)); await paint(p);
+    chk(s.target === A.name && s.typed === 1, `${tag}: the first letter picks`, JSON.stringify(s));
+    await type(p, A.name.slice(1, 4)); await paint(p);
     s = await state(p);
     chk(s.typed === 4, `${tag}: the name is typed on`, s.typed);
     await shot("3-half");
@@ -162,22 +162,9 @@ for (const pick of ["letters", "numbers"]) {
 
     /* A call keeps its letters. */
     await set(p, scene); await paint(p);
-    if (pick === "numbers") {
-      await type(p, "q"); await paint(p);
-      s = await state(p);
-      chk(!s.target && s.order === 0, `${tag}: a letter that begins no order does nothing`, JSON.stringify(s));
-      chk(await p.evaluate(() => document.querySelector(".gx-crew__order>.gx-crew__cap").hidden), `${tag}: the order in the big box shows no cap`);
-    }
     await type(p, mine.slice(0, 3)); await paint(p);
     await press(o, tile(1)); await paint(p);
     chk((await state(p)).order === 3 && (await state(p)).target === A.name, `${tag}: a machine picked over a half typed call`);
-    if (pick === "numbers") {
-      chk(await p.evaluate(() => document.querySelector(".gx-crew__pickrow .gx-crew__cap").textContent === "0"), `${tag}: the small row shows 0`);
-      await type(p, "0"); await paint(p);
-      s = await state(p);
-      chk(s.target === "order" && s.box === mine && !s.row && s.order === 3, `${tag}: 0 lets the machine go and brings the order back`, JSON.stringify(s));
-      await press(o, tile(1));
-    }
     await press(o, ".gx-crew__pickrow"); await paint(p);
     s = await state(p);
     chk(s.box === mine && !s.row && s.target === "order", `${tag}: the small row brings the order back`, JSON.stringify(s));
@@ -188,22 +175,17 @@ for (const pick of ["letters", "numbers"]) {
       s = await state(p);
       chk(s.target === "order" && s.box === mine && s.order === 4, `${tag}: ${how} gives the half typed call back in hand`, JSON.stringify(s));
     }
-    await type(p, mine[4]); await press(o, tile(1)); await p.keyboard.press("Escape");
-    if (pick === "letters") {
-      await type(p, mine[0]); await paint(p);
-      s = await state(p);
-      chk(s.order === 5 && s.target === "order", `${tag}: the first letter of a call given back is no wrong key`, JSON.stringify(s));
-      const other = [A, C].find((c) => c.name[0] !== mine[5]);
-      await press(o, tile(1)); await p.keyboard.press("Escape"); await type(p, other.name[0]); await paint(p);
-      s = await state(p);
-      chk(s.target === other.name && s.order === 5, `${tag}: and a machine's letter still picks the machine`, JSON.stringify(s));
-    }
-    if (pick === "numbers") {
-      await set(p, scene); await paint(p);
-      await type(p, "1"); await type(p, "0"); await type(p, mine[0]); await paint(p);
-      s = await state(p);
-      chk(s.target === "order" && s.order === 1 && s.box === mine, `${tag}: the order's first letter takes it up with no 0`, JSON.stringify(s));
-    }
+    /* The order in hand takes every letter; Enter lets it go, and then a
+       machine's letter picks. */
+    await type(p, mine[4]); await paint(p);
+    chk((await state(p)).order === 5, `${tag}: an order in hand takes its letters`);
+    await p.keyboard.press("Enter"); await paint(p);
+    chk((await state(p)).target === "", `${tag}: Enter lets the order go`);
+    await type(p, A.name[0]); await paint(p);
+    s = await state(p);
+    chk(s.target === A.name && s.order === 5, `${tag}: and a machine's letter then picks`, JSON.stringify(s));
+    await p.keyboard.press("Escape"); await paint(p);
+    chk((await state(p)).target === "order", `${tag}: the order is in hand again when the machine is let go`);
 
     /* The person's calls that rang a mate's machine: bare clocks in the box. */
     const bars = () => p.evaluate(() => {
@@ -306,14 +288,7 @@ for (const pick of ["letters", "numbers"]) {
     const names = await p.evaluate(() => window.__ttCrew.run.panels[0].map((c) => c.name));
     const order = s.box.trim()[0].toLowerCase();
     if (pick === "letters") chk(board && s.lit.map((k) => k.toLowerCase()).sort().join() === [order, ...names.map((n) => n[0])].sort().join(), "letters: the site's keyboard lights the picking letters", s.lit.join());
-    else chk(board && s.lit.map((k) => k.toLowerCase()).sort().join() === [order, "layer"].sort().join(), "numbers: it lights the order's letter and the key that turns to the digits", s.lit.join());
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/${pick}-390-7-keyboard.png` });
-    if (pick === "numbers") {
-      await p.tap('.vkbd [data-action="layer"]', { force: true }); await paint(p);
-      s = await state(p);
-      chk(s.lit.sort().join() === "1,2,3,4", "numbers: then the digits", s.lit.join());
-      if (SHOTS) await p.screenshot({ path: `${SHOTS}/${pick}-390-8-digits.png` });
-    }
     await press(o, tile(1)); await paint(p);
     s = await state(p);
     chk(s.target === names[0] && !s.lit.length && (await p.evaluate(() => !!document.querySelector(".vkbd"))), `${pick}: once picked they are dark, and the keyboard stays`, JSON.stringify(s.lit));
@@ -324,7 +299,7 @@ for (const pick of ["letters", "numbers"]) {
 }
 
 /* The machines in the Tab order, and what Enter and Space do there. */
-for (const pick of ["letters", "numbers"]) {
+for (const pick of ["letters"]) {
   const o = await open(pick, { width: 1440, height: 900, scheme: "dark", scale: SHOTS ? 2 : 1 }), { p, errors } = o;
   const at = () => p.evaluate(() => {
     const e = document.activeElement, all = [...document.querySelectorAll(".gx-crew__hit")];
@@ -352,9 +327,9 @@ for (const pick of ["letters", "numbers"]) {
   /* A typist's Enter picks none: an order begun. */
   await fresh(); await type(p, s.box && (await state(p)).box[0]); await tabIn(); await p.keyboard.press("Enter"); await paint(p);
   s = await state(p); a = await at();
-  chk(s.target === "order" && s.order === 1 && a.id === "game-input" && a.state === "play" && a.same, `${pick}: with an order begun, Enter on a machine picks none and does what Enter does`, JSON.stringify({ s: s.target, order: s.order, a }));
+  chk(s.target === "" && s.order === 1 && a.id === "game-input" && a.state === "play" && a.same, `${pick}: with an order begun, Enter on a machine picks none and does what Enter does`, JSON.stringify({ s: s.target, order: s.order, a }));
   /* A machine half typed. */
-  await fresh(); await press(o, tile(1)); await type(p, pick === "numbers" ? names[0].slice(0, 2) : names[0].slice(0, 2)); await tabIn(); await p.keyboard.press("Tab"); await p.keyboard.press("Enter"); await paint(p);
+  await fresh(); await press(o, tile(1)); await type(p, names[0].slice(0, 2)); await tabIn(); await p.keyboard.press("Tab"); await p.keyboard.press("Enter"); await paint(p);
   s = await state(p);
   chk(s.target === "", `${pick}: with a machine half typed, Enter picks none and lets go as ever`, s.target);
   /* A letter typed on a machine goes to the game. */
@@ -399,7 +374,7 @@ for (const pick of ["letters", "numbers"]) {
 /* The key's own corner: of every kind of machine, the cap covers no part of
    the drawing and no word, and no name takes a line more than it did. */
 for (const [width, height, scheme] of [[390, 480, "light"], [320, 340, "dark"], [360, 389, "light"], [390, 844, "light"], [1440, 900, "dark"]]) {
-  const trial = await open("numbers", { width, height, scheme, scale: SHOTS ? 2 : 1 }), plain = await open("", { width, height, scheme });
+  const trial = await open("letters", { width, height, scheme, scale: SHOTS ? 2 : 1 });
   const all = await trial.p.evaluate(async () => {
     const { CONTROLS } = await import("/assets/js/games/crew-typed.js"), { KIND_NAMES } = await import("/assets/js/games/crew-controls.js");
     const list = CONTROLS.filter((c) => !"sopt".includes(c.name[0]));
@@ -422,44 +397,32 @@ for (const [width, height, scheme] of [[390, 480, "light"], [320, 340, "dark"], 
     if (c.left < tr.left - 0.5 || c.top < tr.top - 0.5 || c.left - tr.left > 8 || c.top - tr.top > 8) out.over.push("not in the corner");
     return out;
   }));
-  const bad = [], more = [], rang = [], kinds = new Set();
+  const bad = [], kinds = new Set();
   const show = async (names, n, rung) => {
-    for (const o of [trial, plain]) await set(o.p, { panel: names, open: rung ? names.slice(0, n).map((_, at) => ({ holder: 0, at, rang: true })) : [] });
+    await set(trial.p, { panel: names, open: rung ? names.slice(0, n).map((_, at) => ({ holder: 0, at, rang: true })) : [] });
     await trial.p.waitForTimeout(220);
-    return [await measure(trial.p), await measure(plain.p)];
+    return measure(trial.p);
   };
   for (const n of [4, 6]) {
     for (const [list, rung] of [[all.kinds, false], [all.kinds, true], [all.names, false], [all.names, true]]) {
       for (let i = 0; i < list.length; i += n) {
         const names = list.slice(i, i + n);
         while (names.length < n) names.push(list.find((x) => !names.includes(x)));
-        const [mine, was] = await show(names, n, rung);
-        mine.forEach((m, k) => {
+        const mine = await show(names, n, rung);
+        mine.forEach((m) => {
           kinds.add(m.kind);
           if (m.over.length) bad.push(`${n} ${m.name}: ${m.over.join()}`);
-          if (m.lines > was[k].lines) more.push(`${n} ${m.name}`);
-          if (m.bell && !was[k].bell) rang.push(`${n} ${m.name}`);
         });
-        if (SHOTS && list === all.kinds && i === 0 && !rung) await trial.p.screenshot({ path: `${SHOTS}/numbers-${width}x${height}-caps${n}.png` });
+        if (SHOTS && list === all.kinds && i === 0 && !rung) await trial.p.screenshot({ path: `${SHOTS}/letters-${width}x${height}-caps${n}.png` });
       }
     }
   }
   const tag = `${width} by ${height}`;
   chk(kinds.size === all.count && !bad.length, `${tag}: all ${all.count} kinds, four and six: the cap stands in the corner, over no drawing and no word`, `${kinds.size}; ${[...new Set(bad)].slice(0, 6).join(" | ")}`);
-  chk(!more.length, `${tag}: no name takes a line more than without the trial`, [...new Set(more)].slice(0, 8).join(" | "));
-  chk(!rang.length, `${tag}: no bell lies on a name that was clear of it`, [...new Set(rang)].slice(0, 8).join(" | "));
-  chk(!trial.errors.length && !plain.errors.length, `${tag}: caps: no console errors`, [...trial.errors, ...plain.errors].join(" | "));
+  chk(!trial.errors.length, `${tag}: caps: no console errors`, trial.errors.join(" | "));
   await trial.ctx.close();
-  await plain.ctx.close();
 }
 
-/* Without the query nothing of the trial is on the page. */
-{
-  const o = await open("", { width: 1440, height: 900 });
-  const n = await o.p.evaluate(() => document.querySelectorAll(".gx-crew__cap, .gx-crew__pickrow, .gx-crew__tileclock, .gx-crew__face, .gx-crew--pick, .gx-crew [role=button], .gx-crew__hit, [data-gx-stay]").length);
-  chk(n === 0, "with no query there is nothing of the trial", n);
-  await o.ctx.close();
-}
 await browser.close();
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

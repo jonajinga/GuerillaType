@@ -124,6 +124,9 @@ export function mate(temper, { rand = Math.random } = {}) {
     const h = view.hands;
     if (h && !h.landed && h.left > 0) {
       if (!awake(`hands ${view.leg} ${view.worked} ${h.word}`)) return 0.1;
+      /* All hands let go of everything: what is most pressing is looked for
+         afresh after it, as a person looks at the panel again. */
+      goal = null;
       game.key(seat, rand() < temper.slip ? WRONG : h.word[h.typed]);
       return gap();
     }
@@ -131,8 +134,14 @@ export function mate(temper, { rand = Math.random } = {}) {
       goal = choose(view);
       if (!goal) return 0.1;
     } else if (!goal || goal.kind !== view.target.kind) {
-      game.letGo(seat);
-      return 0.1;
+      /* An order begun comes back to the hand by itself; letting it go for a
+         machine is a key, as a person's Enter is. */
+      goal = choose(view);
+      if (!goal || goal.kind !== view.target.kind) {
+        const enter = view.target.kind === "order";
+        game.letGo(seat);
+        return enter ? gap() : 0.1;
+      }
     }
     let ch;
     if (goal.kind === "order") {

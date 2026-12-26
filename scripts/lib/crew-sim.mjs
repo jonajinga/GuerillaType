@@ -10,10 +10,8 @@ const DT = 0.1, LONGEST = 1800;
 
 /* One run at a pace, the person typing at `factor` of it. `watch(game)` is
    looked at every two seconds. Returns whether the mail came in, the legs
-   made, and each leg's share of time each seat had nothing to do.
-   `pick` is the seconds more the person needs for each machine, or order,
-   picked (the ?pick= trial): { machine, order }. */
-export function run({ pace, factor = 1, seed, watch = null, tune = {}, pick = {} }) {
+   made, and each leg's share of time each seat had nothing to do. */
+export function run({ pace, factor = 1, seed, watch = null, tune = {} }) {
   const rand = mulberry32(seed), crew = crewFor(pace);
   const legs = Array.from({ length: LEGS.length }, () => ({ play: 0, idle: crew.map(() => 0), seconds: 0 }));
   let made = 0, from = 0;
@@ -26,14 +24,7 @@ export function run({ pace, factor = 1, seed, watch = null, tune = {}, pick = {}
   });
   const seats = crew.map((c, i) => (i ? c.temper : person(pace * factor)));
   const mates = seats.map((t, i) => mate(t, { rand: mulberry32(seed * 31 + i + 1) }));
-  let hold = 0;
-  const key = (s, ch) => {
-    const was = game.state.targets[s];
-    const result = game.key(s, ch);
-    if (s === 0 && !was && game.state.targets[0]) hold += pick[game.state.targets[0].kind === "control" ? "machine" : "order"] || 0;
-    return result;
-  };
-  const proxy = { view: game.view, key, letGo: (s) => game.letGo(s) };
+  const proxy = { view: game.view, key: (s, ch) => game.key(s, ch), letGo: (s) => game.letGo(s) };
   for (let step = 0; !game.state.over && step < LONGEST / DT; step++) {
     game.step(DT);
     if (watch && step % 20 === 0) watch(game);
@@ -47,19 +38,15 @@ export function run({ pace, factor = 1, seed, watch = null, tune = {}, pick = {}
         if (!busy) L.idle[i] += DT * 5;
       }
     }
-    for (let i = 0; i < mates.length; i++) {
-      const s = (i + step) % mates.length;
-      if (s === 0 && hold > 0) { hold -= DT; continue; }
-      mates[s].step(DT, proxy, s);
-    }
+    for (let i = 0; i < mates.length; i++) { const s = (i + step) % mates.length; mates[s].step(DT, proxy, s); }
   }
   return { over: game.state.over, won: game.state.over === "made", made, legs };
 }
 
 /* `n` runs: the share that brought the mail in, and, of any leg, the most
    share of time the person had nothing to do. */
-export function cell(pace, factor, n = 100, tune = {}, pick = {}) {
-  const runs = Array.from({ length: n }, (_, i) => run({ pace, factor, seed: 1000 + i, tune, pick }));
+export function cell(pace, factor, n = 100, tune = {}) {
+  const runs = Array.from({ length: n }, (_, i) => run({ pace, factor, seed: 1000 + i, tune }));
   const won = runs.filter((r) => r.won).length / n;
   let idle = 0;
   for (let leg = 0; leg < LEGS.length; leg++) {

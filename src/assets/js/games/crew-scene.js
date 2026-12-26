@@ -586,5 +586,5 @@ export function createSky(canvas, { reduced = false, people: who = [], theme = {
     if (opts.close !== undefined) close = !!opts.close;
     if (opts.reduced !== undefined && !!opts.reduced !== reduced) { reduced = !!opts.reduced; fade = 0; }
   }
-  return { resize, draw, on, setOptions, layout, probe, prepare, figures: () => people.ready, close: () => { if (worker) worker.terminate(); worker = false; } };
+  return { resize, draw, on, setOptions, layout, probe, prepare, figures: () => people.ready, people, close: () => { if (worker) worker.terminate(); worker = false; } };
 }
