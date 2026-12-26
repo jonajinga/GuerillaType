@@ -63,7 +63,7 @@ Opening look: "A sheet of paper with a staff on it, and a clef at the left. No n
 9. **In a round, all voices sing one tune, but start in turn.** (12) [G, R]
    - 7: "There are three rows of marks now, one under another, each in a color of its own. All three have the same tune."
      page: G, "in which the imitation is always in unison with the subject"
-   - 11: "Each row begins farther to the right than the one above it. That voice starts later."
+   - 11: "Each row begins farther to the right than the one above it. That voice starts later. The paper ends before the lower two rows are done."
      page: G, "each voice repeating exactly what the first voice has sung"
    - Sources: G, "each voice repeating exactly what the first voice has sung, while this first voice is going on with its melody"; R, "the performers begin the melody at regular rhythmical periods"
 10. **This tune is an old round.** (6) [G, W]
@@ -81,7 +81,7 @@ Opening look: "A sheet of paper with a staff on it, and a clef at the left. No n
       page: R, "the performers begin the melody at regular rhythmical periods"
     - 15: "The first voice has come to the end of the tune, and can begin it again. So the tune can go round and round, and that gives a round its name."
       page: R, "so that it continually passes round and round from one to another"
-    - look: "Three rows of marks stand one under another, in red, blue, and gold. All three have the same tune, and each begins farther to the right than the row above it. A higher mark is a higher tone, and a longer mark is a longer one."
+    - look: "Three rows of marks stand one under another, in red, blue, and gold. All three have the same tune, and each begins farther to the right than the row above it. In each row a higher mark is a higher tone, and a longer mark is a longer one."
     - Sources: G, "is the result of combining several melodies"; R, "return from its conclusion to its commencement"
 
 ## Where the pages differ
