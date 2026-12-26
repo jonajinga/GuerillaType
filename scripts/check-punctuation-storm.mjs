@@ -261,6 +261,27 @@ console.log("\n## 7. The storm");
   }
   chk(most === 1 && long === 0, "the first 20 seconds bring one short fragment at a time", JSON.stringify({ most, long }));
   chk(hints >= 3 && !wrongKey.length, "its hardest key stands beside it, large, over nothing, with the hand that reaches it", JSON.stringify({ hints, wrong: wrongKey.slice(0, 2) }));
+  /* No plate ever lies on the keeper. The game's own rule for where a plate
+     stands (plateSpot in games/storm.js) is asked for every place a fragment
+     can be, on a phone and on a wide screen, with the keeper where the stage
+     itself says it stands: the plate is always inside the stage and never
+     meets the figure, with room for the tallest build and what it wears. */
+  for (const [name, view, mobile] of [["a phone", { width: 390, height: 844 }, true], ["a wide screen", { width: 1440, height: 900 }, false]]) {
+    const g = await game("mixed", { view, mobile });
+    const seen = await g.p.evaluate(async () => {
+      const s = window.__ttGame.snapshot(), url = performance.getEntriesByType("resource").map((e) => e.name).find((u) => /\/assets\/js\/games\/storm\.js/.test(u)) || "/assets/js/games/storm.js";
+      const { plateSpot, PLATE_H } = await import(url), [W, H] = s.stage, k = s.keeper; let asked = 0, on = 0, out = 0, worst = "";
+      for (const w of [48, 96, 150]) for (const pw of [54, 146]) for (let x = 4; x <= W - w - 4; x += 5) for (let y = 0; y <= H - 40; y += 5) {
+        asked++; const [hx, hy] = plateSpot(x, y, w, 40, W, pw, PLATE_H, k);
+        if (hx < 0 || hx + pw > W || hy < 0) { out++; worst ||= `outside at ${x},${y}`; }
+        if (hx < k[2] && hx + pw > k[0] && hy < k[3] && hy + PLATE_H > k[1]) { on++; worst ||= `on the keeper at ${x},${y}`; }
+      }
+      const hat = document.querySelector(".gx-storm__hint");
+      return { asked, on, out, worst, keeper: k.map(Math.round), stage: [W, H], keeperInStage: k[0] >= 0 && k[2] <= W && k[1] >= 0 && k[3] <= H + 4, tall: Math.round(k[3] - k[1]), hint: !!hat };
+    });
+    chk(seen.asked > 2000 && seen.on === 0 && seen.out === 0 && seen.keeperInStage && seen.tall > 40, `on ${name}, the plate of a key and its hand never lies on the keeper, wherever its fragment is (${seen.asked} places)`, JSON.stringify(seen));
+    await g.ctx.close();
+  }
   /* The opening's last piece keeps its key until it is typed; no later
      piece has one. */
   let withKey = 0, seen = 0;

@@ -12,10 +12,11 @@ export function createFigure(figureOf, { px, turn = "right", warm = [255, 170, 9
   const kept = new Map(); let last = null;
   const id = (v, p, f) => `${v}|${p}|${f}`;
   function make([view, pose, face]) {
-    const made = figureOf({ view, pose, face, turn }); if (!made) return Promise.resolve();
+    /* From the front the whole figure is a person's own body (og/figure.js, `frame`): the cheer and the fall. It says how much taller to draw it (grow) and its own room in its frame (fit), to which the kept picture is cut; the feet, the head, and the hand follow the cut. */
+    const made = figureOf({ view, pose, face, turn, ...(view === "front" ? { frame: true } : {}) }); if (!made) return Promise.resolve();
     return new Promise((done) => {
       const im = new Image(); im.onerror = () => done(); im.onload = () => {
-        const [bx, by, bw, bh] = made.box, u = px / 412, pad = 5, w = Math.ceil(bw * u + pad * 2), h = Math.ceil(bh * u + pad * 2), cut = (fill) => { const o = canvas(w, h), q = o.getContext("2d"); q.drawImage(im, pad, pad, bw * u, bh * u); if (fill) { q.globalCompositeOperation = "source-in"; q.fillStyle = fill; q.fillRect(0, 0, w, h); } return o; };
+        const framed = made.grow && made.fit, [bx, by, bw, bh] = framed ? made.fit : made.box, u = framed ? (px * made.grow * 460) / (412 * made.box[3]) : px / 412, pad = 5, w = Math.ceil(bw * u + pad * 2), h = Math.ceil(bh * u + pad * 2), cut = (fill) => { const o = canvas(w, h), q = o.getContext("2d"); q.drawImage(im, pad, pad, bw * u, bh * u); if (fill) { q.globalCompositeOperation = "source-in"; q.fillStyle = fill; q.fillRect(0, 0, w, h); } return o; };
         const pic = cut(), a = cut(css(warm)), b = cut(css(cool)), out = canvas(w, h), c = out.getContext("2d"), e = Math.max(1, px / 70);
         c.globalAlpha = 0.95; c.drawImage(a, warmSide * e, -e * 0.4); c.globalAlpha = 0.6; c.drawImage(b, -warmSide * e * 0.8, -e * 0.7); c.globalAlpha = 1; c.drawImage(pic, 0, 0);
         /* the light falls off across it */
