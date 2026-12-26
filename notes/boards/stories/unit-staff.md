@@ -66,7 +66,7 @@ Opening look: "A wide sheet of paper lies open, and nothing is written on it yet
      page: G, "these being referred to respectively as head, stem, and hook"
    - Source: G, "the length of time it is to be prolonged is shown by the shape of the note" and "A _note_ is a character expressing relative duration"
 9. **A half note has an open head, and lasts as long as two quarter notes.** (15) [G]
-   - 6: "The head of the red note is only a ring now. It has a stem, and no hook."
+   - 6: "The head of the red note is only a ring now. It has a stem, and no hook. The longer the strip under a note, the longer the note lasts."
      page: G, "Half-note. An open note-head with stem."
    - 14: "Two quarter notes stand beside it. Each has a filled head and a stem."
      page: G, "Quarter-note. A closed note-head with stem."
@@ -84,9 +84,9 @@ Opening look: "A wide sheet of paper lies open, and nothing is written on it yet
 12. **This is one way to write music down, and there are others.** (12) [G]
     - 7: "The whole tune is here, on two staffs, and the second goes on where the first ends. Printed music often has more signs, such as one for the key."
       page: G, "Key shown by key signature placed at the beginning of each staff"
-    - 11: "Long ago the Greeks wrote tones with letters. Some singers have read music from the first letters of do, re, and mi."
+    - 11: "Under each note is the letter of its tone. Long ago the Greeks wrote tones with letters of their own. Some singers have read music from the first letters of do, re, and mi."
       page: G, "The Greek system, which used the letters of the alphabet for representing fixed pitches" and "The symbol for each diatonic tone is the initial letter of the syllable"
-    - look: "A sheet of paper with two staffs, one above the other. A clef stands at the left of each. The whole tune runs along them in notes, and the first note has a red head."
+    - look: "A sheet of paper with two staffs, one above the other. A clef stands at the left of each. The whole tune runs along them in notes, with the letter of each tone under it, and the first note has a red head."
     - Source: G, "Other systems of notation have been invented from time to time"
 
 ## Where the pages differ
