@@ -432,7 +432,8 @@ export function createWood(canvas, { reduced = false, keeperOf = null, fire: fir
     /* what moves, from the back to the front, and any kept thing something has gone behind */
     const list = [{ z: cy + 7 * k, f: () => fire(s.logs), x: cx - 40 * k, y: cy - 90 * k, w: 80 * k, h: 110 * k }, { z: keepAt()[1], f: () => keeper(mood), x: cx - 120 * k, y: cy - 60 * k, w: 76 * k, h: 100 * k }];
     const add = (c, alpha, target, m) => { if (!m) return; const { x, y } = place(c), r = 50 * k * (c.kind === "elder" ? 1.6 : 1); list.push({ z: y + (FOOT[c.kind] || 0) * k, f: () => creature(c, alpha, target, m), x: x - r, y: y - r * 1.5, w: r * 2, h: r * 2.2 }); };
-    for (const c of s.creatures) add(c, 1, c === s.target, walk.get(c) || stride(c, 0));
+    /* A creature on another person's side, at a fire kept by several, is dim until it is in the light. */
+    for (const c of s.creatures) add(c, c.dim ? 0.5 : 1, c === s.target, walk.get(c) || stride(c, 0));
     for (let i = fading.length - 1; i >= 0; i--) { const f = fading[i], a = 1 - (t - f.t0) / 0.22; if (a <= 0) { fading.splice(i, 1); continue; } if (!f.c.gnats && f.was) add(f.c, Math.min(1, a), false, f.was); }
     const movers = list.slice(); for (const sp of sprites) if (movers.some((m) => m.z < sp.z && m.x < sp.x + sp.w && m.x + m.w > sp.x && m.y < sp.y + sp.h && m.y + m.h > sp.y)) list.push({ z: sp.z, f: () => ctx.drawImage(sp.cv, sp.x, sp.y, sp.w, sp.h) });
     list.sort((a, b) => a.z - b.z); for (const v of list) v.f();

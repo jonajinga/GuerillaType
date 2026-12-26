@@ -17,11 +17,14 @@ export const MAX_SEATS = 8;
 export const GAMES = Object.freeze({
   raid: { sizes: [2, 3, 4], seats: (size) => size, side: () => 0 },
   tug: { sizes: [1, 2, 3, 4], seats: (size) => size * 2, side: (n, size) => (n < size ? 0 : 1) },
+  /* Keep the Fire, one fire side by side: a night is over four minutes, so it counts as two. */
+  fire: { sizes: [2, 3, 4], seats: (size) => size, side: () => 0, counts: 2 },
 });
 /* What a person can say in a room, by its place here. The order never
    changes once released; a new one goes at the end. */
 export const SAYS = Object.freeze([
   "Ready when you are.", "Good luck.", "Well hit.", "Guard.", "I am down.", "In step.", "That was close.", "Good game.", "Again?", "Thank you.",
+  "Help in the ring.", "Use the flare.",
 ]);
 export const ERR_CODES = Object.freeze(["bad_message", "too_big", "rate", "too_many_bad", "not_open", "full", "closed", "taken_over", "lobby_timeout", "busy", "not_maker", "no_seat", "spent", "broke"]);
 /* The day's rounds are used up, by the service's own count or by all it may
@@ -52,9 +55,14 @@ const CLIENT = {
   rally: { b: int(0, 9), w: int(0, MAX_SEATS - 1) },
   /* Tug of War: one heave. */
   heave: { p: int(0, 9), h: int(0, 60), g: int(0, 2), k: int(0, 255), w: int(0, 1e6), ms: int(0, 1e6) },
+  /* Keep the Fire: a creature's word begun, one typed to its end, and the
+     flare. `i` is the creature's place in the night as it was laid out. */
+  mine: { i: int(0, 4095) },
+  word: { i: int(0, 4095) },
+  flare: {},
 };
 /* The ones that play, and the game each belongs to. */
-export const PLAYS = Object.freeze({ hit: "raid", safe: "raid", paused: "raid", rally: "raid", heave: "tug" });
+export const PLAYS = Object.freeze({ hit: "raid", safe: "raid", paused: "raid", rally: "raid", heave: "tug", mine: "fire", word: "fire", flare: "fire" });
 
 const seatRow = (v) => exact(v, {
   n: int(0, MAX_SEATS - 1), handle: text(40), pic: (x) => x === null || text(80)(x), rank: (x) => x === null || int(0, 99)(x),

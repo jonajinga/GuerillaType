@@ -27,6 +27,7 @@ import { makeRaid, raidState } from "../games/raid-rules.js";
 import { makeTug, tugState } from "../games/tug-rules.js";
 import { bossOrder } from "../games/boss-rules.js";
 import { seeded } from "../games/ciphers-rules.js";
+import { makeFireRoom, fireState } from "../games/fire-room-rules.js";
 
 export const ACTS = {
   raid: {
@@ -44,5 +45,10 @@ export const ACTS = {
     order: () => [],
     make: makeTug, state: tugState,
     act: (tug, n, m, t) => (m.t === "heave" ? tug.heave(n, { p: m.p, h: m.h, got: m.g, letters: m.k, wait: m.w, ms: m.ms }, t) : false),
+  },
+  fire: {
+    order: () => [],
+    make: makeFireRoom, state: fireState,
+    act: (fire, n, m, t) => (m.t === "mine" || m.t === "word" || m.t === "flare" ? fire[m.t](n, m, t) : false),
   },
 };
