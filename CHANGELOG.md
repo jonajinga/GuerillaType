@@ -26,6 +26,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Paused card stands whole in a short arena: its buttons side by side, its name over them, and it scrolls where the keys are made very large. It was cut at the top at 320 by 568 and at 844 by 390, and lay over the layout's name and Close.
 - Gate: `touch-keyboard`, sections A and F: the letters of 40 languages, a race begun by touch in each, the other games in another alphabet, and the card at five sizes.
 
+## The sync card keeps its reason (2026-12-26)
+
+- When a profile is removed because it was deleted on another device, the card's sentence stays, though the same cycle's upload comes a moment later. "1 uploaded" used to take its place, which `sync-e2e` saw on a busy machine.
+- `auto-advance` asks for the present words of the hint about a physical keyboard.
+
 ## Release 994: a finished run never reads 900,000 wpm (2026-12-25)
 
 - Seen once in the live gate, on three pages at once: each page's own row read 900,000.00 wpm at the end of a race, and no result came. The coordinating session took it for a clock read wrongly. It was two things, neither a clock.

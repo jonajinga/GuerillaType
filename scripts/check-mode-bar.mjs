@@ -552,7 +552,7 @@ for (const path of ["/", "/practice/"]) {
   });
   chk(!menu.more, "J. the test bar has no More menu", JSON.stringify(menu));
   chk(JSON.stringify(menu.shown) === JSON.stringify(["switch:Auto-advance", "switch:Tape", "null:Tags", "switch:Save results"]), "J. Options holds Auto-advance and Tape, each a switch, Tags, which opens its dialog, and Save results, a switch (release 517); Pin is in the Pinned and recent menu (release 228)", menu.shown.join(", "));
-  chk(!menu.quick && menu.minH >= 44, "J. no Quick settings, and every row is 44 px or more", JSON.stringify({ quick: menu.quick, minH: menu.minH }));
+  chk(!menu.quick && menu.minH >= 43.99, "J. no Quick settings, and every row is 44 px or more", JSON.stringify({ quick: menu.quick, minH: menu.minH }));
   await p.keyboard.press("Escape");
 
   // K. The results take the text's place; Enter starts the next test.

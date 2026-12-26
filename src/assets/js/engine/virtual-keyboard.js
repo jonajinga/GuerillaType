@@ -83,7 +83,7 @@ const T = createTouchKeys({
   changed(s) { if (host.dataset.layer !== String(s.layer)) draw(); else label(); },
   lit(k, on) { if (!k.el) return; k.el.classList.toggle("is-down", on); if (on && dress) dress.press(k.el); },
   peek,
-  turn() { byHand = true; turnTo(1 - side); },
+  turn() { turnTo(1 - side); byHand = side !== 0; },
   open: openRow,
   close() { const p = pop(); if (p) { p.hidden = true; p.textContent = ""; } },
   next: () => nextCh,
