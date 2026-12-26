@@ -123,8 +123,10 @@ async function picture(request, env, url) {
   const art = new Map();
   if (parts) {
     await Promise.all(parts.worn.map(async (id) => {
+      const file = itemFile(id);
+      if (!file) return;
       try {
-        const r = await env.ASSETS.fetch(new Request(new URL(itemFile(id), url.origin).toString()));
+        const r = await env.ASSETS.fetch(new Request(new URL(file, url.origin).toString()));
         const a = r && r.ok ? itemFromFile(await r.text()) : null;
         if (a) art.set(id, a);
       } catch { /* the thing is left off */ }

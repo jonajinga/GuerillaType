@@ -33,7 +33,12 @@ import { pictureName } from "../social/picture-names.js";
 /* Who is signed in, without loading an account module (check-account-card). */
 import { readSessionCache as readSession } from "../util/session-cache.js";
 import { wireOpens } from "../util/opens.js";
-import { myWorn, OUTFIT_EVENT } from "../social/my-outfit.js";
+import { htmlEscape } from "../util/dom.js";
+import { myWorn, myWornLook, myDyes, setDye, OUTFIT_EVENT } from "../social/my-outfit.js";
+import { DYES, TAKES, CLOTH_OWN } from "../og/dye.js";
+import { COLOR_RULES, judgeColor } from "../og/palette.js";
+import { ownedIds, itemById } from "../engine/depot.js";
+import { getActive } from "../profiles.js";
 /* The whole body (plans/gorilla-body.md): a build chosen for your own character. */
 import { bodyFigureSvgWith } from "../og/body-figure.js";
 import { bodyId, ownFor, OWN } from "../og/body-record.js";
@@ -101,7 +106,8 @@ async function paintBody(id, draft) {
   if (nowName && label) nowName.textContent = label.textContent;
   if (!bodyEl) return;
   /* With no mark for a picture, the plain character stands there, wearing nothing. */
-  const worn = p ? myWorn() : [];
+  /* What is worn with its colors (og/dye.js), so that the body and the round picture agree (the body's session agreed to this line, December 26, 2026). */
+  const worn = p ? myWornLook() : [];
   try { await loadDepotItems(worn); } catch { /* the body without what it wears */ }
   if (turn !== bodyTurn) return;
   try { bodyEl.innerHTML = draw(mine.build, 176, worn).svg; } catch { bodyEl.textContent = ""; }
@@ -109,7 +115,7 @@ async function paintBody(id, draft) {
 function paint(id) {
   /* The owner's account too: the same picture as anyone's (the owner,
      November 29, 2026). */
-  fillDisc(preview, handle(), id, 0, myWorn());
+  fillDisc(preview, handle(), id, 0, myWornLook());
   paintBody(id);
   pictureName(id).then((n) => { if (myPicture() === id) nameEl.textContent = id ? n : "None"; });
   noneBtn.hidden = !id;
@@ -130,9 +136,13 @@ function paint(id) {
       tile.innerHTML = coatSvg(markSvg({ who, cut: "head", face: tile.dataset.face, band, size: 56 }), myCoat(who));
     }
   }
+  /* Last, so that a color held on the bandana stands in place of the free eight just marked. */
+  paintDyes(id);
 }
 
 function choose(part, value) {
+  /* One of the picture's own bandanas chosen: a color held leaves the bandana first, so the one chosen shows. */
+  if (part === "band" && myDyes().band) setDye("band", "");
   const now = parts(myPicture()) || { kind: "mark", ...DEFAULT_MARK };
   const next = { ...now, kind: "mark", [part]: value };
   /* Another character is always the head. */
@@ -233,6 +243,57 @@ noneBtn.addEventListener("click", () => {
   nameEl.focus();
 });
 
+/* ---- a color on a part (og/dye.js) ----
+   The Colors tab. The bandana, and the hat or the scarf you wear if its
+   cloth takes color, each take a color you may use: the eight free ones,
+   the color of a solid bandana you hold, and a color of the Shop's shelf
+   you hold. With more than one such part a small choice of parts stands
+   first; with the bandana alone it is not there. Under each part the free
+   colors stand in the same place (a hat's or a scarf's own color first),
+   and the colors you hold begin on a line of their own, those that stand
+   clear of your coat first, with nothing said about the others. */
+const dyeParts = document.querySelector("[data-dye-parts]");
+const partSets = [...document.querySelectorAll("[data-dye-part]")];
+let dyeKey = "", partNow = "band";
+const swatch = (part, r, on) => `<label class="picture-swatch" title="${htmlEscape(r.name)}"><input type="radio" name="picture-dye-${part}" value="${r.id}" aria-label="${htmlEscape(r.name)}"${on ? " checked" : ""}>`
+  + `<span class="picture-swatch__dot" style="background:${r.color}"></span></label>`;
+function paintDyes(id) {
+  const p = getActive(), worn = p && parts(id) ? myWorn() : [], held = new Set(p ? ownedIds(p) : []), now = myDyes(p);
+  const fur = (COATS[myBody().coat] || {})[darkNow() ? "dark" : "light"] || "";
+  const clear = (row) => !fur || judgeColor(row.color, COLOR_RULES.band, { fur, free: true }).ok;
+  const first = (list) => [...list.filter(clear), ...list.filter((r) => !clear(r))];
+  const named = (r) => ({ ...r, name: (r.from ? (itemById(r.from) || {}).name : (($(`picture-band-${r.id}`) || { getAttribute: () => "" }).getAttribute("aria-label"))) || "" });
+  const free = Object.values(DYES).filter((r) => !r.from).map(named), mine = first(Object.values(DYES).filter((r) => r.from && held.has(r.from))).map(named);
+  const on = { band: "band", head: worn.find((x) => TAKES[x] === "head") || "", neck: worn.find((x) => TAKES[x] === "neck") || "" };
+  if (!on[partNow]) partNow = "band";
+  const key = JSON.stringify([mine.map((r) => r.id), on, now, fur, partNow]);
+  if (key !== dyeKey) {
+    dyeKey = key;
+    for (const set of partSets) {
+      const part = set.dataset.dyePart, thing = on[part];
+      set.hidden = part !== partNow;
+      const heldBox = set.querySelector("[data-dye-swatches]"), freeBox = set.querySelector("[data-dye-free]");
+      /* On the bandana the free eight are the picture's own, and a color held is said only when it is the one on. */
+      heldBox.innerHTML = thing ? mine.map((r) => swatch(part, r, now[part] === r.id)).join("") : "";
+      heldBox.hidden = !thing || !mine.length;
+      if (freeBox) freeBox.innerHTML = thing ? [{ id: "", color: CLOTH_OWN[thing], name: (itemById(thing) || {}).name || "" }, ...free].map((r) => swatch(part, r, (now[part] || "") === r.id)).join("") : "";
+    }
+    if (dyeParts) {
+      dyeParts.hidden = !on.head && !on.neck;
+      for (const r of dyeParts.querySelectorAll("input")) { r.closest("label").hidden = !on[r.value]; r.checked = r.value === partNow; }
+    }
+  }
+  /* A color you hold on the bandana stands in place of the picture's own eight. */
+  if (now.band) for (const r of radios("band")) r.checked = false;
+}
+for (const set of partSets) {
+  set.addEventListener("change", (e) => {
+    const r = e.target.closest('input[name^="picture-dye-"]');
+    if (r && r.checked) setDye(set.dataset.dyePart, r.value);
+  });
+}
+if (dyeParts) dyeParts.addEventListener("change", (e) => { const r = e.target.closest("input"); if (r && r.checked) { partNow = r.value; paintDyes(myPicture()); } });
+
 onMyPicture(paint);
 window.addEventListener("gt:account", () => paint(myPicture()));
 window.addEventListener(OUTFIT_EVENT, () => paint(myPicture()));
@@ -260,12 +321,12 @@ function tabForHash() {
 for (const t of tabs) {
   t.addEventListener("click", () => showTab(t, true));
   t.addEventListener("keydown", (e) => {
-    const i = tabs.indexOf(t);
+    const shown = tabs, i = shown.indexOf(t);
     let next = null;
-    if (e.key === "ArrowRight") next = tabs[(i + 1) % tabs.length];
-    else if (e.key === "ArrowLeft") next = tabs[(i - 1 + tabs.length) % tabs.length];
-    else if (e.key === "Home") next = tabs[0];
-    else if (e.key === "End") next = tabs[tabs.length - 1];
+    if (e.key === "ArrowRight") next = shown[(i + 1) % shown.length];
+    else if (e.key === "ArrowLeft") next = shown[(i - 1 + shown.length) % shown.length];
+    else if (e.key === "Home") next = shown[0];
+    else if (e.key === "End") next = shown[shown.length - 1];
     if (!next) return;
     e.preventDefault();
     showTab(next, true);

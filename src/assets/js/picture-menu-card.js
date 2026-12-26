@@ -25,7 +25,7 @@ import { mainTrack } from "./engine/skill-summary.js";
 import { fillDisc } from "./social/person.js";
 import { shownPicture } from "./social/my-picture.js";
 import { readSessionCache } from "./util/session-cache.js";
-import { myWorn } from "./social/my-outfit.js";
+import { myWorn, myWornLook } from "./social/my-outfit.js";
 import { ownShown } from "./engine/kept-rank.js";
 import { setCodename } from "./social/rank-tag.js";
 import { coinsNow } from "./social/my-coins.js";
@@ -60,7 +60,7 @@ export function paintCard(root = document) {
      what it shows has changed, so it never goes back to its letter. */
   try {
     const pic = shownPicture();
-    const worn = myWorn(p);
+    const worn = myWornLook(p);
     const sig = JSON.stringify([handle, pic, rank && rank.n, worn]);
     if (disc.dataset.pmSig !== sig) {
       disc.dataset.pmSig = sig;

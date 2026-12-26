@@ -1,0 +1,43 @@
+{#- Compete's page (plans/competing.md, release 3, its second part): Play,
+    Race the quiet row under it, the sign-in line for a visitor, what is on
+    now, the leaderboards, and Everything in Compete. Seven links signed
+    out and eight signed in, where the menu it replaces here held 22. The
+    data is navigation.js, `front`; the header's panel still draws the
+    whole menu (partials/nav/menu-contents.njk), and Everything in Compete
+    holds every link. It keeps the menu's classes, so it looks and moves
+    as the other section pages do. A row of On now starts its run at a
+    press, and lb/compete-values.js writes beside it how long it has
+    left, in the words the boards have for that. Such a row is its words
+    alone, as a choice of the menu is: a run's address has no icon of
+    its own in the family (art/icons/STANDARD.md). -#}
+{%- macro front(s, url) -%}
+{%- set f = s.front -%}
+{%- set pn = s.page.panel -%}
+<div class="mc mc--page cf" data-menu-contents="{{ s.id }}" data-compete-front>
+  <div class="mc-first">
+    <a class="mc-lead" href="{{ pn.first.href }}" data-menu-first="{{ pn.first.id }}" data-play data-not-for-a-child data-unranked-href="{{ pn.first.unranked }}">
+      <span class="mc-lead__icon" aria-hidden="true">{% inlineSvg pn.first.icon, 24 %}</span>
+      <span class="mc-lead__text"><span class="mc-lead__label section-panel__text">{{ pn.first.label }}</span></span>
+      <span class="mc-lead__go" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+    </a>
+    <ul class="mc-rows cf-race"><li><a class="mc-row" href="{{ f.race.href }}">{% menuIcon f.race.icon, false %}<span class="mc-row__label">{{ f.race.label }}</span></a></li></ul>
+    <a class="mc-join" href="/you/account/" data-signed-out-only>{% inlineSvg "log-in" %}<span>Sign in to get ranked</span></a>
+  </div>
+  <div class="mc-groups" data-groups="1">
+    <section class="mc-group" id="now" aria-labelledby="mc-page-{{ s.id }}-g-now" data-not-for-a-child>
+      <h2 class="mc-group__title" id="mc-page-{{ s.id }}-g-now">{{ f.now.label }}</h2>
+      <ul class="mc-rows" aria-labelledby="mc-page-{{ s.id }}-g-now">
+        {%- for i in f.now.items %}
+        <li{% if i.signedIn %} data-signed-in-only{% endif %}><a class="mc-row cf-run" href="{{ i.href }}"{% if i.unranked %} data-unranked-href="{{ i.unranked }}"{% endif %}><span class="mc-row__label">{{ i.label }}</span><span class="mc-row__value" data-compete-value hidden></span></a></li>
+        {%- endfor %}
+      </ul>
+    </section>
+  </div>
+  <ul class="mc-rows cf-more">
+    {%- for i in f.more %}
+    <li><a class="mc-row" href="{{ i.href }}">{% menuIcon i.icon, false %}<span class="mc-row__label">{{ i.label }}</span><span class="mc-row__value" data-compete-value hidden></span></a></li>
+    {%- endfor %}
+  </ul>
+  <a class="mc-all" href="{{ pn.last.href }}"><span>{{ pn.last.label }}</span>{% inlineSvg "chevron-right" %}</a>
+</div>
+{%- endmacro -%}

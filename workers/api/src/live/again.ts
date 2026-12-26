@@ -1,3 +1,4 @@
+import { noteRaceCode } from "./codes.js";
 import { HttpError, assertTrustedOrigin, json } from "../http.js";
 import { requireUser } from "../auth/session.js";
 import { NO_STORE, limitUser, readJsonObject } from "../social/common.js";
@@ -88,6 +89,7 @@ export async function raceAgain(request: Request, env: Env, ctx: ExecutionContex
   const room = env.RACE_ROOM!.get(env.RACE_ROOM!.idFromName(made));
   const opened = await room.open({ code: made, kind, cap, board, maker: "u:" + user.id, watch });
   if (!opened.ok) throw new HttpError(503, "busy", "A race could not be made just now. Try again.");
+  await noteRaceCode(env, made, user.id, new Date(now + DAY_MS).toISOString());
   for (const to of ask) await putLiveAsk(env, to, user.id, made);
   return json({ code: made, asked: ask.length }, request, env, { headers: NO_STORE });
 }

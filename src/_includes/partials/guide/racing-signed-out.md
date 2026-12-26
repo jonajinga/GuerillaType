@@ -12,9 +12,13 @@ The race is not kept, and nothing about it counts toward a rating, a record, or 
 
 Open the duel's link and press **Join the race**. If you were given its code instead, such as ABCD-2345, enter it on [Race](/race/) under **Have a code?** and press **Join**. The site gives you a codename for that visit. You wait in the lobby until the race starts by itself, and race. You can [say a phrase](/guide/say-in-a-race/) and race again.
 
+### How to make a race
+
+Press **Make a race** on [Race](/race/). The race is made at once, its link is copied, and you are in its room under a codename for that visit. Send the link, and the race starts by itself when a second racer sits. After 10 in a day from one network, the page asks for a quick check that you are a person first.
+
 ### What a live duel keeps of a guest
 
-Your run is kept under that codename, so the race can be watched again. It is tied to no account. The [privacy page](/privacy/#if-you-sign-in) has the rest.
+Your run is kept under that codename, so the race can be watched again. It is tied to no account. A race you make is kept as its code, with a scrambled mark of that visit, for a day past its end. The [privacy page](/privacy/#if-you-sign-in) has the rest.
 
 ### What does not count
 

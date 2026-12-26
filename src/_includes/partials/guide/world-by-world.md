@@ -26,7 +26,7 @@ You type and correct as in a test, by your own [settings for mistakes](/guide/mi
 
 ### The worlds under the start screen
 
-Each world has a picture there. One you have typed to the end shows itself, with the lines you had clear and your best speed. The rest are dark. Press any of them to type it.
+The worlds stand in groups. Press a group to open it. Each world has a picture there. One you have typed to the end shows itself, with the lines you had clear and your best speed. The rest are dark. Press any of them to type it.
 
 ### What is to scale, and what is not
 

@@ -182,7 +182,19 @@ const DRAWN = [{"id":"frame-rope","name":"Rope frame","slot":"frame","grade":"st
   {"id":"effect-lanterns","name":"Rising lanterns","slot":"effect","group":"effect","grade":"rare","season":"lunar"},
   {"id":"effect-petals","name":"Marigold petals","slot":"effect","group":"effect","grade":"rare","season":"dead"},
   {"id":"effect-leaves","name":"Falling leaves","slot":"effect","group":"effect","grade":"rare","season":"thanks"},
-  {"id":"effect-keycaps","name":"Key cap confetti","slot":"effect","group":"effect","grade":"rare","season":"birthday"}];
+  {"id":"effect-keycaps","name":"Key cap confetti","slot":"effect","group":"effect","grade":"rare","season":"birthday"},
+  {"id":"color-brick","name":"Brick","slot":"color","group":"color","grade":"standard","season":null,"color":"#BB6158"},
+  {"id":"color-moss","name":"Moss","slot":"color","group":"color","grade":"standard","season":null,"color":"#61611A"},
+  {"id":"color-fern","name":"Fern","slot":"color","group":"color","grade":"standard","season":null,"color":"#708F14"},
+  {"id":"color-clover","name":"Clover","slot":"color","group":"color","grade":"standard","season":null,"color":"#17A117"},
+  {"id":"color-denim","name":"Denim","slot":"color","group":"color","grade":"standard","season":null,"color":"#38618A"},
+  {"id":"color-cobalt","name":"Cobalt","slot":"color","group":"color","grade":"standard","season":null,"color":"#2050DF"},
+  {"id":"color-violet","name":"Violet","slot":"color","group":"color","grade":"standard","season":null,"color":"#7529E0"},
+  {"id":"color-lilac","name":"Lilac","slot":"color","group":"color","grade":"standard","season":null,"color":"#A77CB6"},
+  {"id":"color-magenta","name":"Magenta","slot":"color","group":"color","grade":"standard","season":null,"color":"#DF20DF"},
+  {"id":"color-mulberry","name":"Mulberry","slot":"color","group":"color","grade":"standard","season":null,"color":"#913B8A"},
+  {"id":"color-wine","name":"Wine","slot":"color","group":"color","grade":"standard","season":null,"color":"#894D66"},
+  {"id":"color-cherry","name":"Cherry","slot":"color","group":"color","grade":"standard","season":null,"color":"#E02957"}];
 
 const FLAGS = COUNTRIES.map(([cc, name, the]) => ({ id: `flag-cc-${cc}`, name: `Flag of ${the ? "the " : ""}${name}`, slot: "flag", group: "flag", grade: "standard", season: null, country: cc }));
 
