@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: Skyline Guard as sharp as the screen (2026-12-26)
+
+- The stage was at 2 pixels to the point and went to 1.5 after a slow spell, for good. It is on `games/scenery/sharp.js` now: the screen's own ratio, up to 3; every second frame one step down; then 2, in one frame of three; then 1.5; and back when the device is quick again. The kept pictures are shrunk from the large ones, which are kept.
+- A key is answered by the plate of its word alone, on a small canvas over the sheet for one frame (`createCap` in `scenery/flight.js`). The whole sheet used to be laid for each letter. It follows a frame later, or at once where there is no plate to show.
+- Its sheet may have 4.2 million pixels, where the rule's own limit is 3.4, since it had as many before, and it gives way when two frames in ten are late (`bears`), where the others wait for four.
+- `sky-stage` counts its slow state for flashes. `skyline-guard` holds the stage in full while it reads a plate's edge, since a sheet at rest is a frame or two behind the word, and lets the last shot land before it counts what flies.
+
 ## Release tba: the games played together, at their true width (2026-12-26)
 
 - The shared page measured the stage before a game's picture had widened it to the edges of the screen, so Boss raid and Tug of War were painted for 1123 px and stretched over 1440, and for 361 over 393. It measures once the game is made.
