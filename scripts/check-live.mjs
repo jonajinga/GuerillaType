@@ -2112,6 +2112,7 @@ async function browserHalf() {
             chk(!!rowOT && /Here now, began earlier$/.test(rowOT.text) && /Here now, began earlier/.test(rowOT.aria) && !/[Rr]ecording/.test(rowOT.text + rowOT.aria), "the later racer's list has the earlier one, named, as here now and begun earlier, and never as a recording", JSON.stringify(seenOT));
             chk(seenOT.filter((r) => /Recording$/.test(r.text)).every((r) => /recording/.test(r.aria)) && !(await first.p.evaluate((h) => document.getElementById("tt-lr-places").innerText.includes(h), second.handle)), "a recording is still called a recording, and the earlier racer's list does not show the later one, who has not typed that far", JSON.stringify(seenOT.map((r) => r.text)));
             chk((await fits(second.p, "#tt-lr")).length === 0, "and the race fits at 390 px", (await fits(second.p, "#tt-lr")).join(", "));
+            chk(/\bLive\b/.test(await second.p.evaluate(() => document.getElementById("tt-lr-bar").innerText)), "with a person on its text, the later racer's race is called Live", "");
             /* The mark of the earlier racer moves on the later one's page as that person types. */
             const markAt = () => second.p.evaluate((h) => { const r = [...document.querySelectorAll("#tt-lr-places .place-list__row")].find((x) => x.innerText.includes(h)); const m = r && /([\d.]+)\s*wpm/.exec(r.innerText); return m ? Number(m[1]) : -1; }, first.handle);
             await typeIt(second.p, 60, 110);
@@ -2165,6 +2166,42 @@ async function browserHalf() {
               await typing;
             }
           }
+          /* R is Race now (plans/racing.md, RC1): one key from a page with
+             no test, under the rule P keeps. */
+          console.log("  R is Race now");
+          {
+            const sc = read("src/assets/js/shortcuts.js");
+            chk(/e\.key === "r" \|\| e\.key === "R"\) && !e\.shiftKey && !e\.ctrlKey && !e\.metaKey && !e\.altKey && !e\.repeat\s+&& !editable && tag !== "SELECT" && !singleKeyOff\(\) && !keysTaken\(\)/.test(sc) && /return "\/race\/#now";/.test(sc), "the key is refused in a field, in a list, with a modifier, on a page whose keys are a test's, and with the one-key shortcuts off");
+            const ctxR = await newCtx();
+            const pR = await ctxR.newPage();
+            watchErrors("R", pR);
+            await pR.goto(BASE + "/menu/compete/", { waitUntil: "load" });
+            await pR.waitForTimeout(800);
+            await pR.evaluate(() => window.openShortcuts());
+            const rowR = await pR.evaluate(() => [...document.querySelectorAll("#shortcuts-overlay dt")].map((dt) => [dt.textContent.trim(), dt.nextElementSibling.textContent.trim()]).find(([k]) => k === "R"));
+            chk(!!rowR && rowR[1] === "Race now, on a page with no test or game", "the list of shortcuts holds R", JSON.stringify(rowR));
+            await pR.keyboard.press("r");
+            await pR.waitForTimeout(500);
+            chk(new URL(pR.url()).pathname === "/menu/compete/", "R does nothing over a dialog", pR.url());
+            await pR.keyboard.press("Escape");
+            await pR.waitForTimeout(300);
+            await pR.evaluate(() => window.openSearch && window.openSearch());
+            await pR.waitForTimeout(600);
+            await pR.keyboard.type("r");
+            await pR.waitForTimeout(300);
+            chk(new URL(pR.url()).pathname === "/menu/compete/", "R types in the search field", pR.url());
+            await pR.keyboard.press("Escape");
+            await pR.waitForTimeout(300);
+            const tR = Date.now();
+            await pR.keyboard.press("r");
+            const raced = await pR.waitForFunction(() => document.querySelectorAll("#tt-text .tt-char").length > 0 && !!document.getElementById("tt-stage").dataset.liveGo, null, { timeout: 40000 }).then(() => Date.now() - tR, () => -1);
+            chk(raced > 0 && /[?&]race=now/.test(pR.url()), `one key from a page with no test to a race that has begun (${raced} ms)`, pR.url());
+            /* While a person types, R is a letter. */
+            await pR.keyboard.type("r");
+            await pR.waitForTimeout(400);
+            chk(/[?&]race=now/.test(pR.url()), "in a race, R is a letter and goes nowhere", pR.url());
+            await ctxR.close();
+          }
           /* Race now without an account (RR7): the Race page's one button,
              a race against the recording with no lobby, a result the
              service worked out, the chart and the replay, and nothing kept. */
@@ -2193,12 +2230,17 @@ async function browserHalf() {
           await pG.waitForFunction(() => document.querySelectorAll("#tt-text .tt-char").length > 0 && document.getElementById("tt-stage").dataset.liveGo, null, { timeout: 40000 });
           const mid = await pG.evaluate(() => ({ marks: document.querySelectorAll("#tt-lr-track .race-track__mark").length, carets: document.querySelectorAll(".tt-pace-caret").length }));
           chk(mid.marks === 2 && mid.carets === 1, "the race starts by itself, with the recording on the track and in the text", JSON.stringify(mid));
+          /* Live is said only of a race with a person in it (RC1). */
+          const said = await pG.evaluate(() => ({ bar: document.getElementById("tt-lr-bar").innerText.replace(/\s+/g, " ").trim(), page: document.body.innerText }));
+          chk(!/\bLive\b/.test(said.bar) && /\d+ words/.test(said.bar) && /Race: \d+ words, with 1 other\./.test(said.page) && !/Live race:/.test(said.page), "a race against a recording alone is not called Live, in its bar or its caption", JSON.stringify(said.bar));
           await typeIt(pG, 60, 140);
           await pG.waitForFunction(() => /^You finished/.test((document.getElementById("tt-lr-verdict") || {}).textContent || ""), null, { timeout: 60000 });
           await pG.waitForSelector("#tt-lr-chart", { timeout: 20000 });
           const g = await pG.evaluate(() => ({ rows: [...document.querySelectorAll("#tt-lr-list .place-list__row")].map((r) => r.getAttribute("aria-label")), verdict: document.getElementById("tt-lr-verdict").textContent, again: document.getElementById("tt-lr-again").textContent, note: document.getElementById("tt-lr-solo-note").textContent, href: document.getElementById("tt-lr-solo-in").getAttribute("href"), lines: document.querySelectorAll("#tt-lr-chart .race-chart__line").length }));
           chk(g.rows.length === 2 && g.rows.filter((r) => /, recording, /.test(r)).length === 1 && /^You finished (1st|2nd) of 2\.$/.test(g.verdict) && g.again === "Race again" && g.lines === 2, "it ends on the same results page, with Race again and the chart", JSON.stringify(g));
           chk(g.note === "This race is not kept. Sign in and your races are kept, rated, and counted. Sign in" && g.href === "/you/account/", "and one line says it is not kept and what an account adds", JSON.stringify(g));
+          const brow = await pG.evaluate(() => ({ text: document.querySelector("#tt-lr-result .ranked-result__eyebrow").innerText.replace(/\s+/g, " ").trim(), name: document.getElementById("tt-lr-result").getAttribute("aria-label") }));
+          chk(/^Race, \d+ words$/.test(brow.text) && brow.name === "Race", "nor at its finish, which is headed Race", JSON.stringify(brow));
           chk((await fits(pG, "#tt-lr-result")).length === 0, "and it fits at 390 px", (await fits(pG, "#tt-lr-result")).join(", "));
           await pG.click("#tt-lr-replay-open");
           await pG.waitForFunction(() => { const r = document.getElementById("tt-lr-replay"); return r && r.dataset.state === "paused" && document.querySelectorAll("#tt-lr-replay .live-watch__cursor").length === 2; }, null, { timeout: 20000 });

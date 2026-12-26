@@ -2,6 +2,15 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: R is Race now, and Live is said of a race with a person in it (2026-12-26)
+
+- The rest of the shortest way to a race (plans/racing.md, RC1). R goes to a race from any page with no test or game, and from a results card: 4.1 seconds from Compete to a race that has begun, on this machine, where it was two presses and a page between. It keeps the rule P keeps (`shortcuts.js`): never as typing, not in a field or a list, not over a dialog, not with a modifier, not on a page whose keys are a test's until its results show, and not with the one-key shortcuts turned off. On the Race page it presses the button that is there. Not in the build without accounts or in a child's place, which have no races with strangers. The list that ? opens and the guide's table hold it.
+- A Race now against recordings alone was headed Live in its bar, its caption and its finish. It is a race, and is called Race there; Live stands only on a race with another seat that races or a person on its text on the open track (`liveRace` in `pages/live-run.js`).
+- Already there from other releases, so not built again: Race under Play at the head of Compete, and Race now first on the Race page.
+- Not in this release: a Race button on the results card. The card stands exactly at its ceiling of words at both sizes (32 and 33), and a button with a word on it would raise it; the key works on the card meanwhile. The question is with the coordinating session.
+- Three new strings: the key's two rows in the list, and the caption of a race that is not live.
+- `live` holds the key (its row, a dialog, a field, the race it reaches, and that it is a letter in a race) and the word Live (not on a visitor's race against a recording, in its bar, its caption or its finish; on a race with a person on its text).
+
 ## Release 1001: the open track (2026-12-26)
 
 - RC4 of plans/racing.md, section 5. Two people on a young site seldom press Race now in the same second, and they need not: each racer's clock starts with their own first key, and a rival is drawn where they were that far into their own run. A Race now's text now stays open for its first 20 seconds. The next signed-in person who presses Race now in that time, near that speed where both speeds are known, with no block either way and no rated run on that text, gets the same text in a race of their own. On their track the earlier person moves as they typed, a few seconds old, and their row says "Here now, began earlier", never Recording. The earlier person does not see the later one in the race, who has not typed that far.
