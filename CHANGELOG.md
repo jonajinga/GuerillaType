@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 1065: the two of a duel by name, and first load under its ceiling (2026-12-26)
+
+- **First load.** The typing page reached 284 files where the ceiling is 282. The cause was one import: `share/share.js`, which every page loads, took `myBodyValue` from `social/my-picture.js` for the shared picture's body, and that module brought `og/picture.js` and `og/characters.js` with it. The value is one short field of the open profile, so `social/worn.js`, already in every first load, now gives it as `ownBody`, and `share.js` reads it there. Three files leave the first load: `first-load` passes in both builds.
+- **An open duel's page after typing** showed the maker's whole body alone above "You typed", which a reader could take for their own. The two now stand as at a finish, the reader on the left and the maker turned to face them, each with a name beneath ("You" and the codename). Decided by the coordinating session, in the owner's place, December 26, 2026. Where either picture is no character, the maker's round picture stands as before.
+- `standPair` in `social/body-stand.js` is the one piece that stands two people facing each other; a duel's finish uses it too, without names, since its list follows. Its styles moved from the practice page's sheet to `components/social.css`, since the open duel's page does not load that sheet.
+- **A duel's finish on a wide screen:** the paragraphs under the list (Report their run, Report, Watch the replay) stop at the reading width and stood at the card's left edge. They take the card's middle (`.results--run .ranked-result .place-list ~ p`). A phone was already right, being narrower than the reading width. The rule also reaches a live race's result, which has a list followed by a paragraph and would be centered the same way; that page was not staged. A ranked run's card and a quote board's card have no such list and are untouched; a ranked run was typed before and after and measured the same.
+
 ## Three mends to the road at the countdown (2026-12-26)
 
 - The numeral is the road's while the road is the track: it is moved into the road's frame, in the right half, between the frame's edge and the line of progress (`--road-top`, `--road-foot`, set by `live/road-track.js` from the road's own measure), in the road's cream with a dark edge. Its size and motion are unchanged, and with no road it lies over the text as before.
