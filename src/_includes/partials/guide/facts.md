@@ -35,6 +35,6 @@ A fact has no page of its own. Its text types it on the practice page, and **Rea
 <details class="article-more">
 <summary>How the facts are kept true</summary>
 
-The facts are written to stay true: no records that someone may break, no counts that change from year to year. I wrote every fact in my own words and checked each against a source, mostly NASA, NOAA, the Smithsonian, and the National Institutes of Health. The [list of sources](/data/fact-sources.json) gives every one with the day it was checked. If you find a mistake, [tell me](/contact/).
+The facts are written to stay true: no records that someone may break, no counts that change from year to year unless the fact gives the year. I wrote every fact in my own words and checked each against a source, most often NASA, the National Park Service, NOAA, or a scientific paper. The [list of sources](/data/fact-sources.json) gives every one with the day it was checked. If you find a mistake, [tell me](/contact/).
 
 </details>

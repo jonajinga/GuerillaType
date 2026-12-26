@@ -11,6 +11,8 @@
 /* A fresh picture at one press: the button stands at the preview's corner,
    and the preview answers with a short spring, still with motion off. */
 .picture-page__surprise{position:absolute;top:0;right:0}
+/* The way back stands under the shuffle button, out of the flow, so nothing moves when it comes. */
+.picture-page__undo{position:absolute;top:calc(var(--tap-target) + var(--space-1));right:0}
 @media (prefers-reduced-motion:no-preference){
   .picture-page__both.is-fresh{animation:picture-fresh var(--t-enter) var(--ease-spring)}
   .picture-page__surprise.is-fresh .icon{animation:picture-turn var(--t-enter) var(--ease)}

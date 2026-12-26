@@ -2,6 +2,8 @@ import type { Env } from "../env.js";
 import { judgeOf } from "../judge.js";
 import { CLEAR_AFTER_MS, LOBBY_ALONE_MS, RECONNECT_GRACE_MS } from "../live/limits.js";
 import { GAMES, PLAYS, SAYS, parseClient } from "../../../../src/assets/js/together/messages.js";
+import { readLog } from "../../../../src/assets/js/together/keylog.js";
+import { sha256Hex, timingSafeEqual } from "../crypto.js";
 import { ACTS } from "../../../../src/assets/js/together/acts.js";
 import { NotKept, SeatRoom, type Att, type Seat } from "./seats.js";
 import { ROUND_MESSAGES, ROUND_MS, roundOf, spendPlay } from "./limits.js";
@@ -31,17 +33,40 @@ import { HttpError } from "../http.js";
    round is never quiet for the ten seconds that put a room to sleep. Such a
    room takes up from its copy and forgives what fell due meanwhile.
    All of it goes ten minutes after the last round. Nothing is written
-   anywhere else: these games feed no board. */
+   anywhere else: these games feed no board.
+
+   THE ROUND'S PROOF (plans/games-together.md, T1), for a game that gives
+   one (together/acts.js). When a round ends the room keeps what the
+   game's rules say of the round and what it took from each seat. Each
+   browser then posts its seat's keys once, the room plays them again on
+   the game's rules, and a seat whose keys come to what the room took is
+   marked as typed by a person. The marks are told to everyone. A room
+   taken out of memory in mid-round may have lost part of what it took;
+   its seats are then never marked, which claims nothing. */
 
 export type GameId = "raid" | "tug";
 type Info = { code: string; game: GameId; size: number; maker: string; state: "lobby" | "play" | "finished"; seed: number; at: number; order: number[]; round: number; won: boolean };
 type Rules = {
-  s: { version: number; over: string }; to(t: number): void; wake(): number | null; soon(): number | null; woke(t: number): void; save(): unknown;
+  s: { version: number; over: string }; to(t: number): void; wake(): number | null; soon(): number | null; woke(t: number): void; save(): unknown; round?(): unknown;
   give(n: number, game: boolean, t: number, pace?: number): void;
 };
-type Act = { order(seed: number, won: boolean): number[]; make(o: unknown): Rules; state(r: Rules): unknown; act(r: Rules, n: number, m: unknown, t: number): boolean };
-const acts = ACTS as unknown as Record<GameId, Act>;
-const games = GAMES as unknown as Record<GameId, { sizes: number[]; seats(size: number): number; side(n: number, size: number): number }>;
+type Part = Record<string, number>;
+type Proof = { part(r: Rules, n: number): Part | null; replay(round: unknown, n: number, log: [number, string][]): Part | null; same?(a: Part, b: Part): boolean };
+type Act = {
+  order(seed: number, won: boolean): number[]; make(o: unknown): Rules; state(r: Rules): unknown;
+  act(r: Rules, n: number, m: unknown, t: number): boolean | Record<string, unknown>; proof?: Proof;
+};
+/* The games, what a message does in each, and which messages play: the
+   site's own tables, in copies a test may add a made-up game to. */
+export const TABLES = {
+  acts: { ...ACTS } as unknown as Record<string, Act>,
+  games: { ...GAMES } as unknown as Record<string, { sizes: number[]; seats(size: number): number; side(n: number, size: number): number }>,
+  plays: { ...PLAYS } as Record<string, string>,
+};
+const acts = TABLES.acts, games = TABLES.games;
+/* Who typed a seat (TYPED in together/end-card.js). */
+export const MARK = { none: 0, person: 1, game: 2, unproved: 3 } as const;
+const sameParts = (a: Part, b: Part) => { const k = Object.keys(a); return k.length === Object.keys(b).length && k.every((x) => Number.isFinite(a[x]) && a[x] === b[x]); };
 export const LEAD_MS = 4_000;
 export const SAVE_MS = 15_000;
 
@@ -53,12 +78,13 @@ export class GameRoom extends SeatRoom {
   private alarmAt = 0;
   private paidTo = 0;
   private messages = 0;
+  private whole = true;
 
   /* ---- for the base ---- */
   private get i(): Info | null { return this.info === undefined ? (this.info = this.read<Info>("info")) : this.info; }
   private set(patch: Partial<Info>) { this.info = { ...this.i!, ...patch }; this.put("info", this.info); }
   protected isOpen() { return !!this.i; }
-  protected seatCap() { return games[this.i!.game].seats(this.i!.size); }
+  protected seatCap() { return games[this.i!.game]!.seats(this.i!.size); }
   protected tokenName(key: string) { return `play-seat:${this.i!.code}:${key}`; }
   protected parse(raw: string, max: number) { return parseClient(raw, max); }
   protected phrases() { return SAYS.length; }
@@ -94,9 +120,15 @@ export class GameRoom extends SeatRoom {
     const seats = this.seats();
     for (const s of this.socks()) if (s.att.n >= 0) await this.tell(s.ws, s.att, seats);
   }
+  private tellMarks(ws?: WebSocket) {
+    const m = this.i && this.i.state === "finished" ? this.read<number[]>("marks") : null;
+    if (!m) return;
+    const msg = { t: "marks", r: this.i!.round, m };
+    if (ws) this.to(ws, msg); else this.toAll(msg);
+  }
   private tellState(ws?: WebSocket) {
     if (!this.i) return;   // it closed meanwhile
-    const m = { t: "st", r: this.i!.round, s: acts[this.i!.game].state(this.rules()!) };
+    const m = { t: "st", r: this.i!.round, s: acts[this.i!.game]!.state(this.rules()!) };
     if (ws) this.to(ws, m); else this.toAll(m);
   }
 
@@ -107,12 +139,13 @@ export class GameRoom extends SeatRoom {
     if (this.live) return this.live;
     const kept = this.read("save");
     this.live = this.make(kept);
-    if (kept && i.state === "play") this.live.woke(this.now());
+    /* Taken up from a copy in mid-round: what was done since the copy is lost, so the round is not proved. */
+    if (kept && i.state === "play") { this.live.woke(this.now()); this.whole = false; }
     return this.live;
   }
   private make(saved: unknown): Rules {
-    const i = this.i!, seats = this.seats(), g = games[i.game];
-    return acts[i.game].make({
+    const i = this.i!, seats = this.seats(), g = games[i.game]!;
+    return acts[i.game]!.make({
       seed: i.seed, start: i.at, order: i.order, saved, keysPerSec: (judgeOf(this.env).flagWpm * 5) / 60,
       seats: Array.from({ length: g.seats(i.size) }, (_, n) => {
         const s = seats.find((x) => x.n === n);
@@ -138,10 +171,12 @@ export class GameRoom extends SeatRoom {
       for (const x of this.socks()) if (x.att.n === s.n) { x.att.n = -1; x.ws.serializeAttachment(x.att); this.err(x.ws, "not_open", 4404); }
     }
     const i = this.i!, seed = crypto.getRandomValues(new Uint32Array(1))[0]!;
-    this.set({ state: "play", seed, at: now + LEAD_MS, order: acts[i.game].order(seed, i.won), round: i.round + 1 });
+    this.set({ state: "play", seed, at: now + LEAD_MS, order: acts[i.game]!.order(seed, i.won), round: i.round + 1 });
     this.live = this.make(null);
     this.paidTo = 0;
     this.told = -1;
+    this.whole = true;
+    for (const k of ["marks", "parts", "round"]) this.run(`DELETE FROM kv WHERE k = ?`, k);
     this.save(true);
     await this.tellAll();
     await this.carryOn();
@@ -167,12 +202,45 @@ export class GameRoom extends SeatRoom {
   }
   private async finish(r: Rules) {
     this.save(true);
+    this.keepProof(r);
     this.set({ state: "finished", won: this.i!.won || (this.i!.game === "raid" && r.s.over === "won") });
     this.run(`UPDATE seat SET ready = 0`);
     this.sweepGone();
     await this.tellAll();
+    this.tellMarks();
     await this.wakeAt(this.now() + CLEAR_AFTER_MS);
   }
+  /* ---- the round's proof ---- */
+  /* What the round was and what each seat did, kept once at its end. A
+     round this room did not hold whole in memory is not kept. */
+  private keepProof(r: Rules) {
+    const p = acts[this.i!.game]!.proof;
+    if (!p || !r.round || !this.whole) return;
+    const parts = Array.from({ length: this.seatCap() }, (_, n) => p.part(r, n));
+    this.put("round", r.round());
+    this.put("parts", parts);
+    this.put("marks", parts.map((x) => (x ? MARK.none : MARK.game)));
+  }
+  /* A seat's keys for the round just over, by the seat's own token. It is
+     heard once a seat a round; the answer is the seat's mark, or null
+     where there is nothing to prove. */
+  async prove(seat: string, round: number, keys: string): Promise<{ mark: number } | null> {
+    const i = this.i;
+    if (!i || i.state !== "finished" || round !== i.round) return null;
+    const p = acts[i.game]!.proof, marks = this.read<number[]>("marks"), hash = await sha256Hex(seat);
+    const mine = this.seats().find((s) => timingSafeEqual(hash, s.token_hash));
+    if (!p || !marks || !mine || marks[mine.n] === undefined) return null;
+    if (marks[mine.n] !== MARK.none) return { mark: marks[mine.n]! };
+    const took = (this.read<(Part | null)[]>("parts") ?? [])[mine.n], log = readLog(keys) as [number, string][] | null;
+    let got: Part | null = null;
+    /* A log that breaks the game's rules is a log that did not play. */
+    try { got = log ? p.replay(this.read("round"), mine.n, log) : null; } catch { got = null; }
+    marks[mine.n] = took && got && (p.same ?? sameParts)(took, got) ? MARK.person : MARK.unproved;
+    this.put("marks", marks);
+    this.tellMarks();
+    return { mark: marks[mine.n]! };
+  }
+
   private async wakeAt(t: number) {
     if (Math.abs(t - this.alarmAt) < 5) return;
     try { await this.ctx.storage.setAlarm(t); } catch (e) { throw new NotKept(String((e as Error)?.message ?? e)); }
@@ -195,17 +263,19 @@ export class GameRoom extends SeatRoom {
       await this.carryOn();
       for (const x of this.socks()) if (x.att.n === n) this.tellState(x.ws);
     } else if (i.state === "finished") {
-      for (const x of this.socks()) if (x.att.n === n) this.tellState(x.ws);
+      for (const x of this.socks()) if (x.att.n === n) { this.tellState(x.ws); this.tellMarks(x.ws); }
     }
   }
 
   protected async on(ws: WebSocket, att: Att, m: Record<string, unknown> & { t: string }) {
     const i = this.i!;
-    if (m.t in PLAYS) {
+    if (m.t in TABLES.plays) {
       const r = this.rules();
       /* Refused, or for a round that has ended: told how things stand. No
          strike, since a slow connection does this to honest people. */
-      const took = r && i.state === "play" && (PLAYS as Record<string, string>)[m.t] === i.game && acts[i.game].act(r, att.n, m, this.now());
+      const at = this.now(), took = r && i.state === "play" && TABLES.plays[m.t] === i.game && acts[i.game]!.act(r, att.n, m, at);
+      /* What was done, at the room's time, to every seat: its own too. */
+      if (took && typeof took === "object") this.toAll({ t: "did", r: i.round, n: att.n, at, d: took });
       await this.carryOn();
       if (!took && r) this.tellState(ws);
       return;

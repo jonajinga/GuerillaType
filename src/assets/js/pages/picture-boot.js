@@ -182,10 +182,39 @@ onMode(() => paintBody(myPicture()));
 const surprise = $("picture-surprise");
 if (surprise) {
   const other = (name, not) => { const all = radios(name).filter((r) => !r.disabled && !r.closest("label[hidden], li[hidden]")).map((r) => r.value), pool = all.filter((v) => v !== not); return (pool.length ? pool : all)[Math.floor(Math.random() * (pool.length || all.length))]; };
+  /* The way back: the pictures since the first shuffle, the newest last,
+     ten at most. Each is the picture and the color held on the bandana, if
+     one was on, since a shuffle shows its own bandana. A picture chosen by
+     hand after a shuffle is kept the same way, so Undo never loses it. */
+  const undo = $("picture-undo"), trail = [];
+  let began = false, going = false, last = { id: myPicture(), band: myDyes().band };
+  const showUndo = () => { if (undo) undo.hidden = !trail.length; };
+  onMyPicture((id) => {
+    /* While a shuffle or a step back is at work, what stood before is left as it was noted. */
+    if (going) return;
+    const now = { id, band: myDyes().band };
+    if (began && now.id !== last.id) { trail.push(last); if (trail.length > 10) trail.shift(); showUndo(); }
+    last = now;
+  });
+  if (undo) undo.addEventListener("click", () => {
+    const back = trail.pop();
+    if (!back) return;
+    going = true;
+    try { setMyPicture(back.id); if (back.band !== myDyes().band) setDye("band", back.band || ""); } finally { going = false; }
+    last = { id: myPicture(), band: myDyes().band };
+    showUndo();
+    /* Focus stays on it while there is more behind, and goes to the shuffle when there is none. */
+    if (undo.hidden) surprise.focus();
+  });
   surprise.addEventListener("click", () => {
     const now = parts(myPicture()) || {};
     const id = pictureId({ kind: "mark", cut: "head", who: other("who", now.who), face: other("face", now.face), band: other("band", now.band) });
-    if (!id || !setMyPicture(id)) return;
+    if (!id) return;
+    began = true;
+    last = { id: myPicture(), band: myDyes().band };
+    /* A shuffle shows its own bandana: a color held leaves it, and Undo brings it back. */
+    if (last.band) { going = true; try { setDye("band", ""); } finally { going = false; } }
+    if (!setMyPicture(id)) return;
     for (const el of [preview.parentElement, surprise]) { el.classList.remove("is-fresh"); void el.offsetWidth; el.classList.add("is-fresh"); }
   });
 }
