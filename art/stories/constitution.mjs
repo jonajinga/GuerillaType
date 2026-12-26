@@ -175,8 +175,8 @@ export const story = {
       b(0, 3, { view: "side" }, "They were ratified on December 15, 1791.", "", "turn"),
       b(0, 9, { view: "ten" }, "They speak of religion, speech, arms, soldiers in houses, searches, trials, and punishments. The tenth leaves other powers to the states, or to the people.", "", "turn")] },
     { lines: ["The 13th Amendment abolished slavery in the United States, in 1865."], beats: [
-      b(0, 2, { view: "old" }, "Until then the Constitution had not forbidden it. Article I counted only three fifths of those who were not free, when seats in the House were shared out.", "", "turn"),
-      b(0, 10, { view: "leaf", leaf: "a13" }, "To abolish is to put an end to something. This was 78 years after the Constitution was signed. The text of the amendment keeps one exception, for the punishment of a crime.", "", "bright")] },
+      b(0, 2, { view: "old" }, "Until then the Constitution had not forbidden it. When seats in the House were shared out, Article I counted only three fifths of the number of enslaved people.", "", "turn"),
+      b(0, 10, { view: "leaf", leaf: "a13" }, "To abolish is to put an end to something. This was 78 years after the Constitution was signed. The text keeps one exception: \"as a punishment for crime.\"", "", "bright")] },
     { lines: ["Two others are on the right to vote, for citizens of every race, and for women."], beats: [
       b(0, 1, { leaf: "a15" }, "They are the 15th Amendment, of 1870, and the 19th, of 1920. The one says that the vote shall not be denied for race. The other says that men and women have it alike.", "", "pop"),
       b(0, 15, { view: "box" }, "The 26th, of 1971, is on age. It speaks of citizens who are 18 or older.", "", "turn")] },

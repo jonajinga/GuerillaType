@@ -69,9 +69,9 @@ Opening look: "A wooden table by a window in the morning. On it lies a large old
      page: R, "respecting an establishment of religion", "the freedom of speech", "to keep and bear Arms", "quartered in any house", "unreasonable searches and seizures", "speedy and public trial", "cruel and unusual punishments", and "are reserved to the States respectively, or to the people"
    - Sources: B, "The Bill of Rights is the first 10 Amendments to the Constitution"; R, "constitute the first 10 amendments of the Constitution"
 10. **The 13th Amendment abolished slavery in the United States, in 1865.** (11) [E]
-    - 2: "Until then the Constitution had not forbidden it. Article I counted only three fifths of those who were not free, when seats in the House were shared out."
+    - 2: "Until then the Constitution had not forbidden it. When seats in the House were shared out, Article I counted only three fifths of the number of enslaved people."
       page: C, "adding to the whole Number of free Persons" and "three fifths of all other Persons"; E, "in order to guarantee the abolishment of slavery"
-    - 10: "To abolish is to put an end to something. This was 78 years after the Constitution was signed. The text of the amendment keeps one exception, for the punishment of a crime."
+    - 10: "To abolish is to put an end to something. This was 78 years after the Constitution was signed. The text keeps one exception: "as a punishment for crime.""
       page: E, "ratified on December 6, 1865" and "except as a punishment for crime whereof the party shall have been duly convicted"
     - Source: E, "Passed by Congress on January 31, 1865, and ratified on December 6, 1865, the 13th Amendment abolished slavery in the United States"
 11. **Two others are on the right to vote, for citizens of every race, and for women.** (16) [N, A]
@@ -202,7 +202,7 @@ None of the six is a term of another unit.
 
 **Pages that I opened for this unit:** five, at the pace asked: H, R, N, E, and how the Bill of Rights came about, which is not used. All are of the National Archives. Y I had opened for unit 3.
 
-**What is my own knowledge:** nothing in the lines. In the captions, the arithmetic of 78 years and of four out of six; and what "abolish" means, which only explains the word. That those "not free" in Article I were for the most part slaves is known to everybody, but C does not say it, and so the caption says only what C does. In the notes, what is argued over now.
+**What is my own knowledge:** nothing in the lines. In the captions, the arithmetic of 78 years and of four out of six; and what "abolish" means, which only explains the word. Article I does not write the word: it has "all other Persons", after the free, and it counts as free those "bound to Service for a Term of Years". So "enslaved people" in 10, 2 is my own plain word for whom it meant, chosen on December 26, 2026, because it is the truer one. In the notes, what is argued over now.
 
 ## Left out
 
