@@ -365,9 +365,17 @@ export function drape(ops, a, b, r0, r1, n, len, tone) {
   ops.push({ d: s, fill: "fur", tone, part: "hair", min: 40 });
 }
 
+/* The order garments are drawn in, lowest first, from each one's z (which
+   wear/index.mjs copies from its side drawing), so that both views agree. A
+   garment with no z, as the seven old ones, keeps its place in the list. */
+function layered(wear) {
+  const z = (w) => WEAR3[typeof w === "string" ? w : w.id]?.z, at = wear.map((w, i) => (z(w) === undefined ? -1 : i)).filter((i) => i >= 0), out = [...wear];
+  at.map((i) => wear[i]).sort((a, b) => z(a) - z(b)).forEach((w, k) => { out[at[k]] = w; });
+  return out;
+}
 export function body(build = "oak", stance = "ready", o = {}) {
   const K0 = KINDS[o.kind] || KINDS.gorilla, own = o.own || {}, K = K0.hair ? { ...K0, hair: K0.hair * ({ short: 0.55, long: 1, longest: 1.45 }[own.hair] || 1) } : K0;
-  const B = shaped(ofKind(typeof build === "string" ? BUILDS[build] || BUILDS.oak : build, K), o.shape), G = B.g || {}, ops = [], wear = o.wear || [], tk = (K.tuft ?? 1) * ({ short: 0.35, shaggy: 1.7 }[own.shag] || 1);
+  const B = shaped(ofKind(typeof build === "string" ? BUILDS[build] || BUILDS.oak : build, K), o.shape), G = B.g || {}, ops = [], wear = layered(o.wear || []), tk = (K.tuft ?? 1) * ({ short: 0.35, shaggy: 1.7 }[own.shag] || 1);
   /* A band of the coat's second tone along one side of a limb: toward the light on a dark coat, away from it on a light one. */
   const band = (a, ra, b, rb, side, s0, e0, tone, extra = {}) => { const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1, nx = (-dy / d) * side, ny = (dx / d) * side, at = (t, k) => { const c = mix(a, b, t), r = (ra + (rb - ra) * t) * k; return [c[0] + nx * r, c[1] + ny * r]; };
     /* A lock of the coat's second tone: it follows the limb's edge, tapers to a point at each end, and is broken along its inner edge as fur is. */
@@ -392,6 +400,10 @@ export function body(build = "oak", stance = "ready", o = {}) {
     else { En = [Sn[0] - 20, Sn[1] + B.up * 0.86]; Wn = [En[0] + 14, Math.min(En[1] + B.fore * 0.82, -B.hand * 1.2)]; } }
   if (held === "back") { En = [Sn[0] + 2, yc + 62]; Ef = [Sf[0] + 8, yc + 52]; Wn = [sc[0] + B.cw * 0.46, yc + 34]; Wf = [sc[0] - B.cw * 0.3, yc + 58]; }
   if (held === "high") { bC = [bc[0] + 6, bc[1] - tor * 0.12]; bD = -12; Wn = rot([bC[0] - 80 * bk, bC[1] + 4], bC, bD); Wf = rot([bC[0] + 80 * bk, bC[1] + 4], bC, bD); En = [En[0] - 14, En[1] - 10]; Ef = [Ef[0] + 10, Ef[1] - 8]; }
+  /* In a sleeve, the far elbow stands above the hand on a board stood on end:
+     level with it, a short forearm is a round bag beside the hand. */
+  const sleeved = wear.some((w) => { const d = WEAR3[typeof w === "string" ? w : w.id]; return d && d.farfore && d.covers?.includes("trunk"); });
+  if (held === "side" && sleeved) Ef = [Ef[0] + 6, Math.min(Ef[1], Wf[1] - 48)];
   const Hn = [hc[0] - B.hw * 0.52, hc[1] + 4], Hf = [hc[0] + B.hw * 0.46, hc[1] + 6];
   const Fn = [-B.stance - 4, -22], Ff = [B.stance + 12, -22];
   const Kn = [(Hn[0] + Fn[0]) / 2 - 20 - (K.bow || 0), (Hn[1] + Fn[1]) / 2 + 6], Kf = [(Hf[0] + Ff[0]) / 2 + 22 + (K.bow || 0), (Hf[1] + Ff[1]) / 2 + 4];
@@ -447,13 +459,18 @@ export function body(build = "oak", stance = "ready", o = {}) {
   if (held === "back") ops.push({ d: curve([[Sn[0] + 10, sc[1] - B.trap * 0.2], [sc[0] + 6, yc + 10], [hc[0] + B.ww * 0.8 + belly, yw + 10]]), stroke: "#7a5a2e", w: 10, clip: "trunk", cap: "butt", part: "strap" });
   cloth("trunk", { B, sc, hc, yc, yw, Sn, Sf, sw, sf, belly, trunk, tor, legs: { Kn, Kf } });
   /* The far forearm comes round to the board's far end. */
+  const forearm = ops.length;
   ops.push({ d: capsule(Ef, B.er * 0.92, Wf, B.wr * 0.95), fill: "fur", tone: "far", part: "forearm-far" });
   tufts(ops, Ef, B.er * 0.92, Wf, B.wr * 0.95, -1, [0.25, 0.55], 15 * tk);
   if (K.hair) drape(ops, Ef, mix(Ef, Wf, 0.86), B.er, B.wr, 6, K.hair * 1.0, "far");
   ops.push({ d: sideLine(Ef, B.er * 0.92, Wf, B.wr * 0.95, 1, 0.15, 0.8, 1), stroke: "paper", w: 3.6, clip: "trunk", min: 44 });
   if (own.second) { ops.push({ d: capsule(mix(Ef, Wf, 0.34), 3, Wf, B.wr * 0.95), fill: "second", part: "second" }); tufts(ops, Wf, B.wr * 0.8, mix(Ef, Wf, 0.3), 6, 1, [0.2, 0.5], 13, "second"); }
   cloth("farfore", { B, Sf, Ef, Wf });
+  const slung = ops.length;
   if (held !== "back") gboard(ops, bC, bD, bK);
+  /* A sleeve reaching to a board stood on end comes in front of it, to the
+     hand on its top: behind it, the elbow is left a round bag short of the hand. */
+  if (held === "side" && sleeved) ops.push(...ops.splice(forearm, slung - forearm));
   /* The near arm, over all. */
   ops.push({ d: capsule(Sn, B.ur * 1.08, En, B.er * 1.04) + capsule(En, B.er * 1.04, Wn, B.wr * 1.04), fill: "fur", part: "arm-near" });
   tufts(ops, Sn, B.ur * 1.08, En, B.er, 1, [0.35, 0.62, 0.86], 15 * tk);
