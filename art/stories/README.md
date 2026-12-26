@@ -38,6 +38,8 @@ The picture after any number of words is `stateAt(story, words)` (`src/assets/js
 - The player puts `is-live` on the root for a change to be played, such as a pebble's fall, and `is-still` when it must show at once: a word taken back, or motion reduced. The picture must be whole without the movement.
 - The land goes on well past every box, since a frame of another shape shows more of it.
 
+A drawing's cover is also a small picture, one in each theme, for the pages that show many (`lib/drawings.js`). After a change to a drawing, or with a new one, run `npm run drawings` and commit what it makes.
+
 `npm run picture-story` holds all of this.
 
 ## The stories

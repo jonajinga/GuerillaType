@@ -55,6 +55,7 @@ import * as R from "../src/assets/js/engine/run-counts.js";
 import * as F from "../src/assets/js/engine/field-report.js";
 import { localDayIso } from "../src/assets/js/util/format.js";
 import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
+import { whatsNew } from "./lib/whats-new.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -863,7 +864,7 @@ if (built) {
   chk(/id=missions\b/.test(unq(readFileSync(join(SITE, GUIDE_ALL_FILE), "utf8"))) && /Finish the daily mission on any five days of a week/.test(guide), "the guide's Missions, with its anchor");
   chk(API ? /The field report/.test(guide) : !/field report/i.test(guide), API ? "with accounts, the guide's field report" : "without accounts, the guide never names a field report");
   chk(!API || existsSync(join(SITE, "ranked/index.html")), "with accounts, a ranked task's page, Ranked runs, is built");
-  const changes = readFileSync(join(SITE, "changelog/index.html"), "utf8");
+  const changes = whatsNew(SITE);
   chk(API ? /field report on the week before/.test(changes) : !/field report/i.test(changes), API ? "What's new names the field report" : "without accounts What's new does not");
   const mp = readFileSync(join(SITE, "you/missions/index.html"), "utf8");
   /* Release 391: the page asks for its modules at once, and the swap's

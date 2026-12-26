@@ -267,6 +267,14 @@ else {
     await p.evaluate(() => document.activeElement && document.activeElement.blur());
     await p.keyboard.press("k");
     chk(await state(p) === "start", "and on the path any letter begins the stop that is next");
+    /* P and R are one-key shortcuts of the site, to Play and to Race. In First keys a key is the child's: it must never carry them off. */
+    await p.click("#fk-leave"); await p.evaluate(() => document.activeElement && document.activeElement.blur());
+    await p.keyboard.press("p");
+    const begun = await state(p) === "start" && new URL(p.url()).pathname === "/first-keys/";
+    await p.click("#fk-leave"); await p.click('[data-stop="find-amoste"]'); await until(p, "Find the A.");
+    await p.keyboard.press("r"); await p.keyboard.press("p"); await p.waitForTimeout(400);
+    chk(begun && new URL(p.url()).pathname === "/first-keys/" && await state(p) === "play", "P and R, the site's one-key shortcuts, are a child's keys here: on the path they begin a stop, and in a lesson they go nowhere");
+    await p.click("#fk-leave"); await p.evaluate(() => document.activeElement && document.activeElement.blur()); await p.keyboard.press("k");
     await p.fill("#fk-name", "Al"); await p.click("#fk-go"); await until(p, "Find the A.");
     for (const k of "alal") { await readUntil(() => p.textContent("#fk-small"), (t) => t === k); await p.keyboard.press(k); await p.waitForTimeout(720); }
     chk(await readUntil(() => p.textContent("#fk-done"), (t) => !!t) === "You found them all, Al!" && await p.textContent("#fk-out") === "Next", "a lesson ends with Next");

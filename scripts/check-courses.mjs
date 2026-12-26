@@ -20,6 +20,8 @@
         unit does not know is not called wrong.
      F. On a phone with its keyboard up nothing is cut off, and a screen
         reader is told each part, each question and each answer.
+     I. The page of subjects asks for a unit's picture once its subject is
+        reached for or opened, and nothing moves as it comes.
      H. A tune: every word has its note, the last word has the last one, and
         each string is in tune, by the one table of pitches; typed, each word
         sounds its own note once, a wrong key sounds nothing, and with the
@@ -28,6 +30,8 @@
    A to C are node only; the rest needs a served build. It cannot read the
    sources: that a sentence is true is the second reader's signature.
    Run: BASE_URL=http://127.0.0.1:8765 npm run courses */
+import { COVERS } from "../art/stories/covers.mjs";
+import { isFresh } from "../lib/drawings.js";
 import { gzipSync } from "node:zlib";
 import { SUBJECTS } from "../art/subjects/index.mjs";
 import { beatsOf, countWords, linesOf, stateAt } from "../src/assets/js/story/shape.js";
@@ -96,7 +100,7 @@ for (const { s, u } of UNITS) {
   chk(!/infinite/.test(scene.css) && scene.css.includes('[data-names="off"]') && scene.css.includes('[data-box="narrow"') && /class="(?:[^"]* )?[a-z]+-names"/.test(scene.svg), "nothing runs by itself, and the names can be taken away");
   const kb = gzipSync(J({ story, scene, unit: { ...u, story: 0, scene: 0 } }), { level: 9 }).length / 1024;
   chk(kb <= MOST_KB, `it weighs ${kb.toFixed(1)} KB compressed, at most ${MOST_KB}`);
-  /* A card's style sheet sizes every svg in it, so one inside another would be stretched over the whole card. */
+  chk(isFresh(u.id, COVERS.find((c) => c.key === u.id)), "its small picture is of this drawing: npm run drawings");
   chk((u.scene.svg.match(/<svg\b/g) || []).length === 1, "it is one svg, with none inside it");
 
   console.log("C. the check");
@@ -231,9 +235,9 @@ else {
       out.push([await row() === "Done" && await badge() === "done", "E. the unit's card has a check, whatever the count"]);
       out.push([await p.locator("#checks-back").isVisible(), "E. and with a unit done there is the switch that keeps checks from coming back"]);
       out.push([J(await p.evaluate(() => [...document.querySelectorAll("[data-subject-done]")].map((e) => e.getClientRects().length > 0))) === J(SUBJECTS.map((x) => x.id === s.id)), "E. a subject shows its count once a unit in it is done, and not before"]);
-      const shelf = await p.evaluate(() => ({ done: [...document.querySelectorAll("[data-subject-done]")].map((e) => `${e.textContent} ${e.getAttribute("aria-label")}`), next: [...document.querySelectorAll('[data-unit-state="next"]')].map((e) => e.closest("[data-unit]").dataset.unit), one: [...document.querySelectorAll(".unit-card__title,.unit-card__mark")].every((e) => e.scrollWidth <= e.clientWidth + 1), open: document.querySelector("[data-subject]").open, tall: Math.max(...[...document.querySelectorAll(".subject__card")].map((e) => Math.round(e.getBoundingClientRect().height))), cards: [...document.querySelectorAll(".unit-card")].map((e) => [e.dataset.unit, e.querySelectorAll(".unit-card__pic svg").length, e.querySelectorAll("text").length]), groups: [...document.querySelectorAll(".subject__group")].map((e) => [e.textContent, e.nextElementSibling.children.length]), h1: document.querySelector("h1").textContent.trim() }));
+      const shelf = await p.evaluate(() => ({ done: [...document.querySelectorAll("[data-subject-done]")].map((e) => `${e.textContent} ${e.getAttribute("aria-label")}`), next: [...document.querySelectorAll('[data-unit-state="next"]')].map((e) => e.closest("[data-unit]").dataset.unit), one: [...document.querySelectorAll(".unit-card__title,.unit-card__mark")].every((e) => e.scrollWidth <= e.clientWidth + 1), open: document.querySelector("[data-subject]").open, tall: Math.max(...[...document.querySelectorAll(".subject__card")].map((e) => Math.round(e.getBoundingClientRect().height))), cards: [...document.querySelectorAll(".unit-card")].map((e) => [e.dataset.unit, [...e.querySelectorAll(".unit-card__pic img")].filter((i) => getComputedStyle(i).display !== "none").map((i) => new URL(i.src).pathname.split("/").at(-1)).join(), e.querySelectorAll("text").length]), groups: [...document.querySelectorAll(".subject__group")].map((e) => [e.textContent, e.nextElementSibling.children.length]), h1: document.querySelector("h1").textContent.trim() }));
       out.push([shelf.done[0] === `1/${SUBJECTS[0].units.length} 1 of ${SUBJECTS[0].units.length} units done` && J(shelf.next) === J(SUBJECTS.map((x) => x.units.find((y) => y.id !== u.id).id)) && shelf.one && shelf.tall <= 200, "E. the subject is one low card, and counts the units done, of those on the page, and the next one is marked", J(shelf.done)]);
-      out.push([J(shelf.cards) === J(UNITS.map((x) => [x.u.id, 1, 0])) && J(shelf.groups) === J(SUBJECTS.flatMap((x) => x.groups.filter((g) => g.units.length > 1 || x.groups.length > 1).map((g) => [g.title, g.units.length]))) && shelf.h1 === "Subjects", "E. each unit stands by its own picture, which has no words, in groups named where they hold two or more", J(shelf)]);
+      out.push([J(shelf.cards) === J(UNITS.map((x) => [x.u.id, `${x.u.id}-light.webp`, 0])) && J(shelf.groups) === J(SUBJECTS.flatMap((x) => x.groups.filter((g) => g.units.length > 1 || x.groups.length > 1).map((g) => [g.title, g.units.length]))) && shelf.h1 === "Subjects", "E. each unit stands by its own picture, which has no words, in groups named where they hold two or more", J(shelf)]);
       await edit(p, { courseUnits: { [u.id]: { ...k.u[u.id], due: "2026-01-01T00:00:00.000Z" } } });
       await p.reload({ waitUntil: "load" });
       out.push([await row() === "Check due", "E. and on its day, that the check is due"]);
@@ -381,6 +385,39 @@ else {
         [half < 40, `H. ${name}: a note comes with the word's last key, in the frame after it`, `half of them within ${half && half.toFixed(1)} ms`],
       ];
     })),
+    (async () => {
+      const out = [];
+      for (const theme of ["light", "dark"]) {
+        const c = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block", colorScheme: theme }), p = await c.newPage(), asked = [];
+        await p.goto(`${B}/courses/`, { waitUntil: "load" });
+        await p.evaluate((t) => localStorage.setItem("tt:theme", t), theme);
+        p.on("request", (r) => { if (/img\/drawings\//.test(r.url())) asked.push(new URL(r.url()).pathname.split("/").at(-1)); });
+        const page = await p.goto(`${B}/courses/`, { waitUntil: "load" }), kb = (await page.body()).length / 1024;
+        await p.waitForTimeout(700);
+        const covers = SUBJECTS.map((x) => `${x.units[0].id}-${theme}.webp`), first = [...asked], one = SUBJECTS[1];
+        out.push([kb < 150 && first.length > 0 && first.every((f) => covers.includes(f)), `I. ${theme}: the page is light, and asks for no picture of a folded unit, and for none of the other theme`, `${kb.toFixed(0)} KB, ${first.filter((f) => !covers.includes(f)).join()}`]);
+        await p.evaluate(() => { window.__moved = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__moved += e.value; }).observe({ type: "layout-shift", buffered: true }); });
+        await p.locator(`[data-subject="${one.id}"] > summary`).click();
+        const drawn = await readUntil(() => p.evaluate((id) => [...document.querySelectorAll(`[data-subject="${id}"] .unit-card img`)].filter((e) => getComputedStyle(e).display !== "none" && e.complete && e.naturalWidth).length, one.id), (n) => n === one.units.length);
+        out.push([drawn === one.units.length && asked.every((f) => f.endsWith(`-${theme}.webp`)) && await p.evaluate(() => window.__moved) < 0.01, `I. ${theme}: a subject opened shows every unit's picture, and nothing moves`, `${drawn} of ${one.units.length}`]);
+        await c.close();
+      }
+      {
+        /* A unit's name stands on its page before a script of it has come, and the script writes the same. */
+        const c = await browser.newContext({ serviceWorkers: "block" }), p = await c.newPage(), at = `${B}/courses/unit/?c=${SUBJECTS[1].id}&u=2`;
+        const read2 = () => p.evaluate(() => [document.getElementById("story-title").textContent, document.getElementById("story-by").textContent.trim()]);
+        await p.route(/pages\/story-boot\.js/, (r) => r.abort());
+        await p.goto(at, { waitUntil: "load" });
+        const early = await read2();
+        await p.unroute(/pages\/story-boot\.js/);
+        await p.goto(at, { waitUntil: "load" });
+        await p.waitForSelector("#story[data-ready]");
+        const late = await read2();
+        out.push([early[0] === SUBJECTS[1].units[1].story.title && J(early) === J(late), "I. a unit's name comes with its page, as the script writes it", J([early, late])]);
+        await c.close();
+      }
+      return out;
+    }),
     (async () => {
       const c = await browser.newContext({ serviceWorkers: "block" }), p = await c.newPage();
       await p.goto(`${B}/courses/unit/?c=biology&u=99`, { waitUntil: "load" });

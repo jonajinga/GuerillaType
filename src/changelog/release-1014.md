@@ -1,7 +1,7 @@
 ---
 release: 1014
 date: 2026-12-26
-order: 1055
+order: 1056
 title: "Six great moons to type"
 labels: [games]
 ---

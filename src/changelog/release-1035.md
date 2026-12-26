@@ -1,7 +1,7 @@
 ---
 release: 1035
 date: 2026-12-26
-order: 1076
+order: 1077
 title: "A sharper Skyline Guard"
 labels: [games]
 ---

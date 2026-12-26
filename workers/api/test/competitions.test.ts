@@ -153,3 +153,152 @@ describe("a competition", () => {
     expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM competition_scores WHERE code = ?").bind(made.code).first<any>()).n).toBe(0);
   });
 });
+
+/* A guest's note, aged as a run needs: the route's own would be a moment
+   old, and no run can be shorter than its note has existed. */
+async function agedNote(code: string, token: string, board: string, agoMs = 300_000) {
+  const { signNote } = await import("../src/guests/rules.js");
+  const { guestMark } = await import("../src/live/guest-token.js");
+  const { textFromB64url } = await import("../src/crypto.js");
+  const g = JSON.parse(textFromB64url(token.split(".")[0]!));
+  return signNote(env, "comp", { c: code, b: board, g: await guestMark(g.id), i: Date.now() - agoMs }, 15 * 60_000);
+}
+async function guestLog(board: string, seed: number) {
+  const { typeRun, pack } = await import("./social-helpers.js");
+  const { rankedText } = await import("../../../src/assets/js/engine/ranked.js");
+  return pack(typeRun(rankedText(board, 0), board, { seed }));
+}
+const OUT = { Origin: "https://guerillatype.com" };
+
+describe("a competition, for someone with no account", () => {
+  /* The day's counts by network are kept apart from the people. */
+  beforeEach(async () => { await env.DB.prepare("DELETE FROM help_counts WHERE kind IN ('comp_make', 'comp_guest')").run(); });
+  it("is made by a visitor in one call, who is in it as a guest, with no account kept", async () => {
+    const r = await call("POST", "/comp/guest-make", OUT, {});
+    expect(r.status).toBe(200);
+    const made = await r.json<any>();
+    expect(made.texts).toHaveLength(TEXTS);
+    expect(made.handle).toMatch(/^[A-Z][a-z]+[A-Z][a-z]+\d{3}$/);
+    expect(typeof made.token).toBe("string");
+    const row = await env.DB.prepare("SELECT kind, maker_id, guest FROM play_codes WHERE code = ?").bind(made.code).first<any>();
+    expect(row.kind).toBe("competition");
+    expect(row.maker_id).toBeNull();
+    expect(row.guest).toMatch(/^[0-9a-f]{32}$/);
+    const seen = await page(made.code);
+    expect(seen.visitor).toBe(true);
+    expect(seen.maker).toBeNull();
+    expect(seen.rows).toEqual([expect.objectContaining({ handle: made.handle, guest: true, made: true, typed: 0, place: 0, pic: null })]);
+    expect(JSON.stringify(seen)).not.toContain(row.guest);
+    /* Another guest in it did not make it. */
+    const other = await (await call("POST", `/comp/${made.code}/guest-ticket`, OUT, { board: made.texts[0] })).json<any>();
+    expect((await page(made.code)).rows.find((r: any) => r.handle === other.handle).made).toBeUndefined();
+    /* The eleventh from one network in a day is refused where there is no check to ask. */
+    for (let i = 0; i < 9; i++) expect((await call("POST", "/comp/guest-make", OUT, {})).status).toBe(200);
+    const more = await call("POST", "/comp/guest-make", OUT, {});
+    expect(more.status).toBe(429);
+    expect((await more.json<any>()).error).toBe("guest_limit");
+  });
+
+  it("gives a guest a codename at the first text, the same one after, and refuses a text not in it and one that has ended", async () => {
+    const a = await signIn();
+    const made = await make(a.h);
+    const t = await (await call("POST", `/comp/${made.code}/guest-ticket`, OUT, { board: made.texts[0] })).json<any>();
+    expect(t.handle).toMatch(/^[A-Z]/);
+    expect(t.best).toEqual({});
+    expect(t.texts).toEqual(made.texts);
+    const again = await (await call("POST", `/comp/${made.code}/guest-ticket`, OUT, { board: made.texts[1], token: t.token })).json<any>();
+    expect(again.handle).toBe(t.handle);
+    expect((await page(made.code)).rows.filter((r: any) => r.guest)).toHaveLength(1);
+    /* A token of another competition's is nobody here: a new guest. */
+    const other = await make((await signIn()).h);
+    const elsewhere = await (await call("POST", `/comp/${other.code}/guest-ticket`, OUT, { board: other.texts[0], token: t.token })).json<any>();
+    expect(elsewhere.handle).not.toBe(t.handle);
+    expect((await call("POST", `/comp/${made.code}/guest-ticket`, OUT, { board: "time-15", token: t.token })).status).toBe(400);
+    expect((await call("POST", `/comp/ZZZZ-ZZZZ/guest-ticket`, OUT, { board: made.texts[0] })).status).toBe(404);
+    await env.DB.prepare("UPDATE competitions SET ends_at = ? WHERE code = ?").bind(new Date(Date.now() - 1000).toISOString(), made.code).run();
+    expect((await call("POST", `/comp/${made.code}/guest-ticket`, OUT, { board: made.texts[0], token: t.token })).status).toBe(410);
+  });
+
+  it("lets forty guests a day join from one network with nothing asked, and where there is no check to ask, no more", async () => {
+    const a = await signIn();
+    const made = await make(a.h);
+    const first = await (await call("POST", `/comp/${made.code}/guest-ticket`, OUT, { board: made.texts[0] })).json<any>();
+    await env.DB.prepare("UPDATE help_counts SET n = 40 WHERE kind = 'comp_guest'").run();
+    const more = await call("POST", `/comp/${made.code}/guest-ticket`, OUT, { board: made.texts[0] });
+    expect(more.status).toBe(429);
+    expect((await more.json<any>()).error).toBe("guest_limit");
+    /* A guest already in it is not counted again. */
+    expect((await call("POST", `/comp/${made.code}/guest-ticket`, OUT, { board: made.texts[1], token: first.token })).status).toBe(200);
+  });
+
+  it("scores a guest's run by the same points, places guests and accounts together, and rates nobody", async () => {
+    const a = await signIn();
+    const made = await make(a.h);
+    const first = await run(a, made.code, made.texts[0]);
+    const t = await (await call("POST", `/comp/${made.code}/guest-ticket`, OUT, { board: made.texts[0] })).json<any>();
+    const sent = await call("POST", `/comp/${made.code}/guest-run`, OUT, { token: t.token, note: await agedNote(made.code, t.token, made.texts[0]), log: await guestLog(made.texts[0], 23) });
+    expect(sent.status).toBe(200);
+    const got = await sent.json<any>();
+    expect(got.accepted).toBe(true);
+    expect(got.comp.runPoints).toBeGreaterThan(0);
+    expect(got.comp.points).toBe(got.comp.runPoints);
+    expect(got.comp.of).toBe(2);
+    expect([1, 2]).toContain(got.comp.place);
+    const seen = await page(made.code, a.h);
+    expect(seen.rows).toHaveLength(2);
+    expect(seen.rows.map((r: any) => r.place).sort()).toEqual([1, 2]);
+    expect(seen.rows.find((r: any) => r.guest)).toEqual(expect.objectContaining({ handle: t.handle, typed: 1, points: got.comp.points }));
+    /* The account's place counts the guest too. */
+    const second = await run(a, made.code, made.texts[1]);
+    expect(second.comp.of).toBe(2);
+    expect(first.accepted && second.accepted).toBe(true);
+    /* Nothing of the guest is on a board or in the rating. */
+    expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM rating_runs WHERE user_id != ?").bind(a.u.id).first<any>()).n).toBe(0);
+    expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM lb_entries WHERE user_id != ?").bind(a.u.id).first<any>()).n).toBe(0);
+  });
+
+  it("refuses a guest's run that is a copy of a posted one, one shorter than its note has existed, and another guest's note", async () => {
+    const a = await signIn();
+    const made = await make(a.h);
+    /* The account's run is on the quote's board, with its log public. */
+    const { issueTicket } = await import("../src/lb/ticket.js");
+    const { typeRun, pack, claimFor } = await import("./social-helpers.js");
+    const { rankedText } = await import("../../../src/assets/js/engine/ranked.js");
+    const board = made.texts[0];
+    const tk = await issueTicket(env, a.u.id, board, Date.now() - 300_000, made.code);
+    const log = typeRun(rankedText(board, 0), board, { seed: 5 });
+    expect((await (await submit(a.h, { ticket: tk.ticket, log: pack(log), claimed: claimFor(log, board, 0) })).json<any>()).accepted).toBe(true);
+
+    const t = await (await call("POST", `/comp/${made.code}/guest-ticket`, OUT, { board })).json<any>();
+    const copy = await (await call("POST", `/comp/${made.code}/guest-run`, OUT, { token: t.token, note: await agedNote(made.code, t.token, board), log: pack(log) })).json<any>();
+    expect(copy).toEqual(expect.objectContaining({ accepted: false, reason: "copied" }));
+    /* The route's own note is a moment old. */
+    const quick = await (await call("POST", `/comp/${made.code}/guest-run`, OUT, { token: t.token, note: t.note, log: await guestLog(board, 31) })).json<any>();
+    expect(quick).toEqual(expect.objectContaining({ accepted: false, reason: "too_quick" }));
+    const u = await (await call("POST", `/comp/${made.code}/guest-ticket`, OUT, { board })).json<any>();
+    const stolen = await call("POST", `/comp/${made.code}/guest-run`, OUT, { token: u.token, note: await agedNote(made.code, t.token, board), log: await guestLog(board, 37) });
+    expect(stolen.status).toBe(400);
+    expect((await page(made.code)).rows.filter((r: any) => r.guest).every((r: any) => r.typed === 0)).toBe(true);
+  });
+
+  it("takes a guest's row, and a visitor's competition whole, on the thirty-first day after its end, and leaves an account's", async () => {
+    const { sweepCompetitions } = await import("../src/comp/guests.js");
+    const a = await signIn();
+    const kept = await make(a.h);
+    await call("POST", `/comp/${kept.code}/guest-ticket`, OUT, { board: kept.texts[0] });
+    const loose = await (await call("POST", "/comp/guest-make", OUT, {})).json<any>();
+    const day = 86_400_000;
+    for (const code of [kept.code, loose.code]) {
+      await env.DB.prepare("UPDATE competitions SET ends_at = ? WHERE code = ?").bind(new Date(Date.now() - 30 * day - 1000).toISOString(), code).run();
+      await env.DB.prepare("UPDATE play_codes SET ends_at = ? WHERE code = ?").bind(new Date(Date.now() - 30 * day - 1000).toISOString(), code).run();
+    }
+    /* A day short of it, nothing goes. */
+    expect(await sweepCompetitions(env, Date.now() - day)).toEqual({ guests: 0, made: 0 });
+    expect((await sweepCompetitions(env)).guests).toBe(2);
+    expect((await page(loose.code)).kind).toBeNull();
+    const still = await page(kept.code, a.h);
+    expect(still.kind).toBe("competition");
+    expect(still.rows.map((r: any) => r.handle)).toEqual([a.u.handle]);
+  });
+});
+

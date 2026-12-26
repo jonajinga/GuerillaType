@@ -75,6 +75,7 @@ import { CHARACTERS } from "../lib/og/picture.js";
 import { artSource, catalogSource, anchorsSource, itemSources, ART_JS, CATALOG_JS, ANCHORS_JS, ITEMS_DIR } from "./depot-art.mjs";
 import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
 import { QUARTERS_SHOWN, quartersInBuilt } from "./lib/help-switch.mjs";
+import { whatsNew } from "./lib/whats-new.mjs";
 /* site.quarters.shown (put away on December 20, 2026): with it off, the Shop
    and Your items have two parts (You and Keyboards), no room thing or pet
    ("q:") is shown anywhere, and no link leads to /you/room/. The room's
@@ -572,7 +573,7 @@ if (built) {
   chk(API ? /Signed in, your coins and your gear reach your other devices/.test(dp) : !/Signed in/.test(dp) && /stay in this browser/.test(dp), "the help's line about other devices only with accounts");
   const guideHtml = readFileSync(join(SITE, GUIDE_ALL_FILE), "utf8");
   chk(/id="?guerillacoin"?/.test(guideHtml), "the guide's section, with its anchor");
-  const changes = readFileSync(join(SITE, "changelog/index.html"), "utf8");
+  const changes = whatsNew(SITE);
   chk(API ? /reach your other devices with your profile/.test(changes) : !/Signed in, your coins/.test(changes), "What's new names other devices only with accounts");
   chk(["outfit.js", "outfit-core.js", "outfit-lazy.js", "depot-art.js", "depot-anchors.js", "depot-items/head-beret-owner.js"].every((f) => existsSync(join(SITE, "assets/js/og", f))), "the drawing modules are served, and each item's own file");
 }

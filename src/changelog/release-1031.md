@@ -1,7 +1,7 @@
 ---
 release: 1031
 date: 2026-12-26
-order: 1072
+order: 1073
 title: "One red note climbs a staff"
 labels: [lessons]
 ---
