@@ -2645,7 +2645,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     /* The pacers, each at the speed it typed; and then who has a place:
        nobody, where one person raced, and never a pacer (placeRace). */
     const chars = Array.from(S.text || "").length;
-    const pacers = ((S.rn && S.rn.pacers) || []).map((p) => ({ n: p.n, handle: p.handle, pic: p.pic, mark: markOf(p.n), you: false, wpm: p.ms > 0 ? (chars / 5) / (p.ms / 60000) : p.wpm, acc: p.acc, ms: p.ms, at: p.wpm, pacer: true, counted: true }));
+    const pacers = ((S.rn && S.rn.pacers) || []).map((p) => ({ n: p.n, handle: p.handle, pic: p.pic, mark: markOf(p.n), you: false, wpm: p.ms > 0 ? (chars / 5) / (p.ms / 60000) : p.wpm, acc: p.acc, ms: p.ms, pacer: true, counted: true }));
     return placeRace([...peopleAndRecs(), ...pacers]);
     function peopleAndRecs() {
       return placeRows([...real, ...recs, ...more].map((r) => ({ ...r, counted: r.figures !== false })));
@@ -2725,10 +2725,11 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
   });
 
   /* What a finish says where nobody has a place: the fastest pacer the
-     person finished ahead of, or only that they finished. */
+     person finished ahead of, at the speed its row shows, or only that
+     they finished. */
   function unplaced(rows, mine) {
     const p = rows.filter((r) => r.pacer && r.ms > mine.ms).sort((a, b) => a.ms - b.ms)[0];
-    return p ? `You passed ${p.handle} at ${speedFigure(p.at, 0)} ${speedUnit()}.` : "You finished.";
+    return p ? `You passed ${p.handle} at ${speed(p.wpm)}.` : "You finished.";
   }
   function renderFinish() {
     if (!box) return;
