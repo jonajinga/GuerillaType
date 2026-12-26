@@ -417,7 +417,7 @@ console.log("\nI. what is a person's own");
   for (const [id, body, worn] of [["m:head:grin:teal", "b1:oak:kkkkk:moss:-:-:ready", "head-cap"], ["m:head:grin:teal:chimpanzee", "b1:cedar:uuuuu:chestnut:-:-:proud", "neck-medal-star"], ["m:head:calm:red:orangutan", "b1:boulder:ukkau:ink:-:-:typing", "head-straw"], ["m:head:original:pink:female", "b1:sapling:aaaaa:sand:-:-:relaxed", "band-hearts"], ["m:head:proud:gold", "b2:ridge:kuuuk:slate:-:shaggy:-:ready", "back-rucksack"]]) {
     await give(none, { picture: id, body, outfit: [worn] }, "");
     const at = await has(none.p), m = await none.p.evaluate(() => {
-      const him = document.querySelector(".foot-him"), box = him.getBoundingClientRect(), z = box.width / him.offsetWidth, face = him.querySelector(".face"), r = [...face.querySelectorAll(":scope > path, [data-part='head']")].map((e) => e.getBoundingClientRect()).filter((e) => e.width);
+      const him = document.querySelector(".foot-him"), box = him.getBoundingClientRect(), z = box.width / him.offsetWidth, face = him.querySelector(".face"), r = [...face.querySelectorAll(":scope > path, [data-part='head'] path[data-part]")].map((e) => e.getBoundingClientRect()).filter((e) => e.width);
       const end = him.querySelector('.end1 [data-part="tail-upper"]').getBoundingClientRect(), [kx, ky] = getComputedStyle(him.querySelector(".end1")).transformOrigin.split(" ").map(parseFloat), band = face.querySelector('[data-part="band"]').getBoundingClientRect();
       return { feet: (Math.max(...r.map((e) => e.bottom)) - box.top) / z, high: (box.top - Math.min(...r.map((e) => e.top))) / z, gap: Math.hypot(end.right - box.left - kx * z, (end.top + end.bottom) / 2 - box.top - ky * z) / z, tied: end.right - band.left, whole: [...him.querySelectorAll("[clip-path],[mask],[filter]")].every((e) => ["clip-path", "mask", "filter"].every((k) => !e.getAttribute(k) || document.getElementById(e.getAttribute(k).slice(5, -1)))) };
     });
@@ -427,7 +427,9 @@ console.log("\nI. what is a person's own");
   {
     const fur = () => none.p.evaluate(() => document.querySelector(".foot-him .face").innerHTML), day = await fur(), was = await none.p.evaluate(() => document.documentElement.dataset.theme || "");
     await none.p.evaluate(() => { document.documentElement.dataset.theme = "dark"; }); await none.p.waitForTimeout(700); const night = await fur();
-    chk(night !== day, "their coat is the fur for a dark theme when the theme is dark"); await none.p.evaluate((t) => { document.documentElement.dataset.theme = t; }, was);
+    chk(night !== day, "their coat is the fur for a dark theme when the theme is dark"); await none.p.evaluate((t) => { document.documentElement.dataset.theme = t; }, was); await none.p.waitForTimeout(700);
+    /* A filter within him would be worked out again at every step of a breath, and a slow phone would fall behind. */
+    chk(await none.p.evaluate(() => document.querySelectorAll(".foot-him .rim").length > 0 && ![...document.querySelectorAll(".foot-him g[filter]")].length), "the rim round what a body wears is drawn, and is no filter");
   }
   const looks = () => none.p.evaluate(() => document.querySelector(".him .face").innerHTML), rested = await looks();
   await none.p.evaluate(() => document.querySelector(".foot-log").scrollIntoView({ block: "center" })); await none.p.click(".foot-log");

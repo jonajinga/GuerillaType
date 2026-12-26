@@ -43,6 +43,13 @@ async function figure(profile, flown, dark) {
     if (!value && String(pic.who || "").startsWith("orangutan")) for (const e of [all('[data-part="body"]')[0], ...all('[data-part="keys"]')]) e.setAttribute("fill", WARM);
     for (const at of all('[data-part="eyes"]')) g([...at.childNodes], "eye");
     for (const far of [false, true]) { const eye = all("[data-part]").filter((e) => EYE_PART_IDS.has(e.dataset.part) && e.dataset.part.endsWith("-far") === far); if (eye.length) g(eye, "eye"); }
+    /* The rim of paper round what a body wears is a filter there, which a browser works out again at every
+       step of a breath. Here it is the same shapes, stroked, laid under the thing (foot.css, .rim). */
+    for (const thing of all('[filter$="-rim)"]')) {
+      const under = thing.cloneNode(true); for (const e of under.querySelectorAll("defs,clipPath,mask,filter,use")) e.remove();
+      for (const e of [under, ...under.querySelectorAll("*")]) for (const a of ["filter", "transform", "data-gear", "id"]) if (e === under || a !== "transform") e.removeAttribute(a);
+      under.setAttribute("class", "rim"); thing.removeAttribute("filter"); thing.prepend(under);
+    }
     /* A body's head is turned and set on it by two groups, and the bandana's ends go with them. */
     const sets = value ? [svg.querySelector('[data-part="head"]'), svg.querySelector('[data-part="head"] > g')].map((e) => e.getAttribute("transform") || "") : [];
     /* A cloth with a pattern lies over the band and its ends in one piece. */
