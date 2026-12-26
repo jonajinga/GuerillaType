@@ -313,13 +313,13 @@ function realKey(e) {
   removeEventListener("keydown", realKey, true);
   e.preventDefault(); e.stopPropagation();
   began = e; hasKeys = true;
-  open(stop);
+  open(stop.was);
 }
 let hasKeys = !touch;
 function needsKeys(st) {
   scene.innerHTML = place(st.kind === "bumps" ? "echo" : st.kind, homeKeys(layout));
   scene.firstElementChild.setAttribute("viewBox", view(innerWidth));
-  steps = []; stop = { ...st, kind: "play", waits: true };
+  steps = []; stop = { ...st, kind: "play", waits: true, was: st };
   go("play");
   fly.hidden = true; $("fk-hear").hidden = true; $("fk-tiles").hidden = true; board.hidden = true;
   $("fk-ask").textContent = "This one needs a real keyboard.";

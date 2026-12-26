@@ -230,7 +230,7 @@ else {
     await p.click("[data-hill]");
     chk(await p.getAttribute('[data-stop="bumps"]', "aria-label") === `Two bumps, ${big(keys[0])} and ${big(keys[1])}`, `${layout}: the stop of the two bumps has a name`);
     await p.click('[data-stop="bumps"]');
-    chk(await p.locator("#fk-hands svg").count() === 2 && await p.locator("#fk-hands .fkh-now").count() === 1, `${layout}: the two hands lie under the keys, and one finger is marked`);
+    chk(await p.locator("#fk-hands .fkh-hand").count() === 2 && await p.locator("#fk-hands .fkh-now").count() === 1 && await p.evaluate(() => { const k = document.querySelector(".fk__cap.is-lit").getBoundingClientRect(), f = document.querySelector("#fk-hands .fkh-now").getBoundingClientRect(); return f.left < k.right && f.right > k.left && f.top > k.top && f.top < k.bottom; }), `${layout}: two hands lie over the keys, and the marked finger's tip is on the lit key, below its top edge`);
     const first = `${big(keys[0])} has a small bump. Press ${big(keys[0])} with your left pointing finger.`;
     const ok = await until(p, first) && await p.locator(".fk__cap[data-bump]").count() === 2;
     for (const k of keys) { await readUntil(() => p.textContent("#fk-small"), (t) => t === k); await p.waitForTimeout(60); await p.keyboard.press(k); await p.waitForTimeout(720); }
@@ -282,9 +282,10 @@ else {
     /* The second hill: the hands. */
     await p.click("[data-hill]");
     const more = await p.$$eval(".fkp-stop", (e) => e.map((x) => x.getAttribute("aria-label")));
-    chk(J(more) === J(["Back", "Two bumps, F and J", "Echo", "Rest"]) && await p.evaluate(() => document.activeElement && document.activeElement.hasAttribute("data-hill")), "the second hill has the two bumps, Echo, and Rest, and a way back, which the keyboard is left on", J(more));
+    chk(J(more) === J(["Two bumps, F and J", "Echo", "Rest", "Back"]) && await p.evaluate(() => document.activeElement && document.activeElement.hasAttribute("data-hill")), "the second hill has the two bumps, Echo, and Rest, and a way back, which the keyboard is left on", J(more));
     await p.keyboard.press("Enter");
     chk(await p.locator("[data-stop]").count() === 11, "and Enter there goes back");
+    await p.evaluate(() => document.activeElement && document.activeElement.blur());
     chk(await p.locator('#fk a[href="/lessons/"], #fk a[href^="/lessons/"]').count() === 0 && !(await p.isVisible("#fk-leave")), "nothing there leads to the list of lessons, and the path needs no Leave");
     /* Play: any letter begins it, since it is next; in it any key wakes its own firefly, nothing is asked, and it is done from the first key. */
     await p.keyboard.press("k");
@@ -409,6 +410,51 @@ else {
       chk(v.wide && v.foot <= height && v.scene >= 140, `${width} by ${height}: the place, the tiles, the key, and the keyboard are on one screen`, J(v));
       await d.close();
     }
+  }
+  console.log("\n## N. Echo and Rest");
+  {
+    /* Echo: the frogs sing a tune, its keys stand in the words, and the child plays it back. Five tunes, a lily for each. */
+    const { p, c } = await open({ prefs: { firstKeysVoice: false } });
+    await p.click("[data-hill]"); await p.click('[data-stop="echo"]');
+    chk(await state(p) === "play" && await p.getAttribute("#fk-scene svg", "data-place") === "echo" && !(await p.isVisible("#fk-key")) && await p.locator("#fk-scene .fkl-frog").count() === 4, "Echo opens in its place, four frogs and no large key");
+    const tune = await readUntil(() => ask(p), (t) => /^[A-Z](, [A-Z]){1,3}\.$/.test(t), { timeout: 8000 });
+    chk(tune === "F, J.", "the first tune is the two keys with bumps, and the words name them", tune);
+    /* A wrong key ends nothing, and no lily opens for it. */
+    await p.waitForTimeout(1800); await p.keyboard.press("q"); await p.waitForTimeout(300);
+    chk(await p.locator("#fk-scene .fkl-lily .is-open").count() === 0 && await state(p) === "play", "a wrong key opens no lily and ends nothing");
+    let lilies = 0;
+    for (const keys of ["fj", "jfj", "dfjk", "fdkj", "dkfj"]) {
+      /* The words name the tune as it begins. It is heard to its end before it is played back; a key too soon is not judged, so the keys are tried again until the lily opens. */
+      const said = `${[...keys].map(big).join(", ")}.`;
+      if (await readUntil(() => ask(p), (t) => t === said, { timeout: 12000 }) !== said) break;
+      for (let tries = 0; tries < 3; tries++) {
+        await p.waitForTimeout(600 + keys.length * 850);
+        for (const k of keys) { await p.keyboard.press(k); await p.waitForTimeout(220); }
+        const open = await readUntil(() => p.locator("#fk-scene .fkl-lily .is-open").count(), (x) => x > lilies, { timeout: 2000 });
+        if (open > lilies) { lilies = open; break; }
+      }
+    }
+    chk(lilies === 5 && await readUntil(() => state(p), (t) => t === "end", { timeout: 8000 }) === "end" && (await p.evaluate(() => localStorage.getItem("gt:first-keys"))).includes('"echo"'), "five tunes played back open five lilies, and Echo is done", String(lilies));
+    await p.click("#fk-out");
+    chk(await state(p) === "home" && await p.getAttribute(".fkp-stop.is-now", "data-stop") === "play", "Next goes to the hill of the stop that is next, which here is the first");
+    await p.click("[data-hill]");
+    chk(await p.getAttribute('[data-stop="echo"]', "aria-description") === "Done", "and on the second hill Echo is marked done");
+    /* Rest: keys are held. The left hand first, the bump first; then the right; then both, for five stars. */
+    await p.click('[data-stop="rest"]');
+    chk(await readUntil(() => ask(p), (t) => t === "Hold F.") === "Hold F." && !(await p.isVisible("#fk-board")) && await p.locator("#fk-live .fkl-rest-key").count() === 8 && await p.locator("#fk-live .fkl-rest-over .fkh-hand").count() === 2 && await p.locator("#fk-live .fkh-now").count() === 1, "Rest opens on its own eight keys, with two hands over them and one finger marked, and asks for the key with the bump");
+    const over = await p.evaluate(() => { const k = document.querySelector('.fkl-rest-key[data-code="KeyF"]').getBoundingClientRect(), f = document.querySelector("#fk-live .fkh-now").getBoundingClientRect(); return f.left < k.right && f.right > k.left && f.top < k.bottom && f.top > k.top; });
+    chk(over, "the marked finger's tip lies on its key, below the key's top edge");
+    await p.keyboard.down("f");
+    chk(await readUntil(() => ask(p), (t) => t === "Hold D.") === "Hold D." && await p.getAttribute('.fkl-rest-key[data-code="KeyF"]', "aria-pressed") === "true", "a key held stays held, and the next finger is asked for");
+    await p.keyboard.up("f");
+    chk(await readUntil(() => ask(p), (t) => t === "Hold F.") === "Hold F.", "a finger lifted is asked for again, and nothing is said of it");
+    for (const k of "fdsa") await p.keyboard.down(k);
+    chk(await readUntil(() => p.locator('#fk-scene .fkl-owl.is-asleep').count(), (x) => x === 1) === 1 && await readUntil(() => ask(p), (t) => t === "Hold J.", { timeout: 4000 }) === "Hold J.", "with the left hand down its owl sleeps, and the right hand is asked for");
+    for (const k of "jkl;") await p.keyboard.down(k);
+    const done = await readUntil(() => state(p), (t) => t === "end", { timeout: 16000 });
+    chk(done === "end" && await p.locator("#fk-scene .fkl-star.is-on").count() === 5 && (await p.evaluate(() => localStorage.getItem("gt:first-keys"))).includes('"rest"'), "both hands held bring out five stars, and Rest is done");
+    for (const k of "fdsajkl;") await p.keyboard.up(k);
+    await c.close();
   }
   console.log("\n## L. Flashing, and a slow phone");
   {
