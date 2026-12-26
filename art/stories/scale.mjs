@@ -26,21 +26,21 @@ const LX = (i) => 408 + i * 63, LY = (s) => 484 - s * 29;
 const LADDER = k("ladder", `${k("more", [-1, 1].map((side) => l("box", 11, SCALE.map(([, s], i) => `${i ? "L" : "M"}${LX(i) + side * 24} ${LY(s) + side * 30}`).join(""))).join("") + SCALE.map(([, s], i) => l("boxd", 8, `M${LX(i) - 24} ${LY(s) - 30}L${LX(i) + 24} ${LY(s) + 30}`)).join(""))}${SCALE.map(([, s], i) => o("redd", LX(i), LY(s) + 2, 21) + o("red", LX(i), LY(s), 19)).join("")}`);
 
 /* ---------- The scale on the staff, and its steps ---------- */
-const H = 15, Y = 300, NX = (i) => 468 + i * 54 + (i > 5 ? 16 : 0), y = (n) => Y - STEP(n) * H;
-const SCALES = (ink) => SCALE.map(([n], i) => (n[1] === "#" ? SHARP(NX(i) - 31, y(n), H) : "") + NOTE(NX(i), n, Y, H, i < 2, ink(i))).join("");
+const H = 15, Y = 300, NX = (i) => 468 + i * 54 + (i > 5 ? 22 : 0), y = (n) => Y - STEP(n) * H;
+const SCALES = (ink) => SCALE.map(([n], i) => (n[1] === "#" ? SHARP(NX(i) - 36, y(n), H) : "") + NOTE(NX(i), n, Y, H, i < 2, ink(i))).join("");
 const HX = (s) => 384 + s * 41, arc = (a, b2, c, w) => l(c, w, `M${HX(a) + 5} 478C${HX(a) + 8} 428 ${HX(b2) - 8} 428 ${HX(b2) - 5} 478`);
 const STEPS = `${l("dim", 3, [...Array(13)].map((_, i) => `M${HX(i)} 480V498`).join(""))}${SCALE.map(([, s]) => o("ink", HX(s), 489, 7)).join("")}${k("names", SCALE.map(([n, s]) => T(HX(s) + (n[1] ? 0 : 0), 534, 30, n[0])).join(""))}${SHARP(HX(11) + 20, 513, 7, "ink")}${SCALE.slice(1).map(([, s], i) => { const a = SCALE[i][1]; return s - a === 1 ? arc(a, s, "red", 7) : arc(a, s, "soft", 6); }).join("")}`;
 const SCALEV = k("scale", `${LINES(Y, H, 3.4, 364, 894)}${CLEF(400, Y, H)}${SCALES(() => "ink")}${k("ends", [0, 7].map((i) => HEAD(NX(i), y(SCALE[i][0]), H, "red")).join("") + l("red", 5, `M${NX(0)} ${y("G4") - 128}C${NX(0) + 20} 96 ${NX(7) - 20} 84 ${NX(7)} ${y("G5") - 34}`))}${k("more", STEPS)}`);
 const SHARPV = k("sharp", `${LINES(Y, H, 3.4, 364, 894)}${CLEF(400, Y, H)}${NOTE(590, "F5", Y, H, 0)}${NOTE(770, "F#5", Y, H, 0)}${SHARP(730, y("F#5"), H)}${l("red", 7, "M606 122C640 74 730 74 758 122")}${k("names", `${T(590, 420, 38, "F")}${T(770, 420, 38, "F")}`)}${SHARP(800, 407, 9, "ink")}`);
 
 /* The tune under the scale. */
-const TUNEV = k("tune", `${LINES(138, 8, 2, 364, 894)}${CLEF(386, 138, 8)}${SCALE.map(([n], i) => { const x = 460 + i * 58, ny = 138 - STEP(n) * 8; return (n[1] === "#" ? SHARP(x - 19, ny, 8, "ink") : "") + (n !== "F#5" ? NOTE(x, n, 138, 8, i < 2, "red") : k("not", NOTE(x, n, 138, 8, i < 2, "red"))); }).join("")}${l("rule", 3, "M364 186H894", ' stroke-dasharray="2 9"')}
-${TUNEROWS(8, [[0, 10, 300, 41, 450, 0], [10, 24, 424, 33, 440, 14], [24, 32, 544, 42, 440, 0]].map((r) => r), (i) => (TUNE[i][0] === "D4" ? "blue" : "red")).join("")}${k("more", TUNE.map(([n], i) => (n === "D4" ? el("blue", 440 + (beats[i] - beats[24]) * 42, 544 + 8, 19, 17, ' opacity=".28"') : "")).join(""))}`);
+const TUNEV = k("tune", `${LINES(138, 8, 2, 364, 894)}${CLEF(386, 138, 8)}${SCALE.map(([n], i) => { const x = 460 + i * 58, ny = 138 - STEP(n) * 8; return n !== "F#5" ? NOTE(x, n, 138, 8, i < 2, "red") : k("not", SHARP(x - 21, ny, 8, "ink") + NOTE(x, n, 138, 8, i < 2, "red")); }).join("")}${l("rule", 3, "M364 186H894", ' stroke-dasharray="2 9"')}
+${TUNEROWS(8, [[0, 10, 300, 41, 460, 0], [10, 24, 424, 33, 440, 14], [24, 32, 544, 42, 440, 0]].map((r) => r), (i) => (TUNE[i][0] === "D4" ? "soft" : "red")).join("")}${k("more", TUNE.map(([n], i) => (n === "D4" ? el("soft", 440 + (beats[i] - beats[24]) * 42, 544 + 8, 19, 17, ' opacity=".28"') : "")).join(""))}`);
 
 /* ---------- The chord, and the melody beside it ---------- */
 const CH = 19, CY = 386, cy = (n) => CY - STEP(n) * CH, TRIO = ["G4", "B4", "D5"];
 const CHORD = (x) => `${l("ink", 5, `M${r1(x + CH * 1.12)} ${r1(cy("G4") - 5)}V${r1(cy("D5") - 6.6 * CH)}`)}${TRIO.map((n) => TONE(n, CY, CH, HEAD(x, cy(n), CH, "red"))).join("")}`;
-const CHORDV = k("chord", `${k("lit", TRIO.map((n) => l("gold", 13, `M372 ${cy(n)}H888`)).join(""))}${LINES(CY, CH, 4, 364, 894)}${CLEF(408, CY, CH)}${CHORD(620)}${k("more", k("names", TRIO.map((n) => T(700, cy(n) + 13, 38, n[0], "ink", "start")).join("")))}
+const CHORDV = k("chord", `${k("lit", TRIO.map((n) => l("gold", 13, `M372 ${cy(n)}H888`)).join(""))}${LINES(CY, CH, 4, 364, 894)}${CLEF(408, CY, CH)}${CHORD(620)}${k("more", k("names", TRIO.map((n) => rect("paper", 692, cy(n) - 17, 44, 34, 4) + T(700, cy(n) + 13, 38, n[0], "ink", "start")).join("")))}
 ${k("place", `${[...Array(8)].map((_, i) => o(i < 5 && i % 2 === 0 ? "red" : "dim", 420 + i * 60, 494, i < 5 && i % 2 === 0 ? 15 : 9)).join("")}${k("names", [1, 2, 3, 4, 5, 6, 7, 8].map((n, i) => T(420 + i * 60, 546, 28, String(n))).join(""))}`)}`);
 const BOTH = k("both", `${LINES(CY, CH, 4, 364, 894)}${CLEF(408, CY, CH)}${TRIO.map((n, i) => NOTE(500 + i * 66, n, CY, CH, i < 2, "red")).join("")}${l("red", 5, "M496 452H640M622 436L640 452L622 468")}${k("more", `${CHORD(800)}${l("red", 5, "M800 484V438M786 454L800 438L814 454")}`)}`);
 
@@ -102,7 +102,7 @@ export const story = {
       b(0, 13, { more: 1 }, "At the right, the same three stand one above another, to be sounded together. The same tones can serve for both.")] },
     { lines: ["In a round, all voices sing one tune, but start in turn."], beats: [
       b(0, 7, { view: "round", more: 0 }, "There are three rows of marks now, one under another, each in a color of its own. All three have the same tune."),
-      b(0, 11, { more: 1 }, "Each row begins farther to the right than the one above it. That voice starts later.")] },
+      b(0, 11, { more: 1 }, "Each row begins farther to the right than the one above it. That voice starts later. The paper ends before the lower two rows are done.")] },
     { lines: ["This tune is an old round."], beats: [
       b(0, 5, { more: 0 }, "It is Fr\u00e8re Jacques, from a French book of old songs. The book gives it to three voices, and each begins two measures after the one before.")] },
     { lines: ["First, one voice sings alone for eight beats, and then a second voice begins the tune."], beats: [
@@ -110,7 +110,7 @@ export const story = {
       b(0, 15, {}, "The second voice sings the start of the tune, while the first voice goes on with the rest of it.")] },
     { lines: ["A third voice comes in, and three different parts of one tune sound together as harmony."], beats: [
       b(0, 4, {}, "It comes in eight beats after the second voice, and it too begins at the start."),
-      b(0, 15, {}, "The first voice has come to the end of the tune, and can begin it again. So the tune can go round and round, and that gives a round its name.", "Three rows of marks stand one under another, in red, blue, and gold. All three have the same tune, and each begins farther to the right than the row above it. A higher mark is a higher tone, and a longer mark is a longer one.")] },
+      b(0, 15, {}, "The first voice has come to the end of the tune, and can begin it again. So the tune can go round and round, and that gives a round its name.", "Three rows of marks stand one under another, in red, blue, and gold. All three have the same tune, and each begins farther to the right than the row above it. In each row a higher mark is a higher tone, and a longer mark is a longer one.")] },
   ],
   cover: { ...START, view: "round", beat: 17 },
   /* What the words sound (story/tune.js): the tune three times through, the tones of the scale, a chord, and a round. */
