@@ -8,8 +8,11 @@
      A. Which key comes next: the letters of a name in any layout, a mark
         or a letter the layout lacks, and the two keys with bumps.
      B. The words: short, with none for a mistake, and no clock, speed,
-        or count anywhere in the code; one preference written, and
-        nothing sent.
+        or count anywhere in the code; two preferences written, the stops
+        done kept in one line of this browser, and nothing sent.
+     A2. The path (plans/young-children.md): in every layout each letter
+        is in one stop and no stop is too short or too long; a place and
+        the path are drawn for each, with a name for a screen reader.
    Browser (BASE_URL):
      C. A name found with keys alone: lit, then not lit; a wrong key
         lights the right one; the end; and nothing kept or sent.
@@ -19,6 +22,14 @@
      F. A tablet with no keyboard: the drawn keys are pressed, each as
         large as a finger, and no bumps are asked for.
      G. All of it on one screen at five sizes; still, with less motion.
+     J. The path: the page opens on it, a stop is pressed or a key
+        begins the next, each stop has a name, Leave and the end go back
+        to it and never to the list of lessons, and only the stops done
+        are kept.
+     K. A lesson of letters: the place answers each key, the voice speaks
+        seldom and never at a mistake, it is whole with motion off, flat
+        where a device falls behind, pressed on a tablet, and on one
+        screen.
      H. A child's page, by the verses done and the days of this week; in
         an adult's own place it is not shown (accounts on).
      I. The reading of a child's place (accounts on; src/child-place-js.njk,
@@ -35,7 +46,9 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { asks, big, bumpSteps, drawnRows, ends, lettersOf, MOST, nameSteps, shows } from "../src/assets/js/firstkeys/steps.js";
+import { asks, big, bumpSteps, drawnRows, ends, findGroups, findSteps, lettersOf, MOST, nameSteps, shows, stops } from "../src/assets/js/firstkeys/steps.js";
+import { home, place } from "../src/assets/js/firstkeys/places.js";
+import "../src/assets/js/firstkeys/places-more.js";
 import CHILD from "../src/_data/childAway.js";
 import READING from "../src/_data/childBooks.js";
 import { getLayout, LAYOUT_LIST } from "../src/assets/js/engine/layouts.js";
@@ -63,15 +76,40 @@ chk(lettersOf("x".repeat(40)).length === MOST, "a very long name stops somewhere
   const wrong = walk("src/assets/js").filter((f) => /(preferences(\?\.|\.)|prefs\(\)\.|\bpr\.)layout\b/.test(bare(f)));
   chk(!wrong.length, "every page reads the layout where Settings keeps it", wrong.join(", "));
 }
+console.log("\n## A2. The path, in every layout");
+{
+  const ids = LAYOUT_LIST.map((l) => l.id).filter((id) => id !== "numpad" && drawnRows(id).length);
+  const bad = ids.filter((id) => {
+    const have = drawnRows(id).flatMap((r) => r.keys).filter((k) => k.letter).map((k) => k.ch), g = findGroups(id), all = g.flat();
+    return all.length !== new Set(all).size || all.length !== new Set(have).size || have.some((c) => !all.includes(c)) || g.some((x) => x.length > 6 || (g.length > 1 && x.length < 3));
+  });
+  chk(!bad.length, `every letter of every layout is in one stop, three to six at a time (${ids.length} layouts)`, bad.join());
+  chk(findGroups("qwerty").map((g) => g.join("")).join(" ") === "amoste nirldh ucpbgf wykvj xqz", "in English the plainest and commonest letters come first");
+  const st = findSteps([..."amoste"]);
+  chk(st.length === 12 && st.slice(0, 6).every((x) => x.lit) && st.slice(6).every((x) => !x.lit) && st.slice(6).map((x) => x.ch).sort().join("") === "aemost" && st.slice(6).map((x) => x.ch).join("") !== "amoste", "a lesson is each key shown, then the same keys alone in another order");
+  chk([3, 4, 5, 6].every((n) => { const l = [..."abcdef"].slice(0, n), t = findSteps(l); return t.length === 2 * n && new Set(t.slice(n).map((x) => x.ch)).size === n; }), "whatever the number of letters");
+  const list = stops("qwerty"), touch = stops("qwerty", true);
+  chk(list[0].kind === "name" && list[list.length - 1].kind === "bumps" && list.filter((x) => x.kind === "find").length === 5 && !touch.some((x) => x.kind === "bumps"), "the stops: a name, the letters, and the two bumps where there is a keyboard to feel them on");
+  const drawn = ids.map((id) => [id, stops(id)]).filter(([id, l]) => { const h = home(l, [l[0].id], { layout: id, says: (x) => x.id }), t = home(l, [], { tall: true, layout: id, says: (x) => x.id }); return [h, t].some((svg) => (svg.match(/class="fkp-stop/g) || []).length !== l.length || !/aria-current="step"/.test(svg) || /undefined|NaN/.test(svg)); });
+  chk(!drawn.length, "the path is drawn for each layout, wide and tall, with every stop a button and one of them next", drawn.map((x) => x[0]).join());
+  const places = [...new Set(list.map((x) => x.place).filter(Boolean))].map((k) => [k, place(k, [..."amoste"]), place(k, [..."xqz"])]);
+  const wrong = places.filter(([k, six, three]) => (six.match(/class="fkp-h"/g) || []).length !== 6 || (three.match(/class="fkp-h"/g) || []).length !== 3 || (six.match(/class="fkp-b"/g) || []).length !== 6 || !/fkp-pet/.test(six) || !/aria-label="[A-Z][^"]{20,}"/.test(six) || !new RegExp(`data-place="${k}"`).test(six) || /undefined|NaN|<image|filter=|<script/.test(six + three));
+  chk(places.length === 5 && !wrong.length, "five places, each its own, with a thing for each letter, something that opens, something alive, and a sentence that tells it", wrong.map((x) => x[0]).join());
+  const art = ["src/assets/js/firstkeys/places.js", ...readdirSync(join(ROOT, "src/assets/js/firstkeys/places")).map((f) => `src/assets/js/firstkeys/places/${f}`)].map(bare).join("\n");
+  chk(!/https?:\/\/|<image|xlink:href|url\(["']?(?!#)/.test(art), "every drawing is written here: no picture is fetched");
+}
 console.log("\n## B. The words, and what is not there");
 {
   const said = [...nameSteps("Mia").map(asks), ...bumpSteps().map(asks), shows({ ch: "m" }), ends("Mia"), ends("")];
   chk(said.every((t) => /^[A-Z][^\n]*[.!]$/.test(t) && t.length < 70), "every line is short, and a sentence", said.find((t) => t.length >= 70));
   chk(!said.some((t) => /wrong|mistake|error|no,|try again|slow|fast/i.test(t)), "no word for a mistake, and none for speed");
-  const js = ["src/assets/js/firstkeys/steps.js", "src/assets/js/pages/first-keys-page.js"].map(bare).join("\n");
-  chk(!/fetch\(|sendBeacon|updateActive|localStorage|performance\.now|Date\.now|wpm|accuracy|new Audio|AudioContext/.test(js), "no clock, no count, no sound of its own, and nothing sent");
-  chk((js.match(/writePreference\(/g) || []).length === 1 && /writePreference\("firstKeysVoice"/.test(js), "one preference is written: whether the voice is on");
-  chk(/A name typed there is not kept, sent, or counted/.test(read("src/privacy.md")), "and the privacy page says so");
+  const files = ["src/assets/js/firstkeys/steps.js", "src/assets/js/pages/first-keys-page.js", "src/assets/js/firstkeys/kept.js", "src/assets/js/firstkeys/places.js", "src/assets/js/firstkeys/places-more.js", ...readdirSync(join(ROOT, "src/assets/js/firstkeys/places")).map((f) => `src/assets/js/firstkeys/places/${f}`)];
+  const js = files.map(bare).join("\n"), kept = bare("src/assets/js/firstkeys/kept.js");
+  chk(!/fetch\(|sendBeacon|XMLHttpRequest|WebSocket|updateActive|performance\.now|Date\.now|new Date|setInterval|wpm|accuracy|streak|coins?\b|\bxp\b|new Audio\(/i.test(js), "no clock, no speed, no count, no streak, no coins, and nothing sent");
+  chk(!/localStorage/.test(files.filter((f) => !f.endsWith("kept.js")).map(bare).join("\n")) && (kept.match(/localStorage\.\w+\(/g) || []).every((c) => /getItem|setItem/.test(c)) && (kept.match(/KEY_FIRST_KEYS\b/g) || []).length === 3 && /JSON\.stringify\(\{ done \}\)/.test(kept), "one line of this browser is written, and it holds the stops done and nothing else");
+  chk((js.match(/writePreference\(/g) || []).length === 2 && /writePreference\("firstKeysVoice"/.test(js) && /writePreference\("firstKeysSound"/.test(js), "two preferences are written: whether the voice is on, and whether the sounds are");
+  chk(/In First keys: which stops of the path are done, and whether the voice and the sounds are on\. A name typed there is not kept, sent, or counted/.test(read("src/privacy.md")) && /removeItem\("gt:first-keys"\)/.test(read("src/assets/js/pages/settings-boot.js")), "the privacy page says so, and deleting everything deletes it");
+  chk(!/href="\/lessons\/"/.test(read("src/first-keys.njk")), "nothing on the page leads to the list of lessons");
   chk(!/updateActive|setItem|fetch\(/.test(bare("src/assets/js/pages/child-page.js")), "a child's page only reads");
 }
 
@@ -112,24 +150,29 @@ else {
   const ask = (p) => p.textContent("#fk-ask"), lit = (p) => p.$$eval(".fk__cap.is-lit", (e) => e.map((x) => x.dataset.ch).join());
   const until = (p, line) => readUntil(() => ask(p), (t) => t === line).then((t) => t === line);
   const said = (p) => p.evaluate(() => window.__said.map((x) => x.text));
+  /* The first stop of the path opens the field for a name. */
+  const toName = async (p) => { await p.click('[data-stop="name"]'); await p.waitForSelector("#fk-name", { state: "visible" }); };
+  const state = (p) => p.getAttribute("#fk", "data-state");
 
   console.log("\n## C. A name");
   {
     const { p, c } = await open();
     const keep = () => p.evaluate(() => JSON.stringify(JSON.parse(localStorage.getItem("tt:profiles") || "[]").map(({ preferences, ...x }) => x)));
     const was = await keep();
+    await toName(p);
     chk(await p.$$eval("#fk-caps .fk__keycap", (e) => e.map((x) => x.textContent).join()) === "A,B,C", "with no name, A, B, and C stand above the field");
     await p.click("#fk-go");
     chk(await until(p, "Find the A."), "and Letters asks for them");
     await p.reload(); await p.waitForSelector("#fk[data-ready]");
+    await toName(p);
     await p.click("#fk-name");
     await p.keyboard.type("Mia");
     chk(await p.$$eval("#fk-caps .fk__keycap", (e) => e.map((x) => x.textContent).join()) === "M,I,A", "and the letters of the name stand there as keys while it is typed");
-    chk(await p.$$eval("#fk-bumps .fk__keycap[data-bump]", (e) => e.map((x) => x.textContent).join()) === "F,J" && await p.getAttribute("#fk-bumps", "aria-label") === "Two bumps, F and J", "the two bumps are drawn, and the button has a name");
     await p.keyboard.press("Enter");
     chk(await until(p, "Find the M.") && await lit(p) === "m" && await p.locator(".fk__cap.is-lit .fk__hand").count() === 1, "the first letter of the name, lit, with a hand on it");
+    const before = (await said(p)).length;
     await p.keyboard.press("k");
-    chk(await until(p, "Here is the M.") && await lit(p) === "m", "a wrong key shows the right one again");
+    chk(await until(p, "Here is the M.") && await lit(p) === "m" && (await said(p)).length === before, "a wrong key shows the right one again, and the voice says nothing of it");
     await p.keyboard.press("M"); chk(await until(p, "Find the I."), "the right key, capital or small, brings the next");
     await p.keyboard.press("i"); await until(p, "Find the A."); await p.keyboard.press("a");
     chk(await until(p, "Now find the M by yourself.") && await lit(p) === "", "the second time the key is not lit");
@@ -141,20 +184,20 @@ else {
     await p.keyboard.press("i"); await until(p, "Now find the A by yourself."); await p.keyboard.press("a");
     chk(await readUntil(() => p.textContent("#fk-done"), (t) => t === "You found them all, Mia!") === "You found them all, Mia!" && await p.evaluate(() => document.activeElement.id === "fk-done"), "the end, by name, has the focus");
     const lines = await p.evaluate(() => window.__said);
-    chk(lines.length >= 9 && lines[0].text === "Find the M." && lines[lines.length - 1].text === "You found them all, Mia!" && lines.every((x) => x.voice === "Here"), "D. the voice says each step, and is the device's own", J(lines.slice(0, 3)));
-    chk(await keep() === was && !(await p.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }).includes("Mia"))), "nothing is kept: no run, no key, and not the name");
+    chk(J(lines.map((x) => x.text)) === J(["Find the M.", "Find the I.", "Find the A.", "Now find the M by yourself.", "Find the I.", "You found them all, Mia!"]) && lines.every((x) => x.voice === "Here"), "D. the voice says a key the first time, once at the turn, when Again calls it, and at the end; and it is the device's own", J(lines.map((x) => x.text)));
+    chk(await keep() === was && !(await p.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }).includes("Mia"))) && await p.evaluate(() => localStorage.getItem("gt:first-keys")) === '{"done":["name"]}', "nothing is kept but that the stop is done: no run, no key, and not the name");
     await c.close();
   }
   console.log("\n## D. Without a voice");
   {
     const { p, c } = await open({ voice: "none" });
-    chk(/This device has no voice/.test(await readUntil(() => p.textContent("#fk-note"), (t) => !!t) || ""), "where the device has none, the page says so");
-    await p.fill("#fk-name", "Al"); await p.click("#fk-go"); await until(p, "Find the A."); await p.keyboard.press("a");
+    chk(/This device has no voice/.test(await readUntil(() => p.textContent("#fk-voice-note"), (t) => !!t) || ""), "where the device has none, the page says so");
+    await toName(p); await p.fill("#fk-name", "Al"); await p.click("#fk-go"); await until(p, "Find the A."); await p.keyboard.press("a");
     chk(await until(p, "Find the L.") && !(await said(p)).length, "and it goes on with the hand and the words");
     chk(await p.textContent("#fk-hear-label") === "Show me", "and the button does not promise a voice");
     await c.close();
     const q = await open();
-    await q.p.uncheck("#fk-voice"); await q.p.fill("#fk-name", "Al"); await q.p.click("#fk-go"); await until(q.p, "Find the A.");
+    await q.p.uncheck("#fk-voice"); await toName(q.p); await q.p.fill("#fk-name", "Al"); await q.p.click("#fk-go"); await until(q.p, "Find the A.");
     await q.p.waitForTimeout(400);
     chk(!(await said(q.p)).length && await q.p.getAttribute("#fk-ask", "role") === "status", "turned off it says nothing, and a screen reader is told instead");
     await q.p.reload(); await q.p.waitForSelector("#fk[data-ready]");
@@ -165,7 +208,8 @@ else {
   for (const [layout, keys, row] of [["qwerty", "fjfjjfdkdkfj", "QWERTYUIOP"], ["dvorak", "uhuhhuetetuh", "PYFGCRL"], ["azerty", "fjfjjfdkdkfj", "AZERTYUIOP"]]) {
     const { p, c } = await open({ layout });
     chk((await p.locator(".fk__row").first().innerText()).replace(/\s/g, "") === row || (await p.locator(".fk__row").first().locator(".fk__legend").allTextContents()).join("") === row, `${layout}, chosen in Settings: the keyboard is drawn with its letters`);
-    await p.click("#fk-bumps");
+    chk(await p.getAttribute('[data-stop="bumps"]', "aria-label") === `Two bumps, ${big(keys[0])} and ${big(keys[1])}`, `${layout}: the stop of the two bumps has a name`);
+    await p.click('[data-stop="bumps"]');
     const first = `${big(keys[0])} has a small bump. Press ${big(keys[0])} with your left pointing finger.`;
     const ok = await until(p, first) && await p.locator(".fk__cap[data-bump]").count() === 2;
     for (const k of keys) { await readUntil(() => p.textContent("#fk-small"), (t) => t === k); await p.waitForTimeout(60); await p.keyboard.press(k); await p.waitForTimeout(720); }
@@ -183,8 +227,8 @@ else {
   console.log("\n## F. A tablet");
   {
     const { p, c } = await open({ viewport: { width: 810, height: 1080 }, hasTouch: true, isMobile: true });
-    chk(!(await p.isVisible("#fk-bumps")), "with no keyboard of its own it does not ask for bumps");
-    await p.fill("#fk-name", "Bo"); await p.tap("#fk-go"); await until(p, "Find the B.");
+    chk(await p.locator('[data-stop="bumps"]').count() === 0, "with no keyboard of its own it does not ask for bumps");
+    await toName(p); await p.fill("#fk-name", "Bo"); await p.tap("#fk-go"); await until(p, "Find the B.");
     const small = await p.$$eval("button.fk__cap", (e) => e.map((x) => x.getBoundingClientRect()).filter((r) => r.width < 40 || r.height < 44).length);
     await p.tap('button.fk__cap[data-ch="b"]');
     chk(small === 0 && await until(p, "Find the O."), "the drawn keys are pressed, each as large as a finger", String(small));
@@ -194,7 +238,7 @@ else {
   for (const [width, height, touch] of [[1440, 900], [1280, 720], [390, 844, 1], [360, 640, 1], [844, 390, 1]]) {
     const { p, c } = await open({ viewport: { width, height }, hasTouch: !!touch, isMobile: !!touch, reducedMotion: "reduce" });
     const start = await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
-    await p.fill("#fk-name", "Christopher"); await p.click("#fk-go"); await until(p, "Find the C.");
+    await toName(p); await p.fill("#fk-name", "Christopher"); await p.click("#fk-go"); await until(p, "Find the C.");
     const v = await p.evaluate(() => { const r = [...document.querySelectorAll("#fk-key,#fk-ask,.fk__cap,#fk-hear")].map((e) => e.getBoundingClientRect()); return { wide: document.documentElement.scrollWidth <= innerWidth, foot: Math.round(Math.max(...r.map((x) => x.bottom))), side: Math.min(...r.map((x) => x.left)) >= -1 && Math.max(...r.map((x) => x.right)) <= innerWidth + 1, still: getComputedStyle(document.querySelector(".fk__hand")).animationName === "none" }; });
     /* The hand lies on no letter of the keyboard, in any row. The letter is
        the middle of its line; the hand is measured where it rests. */

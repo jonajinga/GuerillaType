@@ -2,7 +2,7 @@
 layout: layouts/base.njk
 typed: true
 title: "First keys"
-description: "For a child who is new to a keyboard. A voice names a key, a hand points to it, and the letters of their own name come first."
+description: "For a child who is new to a keyboard. A path of stops, where a child finds every letter a few at a time. A hand points to each key."
 permalink: /first-keys/
 pageSlug: first-keys
 hideBreadcrumbs: true
@@ -29,6 +29,7 @@ hidePageHeader: true
     <h1 class="fk__title" id="fk-title" tabindex="-1">First keys</h1>
     <div class="fk__path" id="fk-path"></div>
     <p class="fk__switches"><label class="fk__voice"><input type="checkbox" id="fk-voice" checked> <span>Voice</span></label><label class="fk__voice"><input type="checkbox" id="fk-sound" checked> <span>Sound</span></label></p>
+    <p class="fk__note" id="fk-voice-note" role="status"></p>
   </section>
 
   <div class="fk__scene" id="fk-scene" hidden></div>

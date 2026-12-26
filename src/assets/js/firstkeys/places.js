@@ -173,6 +173,6 @@ export function home(list, done, { tall = false, layout = "qwerty", says = (st) 
     <path fill="${v("neard")}" d="M0 ${Hw - 26}Q300 ${Hw - 50} 600 ${Hw - 32}T1200 ${Hw - 38}V${Hw}H0Z"/>
     <path class="fkp-way" d="${smooth([[120, Hw], ...P.map(([x, y]) => [x, y]), [600, top + 40]])}" stroke-width="16"/>
     ${tent(600, top + 30, 1.25, true)}${pine(480, top + 70, 1)}${pine(730, top + 74, .8)}
-    ${P.map(([x, y, side], i) => stop(list[i], i, x, y, { s: .78, side, state: state(list[i], i), layout, says: says(list[i], state(list[i], i)) })).join("")}
+    ${P.map(([x, y, side], i) => stop(list[i], i, x, y, { s: .92, side, state: state(list[i], i), layout, says: says(list[i], state(list[i], i)) })).join("")}
     <rect class="pf" width="1200" height="${Hw}" fill="url(#fkp-vig)"/></svg>`;
 }

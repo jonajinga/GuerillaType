@@ -71,7 +71,7 @@ function makeVoice() {
   if (mute || !$("fk-voice").checked) { $("fk-ask").removeAttribute("aria-live"); $("fk-ask").setAttribute("role", "status"); paintHear(); return; }
   $("fk-ask").removeAttribute("role");
   const p = speechPrefs(prefs());
-  voice = createSpeaker({ level: "words", rate: Math.min(p.rate, 1) * .9, volume: p.volume, voices: p.voices, lang: "en", onNoVoice: () => { mute = true; voice = null; paintHear(); $("fk-note").textContent = "This device has no voice. A hand points to each key."; $("fk-ask").setAttribute("role", "status"); } });
+  voice = createSpeaker({ level: "words", rate: Math.min(p.rate, 1) * .9, volume: p.volume, voices: p.voices, lang: "en", onNoVoice: () => { mute = true; voice = null; paintHear(); $("fk-voice-note").textContent = "This device has no voice. A hand points to each key."; $("fk-ask").setAttribute("role", "status"); } });
   paintHear();
 }
 /* The button says what it does: it lights the key, and says it where there is a voice. */
@@ -278,7 +278,7 @@ $("fk-out").addEventListener("click", () => { if (sitting >= 3 && inChildRoom())
 $("fk-sound").addEventListener("change", (e) => { writePreference("firstKeysSound", e.target.checked); });
 $("fk-again").addEventListener("click", () => last());
 $("fk-hear").addEventListener("click", () => { clearTimeout(wait); light(true); say(asks(steps[at])); $("fk-ask").focus({ preventScroll: true }); });
-$("fk-voice").addEventListener("change", (e) => { writePreference("firstKeysVoice", e.target.checked); $("fk-note").textContent = ""; });
+$("fk-voice").addEventListener("change", (e) => { writePreference("firstKeysVoice", e.target.checked); $("fk-voice-note").textContent = ""; });
 
 const emulator = prefs().layoutEmulate ? createEmulator({ getLayoutId: () => layout, isEnabled: () => true }) : null;
 /* On the path, Enter or any letter begins the stop that is next: a child need not read or aim. */
