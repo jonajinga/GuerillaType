@@ -75,7 +75,9 @@ t.appendChild(E("cite","work",b[1]));a.append(c,t,E("span","author-book__line sh
     the six are the whole of it. -#}
 {% call shelfUi.row("library-rec", "Short books to start with", "", { cls: "rec", titleCls: "rec__title", listCls: "rec__list" }) %}
   {%- for c in libraryShelves.starters %}
-  {{ shelfUi.card(c, c.by, "rec__item", "", "first") }}
+  {#- The three a phone shows go before every other picture, and the rest
+      after them: six at once came later, each of them (December 26, 2026). #}
+  {{ shelfUi.card(c, c.by, "rec__item", "", "first" if loop.index < 4 else "later") }}
   {%- endfor %}
 {% endcall %}
 {%- endif %}
