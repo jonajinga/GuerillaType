@@ -130,7 +130,7 @@ try {
   await settled(F);
   v = await page(F);
   chk(v.title.length > 0 && v.button === "Join" && v.black === 1 && !v.leave, "the code typed into Have a code? lands on the same page, which reads Join", JSON.stringify([v.title, v.button, v.black]));
-  chk(v.rows.length === 1 && v.rows[0].handle === a.handle && v.rows[0].place === "1" && v.rows[0].sub === "1 of 5 texts" && /^[\d,]+\.\d points$/.test(v.rows[0].points) && !v.rows[0].you, "the maker has a place and points by now", JSON.stringify(v.rows));
+  chk(v.rows.length === 1 && v.rows[0].handle === a.handle && v.rows[0].place === "1" && v.rows[0].sub === "1 of 5" && /^[\d,]+\.\d points$/.test(v.rows[0].points) && !v.rows[0].you, "the maker has a place and points by now", JSON.stringify(v.rows));
   await Promise.all([F.waitForURL(/\/practice\/\?ranked=q-/, { timeout: 20000 }), F.click("#od-join")]);
   await typeIt(F, 135);
   c = await card(F);

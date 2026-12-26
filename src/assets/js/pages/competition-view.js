@@ -36,7 +36,7 @@ export function nextStep(c) {
 }
 
 function row(r, n) {
-  const { li } = personRow({ handle: r.handle, pic: r.pic, rankNo: r.rank || undefined, sub: r.typed > 0 ? `${r.typed} of ${n} texts` : "Not typed" });
+  const { li } = personRow({ handle: r.handle, pic: r.pic, rankNo: r.rank || undefined, sub: r.typed > 0 ? `${r.typed} of ${n}` : "Not typed" });
   li.classList.add("od-comp__row");
   if (r.you) li.setAttribute("aria-current", "true");
   const place = document.createElement("span");
