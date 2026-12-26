@@ -2,6 +2,14 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: All Hands has music (2026-12-26)
+
+- The theme VOYAGE is in C major, the key of the game's bells, at the gait of an engine. Its chords keep off the notes that the bells and the chord for a leg made would rub against.
+- mood() reads the gauge, which turns at 25, and the most used clock for danger; the leg's dots for the drums; and for the last, the end of the fifth leg or a ship that one more order run out would bring down. The rules say how far that is (`DROP`).
+- The game's own sounds for the mail made and the ship down play only where the music does not, since the music has its own end.
+- `game-music` plays it to its win and its loss, and holds the music under its calls and bells, for its keys are silent.
+- Skyline Guard's engines keep a little less while the music plays. Their loudness wanders by some 5 dB from one hearing to the next, and once in six it stood 5.5 dB over the music, where `game-music` allows 5.
+
 ## Release 980a: the keys have the letters of the words (2026-12-26)
 
 - A fault of release 980, found on the live site by the coordinating session: Russian, Ukrainian, and Greek words came over QWERTY, and the list of layouts did not offer theirs. Each game told the keyboard it needed a to z, whatever its words were.
