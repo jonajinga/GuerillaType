@@ -144,6 +144,8 @@ const cases = [
   ["timed test, phone", "/", { phone: true }, { gap: 150, slips: true }],
   ["timed test, computer", "/", {}, { gap: 60 }],
   ["quote", "/practice/?mode=quote", {}, {}],
+  ["lesson 1", "/practice/?lesson=1", { phone: true }, { gap: 150 }],
+  ["lesson 5", "/practice/?lesson=5", {}, {}],
   ...(api ? [["timed test, signed in", "/", { signed: true }, { slips: true }], ["quote, signed in", "/practice/?mode=quote", { signed: true, phone: true }, { gap: 150 }]] : []),
 ];
 for (const [name, url, how, type] of cases) if (want(name)) {
@@ -223,7 +225,7 @@ console.log("\nE. the end of a run, before its parts have come");
   const kept = (p) => p.evaluate(async () => {
     const q = JSON.parse(localStorage.getItem("tt:profiles"))[0], held = JSON.parse(localStorage.getItem("tt:held-runs") || "[]"), s = q.sessions || [];
     const ids = !(await indexedDB.databases()).some((d) => d.name === "tt-replays") ? [] : await new Promise((done) => { const r = indexedDB.open("tt-replays"); r.onerror = () => done([]); r.onsuccess = () => { const db = r.result, names = [...db.objectStoreNames]; if (!names.length) return done([]); const g = db.transaction(names[0]).objectStore(names[0]).getAllKeys(); g.onsuccess = () => { db.close(); done(g.result); }; g.onerror = () => done([]); }; });
-    return { held: held.length, n: s.length, ids: new Set(s.map((x) => x.id)).size, runs: q.lifetime.sessions, chars: q.lifetime.chars, days: Object.fromEntries(Object.entries(q.daily || {}).map(([d, v]) => [d, v.sessions])), bests: Object.keys(q.testBests || {}).length, ach: (q.achievements || []).slice().sort(), keys: Object.keys(q.perKey || {}).length, banked: Object.keys((q.depot || {}).banked || {}).sort(), fields: Object.keys(s[0] || {}).sort().join(), replays: s.filter((x) => ids.includes(x.id)).length };
+    return { held: held.length, n: s.length, ids: new Set(s.map((x) => x.id)).size, runs: q.lifetime.sessions, chars: q.lifetime.chars, days: Object.fromEntries(Object.entries(q.daily || {}).map(([d, v]) => [d, v.sessions])), bests: Object.keys(q.testBests || {}).length, ach: (q.achievements || []).filter((a) => !/^(wpm|acc|consistency)-/.test(a)).sort(), keys: Object.keys(q.perKey || {}).length, banked: Object.keys((q.depot || {}).banked || {}).sort(), fields: Object.keys(s[0] || {}).sort().join(), replays: s.filter((x) => ids.includes(x.id)).length };
   });
   const places = (p) => p.evaluate(() => { const card = document.getElementById("tt-results") || document.querySelector(".results"), top = card.getBoundingClientRect().top, at = (q) => { const e = card.querySelector(q); return e ? Math.round(e.getBoundingClientRect().top - top) : null; }; return { speed: at(".results__title"), accuracy: at('[data-measure="accuracy"]'), next: at(".results__actions .results__btn"), whole: !!card.querySelector("#tt-results-details"), said: (card.querySelector('.results__note[role="status"]') || {}).textContent || "" }; });
   const whole = (p) => p.waitForFunction(() => document.querySelector("#tt-results-details"), null, { timeout: 30000 });

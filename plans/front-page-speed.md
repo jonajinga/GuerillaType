@@ -39,7 +39,7 @@ Counted from the import lines of the built site, each file compressed as the hos
 | 4 | The keyboard under the text, the hands, and the keys on the screen | 151 | 343 |
 | 5 | Modifiers' window, sharing a test, tags, pins, background sound | 139 | 324 |
 
-Step 1, built on December 26, 2026, left 234 files and 518 KB, not 218 and 490: the depot, what is worn, and a few others are wanted at the start by the keyboard and the picture, and stayed.
+Step 1, built on December 26, 2026, left 235 files and 519 KB, not 218 and 490: the depot, what is worn, and a few others are wanted at the start by the keyboard and the picture, and stayed.
 
 These are what the import lines allow at most. A file that turns out to be needed at the start stays, and the table is corrected.
 

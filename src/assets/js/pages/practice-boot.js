@@ -168,6 +168,16 @@ function loadLate() {
   }
   return lateLoading;
 }
+/* Before anybody asks for it, the same part in pieces, so that no one of them
+   holds a slow phone up while somebody types. */
+async function loadLateQuietly() {
+  for (const piece of [() => import("../engine/session-recorder.js"), () => import("../share/result-link.js"), () => import("../engine/coach/run.js"), () => import("../lb/percentile.js"), () => import("../share/session-link.js")]) {
+    if (lateLoading) return;
+    await piece();
+    await new Promise((done) => setTimeout(done, 0));
+  }
+  await loadLate();
+}
 /* The languages of the reference texts this run's XP may be read
    against (engine/skill.js): the language its track is read in now (the
    one typed most on it; for a new track in another alphabet, that
@@ -4665,6 +4675,7 @@ function quickCard(r, line = "") {
   const next = plain ? button("Next test", 'onclick="window.ttRestart && window.ttRestart()"', true) : "";
   dropResultsReplay();
   resultsEl._quick = r;
+  resultsEl._quickLate = lateGuess(r, meta);
   resultsEl.innerHTML = `<header class="results__intro"><h2 class="results__heading sr-only">Here's how you did</h2></header><div class="results__head"></div>${line ? `<p class="results__note" role="status">${htmlEscape(line)}</p>` : ""}
     <div class="results__parts"><div class="results__actions" data-part="actions">${ranked ? "" : next + button("Repeat", 'id="tt-repeat" onclick="window.ttRepeat && window.ttRepeat()"', !next)}</div></div>`;
   const spot = document.createElement("div");
@@ -4677,7 +4688,7 @@ function quickCard(r, line = "") {
     },
     pbHtml: verdictLine(r, meta), whyHtml: whyHtml(meta, whyLine(r, meta)),
     leadHtml: `<p class="results__meta">${htmlEscape(cardLineFor(r))}</p>`,
-    metaHtml: "", coins: r.failed ? null : spot,
+    metaHtml: "", coins: r.failed ? null : spot, late: resultsEl._quickLate,
   };
   layoutCard();
   resultsEl.dataset.guard = "";
@@ -7751,7 +7762,8 @@ function renderResults(r) {
        the sentence that says so. */
     uncounted: !!r.failed || !!r.uncounted,
     whyHtml: whyHtml(meta, noBestLine),
-    late: lateDue(r),
+    /* As its first look had it, if it had one. */
+    late: resultsEl._quick === r ? resultsEl._quickLate : lateDue(r),
     lateHtml: "",
   };
   /* Mental math (pages/puzzle-run.js) is measured in problems, not
@@ -8146,6 +8158,13 @@ function paintPercentile(r) {
    if it fits on one line, measured out of sight first. Any other goes
    under Against your record, in Details, which is below the
    first screen or closed. */
+/* Whether a line may come, asked before lb/percentile.js is here to say: a
+   best, or a plain run in a mode that has boards. Where it guesses wrong the
+   card keeps one empty line. */
+function lateGuess(r, meta) {
+  if (!document.querySelector('meta[name="gt-api"]') || r.failed || (engine && engine._stopped) || resultsEl.dataset.glarses === "true" || (ranked && ranked.board)) return false;
+  return !!meta.newBest || (["time", "words", "quote"].includes(state.mode) && !r.mods && (!r.rule || r.rule === "standard") && (!r.context || r.context === "repeat"));
+}
 function lateDue(r) {
   if (!document.querySelector('meta[name="gt-api"]') || !r || r.failed || r._notSaved || (engine && engine._stopped)) return false;
   if (resultsEl.dataset.glarses === "true") return false;
@@ -11162,7 +11181,7 @@ async function boot() {
     noteText(target);
     notePage();
     /* What only the end of a run needs, once the text has been painted. */
-    if (!lateLoading) requestAnimationFrame(() => setTimeout(() => { loadLate().catch(() => {}); }, 0));
+    if (!lateLoading) requestAnimationFrame(() => setTimeout(() => { loadLateQuietly().catch(() => {}); }, 0));
     if (ranked) ranked.started(engine);
     Analytics.sessionStart({
       mode: state.mode,
