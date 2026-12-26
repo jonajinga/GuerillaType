@@ -133,16 +133,20 @@ Built, each on a branch of its own from the release train, and joined by the coo
 | RC2, the page behind the link | `/d/<code>` lists who is in a race above Join the race; migration 0129, `play_codes`, and `GET /codes/<code>`, the frame both plans build into | One lookup says what a code is |
 | RC2, a visitor makes | Make a race with no account: a row with a scrambled mark of the visit, ten a day from a network, then the check | 1.3 s from the press to the room |
 | RC4, the open track | A Race now's text stays open 20 seconds to the next person near that speed; the earlier racer is on the later one's track by their own clock, named as here and begun earlier; no finish waits | Works in two browsers; migration 0131 |
+| RC3, the road, release 1046 | A live race is on Typing Race's painted stage: your car, the land going by at your own speed, every other racer on the same road in their own character, and a small car for each on a line of progress. On from the start, with a switch in Settings; the strip takes its place for a device that saves data, falls behind, or cannot load it | First key 21 to 25 ms with two cars or eight at four times slowdown, as the strip; a frame 16.7 ms; the text holds one place from the moment it shows |
+| RC3, the sounds, built and waiting to be joined | Typing Race's own sounds on that road, unchanged: a note for each right key, the engine by your own speed, a few bars at your line. Under the games' switch, with a quiet switch beside Leave; nothing sounds before the first key | The typing page carries none of the code |
 
 RC2 is whole with the last row. What changed from the table above as it was built: the page behind the link took a migration (0129), which the table said RC2 would not need; a visitor's race has no open duel behind it, so the room's facts say so and the page offers Race now in place of the recorded duel; and the visitor's count is ten free and sixty in all, with the check between.
 
 RC4 was built otherwise than section 5 and the table say. The later person does not join the earlier one's room: each keeps a room of their own, and the later page watches the earlier race over a second socket, as anyone may watch a race. No rule of a room changed and no message an older page reads; a room gained only that a watcher who comes to a race under way is sent the round's positions so far. Joins by a code are counted apart from making: 40 a day from one network, then the check, none past 200.
 
-Not yet built of section 5: a visitor's Race now on the open track, and Asking, which comes after RC3 and needs a board first, since it puts a line before a person who did not ask for one.
+RC3 was built as the table says, with these differences. One other racer is drawn in full from Go to the end, the first of the others, a person before a recording, and where every other is a recording, the one nearest your own average; the rest are still pictures in their true places, and nobody is swapped during a race. The cars' paints are chosen so that every pair stands apart to a person who does not tell red from green. On a phone the racers are named over the road until Go and not after; on a wide screen, beneath it. At the end the road gives way to the results.
+
+Not yet built of section 5: a visitor's Race now on the open track, and Asking. Asking has its board, on the private page: one press from a person's page, the friends list, and the end of a race; one line under the header for the one asked, never while they type; the Inbox as today; and nothing of it in a child's place. Three questions on it wait for an answer before it is built.
 
 RC1's remainder is built: R is Race now, under the rule P keeps, and Live is said only of a race with a person in it. **The results card has no Race button: the key works on the card, and that is all** (the coordinating session in the owner's place, December 26, 2026). The card after ten words holds 32 words at 390 px and 33 at 1440, which are its ceilings exactly; it is full by design, a phone has Race one tab away on its bar, and a button that came on some cards and not others would be worse than none.
 
-Next, in order: RC3, then Asking, and RC5 to RC9.
+Next, in order: Asking, once its questions are answered, and RC5 to RC9.
 
 ## 7. What a cheat or an attacker would try
 
