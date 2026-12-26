@@ -33,6 +33,7 @@ These are the keys the site answers: the ones you use while you type, the ones t
 | `Esc` | Close the search window or the list of shortcuts |
 {% if site.accounts.enabled -%}
 | `P` | Play: a rated text of the kind you last typed rated, a medium quote at first. On a page with no test or game, and on the results card |
+| `R` | Race now: a race at once, against a person who is waiting or recordings near your speed. On a page with no test or game, and on the results card |
 {% endif -%}
 | `Alt + T` | Switch between your light and dark themes |
 

@@ -486,6 +486,13 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     w.innerHTML = `${icon("eye")}<span class="live-watching__n">${n} watching</span>`;
     return w;
   }
+  /* Live is said only of a race with a person in it (plans/racing.md,
+     RC1): another seat that races, or somebody on this text on the open
+     track. A Race now against recordings alone is a race, and is not
+     called live, in its bar, at its finish, or to a screen reader. */
+  const liveRace = () => !S.rn
+    || [...S.seats.values()].some((x) => x.n !== S.me && (!S.racers || S.racers.has(x.n)))
+    || ((S.rn.ahead || []).length + (S.rn.others || []).length) > 0;
   function liveMark(n, always = false) {
     const mark = el("p", "live-mark");
     mark.innerHTML = `${icon("radio")}<span>Live</span>`;
@@ -651,7 +658,8 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     panel.replaceChildren();
     const h = el("h2", "ranked-panel__title", S.rn.past ? pastTitle(S.rn.past.day) : "Race now");
     h.id = `${P}-title`;
-    panel.append(liveMark(0), h);
+    if (liveRace()) panel.append(liveMark(0));
+    panel.append(h);
     /* The quick start (release 978): a Race now's room calls the countdown
        half a second after this page reaches it, so the text is about to
        take this panel's place. Its seats are not drawn for that moment:
@@ -2276,6 +2284,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     document.body.classList.add("is-ranked");
     document.body.classList.add("is-live");
     barTitle.textContent = `${S.words} words`;
+    for (const c of [...barMark.children]) if (c !== barTitle) c.hidden = !liveRace();
     bar.hidden = false;
     places.hidden = false;
     /* While the race runs, the racers' rows are not drawn, so nothing but
@@ -2741,10 +2750,10 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     const head = resultsEl.querySelector(".results__head");
     box = el("section", "ranked-result live-result");
     box.id = `${P}-result`;
-    box.setAttribute("aria-label", group() ? "Live race" : "Live duel");
+    box.setAttribute("aria-label", !liveRace() ? "Race" : group() ? "Live race" : "Live duel");
     const eyebrow = el("p", "ranked-result__eyebrow");
     /* "Live duel, 10 words": who raced is the list under it (release 564). */
-    eyebrow.innerHTML = `${icon("radio")}<span>${group() ? "Live race" : "Live duel"}${S.words ? `, ${S.words} words` : ""}</span>`;
+    eyebrow.innerHTML = `${liveRace() ? icon("radio") : icon("flag")}<span>${!liveRace() ? "Race" : group() ? "Live race" : "Live duel"}${S.words ? `, ${S.words} words` : ""}</span>`;
     if (S.watching > 0) eyebrow.append(watchingSpan(S.watching));
     verdict = el("p", "ranked-result__verdict live-result__verdict");
     verdict.id = `${P}-verdict`;
@@ -2799,10 +2808,11 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
 
   return {
     board: null,
-    get label() { return group() ? "Live race" : "Live duel"; },
+    get label() { return !liveRace() ? "Race" : group() ? "Live race" : "Live duel"; },
     get caption() {
       if (group()) {
         const n = others().length;
+        if (!liveRace()) return `Race: ${S.words} words, with ${n === 1 ? "1 other" : `${n} others`}.`;
         return `Live race: ${S.words} words, with ${n === 1 ? "1 other" : `${n} others`}.`;
       }
       return them() ? `Live duel: ${S.words} words, with ${them().handle}.` : `Live duel: ${S.words} words.`;
