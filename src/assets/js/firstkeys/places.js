@@ -117,6 +117,7 @@ export const view = (width) => (width < 620 ? "300 0 600 500" : width < 1000 ? "
 /* A lesson's place, whole: 1200 by 500, with everything that matters in its middle 600. */
 export function place(kind, letters) {
   const p = (MADE[kind] || meadow)(letters);
+  /* A place of Play has no letters asked for, and a place of words draws things, not letters: both are told by their own sentence. */
   return `<svg class="fkp" data-place="${MADE[kind] ? kind : "meadow"}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${p.says}">${defs()}${p.body}</svg>`;
 }
 
@@ -130,12 +131,18 @@ const AT_STOP = {
   orchard: () => `<rect x="-5" y="-50" width="10" height="50" rx="4" fill="${v("trunk")}"/><circle cx="0" cy="-70" r="38" fill="${v("leaf")}"/><circle cx="-16" cy="-84" r="18" fill="${v("leafl")}"/><circle cx="-14" cy="-62" r="8" fill="${v("red")}"/><circle cx="14" cy="-78" r="8" fill="${v("red")}"/><circle cx="12" cy="-52" r="8" fill="${v("red")}"/>`,
   hill: () => `${pine(-26, 0, 1.1)}${pine(4, -4, .8)}<path d="M26-40l22-44" stroke="${v("rope")}" stroke-width="2.5"/><path fill="${v("red")}" d="M48-112l18 22l-18 22l-18-22z"/><path fill="${v("redd")}" d="M48-112l18 22l-18 22z"/>`,
   brook: () => `<path fill="${v("water")}" d="M-56-4q28-16 56-6t56-6v18h-112z"/><ellipse cx="-26" cy="-10" rx="18" ry="7" fill="${v("stone")}"/><ellipse cx="6" cy="-14" rx="18" ry="7" fill="${v("stone")}"/><ellipse cx="38" cy="-10" rx="18" ry="7" fill="${v("stone")}"/>`,
+  /* Play: fireflies. The words: the first thing each place draws. */
+  play: () => [[-30, -66, 13], [8, -40, 10], [34, -78, 9], [-6, -92, 7]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r * 1.9}" fill="${v("glow")}"/><circle cx="${x}" cy="${y}" r="${r}" fill="#FFE58A"/>`).join(""),
+  "word-meadow": () => `${[0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<rect x="-3.5" y="-46" width="7" height="14" rx="3.5" transform="translate(0 -52) rotate(${a})" fill="#F79A2E"/>`).join("")}<circle cy="-52" r="24" fill="#FFC93C"/><circle cx="-6" cy="-58" r="12" fill="#FFDD66"/>`,
+  "word-farm": () => `<ellipse cx="-4" cy="-34" rx="30" ry="24" fill="#FBE7C2"/><path fill="#E6BF85" d="M-30-40l-22-18l4 30z"/><circle cx="24" cy="-62" r="14" fill="#FBE7C2"/><path fill="#D93A2B" d="M16-74q4-12 10-4q6-10 10 2q-8 8-20 2z"/><path fill="#F6A823" d="M36-62l12 4l-12 5z"/><circle cx="27" cy="-64" r="2.5" fill="#1B2340"/><path d="M-10-10v12M4-10v12" stroke="#F6A823" stroke-width="4" stroke-linecap="round"/>`,
+  "word-porch": () => `<path fill="#EE9A3A" d="M-26-4c-6-40 8-58 26-58s32 18 26 58z"/><circle cy="-70" r="24" fill="#EE9A3A"/><path fill="#EE9A3A" d="M-22-82l-2-22l18 12zM22-82l2-22l-18 12z"/><ellipse cy="-22" rx="12" ry="18" fill="#FDEBC8"/><circle cx="-9" cy="-72" r="3.2" fill="#1B2340"/><circle cx="9" cy="-72" r="3.2" fill="#1B2340"/><path fill="#F59AA0" d="M-4-64h8l-4 5z"/>`,
+  "word-wood": () => `<path fill="#E47B2C" d="M-22-4c-8-36 4-56 22-56s30 20 22 56z"/><path fill="#E47B2C" d="M24-10c30 2 40-26 26-46c-2 24-14 30-30 28z"/><path fill="#FFF1DC" d="M46-56c6 8 8 16 6 24c-6-6-10-12-6-24z"/><path fill="#E47B2C" d="M-26-58l2-30l18 16l12 0l18-16l2 30q-26 30-52 0z"/><path fill="#FFF1DC" d="M-16-52q16 26 32 0q-16 8-32 0z"/><circle cy="-36" r="4" fill="#1B2340"/><circle cx="-10" cy="-58" r="3" fill="#1B2340"/><circle cx="10" cy="-58" r="3" fill="#1B2340"/>`,
   bumps: () => [-36, 4].map((x) => `<rect x="${x}" y="-58" width="34" height="34" rx="7" fill="${v("key-edge")}"/><rect x="${x}" y="-64" width="34" height="34" rx="7" fill="${v("key")}"/><rect x="${x + 11}" y="-40" width="12" height="3.5" rx="1.7" fill="#1B2340"/>`).join(""),
 };
 /* One stop: what stands there, a lantern that is lit when it is done, and its sign. `side` is which way the sign hangs. The stop that is next has no ring: the light sits on it, wide, and says "here". */
 function stop(st, i, x, y, { s, side, state, layout, says }) {
   const px = side * 150 * s, lx = -side * 62 * s;
-  const keys = st.kind === "name" ? [] : st.letters;
+  const keys = st.letters || [];
   return `<g class="fkp-stop${state}" data-stop="${st.id}" role="button" tabindex="0" aria-label="${says}"${state === " is-now" ? ' aria-current="step"' : ""} transform="translate(${x} ${y})">
     <ellipse cx="0" cy="3" rx="${70 * s}" ry="${10 * s}" fill="${v("neard")}" opacity=".55"/>
     <g transform="scale(${s})">${(AT_STOP[st.place || st.kind] || AT_STOP.meadow)()}</g>

@@ -2,6 +2,16 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 1045: First keys: a field to play in, and words that make pictures (2026-12-26)
+
+- Release Y2 of `plans/young-children.md`. The path has twelve stops: Play, the name, the five groups of letters, four stops of words, and the two bumps.
+- Play (`firstkeys/places/play.js`): a field at night with a firefly for every letter of the layout, set out as the keys are. Any key wakes its own for a moment, with its letter and its note. Nothing is asked and it has no end; the stop is done from the first key.
+- Word and picture (`firstkeys/words.js`, `firstkeys/words/`): three words of three letters in one place, and each right key draws one more part of the thing its word names, so the picture after any number of keys is those parts and no more. The words: sun, owl, bee; hen, egg, pig; cat, hat, cup; fox, log, bug. Each passes the word filter. The voice says a word once as it begins. They are English, and stand where the layout has their letters.
+- The log lost its toadstools, which a child might have named in place of the log. If it still reads as wood or tree, the word ready in its place is "web".
+- Decided by the coordinating session in the owner's place: 20 controls on the first screen of /first-keys/ at 1440, since each is a place on the path (`plans/quiet.md`); past twelve stops the path becomes a second hill.
+- `child-start` runs in both builds now, since its checks of a child's page need accounts and most children come to that build. It holds Play, a lesson of words to its end, the words through the word filter, and one screen at four sizes.
+- Not tried yet: no child has played it, no real slow tablet has drawn it, and nobody has listened to its voice or its notes.
+
 ## Three mends from the look at releases 995 to 1008 (2026-12-26)
 
 - Surprise me, on a phone, no longer drops the head onto the name when a scarf is worn. The room a picture needs was measured while the picture sprang in, a little small, and so it was given none (src/assets/js/social/person.js).

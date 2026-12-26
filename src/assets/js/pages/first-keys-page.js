@@ -16,6 +16,7 @@
 import { getActive } from "../profiles.js";
 import { asks, big, bumpSteps, drawnRows, ends, findSteps, lettersOf, nameSteps, shows, stops } from "../firstkeys/steps.js";
 import { markDone, readDone } from "../firstkeys/kept.js";
+import { wordSteps } from "../firstkeys/words.js";
 import { home, place, TALL_STEP, view } from "../firstkeys/places.js";
 import { putLetter } from "../firstkeys/letters.js";
 import "../firstkeys/places-more.js";
@@ -146,13 +147,15 @@ function show() {
   putLetter($("fk-small"), s.ch);
   $("fk-ask").textContent = asks(s);
   root.classList.remove("is-right");
-  for (const [i, t] of [...$("fk-tiles").children].entries()) t.classList.toggle("is-now", i === s.at);
+  if (s.word == null) for (const [i, t] of [...$("fk-tiles").children].entries()) t.classList.toggle("is-now", i === s.at);
   light(s.lit, s.lit && !told.has(`lit ${s.ch}`));
   for (const h of scene.querySelectorAll(".fkp-h")) h.classList.toggle("is-now", +h.dataset.at === s.at);
-  if (!s.lit) flyTo(scene.querySelector(`.fkp-h[data-at="${s.at}"]`) || $("fk-key"));
+  if (!s.lit) { if (s.word != null) flyTo($("fk-tiles").children[s.letter] || $("fk-tiles"), true); else flyTo(scene.querySelector(`.fkp-h[data-at="${s.at}"]`) || $("fk-key")); }
   /* The voice names a key the first time it is asked for, speaks once at the turn, and then keeps quiet. */
-  const first = s.lit ? `lit ${s.ch}` : "alone";
-  if (!told.has(first)) { told.add(first); say(asks(s)); }
+  const first = s.word != null ? `word ${s.word}` : s.lit ? `lit ${s.ch}` : "alone";
+  /* In a lesson of words the voice says the word, once, as it begins: the keys are on the tiles. */
+  if (!told.has(first)) { told.add(first); say(s.word != null ? stop.words[s.word] : asks(s)); }
+  if (s.word != null) drawTiles(s);
   /* When a child waits, the hand and the light go to the key first. The voice comes only after that. */
   clearTimeout(wait);
   if (!s.lit) wait = setTimeout(() => { light(true); wait = setTimeout(() => say(shows(s)), HELP_MS); }, HELP_MS);
@@ -160,6 +163,7 @@ function show() {
 const HELP_MS = 7000;
 function press(ch) {
   const s = steps[at];
+  if (root.dataset.state === "play" && stop && stop.kind === "play") return playKey(ch);
   if (root.dataset.state !== "play" || resting || !s) return;
   if (ch.toLowerCase() !== s.ch) {
     /* No word for the mistake, written or said aloud: the key pressed dips, and the hand and the light show the right one. */
@@ -175,7 +179,17 @@ function press(ch) {
   root.classList.add("is-right");
   /* The place answers: the thing lights the first time round and something opens the second, and a note sounds. */
   const held = scene.querySelector(`.fkp-h[data-at="${s.at}"]`), opens = scene.querySelector(`.fkp-b[data-at="${s.at}"]`), pic = scene.firstElementChild;
-  if (held) {
+  if (s.word != null) {
+    /* A key of a word: the parts of the picture up to this key show, and the light flies to the newest. */
+    let newest = null;
+    for (const part of scene.querySelectorAll(".fkw")) { const on = +part.dataset.n <= s.at + 1; if (on && !part.classList.contains("is-on")) newest = part; part.classList.toggle("is-on", on); }
+    pic.style.setProperty("--lit", (s.at + 1) / steps.length);
+    const pet = scene.querySelector(".fkp-pet");
+    if (pet) { pet.classList.add("is-glad"); setTimeout(() => pet.classList.remove("is-glad"), 420); }
+    if (newest) flyTo(newest);
+    /* The voice says the word again as its thing is whole. */
+    if (s.letter === 2) say(stop.words[s.word]);
+  } else if (held) {
     if (s.lit) held.classList.add("is-lit"); else if (opens) opens.classList.add("is-open");
     pic.style.setProperty("--lit", scene.querySelectorAll(".fkp-h.is-lit").length / scene.querySelectorAll(".fkp-h").length);
     const pet = scene.querySelector(".fkp-pet");
@@ -185,7 +199,7 @@ function press(ch) {
   /* The picture first: the note is made once the change is on its way to the screen. */
   const n = Number.isInteger(s.at) ? s.at : at, high = !s.lit;
   setTimeout(() => note(n, high), 0);
-  const tile = $("fk-tiles").children[s.at];
+  const tile = $("fk-tiles").children[s.word != null ? s.letter : s.at];
   if (tile) tile.classList.add("is-done");
   setTimeout(() => {
     resting = false;
@@ -203,7 +217,9 @@ function go(state) {
   /* The path needs no Leave, but in a child's place it leads back to the child's page. */
   $("fk-leave").hidden = state === "home" && !inChildRoom();
   /* A lesson's place stays through its end, finished. */
-  const placed = !!stop && stop.kind === "find" && (state === "play" || state === "end");
+  const placed = !!stop && PLACED.has(stop.kind) && (state === "play" || state === "end");
+  root.classList.toggle("fk--free", placed && stop.kind === "play");
+  root.classList.toggle("fk--word", placed && stop.kind === "word");
   scene.hidden = !placed;
   root.classList.toggle("fk--place", placed);
   clearTimeout(wait);
@@ -211,11 +227,13 @@ function go(state) {
   if (state === "home") drawHome();
 }
 
+/* The kinds of stop whose lesson has a place: letters to find, words to make, and Play. */
+const PLACED = new Set(["find", "word", "play"]);
 /* ---- the path ---- */
 /* A phone, and a tablet held upright, have a tall path that is scrolled, a few stops at a time. */
 const isTall = () => innerWidth < 620 || (innerWidth < 1000 && innerHeight > innerWidth);
 /* What a screen reader is told of a stop: its letters, as the keys have them. */
-const says = (st) => (st.kind === "name" ? "Letters" : st.kind === "bumps" ? `Two bumps, ${st.letters.map(big).join(" and ")}` : st.letters.map(big).join(" "));
+const says = (st) => (st.kind === "play" ? "Play" : st.kind === "name" ? "Letters" : st.kind === "bumps" ? `Two bumps, ${st.letters.map(big).join(" and ")}` : st.kind === "word" ? st.words.join(", ") : st.letters.map(big).join(" "));
 const nextStop = () => { const done = readDone(); return LIST.find((st) => !done.includes(st.id)) || LIST[LIST.length - 1]; };
 function drawHome() {
   const box = $("fk-path"), tall = isTall(), done = readDone();
@@ -223,6 +241,8 @@ function drawHome() {
   /* A tall path shows whole stops: its height is so many of them as there is room for. */
   if (tall) { const one = TALL_STEP * box.clientWidth / 600, room = innerHeight - box.getBoundingClientRect().top - 150; box.style.setProperty("--tall", `${Math.max(2, Math.floor(room / one)) * one}px`); }
   box.innerHTML = home(LIST, done, { tall, layout, says });
+  /* The wide hill is as tall as its stops need, so its width follows from the height there is. */
+  if (!tall) { const [, , w, h] = box.firstElementChild.getAttribute("viewBox").split(" "); box.style.setProperty("--ratio", (w / h).toFixed(3)); }
   for (const a of box.querySelectorAll(".fkp-stop")) {
     const st = LIST.find((x) => x.id === a.dataset.stop);
     if (done.includes(st.id)) a.setAttribute("aria-description", "Done");
@@ -242,10 +262,47 @@ function open(st) {
   stop = st;
   if (st.kind === "bumps") return startBumps();
   if (st.kind === "find") return startFind();
+  if (st.kind === "word") return startWord();
+  if (st.kind === "play") return startPlay();
   /* A child's place knows the name. Elsewhere a grown person types it first. */
   if (inChildRoom() && $("fk-name").value.trim()) return startName();
   go("start");
   $("fk-name").focus();
+}
+/* Word and picture: three words, and each right key draws one more part of the thing its word names. */
+function startWord() {
+  last = startWord;
+  scene.innerHTML = place(stop.place);
+  scene.firstElementChild.setAttribute("viewBox", view(innerWidth));
+  begin(wordSteps(stop.words), "");
+}
+/* Play: no asking and no end. Any letter wakes its firefly for a moment, with its note; Leave ends it, and the stop is done from the first key. */
+const AWAKE_MS = 2600;
+function startPlay() {
+  last = startPlay;
+  scene.innerHTML = place("play", drawnRows(layout));
+  scene.firstElementChild.setAttribute("viewBox", view(innerWidth));
+  steps = []; at = 0; resting = false; told = new Set();
+  readySound();
+  go("play");
+  makeVoice();
+  $("fk-hear").hidden = true;
+  $("fk-tiles").hidden = true;
+  fly.hidden = true;
+  $("fk-ask").textContent = "Press any key.";
+  say("Press any key.");
+  $("fk-ask").focus({ preventScroll: true });
+}
+function playKey(ch) {
+  const f = scene.querySelector(`.fkp-h[data-ch="${CSS.escape(ch.toLowerCase())}"]`);
+  if (!f) return;
+  markDone(stop.id);
+  f.classList.add("is-lit");
+  clearTimeout(f.sleep); f.sleep = setTimeout(() => f.classList.remove("is-lit"), AWAKE_MS);
+  const pet = scene.querySelector(".fkp-pet");
+  if (pet) { pet.classList.add("is-glad"); setTimeout(() => pet.classList.remove("is-glad"), 420); }
+  const n = +f.dataset.at;
+  setTimeout(() => note(n % 8, n >= 8), 0);
 }
 function startFind() {
   last = startFind;
@@ -262,12 +319,18 @@ function begin(list, who) {
   makeVoice();
   $("fk-hear").hidden = false;
   /* The tiles are the letters of the name; the bumps have none. */
-  const tiles = stop && stop.kind === "find" ? [] : steps.filter((s) => s.lit && Number.isInteger(s.at));
+  const tiles = stop && PLACED.has(stop.kind) ? [] : steps.filter((s) => s.lit && Number.isInteger(s.at));
   $("fk-tiles").replaceChildren(...tiles.map((s) => { const i = document.createElement("span"), c = document.createElement("b"), l = document.createElement("small"); putLetter(c, big(s.ch)); putLetter(l, s.ch); i.append(c, l); return i; }));
   $("fk-tiles").hidden = !tiles.length;
   scrollTo(0, 0);
   show();
   $("fk-ask").focus({ preventScroll: true });
+}
+/* The letters of the word being made stand as tiles: those done, the one wanted now, and those to come. */
+function drawTiles(s) {
+  const box = $("fk-tiles"), word = [...stop.words[s.word]];
+  box.hidden = false;
+  box.replaceChildren(...word.map((ch, i) => { const t = document.createElement("span"), c = document.createElement("b"), l = document.createElement("small"); putLetter(c, big(ch)); putLetter(l, ch); t.append(c, l); if (i < s.letter) t.className = "is-done"; else if (i === s.letter) t.className = "is-now"; return t; }));
 }
 function finish() {
   if (stop) markDone(stop.id);
@@ -277,9 +340,11 @@ function finish() {
   $("fk-done").textContent = ends(name);
   /* After three lessons in one sitting, the way on is a kind stop, which a child may pass. */
   $("fk-out").textContent = sitting >= 3 ? "Done for today" : "Next";
-  say(ends(name));
+  /* After a lesson of words the last word was just said, so the end waits a moment for it. */
+  if (stop && stop.kind === "word") setTimeout(() => { if (root.dataset.state === "end") say(ends(name)); }, WORD_SAID_MS); else say(ends(name));
   $("fk-done").focus({ preventScroll: true });
 }
+const WORD_SAID_MS = 1100;
 
 function startName() {
   const who = $("fk-name").value.trim(), list = nameSteps(asked(), layout);
@@ -289,7 +354,7 @@ function startName() {
     return;
   }
   last = startName;
-  stop = LIST[0];
+  stop = LIST.find((st) => st.kind === "name");
   begin(list, who);
 }
 function startBumps() { last = startBumps; stop = LIST.find((st) => st.kind === "bumps") || null; begin(bumpSteps(layout), $("fk-name").value.trim()); }
