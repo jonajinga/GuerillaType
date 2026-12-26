@@ -17,6 +17,8 @@
 
    Status: "connecting", "open", "reconnecting", "lost", "closed". */
 import { PROTOCOL, isServerMessage } from "./messages.js";
+import { noteWorn } from "../social/worn.js";
+import { noteFlags } from "../social/name-flags.js";
 
 export const BACKOFF = Object.freeze([500, 1000, 2000, 4000, 5000]);
 export const RETRY_FOR_MS = 30_000;
@@ -45,6 +47,11 @@ export function netRoom({ code, url, pace, storage = null, Sock = WebSocket }) {
     if (m.t === "sync") {
       const back = Date.now(), rtt = back - m.c;
       if (rtt >= 0 && rtt < 10_000 && (!best || rtt < best.rtt)) best = { rtt, offset: m.s + rtt / 2 - back };
+      return;
+    }
+    if (m.t === "look") {
+      /* Remembered where every place reads a person's look (social/worn.js), so whoever draws a seat finds it there. */
+      try { noteFlags(m.list); noteWorn(m.list); } catch { /* the seats show without them */ }
       return;
     }
     if (m.t === "room") {

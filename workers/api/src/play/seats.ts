@@ -118,7 +118,41 @@ export abstract class SeatRoom extends RoomBase<Att> {
   }
 
   /* ---- the socket ---- */
-  protected attOf(who: Person): Att { return { n: -1, ...who, left: BURST, at: this.now(), bad: 0, phr: 0 }; }
+  protected attOf(who: Person, header: (name: string) => string): Att {
+    if (who.key && this.isOpen()) this.keepLook(who.key, header("X-Live-Worn"), header("X-Live-Flag"), header("X-Live-Body"));
+    return { n: -1, ...who, left: BURST, at: this.now(), bad: 0, phr: 0 };
+  }
+
+  /* ---- how a seat's person looks ---- */
+  /* What a person's picture wears, their flag, and their body
+     (social/worn.ts, social/body.ts), as the Worker read them when this
+     person came in. Kept in a table of its own by the person's key, not in
+     the socket's memory, which is small, and not in the seat's row, which a
+     page reads strictly. Made when first written, in a room that is open,
+     so a room from before it gains it. A person who shows nothing has no
+     row. */
+  private keepLook(key: string, worn: string, flag: string, body: string) {
+    const w = /^[a-z0-9,-]{1,600}$/.test(worn) ? worn : "", f = /^[a-z]{2}$/.test(flag) ? flag : "", b = /^b[1-9]:[a-z0-9:-]{5,61}$/.test(body) ? body : "";
+    try {
+      this.run(`CREATE TABLE IF NOT EXISTS look (key TEXT PRIMARY KEY, worn TEXT NOT NULL, flag TEXT NOT NULL, body TEXT NOT NULL)`);
+      if (w || f || b) this.run(`INSERT INTO look (key, worn, flag, body) VALUES (?, ?, ?, ?) ON CONFLICT (key) DO UPDATE SET worn = excluded.worn, flag = excluded.flag, body = excluded.body`, key, w, f, b);
+      else this.run(`DELETE FROM look WHERE key = ?`, key);
+    } catch { /* the seat shows its picture without them */ }
+  }
+  /* The looks of these seats, as one message's list: a row for each seat
+     that has one. A page from before this message drops it whole, since it
+     does not know its name, and reads the room as it did. */
+  protected looks(seats: Seat[]): Record<string, unknown>[] {
+    let rows: { key: string; worn: string; flag: string; body: string }[] = [];
+    try { rows = this.rows(`SELECT key, worn, flag, body FROM look`); } catch { return []; }
+    const by = new Map(rows.map((r) => [r.key, r]));
+    const out: Record<string, unknown>[] = [];
+    for (const s of seats) {
+      const l = by.get(s.key);
+      if (l) out.push({ handle: s.handle, pic: s.pic, ...(l.worn && s.pic ? { worn: l.worn.split(",") } : {}), ...(l.flag ? { flagCc: l.flag } : {}), ...(l.body ? { body: l.body } : {}) });
+    }
+    return out;
+  }
 
   async webSocketMessage(ws: WebSocket, raw: string | ArrayBuffer): Promise<void> {
     try { if (await this.tally()) await this.heard(ws, raw); } catch (e) { await this.ended(e); }
