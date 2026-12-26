@@ -100,6 +100,10 @@ const plain = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(
 {
   const { raceText, cleanWords } = await import("../src/assets/js/games/word-pool.js"), { replayRace } = await import("../src/assets/js/games/game-check.js"), { seeded } = await import("../src/assets/js/games/ciphers-rules.js");
   const list = cleanWords(JSON.parse(readFileSync(new URL("../src/data/words/en-1k.json", import.meta.url), "utf8")));
+  /* A list with few different words: the draw must end, on the page and in
+     the service (December 26, 2026: with twelve or fewer it never did). */
+  const few = [1, 2, 3, 12, 13].map((d) => raceText(Array.from({ length: 60 }, (_, i) => "ab" + String.fromCharCode(97 + i % d))).split(" "));
+  chk(few.every((w, i) => w.length === 30 && (!i || w.every((x, j) => x !== w[j - 1]))), "a race's text is drawn whole from a list of a few words said many times, no word twice running", few.map((w) => w.length));
   const keys = (text, rate, seed, put) => { const rand = seeded(seed), out = []; for (const c of text) { if (c !== " " && rand() < rate) out.push(...put(c)); else out.push(c); } return out; };
   let over = 0, clean = 0, n = 0;
   for (let seed = 1; seed <= 300; seed++) for (const rate of [0, 1 / 100, 1 / 30, 1 / 12]) {
