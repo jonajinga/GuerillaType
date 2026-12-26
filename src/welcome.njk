@@ -23,8 +23,8 @@ hideBreadcrumbs: true
 
    The site's engine is not loaded. The small script under the words marks
    the letters and times the line, and it runs as the page is parsed, so a
-   key pressed at the first paint is typed. A line typed here is not kept
-   as a run yet. The gate is npm run welcome (scripts/check-welcome.mjs).
+   key pressed at the first paint is typed. The gate is npm run welcome
+   (scripts/check-welcome.mjs).
 
    The second release (W2) wakes the village. Once the words are painted
    and the page is idle, assets/js/pages/welcome-scene.js lays a live
@@ -47,7 +47,14 @@ hideBreadcrumbs: true
    games, by the games page's own moving pictures; and the other places, each
    by its icon with its count. It is HTML, CSS, and lazy pictures; the covers
    are links until assets/js/pages/welcome-rooms.js is in, and the games ask
-   for nothing until they are near. #}
+   for nothing until they are near.
+
+   The sixth release (W6) keeps a line of the first screen as a run. The
+   script judges and counts by the engine's own code, bundled into it
+   (lib/welcome-engine.js), writes the finished line to localStorage, and
+   has assets/js/pages/welcome-keep.js type it again through the engine and
+   keep it. That file and the engine are asked for after the first key. A
+   room's line is a demonstration and is not kept. #}
 {%- from "partials/game-pic.njk" import pic %}
 {%- set rooms = [
   { id: "learn", href: "/lessons/", place: "Lessons" },
@@ -161,7 +168,8 @@ hideBreadcrumbs: true
            data-form-type="other" data-1p-ignore="" data-lpignore="true" data-bwignore="true">
     <div class="welcome-result" id="welcome-result">
       <p class="welcome-figures"><span id="welcome-speed"></span> <span><span id="welcome-accuracy"></span> accuracy</span></p>
-      <button type="button" class="btn btn--primary" id="welcome-again" data-start-key>Next test</button>
+      {#- After a first line under 92% the lessons are the filled button. -#}
+      <div class="welcome-next"><a class="btn btn--primary" id="welcome-learn" href="/lessons/" hidden>Learn the keys</a><button type="button" class="btn btn--primary" id="welcome-again" data-start-key>Next test</button></div>
     </div>
   </div>
   <p class="welcome-hint" id="welcome-hint" aria-hidden="true">Tap to type</p>
@@ -170,9 +178,10 @@ hideBreadcrumbs: true
 <p class="sr-only" id="welcome-wanted" aria-live="polite"></p>
 <script>{% minscript %}
 (function () {
+  {% welcomeEngine %}
   var d = document, root = d.documentElement;
   var $ = function (id) { return d.getElementById("welcome-" + id); };
-  var box = $("box"), words = $("words"), field = d.getElementById("game-input"), again = $("again"), status = $("status"), wanted = $("wanted");
+  var box = $("box"), words = $("words"), field = d.getElementById("game-input"), again = $("again"), learn = $("learn"), status = $("status"), wanted = $("wanted");
 
   /* A touch device or one with a keyboard. This is a copy of the inline
      test in partials/practice/typing-shell.njk (which is itself a copy of
@@ -199,18 +208,23 @@ hideBreadcrumbs: true
   var village = [words.textContent], lines = village, more = d.querySelectorAll("[data-line]"), line = 0;
   for (var n = 0; n < more.length; n++) village.push(more[n].textContent);
 
-  /* state: "ready", with the first letter up as a key; "going"; "done". */
-  var state = "ready", going = false, chars, spans, at, keys, wrong, t0, held = 0, seen = "", quiet = 0, said = 0, past, count;
+  /* state: "ready", with the first letter up as a key; "going"; "done".
+     typing is the engine's own state of a line, and log each key of it with
+     the milliseconds since the first. */
+  var state = "ready", going = false, text, chars, spans, typing, at, keys, log, t0, held = 0, seen = "", quiet = 0, said = 0, past, count;
 
   /* What is typed, told to the village (pages/welcome-scene.js): how many
      words are done, of how many, and how much of the line; the line's end;
      a new line. Until the village is awake what it would be told waits, and
      if it never wakes nothing is kept. For a key this is one message, and
      an open room has it in the village's place (pages/welcome-rooms.js),
-     with the key, where the line is, and the milliseconds since it began. */
+     with the key, where the line is, the milliseconds since it began, how
+     many letters stand right, and whether the word just ended is right. */
   var room = null, waiting = [], scene = function (m) { if (m[0] === "progress") waiting = [m]; else if (m[0] === "reset") waiting = []; else waiting.push(m); };
   function tell(m) { (room || scene)(m); }
-  function sofar(k) { return ["progress", past, count, at / chars.length, k, at, performance.now() - t0]; }
+  function stands(i) { var x = typing.typed[i]; return !!(x && x.credit); }
+  function standing() { var n = 0; for (var i = 0; i < chars.length; i++) if (stands(i)) n++; return n; }
+  function sofar(k) { return ["progress", past, count, at / chars.length, k, at, performance.now() - t0, room && standing(), room && typing.clean(at - 1)]; }
   addEventListener("load", function () {
     requestAnimationFrame(function () {
       (window.requestIdleCallback || function (f) { setTimeout(f, 200); })(function () {
@@ -219,6 +233,8 @@ hideBreadcrumbs: true
           waiting.forEach(scene);
         }).catch(function () { scene = function () {}; });
         import("/assets/js/pages/welcome-rooms.js?v={{ cssVersion }}").catch(function () {});
+        /* A line left by a page that was closed as it ended. */
+        try { if (localStorage.getItem(KEPT)) collect(); } catch (e) {}
       }, { timeout: 2000 });
     });
     /* The games under the shelf: their pictures, and the games page's own
@@ -233,8 +249,9 @@ hideBreadcrumbs: true
     else games.setAttribute("data-near", "");
   });
 
-  function draw(text) {
-    chars = Array.from(text); past = 0; count = text.split(" ").length; spans = []; at = keys = wrong = t0 = 0; state = "ready"; seen = field.value = "";
+  function draw(t) {
+    text = t; chars = Array.from(text); past = 0; count = text.split(" ").length; spans = []; at = keys = t0 = 0; log = []; state = "ready"; seen = field.value = "";
+    typing = new Engine.WordLine(chars, Engine.typesAs, {}, { set: paint, extra: paint });
     /* A screen reader is given the line whole; the letters are for the eye. */
     var whole = d.createElement("span"), shown = d.createElement("span"), word = null;
     whole.className = "sr-only"; whole.textContent = text;
@@ -270,41 +287,109 @@ hideBreadcrumbs: true
     if (!going) { going = true; d.body.setAttribute("data-running", ""); }
   }
 
-  /* A curly mark or a dash is typed with its plain key, as in the test
-     (engine/plain-keys.js). */
-  var plain = { "\u2018": "'", "\u2019": "'", "\u201C": '"', "\u201D": '"', "\u2013": "-", "\u2014": "-" };
+  /* One letter as it stands. A letter too many is held at the space it was
+     typed for, or before the word for a space too many: that place is
+     marked, and no letter is added to the line. */
+  function paint(i) {
+    var s = spans[i], x = typing.typed[i], extra = typing.held(i).length;
+    if (!s) return;
+    s.classList.toggle("is-right", !!(x && x.ok) && !(extra && chars[i] === " "));
+    s.classList.toggle("is-wrong", x ? !x.ok || !!(extra && chars[i] === " ") : !!extra);
+  }
+  /* The cursor goes where the engine's state has it. */
+  function move() {
+    if (at < spans.length) spans[at].classList.remove("is-next");
+    at = typing.cursor;
+    if (at < spans.length) spans[at].classList.add("is-next");
+    for (var i = past = 0; i < at; i++) if (chars[i] === " ") past++;
+  }
 
-  /* One key. Nothing here but marking letters: no size or place is read. */
-  function press(k) {
+  /* One key, judged as a test judges it (lib/welcome-engine.js). Nothing
+     here but marking letters: no size or place is read. `whole`: Backspace
+     over a word. */
+  function press(k, whole) {
     if (state === "done") return;
+    var now = performance.now(), was = past;
     if (k === "Backspace") {
-      if (!at) return;
+      if (!at && !typing.held().length) return;
       awake();
-      if (at < spans.length) spans[at].classList.remove("is-next");
-      at--;
-      if (chars[at] === " ") past--;
-      spans[at].classList.remove("is-right", "is-wrong");
-      spans[at].classList.add("is-next");
-      if (room) room(sofar(k));
+      log.push([whole ? "\b\b" : "\b", Math.round(now - t0)]);
+      typing.back(whole);
+      move();
+      if (room) room(sofar(k)); else if (past !== was) word();
       return;
     }
+    if (k === "\u00a0" || k === "\u202f") k = " ";
     if (state === "ready") {
       if (k === " ") return;
-      state = "going"; t0 = performance.now();
+      state = "going"; t0 = now;
       words.removeAttribute("data-key-up");
       tapped();
+      if (!room) { speak("Test started."); ahead(); }
     }
     awake();
-    var want = plain[chars[at]] || chars[at], right = k === want || k === chars[at];
+    log.push([k, Math.round(now - t0)]);
     keys++;
-    spans[at].classList.remove("is-next");
-    spans[at].classList.add(right ? "is-right" : "is-wrong");
-    if (!right) { wrong++; say(want); }
-    if (chars[at] === " ") past++;
-    at++;
-    if (at < spans.length) { spans[at].classList.add("is-next"); tell(sofar(k)); }
-    else finish(performance.now(), k);
+    var r = typing.key(k);
+    move();
+    if (!r.ok) {
+      if (room) say(Engine.plainKey(chars[r.at]));
+      else if (level === "words-errors" && reader) speak(reader.mistakeText(chars[r.at]));
+    }
+    if (at < spans.length) { tell(sofar(k)); if (!room && past !== was) word(); }
+    else finish(k);
   }
+
+  /* The first screen's own line is told to a screen reader in the test's
+     words (a11y/test-reader.js), as much as Read the test aloud asks for:
+     that it has started, each word as it is reached, and its end. */
+  var level = "words", reader = null, telling = 0;
+  function speak(t, after) {
+    if (!t) return;
+    clearTimeout(telling);
+    telling = setTimeout(function () { status.textContent = ""; telling = setTimeout(function () { status.textContent = t; }, 30); }, after || 0);
+  }
+  function word() { if (level !== "results") speak(text.split(" ")[past]); }
+
+  /* What keeps a line as a run is asked for once the first key is answered,
+     and is not run until the line is done. */
+  var asked = false, v = "?v={{ cssVersion }}";
+  function ahead() {
+    if (asked) return;
+    asked = true;
+    (window.requestIdleCallback || function (f) { setTimeout(f, 200); })(function () {
+      {{ pageModules.welcome | dump | safe }}.forEach(function (m) {
+        var l = d.createElement("link");
+        l.rel = "modulepreload"; l.href = m + v;
+        d.head.appendChild(l);
+      });
+      import("/assets/js/a11y/test-reader.js" + v).then(function (m) { reader = m; }).catch(function () {});
+    }, { timeout: 2000 });
+  }
+  /* A finished line, written down at once, so that it is not lost with the
+     page: pages/welcome-keep.js takes it from there. With Save results off
+     nothing is written. */
+  var KEPT = "gt:welcome-lines", prefs = null;
+  function saves() {
+    try { return prefs ? prefs.saveResults !== false : (localStorage.getItem("tt:profiles") || "").indexOf('"saveResults":false') === -1; } catch (e) { return true; }
+  }
+  function keep() {
+    if (!saves()) return;
+    var one = { at: Date.now(), who: null, text: text, keys: log }, list;
+    one.id = "s_" + one.at.toString(36) + Math.random().toString(36).slice(2, 6);
+    try {
+      one.who = JSON.parse(localStorage.getItem("tt:active-profile"));
+      list = JSON.parse(localStorage.getItem(KEPT)) || [];
+      list.push(one);
+      localStorage.setItem(KEPT, JSON.stringify(list));
+      one = null;
+    } catch (e) {}
+    setTimeout(function () { collect(one); }, 250);
+  }
+  function collect(one) {
+    import("/assets/js/pages/welcome-keep.js" + v).then(function (m) { return m.collect(one); }).catch(function () {});
+  }
+
   /* The letter wanted, for a screen reader, once a second at most. */
   function say(c) {
     var now = performance.now();
@@ -324,23 +409,35 @@ hideBreadcrumbs: true
      by the head's __gtSpeed, in the person's unit too. */
   var write = null;
   addEventListener("load", function () {
-    Promise.all([import("/assets/js/util/speed-unit.js?v={{ cssVersion }}"), import("/assets/js/util/number-look.js?v={{ cssVersion }}")]).then(function (m) {
+    Promise.all([import("/assets/js/util/speed-unit.js?v={{ cssVersion }}"), import("/assets/js/util/number-look.js?v={{ cssVersion }}"), import("/assets/js/profiles.js?v={{ cssVersion }}")]).then(function (m) {
+      prefs = (m[2].getActive() || {}).preferences || {};
+      if (/^(words-errors|results)$/.test(prefs.readAloud)) level = prefs.readAloud;
       write = function (w, a) { return [m[0].speedText(w, m[0].speedUnit()), m[1].shownAccuracy(a, m[0].speedPlaces() > 0)]; };
     }).catch(function () {});
   });
 
-  function finish(end, k) {
-    var w = chars.length / 5 / ((end - t0) / 60000), a = 100 * (keys - wrong) / keys;
+  function finish(k) {
+    var end = performance.now(), ms = log[log.length - 1][1];
+    var w = Engine.netWpm(Engine.wordCredit(chars, function (i) { return stands(i) && !typing.spoiled.has(i); }), ms), a = Engine.accuracy(typing.right, keys);
     var f = write ? write(w, a) : [window.__gtSpeed(w), String(Math.floor(a + 1e-6))];
     state = "done"; held = end + 1000;
-    tell(["finish", k, end - t0]);
+    tell(["finish", k, ms, w, room && standing()]);
     /* The page comes back once the result is on the screen: to change both
        at once took the last key over 50 ms on a slow phone. */
     clearTimeout(quiet);
     quiet = setTimeout(rest, 100);
     $("speed").textContent = f[0];
     $("accuracy").textContent = f[1] + "%";
-    status.textContent = f[0] + ", " + f[1] + "% accuracy";
+    clearTimeout(telling);
+    var plain = f[0] + ", " + f[1] + "% accuracy", low = !room && a < 92;
+    if (room) status.textContent = plain;
+    else {
+      keep();
+      (reader ? Promise.resolve(reader) : import("/assets/js/a11y/test-reader.js" + v)).then(function (m) { return m.finishedText({ wpm: w, accuracy: a }); }).catch(function () { return plain; })
+        .then(function (t) { if (state === "done" && !room) speak(t, 100); });
+    }
+    learn.hidden = !low;
+    again.classList.toggle("btn--primary", !low);
     box.setAttribute("data-done", "");
     if (d.activeElement !== field) focus();
   }
@@ -349,6 +446,7 @@ hideBreadcrumbs: true
     /* The field takes the focus before the button goes, so it is never lost. */
     focus();
     box.removeAttribute("data-done");
+    clearTimeout(telling);
     status.textContent = "";
     held = 0;
     draw(lines[line]);
@@ -364,6 +462,7 @@ hideBreadcrumbs: true
     room = hear; lines = list || village; line = held = 0;
     if (hear && !touch) focus();
     box.removeAttribute("data-done");
+    clearTimeout(telling);
     status.textContent = "";
     draw(lines[0]);
     if (room) room(["reset", lines[0]]);
@@ -381,13 +480,25 @@ hideBreadcrumbs: true
   addEventListener("keydown", hold, true);
   addEventListener("keyup", hold, true);
 
+  /* The page is long, and a key may be typed with the words scrolled out of
+     sight: it brings them back, at once. Whether they are in sight is told
+     here as the page is scrolled, so no key reads a place but that one. */
+  var away = false;
+  if (window.IntersectionObserver) new IntersectionObserver(function (l) { away = l[l.length - 1].intersectionRatio < 0.5; }, { threshold: 0.5, rootMargin: "-56px 0px 0px" }).observe(box);
+  function back() {
+    scrollTo({ top: 0, behavior: "instant" });
+    if (box.getBoundingClientRect().bottom > innerHeight) box.scrollIntoView({ block: "center", behavior: "instant" });
+  }
+
   /* Somewhere else has the keys: a field, a menu, a window, the camp's line. */
   function elsewhere(a) {
     if (!a || a === d.body || a === root) return !!d.querySelector("dialog[open]");
     return a.isContentEditable || !!a.closest('input,textarea,select,dialog,[role="menu"],[role="listbox"],.site-footer');
   }
   d.addEventListener("keydown", function (e) {
-    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+    /* Backspace with Ctrl, Alt, or Command takes back a word, as in a test. */
+    var whole = e.key === "Backspace" && (e.ctrlKey || e.metaKey || e.altKey);
+    if (e.defaultPrevented || ((e.ctrlKey || e.metaKey || e.altKey) && !whole) || e.isComposing) return;
     var k = e.key || "", mine = e.target === field, a = d.activeElement;
     if (!mine && elsewhere(a)) return;
     if (k === "Escape") { if (going) rest(); else if (room) room(["back"]); return; }
@@ -398,9 +509,11 @@ hideBreadcrumbs: true
     /* "/" is search's, and "?" the list of shortcuts, on their own terms. */
     if (window.__gtSlashSearch && (window.__gtSlashSearch(e) || (k === "?" && !mine && !going && !window.__gtSlashSearch.off()))) return;
     if (state === "done") { if (mine) e.preventDefault(); return; }
-    if (k === " " && !mine && a && /^(A|BUTTON|SUMMARY)$/.test(a.tagName)) return;
+    /* A link or a button far from the words keeps its keys. */
+    if (!mine && (k === " " || away) && a && /^(A|BUTTON|SUMMARY)$/.test(a.tagName)) return;
     e.preventDefault();
-    press(k);
+    if (away && (state === "going" || !/^( |Backspace)$/.test(k))) back();
+    press(k, whole);
     if (!mine && !touch) setTimeout(focus, 0);
   });
   /* A phone's keyboard may name no key, and tells the field instead: what
@@ -410,11 +523,19 @@ hideBreadcrumbs: true
     while (same < seen.length && same < v.length && seen[same] === v[same]) same++;
     for (var i = seen.length; i > same; i--) press("Backspace");
     seen = v;
-    Array.from(v.slice(same)).forEach(press);
+    Array.from(v.slice(same)).forEach(function (c) { press(c); });
   });
   field.addEventListener("click", function () { field.setSelectionRange(field.value.length, field.value.length); });
   field.addEventListener("focus", function () { if (touch) root.removeAttribute("data-tap-hint"); });
   again.addEventListener("click", next);
+  /* Learn the keys is its door: the room, or, until there are rooms, the
+     lessons. */
+  learn.addEventListener("click", function (e) {
+    var door = d.querySelector('button[data-door="learn"]');
+    if (!door || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    door.click();
+  });
 
   field.hidden = false;
   draw(lines[0]);

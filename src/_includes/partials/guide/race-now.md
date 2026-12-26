@@ -8,7 +8,7 @@ Race now matches you by your [rating](/guide/rating/): your rating divided by th
 
 ### Recordings
 
-Each other seat is a recording: a run someone posted to a leaderboard, on the same text, by a typist whose rating is near yours, played back as it was typed, mistakes and all. Its row says **Recording**, with a clock icon, in the race and at the finish. Its speed in the race is the speed it had reached by then, so you never see where it ends until it gets there.
+Each other seat is a recording: a run someone posted to a leaderboard, on the same text, by a typist whose rating is near yours, played back as it was typed, mistakes and all. Its row says **Recording**, with a clock icon, in the race and at the finish. Its speed in the race is the speed it had reached by then, so you never see where it ends until it gets there. A race against recordings alone is headed **Race**. It says **Live** only when a person is in it.
 
 ### A person who began just before you
 

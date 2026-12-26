@@ -18,7 +18,7 @@ These settings are for screen readers, speech, and the keyboard, and they link t
 
 | Setting | What it does | Told in |
 |---|---|---|
-| **[Turn off the one-key shortcuts](/settings/accessibility/#pref-singleKeyShortcutsOff)** | Stops `?`{% if site.accounts.enabled %}, `/`, and `P`{% else %} and `/`{% endif %} from acting when you are not typing. `Ctrl` and `/` still open the list of shortcuts, and `Ctrl` and `K` still open search. | [Accessibility](/guide/accessibility/) |
+| **[Turn off the one-key shortcuts](/settings/accessibility/#pref-singleKeyShortcutsOff)** | Stops `?`{% if site.accounts.enabled %}, `/`, `P`, and `R`{% else %} and `/`{% endif %} from acting when you are not typing. `Ctrl` and `/` still open the list of shortcuts, and `Ctrl` and `K` still open search. | [Accessibility](/guide/accessibility/) |
 | **[Command line list](/settings/accessibility/#pref-commandList)** | How the command line in search lists settings: one list that filters as you type, or menus. | [Accessibility](/guide/accessibility/) |
 | **[Recent searches](/settings/accessibility/#pref-recentSearches)** | Search lists the last three results you opened. They are kept in this browser only. | [Accessibility](/guide/accessibility/) |
 | **[Motion](/settings/accessibility/#pref-motion)** | Turns off the fades and slides when pages, menus and windows open. A device set to reduce motion gets this already. | [Accessibility](/guide/accessibility/) |

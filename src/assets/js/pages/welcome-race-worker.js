@@ -41,7 +41,7 @@ function face(id, bitmap, box, head) {
 const PACE = 40 * 5 / 60000;
 const REST = 3000, ROLL = 2600;
 let out = null, own = null, road = null, size = null, made = "", shown = false, missing = 2, res = 1, still = false;
-let line = "", right = [], n = 0, words = 0, from = 0, gone = 0, over = false, home = false, until = 0, was = 0, going = false, cost = 6;
+let line = "", n = 0, words = 0, from = 0, gone = 0, over = false, home = false, until = 0, was = 0, going = false, cost = 6;
 const now = () => performance.now();
 /* Where the other car is by now; it stays there once the line is done. */
 const theirs = () => (from ? Math.min(line.length, (now() - from) * PACE) : 0);
@@ -109,15 +109,11 @@ function go(ms) {
   if (!going && !still) { going = true; was = now(); next(); }
 }
 
-/* One key, and whether it was the right one. */
-function mark(k, at) {
-  if (k === "Backspace") right.length = at;
-  else {
-    const ok = k === line[at - 1];
-    right[at - 1] = ok;
-    if (road && !still) { if (ok) road.key(at); else road.wrong(); }
-  }
-  n = right.filter(Boolean).length;
+/* One key, and how many letters stand right after it, as the page counts
+   them: a key that added none was a wrong one. */
+function mark(k, at, right) {
+  if (k !== "Backspace" && road && !still) { if (right > n) road.key(at); else road.wrong(); }
+  n = right;
 }
 
 const HEAR = {
@@ -126,21 +122,21 @@ const HEAR = {
   face,
   reset(text) {
     going = false;
-    line = text; right = []; n = words = from = gone = 0; over = home = false;
+    line = text; n = words = from = gone = 0; over = home = false;
     if (road) { road.again(); put(); }
     lay();
   },
-  progress(past, k, at, ms) {
+  progress(past, k, at, ms, right, clean) {
     if (!from) from = now() - ms;
-    mark(k, at);
+    mark(k, at, right);
     const word = past !== words;
-    if (road && word && past > words && !still) road.word(right.lastIndexOf(false) <= line.lastIndexOf(" ", at - 2));
+    if (road && word && past > words && !still) road.word(clean);
     words = past;
     if (!road) return;
     if (!still) go(REST); else if (word) { gone = theirs(); theyAreIn(); put(); }
   },
-  finish(k, ms) {
-    mark(k, line.length);
+  finish(ms, right) {
+    mark("", line.length, right);
     over = true; if (!home) gone = Math.min(line.length, ms * PACE);
     if (!road) return;
     end();
