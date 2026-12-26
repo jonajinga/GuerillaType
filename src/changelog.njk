@@ -59,7 +59,7 @@ eleventyImport:
 {#- Past the ninth of more than twelve, an entry waits for Show more;
     with scripts off all show. -#}
 <noscript><style>.changelog__entry[hidden]{display:block !important}</style></noscript>
-<ol class="changelog" id="changelog-list">
+<ol class="changelog" id="changelog-list" aria-labelledby="changelog-day" data-calm-list>
   {%- for e in newest.entries %}
   {{ cl.entry(e, { lead: loop.first, open: loop.first, hidden: newest.entries.length > 12 and loop.index > 9 }) }}
   {%- endfor %}

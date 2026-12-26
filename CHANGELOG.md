@@ -2,6 +2,10 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release TBA (a day's titles): calm counts a day's list once (2026-12-26)
+
+- The titles of the day shown on What's new are one control to `npm run calm`, as the days of its calendar are, so the gate no longer rests on how long the day's news is. The list is named by the day above it, and must keep one heading that opens each entry, in reach of Tab (`scripts/lib/calm/measure.mjs`; `plans/quiet.md`). Nothing a visitor sees has changed.
+
 ## Release 1047: other people stand whole (2026-12-26)
 
 - The first release of other people's bodies (`plans/gorilla-body.md`), in the places the coordinating session named: the public profile, the open duel, a duel's finish, a gift and the gift exchange, and a live race's lobby. **Nothing new is read or sent.** The body already came with the picture in every one of these answers (`looksByHandle`, release 986), and a live room's second look message carries it.
