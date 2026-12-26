@@ -364,6 +364,39 @@ console.log("\nI. what is a person's own");
   const none = await open("/about/", {}); await down(none.p);
   const bare = await has(none.p);
   chk(!bare.board && !bare.medal && !bare.flag && !bare.him && bare.eyes > 0 && !bare.mates && !none.asked.some((u) => /mine\.js/.test(u)), "somebody new has a whole camp, and nothing more is loaded for them", bare);
+  /* A person who never chose a picture is the character their profile's
+     id draws (release 977, util/default-picture.js), and that character
+     sits at the fire: the camp asks by the picture shown, not only by one
+     chosen. A profile is opened until its id draws the kind wanted. */
+  {
+    const seeded = await open("/about/", {}), wrong = [];
+    for (const [want, fur] of [["chimpanzee", "var(--ink)"], ["orangutan", "#B0521F"]]) {
+      const pic = await seeded.p.evaluate(async (want) => {
+        const m = await import(`/assets/js/profiles.js?v=${window.__cssVersion}`), D = await import(`/assets/js/util/default-picture.js?v=${window.__cssVersion}`);
+        m.saveProfiles(m.getProfiles());
+        for (let i = 0; i < 300; i++) { const id = D.defaultPicture(m.getActive().id); if (id.endsWith(":" + want)) return id; m.addProfile(`Seed ${want} ${i}`); }
+        return "";
+      }, want);
+      seeded.asked.length = 0;
+      await seeded.p.reload({ waitUntil: "load" }); await down(seeded.p);
+      await seeded.p.waitForSelector(".foot-him.own", { timeout: 8000 }).catch(() => {});
+      const at = await has(seeded.p), skin = await seeded.p.evaluate(() => { const b = document.querySelector('.foot-him.own [data-part="body"]'); return b ? b.getAttribute("fill") : ""; });
+      const chosen = await seeded.p.evaluate(async () => (await import(`/assets/js/profiles.js?v=${window.__cssVersion}`)).getActive().preferences.picture);
+      if (!(pic && at.him === 1 && skin === fur && at.eyes > 0 && at.ends && chosen === undefined && seeded.asked.some((u) => /mine\.js/.test(u)))) wrong.push([want, pic, at, skin, chosen]);
+    }
+    chk(!wrong.length, "a person who never chose sits there as the character their profile draws: a chimpanzee, and an orangutan in its own fur, with nothing written to the profile", wrong);
+    /* The gorilla with the original face is the scene's own, in the profile's bandana: nothing more is loaded for it. */
+    const plain = await seeded.p.evaluate(async () => {
+      const m = await import(`/assets/js/profiles.js?v=${window.__cssVersion}`), D = await import(`/assets/js/util/default-picture.js?v=${window.__cssVersion}`);
+      for (let i = 0; i < 600; i++) { const id = D.defaultPicture(m.getActive().id); if (/^m:head:original:[a-z]+$/.test(id)) return id; m.addProfile(`Seed plain ${i}`); }
+      return "";
+    });
+    seeded.asked.length = 0;
+    await seeded.p.reload({ waitUntil: "load" }); await down(seeded.p); await seeded.p.waitForTimeout(600);
+    const still = await has(seeded.p);
+    chk(!!plain && !still.him && still.eyes > 0 && !seeded.asked.some((u) => /mine\.js/.test(u)), "one whose profile draws the gorilla with the original face has the scene's own gorilla, and nothing more is loaded", [plain, still, seeded.asked]);
+    await seeded.p.context().close();
+  }
   await give(none, { outfit: ["head-beret-owner", "neck-medal-star", "flag-cc-fr"], quarters: { places: { keyboard: "keyboard-form-75" } } }, "");
   const own = await has(none.p);
   /* The flag flies on the pole with accounts, and on him without. */

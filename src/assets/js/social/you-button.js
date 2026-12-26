@@ -123,17 +123,23 @@ function wanted() {
    cover as the CSS that cuts it to the disc; null when it is not one
    this build can draw. */
 async function draw(id, worn = [], body = "") {
-  const { parseServedPicture, markSvg, ownerSvg, coatIn, coatSvg } = await import("../og/picture.js");
+  const { parseServedPicture, ownerSvg } = await import("../og/picture.js");
   const p = parseServedPicture(id);
   if (!p) return null;
-  if (p.kind === "mark" && worn.length) {
-    /* Only the worn items' drawings load (lib/og/outfit-lazy.js). */
-    const { outfitSvgLazy } = await import("../og/outfit-lazy.js");
-    return { t: "svg", v: coatSvg(await outfitSvgLazy({ cut: p.cut, face: p.face, band: p.band, who: p.who, worn, size: 28, seed: "youo" }), coatIn(body, p.who)) };
-  }
   /* The beret, from a drawing kept before release 205. */
   if (p.kind === "owner") return { t: "svg", v: ownerSvg({ size: 28, idSeed: "you-", base: p.base }) };
-  if (p.kind === "mark") return { t: "svg", v: coatSvg(markSvg({ cut: p.cut, face: p.face, band: p.band, who: p.who, size: 28, idSeed: "you-" }), coatIn(body, p.who)) };
+  if (p.kind === "mark") {
+    /* The one call that draws a person (og/look.js): the picture, what it
+       wears, the flag, which flies in the picture here, and the coat. Only
+       the worn items' drawings load (og/outfit-lazy.js), and none when
+       nothing is worn. */
+    const [{ drawLook }, { flagCode }] = await Promise.all([import("../og/look.js"), import("../og/flags.js")]);
+    let art = () => undefined;
+    if (worn.length) { const lazy = await import("../og/outfit-lazy.js"); await lazy.loadDepotItems(worn); art = (x) => lazy.depotItemArt(x) || undefined; }
+    const flown = worn.find((x) => flagCode(x));
+    const d = drawLook(art, { pic: id, worn, body, flag: flown ? flagCode(flown) : "" }, { size: 28, seed: "youo", flag: true });
+    return d ? { t: "svg", v: d.svg } : null;
+  }
   const { backgroundPictureCss } = await import("./person.js");
   const css = await backgroundPictureCss(p.id);
   return css ? { t: "css", v: css } : null;

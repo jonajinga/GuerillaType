@@ -36,6 +36,8 @@ import { tradable } from "../engine/trading-post.js";
 import { sheetCore } from "../social/item-sheet.js";
 import { loadPetArt, petThumb, homeThumb } from "../pets/draw.js";
 import { parsePicture } from "../og/picture.js";
+/* The picture a person shows: the one chosen, or the one their profile draws (social/my-picture.js). */
+import { shownPicture } from "../social/my-picture.js";
 import { htmlEscape } from "../util/dom.js";
 
 const n = (v) => Number(v).toLocaleString("en-US");
@@ -140,7 +142,7 @@ function placedLine(e, on) {
 /* ---- the drawings, loaded with the first one asked for ---- */
 let art = null;
 const bandOf = (p) => {
-  const pic = parsePicture(p && p.preferences && p.preferences.picture);
+  const pic = parsePicture(shownPicture(p));
   return pic && pic.kind === "mark" && pic.band && pic.band !== "own" ? pic.band : "teal";
 };
 const loadArt = () => (art ||= Promise.all([import("../quarters/art/items.js"), import("../quarters/art/kit.js"), import("../quarters/art/kinds.js"), import("../quarters/art/frames.js"), import("../quarters/art/room.js")]).then(([I, K, S, F, R]) => {

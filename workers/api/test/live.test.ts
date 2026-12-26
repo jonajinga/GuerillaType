@@ -740,9 +740,12 @@ describe("a duel", () => {
 
     /* B is the slower typist, and sent a false position on the way. */
     send(B, { t: "p", i: 20, ms: 3000, e: 0 });
+    await A.next("p");
     tick(rb.ms - ra.ms);
     send(B, { t: "done", ms: 1 });
-    await A.next("fin");
+    /* B's page claims a run of a millisecond. The room passes on no time
+       shorter than it saw pass itself, within a log's allowance. */
+    expect((await A.next("fin")).ms).toBe(Math.max(1, rb.ms - ra.ms - 2_000));
 
     const sa = await submit(code, a, ra.log);
     expect(sa.status).toBe(200);
@@ -1797,6 +1800,26 @@ describe("a group race starts by itself", () => {
     /* The hidden maker was not made ready: nobody was told so, and a page counts its racers by that. */
     const rows = await env.DB.prepare("SELECT COUNT(*) AS n FROM live_races WHERE code = ?").bind(g.code).first<any>();
     expect(rows.n).toBe(1);
+  });
+
+  it("lets its maker change the race's length before the first start, tells every page, and refuses anyone else, another kind of text, and a race under way", async () => {
+    const a = await signIn(), b = await signIn();
+    const g = await makeRoom(a, "group", 4);
+    const A = (await seated(g.code, a)).s;
+    const B = (await seated(g.code, b)).s;
+    expect((await call("PUT", `/live/race/${g.code}/board`, { body: { board: "words-50" } })).status).toBe(401);
+    expect((await call("PUT", `/live/race/${g.code}/board`, { h: b.h, body: { board: "words-50" } })).status).toBe(404);
+    expect((await call("PUT", `/live/race/${g.code}/board`, { h: a.h, body: { board: "quote-short" } })).status).toBe(400);
+    const set = await call("PUT", `/live/race/${g.code}/board`, { h: a.h, body: { board: "words-50" } });
+    expect([set.status, set.body.board]).toEqual([200, "words-50"]);
+    expect((await A.next("room")).board).toBe("words-50");
+    expect((await B.next("room")).board).toBe("words-50");
+    expect((await env.DB.prepare("SELECT board FROM open_duels WHERE code = ?").bind(g.code).first<any>()).board).toBe("words-50");
+    send(B, { t: "ready", on: true });
+    await A.next("seat");
+    send(A, { t: "start" });
+    expect((await B.next("start")).board).toBe("words-50");
+    expect((await call("PUT", `/live/race/${g.code}/board`, { h: a.h, body: { board: "words-10" } })).status).toBe(409);
   });
 
   it("is not for a race of two, which starts when both are ready, as it always did", async () => {

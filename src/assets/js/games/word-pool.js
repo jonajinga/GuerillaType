@@ -27,14 +27,18 @@ export function cleanWords(list, { lang = "en", other = null } = {}) {
 }
 
 /* A race's text: thirty words of two to eight letters, none of the twelve
-   before it again. */
+   before it again, where the list has as many. */
 export const RACE_WORDS = 30;
 export function raceText(words, rand = Math.random) {
   const pool = words.filter((w) => letters(w) >= 2 && letters(w) <= 8), out = [];
   if (pool.length <= 12) return "";
+  /* A list may hold a word more than once. With twelve different words or
+     fewer, no word could be new after the twelfth and the draw would never
+     end, so it looks back less far. */
+  const back = Math.min(12, new Set(pool).size - 1);
   while (out.length < RACE_WORDS) {
     const w = pool[Math.floor(rand() * pool.length)];
-    if (!out.slice(-12).includes(w)) out.push(w);
+    if (!back || !out.slice(-back).includes(w)) out.push(w);
   }
   return out.join(" ");
 }

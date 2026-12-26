@@ -289,9 +289,30 @@ function setUpMake() {
   /* From a room whose maker would rather not wait (release 983,
      pages/live-run.js): /race/#now presses Race now for them. */
   if (location.hash === "#now") { history.replaceState(null, "", location.pathname); $("race-now").click(); }
+  /* Make a race, in one press (release 990; plans/racing.md, section 3):
+     the race exists at once, a group race of up to eight seats on 25
+     words, and this press goes to its room. Its link is copied here, in
+     the press itself, since a browser lets a page copy only then; the
+     room says "Link copied." and has Share. What can be chosen is chosen
+     in the room. If the race cannot be made, the Duel sheet opens as it
+     did, where a recorded duel can still be made. */
   $("race-make").addEventListener("click", async () => {
-    const { openDuelSheet } = await import("../social/duel-sheet.js");
-    openDuelSheet({ words: 25, live: true });
+    const b = $("race-make"), status = $("race-now-status");
+    b.disabled = true;
+    try {
+      const [lv, ib, od] = await Promise.all([import("../net/live-api.js"), import("../net/inbox-api.js"), import("../social/open-duels.js")]);
+      const made = await ib.makeOpenDuel("words-25");
+      await lv.makeLiveGroup(made.code);
+      let copied = false;
+      try { await navigator.clipboard.writeText(od.duelUrl(made.code, location.origin)); copied = true; } catch { /* the room has Copy link */ }
+      try { if (copied) sessionStorage.setItem("gt-live-copied", made.code); } catch { /* the room says nothing of it */ }
+      location.assign(`/practice/?live=${encodeURIComponent(made.code)}`);
+    } catch {
+      b.disabled = false;
+      status.textContent = "";
+      const { openDuelSheet } = await import("../social/duel-sheet.js");
+      openDuelSheet({ words: 25, live: true });
+    }
   });
 }
 

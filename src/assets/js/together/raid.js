@@ -5,7 +5,9 @@ import { SEATS } from "../games/raid-rules.js";
 import { raidSeat } from "./raid-seat.js";
 
 export default {
-  id: "raid", key: "raid", title: "Boss raid", pace: true, sounds: game.sounds, needed: game.needed,
+  id: "raid", key: "raid", title: "Boss raid", pace: true, sounds: game.sounds, wordsFrom: "boss",
+  /* "rally" is English in every language. */
+  needed: "abcdefghijklmnopqrstuvwxyz",
   rule: "Hit the boss together. Type rally to bring back a friend.",
   sizes: Array.from({ length: SEATS[1] - SEATS[0] + 1 }, (_, i) => ({ v: SEATS[0] + i, label: `${SEATS[0] + i} seats` })),
   hud: [["hearts", "Hearts"], ["boss", "Boss"], ["combo", "Combo"], ["rally", "Rallies"]],

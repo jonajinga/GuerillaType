@@ -178,8 +178,7 @@ export function createStage(box, { place, reduced = false }) {
   function group(g2, id, state, x, y, pw, ph, paint) {
     const step = shade(6); let v = stamps.get(id);
     if (!v) { stamps.set(id, (v = { c: canvas(""), step, state, shows: state })); repaint(v, x, y, pw, ph, paint, near(g2)); }
-    /* How large it is laid is read now, while the pen stands as the group is drawn (a cart is turned and scaled by its own unit). Read later, when the waiting repaint runs, the pen has moved on, and a group on a phone was painted a tenth too small and stayed soft. */
-    else if (v.step !== step || v.state !== state || v.old) { v.step = step; v.state = state; if (!v.job) { const big = near(g2); v.job = true; jobs.push(() => { v.job = false; v.shows = v.state; repaint(v, x, y, pw, ph, paint, big); }); } }
+    else if (v.step !== step || v.state !== state || v.old) { v.step = step; v.state = state; if (!v.job) { v.job = true; const big = near(g2); /* now: the pen has moved on when the job runs */ jobs.push(() => { v.job = false; v.shows = v.state; repaint(v, x, y, pw, ph, paint, big); }); } }
     v.at = t; put(g2, v, x, y); return v.shows;
   }
   /* Turned by a, and drawn at x, y, sx by sy: in place of a save, a move, a

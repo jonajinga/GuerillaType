@@ -117,7 +117,7 @@ export function addOwnTag(words, on = true) {
     p.preferences = prefs;
     return p;
   });
-  return saved ? { id: use } : { error: "Not saved: this browser has no room left." };
+  return saved ? { id: use } : { error: "Not saved: this browser has no room left for it." };
 }
 
 /* Remove a tag of your own from the list, and from the runs to come.
