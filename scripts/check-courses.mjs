@@ -325,7 +325,7 @@ else {
       }
       await c.close();
       return [[said.every((y) => y === x.close), `D. every unit of ${x.title} ends with its subject's line`, J(said)]];
-    })()),
+    })),
   ]);
   console.log("\n## The page");
   for (const row of parts.flat()) chk(...row);
