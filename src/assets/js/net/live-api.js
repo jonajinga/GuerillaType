@@ -62,7 +62,11 @@ export const getOpenRaces = () => apiFetch("/live/open", { quiet: true });
 export const getRoomOpen = (code) => apiFetch(`/live/race/${enc(code)}/open`, { quiet: true });
 /* PUT /live/race/<code>/board { board } -> { board } (release 990): the
    maker sets the race's length in its room, before the first start. */
-export const setRoomBoard = (code, board) => apiFetch(`/live/race/${enc(code)}/board`, { method: "PUT", body: JSON.stringify({ board }) });
+export const setRoomBoard = (code, board, g) => apiFetch(`/live/race/${enc(code)}/board`, { method: "PUT", body: JSON.stringify(g ? { board, g } : { board }) });
+/* POST /live/guest-make { token? } -> { code, token, handle, expiresAt }:
+   a race made with no account, and the token of the visit that made it.
+   `token` is the contact form's check, sent when the service asks. */
+export const makeGuestRace = (token = "") => apiFetch("/live/guest-make", { method: "POST", quiet: true, anonymous: true, body: JSON.stringify(token ? { token } : {}) });
 export const setRoomOpen = (code, on) => apiFetch(`/live/race/${enc(code)}/open`, { method: "PUT", body: JSON.stringify({ on: !!on }) });
 export const getOpenSwitch = () => apiFetch("/live/open-switch", { quiet: true });
 export const setOpenSwitch = (on) => apiFetch("/live/open-switch", { method: "PUT", body: JSON.stringify({ on: !!on }) });
@@ -89,7 +93,7 @@ export const sendLiveRun = (code, log, g) => apiFetch(`/live/race/${enc(code)}/r
    the service makes for a signed-out visit, and a token good for two hours
    for that room. 404 when the room is not open; 429 daily_limit past the
    day's joins for a signed-out browser. */
-export const joinLiveAsGuest = (code) => apiFetch("/live/guest", { method: "POST", quiet: true, anonymous: true, body: JSON.stringify({ code }) });
+export const joinLiveAsGuest = (code, token = "") => apiFetch("/live/guest", { method: "POST", quiet: true, anonymous: true, body: JSON.stringify(token ? { code, token } : { code }) });
 
 /* GET and PUT /live/watch -> { on } (L5, release 482): Let others watch my
    races, on from the start; off, every room the person makes starts closed

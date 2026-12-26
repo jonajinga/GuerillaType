@@ -78,13 +78,17 @@
     "PLAY_ROUNDS_DAILY": "330",
     // Live races (plans/duels-and-live-races.md, B17; src/live/). "0" keeps
     // every /live/ route answering as an unknown route and opens no room;
-    // "1" opens them. LIVE_GUEST_DAILY is the rooms a signed-out browser
-    // may join in a day (B11); move it here, without a release. The other
+    // "1" opens them. LIVE_JOIN_DAILY is the seats in live races one
+    // network may take in a day with no account before each asks the
+    // check, and five times it is the most; LIVE_GUEST_DAILY is the rooms
+    // of Play together a signed-out browser may join. Move them here,
+    // without a release. The other
     // two are unused: races have no daily limit since December 16, 2026.
     "LIVE_ON": "1",
     "LIVE_ROOMS_DAILY": "30",
     "LIVE_RACES_DAILY": "100",
     "LIVE_GUEST_DAILY": "10",
+    "LIVE_JOIN_DAILY": "40",
     // Races without an account in a day, across the site, before each
     // visitor passes the challenge first. Nobody is refused by it.
     "GUEST_RACE_DAILY": "5000",

@@ -11,7 +11,7 @@ import { dailyRace, getDailySwitch, setDailySwitch } from "./daily-race.js";
 import { online, onlineOne, getOnlineSwitch, setOnlineSwitch, getChallengeSwitch, setChallengeSwitch, spendChallenge } from "./online.js";
 import { HttpError, assertTrustedOrigin, credentialedOrigins, json } from "../http.js";
 import { authenticate, requireUser } from "../auth/session.js";
-import { DAY_MS, b64url, hmacSha256, isoIn, nowIso, timingSafeEqual, b64urlText, textFromB64url } from "../crypto.js";
+import { DAY_MS, b64url, isoIn, nowIso } from "../crypto.js";
 import { NO_STORE, limitClient, limitUser, readJsonObject, userIdByHandle } from "../social/common.js";
 import { areFriends, blockedEitherWay, prefsOf, putLiveAsk } from "../social/inbox.js";
 import { ensureDefaults, optedOut, setOptOut } from "../social/defaults.js";
@@ -22,6 +22,8 @@ import { isDuelBoard } from "../social/duels.js";
 import { MAX_LOG_CHARS, checkedRun } from "../social/replay.js";
 import { getVisitorsSwitch, guestRace, guestRun, setVisitorsSwitch } from "./guest-race.js";
 import { record } from "./record.js";
+import { readGuest, signGuest, type GuestToken } from "./guest-token.js";
+import { guestMake, raceOf } from "./guest-make.js";
 import { recordRatedRace } from "../lb/rating.js";
 import { generateHandle } from "../auth/handle.js";
 import { normalizeInvite } from "../../../../src/assets/js/social/invites.js";
@@ -30,7 +32,9 @@ import { KINDS } from "../../../../src/assets/js/live/messages.js";
 import { keptAnswer } from "../kept.js";
 import type { Env } from "../env.js";
 import { mine } from "./mine.js";
-import { GUEST_TOKEN_MS, KEEP_DAYS, guestWho, liveCaps, liveOn, seatsFor, spendDaily } from "./limits.js";
+import { GUEST_JOIN_TIMES, GUEST_TOKEN_MS, KEEP_DAYS, guestWho, liveCaps, liveOn, seatsFor, spendDaily } from "./limits.js";
+import { today as dayNow } from "../help/limits.js";
+import { checkPerson } from "../person-check.js";
 
 /* Live races: the routes (plans/duels-and-live-races.md, B13), all under
    /live/. Seen by visitors from release 479 (L2), when LIVE_ON is "1".
@@ -141,26 +145,8 @@ function assertSocketOrigin(request: Request, env: Env) {
 
 /* ------------------------------------------------------- a guest's token */
 
-type GuestToken = { r: string; id: string; h: string; exp: number };
-
-async function signGuest(env: Env, g: GuestToken): Promise<string> {
-  const body = b64urlText(JSON.stringify(g));
-  return `${body}.${await hmacSha256(env.STATE_SECRET, "live-guest:" + body)}`;
-}
-
-/* The token's contents, or null: signed by this service, for this room,
-   not past its two hours. */
-async function readGuest(env: Env, token: unknown, code: string): Promise<GuestToken | null> {
-  if (typeof token !== "string" || token.length > 400) return null;
-  const [body, sig] = token.split(".");
-  if (!body || !sig) return null;
-  if (!timingSafeEqual(sig, await hmacSha256(env.STATE_SECRET, "live-guest:" + body))) return null;
-  try {
-    const g = JSON.parse(textFromB64url(body)) as GuestToken;
-    if (g.r !== code || typeof g.id !== "string" || typeof g.h !== "string" || typeof g.exp !== "number" || g.exp < Date.now()) return null;
-    return g;
-  } catch { return null; }
-}
+/* signGuest and readGuest: guest-token.ts, shared with whatever else a
+   code names. */
 
 /* Who is asking: a session, or a guest's token for this room. */
 type Who = { key: string; user: string; handle: string; guest: boolean };
@@ -232,10 +218,11 @@ async function socket(request: Request, env: Env, ctx: ExecutionContext, rawCode
      key a seat. */
   if (!who && q.get("w") === "1") who = { key: "w:" + b64url(crypto.getRandomValues(new Uint8Array(9))), user: "", handle: "Watcher", guest: false };
   if (!who) throw new HttpError(401, "unauthenticated", "Sign in, or join from the race's link.");
-  const duel = await duelOf(env, code);
+  const duel = await raceOf(env, code);
   if (!duel) throw notOpen();
-  /* A person blocked by the room's maker is told the race is not open. */
-  if (who.user && who.user !== duel.maker_id && (await blockedEitherWay(env, who.user, duel.maker_id))) throw notOpen();
+  /* A person blocked by the room's maker is told the race is not open. A
+     race a visitor made has no account behind it to block or be blocked. */
+  if (who.user && duel.maker_id && who.user !== duel.maker_id && (await blockedEitherWay(env, who.user, duel.maker_id))) throw notOpen();
   let pic: string | null = null;
   let rank: number | null = null;
   let worn: string[] = [];
@@ -268,11 +255,14 @@ async function facts(request: Request, env: Env, rawCode: string): Promise<Respo
   const code = cleanCode(rawCode);
   const f = await roomOf(env, code).facts();
   /* No room and no duel of that code: not open, so a page need not try a socket. */
-  if (f.state === null && !(await duelOf(env, code))) throw notOpen();
+  const of = await raceOf(env, code);
+  if (f.state === null && !of) throw notOpen();
   /* Asked with a session, the facts say whether the duel is theirs. */
   const s = await authenticate(request, env).catch(() => null);
-  const mine = s ? (await duelOf(env, code))?.maker_id === s.user.id : false;
-  return json({ ...f, ...(s ? { mine } : {}) }, request, env, { headers: NO_STORE });
+  const mine = s ? of?.maker_id === s.user.id : false;
+  /* A race a visitor made has no recorded duel behind it, and its page
+     must not offer one. */
+  return json({ ...f, ...(s ? { mine } : {}), ...(of && !of.maker_id ? { noDuel: true } : {}) }, request, env, { headers: NO_STORE });
 }
 
 /* POST /live/race/<code>/run */
@@ -373,16 +363,26 @@ async function ask(request: Request, env: Env, ctx: ExecutionContext, rawCode: s
   return json({ ok: true }, request, env, { headers: NO_STORE });
 }
 
-/* POST /live/guest */
+/* POST /live/guest { code, token? }: a seat's token for a person with no
+   account. Counted by network (limits.ts): free up to the day's joins,
+   then the contact form's check for each (`token`), then no more. */
 async function guest(request: Request, env: Env): Promise<Response> {
   assertTrustedOrigin(request, env);
   await limitClient(env, request);
-  const body = await readJsonObject(request, MAX_BODY, "That is too much to send.");
-  if (Object.keys(body).some((k) => k !== "code")) throw new HttpError(400, "bad_request", "That is not a race.");
+  const body = await readJsonObject(request, 8192, "That is too much to send.");
+  if (Object.keys(body).some((k) => k !== "code" && k !== "token")) throw new HttpError(400, "bad_request", "That is not a race.");
   const code = cleanCode(body.code);
   if (!(await roomOf(env, code).facts()).open) throw notOpen();
   const who = await guestWho(request.headers.get("CF-Connecting-IP"));
-  await spendDaily(env, who, "live_guest", liveCaps(env).guestRooms, `You can join ${liveCaps(env).guestRooms} live races a day without signing in. Try again tomorrow, or sign in.`);
+  const free = liveCaps(env).guestJoins, most = env.TURNSTILE_SECRET ? free * GUEST_JOIN_TIMES : free;
+  const message = `You can join ${most} live races a day without signing in. Try again tomorrow, or sign in.`;
+  const n = (await env.DB.prepare(`SELECT n FROM help_counts WHERE day = ? AND who = ? AND kind = 'live_guest'`).bind(dayNow(), who).first<{ n: number }>())?.n ?? 0;
+  if (n >= free && n < most) {
+    if (typeof body.token !== "string" || !body.token) throw new HttpError(403, "challenge", "There is one quick check first.");
+    await checkPerson(env, body.token, "The check that you are a person did not finish. Wait a moment, then press Join the race again.",
+      "The check that you are a person could not be reached. Try again shortly.");
+  }
+  await spendDaily(env, who, "live_guest", most, message);
   const exp = Date.now() + GUEST_TOKEN_MS;
   const g: GuestToken = { r: code, id: b64url(crypto.getRandomValues(new Uint8Array(9))), h: generateHandle(), exp };
   return json({ token: await signGuest(env, g), handle: g.h, expiresAt: new Date(exp).toISOString() }, request, env, { headers: NO_STORE });
@@ -531,6 +531,7 @@ export async function route(request: Request, env: Env, ctx: ExecutionContext, p
   if (parts[0] !== "live") return null;
   if (m === "POST" && parts.length === 2 && parts[1] === "race") return make(request, env, ctx);
   if (m === "POST" && parts.length === 2 && parts[1] === "guest") return guest(request, env);
+  if (m === "POST" && parts.length === 2 && parts[1] === "guest-make") return guestMake(request, env);
   if (m === "POST" && parts.length === 2 && parts[1] === "guest-race") return guestRace(request, env);
   if (m === "POST" && parts.length === 3 && parts[1] === "guest-race" && parts[2] === "run") return guestRun(request, env);
   if (m === "POST" && parts.length === 2 && parts[1] === "record") return record(request, env, ctx);

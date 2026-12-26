@@ -651,7 +651,7 @@ describe("the switch and the routes", () => {
     const third = await makeRoom(a, "duel", 2, cap);
     expect([third.made.status, third.made.body.error]).toEqual([200, undefined]);
     const { liveCaps } = await import("../src/live/limits.js");
-    expect(liveCaps(env as any)).toEqual({ rooms: 30, races: 100, guestRooms: 10 });
+    expect(liveCaps(env as any)).toEqual({ rooms: 30, races: 100, guestRooms: 10, guestJoins: 40 });
   });
 });
 
@@ -919,7 +919,7 @@ describe("watching, seats and the dropped socket", () => {
     const a = await signIn(), b = await signIn();
     const { code } = await makeRoom(a);
     await seated(code, a); await seated(code, b);
-    const over = { LIVE_GUEST_DAILY: "100" };
+    const over = { LIVE_JOIN_DAILY: "100" };
     const watchers: Sock[] = [];
     for (let i = 0; i < 21; i++) {
       const tok = (await call("POST", "/live/guest", { body: { code }, envOver: over })).body.token;
@@ -1286,20 +1286,50 @@ describe("a signed-out guest", () => {
     expect((await call("POST", "/live/guest", { body: { code: "NOPE-NOPE" } })).status).toBe(404);
   });
 
-  it("lets a signed-out browser join 10 rooms a day", async () => {
+  it("lets a signed-out network take 40 seats a day", async () => {
     const a = await signIn();
     const { code } = await makeRoom(a);
     const h = { "CF-Connecting-IP": "203.0.113.9" };
-    for (let i = 0; i < 10; i++) expect((await call("POST", "/live/guest", { h, body: { code } })).status).toBe(200);
-    const eleventh = await call("POST", "/live/guest", { h, body: { code } });
-    expect([eleventh.status, eleventh.body.error]).toEqual([429, "daily_limit"]);
+    for (let i = 0; i < 40; i++) expect((await call("POST", "/live/guest", { h, body: { code } })).status).toBe(200);
+    const next = await call("POST", "/live/guest", { h, body: { code } });
+    expect([next.status, next.body.error]).toEqual([429, "daily_limit"]);
     expect((await call("POST", "/live/guest", { h: { "CF-Connecting-IP": "203.0.113.10" }, body: { code } })).status).toBe(200);
+  });
+
+  it("counts joins by a code apart from making: free to the day's joins, then the check for each, then no more; and with no check, the day's joins are all", async () => {
+    const a = await signIn();
+    const { code } = await makeRoom(a);
+    const { DEFAULT_GUEST_JOINS, GUEST_JOIN_TIMES } = await import("../src/live/limits.js");
+    const h = { "CF-Connecting-IP": "203.0.113.90" };
+    const join = (envOver?: Record<string, unknown>) => call("POST", "/live/guest", { h, body: { code }, envOver });
+    /* The last free one, by the count the service keeps. */
+    expect((await join()).status).toBe(200);
+    const row = await env.DB.prepare("SELECT who FROM help_counts WHERE kind = 'live_guest'").first<any>();
+    const set = (n: number) => env.DB.prepare("UPDATE help_counts SET n = ? WHERE kind = 'live_guest' AND who = ?").bind(n, row.who).run();
+    await set(DEFAULT_GUEST_JOINS - 1);
+    expect((await join()).status).toBe(200);
+    /* One past: with no check's secret, refused in the plain sentence, with the number that held. */
+    const over = await join();
+    expect([over.status, over.body.error, over.body.message]).toEqual([429, "daily_limit", `You can join ${DEFAULT_GUEST_JOINS} live races a day without signing in. Try again tomorrow, or sign in.`]);
+    /* With the secret: the check is asked, and nothing is counted for asking. */
+    const asked = await join({ TURNSTILE_SECRET: "x" });
+    expect([asked.status, asked.body.error]).toEqual([403, "challenge"]);
+    expect((await env.DB.prepare("SELECT n FROM help_counts WHERE kind = 'live_guest' AND who = ?").bind(row.who).first<any>()).n).toBe(DEFAULT_GUEST_JOINS);
+    /* At the most, no check is asked: no more that day. */
+    await set(DEFAULT_GUEST_JOINS * GUEST_JOIN_TIMES);
+    const done = await join({ TURNSTILE_SECRET: "x" });
+    expect([done.status, done.body.error, done.body.message]).toEqual([429, "daily_limit", `You can join ${DEFAULT_GUEST_JOINS * GUEST_JOIN_TIMES} live races a day without signing in. Try again tomorrow, or sign in.`]);
+    /* Making is counted apart: a race is still made from that network. */
+    expect((await call("POST", "/live/guest-make", { h, body: {} })).status).toBe(200);
+    /* And a made race's count does not spend a join. */
+    expect((await env.DB.prepare("SELECT n FROM help_counts WHERE kind = 'guest_make'").first<any>()).n).toBe(1);
+    expect((await call("POST", "/live/guest", { h, body: { code, more: 1 } })).status).toBe(400);
   });
 
   it("counts a signed-out browser by its network, so a fresh address on one IPv6 network is the same visitor", async () => {
     const a = await signIn();
     const { code } = await makeRoom(a);
-    const over = { LIVE_GUEST_DAILY: "2" };
+    const over = { LIVE_JOIN_DAILY: "2" };
     const from = (ip: string) => call("POST", "/live/guest", { h: { "CF-Connecting-IP": ip }, body: { code }, envOver: over });
     expect((await from("2001:db8:5:6::1")).status).toBe(200);
     expect((await from("2001:db8:5:6:aaaa::2")).status).toBe(200);
@@ -1862,6 +1892,64 @@ describe("what a code is", () => {
     t += AUTO_GROUP_MS;
     await runDurableObjectAlarm(room(g.code));
     expect((await call("GET", `/codes/${g.code}`)).body).toEqual({ kind: null });
+  });
+
+  it("lets a visitor make a race: a row with a scrambled mark and no account, a seat as its maker, and its length by the token that made it", async () => {
+    const made = await call("POST", "/live/guest-make", { body: {} });
+    expect(made.status).toBe(200);
+    expect(made.body.handle).toMatch(/^[A-Z][a-z]+[A-Z][a-z]+\d{3}$/);
+    expect(new Date(made.body.expiresAt).getTime()).toBe(t + 2 * 3_600_000);
+    const code = made.body.code as string;
+    const row = await env.DB.prepare("SELECT kind, maker_id, guest, ends_at FROM play_codes WHERE code = ?").bind(code).first<any>();
+    expect([row.kind, row.maker_id, row.ends_at]).toEqual(["race", null, made.body.expiresAt]);
+    /* The mark is not the token, its id, or the codename. */
+    expect(row.guest).toMatch(/^[0-9a-f]{32}$/);
+    const inside = JSON.parse(atob(String(made.body.token).split(".")[0]!.replace(/-/g, "+").replace(/_/g, "/")));
+    expect(row.guest).not.toContain(inside.id);
+    expect(await env.DB.prepare("SELECT 1 FROM open_duels WHERE code = ?").bind(code).first()).toBeNull();
+    /* The facts say there is no recorded duel behind it. */
+    const f = await call("GET", `/live/race/${code}`);
+    expect([f.status, f.body.open, f.body.kind, f.body.cap, f.body.noDuel]).toEqual([200, true, "group", 8, true]);
+    /* The maker sits with the token, and is the maker. */
+    const G = await socket(`/live/race/${code}?g=${made.body.token}`);
+    expect(G.status).toBe(101);
+    send(G, { t: "hello", v: 1 });
+    const first = await G.next("room");
+    expect([first.you.n, first.maker, first.seats[0].handle, first.seats[0].guest]).toEqual([0, 0, made.body.handle, true]);
+    /* What the code is: a race, made by nobody with a name. */
+    const got = await call("GET", `/codes/${code}`);
+    expect([got.body.kind, got.body.maker, got.body.seats.map((x: any) => x.handle)]).toEqual(["race", null, [made.body.handle]]);
+    /* Its length: the maker's token sets it; another guest's does not, nor does an account. */
+    const other = (await call("POST", "/live/guest", { body: { code } })).body.token;
+    expect((await call("PUT", `/live/race/${code}/board`, { body: { board: "words-50", g: other } })).status).toBe(404);
+    const a = await signIn();
+    expect((await call("PUT", `/live/race/${code}/board`, { h: a.h, body: { board: "words-50" } })).status).toBe(404);
+    expect((await call("PUT", `/live/race/${code}/board`, { body: { board: "words-50", g: made.body.token } })).body).toEqual({ board: "words-50" });
+    expect((await G.next("room")).board).toBe("words-50");
+    /* A person signed in joins it as any race, and the two race. */
+    const A = (await seated(code, a)).s;
+    send(G, { t: "ready", on: true }); send(A, { t: "ready", on: true });
+    await settle();
+    t += AUTO_GROUP_MS;
+    await runDurableObjectAlarm(room(code));
+    const start = await A.next("start");
+    expect(start.board).toBe("words-50");
+    const kept = await env.DB.prepare("SELECT maker_id FROM live_races WHERE code = ?").bind(code).first<any>();
+    expect(kept.maker_id).toBeNull();
+  });
+
+  it("counts a visitor's races by network: ten a day, and where the check has no secret, no more", async () => {
+    const { GUEST_MAKE_FREE } = await import("../src/live/guest-make.js");
+    const h = { "CF-Connecting-IP": "203.0.113.77" };
+    for (let i = 0; i < GUEST_MAKE_FREE; i++) expect((await call("POST", "/live/guest-make", { h, body: {} })).status).toBe(200);
+    const over = await call("POST", "/live/guest-make", { h, body: {} });
+    expect([over.status, over.body.error]).toEqual([429, "guest_limit"]);
+    /* With the check's secret, the eleventh is asked for the check. */
+    const asked = await call("POST", "/live/guest-make", { h, body: {}, envOver: { TURNSTILE_SECRET: "x" } });
+    expect([asked.status, asked.body.error]).toEqual([403, "challenge"]);
+    const n = await env.DB.prepare("SELECT who, n FROM help_counts WHERE kind = 'guest_make'").first<any>();
+    expect([n.n, /^n:[0-9a-f]{32}$/.test(n.who)]).toEqual([GUEST_MAKE_FREE, true]);
+    expect((await call("POST", "/live/guest-make", { h, body: { more: 1 } })).status).toBe(400);
   });
 
   it("sweeps a race's row a day past its end, whoever made it, and leaves a competition's", async () => {
