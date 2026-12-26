@@ -112,7 +112,7 @@ Every closed address keeps an alias (`npm run anchors`, and a redirect in `_redi
 - **The end.** The stand, with each person's own character; every counted run with its replay; a mark on the page of each who placed in the first three of five or more. No coins for a place. Again makes another with the same settings.
 - **A guest**, a person with no account, types under a codename made for the visit and is marked Guest, as in a room today. The row and its replay stay until 30 days after the competition ends, then go. A visitor's own competition takes its settings at making and cannot be changed; its way out is Again.
 - **A child's place** sees none of this outside its own class or family.
-- **Limits.** Three open competitions a person; one for a visitor; ten made a day from one network, then the contact form's check.
+- **Limits.** Three open competitions a person. For a visitor, by network, as a race's limits are: ten made a day with nothing asked, then the contact form's check, none past sixty; forty guests a day with nothing asked, then the check, none past two hundred. One open competition for a visitor, as first written here, cannot be held, since a visitor has nothing to be known by; it was left out (the coordinating session in the owner's place, December 26, 2026).
 
 ## 5. Making and joining, one design with the racing plan
 
