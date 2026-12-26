@@ -154,12 +154,15 @@ const N = 5;
    lets go of what is over, for a show without an end. `shared` shares the
    soft light among all that is open, so that a full sky keeps its colors
    and never burns to white, and its glows rise and fall slowly enough to
-   run together and not to flash. `pull` is how hard things fall, 1 on the Earth. */
-export function createShellSky(canvas, { ground = [255, 255, 255], palette = null, u = 400, keep = true, seed = 1, shared = false, pull = 1 } = {}) {
+   run together and not to flash. `pull` is how hard things fall, 1 on the Earth.
+   `dots(w, h)`, if given, says the pixels to a point, and then ease() only
+   leaves things out, and can put them back. frame([x, y, w, h]) then keeps
+   the canvas to that part of the stage, and frame() gives it all back. */
+export function createShellSky(canvas, { ground = [255, 255, 255], palette = null, u = 400, keep = true, seed = 1, shared = false, pull = 1, dots = null } = {}) {
   const ctx = canvas.getContext("2d");
   const own = colorsOn(ground), night = own.night, colors = palette || own.colors;
   const hot = night ? [255, 252, 240] : null;
-  let w = 0, h = 0, dpr = 1, thick = Math.max(1.3, Math.min(2.3, u / 340)), parts = [], lasts = 0, spare = 0, veil = null;
+  let w = 0, h = 0, dpr = 1, thick = Math.max(1.3, Math.min(2.3, u / 340)), parts = [], lasts = 0, spare = 0, veil = null, ox = 0, oy = 0;
   const g = { u };
   let haze = 1;                 // the same for smoke, which gathers
   let lastT = -9;
@@ -183,9 +186,14 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
   function resize(nw, nh) {
     w = nw; h = nh;
     /* No more than about three million points, however sharp the screen. */
-    dpr = Math.min([2, 1, 0.75][Math.min(2, spare)], window.devicePixelRatio || 1, Math.sqrt(3.2e6 / (w * h)));
+    dpr = dots ? dots(w, h) : Math.min([2, 1, 0.75][Math.min(2, spare)], window.devicePixelRatio || 1, Math.sqrt(3.2e6 / (w * h)));
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
-    canvas.style.width = `${w}px`; canvas.style.height = `${h}px`;
+    canvas.style.width = `${w}px`; canvas.style.height = `${h}px`; if (dots) frame();
+  }
+
+  function frame([x, y, fw, fh] = [0, 0, w, h]) {
+    ox = x; oy = y; dpr = dots(w, h); canvas.width = Math.round(fw * dpr); canvas.height = Math.round(fh * dpr);
+    canvas.style.width = `${fw}px`; canvas.style.height = `${fh}px`; canvas.style.transform = x || y ? `translate(${x}px,${y}px)` : "";
   }
 
   /* One event made ready. */
@@ -474,10 +482,13 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
   /* Lets every held burst go: thrown wide, or let fall. */
   function release(t, outward) { let n = 0; for (const b of parts) { if (!b.held) continue; const a = Math.max(0, ageOf(b, t)); if (a > 0) { b.t = t - a; b.life = Math.min(b.life, a + (outward ? 1.1 : 0.6)); if (!outward) b.fall = (b.fall || 0.1) + 0.25; } b.held = false; n++; } return n; }
   const overAt = (b) => b.held ? Infinity : b.t + (b.kind === "rocket" ? b.lift * 1.5 : b.kind === "figure" ? 1.4 : b.life);
+  let bare = false;
   function draw(t) {
     if (!keep) parts = parts.filter((b) => overAt(b) > t);
-    wipe();
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    /* An empty sky is wiped once. */
+    if (!parts.length && bare) { lastT = t; return 0; }
+    bare = !parts.length; wipe();
+    ctx.setTransform(dpr, 0, 0, dpr, -ox * dpr, -oy * dpr);
     ctx.lineCap = "round"; ctx.lineJoin = "round";
     if (night) ctx.globalCompositeOperation = "lighter";
     if (shared) { const dt = t - lastT, follow = dt > 0 && dt < 0.5 ? 1 - Math.exp(-dt * 2.2) : 1, was = [haze, part]; lastT = t;
@@ -540,5 +551,5 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
   /* Ends a constellation at an age: the stars go from there. */
   function forget(e, age) { for (const b of parts) if (b.kind === "stars" && b.stars === e.stars && b.x === e.x) b.life = Math.min(b.life, age); }
 
-  return { resize, load, add, forget, release, get held() { return parts.filter((b) => b.held && b.kind === "burst").length; }, draw, still, wipe, clear, ease(n) { if (n <= spare || n > 3) return; spare = n; resize(w, h); }, get spare() { return spare; }, get lasts() { return lasts; }, night, colors };
+  return { resize, frame, load, add, forget, release, get held() { return parts.filter((b) => b.held && b.kind === "burst").length; }, draw, still, wipe, clear, ease(n) { if (dots) { spare = n; return; } if (n <= spare || n > 3) return; spare = n; resize(w, h); }, get spare() { return spare; }, get lasts() { return lasts; }, night, colors };
 }

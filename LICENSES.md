@@ -11,6 +11,7 @@ Everything GuerillaType made is dedicated to the public domain under [CC0 1.0 Un
 | `src/assets/audio/` | Background sounds and music | CC0 or public domain |
 | `src/assets/img/backgrounds/`, `src/assets/img/myths/`, `src/assets/img/covers/` | Paintings, prints and covers | CC0 or public domain |
 | `src/assets/img/space/` | Space pictures | CC BY 4.0, or free of copyright in the United States; each credit line must be kept as written |
+| `src/assets/img/off-the-earth/` | Craft, people, and places of Off the Earth | The project's own, CC0; the Moon's ground in them is drawn from NASA's measured heights, which are free of copyright in the United States |
 | `src/assets/img/moon/` | Pictures of the Moon's ground | The project's own, CC0, painted from NASA's measured heights, which are free of copyright in the United States |
 | `src/data/`, `src/content/` | Books, stories, poems, speeches, songs, letters, myths, recipes, rhymes, the 1911 encyclopedia and the 1913 dictionary | Public domain in the United States |
 | `src/data/words/` | Word lists | Each file says its own: CC BY 2.0 FR, CC BY-SA 4.0, public domain, or the project's own |

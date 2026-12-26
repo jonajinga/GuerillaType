@@ -161,7 +161,7 @@ Built on December 24, 2026, on a branch of its own.
 ## Phases
 
 1. **The page and one constellation.** Built, with eight stories.
-2. **The others**, ten at a time, each with its story, its drawing, and its second reading. The first ten are built, on a branch of their own: Andromeda, Perseus, Cassiopeia, Pegasus, the Twins, the Eagle, the Northern Crown, the Ram, the Archer, and the Centaur. Twenty of the 88 now have a story. Pegasus and Andromeda share the star Alpheratz, and each has a line for it.
+2. **The others**, ten at a time, each with its story, its drawing, and its second reading. The first ten are built, on a branch of their own: Andromeda, Perseus, Cassiopeia, Pegasus, the Twins, the Eagle, the Northern Crown, the Ram, the Archer, and the Centaur. Then the Herdsman, the Maiden, Hercules, the Charioteer, the Dragon, the Little Bear, Cepheus, the Sea Monster, the Water Bearer, and the Keel; and the Fishes, the Crab, the Sea Goat, the Scales, the Serpent Bearer, the Serpent, the Little Dog, Berenice's Hair, the Triangle, and the Raven. Forty of the 88 now have a story. Pegasus and Andromeda share the star Alpheratz, and each has a line for it.
 3. **A night's sky.** Built, on a branch of its own, with two stories more, since the southern summer had too few figures.
 4. **The day's constellation**, and its board. Built, on a branch of its own.
 5. **One sky together**, after its own plan.

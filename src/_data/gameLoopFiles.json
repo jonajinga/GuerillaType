@@ -17,6 +17,12 @@
   "squareStill": "race-square-ec82392c.webp",
   "squareLoop": "race-square-b65aaef2.mp4"
  },
+ "offtheearth": {
+  "still": "offtheearth-f687a424.webp",
+  "loop": "offtheearth-e414da90.mp4",
+  "squareStill": "offtheearth-square-e3c90ca3.webp",
+  "squareLoop": "offtheearth-square-7081af8f.mp4"
+ },
  "crew": {
   "still": "crew-0fa3a86d.webp",
   "loop": "crew-453504e8.mp4",

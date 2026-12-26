@@ -60,6 +60,8 @@
   { "q": "Which game lights up a constellation as I type?", "article": "star-by-star" },
   { "q": "Why is one of my stars covered in haze?", "article": "star-by-star" },
   { "q": "Is there a game where I type the story of Saturn and its moons?", "article": "world-by-world" },
+  { "q": "Is there a game about the history of space flight?", "article": "off-the-earth" },
+  { "q": "Why does a wrong key do nothing in the line for those who died?", "article": "off-the-earth" },
   { "q": "Are the rings of the planet drawn to scale?", "article": "world-by-world" },
   { "q": "Which game brings up a picture as I type its story?", "article": "coming-to-light" },
   { "q": "Why is part of my picture soft?", "article": "coming-to-light" },
