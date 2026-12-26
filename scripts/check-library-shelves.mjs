@@ -7,8 +7,8 @@
 
      A. The build: the title, the search, the front, then an empty list;
         the ways in, each to a page that is there; Continue reading,
-        hidden; one shelf, its covers asked for before every other
-        picture, each with its size. The page of kinds counts every book
+        hidden; one shelf, its first three covers asked for before
+        every other picture, each with its size. The page of kinds counts every book
         once and lists the themed shelves; the page of lengths counts
         every book once; the pages of all books hold every book once,
         and page 1 is where the front's last way leads.
@@ -78,7 +78,7 @@ if (!SITE) {
   /* The first shelf's covers go before every other picture: asked for
      with others, they came last on a slow line (December 23, 2026). */
   const recAt = html.indexOf("library-rec-title"), recImgs = [...html.slice(recAt, html.indexOf("</section>", recAt)).matchAll(/<img[^>]*>/g)].map((m) => m[0]);
-  chk(recAt > 0 && recImgs.length >= 4 && recImgs.every((t) => /loading="?eager/.test(t) && /fetchpriority="?high/.test(t) && /width="?140/.test(t) && /height="?210/.test(t)), "A5 the shelf's covers are asked for at once and before every other, each with its size", `${recImgs.length}`);
+  chk(recAt > 0 && recImgs.length >= 4 && recImgs.every((t, i) => (i < 3 ? /loading="?eager/.test(t) && /fetchpriority="?high/.test(t) : /loading="?lazy/.test(t) && /fetchpriority="?low/.test(t)) && /width="?140/.test(t) && /height="?210/.test(t)), "A5 the three covers a phone shows are asked for at once and before every other, the rest after them, each with its size", `${recImgs.length}`);
   const rowsOf = (u) => [...readFileSync(`${SITE}${u}index.html`, "utf8").split("<main")[1].split("</main>")[0].matchAll(/<a href="?([^" >]+)"? class="?glist__row[\s\S]*?glist__value"?>([\d,]+)</g)].map((m) => [m[1], Number(m[2].replace(/,/g, ""))]);
   const list = JSON.parse(readFileSync(`${SITE}/data/library-list.json`, "utf8")).books;
   const kinds = rowsOf("/library/kinds/"), lengths = rowsOf("/library/lengths/");
@@ -441,7 +441,7 @@ try {
     await p.waitForFunction(() => [...document.querySelectorAll("#library-front img")].filter((i) => i.loading === "eager").every((i) => i.complete && i.naturalWidth), null, { timeout: 10000 }).catch(() => {});
     await p.waitForTimeout(400);
     const after = await at(), cls = await p.evaluate(() => window.__cls);
-    chk(n >= 4 && before === after && cls < 0.01, `I1 ${name}${begun ? ", with books begun" : ""}: ${n} covers held back keep their room, and nothing moves when they come`, `${cls.toFixed(4)} ${before === after ? "" : `${before} then ${after}`}`);
+    chk(n >= 3 && before === after && cls < 0.01, `I1 ${name}${begun ? ", with books begun" : ""}: ${n} covers held back keep their room, and nothing moves when they come`, `${cls.toFixed(4)} ${before === after ? "" : `${before} then ${after}`}`);
     await ctx.close();
   }
 
