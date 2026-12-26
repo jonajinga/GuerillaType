@@ -1,5 +1,7 @@
-/* /leagues/: the Weekly leagues page (src/leagues.njk; release 55,
-   plans/boards.md, "Release 55"). Built only with accounts.
+/* This week, on the Rating page (src/rating.njk; the weekly leagues of
+   release 55, plans/boards.md, "Release 55"; a part of Rating since
+   plans/competing.md, release 4). Loaded by pages/rating-boot.js when
+   the week is first shown. Built only with accounts.
 
    - Before you join, for everyone: what the leagues are (GET /leagues
      answers its numbers signed in or out), with Join weekly leagues

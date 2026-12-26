@@ -39,7 +39,8 @@
    every one of the project's own files except those two scopes, where
    the comparison and the gift link already stand by the owner's leave.
    A group may also list "exceptFiles", each with why; the gate stops if
-   one of those names a folder or a glob rather than a single file.
+   one of those names a folder or a glob rather than a single file. A built
+   file is named with _site/ before it.
 
    Usage: node scripts/check-public-clean.mjs [--repo-only | --site-only] [--all]
           npm run public-clean
@@ -216,7 +217,7 @@ if (BUILT) {
       const scopes = scopesOf(rel, supportSite, compareSite);
       scanText(`_site/${rel} (its path)`, rel, { thirdParty, binary: false, supportFile: allowFor(rel, supportSite, compareSite), scopes });
       if (COMPARE_LISTS.has(rel)) scanText(`_site/${rel}`, withoutCompareAddresses(readFileSync(abs, "utf8")), { thirdParty, binary: false, supportFile: allowFor(rel, supportSite, compareSite), scopes });
-      else scanFile(`_site/${rel}`, abs, thirdParty, allowFor(rel, supportSite, compareSite), scopes);
+      else scanFile(`_site/${rel}`, abs, thirdParty, allowFor(rel, supportSite, compareSite), scopes, `_site/${rel}`);
       siteFiles++;
     }
   } else {

@@ -441,6 +441,29 @@ html:not([data-signed-in]) .ev .mc-rows > [data-signed-in-only]:first-child + li
   [data-section-page="compete"]{--cf-head:calc(.8125rem * 1.2 + .4rem)}
 }
 
+/* On a phone the fullest state a person can have, a rating with its
+   season's line and a league, with every row of On now, ends above the
+   bar (check-play, F): the season's line stands beside the figure it
+   belongs to, Play and Race share a row, and rows and the gaps between
+   parts are a little closer. No type is smaller and no row is under 44 px. */
+@media (max-width:767.98px){
+  .cp-stand{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:var(--space-3);align-content:start}
+  [data-stand] > .cp-stand[hidden]{display:grid}
+  .cp-stand > *{grid-column:1 / -1}
+  .cp-stand > .cp-stand__row{grid-column:1}
+  .cp-stand > .cp-stand__chart{grid-column:2;grid-row:2;align-self:end;height:2.25rem;margin:0 .3rem .45rem 0}
+  [data-stand="line"] > .cp-stand{min-height:calc(3.9rem + var(--stand-figs) + 1.05 * clamp(2.75rem,2rem + 3vw,4rem))}
+  [data-section-page="compete"] > .cp-stand{margin-bottom:var(--space-3)}
+  .cf.mc--page{gap:var(--space-3)}
+  .cf .mc-first{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--space-3)}
+  .cf .mc-first > *{grid-column:1 / -1;min-width:0}
+  .cf .mc-first > .mc-lead{grid-column:1}
+  .cf .mc-first > .cf-race{grid-column:2;display:flex}
+  .cf .mc-first > .cf-race > li{display:flex;flex:1}
+  .cf .mc-first > .cf-race .mc-row{min-width:8.5rem;height:100%}
+  .cf .mc-row,.cf .cf-code,.cf .mc-all{min-height:48px}
+}
+
 /* Compete's page (partials/compete/front.njk): the menu's own parts, fewer
    of them. A row's value, the time a run has left, stands at its right as
    on Everything in Compete. */

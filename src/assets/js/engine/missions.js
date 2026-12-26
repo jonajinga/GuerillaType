@@ -105,6 +105,7 @@ export const GAMES = Object.freeze({
   fire: { name: "Keep the Fire", href: "/practice/keep-the-fire/" },
   starbystar: { name: "Star by Star", href: "/practice/star-by-star/" },
   worldbyworld: { name: "World by World", href: "/practice/world-by-world/" },
+  offtheearth: { name: "Off the Earth", href: "/practice/off-the-earth/" },
   crew: { name: "All Hands", href: "/practice/all-hands/" },
   comingtolight: { name: "Coming to Light", href: "/practice/coming-to-light/" },
 });
@@ -333,6 +334,7 @@ export const POOLS = {
     /* A run of All Hands is six minutes, so six of them. */
     [T("game", 6, { game: "crew" }), T("minutes", 240)],
     [T("game", 8, { game: "comingtolight" }), T("minutes", 400)],
+    [T("game", 5, { game: "offtheearth" }), T("runs", 100)],
   ],
   annual: [
     [T("days", 100), T("minutes", 1800), T("campaigns", 4)],

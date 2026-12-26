@@ -3,8 +3,8 @@
    page-marks.js, lib/page-has.js) say what the :has() rules they replaced
    said, in every state and after every way out of it.
 
-   A. No stylesheet hangs a :has() on html, body, main, or the practice page:
-      each is looked at again whenever anything is added anywhere.
+   A. No stylesheet hangs a :has() on html, body, main, the practice page, or
+      the arena of a game, where words come and go in play: each is looked at again whenever anything is added anywhere.
    B. The built pages carry what they have (data-page-has).
    C. In the browser, at 390 and 1440 px: every rule's old selector and its
       new one pick the same elements, asked at each step of these walks: a
@@ -63,11 +63,11 @@ const RULES = [
 console.log("\n## A. The stylesheets");
 {
   const found = [];
-  const walk = (d) => { for (const f of readdirSync(d, { withFileTypes: true })) { const p = join(d, f.name); if (f.isDirectory()) walk(p); else if (/\.css$/.test(f.name)) for (const m of readFileSync(p, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/(?:^|[\s,}(>+~])((?:html|body|:root|\.site-main|\.practice-page)(?:[.#[:][^\s,{>+~]*)*):has\(/g)) found.push(`${f.name}: ${m[0].trim()}`); } };
+  const walk = (d) => { for (const f of readdirSync(d, { withFileTypes: true })) { const p = join(d, f.name); if (f.isDirectory()) walk(p); else if (/\.css$/.test(f.name)) for (const m of readFileSync(p, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/(?:^|[\s,}(>+~])((?:html|body|:root|\.site-main|\.practice-page|\.gx-arena)(?:[.#[:][^\s,{>+~]*)*):has\(/g)) found.push(`${f.name}: ${m[0].trim()}`); } };
   walk(join(ROOT, "src/assets/css/partials"));
   /* The docs' panel, a page with no test. */
   const left = found.filter((x) => !x.startsWith("panel.css:"));
-  chk(!left.length, "no rule hangs a :has() on html, body, main, or the practice page (util/page-marks.js, lib/page-has.js)", left.join(" | "));
+  chk(!left.length, "no rule hangs a :has() on html, body, main, the practice page, or a game's arena (util/page-marks.js, lib/page-has.js)", left.join(" | "));
 }
 
 console.log("\n## B. What a page has");

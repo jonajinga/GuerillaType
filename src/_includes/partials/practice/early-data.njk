@@ -191,7 +191,7 @@
          passages of that length evenly. Then the work's outline and the
          part that holds the passage, which typing-shell.njk draws
          (window.__ttDialogue). */
-      var DS = 64, did = q.get("did") || "", dsel = (q.has("mode") ? q.get("dialogue") : saved.dl) || "medium", dpick = null;
+      var DS = 128, did = q.get("did") || "", dsel = (q.has("mode") ? q.get("dialogue") : saved.dl) || "medium", dpick = null;
       if (!/^(short|medium|long|any)$/.test(dsel)) dsel = "medium";
       var dshard = function (s) { var h = 2166136261; for (var k = 0; k < s.length; k++) { h ^= s.charCodeAt(k); h = Math.imul(h, 16777619); } return (h >>> 0) % DS; };
       var dtoks = function (w) {

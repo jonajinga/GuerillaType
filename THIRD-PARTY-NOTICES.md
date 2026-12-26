@@ -2687,7 +2687,7 @@ Every picture, by the key its files are named with:
 
 Added on 2026-12-26 for the walks on the Moon in World by World (the owner, December 24, 2026: the game may use NASA's own map of the Moon). The heights are the grids `ldem_16_uint.tif` and `ldem_64_uint.tif` of the CGI Moon Kit (https://science.nasa.gov/svs/cgi-moon-kit/, read 2026-12-26), made from the measures of the Lunar Orbiter Laser Altimeter. NASA's guidelines (https://www.nasa.gov/nasa-brand-center/images-and-media/) say its content is generally not subject to copyright in the United States, and the kit's page marks no part of the heights as another's. NASA does not endorse this site. The files are not kept here.
 
-`art/moon/make.mjs` paints the pictures from those heights. The light, the shadows, the tones, and the rays are the project's own work, CC0. The kit's photographic map was looked at to learn where the tones lie, and no part of it is used.
+`art/moon/make.mjs` paints the pictures from those heights, and `art/off-the-earth/grounds.mjs` the Moon's ground in Off the Earth (`src/assets/img/off-the-earth/`). The light, the shadows, the tones, and the rays are the project's own work, CC0. The kit's photographic map was looked at to learn where the tones lie, and no part of it is used.
 
 ## Myth pictures
 

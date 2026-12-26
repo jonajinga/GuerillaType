@@ -43,6 +43,8 @@ export function storyLine(line, leave) {
     },
     /* The story told, and another begun. */
     end(name, after) { tale.firstElementChild.textContent = name; tale.children[1].innerHTML = after; typed.hidden = true; tale.hidden = false; },
+    /* Every letter of the line done, and the next not yet begun. */
+    done() { for (const c of cells) c.className = c.dataset.gap ? "is-gap is-done" : "is-done"; },
     again() { typed.hidden = false; tale.hidden = true; drawn = -1; },
     remove() { line.classList.remove("gx-sbs-line"); line.removeAttribute("data-bad"); tale.remove(); typed.hidden = false; typed.innerHTML = ""; },
   };
