@@ -5,4 +5,4 @@ order: 9902
 title: "An armadillo, three stones, and one grain of quartz"
 labels: [lessons]
 ---
-- New: The Earth joins Subjects. Its first unit is Rocks: you follow one grain of quartz from granite to a river, to sandstone, and to striped gneiss, and learn how each kind of rock is made.
+- New: The Earth joins Subjects. The first is Rocks: you follow one grain of quartz from granite to a river, and on into new stone.
