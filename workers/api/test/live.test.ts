@@ -1831,6 +1831,45 @@ describe("a group race starts by itself", () => {
   });
 });
 
+/* Release tba (migration 0129): what a code is, for the page behind its link. */
+describe("what a code is", () => {
+  it("says a race, its maker and who is in it as a seat shows them, with no id; and the same nothing for a code that ended and one that never was", async () => {
+    const a = await signIn(), b = await signIn(), d = await signIn();
+    const g = await makeRoom(a, "group", 4);
+    const row = await env.DB.prepare("SELECT kind, maker_id, guest FROM play_codes WHERE code = ?").bind(g.code).first<any>();
+    expect(row).toEqual({ kind: "race", maker_id: a.u.id, guest: null });
+    await seated(g.code, a); await seated(g.code, b);
+    const got = await call("GET", `/codes/${g.code}`);
+    expect(got.status).toBe(200);
+    expect([got.body.kind, got.body.maker, got.body.state, got.body.cap, got.body.board]).toEqual(["race", a.u.handle, "lobby", 4, g.made.body.board]);
+    expect(got.body.seats.map((x: any) => x.handle)).toEqual([a.u.handle, b.u.handle]);
+    expect(Object.keys(got.body.seats[0]).sort()).toEqual(["away", "guest", "handle", "here", "pic", "rank"]);
+    expect(JSON.stringify(got.body)).not.toContain(a.u.id);
+    /* A person with a block either way sees neither the seat nor the maker's name. */
+    expect((await call("POST", `/blocks/${a.u.handle}`, { h: d.h })).status).toBeLessThan(300);
+    const blocked = await call("GET", `/codes/${g.code}`, { h: d.h });
+    expect([blocked.body.maker, blocked.body.seats.map((x: any) => x.handle)]).toEqual([null, [b.u.handle]]);
+    /* Never was, and badly formed: the same small answer. */
+    expect((await call("GET", "/codes/ZZZZ-ZZZ2")).body).toEqual({ kind: null });
+    expect((await call("GET", "/codes/not a code")).body).toEqual({ kind: null });
+    /* Started: nothing more is said of it. */
+    t += AUTO_GROUP_MS;
+    await runDurableObjectAlarm(room(g.code));
+    expect((await call("GET", `/codes/${g.code}`)).body).toEqual({ kind: null });
+  });
+
+  it("keeps a code one thing: no open duel takes a competition's code, and no competition an open duel's", async () => {
+    const a = await signIn();
+    const now = new Date().toISOString();
+    await env.DB.prepare("INSERT INTO play_codes (code, kind, maker_id, guest, created_at, ends_at) VALUES ('CMPT-2345', 'competition', ?, NULL, ?, ?)").bind(a.u.id, now, now).run();
+    await expect(env.DB.prepare("INSERT INTO open_duels (code, maker_id, board, seed, created_at, ends_at) VALUES ('CMPT-2345', ?, 'words-25', 1, ?, ?)").bind(a.u.id, now, now).run()).rejects.toThrow(/UNIQUE/);
+    const d = await makeRoom(a);
+    await expect(env.DB.prepare("INSERT INTO play_codes (code, kind, maker_id, guest, created_at, ends_at) VALUES (?, 'competition', ?, NULL, ?, ?)").bind(d.code, a.u.id, now, now).run()).rejects.toThrow(/UNIQUE/);
+    /* A competition's code has no answer here until its own module gives one. */
+    expect((await call("GET", "/codes/CMPT-2345")).body).toEqual({ kind: null });
+  });
+});
+
 describe("L5: watching", () => {
   /* Both done and replayed: the race is over and the results are out. */
   async function finishRace(x: Awaited<ReturnType<typeof startDuel>>) {
