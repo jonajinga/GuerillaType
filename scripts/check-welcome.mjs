@@ -97,7 +97,8 @@
       390, 768, and 1440 px, and each link is 44 px tall; the shelf and the
       games are each one row that shows the edge of a fourth on a phone, and
       two rows of six from 768, but that the games
-      are three of four until 1024. Everything is two to a row on a
+      are three rows of four until 1024 and the first eight, two rows of
+      four, from there. Everything is two to a row on a
       phone, at most a screen and a half tall, and four to a row from 768. The
       space between each two parts, and before the camp, is one measure.
    AK. Nothing of the lower page shows on the first screen, and the camp is
@@ -1394,14 +1395,14 @@ if (ONLY.has("AJ")) {
         const words = t.getBoundingClientRect();
         if (c.textOverflow === "ellipsis" || (c.display !== "inline" && e.scrollWidth > e.clientWidth + 1) || words.right > r.right + 1 || words.bottom > r.bottom + 1 || (!inRow(e) && (r.left < 0 || r.right > innerWidth + 0.5))) cut.push(e.textContent.trim().slice(0, 30));
       }
-      const shelf = (row) => { const L = [...row.querySelectorAll("a")].map((a) => a.getBoundingClientRect()), next = L.find((r) => r.right > innerWidth); return { rows: new Set(L.map((r) => Math.round(r.top))).size, scrolls: row.scrollWidth > row.clientWidth + 1, whole: L.filter((r) => r.right <= innerWidth).length, edge: next ? Math.round(innerWidth - next.left) : 0 }; };
+      const shelf = (row) => { const L = [...row.querySelectorAll("a")].filter((a) => a.getClientRects().length).map((a) => a.getBoundingClientRect()), next = L.find((r) => r.right > innerWidth); return { rows: new Set(L.map((r) => Math.round(r.top))).size, first: L.filter((r) => Math.abs(r.top - L[0].top) < 2).length, scrolls: row.scrollWidth > row.clientWidth + 1, whole: L.filter((r) => r.right <= innerWidth).length, edge: next ? Math.round(innerWidth - next.left) : 0 }; };
       const at = (q) => document.querySelector(q).getBoundingClientRect(), S = [...document.querySelectorAll(".welcome-below > section")].map((e) => e.getBoundingClientRect()), P = [...document.querySelectorAll(".welcome-places li")].map((e) => e.getBoundingClientRect());
       return { cut, wide: document.documentElement.scrollWidth - innerWidth, books: shelf(document.querySelector(BOOKS)), games: shelf(document.querySelector(".welcome-games")), tall: Math.round(S[2].height), across: P.filter((r) => Math.abs(r.top - P[0].top) < 2).length,
         gaps: [S[0].top - at(".welcome-first > :nth-last-child(1 of :not(script))").bottom, S[1].top - S[0].bottom, S[2].top - S[1].bottom, at(".site-footer").top - S[2].bottom].map(Math.round),
-        small: [...document.querySelectorAll(".welcome-grown a, .welcome-below a")].filter((a) => a.getBoundingClientRect().height < 44).length };
+        small: [...document.querySelectorAll(".welcome-grown a, .welcome-below a")].filter((a) => a.getClientRects().length && a.getBoundingClientRect().height < 44).length };
     }, BOOKS);
     chk(!s.cut.length && s.wide <= 0 && !s.small, `${width} px: no word is cut, nothing runs wide, and every link is 44 px tall`, `${s.cut.join("; ")} ${s.wide} ${s.small}`);
-    for (const [what, r, rows] of [["the shelf", s.books, 2], ["the games", s.games, width < 1024 ? 3 : 2]]) chk(phone ? r.rows === 1 && r.scrolls && r.whole === 3 && r.edge >= 16 && r.edge <= 80 : r.rows === rows && !r.scrolls && !r.edge, `${width} px: ${what}: ${phone ? "one row, three whole and the edge of a fourth" : `${rows} rows of ${12 / rows}`}`, JSON.stringify(r));
+    for (const [what, r, rows, across] of [["the shelf", s.books, 2, 6], ["the games", s.games, width < 1024 ? 3 : 2, 4]]) chk(phone ? r.rows === 1 && r.scrolls && r.whole === 3 && r.edge >= 16 && r.edge <= 80 : r.rows === rows && r.first === across && !r.scrolls && !r.edge, `${width} px: ${what}: ${phone ? "one row, three whole and the edge of a fourth" : `${rows} rows of ${across}`}`, JSON.stringify(r));
     chk(s.across === (phone ? 2 : 4) && (width !== 390 || s.tall <= 844 * 1.5), `${width} px: Everything is ${phone ? "two" : "four"} to a row${width === 390 ? ", and at most a screen and a half tall" : ""}`, `${s.across}, ${s.tall} px, ${(s.tall / 844).toFixed(2)} of a phone's screen`);
     /* Without accounts the first screen is a line shorter and keeps 32 px more. */
     chk(s.gaps.slice(1).every((g) => g === s.gaps[1]) && s.gaps[0] === s.gaps[1] + (ACCOUNTS ? 0 : 32), `${width} px: one measure is between the parts, and before the camp`, s.gaps.join(", "));

@@ -203,7 +203,10 @@ button.welcome-door{width:100%;min-width:0;margin:0;padding:0;border:0;backgroun
    (pages/games-loops.js). None is laid out, so none is asked for, until the
    row is near (src/welcome.njk). */
 @media (max-width:767.98px){:root .welcome-games{grid-template-columns:none}}
-@media (min-width:768px) and (max-width:1023.98px){.welcome-games{grid-template-columns:repeat(4, minmax(0, 1fr))}}
+/* Four games across from 768 px. From 1024 there are two rows, the first
+   eight, so that the words in a picture can be read. */
+@media (min-width:768px){.welcome-games{grid-template-columns:repeat(4, minmax(0, 1fr))}}
+@media (min-width:1024px){.welcome-games li:nth-child(n+9){display:none}}
 .welcome-games .game-tile__pic{position:relative;display:block;aspect-ratio:1;margin-bottom:var(--space-2);overflow:hidden;border-radius:4px;background:var(--bg-1);box-shadow:0 0 0 1px var(--sep),0 3px 0 var(--sep)}
 @media (min-width:600px){.welcome-games .game-tile__pic{aspect-ratio:8/5}}
 .welcome-games .game-tile__pic :is(img,video){position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;margin:0;border-radius:0;object-fit:cover}
