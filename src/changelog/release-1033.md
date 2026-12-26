@@ -1,7 +1,7 @@
 ---
 release: 1033
 date: 2026-12-26
-order: 1074
+order: 1075
 accounts: true
 title: "A competition in one press"
 labels: [compete]

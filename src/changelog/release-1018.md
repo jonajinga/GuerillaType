@@ -1,7 +1,7 @@
 ---
 release: 1018
 date: 2026-12-26
-order: 1059
+order: 1060
 title: "A badge for every achievement"
 labels: [stats, profiles]
 ---

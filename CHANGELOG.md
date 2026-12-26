@@ -308,6 +308,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - `child-start` counts Today's six picks without the daily picture, which stands beside them since release 938.
 - plans/library-growth.md says what a book's page from a function would cost, corrects two points of the older design, and recommends raising the limit of files sent instead.
 
+## Release 1008a: a page that uses a key keeps it (2026-12-26)
+
+- With accounts, a plain P goes to Play (release 991). Two pages hear their keys on the window, after the shortcut has had them, so a P in a lesson of First keys, or in a race of two, took the person to Play. A one-key shortcut now waits until every listener has had the key, and gives way to a page that used it (src/assets/js/shortcuts.js).
+- Gate: `play`, two new lines under D.
+
 ## Release 1008: Subjects, two to a row (2026-12-26)
 
 - The page of subjects (/courses/) grew with every subject. From 1024 pixels up, two folded cards now share a row, in the order they are read, and an open one spans both columns with its units under it (src/courses.njk, partials/pages/course.css). The markup's order, and so the Tab key's and a screen reader's, is as it was. A phone and a tablet held upright keep one card to a row.

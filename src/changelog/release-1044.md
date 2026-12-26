@@ -1,7 +1,7 @@
 ---
 release: 1044
 date: 2026-12-26
-order: 1085
+order: 1086
 title: "Subjects opens at once"
 labels: [lessons]
 ---
