@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 1076: the letters come back after an apostrophe (2026-12-26)
+
+- On the site's keyboard an apostrophe is on the 123 page, and the page stayed up, so "don't" took 123, the apostrophe, ABC, and t. The letters now come back by themselves after an apostrophe, and after a space, on any page but the letters (`engine/touch-keys.js`). It is always so and reads nothing of the text ahead, as decided by the coordinating session.
+- A text of figures alone (Number pad, the digits of pi) starts on the figures and stays there, spaces and all. While 123 is held, the page lasts as long as the finger, as before.
+- Found by the check of the Ukrainian words, a few of which have an apostrophe.
+- Gate: `touch-keyboard`, section A.
+
 ## Release 1075: a friend's own body in a Boss raid (2026-12-26)
 
 - In a raid every seat but the player's own turned to face us in the plain body of its kind (release 1036), because a room carried no body. The room now tells each page how every seat looks (release 1055's look message), and the page's `seatArt` gives a seat's `worn` and `body`. `figureFor` in `games/bout/battle.js` takes both: a friend's seat stands in the body they chose, wearing what their picture wears. A seat the game plays, a guest, and a person who chose no body stand in the plain body of their kind, as before.
