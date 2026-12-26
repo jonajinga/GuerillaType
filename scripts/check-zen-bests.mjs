@@ -107,7 +107,7 @@ console.log("\nB. filled once from the zen runs kept");
   chk(/function backfillZenBests\(\)/.test(st) && /backfillZenBests\(\);/.test(st) && /raw\.includes\('"mode":"zen"'\)/.test(st),
     "storage.js fills them at load, and only reads a browser that has a zen run");
   const rec = read("src/assets/js/engine/session-recorder.js");
-  chk(/ensureZenBests\(p\);\s*p\.sessions = p\.sessions \|\| \[\];\s*p\.sessions\.unshift\(entry\)/.test(rec) && /if \(entry\.mode === "zen"\) meta\.zenBests = applyZenRun\(p\.zenBests, entry\)/.test(rec),
+  chk(/ensureZenBests\(p\);\s*p\.sessions = p\.sessions \|\| \[\];\s*[\s\S]{0,260}?p\.sessions\.splice\([^\n]*, 0, entry\)/.test(rec) && /if \(entry\.mode === "zen"\) meta\.zenBests = applyZenRun\(p\.zenBests, entry\)/.test(rec),
     "the recorder fills them before a run joins the list, then weighs the run");
   const prof = read("src/assets/js/profiles.js");
   chk(/delete out\.zenBests; ensureZenBests\(out\);/.test(prof), "an imported backup without them takes them from its runs");

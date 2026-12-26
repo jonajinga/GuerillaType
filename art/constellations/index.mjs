@@ -15,7 +15,7 @@
    ORDER is the order the game offers them in. A new one goes at the end, and
    into the day's deck (constellations-day.js). */
 import { readFileSync, writeFileSync } from "node:fs";
-const ORDER = ["Ori", "UMa", "Leo", "Cru", "Sco", "Lyr", "Cyg", "Del", "CMa", "Tau", "And", "Per", "Cas", "Peg", "Gem", "Aql", "CrB", "Ari", "Sgr", "Cen", "Boo", "Vir", "Her", "Aur", "Dra", "UMi", "Cep", "Cet", "Aqr", "Car"];
+const ORDER = ["Ori", "UMa", "Leo", "Cru", "Sco", "Lyr", "Cyg", "Del", "CMa", "Tau", "And", "Per", "Cas", "Peg", "Gem", "Aql", "CrB", "Ari", "Sgr", "Cen", "Boo", "Vir", "Her", "Aur", "Dra", "UMi", "Cep", "Cet", "Aqr", "Car", "Psc", "Cnc", "Cap", "Lib", "Oph", "Ser", "CMi", "Com", "Tri", "Crv"];
 const GAMES = new URL("../../src/assets/js/games/", import.meta.url), file = (con) => `figures/${con.toLowerCase()}.js`;
 const stories = []; for (const con of ORDER) { const { story, draw } = await import(new URL(file(con), GAMES)); if (story.con !== con || typeof draw !== "function") throw new Error(`${file(con)} is not the figure ${con}`); stories.push(story); }
 

@@ -124,7 +124,12 @@
       "name": "keyboard and switch makers",
       "why": "The repository names no business, and a partner's name is served by the account service and never written here (CLAUDE.md, Partner keyboards). Only the phrases that can mean nothing but a maker: a cherry tree in a book is not one.",
       "scope": "own",
-      "terms": ["cherry mx", "cherry kc", "cherry board*", "cherry switch*"]
+      "terms": [
+        "cherry mx",
+        "cherry kc",
+        "cherry board*",
+        "cherry switch*"
+      ]
     },
     {
       "name": "money",
@@ -186,6 +191,63 @@
         "published under the mit license",
         "released before october 6, 2026",
         "released before 6 october 2026"
+      ]
+    },
+    {
+      "name": "people of the public record",
+      "why": "The owner, December 24, 2026: Off the Earth may name people of the public record, in its own files alone (CLAUDE.md, docs/rules.md, plans/off-the-earth.md). In any other file one of these names fails. Three that the site's facts name are not on the list.",
+      "scope": "own",
+      "exceptFiles": [
+        {
+          "path": "src/assets/js/games/off-the-earth/first.js",
+          "why": "the first chapter's story, and its scenes"
+        },
+        {
+          "path": "art/off-the-earth/sources.json",
+          "why": "where each line and each name was read"
+        },
+        {
+          "path": "_site/assets/js/games/off-the-earth/first.js",
+          "why": "the same story, in the built site"
+        },
+        {
+          "path": "_site/guide/off-the-earth/index.html",
+          "why": "the guide's part about the game: who is named, and the page of each"
+        },
+        {
+          "path": "_site/guide/off-the-earth/index.md",
+          "why": "the same part, as text"
+        },
+        {
+          "path": "_site/guide/all/index.html",
+          "why": "the whole guide on one page"
+        },
+        {
+          "path": "_site/guide/all/index.md",
+          "why": "the same page, as text"
+        }
+      ],
+      "hashed": [
+        "4.7|--|a20e|3ae137bf6e6ca145b4eb85b4e7493b1bf0a196c7eeafa510b74fec3a58c102fe",
+        "4.7|--|c1f6|750e78d505b4f35fe98b4ec4a1b312e473161b4f5b4daf2bc1cf22f14cfd6590",
+        "9.10|--|d374|fd9c5146a800049ef6528bb5113e9f620cc37bc7f84100643b3f9515ccb051af",
+        "6.6|--|aaab|e21d9c9006c94e1fef79b9ea2e4e8b562616126e7b3f8ec1a4b85d546b1a75bb",
+        "2.5|--|0cce|d5b545bcc5323b9fb78d5858066eb099161d1a38995e20ec5dcba629554ed886",
+        "5.5|--|a431|c1d0946e6a517b25e09cdf8ed8a13951daa3aa8bce71df9faf266529528833c8",
+        "7.6|--|75aa|6f0c7060b3d2e65951400dfbc77f08ef3f75e0fc19a83f29c0a7598df4cba01c",
+        "8.10|--|fe20|9e5a3030350b892b9cf33a9b969a49eeaeb50f9e6c822ea980845b05a78e65dd",
+        "8.7|--|c5f7|f7e74ddc35422e05393b0a7bf1c15615ebcf8ce56648324aa5bd7ae8f7b741fe",
+        "6.3|--|2b7d|a8bc1ca26acec8e74f6fa3b8abf5847620f080877e4ba41cc0864c6179d47adb",
+        "7.7|--|47b7|7419382f71a1dc6b5d57485c10379d3e3297b404b4467f2714bac4578a20f640",
+        "6.7|--|e9fc|894958677844f8219ab45b043d85df541bf07eac308616f354a41003e10644b9",
+        "5.7|--|4576|53447a22c4f2ca14384923a54e36f2a9392c7dce2e0f061cd506fb39bbbae681",
+        "8.7|--|46bb|0ab6241520bb181d4c62dc3e06e21b790d79ecb121c9ff479f323a1fe5f528e8",
+        "7.8|--|0bb9|f75750651e96da961bf613e47c4ebb4cb28a7ff2c2878a5489ba74f8187decbb",
+        "7.5|--|1b37|fe73d52dc3e40cd30383ace3e87f5d475cb7404c355637c74af58b6b802271be",
+        "6.8|--|f1de|f133d1423117a977d28eb8d938df7f9941b19c89a429f699b98a56cb037659d6",
+        "8.7|--|46bb|4138f09d2787a8ad627b6d413e28282353619e5df8118d1c4a1ea2c6e6ffd21a",
+        "7|--|355a|c672e141f10ac3e874ff70ee3f33016740f9776e6b53df60aae2570bb54dd1a0",
+        "9|--|07da|dba23ef6909e1d7d4b8907ea6d06700fc832b494c82232f853fa2c7df3b7eb5d"
       ]
     }
   ],

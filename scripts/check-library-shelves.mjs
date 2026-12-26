@@ -7,8 +7,8 @@
 
      A. The build: the title, the search, the front, then an empty list;
         the ways in, each to a page that is there; Continue reading,
-        hidden; one shelf, its covers asked for before every other
-        picture, each with its size. The page of kinds counts every book
+        hidden; one shelf, its first three covers asked for before
+        every other picture, each with its size. The page of kinds counts every book
         once and lists the themed shelves; the page of lengths counts
         every book once; the pages of all books hold every book once,
         and page 1 is where the front's last way leads.
@@ -73,12 +73,12 @@ if (!SITE) {
   chk(/<section[^>]*id="?library-reading"?[^>]*\bhidden/.test(html) || /<section[^>]*\bhidden[^>]*id="?library-reading/.test(html), "A2 Continue reading is in the page, hidden until this browser has a book to continue");
   const front = html.slice(iFront, iList);
   const ways = [...front.slice(front.indexOf("lib-ways")).split("</nav>")[0].matchAll(/<a[^>]*href="?([^" >]+)[\s\S]*?glist__label"?>([^<]+)/g)].map((m) => [m[2], m[1]]);
-  chk(JSON.stringify(ways.map((w) => w[0])) === JSON.stringify(["Kind", "Author", "Length", "All books"]) && ways.every(([, h]) => existsSync(`${SITE}${h}index.html`)), "A3 the ways in, each a page that is there", JSON.stringify(ways));
+  chk(JSON.stringify(ways.map((w) => w[0])) === JSON.stringify(["Kind", "Author", "Translated from", "Length", "All books"]) && ways.every(([, h]) => existsSync(`${SITE}${h}index.html`)), "A3 the ways in, each a page that is there", JSON.stringify(ways));
   chk(!/library-shelf-|lib-item__title/.test(front) && !/lc-row/.test(html.slice(iList).split("</ul>")[0]) && !/library-list\.json/.test(html), "A4 no themed shelf and no book's row on the front, and the page asks for no list by itself");
   /* The first shelf's covers go before every other picture: asked for
      with others, they came last on a slow line (December 23, 2026). */
   const recAt = html.indexOf("library-rec-title"), recImgs = [...html.slice(recAt, html.indexOf("</section>", recAt)).matchAll(/<img[^>]*>/g)].map((m) => m[0]);
-  chk(recAt > 0 && recImgs.length >= 4 && recImgs.every((t) => /loading="?eager/.test(t) && /fetchpriority="?high/.test(t) && /width="?140/.test(t) && /height="?210/.test(t)), "A5 the shelf's covers are asked for at once and before every other, each with its size", `${recImgs.length}`);
+  chk(recAt > 0 && recImgs.length >= 4 && recImgs.every((t, i) => (i < 3 ? /loading="?eager/.test(t) && /fetchpriority="?high/.test(t) : /loading="?lazy/.test(t) && /fetchpriority="?low/.test(t)) && /width="?140/.test(t) && /height="?210/.test(t)), "A5 the three covers a phone shows are asked for at once and before every other, the rest after them, each with its size", `${recImgs.length}`);
   const rowsOf = (u) => [...readFileSync(`${SITE}${u}index.html`, "utf8").split("<main")[1].split("</main>")[0].matchAll(/<a href="?([^" >]+)"? class="?glist__row[\s\S]*?glist__value"?>([\d,]+)</g)].map((m) => [m[1], Number(m[2].replace(/,/g, ""))]);
   const list = JSON.parse(readFileSync(`${SITE}/data/library-list.json`, "utf8")).books;
   const kinds = rowsOf("/library/kinds/"), lengths = rowsOf("/library/lengths/");
@@ -86,6 +86,13 @@ if (!SITE) {
   const sum = (rows) => rows.filter(([h]) => h.startsWith("/library/?")).reduce((n, [, c]) => n + c, 0);
   chk(sum(kinds) === list.length && lsh.shelves.length >= 4 && lsh.shelves.every((x) => kinds.some(([h]) => h === x.href) && existsSync(`${SITE}${x.href}index.html`)), `A6 the page of kinds counts every book once, and lists the ${lsh.shelves.length} themed shelves`, `${sum(kinds)} of ${list.length}`);
   chk(sum(lengths) === list.length && lengths.length === 4, "A7 the page of lengths counts every book once", `${sum(lengths)} of ${list.length}`);
+  /* The languages: each book's own source says each, in words kept beside
+     it. A few names stand for others the sources use. */
+  const said = JSON.parse(readFileSync("src/_data/bookLanguages.json", "utf8"));
+  const ALSO = { "Old English": "Anglo-Saxon", Icelandic: "Old Norse", Norwegian: "Norse|Norske", Romanian: "Roumanian", Gujarati: "Gujurati" };
+  const slugs = new Set(list.map((b) => b[0])), unsaid = Object.entries(said).filter(([s, v]) => !slugs.has(s) || !v.where || !v.from.length || !v.from.every((l) => new RegExp(`${l}|${ALSO[l] || l}`, "i").test(v.says))).map(([s]) => s);
+  const langs = rowsOf("/library/translated/");
+  chk(unsaid.length === 0 && langs.length === new Set(Object.values(said).flatMap((v) => v.from)).size && langs.reduce((n, [, c]) => n + c, 0) === Object.values(said).reduce((n, v) => n + v.from.length, 0), `A9 the page of translations: ${Object.keys(said).length} books from ${langs.length} languages, each named in the words kept beside it`, unsaid.slice(0, 12).join(" "));
   const pages = Array.from({ length: Math.ceil(list.length / 100) }, (_, i) => `${SITE}/library/page/${i + 1}/index.html`);
   const held = pages.flatMap((f) => (existsSync(f) ? [...readFileSync(f, "utf8").matchAll(/library-row"? data-id="?([a-z0-9-]+)/g)].map((m) => m[1]) : []));
   chk(held.length === list.length && list.every((b, i) => held[i] === b[0]) && !/library-front/.test(readFileSync(pages[0], "utf8")), "A8 the pages of all books hold every book once, in the list's order, from page 1", `${held.length} of ${list.length} on ${pages.length} pages`);
@@ -434,7 +441,7 @@ try {
     await p.waitForFunction(() => [...document.querySelectorAll("#library-front img")].filter((i) => i.loading === "eager").every((i) => i.complete && i.naturalWidth), null, { timeout: 10000 }).catch(() => {});
     await p.waitForTimeout(400);
     const after = await at(), cls = await p.evaluate(() => window.__cls);
-    chk(n >= 4 && before === after && cls < 0.01, `I1 ${name}${begun ? ", with books begun" : ""}: ${n} covers held back keep their room, and nothing moves when they come`, `${cls.toFixed(4)} ${before === after ? "" : `${before} then ${after}`}`);
+    chk(n >= 3 && before === after && cls < 0.01, `I1 ${name}${begun ? ", with books begun" : ""}: ${n} covers held back keep their room, and nothing moves when they come`, `${cls.toFixed(4)} ${before === after ? "" : `${before} then ${after}`}`);
     await ctx.close();
   }
 

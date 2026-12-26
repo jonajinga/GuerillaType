@@ -194,7 +194,7 @@ export const css = `${S}{${vars(LIGHT)};--ie-ink0:#1B1A2A;--ie-white:#FBFAF7;--i
 ${S}{display:block;width:100%;height:100%;background:${v("page")}}
 ${S} text{font-family:ui-sans-serif,system-ui,sans-serif;font-weight:700}
 ${S}.is-still *{transition:none!important;animation:none!important}
-${S} g[class]{transition:opacity .4s}${S} .ie-right{transition:transform 1.6s ease-in-out}
+${S} g[class]{transition:opacity .4s}${S} g.ie-right{transition:transform 1.6s ease-in-out}
 :is(${all.map((n) => `.ie-${n}`).join()},.ie-more,.ie-apple,.ie-compass,${LIT.map((n) => `.ie-l${n}`).join()},.ie-f1,.ie-f2,.ie-f3,.ie-f4,${Object.keys(NAMES).map((n) => `.ie-n${n}`).join()}){opacity:0}
 ${all.map((n) => on("view", [n], `.ie-${n}`, SHOW)).join("")}${on("step", [1], ".ie-more", SHOW)}${on("step", [1], ".ie-less", HIDE)}
 ${LIT.map((n) => `${S}${sel("view", "big")}${sel("lit", n)} :is(.ie-l${n},.ie-n${n}){${SHOW}}`).join("")}${on("lit", ["crust"], ".ie-apple", SHOW)}${on("lit", ["outer"], ".ie-compass", SHOW)}${Object.entries(ON).map(([n, [a, b]]) => on(a, [b], `.ie-n${n}`, SHOW)).join("")}

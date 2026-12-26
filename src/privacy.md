@@ -72,6 +72,7 @@ All of it:
 - In a camp, a class, or a family, for each profile, whether your week or your summary is still to be sent and when it last went (`tt:owed`).{% endif %}
 {%- if site.accounts.enabled %}
 - In each profile, whether it speaks for your account (see [Which profile speaks for you](#speaks)). Signed in, until that is settled, the profile that was open when you signed in, and what your runs earned or posted, so it can be sent once it is.{% endif %}
+- A run that ended while you were offline, with its keys, until it is counted (`tt:held-runs`).
 - The Wikipedia articles you opened, so you can read and type them offline (see [Wikipedia articles](#wikipedia-articles)).
 
 This is in your browser's `localStorage` under keys prefixed `tt:`. Open dev tools → Application → Local Storage to see it. Clearing browser storage clears it.
@@ -85,6 +86,56 @@ This is in your browser's `localStorage` under keys prefixed `tt:`. Open dev too
 **Highlights and notes.** The passages you highlight and the notes you write are kept in this browser's IndexedDB storage, in a database named `gt-highlights`, one set per profile. {% if site.accounts.enabled %}Signed in, they also go to your own account with the rest of the profile, so your other devices have them, apart from those on a text of yours kept on this device only. {% endif %}Nobody else can see them. They are never in a share link, a link preview{% if site.umami.enabled %}, a public profile or the analytics{% else %} or a public profile{% endif %}. They are in the backup file Export JSON saves, and deleting the profile, or Delete everything, deletes them.
 
 {% if site.accounts.enabled %}Signed in, a copy of each profile is kept in your account too, so that another device you sign in on can have it, unless you keep that profile on this device only, under You → Account. So are your word lists, the keys that delete your short links and update or withdraw your progress links, the keystroke replay of each personal best, and your texts, up to {{ textCaps.text }} characters each and {{ textCaps.account }} in all. A text past that stays on this device, and Your texts marks it On this device only. Three things never go: the keystroke replays of other runs, the words you mistype in a text of your own, and your background picture. They stay on the device they were made on. So do Recent, the last five things you started, and a pin of one of your own texts.{% endif %}
+
+</details>
+
+## {% if site.umami.enabled %}Aggregate analytics{% else %}Analytics{% endif %}
+
+{% if site.umami.enabled %}
+<details class="article-more"><summary>What is counted, and what is not</summary>
+
+This site runs **[Umami](https://umami.is/)**, a privacy-friendly, cookieless aggregate analytics platform.
+
+**What Umami records:**
+
+- The address of the page, without its query and without the part after `#`. The tracker is loaded with `data-exclude-search` and `data-exclude-hash`, so `/practice/?book=custom:c_9f3a1b` is recorded as `/practice/`.
+- Referrer URL (where you came from).
+- Browser and operating system (for example, "Chrome on macOS").
+- Screen size bucket.
+- Country (derived from IP, then IP discarded).
+- Event names and structural properties: which modes are picked, when runs start and finish, which library books are opened, which settings get toggled. Never a Wikipedia search or the name of an article: a run of one is counted as "wikipedia". None of these include user-typed text, the actual quote / paragraph content, or any string the user input. That still holds for a shared result, and the share page goes further: it loads no analytics at all, so nothing on it is counted or reported.
+- What each finished run was and how it went: its mode, word list, keyboard layout and length, how many characters you typed and whether you ended it early, and your speed and accuracy as whole numbers. The same run also goes as brackets: your speed (such as 40 to 50 wpm), your accuracy (such as 94 to 95%), each finger's accuracy, and how many runs you have done in all (such as 25 to 50). A lesson or a challenge also says whether you passed it, a fast or perfect run says so, and a game round sends its score.
+
+**What Umami does NOT record:**
+
+- Cookies (none: Umami uses anonymous hash-based session keys).
+- IP address (discarded after country lookup).
+- Name, email, account, or any persistent identifier.
+- Cross-site tracking. Nothing follows you off this domain.
+- The background sound: which one you choose, or whether you play one at all.
+- Keystroke content. For public texts only, a finished run reports its single most-missed character and word, so the community stats can show which keys are hardest. For your own texts, nothing about the content is sent.
+
+Umami can be turned off for your device in Settings, under Privacy: with Count my visits off, the page does not load it at all, and a page that was already open stops sending at once. It can also be blocked by any privacy extension or by adding `umami.is` to a host blocklist; neither affects the typing experience.
+
+{% else %}
+This copy of the site runs no analytics. It counts no visits and reports nothing about them to anyone.
+
+<details class="article-more"><summary>Other requests</summary>
+
+{% endif %}
+**A typing font.** The fonts the site starts with come from the site itself. Some of the other typing fonts in Settings, under Look, and the fonts for Arabic and Hebrew letters and for letters the font you chose does not have, come from a font service, Bunny Fonts, at `fonts.bunny.net`. Your browser asks that service only on a page that needs one of those fonts, and the service then sees your address and which font was asked for.
+
+{% if bgSounds.hosted.length %}**Music on a station.** Some of the stations' music comes from this site's own data host, `{{ site.data.origin | replace("https://", "") }}`, and only while you play a station. The request says which piece, as any download does. It carries no name, no account, and nothing you typed, and this site does not count or keep which pieces you hear.
+
+{% endif %}**A background picture from an address.** Settings can put a picture from another site behind the page, if you give its address. Your browser then loads it from that site on every page, so that site sees your IP address and when you visit, as with any picture on the web. It is off unless you choose it, the picture is asked for with no referrer, and this site never sees it.
+
+{% if support.on %}<p data-help-skip>{{ support.words.PRIVACY }}</p>{% endif %}
+
+{% if held.modifiers %}**Words said aloud.** The Hear each word and Listen only modifiers use only your device's own voices, so the words of a test are not sent anywhere to be spoken.{% endif %}
+
+**Dictation.** Dictation uses only the voices your browser lists as your device's own, so a quote, a list of words or one of your texts is not sent anywhere to be spoken.
+
+{% if site.umami.enabled %}Umami is the only analytics this site runs.{% endif %}
 
 </details>
 
@@ -112,7 +163,7 @@ When you search Wikipedia here, open today's featured article or open an article
 
 <details class="article-more"><summary>What a link carries</summary>
 
-{% if site.accounts.enabled %}Signed out, pressing Share, making a progress link and being in a class or a family are the only ways anything about your typing leaves this device, apart from {% if site.umami.enabled %}the analytics below, which Count my visits turns off, and {% endif %}the anonymous requests for the [site totals](#site-totals), a ranked board's spread of speeds, a quote's board, today's daily board and the weekly hour's text, which carry nothing you typed but, for a timed or word test, one word of the site's own list. Signed in, sync is the other way, and it goes only to your own account. The inbox's Tell, a duel, and a camp race send a run only when you use them (see The inbox, under If you sign in), and your friends see a personal best, a book finished or an achievement unless you turn off Share with friends (see The friends feed), and a rival sees your speed this week and whether you typed today unless you turn off Find me a rival (see A rival).{% else %}Pressing Share is the only way anything about your typing leaves this device{% if site.umami.enabled %}, apart from the analytics below, which Count my visits, in Settings under Privacy, turns off{% endif %}.{% endif %} Nothing is shared until you press it, and what gets built is a link.
+{% if site.accounts.enabled %}Signed out, pressing Share, making a progress link and being in a class or a family are the only ways anything about your typing leaves this device, apart from {% if site.umami.enabled %}the analytics, which Count my visits turns off, and {% endif %}the anonymous requests for the [site totals](#site-totals), a ranked board's spread of speeds, a quote's board, today's daily board and the weekly hour's text, which carry nothing you typed but, for a timed or word test, one word of the site's own list. Signed in, sync is the other way, and it goes only to your own account. The inbox's Tell, a duel, and a camp race send a run only when you use them (see The inbox, under If you sign in), and your friends see a personal best, a book finished or an achievement unless you turn off Share with friends (see The friends feed), and a rival sees your speed this week and whether you typed today unless you turn off Find me a rival (see A rival).{% else %}Pressing Share is the only way anything about your typing leaves this device{% if site.umami.enabled %}, apart from the analytics, which Count my visits, in Settings under Privacy, turns off{% endif %}.{% endif %} Nothing is shared until you press it, and what gets built is a link.
 
 **What the link carries where a server can see it.** Numbers: wpm, raw wpm, accuracy, consistency, duration, and character counts, and for a words test how many words it had. Then the mode, the word list, the keyboard layout, whether the run was a personal best, whether a challenge was cleared, the date, your picture unless you chose No picture, {% if site.accounts.enabled %}your codename and rank when you share signed in, {% endif %}a version number for the link format, and a public content id saying which quote, book page, poem, idiom, parable, lesson, challenge or drill you typed, or for a Wikipedia article its number, the version and the page of it.{% if site.accounts.enabled %}{% endif %} That is everything the site puts before the `#`. It never carries the text you typed, the title of one of your texts, or your keystrokes.
 
@@ -169,56 +220,6 @@ When you search Wikipedia here, open today's featured article or open an article
 **The board.** I may publish an idea, a problem or a request for something to type in [Feedback](/board/) as a post: a title and a summary in my words, or in yours if you ticked the box that allows it, with its status, its labels, my response and my updates. A post never shows who sent the message, and a message about security or privacy is never published. Your thread shows the post. A post in your words goes when you delete the message; one in my words stays. I may also count your message on a post that asks for the same thing: the post then shows how many messages asked for it, from 1, never whose. The board's pages and the [roadmap](/roadmap/) ask this site's service for the latest posts without a cookie.{% if site.accounts.enabled %} Signed in, a vote or a follow on a post is kept with your account, and goes when you take it back or delete the account. The board shows only how many voted and how many follow, never who. A post you follow tells your inbox when it changes, while Posts you follow is on there; one your message asked for while you were signed in always does. At the top of the board, one vote at a time asks a question of mine with fixed answers, and the board asks for it without a cookie. Voting keeps two things apart: a mark that your account voted, and a count for each answer, with nothing joining the two, so nothing kept says how you voted. That is also why a vote cannot be changed or taken back, and why your answer stays in its count when you delete your account. A vote shows its result however few voted, so a result from very few votes can show how those few voted, though never who, and the check beside your answer is kept on this device only.{% endif %}
 
 **My alert.** When a message arrives, the service tells me its topic and its reference, never its words.
-
-</details>
-
-## {% if site.umami.enabled %}Aggregate analytics{% else %}Analytics{% endif %}
-
-{% if site.umami.enabled %}
-<details class="article-more"><summary>What is counted, and what is not</summary>
-
-This site runs **[Umami](https://umami.is/)**, a privacy-friendly, cookieless aggregate analytics platform.
-
-**What Umami records:**
-
-- The address of the page, without its query and without the part after `#`. The tracker is loaded with `data-exclude-search` and `data-exclude-hash`, so `/practice/?book=custom:c_9f3a1b` is recorded as `/practice/`.
-- Referrer URL (where you came from).
-- Browser and operating system (for example, "Chrome on macOS").
-- Screen size bucket.
-- Country (derived from IP, then IP discarded).
-- Event names and structural properties: which modes are picked, when runs start and finish, which library books are opened, which settings get toggled. Never a Wikipedia search or the name of an article: a run of one is counted as "wikipedia". None of these include user-typed text, the actual quote / paragraph content, or any string the user input. That still holds for a shared result, and the share page goes further: it loads no analytics at all, so nothing on it is counted or reported.
-- What each finished run was and how it went: its mode, word list, keyboard layout and length, how many characters you typed and whether you ended it early, and your speed and accuracy as whole numbers. The same run also goes as brackets: your speed (such as 40 to 50 wpm), your accuracy (such as 94 to 95%), each finger's accuracy, and how many runs you have done in all (such as 25 to 50). A lesson or a challenge also says whether you passed it, a fast or perfect run says so, and a game round sends its score.
-
-**What Umami does NOT record:**
-
-- Cookies (none: Umami uses anonymous hash-based session keys).
-- IP address (discarded after country lookup).
-- Name, email, account, or any persistent identifier.
-- Cross-site tracking. Nothing follows you off this domain.
-- The background sound: which one you choose, or whether you play one at all.
-- Keystroke content. For public texts only, a finished run reports its single most-missed character and word, so the community stats can show which keys are hardest. For your own texts, nothing about the content is sent.
-
-Umami can be turned off for your device in Settings, under Privacy: with Count my visits off, the page does not load it at all, and a page that was already open stops sending at once. It can also be blocked by any privacy extension or by adding `umami.is` to a host blocklist; neither affects the typing experience.
-
-{% else %}
-This copy of the site runs no analytics. It counts no visits and reports nothing about them to anyone.
-
-<details class="article-more"><summary>Other requests</summary>
-
-{% endif %}
-**A typing font.** The fonts the site starts with come from the site itself. Some of the other typing fonts in Settings, under Look, and the fonts for Arabic and Hebrew letters and for letters the font you chose does not have, come from a font service, Bunny Fonts, at `fonts.bunny.net`. Your browser asks that service only on a page that needs one of those fonts, and the service then sees your address and which font was asked for.
-
-{% if bgSounds.hosted.length %}**Music on a station.** Some of the stations' music comes from this site's own data host, `{{ site.data.origin | replace("https://", "") }}`, and only while you play a station. The request says which piece, as any download does. It carries no name, no account, and nothing you typed, and this site does not count or keep which pieces you hear.
-
-{% endif %}**A background picture from an address.** Settings can put a picture from another site behind the page, if you give its address. Your browser then loads it from that site on every page, so that site sees your IP address and when you visit, as with any picture on the web. It is off unless you choose it, the picture is asked for with no referrer, and this site never sees it.
-
-{% if support.on %}<p data-help-skip>{{ support.words.PRIVACY }}</p>{% endif %}
-
-{% if held.modifiers %}**Words said aloud.** The Hear each word and Listen only modifiers use only your device's own voices, so the words of a test are not sent anywhere to be spoken.{% endif %}
-
-**Dictation.** Dictation uses only the voices your browser lists as your device's own, so a quote, a list of words or one of your texts is not sent anywhere to be spoken.
-
-{% if site.umami.enabled %}Umami is the only analytics this site runs.{% endif %}
 
 </details>
 

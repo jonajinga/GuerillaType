@@ -1402,8 +1402,8 @@ async function browserHalf() {
     }));
     chk(typed.text === textBefore && !typed.field && typed.right === 0 && typed.mine === 0 && typed.count === "1 watching", "a watcher has no cursor of their own and typing does nothing", JSON.stringify(typed));
     /* The racers' screens hold nothing of it. */
-    const racer = await pK.evaluate(() => ({ eye: !!document.getElementById("tt-lr-watching") || !!document.querySelector(".live-watching"), buttons: [...document.querySelectorAll("#tt-lr-bar .live-bar__head button")].map((x) => x.textContent.trim()) }));
-    chk(!racer.eye && racer.buttons.length === 1 && racer.buttons[0] === "Leave", "during the race a racer's screen has nothing about watchers: the bar holds Leave alone", JSON.stringify(racer));
+    const racer = await pK.evaluate(() => ({ eye: !!document.getElementById("tt-lr-watching") || !!document.querySelector(".live-watching"), buttons: [...document.querySelectorAll("#tt-lr-bar .live-bar__head button")].filter((x) => x.id !== "tt-lr-sound").map((x) => x.textContent.trim()) }));
+    chk(!racer.eye && racer.buttons.length === 1 && racer.buttons[0] === "Leave", "during the race a racer's screen has nothing about watchers: beside the road's sound switch, the bar holds Leave alone", JSON.stringify(racer));
     await Promise.all([racingA, racingB]);
     for (const p of [pK, pB]) await p.waitForSelector("#tt-lr-actions", { timeout: 60000 });
     await pV.waitForSelector("#tt-lr-watch-list .place-list__row", { timeout: 20000 });
@@ -2150,7 +2150,7 @@ async function browserHalf() {
               const p = await c.newPage();
               watchErrors("road " + JSON.stringify(opts), p);
               if (opts.block) await p.route("**/road-track.js*", (r) => r.abort());
-              await p.addInitScript(() => { window.__tops = []; setInterval(() => { const x = document.querySelector("#tt-text .tt-char"), st = document.getElementById("tt-stage"); if (x && st && !st.hidden && document.body.classList.contains("is-live") && !st.dataset.liveGo) window.__tops.push(Math.round(x.getBoundingClientRect().top)); }, 40); });
+              await p.addInitScript(() => { window.__tops = []; window.__ac = 0; window.__osc = 0; for (const k of ["AudioContext", "webkitAudioContext"]) { const A = window[k]; if (A) window[k] = class extends A { constructor(...a) { super(...a); window.__ac++; } }; } const os = OscillatorNode.prototype.start; OscillatorNode.prototype.start = function (...a) { window.__osc++; return os.apply(this, a); }; setInterval(() => { const x = document.querySelector("#tt-text .tt-char"), st = document.getElementById("tt-stage"); if (x && st && !st.hidden && document.body.classList.contains("is-live") && !st.dataset.liveGo) window.__tops.push(Math.round(x.getBoundingClientRect().top)); }, 40); });
               await signIn(p, `road-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`);
               if (opts.off) await roadOff(p);
               await p.goto(BASE + "/race/", { waitUntil: "load" });
@@ -2158,31 +2158,79 @@ async function browserHalf() {
               await p.click("#race-now");
               await p.waitForSelector("#tt-lr-track", { timeout: 40000 });
               await p.waitForTimeout(900);
-              const before = await p.evaluate(() => { const t = document.getElementById("tt-lr-track"), vis = (q) => { const x = t.querySelector(q); return x && x.checkVisibility() ? x.innerText.replace(/\s+/g, " ").trim() : ""; }; return { road: t.classList.contains("race-track--road"), strip: t.classList.contains("race-track--strip"), hidden: t.getAttribute("aria-hidden"), over: vis(".race-track__names"), under: vis(".race-track__key"), you: (() => { const m = t.querySelector(".race-track__names li .racer-mark, .race-track__key li .racer-mark"); return m ? m.style.color : ""; })() }; });
+              const before = await p.evaluate(() => { const t = document.getElementById("tt-lr-track"), vis = (q, from = t) => { const x = from.querySelector(q); return x && x.checkVisibility() ? x.innerText.replace(/\s+/g, " ").trim() : ""; }; return { road: t.classList.contains("race-track--road"), strip: t.classList.contains("race-track--strip"), hidden: t.getAttribute("aria-hidden"), onRoad: !!t.querySelector(".race-track__names"), over: vis("#tt-caption + .race-track__names", document), said: vis("#tt-caption", document), under: vis(".race-track__key"), you: (() => { const m = document.querySelector(".race-track__names li .racer-mark, .race-track__key li .racer-mark"); return m ? m.style.color : ""; })() }; });
+              const snd = await p.evaluate(() => { const b = document.getElementById("tt-lr-sound"); return b ? { shown: b.checkVisibility(), name: b.getAttribute("aria-label"), on: b.getAttribute("aria-pressed") } : null; });
+              if (opts.quiet) await p.click("#tt-lr-sound");
               await p.waitForSelector("#tt-stage[data-live-go]", { timeout: 40000 });
               await p.click(".tt-stage").catch(() => {});
               await p.keyboard.type((await surface(p)).slice(0, 1));
               await p.waitForTimeout(700);
-              const mid = await p.evaluate(() => { const t = document.getElementById("tt-lr-track"); const vis = (q) => { const x = t && t.querySelector(q); return !!x && x.checkVisibility(); }; return { tops: [...new Set(window.__tops)], over: vis(".race-track__names"), parts: t ? t.querySelectorAll(".race-track__road > *").length : 0, rows: [...document.querySelectorAll("#tt-lr-places .place-list__row")].map((x) => x.getAttribute("aria-label") || ""), sideways: document.documentElement.scrollWidth > innerWidth + 1, strip: !!t && t.classList.contains("race-track--strip") }; });
+              snd.made = await p.evaluate(() => window.__ac); snd.first = await p.evaluate(() => window.__osc);
+              const mid = await p.evaluate(() => { const t = document.getElementById("tt-lr-track"); return { tops: [...new Set(window.__tops)], over: !!document.querySelector(".race-track__names"), parts: t ? t.querySelectorAll(".race-track__road > *").length : 0, rows: [...document.querySelectorAll("#tt-lr-places .place-list__row")].map((x) => x.getAttribute("aria-label") || ""), sideways: document.documentElement.scrollWidth > innerWidth + 1, strip: !!t && t.classList.contains("race-track--strip") }; });
               const rest = (await surface(p)).slice(1);
               for (const ch of rest) await p.keyboard.type(ch, { delay: 60 + Math.floor(Math.random() * 90) + (Math.random() < 0.12 ? 160 : 0) });
+              snd.last = await p.evaluate(() => window.__osc);
+              snd.kept = await p.evaluate(async () => (((await import("/assets/js/profiles.js")).getActive() || {}).preferences || {}).gameSounds);
               const ended = await p.waitForSelector("#tt-lr-actions", { timeout: 60000 }).then(() => true, () => false);
+              snd.gone = await p.evaluate(() => { const b = document.getElementById("tt-lr-sound"); return !b || !b.checkVisibility(); });
               await c.close();
-              return { before, after: mid, ended };
+              return { before, after: mid, ended, snd };
             };
             const ph = await roadRace();
-            chk(ph.before.road && ph.before.hidden === "true" && /^You .+/.test(ph.before.over) && ph.before.under === "" && ph.after.parts >= 10 && !ph.after.over && !ph.after.sideways && ph.ended, "on a phone a race is on the road: it is drawn, the racers are named over it until Go and not after, a screen reader is spared it, and the race runs to its finish", JSON.stringify(ph));
+            chk(ph.before.road && ph.before.hidden === "true" && /^You .+/.test(ph.before.over) && !ph.before.onRoad && ph.before.said === "" && ph.before.under === "" && ph.after.parts >= 10 && !ph.after.over && !ph.after.sideways && ph.ended, "on a phone a race is on the road: it is drawn, the racers are named under the text until Go, in the place of the sentence that counts them, and not after, a screen reader is spared it, and the race runs to its finish", JSON.stringify(ph));
             chk(ph.after.tops.length === 1, "and the text holds one place from the moment it shows until Go", JSON.stringify(ph.after.tops));
             chk(ph.after.rows.length >= 2 && ph.after.rows.every((r) => /, .+ wpm$|no speed yet$/.test(r)), "the place list still says who is where, in words", JSON.stringify(ph.after.rows));
             chk(/^(#c63a2c|rgb\(198, 58, 44\))$/i.test(ph.before.you), "You carries the red of your own car", ph.before.you);
+            /* The countdown on the road, at four widths, with two racers
+               and with eight: the numeral is the road's, in its frame, in
+               the open half, clear of the line of progress, cream with a
+               dark edge; and the names are never on the road. The field is
+               made eight by giving the page more of the recordings it was
+               sent. */
+            const atCount = async (w, h, others) => {
+              const c = await newCtx({ viewport: { width: w, height: h } });
+              const p = await c.newPage();
+              watchErrors(`countdown ${w} ${others}`, p);
+              await signIn(p, `count-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`);
+              await p.route(/\/live\/now\/[A-Z0-9-]+$/, async (route) => { const res = await route.fetch(); let j; try { j = await res.json(); } catch { return route.fulfill({ response: res }); } if (Array.isArray(j.recs) && j.recs.length) j.recs = Array.from({ length: others }, (_, i) => ({ ...j.recs[i % j.recs.length], handle: i < j.recs.length ? j.recs[i].handle : `GateRacer${100 + i}` })); await route.fulfill({ response: res, json: j }); });
+              await p.goto(BASE + "/race/", { waitUntil: "load" });
+              await p.waitForSelector("#race-now:not([disabled])", { timeout: 15000 });
+              await p.click("#race-now");
+              const got = await p.waitForFunction(() => { const o = document.getElementById("tt-lr-count"); return !!o && o.textContent === "2" && !!document.querySelector(".race-track--road canvas"); }, null, { timeout: 60000, polling: 50 }).then(() => true, () => false);
+              await p.waitForTimeout(300);
+              const m = got ? await p.evaluate(() => {
+                const box = (x) => { if (!x || !x.checkVisibility()) return null; const b = x.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; };
+                const o = document.getElementById("tt-lr-count"), rt = document.querySelector(".race-track--road"), rd = rt && rt.querySelector(".race-track__road"), cs = getComputedStyle(o);
+                const px = (v) => parseFloat(rt.style.getPropertyValue(v)) || 0;
+                return { racers: document.querySelectorAll(".race-track__key li").length, inRoad: o.parentNode === rt, road: box(rd), num: box(o), top: px("--road-top"), foot: px("--road-foot"), size: parseFloat(cs.fontSize), color: cs.color, edge: cs.webkitTextStrokeColor, edgeW: parseFloat(cs.webkitTextStrokeWidth), names: box(document.querySelector(".race-track__names")), onRoad: !!rt.querySelector(".race-track__names"), key: box(rt.querySelector(".race-track__key")), text: box(document.getElementById("tt-text")), sideways: document.documentElement.scrollWidth > innerWidth + 1 };
+              }) : null;
+              await c.close();
+              return m;
+            };
+            for (const [w, h] of [[320, 640], [390, 844], [820, 1100], [1440, 900]]) for (const others of [1, 7]) {
+              const m = await atCount(w, h, others), r = m && m.road, n = m && m.num;
+              /* The glyph is about three quarters of its size high, and stands in the middle of its box. */
+              const fits = !!m && !!r && !!n && m.inRoad && n[0] >= (r[0] + r[2]) / 2 - 1 && n[2] <= r[2] + 1 && n[1] >= r[1] + m.top - 1 && n[3] <= r[3] - m.foot + 1 && m.size * 0.75 <= n[3] - n[1] && m.top + m.foot > 20;
+              const cream = !!m && /^rgb\(244, 234, 214\)$/.test(m.color) && /^rgb\(12, 15, 19\)$/.test(m.edge) && m.edgeW > 1;
+              const named = !!m && !m.onRoad && (w < 640 ? !!m.names && !m.key && m.names[1] >= m.text[3] - 1 : !m.names && !!m.key && m.key[1] >= r[3] - 1);
+              chk(!!m && m.racers === others + 1 && fits && cream && named && !m.sideways, `at ${w} with ${others + 1} racers the numeral is on the road, in its open half, clear of the line of progress, cream with a dark edge, and the names are ${w < 640 ? "under the text" : "beneath the road"}`, JSON.stringify(m));
+            }
+            chk(/more\.length \? 80 \* Math\.max\(0, 1 - m \/ 20\) : 0/.test(rd) && /- \(160 \+ o\.i \* 26\) \* Math\.max\(0, 1 - c \/ 20\)/.test(rd) && /road\.step\(stood \? 0 : 1, where\(\)\)/.test(rt), "at the line the first three cars stand apart, each at its place from the first frame, and come to their true places within their first words; a road with one other car is as it was");
+            /* Its sounds are Typing Race's own, under the games' switch. */
+            chk(ph.snd.shown && ph.snd.name === "Game sounds" && ph.snd.on === "true" && ph.snd.made === 1 && ph.snd.last > ph.snd.first + 20 && ph.snd.gone, "the road sounds from the start, a note for each right key, with the games' switch beside Leave while the road stands", JSON.stringify(ph.snd));
+            chk(/tunes\.set\(false\); tunes\.on\("race"\);/.test(rt) && /if \(!sung\) \{ sung = true; tunes\.hold\(false\); tunes\.set\(true\); \}/.test(rt) && !/tunes/.test((rt.match(/keys\(\) \{[^\n]*/) || [""])[0] + (rt.match(/typed\(\) \{[^\n]*/) || [""])[0]), "nothing sounds before your first key, and no key is answered with a sound: the frame makes them");
+            const qt = await roadRace({ quiet: true });
+            chk(qt.snd.last - qt.snd.first < 3 && qt.snd.kept === false && qt.ended, "the switch turns them off, and the choice is kept as the games' own", JSON.stringify(qt.snd));
             const wd = await roadRace({ wide: true });
             chk(wd.before.road && wd.before.over === "" && /^You .+/.test(wd.before.under) && wd.after.tops.length === 1 && wd.ended, "on a wide screen the racers are named beneath the road, and the text holds its place", JSON.stringify([wd.before, wd.after.tops]));
             const fb = await roadRace({ block: true });
             chk(fb.after.strip && fb.after.tops.length === 1 && fb.ended, "where the road cannot come the strip takes its place, in the same room, and the text does not move", JSON.stringify([fb.after.strip, fb.after.tops]));
             const off = await roadRace({ off: true });
-            chk(!off.before.road && off.before.strip && off.ended, "with The road in a race turned off, the strip stands as it did", JSON.stringify(off.before));
+            chk(!off.before.road && off.before.strip && off.ended && off.snd.made === 0 && !off.snd.shown, "with The road in a race turned off, the strip stands as it did, silent, with no switch", JSON.stringify([off.before, off.snd]));
             /* A device that saves data: held by the rule's own line. */
             chk(/const lean = !!\(navigator\.connection && navigator\.connection\.saveData\);\s+let road = trackPrefs\.raceRoad !== false && !lean/.test(lr), "a device that asks to save data is given the strip");
+            /* The road's races each took a sign-in link; the sections after this one have the day's count afresh. */
+            wr(["d1", "execute", "guerillatype", "--local", "--persist-to", stateDir, "--command", "DELETE FROM mail_networks"]);
           }
           console.log("  The open track");
           {
@@ -2316,7 +2364,7 @@ async function browserHalf() {
               chk(new URL(pGm.url()).pathname === game, `on ${game}, a game's page, R is the game's and goes nowhere`, pGm.url());
               await pGm.close();
             }
-            chk(/TYPING_INPUTS = new Set\(\["tt-input", "tt-ghost-input", "game-input"\]\)/.test(sc) && /if \(!\[\.\.\.TYPING_INPUTS\]\.some\(\(id\) => document\.getElementById\(id\)\)\) return false;\s+const card = document\.getElementById\("tt-results"\);\s+return !\(card && !card\.hidden\);/.test(sc), "and by the rule itself: a page with a game's input keeps its keys whatever card the game shows");
+            chk(/TYPING_INPUTS = new Set\(\["tt-input", "tt-ghost-input", "game-input"\]\)/.test(sc) && /if \((?:!document\.documentElement\.hasAttribute\("data-typing-page"\) && )?!\[\.\.\.TYPING_INPUTS\]\.some\(\(id\) => document\.getElementById\(id\)\)\) return false;\s+const card = document\.getElementById\("tt-results"\);\s+return !\(card && !card\.hidden\);/.test(sc), "and by the rule itself: a page with a game's input keeps its keys whatever card the game shows");
             /* While a person types, R is a letter. */
             await pR.keyboard.type("r");
             await pR.waitForTimeout(400);
