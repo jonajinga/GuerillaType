@@ -91,8 +91,7 @@ function rows() {
   if (quick === "enter") test.push({ keys: ["Enter"], desc: "Restart the test" });
   if (quick === "esc") test.push({ keys: ["Esc"], desc: "Restart the test. To see your results, press End test while you type." });
   else test.push({ keys: ["Esc"], desc: "End the test and see your results" });
-  test.push({ keys: ["Enter"], desc: "The next test, on the results card" });
-  test.push({ keys: ["Shift", "Enter"], desc: "Back to the previous text, on the results card" });
+  test.push({ keys: ["Enter"], desc: "The next test, on the results card. With Shift, the previous text." });
   /* Race (pages/ranked-run.js, release 2), where a ranked card offers it. */
   if (document.getElementById("tt-ranked-race")) test.push({ keys: ["A"], desc: off ? "Race the run just above: turned off, so use its button" : "Race the run just above, on a ranked run's results card" });
   test.push({ keys: isMac ? ["⌥", "Delete"] : ["Ctrl", "Backspace"], desc: "Go back a whole word" });
