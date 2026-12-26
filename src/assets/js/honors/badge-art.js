@@ -10,11 +10,15 @@
    with its grade, so that a first keystroke and a year of practice are
    not one piece:
 
-     1  a plain piece (a single, on no ladder, is this one)
-     2  a raised rim
-     3  a row of beads inside the rim
+     1  a plain piece
+     2  a raised rim, with a dark line inside it
+     3  a row of light beads on a rim of the darker brass
      4  short rays behind the piece
      5  finer rays, the beads, and a polished field
+
+   An achievement on no ladder has no grade (0). It is the plain piece
+   with a sign of its own, a small star set on its shoulder, and never a
+   rim or beads, so that it is not taken for the lowest grade of a ladder.
 
    The emblem is dark on the brass, 4.4 to 1 against it and 5.8 to 1 on
    the polished field. The brass keeps its color in both themes
@@ -101,14 +105,15 @@ function along(pts, gap) {
   return out;
 }
 
-/* The badge of a family at a grade (0 or 1 to 5), `size` px across; ""
-   for a family not known. The box is 48 units. */
+/* The badge of a family at a grade (1 to 5, or 0 for an achievement on no
+   ladder), `size` px across; "" for a family not known. The box is 48
+   units. */
 export function badgeSvg(family, grade, { size = 48, cls = "" } = {}) {
   const icon = BADGE_ICON[family], d = icon && BADGE_EMBLEMS[icon];
   if (!d) return "";
   const px = Math.max(BADGE_MIN_PX, Math.round(Number(size) || 48)), s = px < 48;
-  const g = Math.min(5, Math.max(1, Math.round(Number(grade) || 1))), rays = g >= 4, cx = 24, cy = 24;
-  const r = rays ? 16 : s ? 21 : 20;
+  const g = Math.min(5, Math.max(0, Math.round(Number(grade) || 0))), rays = g >= 4, cx = 24, cy = 24;
+  const r = rays ? 16 : s ? 21 : 20, w = s ? 4.8 : 4.2, beads = g === 3 || g === 5;
   let b = "";
   if (rays) {
     const fine = g === 5;
@@ -116,11 +121,16 @@ export function badgeSvg(family, grade, { size = 48, cls = "" } = {}) {
     /* An edge of the lighter brass inside the rays, so that they hold on a dark page. */
     if (!fine) b += poly(starPts(12, cx, cy, 20.6, 17), `fill="none" stroke="${HI}" stroke-width="${s ? 1.4 : 1}"`);
   }
-  b += poly(badgeOutline(family, cx, cy, r), `fill="${g >= 2 ? HI : BRASS}" stroke="${LINE}" stroke-width="${s ? 3 : 2}"`);
-  if (g >= 2) b += poly(badgeOutline(family, cx, cy, r - (s ? 4 : 3.2)), `fill="${g === 5 ? HI : BRASS}"${g === 5 ? ` stroke="${LO}" stroke-width="${s ? 1.4 : 1}"` : ""}`);
-  /* The beads: a row of dark points inside the rim, large enough to part grade three from grade two at 32 px. */
-  if (g === 3 || g === 5) b += along(badgeOutline(family, cx, cy, r - (s ? 4.6 : 5.6)), s ? 5 : 4.2).map(([x, y]) => `<circle cx="${f2(x)}" cy="${f2(y)}" r="${s ? 1.5 : 1.45}" fill="${LINE}"/>`).join("");
-  const es = s ? (rays ? 0.86 : 1.06) : rays ? 0.7 : 0.9;
-  b += `<path transform="translate(${f2(cx - 10 * es)} ${f2(cy - 10 * es)}) scale(${es})" fill="${INK}" fill-rule="evenodd" d="${d}"/>`;
+  b += poly(badgeOutline(family, g === 0 ? cx - 1.5 : cx, g === 0 ? cy + 1.5 : cy, g === 0 ? r - 1.5 : r), `fill="${beads ? LO : g >= 2 ? HI : BRASS}" stroke="${LINE}" stroke-width="${s ? 3 : 2}"`);
+  /* The raised rim: a band of the lighter brass, and the field within a dark line, so that a rimmed piece is plainly not a plain one. */
+  if (g >= 2) b += poly(badgeOutline(family, cx, cy, r - w), `fill="${g === 5 ? HI : BRASS}" stroke="${LINE}" stroke-width="${s ? 1.5 : 1.1}"`);
+  /* The beads: a row of light points on a rim of the darker brass, so that a beaded piece parts from a rimmed one at 32 px on every shape, the narrow ones too. */
+  if (beads) b += along(badgeOutline(family, cx, cy, r - w / 2 - (s ? 0.2 : 0)), s ? 5.6 : 5).map(([x, y]) => `<circle cx="${f2(x)}" cy="${f2(y)}" r="${s ? 1.7 : 1.6}" fill="${HI}"/>`).join("");
+  /* The emblem fills the field: smaller within a rim, and smaller again within rays. */
+  const es = s ? (rays ? 0.8 : g >= 2 ? 0.94 : 1.04) : rays ? 0.66 : g >= 2 ? 0.8 : 0.9;
+  const ex = g === 0 ? cx - 1.5 : cx, ey = g === 0 ? cy + 1.5 : cy;
+  b += `<path transform="translate(${f2(ex - 10 * es)} ${f2(ey - 10 * es)}) scale(${es})" fill="${INK}" fill-rule="evenodd" d="${d}"/>`;
+  /* The sign of an achievement on no ladder: a small star on the piece's shoulder. */
+  if (g === 0) b += poly(starPts(5, 39, 9.5, s ? 7.4 : 6.6, s ? 3.3 : 2.9), `fill="${HI}" stroke="${LINE}" stroke-width="${s ? 1.8 : 1.3}"`);
   return `<svg xmlns="http://www.w3.org/2000/svg"${cls ? ` class="${cls}"` : ""} viewBox="0 0 48 48" width="${px}" height="${px}" aria-hidden="true" focusable="false" data-badge="${family}" data-grade="${g}">${b}</svg>`;
 }

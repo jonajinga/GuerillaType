@@ -162,14 +162,15 @@ export const ladderOfId = (id) => LADDER_OF.get(id) || null;
 /* An achievement's badge, from what is already said of it (honors/
    badge-art.js): its family, and a grade from one to five by where it
    stands on its ladder, the top tier of every ladder at five. A single,
-   on no ladder, and a thing of a set are grade one, the plain piece.
-   Null for an achievement whose group has no family. */
+   on no ladder, and a thing of a set have no grade (0): the plain piece
+   with a sign of its own, so that none is taken for the lowest grade of a
+   ladder. Null for an achievement whose group has no family. */
 export const BADGE_GRADES = 5;
 export function badgeOf(a) {
   const family = a ? familyOfAchievement(a) : null;
   if (!family) return null;
   const at = LADDER_OF.get(a.id);
-  return { family, grade: at ? Math.max(1, Math.ceil((BADGE_GRADES * (at.index + 1)) / at.ladder.ids.length)) : 1 };
+  return { family, grade: at ? Math.max(1, Math.ceil((BADGE_GRADES * (at.index + 1)) / at.ladder.ids.length)) : 0 };
 }
 
 /* A short mark for a tier's dot or medal: 70, 500, 25k, 1M. */

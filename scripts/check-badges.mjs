@@ -4,10 +4,11 @@
    engine/achievement-families.js, badgeOf).
 
      1. Every achievement of the catalog has a badge: a family, a grade
-        from one to five, and a drawing.
+        from one to five or none, and a drawing.
      2. The grade is the achievement's place on its ladder: the first
         tier of a ladder is one, its last is five, and it never falls as
-        the ladder climbs. A single is grade one.
+        the ladder climbs. One on no ladder has no grade, and a sign of
+        its own, so that it is not taken for a lower grade.
      3. Each family's emblem is its own icon, and it stands 3 to 1 or
         better against the brass under it.
      4. The drawing: never under 32 px; the family's shape and emblem at
@@ -30,15 +31,16 @@ import { chromium } from "./lib/gate-browser.mjs";
 let pass = 0, fail = 0;
 const chk = (ok, what, more = "") => { if (ok) { pass++; console.log(`  PASS  ${what}`); } else { fail++; console.log(`  FAIL  ${what}${more ? "  " + String(more).slice(0, 400) : ""}`); } };
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
-const GRADES = [1, 2, 3, 4, 5], FAMS = FAMILIES.map((f) => f.id);
+/* 0 is an achievement on no ladder: the plain piece with its star. */
+const GRADES = [0, 1, 2, 3, 4, 5], FAMS = FAMILIES.map((f) => f.id);
 
 console.log("check-badges: a badge for every achievement\n");
 console.log("1. Every achievement has one");
 {
   const none = ALL_ACHIEVEMENTS.filter((a) => { const b = badgeOf(a); return !b || !FAMS.includes(b.family) || !GRADES.includes(b.grade) || !badgeSvg(b.family, b.grade); });
-  chk(ALL_ACHIEVEMENTS.length > 500 && !none.length, `each of the ${ALL_ACHIEVEMENTS.length} achievements has a family, a grade from one to ${BADGE_GRADES}, and a drawing`, none.slice(0, 6).map((a) => a.id).join(", "));
+  chk(ALL_ACHIEVEMENTS.length > 500 && !none.length, `each of the ${ALL_ACHIEVEMENTS.length} achievements has a family, a grade from one to ${BADGE_GRADES} or none, and a drawing`, none.slice(0, 6).map((a) => a.id).join(", "));
   const used = new Set(ALL_ACHIEVEMENTS.map((a) => `${badgeOf(a).family}:${badgeOf(a).grade}`));
-  chk(FAMS.every((f) => used.has(`${f}:1`)) && used.size >= 30, `the catalog uses ${used.size} of the ${FAMS.length * 5} badges, every family among them`);
+  chk(FAMS.every((f) => [...used].some((k) => k.startsWith(`${f}:`))) && used.size >= 30, `the catalog uses ${used.size} of the ${FAMS.length * 6} badges, every family among them`);
   chk(badgeOf(null) === null && badgeOf({ id: "x", group: "No such group" }) === null && badgeSvg("nothing", 3) === "", "an achievement of no family has no badge, and a family not known draws nothing");
 }
 
@@ -48,7 +50,8 @@ console.log("\n2. The grade is the place on the ladder");
   const bad = LADDERS.filter((l) => { const g = l.ids.map((id) => by.get(id) && badgeOf(by.get(id)).grade); return g.some((x) => !x) || g[g.length - 1] !== 5 || g.some((x, i) => i && x < g[i - 1]) || (l.ids.length >= 5 && g[0] !== 1); });
   chk(LADDERS.length > 40 && !bad.length, `on each of the ${LADDERS.length} ladders the last tier is grade five, the grade never falls as the ladder climbs, and a ladder of five tiers or more begins at one`, bad.slice(0, 5).map((l) => l.key).join(", "));
   const onLadder = new Set(LADDERS.flatMap((l) => l.ids)), singles = ALL_ACHIEVEMENTS.filter((a) => !onLadder.has(a.id));
-  chk(singles.length > 100 && singles.every((a) => badgeOf(a).grade === 1), `each of the ${singles.length} achievements on no ladder is grade one, the plain piece`);
+  chk(singles.length > 100 && singles.every((a) => badgeOf(a).grade === 0) && ALL_ACHIEVEMENTS.filter((a) => onLadder.has(a.id)).every((a) => badgeOf(a).grade >= 1), `each of the ${singles.length} achievements on no ladder has no grade, and each on a ladder has one`);
+  chk(FAMS.every((f) => { const none = badgeSvg(f, 0), one = badgeSvg(f, 1); return none !== one && (none.match(/<polygon/g) || []).length === (one.match(/<polygon/g) || []).length + 1 && !/<circle/.test(none); }), "one on no ladder is the plain piece with a star on its shoulder, and no rim and no beads");
   const first = badgeOf(by.get("first-session")), year = badgeOf(by.get("streak-365"));
   chk(first.grade === 1 && year.grade === 5 && badgeSvg(first.family, first.grade) !== badgeSvg(year.family, year.grade), "a first keystroke and a year of practice are not one piece");
 }
@@ -70,7 +73,7 @@ console.log("\n4. The drawing");
   const loose = all.filter((x) => /<text|<title|<script|var\(|currentColor|light-dark|style=|\son[a-z]+=/.test(x.svg) || [...x.svg.matchAll(/(?:fill|stroke)="([^"]+)"/g)].some((m) => !colors.has(m[1])));
   chk(!loose.length, "three tones of the rank's brass, its line and a dark emblem, and nothing a theme could change", loose.slice(0, 3).map((x) => `${x.f}:${x.g}`).join(", "));
   const parts = (svg) => (svg.match(/<(polygon|circle|path)\b/g) || []).length;
-  chk(FAMS.every((f) => [32, 48].every((size) => { const n = GRADES.map((g) => parts(badgeSvg(f, g, { size }))); return n[1] > n[0] && n[2] > n[1] && n[3] > n[1] && n[4] > n[3]; })), "each grade adds a part to the one before: a rim, a row of beads, rays, and all of them with a polished field");
+  chk(FAMS.every((f) => [32, 48].every((size) => { const n = [1, 2, 3, 4, 5].map((g) => parts(badgeSvg(f, g, { size }))); return n[1] > n[0] && n[2] > n[1] && n[3] > n[1] && n[4] > n[3]; })), "each grade adds a part to the one before: a rim, a row of beads, rays, and all of them with a polished field");
   chk(FAMS.every((f) => { const p = badgeOutline(f, 24, 24, 20); return p.length >= 4 && p.every(([x, y]) => x > 0 && x < 48 && y > 0 && y < 48); }) && all.every((x) => [...x.svg.matchAll(/points="([^"]+)"/g)].every((m) => m[1].split(" ").every((pt) => pt.split(",").every((v) => Number(v) >= -0.5 && Number(v) <= 48.5)))), "every outline, with its rays, stays inside the badge's box");
 }
 
@@ -92,17 +95,17 @@ console.log("\n5. Told apart, to the eye");
         const data = {}; for (const [k, svg] of Object.entries(set)) data[k] = await px(svg, Number(size));
         const keys = Object.keys(data), fams = [...new Set(keys.map((k) => k.split(":")[0]))];
         let grades = { share: 1, pair: "" }, families = { share: 1, pair: "" };
-        for (const f of fams) for (let a = 1; a <= 5; a++) for (let b = a + 1; b <= 5; b++) { const d = differ(data[`${f}:${a}`], data[`${f}:${b}`]); if (d < grades.share) grades = { share: d, pair: `${f} ${a} and ${b}` }; }
-        for (let g = 1; g <= 5; g++) for (let i = 0; i < fams.length; i++) for (let j = i + 1; j < fams.length; j++) { const d = differ(data[`${fams[i]}:${g}`], data[`${fams[j]}:${g}`]); if (d < families.share) families = { share: d, pair: `${fams[i]} and ${fams[j]} at ${g}` }; }
+        for (const f of fams) for (let a = 0; a <= 5; a++) for (let b = a + 1; b <= 5; b++) { const d = differ(data[`${f}:${a}`], data[`${f}:${b}`]); if (d < grades.share) grades = { share: d, pair: `${f} ${a} and ${b}` }; }
+        for (let g = 0; g <= 5; g++) for (let i = 0; i < fams.length; i++) for (let j = i + 1; j < fams.length; j++) { const d = differ(data[`${fams[i]}:${g}`], data[`${fams[j]}:${g}`]); if (d < families.share) families = { share: d, pair: `${fams[i]} and ${fams[j]} at ${g}` }; }
         res[size] = { grades, families };
       }
       return res;
     }, { sheets });
-    /* The least two grades may differ, as a share of the box's pixels: a rim alone is a thin ring, so the floor is low, and it is measured, not assumed. */
-    const FLOOR = { 48: 0.04, 32: 0.03 };
+    /* The least two grades may differ, as a share of the box's pixels. As first drawn the closest pair stood at 4.5 percent, a step one had to look at twice (the coordinating session, December 26, 2026); the rim has a dark line now and the beads are larger, and the floor is set above that first drawing. */
+    const FLOOR = { 48: 0.06, 32: 0.06 };
     for (const size of [48, 32]) {
       const g = out[size].grades, f = out[size].families;
-      chk(g.share >= FLOOR[size], `at ${size} px no two grades of one family draw alike: the closest, ${g.pair}, differ in ${(g.share * 100).toFixed(1)} percent of the box, and the floor is ${FLOOR[size] * 100}`);
+      chk(g.share >= FLOOR[size], `at ${size} px no two grades of one family draw alike, the ladderless piece among them: the closest, ${g.pair}, differ in ${(g.share * 100).toFixed(1)} percent of the box, and the floor is ${FLOOR[size] * 100}`);
       chk(f.share >= 0.04, `at ${size} px no two families draw alike at one grade: the closest, ${f.pair}, differ in ${(f.share * 100).toFixed(1)} percent of the box`);
     }
     await browser.close();
