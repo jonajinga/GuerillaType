@@ -1262,14 +1262,27 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     try { [trackKit, trackPrefs] = await Promise.all([import("../live/track.js"), import("../profiles.js").then((m) => (m.getActive() || {}).preferences || {})]); } catch { return; }
     if (seq !== S.startSeq || (S.phase !== "countdown" && S.phase !== "racing")) return;
     const m = meSeat();
-    const racers = [{ n: S.me, name: m ? m.handle : "You", mark: markOf(S.me), you: true }, ...others().map((t) => ({ n: t.n, name: t.handle, mark: markOf(t.n), rec: !!track(t.n).rec && !track(t.n).ahead }))];
+    const racers = [{ n: S.me, name: m ? m.handle : "You", mark: markOf(S.me), you: true }, ...others().map((t) => ({ n: t.n, name: t.handle, mark: markOf(t.n), rec: !!track(t.n).rec && !track(t.n).ahead, pic: t.pic || null, handle: t.guest || t.handle === "A racer" ? "" : t.handle }))];
     const choice = trackPrefs.raceTrack;
+    /* The road (plans/racing.md, RC3; live/road-track.js): on unless The
+       road in a race is turned off, where a track is wanted at all. It
+       gives way to the strip, for this race, on a device that falls
+       behind. */
+    let road = trackPrefs.raceRoad !== false && trackKit.trackForm(choice, racers.length, wide.matches) !== "";
     const build = () => {
-      const form = trackKit.trackForm(choice, racers.length, wide.matches);
+      const form = road ? "road" : trackKit.trackForm(choice, racers.length, wide.matches);
       if (trk && trk.form === form) return;
       if (trk) trk.destroy();
-      trk = form ? trackKit.createTrack({ id: `${P}-track`, racers, form, reduced: reducedMotion() }) : null;
+      trk = null;
       trkAt = 0;
+      if (form === "road") {
+        const at = S.startSeq;
+        import("../live/road-track.js").then((k) => k.createRoadTrack({ id: `${P}-track`, racers, chars: Math.max(1, (S.text || "").length), seed: [...String(S.code || "")].reduce((a, c) => a + c.charCodeAt(0), 0), reduced: reducedMotion(), onSlow: () => { road = false; build(); } }))
+          .then((t) => { if (at !== S.startSeq || trackBuild !== build || !road) { t.destroy(); return; } trk = t; trackHost.replaceChildren(t.el); t.measure(); moveTrack(); })
+          .catch(() => { road = false; build(); });
+        return;
+      }
+      trk = form ? trackKit.createTrack({ id: `${P}-track`, racers, form, reduced: reducedMotion() }) : null;
       if (trk) { trackHost.replaceChildren(trk.el); trk.measure(); moveTrack(); if (form === "lanes") laneBoards(trk, racers); }
     };
     trackBuild = build;
@@ -1303,6 +1316,8 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
       trk.move(t.n, i / total); trk.typed(t.n, i, S.text);
       if (tell) trk.figure(t.n, tag(tr.rec ? (ms > 0 ? (i / 5) / (ms / 60000) : 0) : theirWpm(tr)));
     }
+    /* The road is stepped and drawn here, once a frame, never from a key. */
+    if (trk.tick) trk.tick();
   }
   /* After your last key the others keep moving, until the result comes. */
   function trackOn() {
