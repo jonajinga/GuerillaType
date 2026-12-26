@@ -21,6 +21,16 @@
 /* In a lesson of words the tiles are the keys asked for: the one wanted now is brass, as the large key is elsewhere, so the large key is left out and the place keeps its height. */
 .fk--place .fk__tiles > span{min-width:3rem;padding:.5rem .65rem;font-size:1.6rem}
 .fk--free .fk__key,.fk--word .fk__key{display:none}
+/* The hands under the keys, with the finger that should press in brass (firstkeys/hands.js), and a lesson's own markup. */
+.fk__board{position:relative}
+.fk__hands{position:absolute;z-index:3;left:0;top:0;width:100%;overflow:hidden;pointer-events:none}
+.fk--hands .fk__fly{display:none}
+.fk__hands svg{display:block;width:100%;height:100%}
+.fk--hands .fk__board{margin-bottom:calc(var(--cap) * 3.3)}
+.fk--hands .fk__cap{place-items:start center;font-size:calc(var(--cap) * .32);line-height:1.05}
+.fk--hands .fk__cap .fk__hand{display:none}
+.fk__live{display:grid;justify-items:center;width:100%}
+.fk--own .fk__board,.fk--live .fk__key{display:none}
 .fk--word .fk__tiles .is-now{box-shadow:0 .35rem 0 var(--key-edge);margin-bottom:.35rem}
 .fk--place .fk__gorilla{display:none}
 .fk__cap.is-near{transform:translateY(6%)}
@@ -42,6 +52,8 @@
 .fkp{--p-key:#E2A52B;--p-key-edge:#B47D18;--p-gold:#F2B632;--p-sky:#BFE3EA;--p-sky2:#FBE3B8;--p-sun:#FFF1C9;--p-halo:rgb(255 241 201 / .6);--p-star:transparent;--p-cloud:#F3F8F1;--p-cloudd:#DCEBE3;--p-mtn:#B9D6D2;--p-mtnd:#A3C6C6;--p-far:#CFE3C4;--p-mid:#B4D09E;--p-midd:#9DBF8A;--p-near:#8DB878;--p-neard:#6F9E62;--p-nearl:#A6CC8C;--p-water:#6FBFD0;--p-waterl:#BDE6EA;--p-waterd:#4FA3BA;--p-stone:#D9D2C2;--p-stoned:#B9AF9B;--p-path:#EAD9A6;--p-trunk:#9A6F4A;--p-trunkd:#7C573A;--p-trunkl:#B58A62;--p-leaf:#6E9F68;--p-leafd:#4F7F55;--p-leafl:#8DBB78;--p-pine:#4F8A62;--p-pined:#3B6E52;--p-rope:#7A5A3C;--p-paper:#F6EEDD;--p-paperd:#DDCFB5;--p-cap:#8A4B32;--p-capd:#6E3923;--p-petal:#FBF6E8;--p-red:#E0553D;--p-redd:#B83E2A;--p-stem:#4F7F55;--p-glow:rgb(255 205 96 / .5);--p-tent:#F6EEDD;--p-tentd:#DDCFB5;--p-post:#7A5A3C;--p-plate:#FBF6E8;--p-dot:#C9C2B0;--p-frog:#6FA24F;--p-frogd:#4C7C38;--p-frogl:#A6CF7A;--p-shade:rgb(27 35 64 / 0);--p-warm:#FFC76A;--p-dawn:transparent;--p-dawn2:transparent;--lit:0;
   display:block;width:100%;height:auto;background:var(--p-sky)}
 [data-theme="dark"] .fkp{--p-sky:#1B2850;--p-sky2:#34407A;--p-sun:#EFE6C4;--p-halo:rgb(239 230 196 / .16);--p-star:#F6E7BC;--p-cloud:#34467C;--p-cloudd:#2A3A6C;--p-mtn:#27386A;--p-mtnd:#223160;--p-far:#2A3F66;--p-mid:#27495A;--p-midd:#21404F;--p-near:#2C5A55;--p-neard:#224845;--p-nearl:#356A60;--p-water:#2F7F9F;--p-waterl:#7CC3D6;--p-waterd:#25647F;--p-stone:#75819B;--p-stoned:#5A6682;--p-path:#5F7383;--p-trunk:#5E4B45;--p-trunkd:#4A3A36;--p-trunkl:#77625A;--p-leaf:#2F6257;--p-leafd:#244C47;--p-leafl:#3C7868;--p-pine:#28574F;--p-pined:#1F4541;--p-rope:#8C7358;--p-paper:#8D97B0;--p-paperd:#6F7A96;--p-cap:#6B3A2C;--p-capd:#522A20;--p-petal:#D9D5C6;--p-red:#C94A36;--p-redd:#9C3324;--p-stem:#3C7061;--p-glow:rgb(255 200 96 / .4);--p-tent:#AEB8CC;--p-tentd:#8490AB;--p-post:#8C7358;--p-plate:#C9D0DE;--p-dot:#8690A6;--p-frog:#5C9460;--p-frogd:#3F6F4A;--p-frogl:#8DC187;--p-shade:rgb(8 12 30 / .34);--p-warm:#FFB95A;--p-dawn:#3F4C8C;--p-dawn2:rgb(214 132 138 / .5)}
+/* The second hill stands in the last light of the day. By night it is night, as everywhere. */
+:root:not([data-theme="dark"]) .fkp--dusk{--p-sky:#F3C6A2;--p-sky2:#FBE2B4;--p-sun:#FFE2A8;--p-halo:rgb(255 214 150 / .6);--p-cloud:#FBE9D6;--p-cloudd:#EBCDB6;--p-mtn:#C9B6BE;--p-mtnd:#B49DAE;--p-far:#D6CFA6;--p-mid:#BDC48C;--p-midd:#A7B27C}
 .fkp text{font-family:var(--font-sans);font-weight:800;text-anchor:middle}
 /* Painted in full light, or flat: pf shows only painted, ff only flat. Print is flat. */
 .fk[data-paint="full"] .fkp .ff,.fk[data-paint="flat"] .fkp .pf{display:none}
@@ -202,3 +214,21 @@ button.fk__cap:disabled{opacity:.35}
 .kid__days i:last-of-type{margin-right:.4rem}
 @media (hover:hover){.kid__book:hover,.kid__ways a:hover{background:var(--bg-3,var(--bg-2))}}
 @media (min-width:768px){.kid__book{grid-template-columns:1.5fr 1fr}.kid__picture{aspect-ratio:1.5}}
+/* Rest: the owls wake, the feathers hang dull, and the stars are in until the lesson (firstkeys/rest.js) says otherwise. */
+.fkl-rest-place .fkl-rest-halo,.fkl-rest-place .fkl-rest-shut,.fkl-rest-place .fkl-rest-lit{opacity:0}
+.fkl-rest-place .fkl-rest-lid{transform:scaleY(0);transform-box:fill-box;transform-origin:center top}
+.fkl-rest-place .fkl-rest-drop{transform:scaleY(.86)}
+.fkl-rest-place .fkl-rest-in{transform:scale(0)}
+.fkl-rest-place .fkl-owl.is-asleep .fkl-rest-halo,.fkl-rest-place .fkl-owl.is-asleep .fkl-rest-shut,.fkl-rest-place .fkl-feather.is-on .fkl-rest-lit{opacity:1}
+.fkl-rest-place .fkl-owl.is-asleep .fkl-rest-sit{transform:translateY(7px) scale(1.04,.94)}
+.fkl-rest-place .fkl-owl.is-asleep .fkl-rest-lid{transform:scaleY(1)}
+.fkl-rest-place .fkl-feather.is-on .fkl-rest-drop{transform:scaleY(1.1)}
+.fkl-rest-place .fkl-star.is-on .fkl-rest-in{transform:scale(1)}
+@media (prefers-reduced-motion:no-preference){
+.fkl-rest-place .fkl-rest-halo,.fkl-rest-place .fkl-rest-lit{transition:opacity .6s}
+.fkl-rest-place .fkl-rest-shut{transition:opacity .3s .25s}
+.fkl-rest-place .fkl-rest-lid{transition:transform .5s}
+.fkl-rest-place .fkl-rest-sit{transition:transform .9s}
+.fkl-rest-place .fkl-rest-drop{transition:transform .3s}
+.fkl-rest-place .fkl-rest-in{transition:transform .7s cubic-bezier(.3,1.5,.5,1)}
+}

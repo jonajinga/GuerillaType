@@ -137,6 +137,8 @@ const AT_STOP = {
   "word-farm": () => `<ellipse cx="-4" cy="-34" rx="30" ry="24" fill="#FBE7C2"/><path fill="#E6BF85" d="M-30-40l-22-18l4 30z"/><circle cx="24" cy="-62" r="14" fill="#FBE7C2"/><path fill="#D93A2B" d="M16-74q4-12 10-4q6-10 10 2q-8 8-20 2z"/><path fill="#F6A823" d="M36-62l12 4l-12 5z"/><circle cx="27" cy="-64" r="2.5" fill="#1B2340"/><path d="M-10-10v12M4-10v12" stroke="#F6A823" stroke-width="4" stroke-linecap="round"/>`,
   "word-porch": () => `<path fill="#EE9A3A" d="M-26-4c-6-40 8-58 26-58s32 18 26 58z"/><circle cy="-70" r="24" fill="#EE9A3A"/><path fill="#EE9A3A" d="M-22-82l-2-22l18 12zM22-82l2-22l-18 12z"/><ellipse cy="-22" rx="12" ry="18" fill="#FDEBC8"/><circle cx="-9" cy="-72" r="3.2" fill="#1B2340"/><circle cx="9" cy="-72" r="3.2" fill="#1B2340"/><path fill="#F59AA0" d="M-4-64h8l-4 5z"/>`,
   "word-wood": () => `<path fill="#E47B2C" d="M-22-4c-8-36 4-56 22-56s30 20 22 56z"/><path fill="#E47B2C" d="M24-10c30 2 40-26 26-46c-2 24-14 30-30 28z"/><path fill="#FFF1DC" d="M46-56c6 8 8 16 6 24c-6-6-10-12-6-24z"/><path fill="#E47B2C" d="M-26-58l2-30l18 16l12 0l18-16l2 30q-26 30-52 0z"/><path fill="#FFF1DC" d="M-16-52q16 26 32 0q-16 8-32 0z"/><circle cy="-36" r="4" fill="#1B2340"/><circle cx="-10" cy="-58" r="3" fill="#1B2340"/><circle cx="10" cy="-58" r="3" fill="#1B2340"/>`,
+  echo: () => `<ellipse cx="0" cy="-6" rx="56" ry="15" fill="${v("water")}"/><g transform="translate(-24 -12)">${frog(0, 0, .7, false)}</g><g transform="translate(26 -10)">${frog(0, 0, .7, false)}</g>`,
+  rest: () => `<path d="M-56-30q56-16 112 0" fill="none" stroke="${v("trunk")}" stroke-width="10" stroke-linecap="round"/>${[-22, 22].map((x) => `<ellipse cx="${x}" cy="-56" rx="19" ry="23" fill="${v("trunkd")}"/><ellipse cx="${x}" cy="-51" rx="12" ry="15" fill="${v("trunkl")}"/><path d="M${x - 10}-62q4 4 8 0M${x + 2}-62q4 4 8 0" fill="none" stroke="#FFF7E2" stroke-width="2.4" stroke-linecap="round"/>`).join("")}`,
   bumps: () => [-36, 4].map((x) => `<rect x="${x}" y="-58" width="34" height="34" rx="7" fill="${v("key-edge")}"/><rect x="${x}" y="-64" width="34" height="34" rx="7" fill="${v("key")}"/><rect x="${x + 11}" y="-40" width="12" height="3.5" rx="1.7" fill="#1B2340"/>`).join(""),
 };
 /* One stop: what stands there, a lantern that is lit when it is done, and its sign. `side` is which way the sign hangs. The stop that is next has no ring: the light sits on it, wide, and says "here". */
@@ -151,27 +153,41 @@ function stop(st, i, x, y, { s, side, state, layout, says }) {
     <rect class="fkp-focus" x="${Math.min(lx - 24 * s, px - 60 * s)}" y="${-126 * s}" width="${Math.abs(px - lx) + 84 * s}" height="${140 * s}" rx="14"/></g>`;
 }
 const smooth = (pts) => pts.map(([x, y], i) => (i ? `S${(pts[i - 1][0] + x) / 2} ${(pts[i - 1][1] + y) / 2 + (i % 2 ? 26 : -26)} ${x} ${y}` : `M${x} ${y}`)).join("");
+/* The way from one hill to the other: a signpost with what the other hill holds on it. It is a button, as a stop is. */
+function way(x, y, s, to, says) {
+  const sign = to === 2 ? AT_STOP.bumps() : `<g transform="translate(-6 -98) scale(.5)" class="fkp-h is-lit">${lantern("")}</g>`;
+  return `<g class="fkp-stop fkp-way-to" data-hill="${to}" role="button" tabindex="0" aria-label="${says}" transform="translate(${x} ${y})">
+    <path d="M0 0V${-92 * s}" stroke="${v("post")}" stroke-width="${6 * s}" stroke-linecap="round"/>
+    <path fill="${v("plate")}" d="M${-50 * s} ${-96 * s}h${88 * s}l${20 * s} ${22 * s}l${-20 * s} ${22 * s}h${-88 * s}z" transform="${to === 2 ? "" : `scale(-1 1)`}"/>
+    <g transform="translate(${(to === 2 ? -4 : 4) * s} ${-30 * s}) scale(${.62 * s})">${sign}</g>
+    <rect class="fkp-focus" x="${-64 * s}" y="${-108 * s}" width="${128 * s}" height="${118 * s}" rx="14"/></g>`;
+}
 /* How far apart the stops of the tall path stand, of its 600 across: a page shows whole stops by this. */
 export const TALL_STEP = 250;
 /* home(list, done, { tall, layout, says }) draws the path. `list` is the stops in order, `done` the ids that are done, and says(stop, state) the name a screen reader is given. The stop that is next is the first not done. */
-export function home(list, done, { tall = false, layout = "qwerty", says = (st) => st.id } = {}) {
-  const next = list.findIndex((st) => !done.includes(st.id)), n = list.length, got = list.filter((st) => done.includes(st.id)).length;
+export function home(all, done, { tall = false, layout = "qwerty", says = (st) => st.id, hill = 1, next: nextId = null, ways = ["Next", "Back"] } = {}) {
+  /* One hill at a time. The stop that is next is the first of the whole path that is not done, which may be on the other hill; the stars count every stop done. */
+  const list = all.filter((st) => (st.hill || 1) === hill), hills = Math.max(...all.map((st) => st.hill || 1));
+  const first = nextId || (all.find((st) => !done.includes(st.id)) || {}).id;
+  const next = list.findIndex((st) => st.id === first), n = list.length, got = all.filter((st) => done.includes(st.id)).length;
+  const dusk = hill > 1 ? " fkp--dusk" : "";
   const state = (st, i) => (done.includes(st.id) ? " is-done" : i === next ? " is-now" : "");
   if (tall) {
     const step = TALL_STEP, Ht = 430 + n * step, P = list.map((_, i) => [i % 2 ? 392 : 208, Ht - 130 - i * step, i % 2 ? -1 : 1]);
     const bands = Array.from({ length: Math.ceil((Ht - 270) / 216) }, (_, k) => { const y = 270 + k * 216; return `<path fill="${k % 2 ? v("mid") : v("near")}" d="M0 ${y + 40}Q150 ${y - 20} 300 ${y + 22}T600 ${y + 10}V${Ht}H0Z"/><path fill="${v("neard")}" opacity=".35" d="M0 ${y + 120}Q200 ${y + 80} 420 ${y + 118}T600 ${y + 104}V${y + 256}H0Z"/>`; }).join("");
-    return `<svg class="fkp fkp--home" viewBox="0 0 600 ${Ht}" role="group" aria-label="First keys">${defs()}
+    return `<svg class="fkp fkp--home${dusk}" viewBox="0 0 600 ${Ht}" role="group" aria-label="First keys">${defs()}
       ${sky(600, 330, { sun: [470, 110], stars: 8, out: got })}
       <path fill="${v("mtnd")}" d="M0 250L90 180L180 236L290 150L420 240L520 196L600 250V400H0Z"/><rect class="pf" y="120" width="600" height="200" fill="url(#fkp-haze)"/>
       <path fill="${v("far")}" d="M0 290Q150 230 300 262T600 250V500H0Z"/>${tent(300, 204, 1.6, true)}${pine(120, 262, 1.2)}${pine(480, 258, 1)}${pine(70, 270, .8)}
       ${bands}${Array.from({ length: n }, (_, i) => pine(i % 2 ? 56 : 548, Ht - 240 - i * step, 1 + (i % 3) * .15)).join("")}
       <path class="fkp-way" d="${smooth([[300, Ht], ...P.map(([x, y]) => [x, y]), [300, 236]])}" stroke-width="22"/>
-      ${P.map(([x, y, side], i) => stop(list[i], i, x, y, { s: 1.15, side, state: state(list[i], i), layout, says: says(list[i], state(list[i], i)) })).join("")}</svg>`;
+      ${P.map(([x, y, side], i) => stop(list[i], i, x, y, { s: 1.15, side, state: state(list[i], i), layout, says: says(list[i], state(list[i], i)) })).join("")}
+      ${hill < hills ? way(470, 330, 1.25, hill + 1, ways[0]) : ""}${hill > 1 ? way(120, Ht - 40, 1.25, hill - 1, ways[1]) : ""}</svg>`;
   }
   /* Wide: three stops a row, back and forth up the hill. */
   const rows = Math.ceil(n / 3), Hw = 330 + rows * 150, P = list.map((_, i) => { const r = Math.floor(i / 3), c = i % 3, col = r % 2 ? 2 - c : c; return [230 + col * 330, Hw - 60 - r * 150 - (c === 1 ? 18 : 0), 1]; });
   const top = P[n - 1][1] - 150;
-  return `<svg class="fkp fkp--home" viewBox="0 0 1200 ${Hw}" role="group" aria-label="First keys">${defs()}
+  return `<svg class="fkp fkp--home${dusk}" viewBox="0 0 1200 ${Hw}" role="group" aria-label="First keys">${defs()}
     ${sky(1200, Hw, { sun: [1040, 96], out: got })}
     <path fill="${v("mtnd")}" d="M0 250L110 170L220 230L340 140L470 220L560 180L700 240L840 160L960 230L1080 170L1200 240V${Hw}H0Z"/>
     <rect class="pf" y="120" width="1200" height="200" fill="url(#fkp-haze)"/>
@@ -183,5 +199,6 @@ export function home(list, done, { tall = false, layout = "qwerty", says = (st) 
     <path class="fkp-way" d="${smooth([[120, Hw], ...P.map(([x, y]) => [x, y]), [600, top + 40]])}" stroke-width="16"/>
     ${tent(600, top + 30, 1.25, true)}${pine(480, top + 70, 1)}${pine(730, top + 74, .8)}
     ${P.map(([x, y, side], i) => stop(list[i], i, x, y, { s: .92, side, state: state(list[i], i), layout, says: says(list[i], state(list[i], i)) })).join("")}
+    ${hill < hills ? way(770, top + 64, 1, hill + 1, ways[0]) : ""}${hill > 1 ? way(70, Hw - 44, 1, hill - 1, ways[1]) : ""}
     <rect class="pf" width="1200" height="${Hw}" fill="url(#fkp-vig)"/></svg>`;
 }

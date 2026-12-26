@@ -14,7 +14,10 @@
    whether the voice is on, and whether the sounds are. */
 
 import { getActive } from "../profiles.js";
-import { asks, big, bumpSteps, drawnRows, ends, findSteps, lettersOf, nameSteps, shows, stops } from "../firstkeys/steps.js";
+import { asks, big, bumpSteps, drawnRows, ends, findSteps, homeKeys, lettersOf, nameSteps, shows, stops } from "../firstkeys/steps.js";
+import { over } from "../firstkeys/hands.js";
+import { start as startEcho } from "../firstkeys/echo.js";
+import { start as startRest } from "../firstkeys/rest.js";
 import { markDone, readDone } from "../firstkeys/kept.js";
 import { wordSteps } from "../firstkeys/words.js";
 import { home, place, TALL_STEP, view } from "../firstkeys/places.js";
@@ -124,6 +127,29 @@ function drawBoard() {
   }));
   if (!touch) board.setAttribute("aria-hidden", "true");
 }
+/* The two hands, laid over the drawn keyboard with each fingertip on its own key and the thumbs on a long key drawn beneath (firstkeys/hands.js). They are measured from the keys themselves, so that they fit any layout and any width. */
+const handsBox = $("fk-hands");
+let handsFor = "";
+function drawHands(finger = handsFor) {
+  handsFor = finger;
+  handsBox.hidden = !finger;
+  root.classList.toggle("fk--hands", !!finger);
+  if (!finger) return;
+  if (handsBox.parentNode !== board) board.append(handsBox);
+  const box = board.getBoundingClientRect(), rows = [...board.querySelectorAll(".fk__row")], keys = homeKeys(layout);
+  const mid = (code) => { const e = keys[code] && board.querySelector(`.fk__cap[data-ch="${CSS.escape(keys[code])}"]`); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left - box.left + r.width / 2, r.top - box.top + r.height / 2, r.width]; };
+  const at = Object.fromEntries(Object.keys(keys).map((c) => [c, mid(c)])), u = at.KeyF[2];
+  /* A key the drawn keyboard leaves out lies one key beyond its neighbor. */
+  if (!at.Semicolon) at.Semicolon = [at.KeyL[0] + (at.KeyL[0] - at.KeyK[0]), at.KeyL[1]];
+  if (!at.KeyA) at.KeyA = [at.KeyS[0] - (at.KeyD[0] - at.KeyS[0]), at.KeyS[1]];
+  const first = rows[0].getBoundingClientRect(), last = rows[rows.length - 1].getBoundingClientRect(), pitch = rows.length > 1 ? (last.top - first.top) / (rows.length - 1) : u * 1.24;
+  const long = [at.KeyD[0] - u / 2, last.top - box.top + pitch, at.KeyK[0] - at.KeyD[0] + u, last.height];
+  const height = long[1] + u * 2.1;
+  /* The hands may reach a key's width past the keys on either side, where the drawn keyboard stops short of the little finger's key. */
+  handsBox.style.cssText = `height:${height}px;left:${-u}px;width:${box.width + 2 * u}px`;
+  handsBox.innerHTML = over({ u, pad: u, width: box.width, height, long, L: { pinky: at.KeyA, ring: at.KeyS, middle: at.KeyD, index: at.KeyF }, R: { index: at.KeyJ, middle: at.KeyK, ring: at.KeyL, pinky: at.Semicolon } }, finger);
+}
+addEventListener("resize", () => { if (handsFor) drawHands(); });
 /* The first time a letter is asked for, it shows on its key a little before the hand comes, so that a child sees the letter and then where to press. */
 const HAND_AFTER_MS = 600;
 let handWait = 0;
@@ -149,6 +175,8 @@ function show() {
   root.classList.remove("is-right");
   if (s.word == null) for (const [i, t] of [...$("fk-tiles").children].entries()) t.classList.toggle("is-now", i === s.at);
   light(s.lit, s.lit && !told.has(`lit ${s.ch}`));
+  /* In Two bumps the two hands lie under the keys, and the finger that should press is brass. */
+  drawHands(s.finger || "");
   for (const h of scene.querySelectorAll(".fkp-h")) h.classList.toggle("is-now", +h.dataset.at === s.at);
   if (!s.lit) { if (s.word != null) flyTo($("fk-tiles").children[s.letter] || $("fk-tiles"), true); else flyTo(scene.querySelector(`.fkp-h[data-at="${s.at}"]`) || $("fk-key")); }
   /* The voice names a key the first time it is asked for, speaks once at the turn, and then keeps quiet. */
@@ -163,6 +191,8 @@ function show() {
 const HELP_MS = 7000;
 function press(ch) {
   const s = steps[at];
+  if (root.dataset.state === "play" && live) { if (live.key) live.key(ch.toLowerCase()); return; }
+  if (root.dataset.state === "play" && stop && stop.waits) return;
   if (root.dataset.state === "play" && stop && stop.kind === "play") return playKey(ch);
   if (root.dataset.state !== "play" || resting || !s) return;
   if (ch.toLowerCase() !== s.ch) {
@@ -210,6 +240,7 @@ function press(ch) {
 }
 
 function go(state) {
+  const from = root.dataset.state;
   root.dataset.state = state;
   for (const s of ["home", "start", "play", "end"]) $(`fk-${s}`).hidden = s !== state;
   document.documentElement.toggleAttribute("data-story-run", state === "play");
@@ -224,26 +255,42 @@ function go(state) {
   root.classList.toggle("fk--place", placed);
   clearTimeout(wait);
   if (state !== "play") fly.hidden = true;
-  if (state === "home") drawHome();
+  /* A lesson of the hands that is going is told when the child leaves it. */
+  if (state !== "play" && state !== "end" && live) { if (live.stop) live.stop(); live = null; }
+  if (state !== "play") { drawHands(""); removeEventListener("keydown", realKey, true); }
+  root.classList.toggle("fk--own", placed && stop.kind === "rest" && state === "play");
+  root.classList.toggle("fk--live", placed && (stop.kind === "rest" || stop.kind === "echo"));
+  /* Home shows the hill of the stop that is next; a lesson left unfinished goes back to its own hill. */
+  if (state === "home") { hill = (from === "play" && stop && stop.hill) || nextStop().hill || 1; drawHome(); }
 }
+/* A lesson of the hands that is going (firstkeys/echo.js, rest.js), or nothing. */
+let live = null;
 
-/* The kinds of stop whose lesson has a place: letters to find, words to make, and Play. */
-const PLACED = new Set(["find", "word", "play"]);
+/* The kinds of stop whose lesson has a place: letters to find, words to make, Play, and the two lessons of the hands. */
+const PLACED = new Set(["find", "word", "play", "echo", "rest"]);
+/* The hill in view: the one of the stop that is next. */
+let hill = 1;
 /* ---- the path ---- */
 /* A phone, and a tablet held upright, have a tall path that is scrolled, a few stops at a time. */
 const isTall = () => innerWidth < 620 || (innerWidth < 1000 && innerHeight > innerWidth);
 /* What a screen reader is told of a stop: its letters, as the keys have them. */
-const says = (st) => (st.kind === "play" ? "Play" : st.kind === "name" ? "Letters" : st.kind === "bumps" ? `Two bumps, ${st.letters.map(big).join(" and ")}` : st.kind === "word" ? st.words.join(", ") : st.letters.map(big).join(" "));
+const says = (st) => (st.kind === "echo" ? "Echo" : st.kind === "rest" ? "Rest" : st.kind === "play" ? "Play" : st.kind === "name" ? "Letters" : st.kind === "bumps" ? `Two bumps, ${st.letters.map(big).join(" and ")}` : st.kind === "word" ? st.words.join(", ") : st.letters.map(big).join(" "));
 const nextStop = () => { const done = readDone(); return LIST.find((st) => !done.includes(st.id)) || LIST[LIST.length - 1]; };
 function drawHome() {
   const box = $("fk-path"), tall = isTall(), done = readDone();
   box.dataset.tall = tall;
   /* A tall path shows whole stops: its height is so many of them as there is room for. */
   if (tall) { const one = TALL_STEP * box.clientWidth / 600, room = innerHeight - box.getBoundingClientRect().top - 150; box.style.setProperty("--tall", `${Math.max(2, Math.floor(room / one)) * one}px`); }
-  box.innerHTML = home(LIST, done, { tall, layout, says });
+  box.innerHTML = home(LIST, done, { tall, layout, says, hill, ways: ["Next", "Back"] });
   /* The wide hill is as tall as its stops need, so its width follows from the height there is. */
   if (!tall) { const [, , w, h] = box.firstElementChild.getAttribute("viewBox").split(" "); box.style.setProperty("--ratio", (w / h).toFixed(3)); }
-  for (const a of box.querySelectorAll(".fkp-stop")) {
+  /* The way to the other hill. */
+  for (const a of box.querySelectorAll("[data-hill]")) {
+    const to = () => { hill = +a.dataset.hill; drawHome(); const b = $("fk-path").querySelector("[data-hill]"); if (b) b.focus({ preventScroll: true }); };
+    a.addEventListener("click", to);
+    a.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); to(); } });
+  }
+  for (const a of box.querySelectorAll("[data-stop]")) {
     const st = LIST.find((x) => x.id === a.dataset.stop);
     if (done.includes(st.id)) a.setAttribute("aria-description", "Done");
     a.addEventListener("click", () => open(st));
@@ -253,21 +300,66 @@ function drawHome() {
   const now = box.querySelector(".fkp-stop.is-now");
   /* The stop that is next stands lowest of those in view, whole, with the stops after it above. */
   if (now && tall) { const k = box.clientWidth / 600, r = now.getBoundingClientRect(), b = box.getBoundingClientRect(); box.scrollTop = Math.max(0, Math.round(box.scrollTop + r.bottom - b.top + 34 * k - box.clientHeight)); }
+  /* On a hill where nothing is next, a tall path starts at its foot, where the hill's first stop is. */
+  if (!now && tall) box.scrollTop = box.scrollHeight;
   more();
-  requestAnimationFrame(() => { if (root.dataset.state === "home" && now) flyTo(now.querySelector(".fkp-mark")); });
+  requestAnimationFrame(() => { if (root.dataset.state !== "home") return; if (now) flyTo(now.querySelector(".fkp-mark")); else fly.hidden = true; });
 }
 /* While more of the path lies above, the camp's light shows at the top edge. */
 function more() { const box = $("fk-path"); $("fk-more").hidden = !(box.dataset.tall === "true" && box.scrollTop > 40); }
+/* The lessons of the second hill teach the hands, and need keys to feel. On a screen with none, the stop shows its place and says so; the first real key begins it. */
+function realKey(e) {
+  if (!e.code || e.repeat) return;
+  removeEventListener("keydown", realKey, true);
+  e.preventDefault(); e.stopPropagation();
+  began = e; hasKeys = true;
+  open(stop);
+}
+let hasKeys = !touch;
+function needsKeys(st) {
+  scene.innerHTML = place(st.kind === "bumps" ? "echo" : st.kind, homeKeys(layout));
+  scene.firstElementChild.setAttribute("viewBox", view(innerWidth));
+  steps = []; stop = { ...st, kind: "play", waits: true };
+  go("play");
+  fly.hidden = true; $("fk-hear").hidden = true; $("fk-tiles").hidden = true; board.hidden = true;
+  $("fk-ask").textContent = "This one needs a real keyboard.";
+  addEventListener("keydown", realKey, true);
+}
 function open(st) {
+  board.hidden = false;
+  if ((st.hill || 1) > 1 && !hasKeys) return needsKeys(st);
   stop = st;
   if (st.kind === "bumps") return startBumps();
   if (st.kind === "find") return startFind();
   if (st.kind === "word") return startWord();
   if (st.kind === "play") return startPlay();
+  if (st.kind === "echo") return startLive(startEcho);
+  if (st.kind === "rest") return startLive(startRest);
   /* A child's place knows the name. Elsewhere a grown person types it first. */
   if (inChildRoom() && $("fk-name").value.trim()) return startName();
   go("start");
   $("fk-name").focus();
+}
+/* Echo and Rest: each runs itself, in its place, and tells the page when it is done. The page gives it the voice, the notes, the light, and the one line of words. */
+function startLive(start) {
+  last = () => open(stop);
+  scene.innerHTML = place(stop.kind, homeKeys(layout));
+  scene.firstElementChild.setAttribute("viewBox", view(innerWidth));
+  steps = []; at = 0; resting = false; told = new Set();
+  readySound();
+  go("play");
+  makeVoice();
+  $("fk-hear").hidden = false;
+  $("fk-tiles").hidden = true;
+  fly.hidden = true;
+  $("fk-live").replaceChildren();
+  live = start({
+    scene, stage: $("fk-live"), layout, keys: homeKeys(layout), touch: false, still, big,
+    say, note: (i, high) => setTimeout(() => note(i, high), 0), flyTo, flyHide: () => { fly.hidden = true; },
+    ask: (text) => { $("fk-ask").textContent = text; },
+    done: () => { if (live && live.stop) live.stop(); live = null; $("fk-live").replaceChildren(); finish(); },
+  });
+  $("fk-ask").focus({ preventScroll: true });
 }
 /* Word and picture: three words, and each right key draws one more part of the thing its word names. */
 function startWord() {
@@ -365,7 +457,10 @@ $("fk-leave").addEventListener("click", () => { if (voice) voice.stop(); if (roo
 $("fk-out").addEventListener("click", () => { if (sitting >= 3 && inChildRoom()) location.href = "/child/"; else go("home"); });
 $("fk-sound").addEventListener("change", (e) => { writePreference("firstKeysSound", e.target.checked); });
 $("fk-again").addEventListener("click", () => last());
-$("fk-hear").addEventListener("click", () => { clearTimeout(wait); light(true); say(asks(steps[at])); $("fk-ask").focus({ preventScroll: true }); });
+$("fk-hear").addEventListener("click", () => { if (live) { if (live.hear) live.hear(); return; } clearTimeout(wait); light(true); say(asks(steps[at])); $("fk-ask").focus({ preventScroll: true }); });
+/* A lesson of the hands hears every key go down and come up, since its keys are held. */
+addEventListener("keydown", (e) => { if (live && live.down && root.dataset.state === "play" && !e.ctrlKey && !e.metaKey && !e.altKey) { live.down(e); if (e.key.length === 1) { e.preventDefault(); e.stopPropagation(); if (!e.repeat && live.key) live.key(e.key.toLowerCase(), e); } } }, true);
+addEventListener("keyup", (e) => { if (live && live.up) live.up(e); }, true);
 $("fk-voice").addEventListener("change", (e) => { writePreference("firstKeysVoice", e.target.checked); $("fk-voice-note").textContent = ""; });
 
 const emulator = prefs().layoutEmulate ? createEmulator({ getLayoutId: () => layout, isEnabled: () => true }) : null;
@@ -381,6 +476,7 @@ addEventListener("keydown", (e) => {
 }, true);
 let began = null;
 addEventListener("keydown", (e) => {
+  if (live && live.down) return;
   if (e === began || root.dataset.state !== "play" || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
   const ch = (emulator && emulator.translate(e)) || e.key;
   /* Tab, Escape, and Enter keep their own work. Space would scroll. */
