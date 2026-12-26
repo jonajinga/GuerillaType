@@ -41,7 +41,7 @@ Choose **Ask a question**, and the guide's sections most like your words are off
 
 ### Suggest something to type
 
-Choose **Suggest something to type**, then the kind: a quote, a poem, an idiom, a parable or fable, a short story, a speech, a play, a scene, a book, or a drill. A text must be in the public domain, and you tick a box to say it is. A suggestion's source is checked before anything is added.
+Choose **Suggest something to type**, then the kind: a quote, a poem, an idiom, a parable or fable, a short story, a speech, a play or scene, a book, or a drill. A text must be in the public domain, and you tick a box to say it is. A suggestion's source is checked before anything is added.
 
 A **Suggest** link in the guide's sections on texts opens the form at the matching choice. The choice **Give feedback on a test** asks which test you mean.
 

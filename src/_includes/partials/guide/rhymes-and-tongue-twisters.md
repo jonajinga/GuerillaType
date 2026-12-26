@@ -17,7 +17,7 @@ The rhymes page opens on one rhyme to start with, with **Start typing** and **Re
 
 ### Type or read one
 
-Rhymes and tongue twisters, like songs, have no page of their own. A title types its text on the practice page, and **Read** opens it in the reader. On a phone a row has no **Read** button; on a computer it shows when you point at the row. A riddle's answer is not part of what you type. In the reader, **Show the answer** shows it. On the practice page the results show it once you have typed the riddle to its end.
+Rhymes and tongue twisters, like songs, have no page of their own. Press a title to type it on the practice page, and **Read** opens it in the reader. On a phone a row has no **Read** button; on a computer it shows when you point at the row. A riddle's answer is not part of what you type. In the reader, **Show the answer** shows it. On the practice page the results show it once you have typed the riddle to its end.
 
 A run of a rhyme is its own kind, Rhyme, in your stats, and a run of a tongue twister is Tongue twister. Each counts toward your totals, your streak, and your measured speed, and sets no personal best.
 
