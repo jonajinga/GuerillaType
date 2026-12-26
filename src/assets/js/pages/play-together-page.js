@@ -40,6 +40,8 @@ import { menuButton } from "../util/menu-button.js";
 import { markNode, marksFor } from "../util/racer-mark.js";
 import { icon } from "../util/icons.js";
 import { ruleText, speedUnit } from "../util/speed-unit.js";
+import { wornBy, bodyBy } from "../social/worn.js";
+import { myBodyValue } from "../social/my-picture.js";
 import { endCard } from "../together/end-card.js";
 
 const $ = (id) => document.getElementById(id);
@@ -456,7 +458,7 @@ async function begin() {
   right = wrong = slips = ms = 0; clock = activeClock(); final = null; costs.length = 0;
   if (net) begun = info().round;
   room = net ? net.round() : localRoom({ game: game.id, size, pace, won: Number(kept().wins) > 0 });
-  live = await game.start({ api, size, room, who, say, seatArt: (n) => ({ pic: (seatOf(n) || {}).pic || null, mark: marks.get(n) || 0, game: !seatOf(n) }) });
+  live = await game.start({ api, size, room, who, say, seatArt: (n) => ({ pic: (seatOf(n) || {}).pic || null, mark: marks.get(n) || 0, game: !seatOf(n), worn: seatOf(n) ? wornBy(seatOf(n).handle) : [], body: !seatOf(n) ? "" : n === myN() ? myBodyValue(getActive()) : bodyBy(seatOf(n).handle) }) });
   round = live.round;
   /* Measured anew: a game's picture runs to the edges of the screen, and its
      stage has only now taken that width. */
