@@ -146,14 +146,15 @@ function drawHands(finger = handsFor, reach = handsReach) {
   if (!at.KeyA) at.KeyA = lone(at.KeyS[0] - (at.KeyD[0] - at.KeyS[0]), at.KeyS[1]);
   /* A pointing finger reaches to the key beside its own (G or H on the middle row): its tip goes there. */
   const far = reach && [...board.querySelectorAll(".fk__cap")].find((e) => e.dataset.ch === reach), [side, which] = finger.split("_");
-  if (far && which === "index") { const r = far.getBoundingClientRect(); at[side === "L" ? "KeyF" : "KeyJ"] = [r.left - box.left + r.width / 2, r.top - box.top + r.height / 2, r.width]; }
+  const reaches = {};
+  if (far && which === "index") { const r = far.getBoundingClientRect(), x = r.left - box.left + r.width / 2; if (Math.abs(x - at[side === "L" ? "KeyF" : "KeyJ"][0]) > 1) reaches[side] = [x, r.top - box.top + r.height / 2]; }
   /* In a lesson of the middle row only that row is drawn, and the long key lies right beneath it. */
   const seen = rows.filter((r) => r.getBoundingClientRect().height > 0), first = seen[0].getBoundingClientRect(), last = seen[seen.length - 1].getBoundingClientRect(), pitch = seen.length > 1 ? (last.top - first.top) / (seen.length - 1) : last.height * 1.3;
   const long = [at.KeyD[0] - u / 2, last.top - box.top + pitch, at.KeyK[0] - at.KeyD[0] + u, last.height];
   const height = long[1] + u * 2.2;
   /* The hands may reach a key's width past the keys on either side, where the drawn keyboard stops short of the little finger's key. */
   handsBox.style.cssText = `height:${height}px;left:${-u}px;width:${box.width + 2 * u}px`;
-  handsBox.innerHTML = over({ u, pad: u, blank, lit: which === "thumb", width: box.width, height, long, L: { pinky: at.KeyA, ring: at.KeyS, middle: at.KeyD, index: at.KeyF }, R: { index: at.KeyJ, middle: at.KeyK, ring: at.KeyL, pinky: at.Semicolon } }, finger);
+  handsBox.innerHTML = over({ u, pad: u, blank, reach: reaches, lit: which === "thumb", width: box.width, height, long, L: { pinky: at.KeyA, ring: at.KeyS, middle: at.KeyD, index: at.KeyF }, R: { index: at.KeyJ, middle: at.KeyK, ring: at.KeyL, pinky: at.Semicolon } }, finger);
 }
 addEventListener("resize", () => { if (handsFor) drawHands(); });
 /* The first time a letter is asked for, it shows on its key a little before the hand comes, so that a child sees the letter and then where to press. */

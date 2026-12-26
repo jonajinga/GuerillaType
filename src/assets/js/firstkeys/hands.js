@@ -28,14 +28,17 @@ const n = (x) => Math.round(x * 10) / 10;
 /* One hand. `tips` is where each fingertip rests, `thumb` where the thumb's does, u the size of a key, s which way the little finger lies (1 to the right, -1 to the left), and `foot` the edge the wrist runs off.
 
    The hand is one closed line, worked out as a right hand and turned over for a left: up the outside of the thumb, round its tip, down to a round web, up and round each finger with a small round web between each pair, down the outside of the little finger, and round the heel to the wrist. No corner is left in it. */
-function draw(tips, thumb, u, s, lit, foot) {
+function draw(tips, thumb, u, s, lit, foot, reach = null) {
   /* Turn a left hand over, so that the thumb is always toward smaller x here; X turns a point back. */
   const X = (x) => n(s * x), flip = ([x, y]) => [s * x, y];
   const T = Object.fromEntries(Object.entries(tips).map(([k, v]) => [k, flip(v)])), tt = flip(thumb);
   const cx = (T.index[0] + T.pinky[0]) / 2 - u * .1, top = T.index[1];
   const root = (f) => [cx + (T[f][0] - cx) * .72, top + u * (1.38 + RISE[f])];
   const mk = (f, a, b) => { const len = Math.hypot(b[0] - a[0], b[1] - a[1]), d = [(b[0] - a[0]) / len, (b[1] - a[1]) / len]; return { f, a, b, len, d, q: [-d[1], d[0]], r: u * WIDE[f] / 2, w: u * WIDE[f] }; };
-  const parts = [mk("thumb", tt, [cx - u * 1.02, top + u * 2.95]), ...["index", "middle", "ring", "pinky"].map((f) => mk(f, T[f], root(f)))];
+  /* A pointing finger that reaches to the key beside its own: its tip goes there and its root leans a little after it, while the rest of the hand stays where it lies. */
+  const to = reach && flip(reach), lean = to ? (to[0] - T.index[0]) * .55 : 0;
+  const tuck = to && to[0] < T.index[0] ? [tt[0] + u * .1, tt[1] + u * .55] : tt;
+  const parts = [mk("thumb", tuck, [cx - u * 1.02, top + u * 2.95]), ...["index", "middle", "ring", "pinky"].map((f) => (f === "index" && to ? mk(f, [to[0], T.index[1]], [root(f)[0] + lean, root(f)[1]]) : mk(f, T[f], root(f))))];
   /* A point on a finger's side: side 1 is toward the thumb, -1 toward the little finger; t runs from the tip's middle (0) to the root (1). */
   const at = (p, side, t) => [p.a[0] + p.d[0] * p.len * t + p.q[0] * p.r * side, p.a[1] + p.d[1] * p.len * t + p.q[1] * p.r * side];
   const P = ([x, y]) => `${X(x)} ${n(y)}`;
@@ -82,12 +85,12 @@ function draw(tips, thumb, u, s, lit, foot) {
   return `<g class="fkh-hand"><path d="${d}" fill="${INK}" opacity=".2" transform="translate(${n(u * .07)} ${n(u * .11)})"/><path d="${d}" fill="${PAPER}"/>${brass}${tone}${marks}<path class="fkh-line" d="${d}" fill="none" stroke="${INK}" stroke-width="${n(edge)}" stroke-linejoin="round"/></g>`;
 }
 
-/* Both hands over a drawn keyboard. keys: { u, L: { pinky, ring, middle, index }, R: { ... }, long: [x, y, width, height], width, height, pad }, each finger [x, y] at the middle of its key. `lit` paints the long key brass, when a thumb should press it; `blank` is a list of keys [x, y, width, height] to draw plain where the keyboard stops short of a finger, `only` ("L" or "R") draws one hand where two would cross, and `pad` is how far the picture reaches past the keys on each side. The long key is drawn here, since the lessons' keyboard has none. */
+/* Both hands over a drawn keyboard. keys: { u, L: { pinky, ring, middle, index }, R: { ... }, long: [x, y, width, height], width, height, pad }, each finger [x, y] at the middle of its key. `reach` ({ L: [x, y] } or R) is a key beside its own that a pointing finger reaches to; `lit` paints the long key brass, when a thumb should press it; `blank` is a list of keys [x, y, width, height] to draw plain where the keyboard stops short of a finger, `only` ("L" or "R") draws one hand where two would cross, and `pad` is how far the picture reaches past the keys on each side. The long key is drawn here, since the lessons' keyboard has none. */
 export function over(keys, finger = "") {
   const lit = Object.fromEntries(String(finger).split(",").map((x) => x.split("_"))), both = lit.B || "", u = keys.u, drop = u * .36, pad = keys.pad || 0;
   const tips = (h) => Object.fromEntries(Object.entries(keys[h]).map(([k, [x, y]]) => [k, [x, y + drop]]));
   const [lx, ly, lw, lh] = keys.long, mid = ly + lh * .5;
-  const hand = (h, s) => draw(tips(h), [keys[h].index[0] - s * u * .95, mid], u, s, lit[h] || both, keys.height);
+  const hand = (h, s) => draw(tips(h), [keys[h].index[0] - s * u * .95, mid], u, s, lit[h] || both, keys.height, keys.reach && keys.reach[h]);
   return `<svg class="fkh fkh--over" viewBox="${n(-pad)} 0 ${n(keys.width + 2 * pad)} ${n(keys.height)}" aria-hidden="true">${(keys.blank || []).map(([x, y, w, h]) => `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" rx="${n(u * .2)}" fill="var(--bg-2)"/>`).join("")}<rect class="fkh-long${keys.lit ? " is-lit" : ""}" x="${n(lx)}" y="${n(ly)}" width="${n(lw)}" height="${n(lh)}" rx="${n(u * .2)}" fill="${keys.lit ? BRASS : "var(--bg-2)"}"/>${keys.only === "R" ? "" : hand("L", -1)}${keys.only === "L" ? "" : hand("R", 1)}</svg>`;
 }
 
