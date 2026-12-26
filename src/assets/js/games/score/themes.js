@@ -80,6 +80,17 @@ export const VOYAGE = {
   beat: "9 . . . . . 4 . . . 7 . . . . .", more: ". . . . 6 . . . . . . . 7 . . 4", most: "5 . 2 3 4 . 2 . 5 . 3 2 4 . 3 .",
   bright: ["3 . . 4 . 5 . . 4 . 3 . . 2 3 .", "5 . . 4 . 3 . . 2 . 3 . . 4 5 ."],
 };
+/* Fireworks: G major, the notes the booms are tuned to (fx/shell-sound.js), and
+   only five of its notes, since a rocket that joins may ring over any chord. It is
+   silent in the first act and rises by degrees in the second (`rise`, seconds). */
+export const SHOW = {
+  name: "show", bpm: 92, level: 0.72, push: 0.6, sing: 0.8, rise: 5,
+  chords: [[43, 62, 67, 71, 74, 79], [40, 64, 67, 71, 74, 76], [45, 62, 64, 69, 74, 76], [38, 62, 67, 69, 74, 76]],
+  far: ["2 . . . . . 4 . . . . . 3 . . .", ". . . . 5 . . . . . . . . . . .", "3 . . . . . 2 . . . . . 4 . . .", ". . . . . . . . 5 . . . . . . ."],
+  pulse: "7 . 4 . 7 . 5 . 8 . 5 . 9 . 6 7",
+  beat: "9 . . . . . . 4 7 . . . . . . .", more: ". . . . 7 . . . . . 3 . 7 . . 4", most: "5 . 3 . 4 . 3 2 5 . 3 . 4 3 4 3",
+  bright: ["2 . 3 . 5 . 4 3 . 4 . 5 . 3 . .", "5 . 4 . 3 . 4 . . 5 4 . 3 . 2 ."],
+};
 /* Tug of War: eight beats to a heave, which is 3.8 seconds (games/tug-rules.js,
    BEAT_MS), so that each heave falls on the first beat of a chord. The one great
    drum is the heave's; the rest walk up to it. The chords are the place's own. */
