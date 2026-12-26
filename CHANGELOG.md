@@ -2,6 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 1072: one breath, in The body (2026-12-26)
+
+- The fourth unit of The body, Breathing, for age 11 and up (art/stories/air.mjs, art/subjects/body-breathing.mjs). Twelve lines, six terms, and six questions, from four pages of public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-breathing.md). One small cloud of air is followed in by the nose, down to one air sac, and out again. No line or caption says "you", nobody is told how to breathe, and no movement in the drawing goes round.
+- The institute that three of the pages come from asks to be named in words of its own, so they stand as the publisher in the unit's list.
+
 ## Two articles of the guide are found by the words people ask with (2026-12-26)
 
 - The guide's index leaves out the list of people in Off the Earth's article: the names stand on that page alone, and `public-clean` found them in the index's files. The index's last line also no longer stops on a list that is now in parts.
