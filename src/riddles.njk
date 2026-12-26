@@ -19,9 +19,11 @@ description: "Old riddles in rhyme and prose, from three books printed from 1846
 {% infoSheet "riddles-about", "About the riddles", "riddles-mode" %}
   <div class="corpus-about">
     <p>{{ riddles.items.length | num }} riddles from old books. The answer stays hidden until you press Answer.</p>
-    <p>Press a riddle to type its answer as the book gives it, leaving off a first "a", "an", or "the". A check marks one you typed to the end at 80% accuracy or better.</p>
+    <p>Press a riddle to type its answer as the book gives it, leaving off a first "a", "an", or "the".</p>
+    <p>A check marks one you typed to the end at 80% accuracy or better.</p>
     {%- for s in riddles.sources %}
-    <p>From <cite class="work">{{ s.title }}</cite>{% if s.by and s.by != "Anonymous" %}, by {{ s.by }}{% endif %}, {{ s.printed }}. {{ s.rights }} Typed from <a href="{{ s.url }}" rel="noopener">{{ s.host }}</a>.</p>
+    <p><cite class="work">{{ s.title }}</cite>{% if s.by %}, by {{ "an unnamed writer" if s.by == "Anonymous" else s.by }}{% endif %}, {{ s.printed }}. <a href="{{ s.url }}" rel="noopener">{{ s.host }}</a></p>
     {%- endfor %}
+    <p><a href="/license/#riddles">Public domain</a></p>
   </div>
 {% endinfoSheet %}

@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release TBA (sources): where an old text comes from (2026-12-26)
+
+- 317 words out of the interface, from 65,534 to 65,217 with accounts, on task/train-24 at release 1015. Each window about a kind of old text said for each of its books that it is in the public domain in the United States, and that it was typed. The title, the maker, the printing, and the link to the edition stay; the reason is said once, on the license page, and each window links to its place there.
+- The license page had no word of the riddles or the proverbs; it has now.
+- The line about the check mark stood inside six longer paragraphs, and is a paragraph of its own, so a translator meets it once.
+- The words ceiling is 65,367, which leaves 150 for the pieces on their way.
+
 ## Release 1019: fifty pictures in Coming to Light (2026-12-26)
 
 - plans/coming-to-light.md. Thirty more stories, each from its picture's own page, opened on December 26, 2026, and read against it by a second reader (a coding agent, not a person), who found fault with 44 lines of 23 stories. Those were mended, the stories were read again, and ten more lines were mended after that.
