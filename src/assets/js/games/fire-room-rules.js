@@ -88,6 +88,11 @@ export const ALIVE = -1, HOME = 8, FLARED = 9, BURNED = 10;
    and takes nothing, so the fire never goes out by one side's fault
    alone, and a slow hand beside a quick one is never the end of a night. */
 export const mostLost = (seats) => Math.ceil(logsFor(seats) / 2);
+/* A person alone beside seats the game plays has the whole stack to lose:
+   the game's sides cost nothing, so with half the logs safe the fire
+   could never go out, and a night nobody can lose has nothing at stake.
+   `people` is how many seats a person holds. */
+export const mayLose = (seats, people) => (people <= 1 ? logsFor(seats) : mostLost(seats));
 /* The cards of a night together. `fire` marks one that helps everyone and
    that one person takes; the rest are their taker's. `most` is how often
    one can be taken in a night: for the party, or by one person. Each is
@@ -203,7 +208,7 @@ export function gameAt(seed, c) {
 
 /* A seat the game plays helps as a friend would: some of a person's
    creatures that are far into the light, it takes. */
-export const HELPS = 0.3;
+export const HELPS = 0.36;
 export const helpAt = (c) => Math.round(c.ring + (c.home - c.ring) * 0.8);
 /* What the game does with a creature by itself, and when, in the room's
    ms: { at, by }, or null when it is left to its person. `seats` is
@@ -353,7 +358,7 @@ export function makeFireRoom({ seed, seats, start = 0, keysPerSec = 25, saved = 
       if (e.away >= 0) { s.seats[e.away].away = e.at; s.version++; continue; }
       if (e.by === -2) { s.by[e.who] = BURNED; s.version++; }
       else if (e.home) {
-        const x = s.seats[c.seat], takes = x.away ? 0 : Math.min(c.takes, mostLost(seats.length) - x.lost);
+        const x = s.seats[c.seat], takes = x.away ? 0 : Math.min(c.takes, mayLose(seats.length, s.seats.filter((y) => !y.game).length) - x.lost);
         s.version++;
         if (takes <= 0) s.by[e.who] = BURNED;
         else {

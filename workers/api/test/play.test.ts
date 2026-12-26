@@ -19,7 +19,7 @@ import { NO_MORE, isClientMessage, isServerMessage } from "../../../src/assets/j
 import { strikeAt } from "../../../src/assets/js/games/raid-rules.js";
 import { ARRIVE_MS } from "../../../src/assets/js/games/boss-rules.js";
 import { BEAT_MS } from "../../../src/assets/js/games/tug-rules.js";
-import { cardsFor, fit, lightOf, mostLogs, ROOM_CARDS, REST_MS, READY_MS, LIGHT } from "../../../src/assets/js/games/fire-room-rules.js";
+import { mayLose, cardsFor, fit, lightOf, mostLogs, ROOM_CARDS, REST_MS, READY_MS, LIGHT } from "../../../src/assets/js/games/fire-room-rules.js";
 import { makeFireRoom, fireState, layOut, wordsFor, shares, together, inReach, readBy, sideOf, logsFor, LEVELS, SETTLE_MS, CLAIM_MS, WAKE_MS, HOME, ALIVE, FLARED, BURNED, AWAY_MS, mostLost, LEAD_MS as LEAD_FIRE } from "../../../src/assets/js/games/fire-room-rules.js";
 
 /* Untyped: the room's own type is too deep for the checker to follow. */
@@ -518,10 +518,12 @@ describe("Keep the Fire, one fire side by side", () => {
     r.to(1e7);
     expect(mostLost(2)).toBe(Math.ceil(logsFor(2) / 2));
     expect([r.s.over, r.s.seats[0].lost <= mostLost(2), r.s.logs >= logsFor(2) - mostLost(2)]).toEqual(["dawn", true, true]);
-    /* The half holds by itself too, for a side whose person types now and then and so is never away. */
+    /* A person alone beside a seat the game plays has the whole stack to lose: the game's side costs nothing,
+       so with half the logs safe the fire could never go out. One who is there and scatters nothing loses the night. */
     const q = two(15, [40, 40], [false, true]);
     for (let t = 0; !q.s.over && t < 1e6; t += 5000) { q.s.seats[0].last = t; q.to(t); }
-    expect([q.s.over, q.s.seats[0].lost]).toEqual(["dawn", mostLost(2)]);
+    expect([q.s.over, q.s.seats[0].lost]).toEqual(["out", logsFor(2)]);
+    expect([mayLose(2, 1), mayLose(2, 2), mayLose(4, 1), mayLose(4, 3)]).toEqual([logsFor(2), mostLost(2), logsFor(4), mostLost(4)]);
     expect(r.s.by.filter((x: number) => x === BURNED).length).toBeGreaterThan(0);
     expect(readBy(fireState(r).by).every((x: number) => x !== ALIVE)).toBe(true);
     for (const n of [2, 3, 4]) expect(mostLost(n)).toBeLessThan(logsFor(n));
