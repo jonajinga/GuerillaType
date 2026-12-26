@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: the games played together, at their true width (2026-12-26)
+
+- The shared page measured the stage before a game's picture had widened it to the edges of the screen, so Boss raid and Tug of War were painted for 1123 px and stretched over 1440, and for 361 over 393. It measures once the game is made.
+- The layers of a boss's picture had taken their order from the page, so the beast stood in front of the shout, the name, and the health bar. This was in release 1015 and never live. The lair keeps its order to itself, and `boss` checks it.
+- `sharp.js`: one long slow spell goes down several steps and doubled the wait to come back at each; it counts once now. Every frame, as the large sheets, comes back only to a device that does the short sum quickly. `window.__ttSlowShow` holds a stage in its slow state.
+- `boss-flash` counts the slow state of the bosses, Boss raid, and Tug of War. `games-sharp`, in the build with accounts, plays Boss raid with four and Tug of War with two and four a side.
+
 ## Release 1016: All Hands has music (2026-12-26)
 
 - The theme VOYAGE is in C major, the key of the game's bells, at the gait of an engine. Its chords keep off the notes that the bells and the chord for a leg made would rub against.

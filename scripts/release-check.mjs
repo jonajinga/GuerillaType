@@ -348,6 +348,8 @@ const BOTH_BUILDS = ["play", "touch-keyboard", "child-settings", "boot-recovery"
   /* Boss raid and Tug of War's page, and Star by Star's board, are only in
      the build with accounts; the other half holds the rules. */
   "together", "star-by-star",
+  /* The single games in one build, and the two played together in the other. */
+  "games-sharp",
   /* Typing Golf (plans/games.md, G9): the game in both builds, and the
      camp's card only with accounts, against a stand-in service. */
   "typing-golf",
