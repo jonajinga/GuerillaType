@@ -17,6 +17,7 @@ The library opens on the search, the ways in, and a shelf of covers. **Continue 
 
 - **Kind** lists the kinds of book, from adventure to travel, with how many there are of each. The shelves by theme are under them.
 - **Author** opens the list of authors.
+- **Translated from** lists the languages that books were put into English from. Every book here is in English.
 - **Length** sorts the books into four lengths, by how long each takes to type.
 - **All books** is the whole list, a hundred to a page.
 
@@ -24,7 +25,7 @@ A shelf scrolls sideways: swipe it, use `Tab` to move from cover to cover, or on
 
 ### Search and filter the list
 
-The search and **Filters** stand at the top of the library and of every page of all books, and look through every book. While one is on, the page shows the books it finds and nothing else. Search reads titles and authors. **Filters** keep one genre, one era (Before 1500, 1500 to 1799, 19th century, or 20th century), one author, one length (Short, Medium, Long, or Epic), or how far you are in a book: Typed to the end, Started, not finished, Not finished, or Read in the reader. The list sorts by title or author, oldest or newest first, shortest or longest first, or by what you typed last. Each row ends with how long the book takes to type.
+The search and **Filters** stand at the top of the library and of every page of all books, and look through every book. While one is on, the page shows the books it finds and nothing else. Search reads titles and authors. **Filters** keep one genre, one era (Before 1500, 1500 to 1799, 19th century, or 20th century), one author, one language the book was translated from, one length (Short, Medium, Long, or Epic), or how far you are in a book: Typed to the end, Started, not finished, Not finished, or Read in the reader. The list sorts by title or author, oldest or newest first, shortest or longest first, or by what you typed last. Each row ends with how long the book takes to type.
 
 ### A book's page
 

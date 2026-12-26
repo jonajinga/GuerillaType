@@ -184,7 +184,7 @@ export default {
           return {
             score: all.stars, unit: all.stars === 1 ? "star" : "stars", count: all.stars, speedKeys: keys + game.credit(), typedMs, won: out.dawn ? true : null, title: out.dawn ? "Dawn" : "Round ended",
             rows: [["Stars clear", `${all.clear} of ${all.stars}`], ["Constellations", String(names.length)], kept],
-            tip: names.length ? `Tonight: ${names.length > 1 ? `${names.slice(0, -1).join(", ")}${names.length > 2 ? "," : ""} and ${names.at(-1)}` : names[0]}.` : "A figure is kept when its last star is up.",
+            tip: names.length ? `Tonight: ${names.length > 1 ? `${names.slice(0, -1).join(", ")}${names.length > 2 ? "," : ""} and ${names.at(-1)}` : names[0]}.` : "Finish the story to keep it.",
             keep,
           };
         }
@@ -195,7 +195,7 @@ export default {
           score: wpm, ...(daily ? { posts: clear } : {}), count: s.clears.length, counts: done, speedKeys: keys + game.credit(), typedMs, untilMs: typedMs,
           title: done ? `${nameOf(con)} is whole` : "Round ended",
           rows: [["Stars clear", `${clear} of ${of}`], kept],
-          tip: !done ? "A figure is kept when its last star is up." : clear < of ? "Type the story again to clear the haze." : "",
+          tip: !done ? "Finish the story to keep it." : clear < of ? "Type the story again to clear the haze." : "",
           ...(then ? { next: { label: `Next: ${inLine(then)}`, go: () => choose(then) } } : {}),
           keep,
         };

@@ -62,7 +62,7 @@ export async function createRoadTrack({ shell, racers, chars, seed = 0, reduced 
   /* The page made the place for it before this file was asked for
      (roadShell below is its shape), so that nothing moves when the road
      arrives. */
-  const root = shell, host = shell.querySelector(".race-track__road"), named = shell.querySelector(".race-track__names");
+  const root = shell, host = shell.querySelector(".race-track__road");
   const [me, ...rest] = racers;
   let who = "gorilla";
   try { who = (parsePicture((await import("../social/my-picture.js")).shownPicture()) || {}).who || who; } catch { /* the plain gorilla */ }
@@ -74,10 +74,12 @@ export async function createRoadTrack({ shell, racers, chars, seed = 0, reduced 
   const road = createRoad(host, { rival: rival ? car(rival, 0) : { id: "toad" }, others: others.map((r, i) => car(r, i + 1)), place, chars, dark: darkNow(), own, reduced, low: true });
   const share = new Map(racers.map((r) => [r.n, 0])), home = new Set();
   let live = true, ticked = false, last = 0, lastI = 0, slow = 0, frames = 0, told = false, w = 0, h = 0;
-  const size = () => { const cw = host.clientWidth, ch = host.clientHeight; if (cw > 0 && ch > 0 && (cw !== w || ch !== h)) { w = cw; h = ch; road.resize(w, h, window.devicePixelRatio || 1); } };
+  const size = () => { const cw = host.clientWidth, ch = host.clientHeight; if (cw > 0 && ch > 0 && (cw !== w || ch !== h)) { w = cw; h = ch; road.resize(w, h, window.devicePixelRatio || 1); const z = road.size, line = `${Math.round(56 * z.S)}px`; /* where the line of progress lies, for the numeral to keep clear of (practice.css) */ root.style.setProperty("--road-top", z.foot ? "0px" : line); root.style.setProperty("--road-foot", z.foot ? line : "0px"); } };
   const where = () => ({ you: (share.get(me.n) || 0) * chars, rival: rival ? (home.has(rival.n) ? chars : (share.get(rival.n) || 0) * chars) : 0, others: others.map((r) => (home.has(r.n) ? chars : (share.get(r.n) || 0) * chars)) });
   /* Before Go: the cars are painted, one a frame, with everyone standing. */
-  const prep = () => { if (!live || ticked) return; size(); if (w) { road.step(0, where()); road.draw(); } if (++frames < 240) requestAnimationFrame(prep); };
+  /* The first step is a long one, so that each car is at its place at the line at once: a step of no time moves nothing. */
+  let stood = false;
+  const prep = () => { if (!live || ticked) return; size(); if (w) { road.step(stood ? 0 : 1, where()); stood = true; road.draw(); } if (++frames < 240) requestAnimationFrame(prep); };
   const seen = typeof ResizeObserver === "function" ? new ResizeObserver(size) : null;
   if (seen) seen.observe(host);
   requestAnimationFrame(prep);
@@ -99,8 +101,6 @@ export async function createRoadTrack({ shell, racers, chars, seed = 0, reduced 
     /* Once a frame, from the page's own loop. */
     tick() {
       if (!live) return;
-      /* The names over the road are for the countdown: at Go they are gone, and nothing below them moves. */
-      if (named && !named.hidden) named.hidden = true;
       if (!w) size();
       if (!w) return;
       const now = performance.now(), dt = ticked ? Math.min(100, now - last) : 16;

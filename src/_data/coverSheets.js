@@ -27,7 +27,9 @@ import { COVER_GROUPS } from "../assets/js/engine/backgrounds.js";
 import { planSheets, writeSheets } from "../../lib/cover-sheets.js";
 import { outRoot } from "../../lib/data-origin.js";
 import { smartQuotes } from "../assets/js/util/typeset.js";
+import { readFileSync } from "node:fs";
 import bookGenres from "./bookGenres.js";
+import { languageId } from "../assets/js/util/book-language.js";
 
 const covers = loadCovers();
 const key = (it) => keyOf(it, covers);
@@ -43,7 +45,8 @@ const sheetIndex = new Map(plan.sheets.map((s, i) => [s.id, i]));
    at a time), and the list controls draw every other book from this, in
    the same order (books.js), with the same words. Each book is
    [slug, title, author, year, genre, characters, paragraphs, sheet,
-   column, row, words]: year 0 when unknown (a year BC is negative), and sheet
+   column, row, words, and, for a book put into English from another
+   language, the languages (src/_data/bookLanguages.json)]: year 0 when unknown (a year BC is negative), and sheet
    -1 for a book without a picture, whose row keeps the space empty, as
    the page's own rows do. `sheets` are the library's thumbnail sheets,
    a hundred books to a sheet, as [address, columns, rows]; `shown` a
@@ -51,6 +54,7 @@ const sheetIndex = new Map(plan.sheets.map((s, i) => [s.id, i]));
    quotes, as the build sets the page's own words (eleventy.config.js). */
 const libSheets = plan.sheets.filter((s) => s.id.startsWith("library-"));
 const curly = (t) => (/['"]/.test(t || "") ? smartQuotes(" " + t).slice(1) : t || "");
+const languages = JSON.parse(readFileSync(new URL("./bookLanguages.json", import.meta.url), "utf8"));
 const libraryList = {
   shown: libSheets.length ? libSheets[0].shown : [32, 48],
   sheets: libSheets.map((s) => [s.url, s.cols, s.rows]),
@@ -58,7 +62,8 @@ const libraryList = {
   books: books.map((b) => {
     const p = plan.at.library[b.slug];
     return [b.slug, curly(b.title), curly(b.author), b.pubYear || 0, b.genre || "", b.charCount, b.paragraphCount,
-      p ? libSheets.findIndex((s) => s.id === p.sheet) : -1, p ? p.col : 0, p ? p.row : 0, b.wordCount || 0];
+      p ? libSheets.findIndex((s) => s.id === p.sheet) : -1, p ? p.col : 0, p ? p.row : 0, b.wordCount || 0,
+      ...(languages[b.slug] ? [languages[b.slug].from.map(languageId).join(" ")] : [])];
   }),
 };
 

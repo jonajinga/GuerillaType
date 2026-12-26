@@ -39,6 +39,8 @@ export function telling(story, how = HELD) {
     get text() { return lines[s.line] || ""; },
     get next() { return lines[s.line + 1] || ""; },
     want() { return s.done ? null : lines[s.line][s.at] ?? null; },
+    /* Whether a key is the one wanted, with nothing changed. */
+    takes(ch) { const w = s.done ? null : lines[s.line][s.at]; return w != null && tells(ch, w); },
     /* ignore | bad | right | word (the space after a word) | star | whole.
        A line's last key may be a wrong one: `s.bad` says so. `s.slipped` is
        the word a wrong key fell in, and `s.re` how many keys judged wrong

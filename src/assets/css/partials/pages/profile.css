@@ -1068,6 +1068,8 @@ a.plist__who,a.plist__who:visited,a.plist__who:hover{color:inherit;text-decorati
 .gift-to--big,.exchange-hero > [data-body-alone]{--body-h:150px}
 .exchange-hero > [data-body-alone]{display:block}
 .invite-page .page-title{--body-h:7rem}
+.invite-page .duel-pair{--body-h:7rem;margin-bottom:0}
+.invite-page .page-title[data-od-pair] #od-disc{display:none}
 .gift-to--big .disc--gift{width:150px;height:150px;font-size:3.5rem}
 .item-sheet__swap > .gift-to{width:auto;height:auto;display:inline-flex}
 .gift-friends .glist__rows,.gift-ask .glist__rows{list-style:none;margin:0;padding:0}

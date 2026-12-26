@@ -49,6 +49,7 @@ export async function mountLibraryList({ root, results, data, front, onReady }) 
     const f = { id: slug, fGenre: genre, fBy: by.id, fLength: lengthOf(chars), sAuthor: by.key, sYear: year ? String(year) : "", sLength: String(chars) };
     const era = eraOf(year);
     if (era) f.fEra = era;
+    if (b[11]) f.fTranslated = b[11];
     return f;
   }
   const attrs = (f) => Object.entries(f).map(([k, v]) => ` data-${k.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase())}="${esc(v)}"`).join("");

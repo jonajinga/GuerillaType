@@ -59,8 +59,7 @@
 */
 
 import { inChildRoom } from "../room.js";
-import { ownWorn, showWornOn } from "../social/worn.js";
-import { myBodyValue } from "../social/my-picture.js";
+import { ownWorn, ownBody, showWornOn } from "../social/worn.js";
 import { speedFigure } from "../util/speed-figure.js";
 import { toast } from "../util/dom.js";
 import { Analytics } from "../analytics.js";
@@ -310,7 +309,7 @@ function runCardFor(c, size) {
        flag is a file of its own, which a picture made here cannot hold. */
     worn: c.named && showWornOn() ? ownWorn().filter((id) => !id.startsWith("flag-cc-")) : [],
     /* The body, for the coat of your character, under the same switch as what is worn, as the account service sends it. */
-    body: c.named && showWornOn() ? myBodyValue() : "",
+    body: c.named && showWornOn() ? ownBody() : "",
     rank: c.named ? shareRank() : null,
     url: (c.short && c.short.url) || c.shortUrl || "",
     size: size || c.size || "wide",

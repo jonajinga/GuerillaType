@@ -166,7 +166,7 @@ self.addEventListener("fetch", (event) => {
   // which the data host allows, so the answer can be kept at its size. The
   // picture library is kept the same way.
   if (url.origin === DATA_ORIGIN) {
-    if (/^\/assets\/img\/(backgrounds|space|myths|moon|pictures)\//.test(url.pathname)) {
+    if (/^\/assets\/img\/(backgrounds|space|myths|moon|off-the-earth|pictures)\//.test(url.pathname)) {
       event.respondWith((async () => {
         const cached = await caches.match(req.url);
         if (cached) return cached;

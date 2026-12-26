@@ -98,7 +98,7 @@ export async function mountRecommended(section, list) {
    (pages/library-front.js). */
 export function drawRecommended(section, cards) {
   const ul = section.querySelector(".rec__list");
-  ul.innerHTML = cards.map((c) => cardHtml({ ...c, line: esc(c.by), cls: "rec__item", now: true })).join("");
+  ul.innerHTML = cards.map((c, n) => cardHtml({ ...c, line: esc(c.by), cls: "rec__item", now: n < 3 })).join("");
   ul.scrollLeft = 0;
   section.querySelector(".rec__title").textContent = "Recommended for you";
   section.dataset.personal = "true";

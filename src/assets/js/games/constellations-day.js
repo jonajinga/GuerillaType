@@ -19,8 +19,10 @@ const FIRST = "2026-12-24";
 const SECOND = "2027-01-13";
 /* And the third ten with the fourth. */
 const THIRD = "2027-02-02";
+/* The fourth ten with the fifth. */
+const FOURTH = "2027-03-04";
 const from = (day, cons) => cons.map((con) => Object.freeze({ con, from: day }));
-export const DECK = Object.freeze([...from(FIRST, ["Ori", "UMa", "Leo", "Cru", "Sco", "Lyr", "Cyg", "Del", "CMa", "Tau"]), ...from(SECOND, ["And", "Per", "Cas", "Peg", "Gem", "Aql", "CrB", "Ari", "Sgr", "Cen"]), ...from(THIRD, ["Boo", "Vir", "Her", "Aur", "Dra", "UMi", "Cep", "Cet", "Aqr", "Car"])]);
+export const DECK = Object.freeze([...from(FIRST, ["Ori", "UMa", "Leo", "Cru", "Sco", "Lyr", "Cyg", "Del", "CMa", "Tau"]), ...from(SECOND, ["And", "Per", "Cas", "Peg", "Gem", "Aql", "CrB", "Ari", "Sgr", "Cen"]), ...from(THIRD, ["Boo", "Vir", "Her", "Aur", "Dra", "UMi", "Cep", "Cet", "Aqr", "Car"]), ...from(FOURTH, ["Psc", "Cnc", "Cap", "Lib", "Oph", "Ser", "CMi", "Com", "Tri", "Crv"])]);
 
 const dayNumber = (day) => Math.round(Date.parse(`${day}T00:00:00Z`) / 86400000);
 export const figureOfDay = (day, deck = DECK) => dealOfDay(day, deck, FIRST, "star-by-star-day-v1");
