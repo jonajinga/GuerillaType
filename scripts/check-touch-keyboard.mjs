@@ -356,6 +356,22 @@ console.log("\nE. Everywhere a person types");
   chk(pi.length === 0 && (await up(e.p)), "an endless run has it, and takes its taps", pi); await e.end();
 }
 
+{
+  /* The letters come back by themselves, in a page: each tap is the key that is marked. */
+  const taps = async (url, words, n) => {
+    const o = await open(words ? { settings: { language: "uk-1k" } } : {}); if (words) await o.ctx.route("**/data/words/uk-1k.json*", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify(words) }));
+    await o.p.goto(B + url, { waitUntil: "load" }); await o.p.waitForFunction(() => document.getElementById("tt-vkbd")?.dataset.layout && document.querySelector("#tt-vkbd .is-next") && document.activeElement.id === "tt-input", null, { timeout: 20000 }); await o.p.waitForTimeout(300); const seen = [];
+    for (let i = 0; i < n; i++) {
+      const at = await o.p.evaluate(() => { const e = document.querySelector("#tt-vkbd .is-next"); if (!e) return null; const r = e.getBoundingClientRect(); return { k: e.dataset.k || e.dataset.action, x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+      if (!at) break; seen.push(at.k); await o.touchAt("touchStart", [[at.x, at.y]]); await o.touchAt("touchEnd", []); await o.p.evaluate(() => new Promise((f) => requestAnimationFrame(() => requestAnimationFrame(f))));
+    }
+    const r = await o.p.evaluate(() => ({ at: window.__tt.cursor, text: window.__tt.targetArr.slice(0, 40).join(""), wrong: document.querySelectorAll("#tt-text .tt-char--incorrect").length })); await o.end(); return { seen, ...r };
+  };
+  const word = await taps("/practice/?mode=words&words=10", Array(30).fill("м'ясо"), 7), figures = await taps("/practice/?mode=numpad", null, 14);
+  chk(word.seen.join(" ") === "м layer ' я с о  " && word.at === 6 && !word.wrong, "a word with an apostrophe takes one turn of the page: the letters come back after it", word);
+  chk(!figures.seen.includes("layer") && figures.at === 14 && !figures.wrong, "a text of figures alone never turns the page, at a space or anywhere", figures);
+}
+
 console.log("\nF. How soon a key is on the screen");
 {
   /* The text is painted before the keys are drawn, and the room kept for them until then is the
