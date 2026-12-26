@@ -2,6 +2,14 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 1023 (books-ten): 49 more books, 2,107 in all (2026-12-26)
+
+- The tenth batch, chosen as the coordinating session asked: books of other countries, in translations in the public domain. From Spain, Bécquer, Baroja, Blasco Ibáñez, Fernán Caballero, Cervantes's shorter novels, Palacio Valdés, and Pardo Bazán; from Italy, D'Annunzio, Deledda, Leopardi, Petrarch, Serao, and Verga; from France, Benoit, Daudet, Erckmann-Chatrian, Flammarion, France, both Gautiers, Gide, Lesage, Nerval, and Ségur; from Germany, Ebers, Hauff, Jean Paul, and Wassermann; from Hungary, Jókai and Mikszáth; from the North, Bjørnson, Hamsun, Kielland, Lagerlöf, Moe, Rølvaag, and Topelius; and from Holland, Russia, Poland, Brazil, Bengal, Japan, and Ireland. Thirty-two new names on the authors' page.
+- Every book holds every word it was given (0 missing, 0 extra). Two second readers (coding agents, not people) read samples of all, one checked the notes on the authors, and one the descriptions and years against the texts. What they found was mended. The books were not read whole.
+- Left out, since the bar is whole texts only: _Simplicissimus_, _Kādambarī_, and _Hindoo Tales_, whose translators say in their prefaces that they cut; Flaubert's _Bouvard and Pécuchet_, half of which is in another volume; _Lazarillo_, in a translation of 1973; and others with no chapters marked, no named or dated translator, or stories the library has.
+- `/data/search-titles.json`, which the first key pressed in search asks for, had grown past its 160 KB (160.9). An address that the title makes is now left out of it, and it is 112.5 KB. `titleRows` (`search-core.js`) gives the addresses back whole, the build tries every row against it, and the guard of a child's place takes the same function's source (`src/_data/titleRows.js`).
+- Translators' notes set in the middle of _Uarda_ and _Tales of Two Countries_ (Kielland) are taken out, as the notes of every book are.
+
 ## The flag on You is held by a gate (2026-12-26)
 
 - No change a visitor sees. On You, where a person's picture is their character's head, the whole body stands in the picture's place and the round picture is hidden (release 968), and with it the pole beside it. The flag was feared lost. It is not: a country flag is one of the things the picture wears, the body wears the same things, and so the body flies it on a pole behind its head. Seen on the page with a flag worn.
