@@ -107,7 +107,14 @@
         var ft = JSON.parse(localStorage.getItem("tt:first-test") || "{}") || {};
         /* The site's keys are up from the first paint (tk, below), and what
            stands over them keeps to their room before it is drawn. */
-        if (ft.tk === 1 || (ft.tk === undefined && touch)) document.body.classList.add("has-vkbd");
+        if (ft.tk === 1 || (ft.tk === undefined && touch)) {
+          document.body.classList.add("has-vkbd");
+          /* Only where they are not the usual ones, and here, while there is
+             little on the page: each makes the browser work out every style. */
+          var kd = ft.kd || {}, kz = Math.min(140, Math.max(80, +kd.z || 100));
+          if (kz !== 100) document.body.style.setProperty("--vkbd-size", String(kz / 100));
+          if (Array.isArray(kd.r) && kd.r.length !== 3) document.body.style.setProperty("--vkbd-rows", String(kd.r.length + 1));
+        }
         if (ft.h) document.body.classList.add("is-hide-ui", "is-hide-toolbar");
         else if (ft.b) document.body.classList.add("is-hide-toolbar");
       }catch(e3){}
