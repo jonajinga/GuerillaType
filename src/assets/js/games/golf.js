@@ -22,7 +22,7 @@
    games/golf-rules.js, which the gate reads in Node. */
 
 import { typesLetter } from "./words.js";
-import { HOLES, NEXT_MS, pointsFor, resultName, overText, overWords, overShort, course, dailyCourse, wordStart } from "./golf-rules.js";
+import { NEXT_MS, replayGolf, pointsFor, resultName, overText, overWords, overShort, course, dailyCourse, wordStart } from "./golf-rules.js";
 import { utcDay } from "./ciphers-rules.js";
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -82,14 +82,17 @@ export default {
     photo = null;
   },
 
+  /* The match this round is in (games/golf-match.js), or null. */
+  match: null,
+
   async create(api, mode) {
     /* A round with a game board's ticket (games/shell.js) draws its holes
        from the ticket's seed, so the account service can play it again
        (golf-rules.js, replayGolf). */
-    const daily = mode === "daily";
+    const match = this.match, daily = !match && mode === "daily";
     const day = api.ticketDay || utcDay();
     const replay = daily && readDay() === day;
-    const holes = daily ? dailyCourse(poolOf(mode), day) : course(poolOf(mode), api.rand || Math.random);
+    const holes = daily ? dailyCourse(poolOf(mode), day) : course(poolOf(match ? "short" : mode), api.rand || Math.random);
     const stage = api.stage;
     const line = document.getElementById("gx-line");
     const typedEl = document.getElementById("gx-typed");
@@ -104,8 +107,10 @@ export default {
       <div class="gx-golf__plate"><ol class="gx-golf__card" aria-hidden="true"></ol><p class="gx-golf__result" aria-hidden="true" hidden></p></div>
       <div class="gx-golf__box">
         <p class="gx-golf__text" aria-hidden="true"></p>
-        <p class="gx-golf__by" aria-hidden="true"${mode === "long" ? "" : " hidden"}></p>
+        <p class="gx-golf__by" aria-hidden="true"${mode === "long" && !match ? "" : " hidden"}></p>
       </div>`;
+    /* The others in the match: their balls on each hole, and their strokes. */
+    const others = match && match.others.length ? (await import("./golf-others.js")).golfOthers(stage, match.others) : null;
     const sceneEl = stage.querySelector(".gx-golf__scene");
     const boxEl = stage.querySelector(".gx-golf__box");
     const textEl = stage.querySelector(".gx-golf__text");
@@ -162,12 +167,14 @@ export default {
       stage.toggleAttribute("data-bare", !shown);
       sceneEl.style.height = shown ? room + "px" : "0";
       if (shown) links.resize(w, room, devicePixelRatio || 1);
+      if (others) others.lay(links, h);
     }
     function paintCard() {
       cardEl.innerHTML = Array.from({ length: holes.length }, (_, i) => {
         const c = card[i];
         return `<li class="gx-golf__slot${i === h && !between ? " is-now" : ""}">${c ? overShort(c.over) : ""}</li>`;
       }).join("");
+      if (others) others.count(card);
     }
     function paintLine() {
       line.toggleAttribute("data-bad", err !== null);
@@ -185,6 +192,7 @@ export default {
       pos = 0; err = null; strokes = 0; slips = 0; backs = 0; between = false; firstAt = -1; saidErr = false;
       layText();
       links.hole(h, text.length);
+      if (others) others.lay(links, h);
       byEl.textContent = hole.by || "";
       resultEl.hidden = true;
       paintAll();
@@ -219,7 +227,8 @@ export default {
       return {
         /* The long course's holes, for its board (game-check.js): the
            short course's are drawn again from the ticket's seed. */
-        texts: mode === "long" ? holes.map((x) => x.text) : null,
+        holes: card.map((c) => c.over),
+        texts: mode === "long" && !match ? holes.map((x) => x.text) : null,
         score: points, count: clean,
         burstWpm: typingMs > 0 ? (chars / 5) / (typingMs / 60000) : 0,
         /* The daily course counts once, and whole. */
@@ -239,12 +248,28 @@ export default {
       };
     }
 
+    /* A round broken off, at the key it had reached: its log says where. */
+    function goOn(kept) {
+      let t = 0; const events = kept.log.t.map((d, i) => [(t += d), kept.log.k[i]]), r = replayGolf({ holes, events, held: false }), { at } = r;
+      for (const c of at.card) { card.push(c); points += pointsFor(c.over); chars += Math.max(0, c.par - 1); }
+      typingMs = Math.max(0, r.ms - card.length * NEXT_MS);
+      startHole(at.h);
+      ({ pos, err, strokes, slips, backs } = at);
+      if (at.between) { between = true; nextIn = Math.max(0, NEXT_MS - (api.gameMs - at.finishAt)); }
+      for (let i = 1; i <= pos; i++) links.key(i, 0, text[i - 1] === " ");
+      if (strokes > pos) links.back(pos, strokes - pos);
+      if (err !== null) links.wrong(pos);
+      firstAt = lastAt = api.gameMs;
+      paintAll();
+      api.nextKey(between ? null : text[pos]);
+    }
+
     return {
       ready() { if (!holes.length) return; api.hud("hole", `1 of ${holes.length}`); api.hud("par", String([...holes[0].text].length)); api.hud("over", overText(0)); paintCard(); },
       start() {
         tunes.lay();
         if (!holes.length) { api.end({ title: "No holes to play" }); return; }
-        startHole(0);
+        if (api.kept) goOn(api.kept); else startHole(0);
       },
       resize(w, height) { fit(w, height); },
       frame(dt, at, drawn = true) {

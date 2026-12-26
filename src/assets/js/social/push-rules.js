@@ -83,6 +83,9 @@ export const KIND_GROUP = Object.freeze({
   open_duel_more: "duels",
   /* A friend asks you to race now (release 479, L2). */
   live_duel: "duels",
+  /* A golf match: a friend asks you to one, or somebody has played yours. */
+  golf_ask: "duels",
+  golf_in: "duels",
   /* A friend asks you to play together (workers/api/src/play). */
   play_ask: "duels",
   /* The daily race starts within the hour (release 542). */
@@ -300,6 +303,8 @@ export function lineFor(n, who) {
       return `The ${what} is off.`;
     }
     case "wish": return "A thing on your wishlist is listed in Trades.";
+    case "golf_ask": return `${by} asks you to a golf match.`;
+    case "golf_in": return `${typeof d.handle === "string" && HANDLE.test(d.handle) ? d.handle : by} played your golf match.`;
     case "live_duel": return `${by} asks you to race now.`;
     case "daily_race": return "The daily race starts within the hour.";
     case "past_race": {

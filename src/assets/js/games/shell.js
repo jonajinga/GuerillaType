@@ -462,7 +462,9 @@ export function runGame(game) {
        what the start screen says. create() then returns null. */
     instead(id, line) { instead = { id, line }; },
     /* A dispatch or a hole begun, for the board's log. */
-    mark() { logEvent(MARK, "-"); },
+    mark() { logEvent(MARK, "-"); keepRound(); },
+    /* A match's round broken off, as this browser kept it. */
+    kept: null,
   };
 
   /* ---- the board's log ---- */
@@ -475,6 +477,7 @@ export function runGame(game) {
     log.k += k;
     log.r += r;
   }
+  function keepRound() { if (game.match && log && log.t.length) game.match.keep({ log: { t: log.t, k: log.k, r: log.r, v: LOG_RULES }, ms: gameMs }); }
 
   /* ---- the screen reader ---- */
   /* Every line said is said. The region is emptied and written a moment
@@ -786,7 +789,8 @@ export function runGame(game) {
     el.hudBest.textContent = readBest(mode).score ? scoreText(readBest(mode).score) : "None yet";
     if (modeOf(mode).times && readBest(mode).seconds) el.hudBest.textContent = `${lastedText(readBest(mode).seconds)}, ${readBest(mode).score.toLocaleString()}`;
     buffer = ""; bad = false; slips = 0; eased = false;
-    caps.ignore = ((getActive() || {}).preferences || {}).ignoreCapitalization === true;
+    /* In a match everybody plays by the same rules. */
+    caps.ignore = !game.match && ((getActive() || {}).preferences || {}).ignoreCapitalization === true;
     tally = { right: 0, wrong: 0, typedChars: 0, typingMs: 0, burstAt: 0, bestStreak: 0, events: {}, rights: [], lost: [], missed: {} };
     api.pace = hasPace(mode) ? paceOf(getActive(), modeOf(mode)) : null;
     api.place = placeNow();
@@ -808,7 +812,17 @@ export function runGame(game) {
     api.rand = null;
     api.ticketDay = "";
     boardStart = null;
-    const boardId = boardOfMode(game.id, mode);
+    /* A match (games/golf-match.js) gives the round its draws, and goes on
+       with one broken off; it is on no board. */
+    let kept = null;
+    if (game.match) {
+      const t = await game.match.begin();
+      if (state !== "loading") return;
+      if (!t) { backToStart(); el.modeLine.textContent = game.match.line; el.modeLine.hidden = !game.match.line; return; }
+      api.rand = seeded(t.seed);
+      kept = api.kept = t.kept;
+    }
+    const boardId = game.match ? null : boardOfMode(game.id, mode);
     /* A round that cannot count (Ciphers' Daily played again on this
        device) asks for no ticket; its card still says why. */
     const skip = !!(game.skipBoard && game.skipBoard(mode));
@@ -830,6 +844,12 @@ export function runGame(game) {
     /* A round that could not be had (Typing Race's record): back to the
        start screen, with another mode chosen and the reason said. */
     if (!round) { backToStart(); return; }
+    if (kept) {
+      let t = 0; const rights = [...kept.log.r].reduce((all, r, i) => { t += kept.log.t[i]; if (r === "r") all.push(t); return all; }, []);
+      log = { ...kept.log, t: [...kept.log.t], last: t };
+      gameMs = kept.ms;
+      Object.assign(tally, { right: rights.length, rights, wrong: [...kept.log.r].filter((r) => r === "x").length });
+    }
     if (siteKeyboard("game", prefsNow()) && signOf(roundKeys()) !== keysAre) { unmountKeyboard(); mountKeyboard(); layout(); }
     if (round.resize) round.resize(stageW, stageH);
     paintLine();
@@ -894,6 +914,7 @@ export function runGame(game) {
     pausedFromCount = wasCount;
     /* "/" opens search while a game is paused (shortcuts.js). */
     setPaused(true);
+    keepRound();
     sounds.play("pause");
     music.hold(true);
     say("Paused.");
@@ -1237,6 +1258,7 @@ export function runGame(game) {
         .catch(() => {});
     }
     /* What a game adds under its end card (Fireworks' shells). */
+    if (game.match) game.match.end({ root: el.end, log: { t: log.t, k: log.k, r: log.r, v: LOG_RULES }, claimed: { score, ms: Math.round(gameMs) }, card: sum.holes || [] }).catch(() => {});
     if (game.afterEnd) { try { game.afterEnd({ mode, root: el.end }); } catch {} }
     try { el.input.blur(); } catch {}
     el.end.scrollIntoView({ block: "start", behavior: "instant" });
@@ -1252,6 +1274,7 @@ export function runGame(game) {
   }
 
   function quit() {
+    if (game.match && ["pause", "play", "count"].includes(state)) { keepRound(); leaveRound(); setPaused(false); setRunning(false); game.match.away(); return; }
     if (state === "pause" || state === "play" || state === "count") { state = "ending"; finish({ quit: true }); }
   }
 

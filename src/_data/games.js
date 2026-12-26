@@ -184,6 +184,8 @@ export default withPlaceIcons([
     url: "/practice/typing-golf/",
     icon: "flag",
     rule: "Every key is a stroke. Par is a clean typing.",
+    /* A match by a link (plans/golf-match.md). */
+    match: true,
     goal: "Type nine short texts in as few strokes as you can.",
     hook: "Nine holes, each a proverb or a quote. Par is its length, and every Backspace is a stroke over.",
     why: "It trains you to type cleanly, since every mistake costs a stroke.",

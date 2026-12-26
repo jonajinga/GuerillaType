@@ -31,11 +31,11 @@ const AWAY = [
 ];
 /* (Only the default is exported: the build takes a file with more as a
    whole module.) A page a child may have, asked to do something a child may not. */
-const QUERIES = ["duel", "open", "live", "room", "ranked", "grouprace", "relay", "bracket"];
+const QUERIES = ["duel", "open", "live", "room", "ranked", "grouprace", "relay", "bracket", "match"];
 /* The buttons that share. A run's link carries the words typed and every
    key pressed, so a child's place has none, and share/share.js opens for
    nobody there. */
-const SHARES = ["[data-share]", "#tt-share", "#tt-share-test", "#tt-share-setup", "#tt-seq-share", "#tt-quiz-share", "#tt-reshare", "#today-share"];
+const SHARES = ["[data-share]", "[data-gx-match]", "#tt-share", "#tt-share-test", "#tt-share-setup", "#tt-seq-share", "#tt-quiz-share", "#tt-reshare", "#today-share"];
 
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const all = AWAY.filter((a) => !a.endsWith("$")), one = AWAY.filter((a) => a.endsWith("$")).map((a) => a.slice(0, -1));

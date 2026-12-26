@@ -119,6 +119,8 @@ export function createLinks(host, { own, reduced = false }) {
     /* A hole begins: `n` keys long. */
     hole(i, n) { at = i % HOLES.length; if (w) { ready(at); const old = scenes[(at + HOLES.length - 2) % HOLES.length]; if (old && HOLES.length > 3) { old.box.remove(); scenes[(at + HOLES.length - 2) % HOLES.length] = null; } } slowAt = manAt = -9; fresh = true; show(); Object.assign(st, { n, q: 0, q0: 0, f: 0, hit: -1, over: 0, dots: [], flown: -1, joy: 0, boo: 0, rings: [], sand: [], last: 0, mean: 0, rest: null, kinks: [], aim: 0, readied: false }); st.land = scenes[at] ? landing(scenes[at], 0).slice() : null; },
     still() { fresh = true; draw(); },
+    /* Where a ball comes down with these strokes over par, and the hole as it is painted (golf.js, course/green.js). */
+    land: (over) => (scenes[at] ? landing(scenes[at], over) : null), scene: () => scenes[at],
     /* A right key: `gap` seconds since the one before it, or 0. */
     key(pos, gap, space) { const m = st.mean || gap || 0.2, even = gap ? Math.max(-1, Math.min(1, gap / m - 1)) : 0; if (gap) st.mean = m + (gap - m) * 0.2; st.dots[pos - 1] = { off: even * 9, born: st.t, space, kink: false }; st.q0 = 0.12 + 0.88 * (pos / st.n); return flight(pos / st.n); },
     wrong(pos) { st.shake = 1; st.bad = pos; },

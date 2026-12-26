@@ -212,6 +212,7 @@ const CSS_ORDER = [
   "pages/changelog.css",
   "pages/contribution-grid.css",
   "pages/game.css",
+  "pages/golf-match.css",
   "pages/game-boss.css",
   "pages/together.css",
   "pages/games.css",
@@ -391,6 +392,8 @@ const PAGE_BUNDLES = {
   /* A public profile (release 23 gave it a sheet of its own, with the
      list rows and covers of quotes.css for its library). */
   profile: ["pages/apple.css", "pages/contribution-grid.css", "pages/pins.css", "pages/public-profile.css", "pages/honors.css", "pages/quotes.css", "pages/figures.css", "pages/profile.css", "pages/quarters-art.css", "pages/quarters.css"],
+  /* The page behind a code: a duel, a race, a competition, or a golf match. */
+  code: ["pages/apple.css", "pages/contribution-grid.css", "pages/pins.css", "pages/public-profile.css", "pages/honors.css", "pages/quotes.css", "pages/figures.css", "pages/profile.css", "pages/quarters-art.css", "pages/quarters.css", "pages/golf-match.css"],
   /* A public page itself (/u/): the same, with the live keyboard's own
      rules (live-aids.css) for the build it draws, without which every key
      is solid black, and the room's two sheets only while the room is
@@ -413,6 +416,7 @@ const PAGE_BUNDLES = {
   keyboard: ["pages/apple.css", "pages/live-aids.css", "pages/keyboard.css"],
   /* The games share one shell and one stylesheet (notes/games-review.md). */
   game: ["pages/apple.css", "pages/virtual-keyboard.css", "pages/tapped-keys.css", "pages/game.css", "pages/game-boss.css"],
+  golf: ["pages/apple.css", "pages/virtual-keyboard.css", "pages/tapped-keys.css", "pages/game.css", "pages/golf-match.css"],
   together: ["pages/apple.css", "pages/virtual-keyboard.css", "pages/tapped-keys.css", "pages/game.css", "pages/game-boss.css", "pages/racer-mark.css", "pages/together.css"],
   games: ["pages/apple.css", "pages/games.css", "pages/stats.css"],
   story: ["pages/apple.css", "pages/virtual-keyboard.css", "pages/tapped-keys.css", "pages/story.css"],
@@ -489,7 +493,8 @@ function bundleOrder(name) {
 /* The bundle for a page's address; "" for a page with no page partial. */
 const PAGE_CSS_RULES = [
   [/^\/(practice\/)?$/, "practice"],
-  [/^\/practice\/(game|race|boss|storm|star-shooter|typing-golf|guard|ciphers|fireworks|keep-the-fire|star-by-star|world-by-world|all-hands|coming-to-light)\/$/, "game"],
+  [/^\/practice\/(game|race|boss|storm|star-shooter|guard|ciphers|fireworks|keep-the-fire|star-by-star|world-by-world|all-hands|coming-to-light)\/$/, "game"],
+  [/^\/practice\/typing-golf\/$/, "golf"],
   [/^\/games\/$/, "games"],
   [/^\/picture-stories\/(play\/)?$/, "story"],
   [/^\/courses\/(unit\/)?$/, "course"],
@@ -546,7 +551,7 @@ const PAGE_CSS_RULES = [
   // A friend invite (release 96), with the You pages' rows.
   [/^\/f\/$/, "profile"],
   // An open duel (release 97), with the You pages' rows.
-  [/^\/d\/$/, "profile"],
+  [/^\/d\/$/, "code"],
   /* The Race page (release 537), built with accounts only, as /d/ is. */
   [/^\/race\/$/, "profile"],
   // The You pages: Account, Passkeys, Friends, Your public page (accounts builds).

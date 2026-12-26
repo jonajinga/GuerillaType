@@ -648,6 +648,7 @@ async function boot() {
   if (!d) {
     const c = await what;
     if (c && c.kind === "competition") { await (await import("./competition-view.js")).competitionView(code, c, { show, status }); return; }
+    if (c && c.kind === "golf") { await (await import("./golf-match-view.js")).golfMatchView(code, c, { show, status }); return; }
     show("This duel is not open", "It may have ended, or the link is not one the site made.");
     return;
   }

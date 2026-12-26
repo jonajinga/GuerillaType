@@ -158,6 +158,14 @@
       {#- The way back to the site's keyboard, on a phone whose own was chosen (keyboards/touch-choice.js). -#}
       <button type="button" class="btn btn--quiet" data-gx-keys hidden>{% inlineSvg "keyboard" %}Use the site's keyboard</button>
       <button type="button" class="btn btn--primary btn--big gx-start__go" id="game-start" data-start-key>{% inlineSvg "play" %}Start</button>
+      {%- if g.match and site.accounts.enabled %}
+      {#- A match by a link (plans/golf-match.md; pages/golf-matches.js):
+          the same holes for two to four, and the person's own matches. -#}
+      <button type="button" class="btn gx-start__match" id="gx-match" data-gx-match>Make a match</button>
+      <p class="gx-start__line" id="gx-match-say" role="status"></p>
+      <div data-comp-check{% if turnstile.siteKey %} data-turnstile="{{ turnstile.siteKey }}"{% endif %}></div>
+      <div class="glist gx-matches" id="gx-matches" data-gx-match hidden><div class="glist__group"><h2 class="glist__title" id="gx-matches-h">Your matches</h2><ul class="glist__rows" aria-labelledby="gx-matches-h"></ul></div></div>
+      {%- endif %}
     </div>
   </section>
 

@@ -101,15 +101,16 @@ export function wordStart(text, pos) {
    took a wrong key out (log-rules.js).
 
    -> { points, holes, strokes, over, card, rights, wrongs, ms, flags }
-   card: the strokes over par of each hole played, in their order. */
+   card: the strokes over par of each hole played, in their order.
+   at: where the log stops, for a round gone on with (games/golf-match.js). */
 export const MARK = "\u0001";
 export const MARK_SLACK_MS = 120;
 
 export function replayGolf({ holes, events, held = false }) {
-  const flags = [], card = [];
-  let h = 0, text = [...String((holes[0] || {}).text || "")], pos = 0, err = null, strokes = 0, slips = 0;
-  let between = false, finishAt = 0, last = 0, points = 0, played = 0, rights = 0, wrongs = 0, overSum = 0, strokeSum = 0;
-  if (!holes.length) return { points: 0, holes: 0, strokes: 0, over: 0, card, rights: 0, wrongs: 0, ms: 0, flags: ["no_round"] };
+  const flags = [], played = [];
+  let h = 0, text = [...String((holes[0] || {}).text || "")], pos = 0, err = null, strokes = 0, slips = 0, backs = 0;
+  let between = false, finishAt = 0, last = 0, points = 0, rights = 0, wrongs = 0, overSum = 0, strokeSum = 0;
+  if (!holes.length) return { points: 0, holes: 0, strokes: 0, over: 0, card: [], rights: 0, wrongs: 0, ms: 0, flags: ["no_round"] };
   const done = () => between && h >= holes.length - 1;
   for (const [t, k] of events) {
     if (!(t >= last)) { flags.push("bad_log"); break; }
@@ -118,7 +119,7 @@ export function replayGolf({ holes, events, held = false }) {
       if (!between || done() || t < finishAt + NEXT_MS - 2 || t > finishAt + NEXT_MS + MARK_SLACK_MS) { flags.push("bad_mark"); break; }
       h++;
       text = [...String(holes[h].text)];
-      pos = 0; err = null; strokes = 0; slips = 0; between = false;
+      pos = 0; err = null; strokes = 0; slips = 0; backs = 0; between = false;
       continue;
     }
     if (between) {
@@ -132,7 +133,7 @@ export function replayGolf({ holes, events, held = false }) {
       if (err === null && pos === 0) continue;
       if (err !== null) { err = null; slips = word ? 0 : slips - 1; if (word) pos = wordStart(text.join(""), pos); }
       else pos = word ? wordStart(text.join(""), pos) : pos - 1;
-      strokes++;
+      strokes++; backs++;
       continue;
     }
     if (err !== null && held) { wrongs++; continue; }
@@ -143,7 +144,7 @@ export function replayGolf({ holes, events, held = false }) {
       if (pos >= text.length) {
         const over = Math.max(0, strokes - text.length);
         points += pointsFor(over);
-        card.push(over); overSum += over; strokeSum += strokes; played++;
+        played.push({ par: text.length, strokes, over, backs }); overSum += over; strokeSum += strokes;
         between = true; finishAt = t;
       }
       continue;
@@ -151,5 +152,5 @@ export function replayGolf({ holes, events, held = false }) {
     if (err === null) err = k;
     slips++; wrongs++;
   }
-  return { points, holes: played, strokes: strokeSum, over: overSum, card, rights, wrongs, ms: last, flags };
+  return { points, holes: played.length, strokes: strokeSum, over: overSum, card: played.map((c) => c.over), rights, wrongs, ms: last, flags, at: { h, pos, err, strokes, slips, backs, between, finishAt, card: played } };
 }

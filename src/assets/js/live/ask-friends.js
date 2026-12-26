@@ -32,7 +32,9 @@ export async function friendsToAsk() {
   return known;
 }
 
-export async function openAskFriends(code) {
+/* `how`, where it is not a race that is asked to: { ask(handle), say(error) }
+   (pages/golf-match-view.js). */
+export async function openAskFriends(code, how) {
   const friends = await friendsToAsk();
   const opener = document.activeElement;
   const d = document.createElement("dialog");
@@ -66,9 +68,9 @@ export async function openAskFriends(code) {
     b.addEventListener("click", async () => {
       b.disabled = true;
       try {
-        const lv = await import("../net/live-api.js");
-        try { await lv.askLiveRace(code, f.handle); mark.innerHTML = icon("check"); status.textContent = `${f.handle} has been asked.`; }
-        catch (e) { b.disabled = false; status.textContent = lv.liveErrorText(e); }
+        const lv = how ? null : await import("../net/live-api.js"), say = how ? how.say : lv.liveErrorText;
+        try { await (how ? how.ask(f.handle) : lv.askLiveRace(code, f.handle)); mark.innerHTML = icon("check"); status.textContent = `${f.handle} has been asked.`; }
+        catch (e) { b.disabled = false; status.textContent = say(e); }
       } catch { b.disabled = false; status.textContent = "That did not work. Try again."; }
     });
     li.append(b);

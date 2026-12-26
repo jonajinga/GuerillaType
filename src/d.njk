@@ -105,6 +105,7 @@
       <div class="invite__actions">
         <button type="button" class="btn btn--primary" id="od-share-btn">Share the link</button>
         <button type="button" class="btn" id="od-copy">Copy the link</button>
+        <button type="button" class="btn" id="od-ask" hidden>Ask friends</button>
       </div>
     </div>
     {#- Its maker may take it off the list and keep its link (release
@@ -122,6 +123,9 @@
         pages/competition-view.js, GET /codes/<code>): a row for each
         person in it, above the one button. -#}
     <ol class="glist__rows plist od-comp" id="od-comp" aria-label="Leaderboard" hidden></ol>
+    {#- A golf match's green and card (plans/golf-match.md;
+        pages/golf-match-view.js, GET /codes/<code>). -#}
+    <div id="od-golf" hidden></div>
     <div class="invite-page__actions">
       <button type="button" class="btn btn--primary" id="od-race-live" hidden>Race live</button>
       <a class="btn btn--primary" id="od-join" data-start-key href="/practice/" hidden>Join the race</a>
