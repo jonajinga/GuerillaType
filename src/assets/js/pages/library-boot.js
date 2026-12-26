@@ -16,6 +16,6 @@ if (root && results) {
     results.removeAttribute("data-lc-wait");
     const bar = root.querySelector(".lc-bar"), count = root.querySelector("[data-lc-count]");
     if (bar) bar.style.display = "none";
-    count.textContent += ". The rest of the list did not load, so search and the filters are off. Check your connection, then reload the page.";
+    count.textContent += ". The other books did not load. Check your connection, then reload the page.";
   });
 }

@@ -1,4 +1,4 @@
-import { dataOrigin, dataVersion, HEAD_PICTURES_ON } from "../../lib/data-origin.js";
+import { dataOrigin, dataVersion, HEAD_PICTURES_ON, HEAD_COATS_ON } from "../../lib/data-origin.js";
 import { GAME_SOUNDS } from "../assets/js/games/sounds-on.js";
 import { FLAG_WPM, WORKS_LONG_CAP, WORKS_SHORT_CAP, SESSIONS_CAP, MISSED_WORDS_CAP } from "../assets/js/engine/limits.js";
 import { ROOMS_ON } from "../../scripts/lib/rooms-switch.mjs";
@@ -161,6 +161,8 @@ const site = {
        build that names a data host. Otherwise a public profile's preview
        shows the site's card. */
     heads: HEAD_PICTURES_ON && !!dataOrigin(),
+    /* And whether the heads in each coat are there as well. */
+    coats: HEAD_PICTURES_ON && HEAD_COATS_ON && !!dataOrigin(),
   },
 };
 

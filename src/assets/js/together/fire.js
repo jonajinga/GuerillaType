@@ -22,7 +22,9 @@ const SIDES = { 2: ["the left", "the right"], 3: ["the left", "the upper right",
 const END_MS = 2600;
 
 /* One seat's night. `room` is a room in this browser or the service's. */
-export function fireSeat({ room, words, markOf, who }) {
+/* A seat the game plays is a plain gorilla in a bandana of about its mark's color (util/racer-mark.js). */
+const BANDS = ["own", "blue", "orange", "green", "purple", "pink", "gold", "teal"];
+export function fireSeat({ room, words, markOf, who, seats = 2, artOf = () => ({}) }) {
   const n = room.n, seed = room.seed;
   let st = null, by = [], night = null, texts = null, sides = 0;
   const gone = new Map();   // creatures this seat typed to their end, until the room says so: i -> the room's ms
@@ -43,7 +45,9 @@ export function fireSeat({ room, words, markOf, who }) {
       const shown = new Map();   // i -> the creature as the stage has it
       let waveWas = -1, logsWas = -1, endAt = 0, heldAt = 0, began = false;
       const holder = (i, t) => { const h = st.held.find((x) => x[0] === i && x[2] > t); return h ? h[1] : -1; };
-      const drop = (c, why) => { shown.delete(c.id); s.creatures.splice(s.creatures.indexOf(c), 1); if (s.target === c) { s.target = null; s.slipped = false; } if (why) on("gone", { c, why, late: 0 }); };
+      /* Whose keeper throws at a creature that is scattered: the seat that had it. */
+      const drop = (c, why, by) => { if (by != null) c.by = by; return dropNow(c, why); };
+      const dropNow = (c, why) => { shown.delete(c.id); s.creatures.splice(s.creatures.indexOf(c), 1); if (s.target === c) { s.target = null; s.slipped = false; } if (why) on("gone", { c, why, late: 0 }); };
       const mine = (c) => c.seat === n || c.p <= REACH;
       function step() {
         if (!st || !night) return;
@@ -69,7 +73,7 @@ export function fireSeat({ room, words, markOf, who }) {
             if (was) {
               if (state === HOME) { s.lostTo[was.kind] = (s.lostTo[was.kind] || 0) + c0.takes; drop(was, ""); on("lost", { c: was }); }
               /* Burned away at the fire with no log taken (mostLost): it goes as one scattered does. */
-              else drop(was, state === FLARED ? "flare" : "scattered");
+              else drop(was, state === FLARED ? "flare" : "scattered", state >= 0 && state < 8 ? state : gone.has(i) ? n : does && t >= does.at ? does.by : null);
             }
             continue;
           }
@@ -83,6 +87,8 @@ export function fireSeat({ room, words, markOf, who }) {
           c.held = held >= 0 && held !== n;
           if (!was) { shown.set(i, c); s.creatures.push(c); if (c.seat === n) on("come", c); }
           if (c.held && s.target === c) { s.target = null; c.done = 0; }
+          /* A keeper turns to the word its person has begun. */
+          if (held >= 0 && held !== n && c.lookedBy !== held) { c.lookedBy = held; on("look", { who: held, c }); }
         }
         for (const [i, at] of gone) if (t - at > 4000) gone.delete(i);
         if (logsWas >= 0 && st.logs > logsWas) on("rest", { cards: [], mended: true });
@@ -113,7 +119,7 @@ export function fireSeat({ room, words, markOf, who }) {
             s.slipped = true; s.combo = 0;
             return "bad";
           }
-          s.target = c; c.done = 0;
+          s.target = c; c.done = 0; on("look", { who: n, c });
           if (c.seat !== n || c.p <= REACH) { heldAt = t; room.send({ t: "mine", i: c.id }); }
         }
         const text = [...c.text];
@@ -126,7 +132,7 @@ export function fireSeat({ room, words, markOf, who }) {
         s.scattered++; if (c.seat !== n) s.helped++;
         s.combo++; s.bestCombo = Math.max(s.bestCombo, s.combo);
         s.score += text.length * 10;
-        drop(c, "scattered");
+        drop(c, "scattered", n);
         return "done";
       }
       return {
@@ -138,6 +144,9 @@ export function fireSeat({ room, words, markOf, who }) {
       };
     },
     who,
+    /* Who sits at the fire, a seat at a time: whether it is this person, the seat's picture and what it wears,
+       a bandana for a seat the game plays, and the side it sits on. */
+    people: () => Array.from({ length: seats }, (_, k) => { const a = artOf(k); return { me: k === n, pic: a.game ? null : a.pic, worn: a.game ? [] : a.worn || [], body: a.game ? "" : a.body || "", band: BANDS[a.mark % BANDS.length], at: sideOf(k, seats).mid }; }),
   };
   return seat;
 }
@@ -151,10 +160,10 @@ export default {
   hud: [["wave", "Wave"], ["logs", "Logs"], ["score", "Scattered"]],
   get sayStart() { return `${this.title}. ${this.rule}`; },
 
-  async start({ api, room, who, say, seatArt }) {
+  async start({ api, size, room, who, say, seatArt }) {
     const words = await commonWords();
     const markOf = (k) => markNode(seatArt(k).mark, "tg-mark").outerHTML;
-    const seat = fireSeat({ room, words, markOf, who });
+    const seat = fireSeat({ room, words, markOf, who, seats: size, artOf: seatArt });
     seat.scattered = () => { const st = seat.state; return st ? st.seats.reduce((a, x) => a + x[1], 0) : 0; };
     /* The third figure over the stage is what the whole party has scattered. */
     const mine = Object.create(api);
@@ -166,6 +175,13 @@ export default {
     const s = () => round.snapshot();
     let sides = null, told = false, shownSides = true;
     /* Each side's mark, where its creatures come out of the dark. */
+    /* Each seat's mark on the ground under its character, the person's own the plainest. */
+    let ground = null;
+    function paintGround() {
+      const at = round.sitters();
+      if (!ground) ground = at.map((_, k) => { const e = document.createElement("span"); e.className = `gx-fire__seat${k === room.n ? " is-mine" : ""}`; e.innerHTML = markOf(k); api.stage.querySelector(".gx-fire__plates").before(e); return e; });
+      ground.forEach((e, k) => { e.style.transform = `translate(${at[k].x.toFixed(1)}px,${(at[k].y + 5).toFixed(1)}px) translate(-50%,0)`; });
+    }
     function paintSides() {
       const st = seat.state;
       if (!st) return;
@@ -188,15 +204,16 @@ export default {
           round.frame(dt, ms, last);
           if (!last) return;
           if (!sides) paintSides();
+          if (!ground) paintGround();
           /* The names stand while the wood is empty and as the night begins, and go once the words need the room. */
           const st = seat.state, show = !!st && !st.over && (room.now() < st.from || (st.wave === 0 && room.now() - st.from < 8000));
           if (sides && show !== shownSides) { shownSides = show; for (const e of sides) e.style.display = show ? "" : "none"; }
         },
-        resize(w, h) { round.resize(w, h); if (sides) paintSides(); },
-        destroy() { if (sides) for (const e of sides) e.remove(); round.destroy(); },
+        resize(w, h) { round.resize(w, h); if (sides) paintSides(); if (ground) paintGround(); },
+        destroy() { for (const e of [...(sides || []), ...(ground || [])]) e.remove(); round.destroy(); },
       },
       hear(st) { seat.hear(st); if (st.over && !ended) { ended = st.over; live.ended = st.over === "dawn" ? "won" : "lost"; } },
-      snapshot: () => ({ ...s(), side: seat.side(), room: seat.state }),
+      snapshot: () => ({ ...s(), side: seat.side(), room: seat.state, sitters: round.sitters(), people: seat.people().map((x) => ({ me: x.me, pic: x.pic, worn: x.worn, body: x.body })) }),
     };
     return live;
   },

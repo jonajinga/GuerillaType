@@ -35,7 +35,7 @@
    Usage: node scripts/check-picture-story.mjs     (npm run picture-story)
           BASE_URL=http://127.0.0.1:8765 node scripts/check-picture-story.mjs */
 import { COVERS } from "../art/stories/covers.mjs";
-import { isFresh } from "../lib/drawings.js";
+import { isFresh, stuckMoves } from "../lib/drawings.js";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -88,6 +88,7 @@ for (const { story, scene } of STORIES) {
       else if (String(v) !== String(story.start.set[k]) && !css.includes(`[data-${k}="${v}"]`)) unknown.push(`${k}=${v}`);
     }
     chk(!unknown.length, "its style sheet knows every state the story asks for", [...new Set(unknown)].join(", "));
+    chk(!stuckMoves(css).length, "each movement it writes is one a browser shows", stuckMoves(css).join(" | "));
   }
   {
     /* The parts' classes share the root's first letter and a hyphen. */

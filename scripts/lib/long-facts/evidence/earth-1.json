@@ -169,7 +169,7 @@
    ]
   },
   "lf-earth-0008": {
-   "text": "463da2b143209655f5fa6347e390a98aac49a64370a39d952fe52bd65b580be3",
+   "text": "c45d3f7b307b6d2bef4fbc3e534ae14f8baa4244db6a47b742a8b6ee1da26673",
    "revision": "1382714418",
    "article": "b254faee24f2d9650b59c4afff4cbd0b9bb89e74a44277cce10b8934a8bff9dc",
    "source": "2cfa221a9ef4ff1521f745a7fcc8ad92ec8f69e5d2ff554b92d8796c0e4ffe69",
@@ -186,10 +186,6 @@
     {
      "in": "9 miles",
      "quote": "that happened to be situated only 9 miles from the volcano. U.S. and Filipino"
-    },
-    {
-     "in": "48",
-     "quote": "in place and carry them out 48 hours before the catastrophic eruption. As"
     },
     {
      "in": "15",
@@ -282,7 +278,7 @@
    ]
   },
   "lf-earth-0013": {
-   "text": "a3c5dc920cb524320c5d22ab26c4a2e4d14cb874484a36eb3a612e7c6a35303f",
+   "text": "2c282ab238c00d398779b092f0cefdc364331d953da80d468105b7e411471c06",
    "revision": "1390052021",
    "article": "01a5919c321ca4a23abec787fe94ac40e7c0cb19d9d334ed07389d2b4553eb61",
    "source": "f22e93b05ed20df42c535f48143c8f130434efe4d1949434fc8a16dcf3d5cce3",
@@ -357,7 +353,7 @@
    "numbers": []
   },
   "lf-earth-0017": {
-   "text": "42fdad7198407c225d145fe2397ad8bfa9e6b7673d8d5041e618868b2b2fbac2",
+   "text": "88938f9e5926c4101ff2ad4ad78dae3cf888a7b397520ae0ee76a7ffbd379b44",
    "revision": "1389670949",
    "article": "76f4946eb7a0aa838c10efb811ae411181606e5eda0b4dd261cfadcdd1e033da",
    "source": "e31d17cdaf292e6a6d4e5ef073cbf03edab0fd209f13a2d14677f74a2e95ee9a",
@@ -365,7 +361,7 @@
    "numbers": []
   },
   "lf-earth-0018": {
-   "text": "310617d7b5b16f84d86a0a8a38bf7f39df8774ef02e85b7fb79ae6ab109448ae",
+   "text": "f6cc32b9134aa3d14dc38810128b7415769c52784b75903ee2234fa63f92c6af",
    "revision": "1389670949",
    "article": "76f4946eb7a0aa838c10efb811ae411181606e5eda0b4dd261cfadcdd1e033da",
    "source": "e31d17cdaf292e6a6d4e5ef073cbf03edab0fd209f13a2d14677f74a2e95ee9a",
@@ -373,7 +369,7 @@
    "numbers": []
   },
   "lf-earth-0019": {
-   "text": "22dc498094949556be30741ba08ef1b548c3a2b6b74e213d9bb767c5bc150f39",
+   "text": "82c5079d2a69c93cb322f2bfa10e681bab6d58853f1c5fb315e28cec2c72d5b9",
    "revision": "1391435053",
    "article": "5866fd3a939ed3cde4a44a8493f7504707d2e7e8c81842d0b31d08872845698c",
    "source": "0e52a0d0d1b572ebe5fcaf3b42d7631c996243c5bdf1a361708d28dc93f25c14",
@@ -394,7 +390,7 @@
    ]
   },
   "lf-earth-0020": {
-   "text": "9ac3ba3223eb24e6854eac83991c382b583f0312ea3885235c45bc4892a2db42",
+   "text": "1c8d5c7d4dd14556bc5cc93608f18310370eacd1b528275052a918748d3a5347",
    "revision": "1389028368",
    "article": "e1d70f8431ff47b35cba9ebd4a86dd58fd13bb222d82cfd1554c892225eb751c",
    "source": "e5ea148a6cdcee161fedeec710939e0ed2d07b7e6ec1fa65f661a486f64f4a14",
@@ -436,7 +432,7 @@
    "numbers": []
   },
   "lf-earth-0023": {
-   "text": "e4d32efda106021dd0a88fde6f6de31d855476e1a916ed2630332a5ad40e4bb3",
+   "text": "8dfe538ea1420947dfa617bffc87f36bc738ad39d826b688fd60878d64be9f79",
    "revision": "1389978111",
    "article": "28d2929bf6b68c40d8a62cba6c89e913a6509e208d276a9932880bad6c41d565",
    "source": "48d2b5c48c9db7f430f4db295fcc350af7e0d8f82353dc639343f06663d98cf9",
@@ -485,7 +481,7 @@
    ]
   },
   "lf-earth-0025": {
-   "text": "b52a42d1ca1000cfbc2a71ecbeef9205b448b97489bb1212e9cb386d741276c6",
+   "text": "3a81f85f49c5fc487408d55f61f8cefceb5c2e5af57bc4062a30b516b149ec53",
    "revision": "1390415648",
    "article": "23acbc1dec9cdce9c68e1fd779fd44397ab847a9909eff74baab0ead45563c08",
    "source": "db18accf1a4b64f42e1ed9ea80bac07d94f89f27417e9f11671199a1d4e45df8",
@@ -644,12 +640,16 @@
    ]
   },
   "lf-earth-0033": {
-   "text": "5c68695bd0321cbae7661aaa02b66b6fab0d5c0c8f1eeceef47a08f405aee231",
+   "text": "df798b0389c51f47e069ba19e88964b18688650b4c8591bc3ac060de9413940f",
    "revision": "1392622326",
    "article": "8d52524963d93369719123f6839f099bd819646e6b8821584a021cf39c7d8d8c",
    "source": "96a5cb6ac978008f55163978f5a276128e4500bc18965d10fce80dc0a0087006",
    "shared8": 0,
    "numbers": [
+    {
+     "in": "2015",
+     "quote": "Its Final Act NASA May 14, 2015 RELEASE 15-092 A new NASA study"
+    },
     {
      "in": "2002",
      "quote": "remnant breaks up completely. After the 2002 Larsen B collapse, the glaciers behind"
@@ -661,7 +661,7 @@
    ]
   },
   "lf-earth-0034": {
-   "text": "8bcec4fc42251155756a91eb8c192d49b0bf000acb9bfad5d74302b105b68256",
+   "text": "ad1b75346426ce41c517e40d98433d1fcdd7bd5df8fc849a308e1e5d2c7e408c",
    "revision": "1390821559",
    "article": "b7974ab0eaea66fc807f5a792f594f64a49367a287d610a5bc595db71e775f6d",
    "source": "d4cad75b6b1b0ae64298e0f2e0917018712b4b7f9b8c1a906e04f1156c0d607b",
@@ -761,7 +761,7 @@
    ]
   },
   "lf-earth-0038": {
-   "text": "ac24352aca8275d8f6cc513fb7381ec0979d353738565c196e0199a62a132f05",
+   "text": "358feff8a05b1ceb4d5f30565aceca7a28618d49977d84fd767032227a80711e",
    "revision": "1391340590",
    "article": "06e28bf2087da49473c45eb50778b8b5f90fb463ecd1d62145a486b470afe663",
    "source": "2af694358867310e0847a568ae288e9242f202c612a045dd560d4eb38b340c70",
@@ -815,7 +815,7 @@
    ]
   },
   "lf-earth-0041": {
-   "text": "e55aabe2eb49f1e623cc4014a9e2bc7b6c9a28c9b376c2c37ca01d9601b9526d",
+   "text": "da99a5ee1c056e4ead01c99f6d83bc9fdc748b5703d5053c515239e3c838c3d9",
    "revision": "1391454262",
    "article": "33708f6f59264ae8bdb0ddeb87b65824869848eb4cc7c701524892cbace23fcb",
    "source": "600c2f9a1a2af25cb3393499732ef3e33add7fecb5015fc2603630876b4b7739",
@@ -848,7 +848,7 @@
    ]
   },
   "lf-earth-0042": {
-   "text": "3c16ec7b8621841a37586524578940745ea68a51e21110f17b0a94ecb789938b",
+   "text": "038c0798aa6e68d53a35035ee93cbefe45d21c6523f9c84349b72cbff625649d",
    "revision": "1392566111",
    "article": "1a7b8b9e8a209fc0a4c91517895e7074253ff361492f0f1ef6bf206106caa8f0",
    "source": "fad6091900b9e0b99187a47693b586968ace9ca5f85b046e2dfcde132819696c",

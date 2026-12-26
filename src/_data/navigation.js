@@ -151,6 +151,7 @@ const GAME_WORDS = {
   comingtolight: "coming to light picture photo painting story darkroom museum space game",
   starbystar: "star by star constellation constellations stars sky chart orion lion swan scorpion story myth firework game",
   worldbyworld: "world by world planet planets solar system sun moon mars jupiter saturn rings space titan europa game",
+  offtheearth: "off the earth space history astronaut cosmonaut rocket orbit moon sputnik apollo spacewalk game",
   crew: "all hands crew airship balloon sky mail orders controls game",
   ciphers: "ciphers cipher code decode dispatch secret message cryptogram substitution letters puzzle daily game",
 };
@@ -163,7 +164,7 @@ const BIG_GAMES = { catch: 2, stars: 3, race: 4, boss: 5, skyline: 6 };
    src/_data/games.js joins Race and puzzle until it is placed here. A
    block holds four rows, so a game past the fourth of its block is
    reached through All games and by search (IN_PANEL). */
-const GAME_ICONS = { catch: "arrow-down-to-line", stars: "star", skyline: "skyline", storm: "cloud-lightning", race: "car", boss: "crown", golf: "flag", ciphers: "key-round", fireworks: "sparkles", fire: "flame", starbystar: "star", worldbyworld: "worldbyworld", crew: "allhands", comingtolight: "comingtolight" };
+const GAME_ICONS = { catch: "arrow-down-to-line", stars: "star", skyline: "skyline", storm: "cloud-lightning", race: "car", boss: "crown", golf: "flag", ciphers: "key-round", fireworks: "sparkles", fire: "flame", starbystar: "star", worldbyworld: "worldbyworld", offtheearth: "offtheearth", crew: "allhands", comingtolight: "comingtolight" };
 const ARCADE = ["catch", "stars", "skyline", "storm", "fire"];
 const GAME_PLACE = (g) => (ARCADE.includes(g.id) ? { panel: "Arcade", at: ARCADE.indexOf(g.id) + 1 } : { panel: "Race and puzzle", at: games.filter((x) => !ARCADE.includes(x.id)).indexOf(g) + 1 });
 const IN_PANEL = 4;
@@ -405,8 +406,9 @@ const sections = [
           { label: "Rating", href: "/rating/", keywords: "rating season seasons place points difficulty best runs quotes passages" },
           /* Most improved (release 54, 54.3 A). */
           { label: "Most improved", href: "/most-improved/", keywords: "most improved gain gains improvement progress weekly week beginner own speed average" },
-          /* Weekly leagues (release 55). */
-          { label: "Weekly leagues", href: "/leagues/", panel: "Head to head", at: 3, icon: "flag", big: 4, keywords: "weekly leagues league week board near your rating move up move down promotion lowland foothill ridge highland summit join" },
+          /* Weekly leagues (release 55): Rating's This week since
+             plans/competing.md, release 4, at an address of its own. */
+          { label: "Weekly leagues", href: "/rating/#week", panel: "Head to head", at: 3, icon: "flag", big: 4, keywords: "weekly leagues league week board near your rating move up move down promotion lowland foothill ridge highland summit join" },
           /* The game boards (plans/boards.md, "Game boards"). */
           { label: "Game boards", href: "/leaderboards/games/", keywords: "game boards games leaderboard leaderboards scores ciphers golf race boss storm star shooter skyline guard catch the word high score" },
           /* The endless runs' boards (plans/boards.md, "Endless runs"), with accounts, as Game boards is. Back in the menu since release 185: the owner, 24 November 2026, answer A4 (notes/decisions-2026-11-24.md), after release 183's gate had left it to a breadcrumb; Compete's Leaderboards group holds seven links for it. */
@@ -1153,7 +1155,7 @@ function parentOf(url) {
    site, and a page of You's opens none. */
 const DIRECTORY = [
   { id: "practice", label: "Practice", section: ["practice"], items: [["/"], ["/practice/?mode=quote&quote=daily"], ["/texts/"], ["/dialogue/"], ["/modes/"]] },
-  { id: "play", label: ACCOUNTS ? "Play and Compete" : "Play", section: ["play", "compete"], items: [["/games/", "Games"], ...(ACCOUNTS ? [["/ranked/"], ["/leaderboards/"], ["/leagues/"]] : [])] },
+  { id: "play", label: ACCOUNTS ? "Play and Compete" : "Play", section: ["play", "compete"], items: [["/games/", "Games"], ...(ACCOUNTS ? [["/ranked/"], ["/leaderboards/"], ["/rating/#week"]] : [])] },
   { id: "library", label: "Library", section: ["library"], items: [["/library/"], ["/stories/"], ["/quotes/"], ["/poetry/"], ["/shelves/"]] },
   { id: "learn", label: "Learn", section: ["learn"], items: [["/lessons/", "Lessons"], ["/lessons/?view=training"], ["/drills/", "Drills"], ["/challenges/", "Challenges"]] },
 ];

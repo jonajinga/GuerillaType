@@ -126,6 +126,24 @@ describe("the way in", () => {
     expect((await sit(other, {}, { g: g.token })).status).toBe(401);
     expect((await sit(code)).status).toBe(401);
   });
+  it("tells each seat how the others look, in a message of its own before the room, and names nobody who shows nothing", async () => {
+    const a = await signIn(), b = await signIn(), code = await make(a, "raid", 3);
+    expect((await call("PUT", "/me/body", a.h, { body: "b1:oak:kkkkk:moss:-:-:ready" })).status).toBeLessThan(300);
+    const A = await sit(code, a.h), B = await sit(code, b.h);
+    const g = (await call("POST", "/play/guest", {}, { code })).body;
+    const G = await sit(code, {}, { g: g.token });
+    for (const s of [A, B, G]) {
+      const look = s.last("look"), kinds = s.seen.map((m: any) => m.t);
+      /* One row, for the one who has a body: the plain person and the guest are not named. */
+      expect(look.list.map((r: any) => [r.handle, r.body])).toEqual([[a.u.handle, "b1:oak:kkkkk:moss:-:-:ready"]]);
+      expect(kinds.lastIndexOf("look")).toBeLessThan(kinds.lastIndexOf("room"));
+      /* The seat's row is what it was: a page from before the message reads the room as it did. */
+      expect(Object.keys(s.last("room").seats[0]).sort()).toEqual(["away", "guest", "handle", "here", "n", "pace", "pic", "rank", "ready"]);
+    }
+    /* A room nobody has a look in sends none. */
+    const c = await signIn(), other = await make(c), C = await sit(other, c.h);
+    expect(C.last("look")).toBeUndefined();
+  });
   it("counts a guest's rooms in a day", async () => {
     const a = await signIn(), code = await make(a), over = { LIVE_GUEST_DAILY: "1" }, h = { "CF-Connecting-IP": "198.18.9.9" };
     expect((await call("POST", "/play/guest", h, { code }, over)).status).toBe(200);

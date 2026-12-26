@@ -18,8 +18,9 @@
      node scripts/head-pictures.mjs --list     say what would be drawn */
 import fs from "node:fs";
 import path from "node:path";
-import { CHARACTERS, FACES, BANDANAS } from "../lib/og/picture.js";
+import { CHARACTERS, FACES, BANDANAS, COAT_IDS } from "../lib/og/picture.js";
 import { HEADS_DIR, HEAD_CARD, headCardSvg, headPictureName } from "../lib/og/head-picture.js";
+import { bodyId, DEFAULT_BODY } from "../lib/og/body-record.js";
 import { LIBRARY_ROOT } from "../lib/data-origin.js";
 import { ensureResvg } from "./lib/og-node.mjs";
 
@@ -32,9 +33,24 @@ export function headPictureIds() {
   return ids;
 }
 
-export async function drawHeadPicture(pic) {
+/* Every card: each head as it is, then in each coat where the coat makes
+   another picture. A character with fur of its own has the one card, and
+   its name says so by being the same (head-picture.js, headPictureName). */
+/* A body that has the coat and nothing else of its own: the card shows a
+   head, and of a body only its coat reaches a head. */
+export const coatBody = (coat) => (coat ? bodyId({ ...DEFAULT_BODY, coat }) : "");
+export function headPictureCards() {
+  const cards = [], seen = new Set();
+  for (const coat of ["", ...COAT_IDS]) for (const id of headPictureIds()) {
+    const name = headPictureName(id, coatBody(coat));
+    if (!seen.has(name)) { seen.add(name); cards.push({ id, coat, name }); }
+  }
+  return cards;
+}
+
+export async function drawHeadPicture(pic, coat = "") {
   const Resvg = await ensureResvg();
-  const img = new Resvg(headCardSvg(pic), { fitTo: { mode: "width", value: HEAD_CARD.width }, font: { loadSystemFonts: false } }).render();
+  const img = new Resvg(headCardSvg(pic, coatBody(coat)), { fitTo: { mode: "width", value: HEAD_CARD.width }, font: { loadSystemFonts: false } }).render();
   const png = img.asPng();
   if (typeof img.free === "function") img.free();
   return Buffer.from(png);
@@ -42,13 +58,13 @@ export async function drawHeadPicture(pic) {
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const dir = path.resolve(LIBRARY_ROOT, HEADS_DIR), list = process.argv.includes("--list");
-  const ids = headPictureIds(), want = ids.map((id) => [id, headPictureName(id)]);
-  const missing = want.filter(([, name]) => !fs.existsSync(path.join(dir, name)));
-  console.log(`head-pictures: ${ids.length} heads; ${ids.length - missing.length} drawn already, ${missing.length} to draw, in ${path.relative(process.cwd(), dir)}.`);
+  const ids = headPictureIds(), want = headPictureCards();
+  const missing = want.filter(({ name }) => !fs.existsSync(path.join(dir, name)));
+  console.log(`head-pictures: ${ids.length} heads, ${want.length} cards with their coats; ${want.length - missing.length} drawn already, ${missing.length} to draw, in ${path.relative(process.cwd(), dir)}.`);
   if (!list) {
     fs.mkdirSync(dir, { recursive: true });
     let bytes = 0;
-    for (const [id, name] of missing) { const png = await drawHeadPicture(id); fs.writeFileSync(path.join(dir, name), png); bytes += png.length; }
-    console.log(`head-pictures: drew ${missing.length} (${(bytes / 1048576).toFixed(1)} MB). Send them with npm run r2-sync before HEAD_PICTURES_ON is turned on (lib/data-origin.js).`);
+    for (const { id, coat, name } of missing) { const png = await drawHeadPicture(id, coat); fs.writeFileSync(path.join(dir, name), png); bytes += png.length; }
+    console.log(`head-pictures: drew ${missing.length} (${(bytes / 1048576).toFixed(1)} MB). Send them with npm run r2-sync before HEAD_PICTURES_ON, or HEAD_COATS_ON for the coats, is turned on (lib/data-origin.js).`);
   }
 }

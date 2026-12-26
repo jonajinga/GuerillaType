@@ -58,6 +58,8 @@ The coordinating session, deciding for the owner, asked for the other 422 facts 
 | 3 | flight-1 | 47 | 34 | 11 | 2 | 0 |
 | 3 | plants-1 | 47 | 28 | 17 | 2 | 0 |
 | 4 | oceans-1 | 47 | 33 | 12 | 1 | 0 |
+| 5 | earth-1 | 47 | 34 | 11 | 2 | 0 |
+| | All nine | 422 | 321 | 81 | 18 | 0 |
 
 **Stage 1.** False in a detail: lf-space-0016 (every flyby "added speed"), 0031 (the astronauts "called" the device the mailbox, a name the engineers gave it), 0033 (Rosetta "struck a field of pits", where the page has it near one), and 0045 (the Sun's pole seen "straight on", from 17 degrees); lf-history-0011 (the clerks "were told" the building was safe, where their chief was), 0014 (36 hours of walking, where the page has 36 hours without sleep), 0015 (nine patents for wire fences, where the encyclopedia has six more in 1867), and 0044 (Congress passed "it", the plan for 500,000 men, where it passed a smaller one). lf-history-0008 is true by its page, and lost the number of air holes, on which the encyclopedia differs.
 
@@ -73,4 +75,6 @@ lf-arts-0008 was cut afterward, since history-0011 tells the same event, and art
 
 **The mended wordings, read again.** Two fresh readers read the 91 facts mended in these eight sets, each whole and at its page, since the pages were too many for one. They passed 81. Ten more changed by a word or two: a town, a park, and a craft called "small" with nothing to say so, a crop of "spring" that was picked on April 13, and the like. In lf-history-0027 Houdini "spent much of his childhood" in the Midwest and does not "grow up" there. No further reading was made of those ten.
 
-**Earth waits.** The pages of 41 of its 47 unread facts are the U.S. Geological Survey's, and its site stopped answering on December 26, 2026. It is asked for one page an hour, and then the next day.
+**Stage 5, earth-1.** The Survey's site had stopped answering and was asked for one page an hour. It answered on the first, and all 47 facts were read at their own pages. False in a detail: lf-earth-0008 (people moved "48 hours before" Pinatubo's great eruption, where the page's own account of the days has 15,000 moved five days before) and 0018 (Florence Bascom hired "some years" after her study came out, where both were in 1896). A fresh reader passed 11 of the 13 new wordings, and two lost a few words more. The reader of earth-1 also passed the ten that had been changed last in the other sets.
+
+**In all.** The two facts missing from the last line's sum are lf-animals-0009 and lf-oceans-0036, whose pages did not open and which rest on the encyclopedia. Two facts were cut, lf-history-0004 and lf-arts-0008.

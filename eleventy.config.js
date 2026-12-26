@@ -502,8 +502,8 @@ const PAGE_CSS_RULES = [
   /* The 1911 encyclopedia, A to Z (release 264), on the dictionary's
      pattern and its stylesheet. */
   [/^\/library\/encyclopedia\/$/, "dictionary"],
-  // The ways into the library: its kinds and its lengths.
-  [/^\/library\/(kinds|lengths)\/$/, "section"],
+  // The ways into the library: its kinds, its lengths, and the languages.
+  [/^\/library\/(kinds|lengths|translated)\/$/, "section"],
   // The library's pages of all books (src/library-all.njk), a hundred to a page,
   // and the quotes' (src/quotes.njk), two hundred to a page.
   [/^\/(library|quotes)\/page\/\d+\/$/, "corpus"],
@@ -540,8 +540,6 @@ const PAGE_CSS_RULES = [
   [/^\/most-improved\/$/, "leaderboards"],
   // The weekly hour (release 63): the boards' column, a card and a grouped list.
   [/^\/weekly-hour\/$/, "leaderboards"],
-  // Weekly leagues (release 55): the boards' head and grouped lists.
-  [/^\/leagues\/$/, "leaderboards"],
   [/^\/u\/$/, "public"],
   // A private progress link (release 73), as a teacher sees it.
   [/^\/p\/$/, "profile"],

@@ -2,10 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
-## Release TBA (facts-fifty): long facts read again at their sources (2026-12-26)
+## Release TBA (facts-fifty): the oldest long facts read again at their sources (2026-12-26)
 
-- Fifty of the 762 long facts live before release 1051, drawn by a seed written down first, were read at their sources (notes/fifty-live-facts.md): 39 true, nine loosely said, two false in a detail. All eleven are mended on the pages.
-- Then the nine rated sets are read whole, two at a time, and mended as they are read. No run stands on any board of facts, so their frozen files are written again, and `rating` holds the new sums. **Count the runs again just before this goes live.**
+- Fifty of the 762 long facts live before release 1051, drawn by a seed written down first, and then the other 422 of the nine rated sets, were read whole at their pages by fresh readers (notes/fifty-live-facts.md). None was false in its main point. Twenty were false in a detail and 90 loosely said, and those are mended; two were cut.
+- No run stood on any board of facts on December 26, 2026, so the nine frozen files are written again, and `rating` holds the new sums and allows a set of 40 to 50. **Count the runs again just before this goes live.**
+- The rules for whoever writes the next facts are in plans/facts.md and notes/facts-helper.md.
 
 ## Release TBA (facts-topics): the long facts by topic, from the data host (2026-12-26)
 
@@ -13,6 +14,126 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - /facts/ asks for a topic when its fold is opened, with a line and Try again when the host does not answer. Each topic has a plain page, /facts/<topic>/, sixteen in all.
 - Next and Previous on a fact stay in its topic, in the reader and on the practice page. /data/long-facts.json and the eight numbered files are gone; a page left open from before the deploy says that a long fact did not load, until it is reloaded.
 - Gates: `long-facts` holds each of these pages under 60 KB compressed, and `facts` opens the folds, cuts the host off, and tries again. `r2-data` knows the folder.
+
+## Release 1065: the two of a duel by name, and first load under its ceiling (2026-12-26)
+
+- **First load.** The typing page reached 284 files where the ceiling is 282. The cause was one import: `share/share.js`, which every page loads, took `myBodyValue` from `social/my-picture.js` for the shared picture's body, and that module brought `og/picture.js` and `og/characters.js` with it. The value is one short field of the open profile, so `social/worn.js`, already in every first load, now gives it as `ownBody`, and `share.js` reads it there. Three files leave the first load: `first-load` passes in both builds.
+- **An open duel's page after typing** showed the maker's whole body alone above "You typed", which a reader could take for their own. The two now stand as at a finish, the reader on the left and the maker turned to face them, each with a name beneath ("You" and the codename). Decided by the coordinating session, in the owner's place, December 26, 2026. Where either picture is no character, the maker's round picture stands as before.
+- `standPair` in `social/body-stand.js` is the one piece that stands two people facing each other; a duel's finish uses it too, without names, since its list follows. Its styles moved from the practice page's sheet to `components/social.css`, since the open duel's page does not load that sheet.
+- **A duel's finish on a wide screen:** the paragraphs under the list (Report their run, Report, Watch the replay) stop at the reading width and stood at the card's left edge. They take the card's middle (`.results--run .ranked-result .place-list ~ p`). A phone was already right, being narrower than the reading width. The rule also reaches a live race's result, which has a list followed by a paragraph and would be centered the same way; that page was not staged. A ranked run's card and a quote board's card have no such list and are untouched; a ranked run was typed before and after and measured the same.
+
+## Three mends to the road at the countdown (2026-12-26)
+
+- The numeral is the road's while the road is the track: it is moved into the road's frame, in the right half, between the frame's edge and the line of progress (`--road-top`, `--road-foot`, set by `live/road-track.js` from the road's own measure), in the road's cream with a dark edge. Its size and motion are unchanged, and with no road it lies over the text as before.
+- On a phone the names are no longer a plate over the road: they stand under the text, in the place of the sentence that counts the racers, until Go.
+- At the line the rival stands 80 back and the others from 160 back, 26 apart, only where a road has more than one other car, and each comes to its true place within its first 20 letters (`games/course/road.js`, two lines). The cars take those places in the first frame: the road's first step in the countdown is a long one, since a step of no time moved nothing, which is why three cars stood on one spot.
+- `scripts/check-live.mjs` holds the first two at 320, 390, 820, and 1440, with two racers and with eight.
+
+## Release 1064: parts of seven drawings glide (2026-12-26)
+
+- Some movements in seven drawings of The Earth and Music were written and never seen: a part came to the right place in one jump. In each drawing the rule that fades every group (`g[class]`) counts for more than a rule for one group by its class. The rules now name the element too, `g.sail` and not `.sail`.
+- `courses` and `picture-story` fail on a movement written that way (`stuckMoves` in `lib/drawings.js`). On the old files it names these seven and no other. No still shows the fault, which is why nobody had seen it.
+
+## Release 1063: 52 more books, chosen for the thinnest kinds (2026-12-26)
+
+- The eleventh batch, chosen as the coordinating session asked, for the kinds that the page of kinds showed to be thin: 10 of science, 5 of fables, 20 of essays, 9 of travel, 6 of ghosts, and 2 of fantasy.
+- Every book holds every word it was given (0 missing, 0 extra). Two second readers (coding agents, not people) read samples of all, one checked the descriptions and years against the texts, and one the notes on 17 authors. What they found was mended. The books were not read whole.
+- 47 books the library had already now stand under the kind a person would look for them in. Their editions have no tag for science, essays, or fables, and call a book only Nonfiction, Memoir, or Spirituality, so _The Voyage of the Beagle_ stood under Nonfiction, _The Castle of Otranto_ under Fiction, and _Siddhartha_ under Philosophy (`src/_data/bookMeta.js`). A tag of Science, Essays, or Fables on a book from Project Gutenberg now gives it that kind (`scripts/lib/book-facts.mjs`).
+- Left out: _Carmilla_, which is in the library's _Short Fiction_ of Le Fanu; Huxley's _Man's Place in Nature_, of which the file holds one essay of three; and Lowell on Mars, Galileo, and Tyndall on glaciers, which lean on their figures. The appendix and the word list at the end of Mungo Park's _Travels_, the first by another hand, are not in our copy.
+
+## Release 1062: the language a book was translated from (2026-12-26)
+
+- A fifth way into the library: Translated from (`/library/translated/`), 31 languages with the count of each, and a filter of the same name. Each opens the list in place (`/library/?translated=french`), so the way in adds one page, not one for each language.
+- The language belongs to the book, and none is from memory. `src/_data/bookLanguages.json` keeps, beside each of the 427 books, the words that say it and where they stand: 296 from the colophon of the Standard Ebooks edition, the rest from the book's title page, preface, or notes, or its catalog record. A program checked that every quotation is in its source, and a second reader (a coding agent, not a person) read them all.
+- 35 translations are not listed. For 29 no source here names the language (_Carmen_ and _The Cossacks_ among them); for the others the source leaves it open which text the English was made from, or the book is old English with its spelling made modern. They stay in the library as before. `plans/library-growth.md` lists them, with the reason for each.
+- Danish and Norwegian are given as each source gives them, which is why Ibsen stands under both.
+
+## Release 1061: ten more constellations, the fourth ten (2026-12-26)
+
+- The Fishes, the Crab, the Sea Goat, the Scales, the Serpent Bearer, the Serpent, the Little Dog, Berenice's Hair, the Triangle, and the Raven, so that 40 of the 88 have a story. Seventy-one lines, each from a source that was opened and read again by a reader who had not written it; 16 of the 81 texts were corrected (art/constellations/sources.json)
+- Ten drawings of our own over the true places of the stars. The zodiac is whole
+- They join the nights at once, and the day's deck on March 4, 2027, when the next deck is dealt, so no day before it changes. If this release comes later than that, move FOURTH in games/constellations-day.js to the first day of a later deck before it goes out. The gate pins the first seventy days
+
+## Release 1060: World by World as sharp as the screen (2026-12-26)
+
+- `worlds-scene.js` drew one sheet as large as the stage, in every frame, at two pixels to the point at most, and at one on a slow device. The ball, its rings, and its plates now stand on a pane of their own size, which is painted only while one of them comes, dot for dot as it was made. The browser gives it the slow sway. What lives (moons, storms, craft) has a sheet of its own, there only while something is on it. The ball and the stars are at the screen's own ratio, up to 3.
+- The rule is `scenery/sharp.js` now, and `LIMIT` is gone. A slow device keeps 1.5 or more. One with a wide screen begins at 1.5, since it has five times a phone's pixels to fill.
+- A slow device makes its pictures fastest before the first key. After it, what this line or the next wants has a slice of every frame, and the rest only of the frames that draw nothing.
+- Timed by turns with the old one, 393 points wide at 3, with no graphics chip, from a key to the picture that shows it, at the median. Mercury: 13 ms against 13 at full speed, 15 against 25 at four times slower, 17 against 32 at six. Saturn: 16 against 18 at four times, 24 against 28 at six. Jupiter at 1440 points, four times slower: 24 against 40. Frames in a second are level or better.
+- A thing whose line is typed may be gone for good; that is asked of its drawing once, by a pen that only listens, so that an empty sheet is not wiped in every frame.
+- A thin dark line where the near half of the rings crossed the ball's edge was there before, faintly, and showed more at the full sharpness. The clip now reaches a pixel past the edge.
+- **The long way out** (`worlds-trip.js`) takes the same rule: 3, or 2 on a slow device, and 1.5 on a slow one with a wide screen. A key at six times slower: 16 ms against 23.
+- **The walks on the Moon** (`moon-walk.js`) scaled a large picture twice in every frame, and gave a phone four times slower 22 frames a second and a key in 48 ms. Now each ground is brought to size once, the light is moved by painting again only the upright box round it, and the browser draws the ground nearer: 59 frames and 17 ms. At 1440 points, 48 frames against 10. The partial painting equals a whole one in every pixel, on three walks at seven moments. The ground is as sharp as its picture, which has 1,200 pixels: 2.5 to the point on a phone, but under one on a wide screen, where only larger pictures would help.
+- `games-sharp` plays a walk and the long way out as well.
+- New and shared: `scenery/pane.js`, a canvas no larger than what it holds. Star by Star's are made by it too.
+- The view draws back over four seconds and not three. The sharper rings came to a hair over the gate's limit as they passed, on Saturn at 1280 points: two flashes in a second, with 0.21 of a part near a third, where 0.2 is allowed. It was 0.18 before, and is 0.14 now. The full sweep, 552 cases with the walks and the long way out, is within the limit.
+- `world-by-world` counts flashes on the stage as the browser lays it, and in the slow state. `worldbyworld` is off the list in `games-sharp.json`.
+
+## Release 1059: Star by Star as sharp as the screen (2026-12-26)
+
+- `constellations-sky.js` drew five sheets as large as the stage, at two pixels to the point at most, and at 1.25 on a slow device for the rest of the visit, with its bursts at 0.75. Now each thing has a canvas no larger than it needs. The sky behind, each star, the ring, the rocket with its tail, and the finished picture are at the screen's own ratio, up to 3; the bursts are at 2; the hill is a band at the foot, at the screen's ratio. A slow device keeps 1.5 or more for everything.
+- The one passage where a slow device is softer than that is by choice: while the finished picture comes out of the dark, for 1.9 seconds, it is laid from a smaller copy, and it is sharp when it has come.
+- Timed by turns with the old one, 393 points wide at 3, with no graphics chip. From a key to the picture that shows it, at the median: 15 ms against 17 at full speed, 16 against 22 at four times slower, 17 against 27 at six, 20 against 31 at eight. The slowest twentieth is level or better, but for eight times slower, 41 against 36. Frames of the browser in a second are 57 against 60 at four times slower and 50 against 59 at eight; the old one left every second frame undrawn there, keys and all.
+- **The finish no longer stops.** The figure's plate was cut in one stroke when the last star was placed: 200 ms at four times slower, 400 at eight. `plateBits()` in `constellations-draw.js` cuts it a body at a time while the lines are typed, and paints only the room each body takes. The longest frame at the end is now 33 ms and 83.
+- **The hill was the cost.** It is painted a few pieces in a frame, on whichever of two canvases is out of sight, by the engine's own `parts()`.
+- Shared files, additions only: `scenery/engine.js` takes `top`, for a canvas that is a band of the stage; `fx/shell-sky.js` takes `dots`, the caller's own ratio, has `frame()`, a canvas as large as what is open, and wipes an empty sky once and not in every frame, for the best show and Fireworks too; `scripts/lib/stage-picture.mjs` keeps to a box that hides what is outside it.
+- `star-by-star` counts flashes on the stage as the browser lays it, and in the slow state too (`__ttSlowShow`). `starbystar` is off the list in `games-sharp.json`.
+## Release 1058: the first ones (2026-12-26)
+
+- Off the Earth, a game of its own (plans/off-the-earth.md; games/off-the-earth.js, off-the-earth-sky.js, and off-the-earth/first.js): people in space from 1957 to 1969, seventeen lines, each read in a page of the agency's and read again by somebody who had not written it (art/off-the-earth/sources.json). It uses Star by Star's rules of a line and the line under its stage
+- The line for the dead: thirteen lights and names. No key sounds, a wrong key does nothing, its letters and its time are out of the score, and the next line waits seven seconds from the first name, so that the scene after it is not missed
+- The pictures are ours, painted by art/off-the-earth: a thing is told as distances and lit by one Sun, coats are laid hair by hair, and the Moon's ground is its measured heights. They are served from the data host, in img/off-the-earth/. The guide says what was chosen and what was read
+- The rule that no person is named has its exception, for this game's files alone (CLAUDE.md, docs/rules.md, and "people of the public record" in scripts/lib/public-clean-terms.json)
+- Gate: `npm run off-the-earth`, with FLASH=all for every size and speed
+
+## Release 1057: a letter is no shortcut while you type on (2026-12-26)
+
+- The results card's guard lets go after 2.5 seconds at most. A person still typing then could strike P or R in a word and be taken to Play or to a race, and / or ? opened a window. On the card a one-key shortcut now waits for a second with nothing typed (`typingOn` in `shortcuts.js`). Found because the coach gate, which types on past the end, stopped with accounts now and then.
+- `results-guard` types on for 3.6 seconds and then strikes a ?, and proves that the shortcuts come back after a pause.
+
+## Release 1056: the end of a run comes after its start (2026-12-26)
+
+- `/` and `/practice/` asked for 282 scripts, 648 KB as sent, before the engine could start. What only the end of a run needs is now one part, `pages/practice-end.js`, asked for once the engine runs: 235 scripts, 520 KB (`plans/front-page-speed.md`, step 1). The plan reckoned 218; the depot and a few others are wanted at the start by something else, and stay.
+- A run that ends before that part has come is written down at once in `tt:held-runs` (`engine/held-runs.js`), with the number it will have in the history. The page that typed it records it when the part comes. If the page is left first, the next page that opens records it (`engine/held-settle.js`): the history, bests, achievements, the drop, coins, points, and the replay. The number and a lock across tabs hold it to one count, and it is entered under the time it was typed.
+- The card shows its speed, accuracy, and buttons at once, and keeps the room of the rest. Without a connection it says that the run is kept here.
+- Before this, a page whose recorder had not come could lose the run.
+- Gate: `first-load`, section E: the part late, the part cut after the last key, three tabs opened at once, a reload, two runs, and a run of yesterday. Its ceilings go down to 235 files and 520 KB.
+
+## The welcome's story door shows its picture again (2026-12-26)
+
+- No change a visitor sees: nothing links to `/welcome/`. In the build without accounts, the "Type a story" door printed two words of an object where its picture belongs, since a story's cover became a small picture for each theme (`lib/drawings.js`) and the page still wrote it as markup. Those two words put the page over its calm ceiling at both widths. The door now draws the cover with `drawing.small`, as the shelf of picture stories does, and the story's own styles no longer load for it.
+- `welcome` part B fails a door whose picture is text or has no drawing in it.
+
+## Release 1055: the friends themselves at the fire (2026-12-26)
+
+- A person who played Keep the Fire with three others saw only their own gorilla. Each seat's own character now sits on its own side of the fire (`keepers` in `games/fire-stage.js`): the person's as the one keeper always was, a friend's from their picture and what it wears, and a plain gorilla in a bandana near the seat's mark's color for a seat the game plays. The two that sit behind and before the fire sit a little aside, so the flames hide nobody.
+- Each looks out over its side, turns to the word its person begins (`look`), throws at what its person scatters (`scatter`'s third argument), and is lit warm from the fire's side. The views are the sitting figure's side, front and back, which exist today; a person's body from the side will come through the same call.
+- How each seat's person looks comes from the room's `look` message, which the gorilla's body session wrote (the races' row: a codename and its picture, with what it wears, its flag and the person's own body). The page reads it once, when a round starts, through `wornBy` and `bodyBy` (`social/worn.js`), and `myBodyValue` for one's own seat, and keeps it for the round.
+- **A person's own body is held back** (the coordinating session, in the owner's place, December 26, 2026). The figure can draw a body from the front only, and a person who changed coat, build and posture as they turned would look like two people. So each is their head, their bandana and what they wear, the same from every side. What draws the body is written and stands behind one line (`BODIES` in `games/fire.js`): the stage takes the framed figure at the sitters' size, and a pale coat takes a third of the fire's warm light. The side view turns it on for every seat and for the player at once.
+- A sitter whose next picture is still being made is drawn as it last was, and never left out.
+- The seat's mark is on the ground under each sitter, and the person's own is larger, with a ring. The plates give way to the sitters as fixed things, a plate on its way does not pass over one, and where there is no room left a plate is moved clear of a sitter though it then lies on another plate.
+- The frame: each sitter is one still picture, its five layers laid down once for each way it looks, pose and step of the fire's light, and kept. Only the person's own character wears the night's mood on its face. On a device that falls behind (under about 25 frames a second) the friends are stills that do not turn; the person's own still turns, and a throw is still thrown.
+- Measured on a phone with four seats, the middle of three runs, keys at uneven gaps, the machine slowed before the page loads. Unslowed: the frame's own work is 1.6 ms at the 95th percentile (the gate's bar is 4). Slowed four times, in one build with the sitters on and off: a key's drawn answer comes at 278 ms at the median and 905 at the 95th percentile with four sitting, against 255 and 840 with the one keeper; the frame's own work is 5.1 and 20.9 ms against 4.4 and 18.3. The figures of the key's answer are from this session's own way of timing it and are for comparing the two, not for holding to a limit: no gate has one.
+- Gates: `together` (a sitter and a mark for each seat, one's own the plainest, and no word on a face, looked at through a whole night), `rooms` (section J: the friend has a picture, a cap the account holds and a body of their own, and all three reach the other's page).
+
+## Release 1054: a late picture holds up no key in Coming to Light (2026-12-26)
+
+- plans/coming-to-light.md. On a slow line the round's small picture can come after the typing has begun. All its parts were then cut and laid down at once, and a key typed in that moment waited 688 to 888 ms on a computer four times slowed, in 7 rounds of 40. The parts' outlines are worked out in the count of three now, before the picture is here, and each part is cut and laid down by itself while the page is idle, the one being typed first. In forty rounds by turns with the old way, the slowest key was 216 ms.
+- The whole sheet is there about half a second later than before when it comes late, but the part being typed comes first.
+- Gate: `coming-to-light`, section 13, in each of the three ways.
+
+## A room of a game with friends carries how each seat looks (2026-12-26)
+
+- No public entry: this shows nothing by itself. It joins with Keep the Fire's four friends, whose session draws from it.
+- A room of Boss raid, Tug of War, or Keep the Fire with friends carried a seat's picture and nothing with it, so every seat was a plain head. As a signed-in person comes in, `play/routes.ts` now reads what their picture wears and their body (`looksByHandle`, one read) and their flag (one read), as a race's room does, and passes them in three headers. The room keeps them in a table of its own by the person's key (`look` in `play/seats.ts`), written again each time that person's socket is accepted, so a change between rounds shows in the next, and a person who shows nothing has no row. A room made before this gains the table when it is first written.
+- Before each `room` message the room sends `{ t: "look", list }`, one row for each seat that has anything: `handle`, `pic`, and where they exist `worn`, `flagCc`, and `body`. The seat's row in `room` is unchanged, and a page from before this drops the new message whole. `together/net-room.js` takes it and remembers it where every place reads a person's look (`noteWorn`, `noteFlags`), so whoever draws a seat asks `wornBy(handle)` and `bodyBy(handle)` and reads no message. A guest keeps the letter.
+- The privacy page's paragraph on games played together now names what the room holds: the picture with what it wears, the flag, and the character's body. The words are the coordinating session's, in the owner's place (December 26, 2026). A room's look goes when the room goes.
+- Measured: the Worker's typecheck; the play, play-cost, and live tests, 191 passed, with a new test that the message comes before the room, names only the seat that has something, and leaves the seat's row as it was.
+
+## The dialogue's data: twice as many files, each half the size (2026-12-26)
+
+- Dialogue's locations are in 128 files, from 64: the largest had reached 163 KB, past the 160 KB the gate allows, and a phone fetches one for each passage. `DIALOGUE_SHARDS` in `engine/dialogue.js`, and its hand copy in `partials/practice/early-data.njk`. A file an old visit kept still holds the works the new page looks for in it.
+- The gate measures the files in bytes. The whole may come to 6.3 MB, from 6, since nobody fetches the whole.
 
 ## Keep the Fire's own sounds in Play together (2026-12-26)
 
@@ -25,7 +146,27 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Asked because Storm and Boss Battle failed on a slower machine after the body came into them (releases 1022 and 1036). By turns, with the body and without: Storm's middle key 14.1 to 14.2 ms in both, and Boss Battle's own work a frame within 0.2 ms.
 - `boss` plays at double time. The boss stage of before release 1015 took that for a slow machine and was measured in its poorest state; the stage of today is measured in full. At normal speed the two cost the same.
 
-## Two mends from the look at releases 995 to 1008 (2026-12-26)
+## Release 1053: the league is the rating's week (2026-12-26)
+
+- `plans/competing.md`, release 4. The weekly league scores by the rating's own points from Monday to Sunday, and had a page of its own beside Rating.
+- Rating has two parts, **This season** and **This week** (`src/rating.njk`, `pages/rating-boot.js`). This week is the league as it was, every part of it: the league's name, the week's reset, your place, last week's move, the board in its three groups, Join, Leave, and finding a codename. Its script, `pages/leagues-boot.js`, is unchanged but for its opening note, and is loaded when the week is first shown. `/rating/#week` opens on the week, and the switch keeps the address in step.
+- `/leagues/` is closed: `src/leagues.njk` and its data file are gone, and `_redirects` sends the old address to `/rating/#week`. Every link followed it: the menu's Weekly leagues row and the footer's, Everything in Compete, the news line, the privacy page, the guide's article and its map, and the pennant's address in the icon family (`art/icons/places.mjs`; the three lists were edited by hand to match, since the drawing scripts need a package this machine lacks).
+- The page's information button opens the guide for the part in view: the rating's article, or How the leagues work while the week is shown.
+- On a wide screen a name and its figure stay within one glance: signed in, your rating stands at the left and the season's list at the right; a visitor's list and the week keep the list pages' column, and the switch is a short pair at the left.
+- Compete's page on a phone: the fullest state a person can have, a rating with its season's line, today's gain and a league, with all four rows of On now, was 910 px tall where the bar begins at 768, so Everything in Compete lay under the bar. It now ends at 746: the season's line stands beside the rating's figure, Play and Race share a row, and rows are 48 px with the gaps between parts a little closer. No type is smaller. `play` holds it (F).
+- Most improved stays where it is: it has its own tests, languages, and filters, which the league's list cannot hold.
+- Calm: `/leagues/` gives up its ceilings; the week has its own, `rating-week`, from a first measure (42 and 85 words, 11 controls, where the old page had 52, 95 and 9); `/rating/` may show 14 controls in the first screen, for the switch (`plans/quiet.md`), and its words come down to what is measured.
+- Gates changed with what they pin: `leagues` (the page is Rating's week; the old address has a redirect and no page).
+
+## Release 1052: the person on a shared picture is the person on the site (2026-12-26)
+
+- `plans/avatar-engine.md`, section 9, the first of what was still to do. The picture of a run made in the browser (`share/local-card.js`) dressed its person through a call of its own, which knew what was worn and nothing else: a person who had made a character with a coat, or put a color on a hat, was shown as the plain gorilla in the hat's first color. It now goes through the one call that draws a person (`lib/og/look.js`, `drawLook`), given what is worn, the colors on the parts, and the body.
+- No page's styles reach a picture file, so the coat is drawn in its fur for the card's theme: the light fur on a light card, the dark on a dark one, the measured pair of `lib/og/body.js`.
+- The body rides under the switch that what is worn rides under (Show what I wear), and only on a card that names the person. Nothing new leaves the browser: the picture is drawn there.
+- The link preview of a person's page shows the coat, and not what is worn (the coordinating session, December 26). A preview is a PNG at an address and nothing draws one on request, so each head is drawn ahead once more in each coat, in the fur for a light ground: 3,600 cards beside the 630 there are (`lib/og/head-picture.js`, `scripts/head-pictures.mjs`). A character with fur of its own takes no coat and keeps its one card. The head on a card is now drawn by the one call too, and no card's name changed, so a person with no coat keeps the address their card has.
+- The coats' cards are named only where the build says they are on the data host: `HEAD_COATS_ON` in `lib/data-origin.js`, carried to a page as `data-coats="1"` beside `data-heads`. It was added false in one commit and turned on in the next, with the public line, so that the first could ship before the files were up (`npm run head-pictures-draw`, then `npm run r2-sync`) and the second after.
+- A preview made in the person's browser and sent up is refused for good: it would put any picture at an address with the site's name on it. `plans/avatar-engine.md`, section 9, says what each of the two shows and why.
+- Gates: `share-local-png`, section F2, which reads the picture out of the card and looks for the fur and the color; `head-pictures`, section 6. Each holds its drawing to the one call.
 
 ## Release 1051: 255 long facts in six sets (2026-12-26)
 
@@ -146,6 +287,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - `calm` counts the site's keyboard by itself, against a ceiling of its own (`scripts/lib/calm/keyboard-ceiling.json`): the controls and words of its bar, and its share of the screen at two sizes of phone. A page's ceilings are for the page. The coordinating session decided it (`plans/quiet.md`).
 - Measured against the train without this release. A key typed on a computer: over three runs by turns and 16 ways of typing, the slowest key in a hundred takes 0.75 ms with it and 0.77 without. The first paint on a phone, the median of nine on a processor slowed four times and a slow network: the front page 2,252 ms from 2,244, and a lesson 2,464 from 2,444; the largest thing on the page 2,420 from 2,364, and 2,620 from 2,552. Nothing more moves as they load.
 - Left with the device's keyboard: an answer typed in a course unit, search, and every form. First keys has large drawn keys of its own to press.
+- Mended before it went out: `body:has(#tt-key-card[open]) .vkbd`, which puts the keys below a lesson's card, was asked of the whole page whenever a game added a word. In Keep the Fire on a phone slowed four times, the slowest frame in a hundred took 11 ms with the keys up, from 4 in release 1038, and 4 with the keys put away. It is a mark now, `data-key-card` (`util/page-marks.js`), and the figure is 4 again, by turns and with the same seed. All Hands held sideways had seven rules of the same kind on its arena; they are a class. So is one older rule, which hid the pause button at the end of Coming to Light and cost every game 2 to 7 ms for each word added, 1.6 ms on the slowest frames. `page-marks` now refuses a `:has()` on a game's arena too.
 
 ## Release 1038: Keep the Fire with friends, one fire side by side (2026-12-26)
 

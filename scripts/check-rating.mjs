@@ -314,7 +314,7 @@ console.log("\n## E. The rated songs pool");
    The coordinating session counted the live service's runs each time. */
 const FACT_PINS = {
   "space-1": ["lf-space-0001", "lf-space-0050", "d78318fdc37cee39de997703059676b7d00b4a10153152845dc075f5b27dd7b3"],
-  "earth-1": ["lf-earth-0001", "lf-earth-0050", "77b49c8aa1fb954fb2aa6e8273ab004019f650e10f7c4d294b71db35f4fd3391"],
+  "earth-1": ["lf-earth-0001", "lf-earth-0050", "539e5de5b6bfa5d9b108dd7f6709b096c39e2e2bbef51b465d6576b1d7718c25"],
   "flight-1": ["lf-flight-0001", "lf-flight-0050", "8f94b692633795c74ebaf97944eb2155d61411ff518c122477106c086abc10e4"],
   "animals-1": ["lf-animals-0001", "lf-animals-0050", "5d1c910a26e4034bc6a7478310a02946699cd2a52f8f4a10f6a3f122cd71b031"],
   "history-1": ["lf-history-0001", "lf-history-0050", "8f7926c4966c74c1e0e73e344d3a5b0aa9e52af80aabb8a22a4709896c9e2609"],
