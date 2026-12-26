@@ -1,7 +1,7 @@
 ---
-release: tba-music-high
+release: 1030
 date: 2026-12-26
-order: 9911
+order: 1071
 title: "A finger on the string"
 labels: [lessons]
 ---

@@ -10,24 +10,71 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - The fifth unit of Music, Scales, melody, and harmony, for age 11 and up (art/stories/scale.mjs, art/subjects/music-scales.mjs). Twelve lines, six terms, and six questions, from two old books and an old dictionary of music, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-scale.md). Its last two lines are a round: each word is a beat of the tune, and three voices come in eight beats apart, in the sound and in the picture alike (`round` in story/tune.js). "Hear the round", on the last page, plays it again in even time, with the picture following (story/hear-round.js). A word can sound a chord, and PITCH knows F sharp.
 
-## Release tba: one strong drumbeat (2026-12-26)
+## Release tba: Subjects opens at once (2026-12-26)
+
+- `/courses/` held every unit's whole drawing, one for each card, and had grown to 3.1 MB; Lighthouse gave it 63 on a phone. A drawing holds every part it will ever show, so each cover is a small picture of its own now, one in each theme (`src/assets/img/drawings/`, `lib/drawings.js`), which the browser asks for when it is about to be seen. The page is under 150 KB, and `courses` holds it there. `/picture-stories/` had the same fault on a smaller scale and has the same mend.
+- `npm run drawings` makes the pictures from the drawings, and `scripts/lib/drawings.json` says which drawing each came from. The build stops where a unit has none, and `courses` and `picture-story` fail where one is old.
+- A folded subject's pictures are asked for as somebody reaches for it. Where the site is already kept in the browser, the rest are put by once the page is quiet, so that Subjects still opens with its pictures and no connection (`story/drawings.js`).
+- A unit's own page was at 90 on a phone, since its name waited for every level of its scripts and then for its data. The name comes with the page now, and the scripts and the data are asked for together (`preloadModules`), on a picture story's page too.
+
+## Release 1035: Skyline Guard as sharp as the screen (2026-12-26)
+
+- The stage was at 2 pixels to the point and went to 1.5 after a slow spell, for good. It is on `games/scenery/sharp.js` now: the screen's own ratio, up to 3; every second frame one step down; then 2, in one frame of three; then 1.5; and back when the device is quick again. The kept pictures are shrunk from the large ones, which are kept.
+- A key is answered by the plate of its word alone, on a small canvas over the sheet for one frame (`createCap` in `scenery/flight.js`). The whole sheet used to be laid for each letter. It follows a frame later, or at once where there is no plate to show.
+- Its sheet may have 4.2 million pixels, where the rule's own limit is 3.4, since it had as many before, and it gives way when two frames in ten are late (`bears`), where the others wait for four.
+- `sky-stage` counts its slow state for flashes. `skyline-guard` holds the stage in full while it reads a plate's edge, since a sheet at rest is a frame or two behind the word, and lets the last shot land before it counts what flies.
+
+## Release 1034: the games played together, at their true width (2026-12-26)
+
+- The shared page measured the stage before a game's picture had widened it to the edges of the screen, so Boss raid and Tug of War were painted for 1123 px and stretched over 1440, and for 361 over 393. It measures once the game is made.
+- The layers of a boss's picture had taken their order from the page, so the beast stood in front of the shout, the name, and the health bar. This was in release 1015 and never live. The lair keeps its order to itself, and `boss` checks it.
+- `sharp.js`: one long slow spell goes down several steps and doubled the wait to come back at each; it counts once now. Every frame, as the large sheets, comes back only to a device that does the short sum quickly. `window.__ttSlowShow` holds a stage in its slow state.
+- `boss-flash` counts the slow state of the bosses, Boss raid, and Tug of War. `games-sharp`, in the build with accounts, plays Boss raid with four and Tug of War with two and four a side.
+
+## Release 1033: a competition in one press (2026-12-26)
+
+- `plans/competing.md`, release 5. Until now a person could race others live or leave a duel open, and could not set a few texts for friends to type over a day.
+- **Make a competition**, under Play on Compete's page, makes one in a press and goes to its page with its link copied: five medium quotes drawn by the service, a day, a name from the lists that name a group (`POST /comp`, `comp/competitions.ts`, migration 0130). Its code is a row of `play_codes`, kind `competition`, so `/d/<code>` and **Have a code?**, now on Compete's page too, find it as they find a race.
+- A text is a quote with a board of its own, so a run in a competition is an ordinary rated run: the ticket is asked for with the code (`POST /lb/ticket { board, comp }`), which puts the person in, and the run that stands adds the rating's own points to their row (`score`). The score is the sum of the best points on each text; a tie goes to whoever was first. Standings are one row a person. A run held for review scores when it is typed again, not when it is cleared.
+- The page behind the link (`pages/competition-view.js`, in the frame of `src/d.njk`): the name, the texts and the time left; the standings, where a row with no run has no place; one black button, Start for the maker, Join, Next text, then Again on the weakest text; the link to share, copy, or scan; and Leave. On the result of a run in it, See the board leads back to the competition and the first action is Next text.
+- Three open at a time for a person. An account is needed to type, and a visitor learns it on the competition's page, not at the run: the one button reads Sign in, to the account page with the way back it already honors (`?from=`), so signing in or making an account lands on the same competition, where the button reads Join. Guests, the end, and marks are release 6. Settings stay at the defaults in this release.
+- The privacy page says what is kept and shown; the guide's Ranked runs article says how it works.
+- Gates: `competition` (new: made in a press, joined from the link, standings, Leave, in a browser against the local service), `play`, `menu-coverage`, `signin-button`, `calm`. Worker tests: `competitions.test.ts`.
+
+## Release 1032: one strong drumbeat (2026-12-26)
 
 - The fourth unit of Music, Beat and measure, for age 11 and up (art/stories/beat.mjs, art/subjects/music-beat.mjs). Twelve lines, six terms, and six questions, from two old books, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-beat.md). A drum sounds at each word beat (`drum` in story/tune.js). The beats are round marks at even distances, and each note stands over the mark on which it begins. The bars of the tune, and where its three staffs break, are worked out from the lengths of its notes. How a staff is drawn is in art/stories/music-staff.mjs, which two units share.
 
-## Release tba: one red note climbs a staff (2026-12-26)
+## Release 1031: one red note climbs a staff (2026-12-26)
 
 - The third unit of Music, Notes on the staff, for age 11 and up (art/stories/staff.mjs, art/subjects/music-staff.mjs). Twelve lines, six terms, and six questions, from two old books, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-staff.md). One red note climbs from the line that the clef marks, and then its shape changes. Every note in the drawing says which tone it stands for, and the gate holds its height to the letter and the letter to the pitch that the word sounds. The staff opens without a clef, and the clef is put there first.
 
-## Release tba: a finger on the string (2026-12-26)
+## Release 1030: a finger on the string (2026-12-26)
 
 - The second unit of Music, High and low, for age 11 and up (art/stories/high.mjs, art/subjects/music-high.mjs). Twelve lines, six terms, and six questions, from one old book and three pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-high.md). A finger makes one string shorter, and eight marks under it stand at their true places, worked out from the table of pitches that the sound uses. A lone letter sounds its own pitch. What the units of Music share, their tune, their colors, and their room, is in art/stories/music-room.mjs.
 
-## Release tba: one string, and a tune that you type (2026-12-26)
+## Release 1029: one string, and a tune that you type (2026-12-26)
 
 - A new subject, Music, after The Earth, and its first unit, Tones, for age 11 and up (art/stories/tones.mjs, art/subjects/music-tones.mjs). Twelve lines, six terms, and six questions, from two old books and three pages of public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-tones.md). One string on a wooden box is plucked, stopped, and left still. Most words sound the next note of Frère Jacques when they are finished, by story/tune.js, which works its strings out in the browser before the first key, and is not loaded where sounds are off. The lines keep the tune's own phrases, so that the last word sounds the last note. check-courses reads the pitches from the one table the player uses, and plays the unit to hear that each word sounds the note it should.
 - Subjects sets two folded cards to a row at every width, on a phone with the picture above the name.
 
-## Release 1020 (sources): where an old text comes from (2026-12-26)
+## Release 1028: What's new as a month of days (2026-12-26)
+
+- The page held every entry, over a thousand of them, and was 78 phone screens tall. It holds the newest day now, under the calendar Stats has: `monthHtml` in `stats/viz-month.js` draws both, and the build draws this one, so with scripts off each day is a link.
+- The older entries are on a page for each week, from Monday (`src/changelog-week.njk`), titles that open. `pages/changelog-page.js` reads that page for a day pressed, for a search or a filter, and for an address that names an entry, whose day `/changelog/days.json` gives, so no second copy of the entries is built. Every address given out so far (`/changelog/#release-47`) opens its entry; `npm run changelog` tries the first, one in the middle, and one with no number. A day pressed is in the address (`#day-2026-12-23`).
+- From 1024 px the calendar stands beside the entries, and everything ends at one right edge; Roadmap is in the title's row.
+- For calm the page no longer counts as one that grows: its height is held at 3 screens on a phone and 2.4 at 1440. The days of a calendar are one control, since one of them is in the Tab order, and their numbers are content. The titles that open are controls, so the first screen holds 15 on a phone and 22 at 1440, over the ceiling of 11.
+- The list controls can show another set of rows (`restart`), add more at a press than they first show (`moreSize`), and leave no button standing for one to three rows (`spare`).
+
+## Release 1027: six walks on the Moon (2026-12-26)
+
+- World by World: the Moon's own mode, six walks of ten lines (the owner, December 24, 2026): the seas, the craters, the mountains, the landing places, the poles, and the far side. Each line has a picture of its ground, and the light goes over it as the line is typed (`games/moon-walk.js`).
+- The pictures are ours, painted by `art/moon/make.mjs` from the heights that NASA's laser altimeter measured: the shadows are worked out, the tones are painted, and no photograph is used. They are on the data host (`assets/img/moon`, in `PICTURE_DIRS`), and are fetched one at a time, ahead of the line being typed. No view is nearer than nine degrees across, where the heights grow soft. The finer grid has a seam at longitude 0, which is mended, and the tracks of the craft are smoothed on level ground.
+- Every line was read again against its page by a reader who had not written it: none was wrong, and eleven were loose and are corrected (`art/worlds/sources.json`).
+
+## Release 1026: from the Sun to Pluto (2026-12-26)
+
+- World by World: the long way out, one story of twelve lines from the Sun to Pluto with the light, five and a half hours (plans/worlds.md). Each world comes up at the time the light reaches it, and then takes its place on a strip where every average distance is to scale (games/worlds-trip.js). It is the last story in the list, and has an achievement. Its lines were read again against their pages by a reader who had not written them.
 
 ## Release 1025: a story is kept under the layout it was typed on (2026-12-26)
 

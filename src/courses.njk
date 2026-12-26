@@ -13,15 +13,14 @@ pageSlug: courses
     back says so (pages/courses-page.js; story/check.js, dueUnits). The
     switch keeps checks from coming back, and is shown once a unit is done:
     before that there is no check to come back. -#}
-{% import "partials/apple.njk" as apple %}
+{% import "partials/apple.njk" as apple %}{% import "partials/drawing.njk" as drawing %}
 <div class="subjects">
 {{ apple.title("Subjects", { back: "Learn", backHref: "/menu/learn/", lede: "Each sentence you type draws part of the picture.", more: ["A short check follows. It comes back in two days, and again a week after that, since coming back is where most of the learning is."], info: { label: "About subjects", guide: "subjects", tip: true } }) }}
-<style>{% for s in subjects %}{{ s.css | safe }}{% endfor %}</style>
 <div class="subjects__list">
 {%- for s in subjects %}
 <details class="subject" data-subject="{{ s.id }}"{% if subjects.length == 1 %} open{% endif %}>
   <summary class="subject__card">
-    <span class="unit-card__pic" aria-hidden="true">{{ s.cover | safe }}</span>
+    <span class="unit-card__pic" aria-hidden="true">{{ drawing.small(s.cover) }}</span>
     <span class="subject__words"><h2 class="subject__title" id="subject-{{ s.id }}">{{ s.title }}</h2><span class="subject__done" data-subject-done hidden>0/{{ s.units.length }}</span><span class="subject__due" data-subject-due hidden>Check due</span></span>
     {% inlineSvg "chevron-down" %}
   </summary>
@@ -30,9 +29,9 @@ pageSlug: courses
   <ul class="unit-shelf"{% if g.title %} aria-labelledby="{{ s.id }}-{{ loop.index }}"{% endif %}>
     {%- for i in g.at %}{% set u = s.units[i] %}
     <li><a class="unit-card" href="{{ u.href }}" data-unit="{{ u.id }}">
-      <span class="unit-card__pic" aria-hidden="true">{{ u.cover | safe }}</span>
+      <span class="unit-card__pic" aria-hidden="true">{{ drawing.small(u.cover) }}</span>
       <span class="unit-card__title">{{ u.title }}</span>
-      <span class="unit-card__mark" data-unit-state><span class="unit-card__tick" aria-hidden="true">{% inlineSvg "check" %}</span><span data-unit-word></span></span>
+      <span class="unit-card__mark" data-unit-state><span data-unit-word></span></span>
     </a></li>
     {%- endfor %}
   </ul>
@@ -44,4 +43,5 @@ pageSlug: courses
   <button type="button" class="glist__row" role="switch" id="checks-back" aria-checked="true"><span class="glist__label">Checks come back</span><span class="switch__track" aria-hidden="true"></span></button>
 </div></div></div>
 </div>
+<template id="unit-tick"><span class="unit-card__tick" aria-hidden="true">{% inlineSvg "check" %}</span></template>
 <script type="module" src="/assets/js/pages/courses-page.js?v={{ cssVersion }}"></script>

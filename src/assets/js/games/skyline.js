@@ -270,7 +270,7 @@ export default {
       onBuffer(buf) {
         if (!target) return;
         if (!buf) { target.typed = 0; target = null; api.nextKey(null); stage.calm(); }
-        else target.typed = buf.length;
+        else { target.typed = buf.length; stage.show(); }
       },
       summary(out) {
         last = { hour, standing: standing.slice(), count: destroyed, won: !over, figureOf };

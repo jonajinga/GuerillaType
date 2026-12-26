@@ -34,6 +34,8 @@
 
    Usage: node scripts/check-picture-story.mjs     (npm run picture-story)
           BASE_URL=http://127.0.0.1:8765 node scripts/check-picture-story.mjs */
+import { COVERS } from "../art/stories/covers.mjs";
+import { isFresh } from "../lib/drawings.js";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -105,6 +107,7 @@ for (const { story, scene } of STORIES) {
   }
   chk(!/NaN|undefined/.test(scene.svg + css), "no broken number");
   chk(["wide", "narrow", "cover"].every((b) => /^-?\d+ -?\d+ \d+ \d+$/.test(scene.boxes[b])), "it has its wide, its narrow, and its cover's place");
+  chk(isFresh(`story-${story.id}`, COVERS.find((c) => c.key === `story-${story.id}`)), "its small picture is of this drawing: npm run drawings");
   const kb = gzipSync(J({ story, scene }), { level: 9 }).length / 1024;
   chk(kb <= MOST_KB, `it weighs ${kb.toFixed(1)} KB compressed, at most ${MOST_KB}`);
 

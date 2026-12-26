@@ -454,7 +454,9 @@ async function begin() {
   room = net ? net.round() : localRoom({ game: game.id, size, pace, won: Number(kept().wins) > 0 });
   live = await game.start({ api, size, room, who, say, seatArt: (n) => ({ pic: (seatOf(n) || {}).pic || null, mark: marks.get(n) || 0, game: !seatOf(n) }) });
   round = live.round;
-  round.resize(W, H);
+  /* Measured anew: a game's picture runs to the edges of the screen, and its
+     stage has only now taken that width. */
+  W = 0; layout();
   music.ready(round.mood ? round.mood().theme : null);
   setRunning(true);
   state = "play";

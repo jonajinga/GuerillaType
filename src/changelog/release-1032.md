@@ -1,7 +1,7 @@
 ---
-release: tba-music-beat
+release: 1032
 date: 2026-12-26
-order: 9913
+order: 1073
 title: "One strong drumbeat"
 labels: [lessons]
 ---

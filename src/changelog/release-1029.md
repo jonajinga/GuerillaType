@@ -1,7 +1,7 @@
 ---
-release: tba-music-tones
+release: 1029
 date: 2026-12-26
-order: 9910
+order: 1070
 title: "One string, and a tune that you type"
 labels: [lessons]
 ---
