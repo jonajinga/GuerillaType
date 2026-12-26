@@ -16,7 +16,8 @@
 import { getActive } from "../profiles.js";
 import { asks, big, bumpSteps, drawnRows, ends, findSteps, lettersOf, nameSteps, shows, stops } from "../firstkeys/steps.js";
 import { markDone, readDone } from "../firstkeys/kept.js";
-import { home, place, view } from "../firstkeys/places.js";
+import { home, place, TALL_STEP, view } from "../firstkeys/places.js";
+import { putLetter } from "../firstkeys/letters.js";
 import "../firstkeys/places-more.js";
 import { createSpeaker, speechPrefs } from "../a11y/speech.js";
 import { createEmulator } from "../engine/layout-emulation.js";
@@ -81,7 +82,7 @@ const say = (line) => { if (voice) voice.say(line); };
 /* ---- the start, drawn ---- */
 /* The letters of the name stand as the keys a child will find, and the two
    keys with bumps are their own button, for who cannot read its name. */
-const cap = (ch, bump) => { const e = document.createElement("span"); e.className = "fk__keycap"; e.textContent = big(ch); if (bump) e.dataset.bump = ""; return e; };
+const cap = (ch, bump) => { const e = document.createElement("span"); e.className = "fk__keycap"; putLetter(e, big(ch)); if (bump) e.dataset.bump = ""; return e; };
 /* With no name it is the first three of the alphabet, or where the layout
    has none of them, the first three letters it has. */
 const FIRST = lettersOf("abc", layout).length ? "abc" : drawnRows(layout).flatMap((r) => r.keys).filter((k) => k.letter).slice(0, 3).map((k) => k.ch).join("");
@@ -112,33 +113,38 @@ function drawBoard() {
         e.addEventListener("click", () => press(k.ch));
       }
       e.innerHTML = `<span class="fk__legend"></span>`;
-      if (k.letter) e.firstChild.textContent = big(k.ch);
+      if (k.letter) putLetter(e.firstChild, big(k.ch));
       row.append(e);
     }
     return row;
   }));
   if (!touch) board.setAttribute("aria-hidden", "true");
 }
-function light(on) {
+/* The first time a letter is asked for, it shows on its key a little before the hand comes, so that a child sees the letter and then where to press. */
+const HAND_AFTER_MS = 600;
+let handWait = 0;
+function light(on, later = false) {
   lit = on;
+  clearTimeout(handWait);
   const ch = steps[at] && steps[at].ch;
   for (const e of board.querySelectorAll(".fk__cap")) {
     const now = on && e.dataset.ch === ch;
     e.classList.toggle("is-lit", now);
     e.querySelector(".fk__hand")?.remove();
-    if (now) { e.insertAdjacentHTML("beforeend", HAND); flyTo(e, true); }
+    if (now && later && !still()) { flyTo(e, true); handWait = setTimeout(() => { if (e.classList.contains("is-lit") && !e.querySelector(".fk__hand")) e.insertAdjacentHTML("beforeend", HAND); }, HAND_AFTER_MS); }
+    else if (now) { e.insertAdjacentHTML("beforeend", HAND); flyTo(e, true); }
   }
 }
 
 /* ---- one key after another ---- */
 function show() {
   const s = steps[at];
-  $("fk-big").textContent = big(s.ch);
-  $("fk-small").textContent = s.ch;
+  putLetter($("fk-big"), big(s.ch));
+  putLetter($("fk-small"), s.ch);
   $("fk-ask").textContent = asks(s);
   root.classList.remove("is-right");
   for (const [i, t] of [...$("fk-tiles").children].entries()) t.classList.toggle("is-now", i === s.at);
-  light(s.lit);
+  light(s.lit, s.lit && !told.has(`lit ${s.ch}`));
   for (const h of scene.querySelectorAll(".fkp-h")) h.classList.toggle("is-now", +h.dataset.at === s.at);
   if (!s.lit) flyTo(scene.querySelector(`.fkp-h[data-at="${s.at}"]`) || $("fk-key"));
   /* The voice names a key the first time it is asked for, speaks once at the turn, and then keeps quiet. */
@@ -209,6 +215,8 @@ const nextStop = () => { const done = readDone(); return LIST.find((st) => !done
 function drawHome() {
   const box = $("fk-path"), tall = isTall(), done = readDone();
   box.dataset.tall = tall;
+  /* A tall path shows whole stops: its height is so many of them as there is room for. */
+  if (tall) { const one = TALL_STEP * box.clientWidth / 600, room = innerHeight - box.getBoundingClientRect().top - 150; box.style.setProperty("--tall", `${Math.max(2, Math.floor(room / one)) * one}px`); }
   box.innerHTML = home(LIST, done, { tall, layout, says });
   for (const a of box.querySelectorAll(".fkp-stop")) {
     const st = LIST.find((x) => x.id === a.dataset.stop);
@@ -218,9 +226,13 @@ function drawHome() {
   }
   /* The stop that is next is in view, and the light sits on it. */
   const now = box.querySelector(".fkp-stop.is-now");
-  if (now && tall) { const r = now.getBoundingClientRect(), b = box.getBoundingClientRect(); box.scrollTop += r.top - b.top - box.clientHeight / 2 + r.height / 2; }
+  /* The stop that is next stands lowest of those in view, whole, with the stops after it above. */
+  if (now && tall) { const k = box.clientWidth / 600, r = now.getBoundingClientRect(), b = box.getBoundingClientRect(); box.scrollTop = Math.max(0, Math.round(box.scrollTop + r.bottom - b.top + 34 * k - box.clientHeight)); }
+  more();
   requestAnimationFrame(() => { if (root.dataset.state === "home" && now) flyTo(now.querySelector(".fkp-mark")); });
 }
+/* While more of the path lies above, the camp's light shows at the top edge. */
+function more() { const box = $("fk-path"); $("fk-more").hidden = !(box.dataset.tall === "true" && box.scrollTop > 40); }
 function open(st) {
   stop = st;
   if (st.kind === "bumps") return startBumps();
@@ -243,7 +255,7 @@ function begin(list, who) {
   $("fk-hear").hidden = false;
   /* The tiles are the letters of the name; the bumps have none. */
   const tiles = stop && stop.kind === "find" ? [] : steps.filter((s) => s.lit && Number.isInteger(s.at));
-  $("fk-tiles").replaceChildren(...tiles.map((s) => { const i = document.createElement("span"); i.textContent = big(s.ch); const l = document.createElement("small"); l.textContent = s.ch; i.append(l); return i; }));
+  $("fk-tiles").replaceChildren(...tiles.map((s) => { const i = document.createElement("span"), c = document.createElement("b"), l = document.createElement("small"); putLetter(c, big(s.ch)); putLetter(l, s.ch); i.append(c, l); return i; }));
   $("fk-tiles").hidden = !tiles.length;
   scrollTo(0, 0);
   show();
@@ -327,6 +339,6 @@ scene.addEventListener("transitionstart", watchFrames, { once: true });
 let wide = isTall();
 addEventListener("resize", () => {
   if (!scene.hidden && scene.firstElementChild) scene.firstElementChild.setAttribute("viewBox", view(innerWidth)); if (root.dataset.state === "home" && wide !== isTall()) { wide = isTall(); drawHome(); } else if (root.dataset.state === "home") { const now = $("fk-path").querySelector(".fkp-stop.is-now .fkp-mark"); if (now) flyTo(now); } });
-$("fk-path").addEventListener("scroll", () => { const now = $("fk-path").querySelector(".fkp-stop.is-now .fkp-mark"); if (now && root.dataset.state === "home") flyTo(now); }, { passive: true });
+$("fk-path").addEventListener("scroll", () => { more(); const now = $("fk-path").querySelector(".fkp-stop.is-now .fkp-mark"); if (now && root.dataset.state === "home") flyTo(now); }, { passive: true });
 go("home");
 root.dataset.ready = "";

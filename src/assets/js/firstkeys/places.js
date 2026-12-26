@@ -19,6 +19,7 @@
    The colors are in pages/first-keys.css, for day and for night. */
 
 import { big, drawnRows } from "./steps.js";
+import { letterSvg } from "./letters.js";
 
 export const v = (n) => `var(--p-${n})`;
 const W = 1200, H = 500;
@@ -52,7 +53,7 @@ export const pine = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale($
 /* The camp's tent; `lit` shows its light, as at the end of a lesson. */
 export const tent = (x, y, s = 1, lit = false) => `<g class="fkp-tent${lit ? " is-lit" : ""}" transform="translate(${x} ${y}) scale(${s})"><circle class="fkp-tentlit ff" cx="2" cy="6" r="60" fill="${v("glow")}"/><circle class="fkp-tentlit pf" cx="2" cy="6" r="84" fill="url(#fkp-glow)"/><path fill="${v("tentd")}" d="M-38 26L0-26L38 26Z"/><path fill="${v("tent")}" d="M-38 26L0-26L9 26Z"/><path fill="${v("capd")}" d="M-7 26L2-2L13 26Z"/><path class="fkp-tentlit" fill="${v("key")}" d="M-7 26L2-2L13 26Z"/><path d="M0-26V-44" stroke="${v("post")}" stroke-width="3"/><path fill="${v("red")}" d="M0-44l18 6l-18 6z"/></g>`;
 /* A pale round label with a letter on it, the same in every place so that a letter always reads. */
-export const label = (ch, y = 0, r = 25) => `<circle cy="${y}" r="${r}" fill="#FFF7E2"/><text y="${y + r * .6}" font-size="${r * 1.6}" style="fill:#1B2340">${big(ch)}</text>`;
+export const label = (ch, y = 0, r = 25) => `<circle cy="${y}" r="${r}" fill="#FFF7E2"/>${letterSvg(big(ch), y + r * .6, r * 1.6)}`;
 /* A lantern hangs from the point it is put at. `pool` is how far below it the ground lies. */
 export const lantern = (ch, { pool = 0 } = {}) => `<g class="fkp-hang"><g class="fkp-sway">
   ${pool ? `<ellipse class="pf fkp-on" cy="${pool}" rx="110" ry="26" fill="url(#fkp-glow)"/>` : ""}
@@ -131,7 +132,7 @@ const AT_STOP = {
   brook: () => `<path fill="${v("water")}" d="M-56-4q28-16 56-6t56-6v18h-112z"/><ellipse cx="-26" cy="-10" rx="18" ry="7" fill="${v("stone")}"/><ellipse cx="6" cy="-14" rx="18" ry="7" fill="${v("stone")}"/><ellipse cx="38" cy="-10" rx="18" ry="7" fill="${v("stone")}"/>`,
   bumps: () => [-36, 4].map((x) => `<rect x="${x}" y="-58" width="34" height="34" rx="7" fill="${v("key-edge")}"/><rect x="${x}" y="-64" width="34" height="34" rx="7" fill="${v("key")}"/><rect x="${x + 11}" y="-40" width="12" height="3.5" rx="1.7" fill="#1B2340"/>`).join(""),
 };
-/* One stop: what stands there, a lantern that is lit when it is done, and its sign. `side` is which way the sign hangs. The ring round the stop that is next turns, so it stands beside the button and not in it: a button that changes its size as it turns cannot be pressed by a tool that waits for it to be still. */
+/* One stop: what stands there, a lantern that is lit when it is done, and its sign. `side` is which way the sign hangs. The stop that is next has no ring: the light sits on it, wide, and says "here". */
 function stop(st, i, x, y, { s, side, state, layout, says }) {
   const px = side * 150 * s, lx = -side * 62 * s;
   const keys = st.kind === "name" ? [] : st.letters;
@@ -140,15 +141,17 @@ function stop(st, i, x, y, { s, side, state, layout, says }) {
     <g transform="scale(${s})">${(AT_STOP[st.place || st.kind] || AT_STOP.meadow)()}</g>
     <path d="M${lx} 0V${-70 * s}" stroke="${v("post")}" stroke-width="${5 * s}" stroke-linecap="round"/><g class="fkp-h fkp-mark" transform="translate(${lx} ${-102 * s}) scale(${.34 * s})">${lantern("")}</g>
     <g transform="translate(${px} ${-46 * s})"><path d="M${-side * 52 * s} 0H${-side * 78 * s}" stroke="${v("post")}" stroke-width="${5 * s}"/>${plate(keys, layout, 1.1 * s)}</g>
-    <rect class="fkp-focus" x="${Math.min(lx - 24 * s, px - 60 * s)}" y="${-126 * s}" width="${Math.abs(px - lx) + 84 * s}" height="${140 * s}" rx="14"/></g>${state === " is-now" ? `<circle class="fkp-ring fkp-next" cx="${x + px * .3}" cy="${y - 50 * s}" r="${150 * s}"/>` : ""}`;
+    <rect class="fkp-focus" x="${Math.min(lx - 24 * s, px - 60 * s)}" y="${-126 * s}" width="${Math.abs(px - lx) + 84 * s}" height="${140 * s}" rx="14"/></g>`;
 }
 const smooth = (pts) => pts.map(([x, y], i) => (i ? `S${(pts[i - 1][0] + x) / 2} ${(pts[i - 1][1] + y) / 2 + (i % 2 ? 26 : -26)} ${x} ${y}` : `M${x} ${y}`)).join("");
+/* How far apart the stops of the tall path stand, of its 600 across: a page shows whole stops by this. */
+export const TALL_STEP = 250;
 /* home(list, done, { tall, layout, says }) draws the path. `list` is the stops in order, `done` the ids that are done, and says(stop, state) the name a screen reader is given. The stop that is next is the first not done. */
 export function home(list, done, { tall = false, layout = "qwerty", says = (st) => st.id } = {}) {
   const next = list.findIndex((st) => !done.includes(st.id)), n = list.length, got = list.filter((st) => done.includes(st.id)).length;
   const state = (st, i) => (done.includes(st.id) ? " is-done" : i === next ? " is-now" : "");
   if (tall) {
-    const step = 250, Ht = 430 + n * step, P = list.map((_, i) => [i % 2 ? 392 : 208, Ht - 130 - i * step, i % 2 ? -1 : 1]);
+    const step = TALL_STEP, Ht = 430 + n * step, P = list.map((_, i) => [i % 2 ? 392 : 208, Ht - 130 - i * step, i % 2 ? -1 : 1]);
     const bands = Array.from({ length: Math.ceil((Ht - 270) / 216) }, (_, k) => { const y = 270 + k * 216; return `<path fill="${k % 2 ? v("mid") : v("near")}" d="M0 ${y + 40}Q150 ${y - 20} 300 ${y + 22}T600 ${y + 10}V${Ht}H0Z"/><path fill="${v("neard")}" opacity=".35" d="M0 ${y + 120}Q200 ${y + 80} 420 ${y + 118}T600 ${y + 104}V${y + 256}H0Z"/>`; }).join("");
     return `<svg class="fkp fkp--home" viewBox="0 0 600 ${Ht}" role="group" aria-label="First keys">${defs()}
       ${sky(600, 330, { sun: [470, 110], stars: 8, out: got })}

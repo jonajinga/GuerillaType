@@ -7,7 +7,7 @@
 /* The path that is its home (firstkeys/places.js). It fills the height there is; on a phone it is tall, and is scrolled. */
 .fk__home{display:grid;justify-items:center;gap:var(--space-3);text-align:center}
 .fk__path{width:min(100%,calc((100svh - 15rem) * 1.6));min-width:min(100%,20rem);border-radius:1.125rem;overflow:hidden}
-.fk__path[data-tall="true"]{width:100%;height:calc(100svh - 22rem);min-height:20rem;overflow-y:auto;overscroll-behavior:contain}
+.fk__path[data-tall="true"]{width:100%;height:var(--tall,calc(100svh - 19rem));min-height:16rem;overflow-y:auto;overscroll-behavior:contain}
 .fk__switches{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-4);max-width:none;margin:0}
 /* A lesson's place. It has the larger share of the height, since a child looks to it for what a key did. */
 .fk__scene{width:min(100%,calc((100svh - 26.5rem) * 2.4),60rem);min-width:min(100%,20rem);margin-inline:auto;border-radius:1.125rem;overflow:hidden}
@@ -19,7 +19,15 @@
 .fk--place .fk__end{padding-block:var(--space-4)}
 .fk--place .fk__gorilla{display:none}
 .fk__cap.is-near{transform:translateY(6%)}
-/* The light: it sits on the thing to look at. */
+/* A letter in the shape a school teaches (firstkeys/letters.js): its drawing stands where the face's letter would. */
+.fk__as{display:inline-flex;align-items:baseline}
+.fk__as-t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.fk__as svg{height:1em;transform:translateY(.07em)}
+/* More of the path lies above: the camp's light at the top edge says so. */
+.fk__pathbox{position:relative;width:100%;display:grid;justify-items:center}
+.fk__more{position:absolute;inset:0 0 auto;height:4.5rem;border-radius:1.125rem 1.125rem 0 0;background:radial-gradient(ellipse 60% 100% at 50% 0,rgb(255 199 106 / .85),rgb(255 199 106 / .35) 45%,rgb(255 199 106 / 0) 75%);pointer-events:none}
+/* The light: it sits on the thing to look at. On the path it is wide, and is all that marks the stop that is next. */
+.fk[data-state="home"] .fk__fly{box-shadow:0 0 0 7px rgb(255 214 110 / .5),0 0 0 22px rgb(255 214 110 / .22),0 0 46px 30px rgb(255 205 96 / .5)}
 .fk__fly{position:fixed;z-index:5;left:0;top:0;width:1.375rem;height:1.375rem;margin:-.6875rem 0 0 -.6875rem;border-radius:50%;background:#FFE58A;box-shadow:0 0 0 5px rgb(255 214 110 / .45),0 0 18px 8px rgb(255 205 96 / .55);pointer-events:none}
 .fk__fly::before,.fk__fly::after{content:"";position:absolute;top:-.44rem;width:.7rem;height:.56rem;border-radius:60% 60% 20% 60%;background:rgb(255 255 255 / .75);border:1.5px solid rgb(27 35 64 / .45)}
 .fk__fly::before{left:-.19rem;transform:rotate(-24deg)}
@@ -44,8 +52,7 @@
 .fkp-h.is-lit .fkp-rib{fill:var(--p-key-edge)}
 .fkp-h.is-lit .fkp-on,.fkp.is-done .fkp-tentlit,.fkp-tent.is-lit .fkp-tentlit{opacity:1}
 .fkp-ring{fill:none;stroke:var(--p-key);stroke-width:5;stroke-dasharray:10 9;opacity:0}
-.fkp-h.is-now .fkp-ring,.fkp-next{opacity:1}
-.fkp-next{pointer-events:none}
+.fkp-h.is-now .fkp-ring{opacity:1}
 .fkp-h.is-now .fkp-hang{transform:scale(1.28)}
 .fkp-head{transform:scale(0)}
 .fkp-b.is-open .fkp-head{transform:scale(1)}
@@ -77,13 +84,11 @@
   .fkp-h.is-lit .fkp-sway{animation:fkp-sway 4.2s ease-in-out infinite}
   .fkp-twinkle{animation:fkp-twinkle 3.4s ease-in-out infinite}
   .fkp.is-done .fkp-spark{animation:fkp-rise 5s ease-in infinite}
-  .fkp-next{transform-box:fill-box;transform-origin:center;animation:fkp-turn 16s linear infinite}
 }
 :root[data-motion="off"] :is(.fk__fly,.fk__cap,.fkp *){animation:none !important;transition:none !important}
 @keyframes fkp-sway{0%,100%{transform:rotate(-2.2deg)}50%{transform:rotate(2.2deg)}}
 @keyframes fkp-twinkle{50%{opacity:.35}}
 @keyframes fkp-rise{0%{opacity:0;transform:translateY(0)}15%{opacity:.9}100%{opacity:0;transform:translateY(-190px)}}
-@keyframes fkp-turn{to{transform:rotate(360deg)}}
 
 .fk__bar{display:flex;align-items:center;gap:var(--space-2);min-height:var(--tap-target)}
 .fk__room{flex:1}
