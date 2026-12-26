@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## The privacy and license pages under their calm ceilings (2026-12-26)
+
+- `calm` failed on three measures of the two pages, and no ceiling moves.
+- **License.** Nine entries each said why an old text may be here. That is said once, at the head of the list, as is where the transcriptions come from. The page is 43.5 screens on a phone, where it was 46.9 and may be 46.5, and 31.3 at 1440 px. No work, maker, printing, or license is left out.
+- **Privacy.** What is counted stands second, before Wikipedia articles. In the build without accounts it begins with a plain sentence, so the first screen of a phone holds nine controls again. No sentence is cut; one says "the analytics" where it said "the analytics below".
+- `share-copy` took "Aggregate analytics" for the end of the sharing section. It ends now at Messages, which follows it in both builds.
+
 ## Release 1065: the two of a duel by name, and first load under its ceiling (2026-12-26)
 
 - **First load.** The typing page reached 284 files where the ceiling is 282. The cause was one import: `share/share.js`, which every page loads, took `myBodyValue` from `social/my-picture.js` for the shared picture's body, and that module brought `og/picture.js` and `og/characters.js` with it. The value is one short field of the open profile, so `social/worn.js`, already in every first load, now gives it as `ownBody`, and `share.js` reads it there. Three files leave the first load: `first-load` passes in both builds.
