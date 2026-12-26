@@ -6,7 +6,8 @@
    page. The typing is the page's own: a room gives it lines
    (window.__gtWelcome) and is told of each key, and what it draws waits for
    the next frame, so that no key waits on it. The race and the story are
-   files of their own, asked for when their door is first pressed. */
+   files of their own, asked for when their door is first pressed. A cover on
+   the shelf under the first screen opens the book room at its own book. */
 import { getActive } from "../profiles.js";
 import { speedUnit, speedValue } from "../util/speed-unit.js";
 import { motionAllowed } from "../util/motion.js";
@@ -113,8 +114,20 @@ function speed(stage) {
 
 /* ---- Read a book: its page, open at the line being typed ---- */
 function book(stage) {
-  const line = stage.querySelector(".welcome-book__line");
-  return { reset(text) { line.textContent = text; }, progress() {}, finish() {} };
+  const line = stage.querySelector(".welcome-book__line"), title = stage.querySelector(".welcome-book__title"), by = stage.querySelector(".welcome-book__by"), cover = stage.querySelector("img");
+  const own = { title: title.textContent, by: by.textContent, src: cover.getAttribute("src") };
+  return {
+    /* The book it is open at: one of the shelf's, or its own. A shelf's
+       cover is there at once, small, until the whole one has come. */
+    show(b = own) {
+      title.textContent = b.title; by.textContent = b.by; cover.src = b.src;
+      if (!b.full) return;
+      const whole = new Image();
+      whole.src = b.full;
+      whole.decode().then(() => { if (cover.src === b.src) cover.src = whole.src; }).catch(() => {});
+    },
+    reset(text) { line.textContent = text; }, progress() {}, finish() {},
+  };
 }
 
 /* ---- Play a game: the village itself, by night, with a rocket for each word ---- */
@@ -148,7 +161,7 @@ function later(load) {
 const story = later(() => import("./welcome-story.js"));
 
 const DRAW = { learn: keyboard, faster: speed, book, game: night, race: later(() => import("./welcome-race.js")), story, child: story };
-let open = null, telling = 0;
+let open = null, telling = 0, shelf = null;
 
 function draws(room) {
   const { stage } = room, said = [];
@@ -171,21 +184,25 @@ function show(room) {
   scene.toggleAttribute("data-night", !!room && room.village);
   clearTimeout(telling);
 }
-function enter(room) {
+/* `book` is the cover on the shelf that was pressed, with its book. */
+function enter(room, book) {
   show(room);
+  if (room.stage.show) room.stage.show(book);
+  room.from = book ? book.link : room.door;
   /* On a short screen the doors may have been scrolled to. */
   scrollTo(0, 0);
-  say = window.__gtWelcome(room.lines, draws(room), room.village);
+  say = window.__gtWelcome(book ? book.lines : room.lines, draws(room), room.village);
   /* The typing takes the focus, but not on a phone, whose keyboard would
      come up over the room unasked. */
   if (root.hasAttribute("data-touch")) room.door.focus({ preventScroll: true });
-  telling = setTimeout(() => { status.textContent = room.name; }, 100);
+  telling = setTimeout(() => { status.textContent = book ? book.title : room.name; }, 100);
 }
+/* Back to the door, or to the cover, wherever on the page it is. */
 function leave() {
-  const { door } = open;
+  const { door, from } = open;
   show(null);
   window.__gtWelcome();
-  door.focus({ preventScroll: true });
+  from.focus({ preventScroll: from === door });
 }
 
 for (const link of document.querySelectorAll("a[data-door]")) {
@@ -200,6 +217,15 @@ for (const link of document.querySelectorAll("a[data-door]")) {
   door.append(...link.childNodes);
   link.replaceWith(door);
   if (held) door.focus({ preventScroll: true });
-  door.addEventListener("click", () => (open === room ? leave() : enter(room)));
+  door.addEventListener("click", () => { if (open !== room) return enter(room); room.from = door; leave(); });
   node.querySelector("[data-room-back]").addEventListener("click", leave);
+  if (id === "book") shelf = room;
 }
+
+/* A cover stays a link: a press with a key held, or the middle button, opens
+   the book's page as any link does. */
+for (const link of document.querySelectorAll(".welcome-cover")) link.addEventListener("click", (e) => {
+  if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  enter(shelf, { link, title: link.textContent.trim(), by: link.dataset.by, src: link.querySelector("img").src, full: link.dataset.full, lines: link.dataset.lines.split("|") });
+});
