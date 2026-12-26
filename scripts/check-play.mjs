@@ -145,6 +145,24 @@ if (!ACCOUNTS) {
     chk(stays === "/menu/compete/" && row === "Play, a rated text: turned off", "D, E. with the one-key shortcuts turned off, P does nothing and the list says so", { stays, row });
     await p.context().close();
   }
+  /* A page that types without a field keeps its keys: P is asked for there. */
+  {
+    const p = await open("/first-keys/");
+    await p.fill("#fk-name", "pip"); await p.click("#fk-go");
+    const began = await p.waitForFunction(() => document.querySelector('[data-state="play"]'), null, { timeout: 15000 }).then(() => true, () => false);
+    await p.evaluate(() => { const x = document.activeElement; if (x && x.blur) x.blur(); });
+    const at = await key(p, "p", 1200);
+    chk(began && at === "/first-keys/", "D. P in a lesson of First keys is the child's", { began, at });
+    await p.context().close();
+  }
+  {
+    const p = await open("/race-of-two/");
+    await p.waitForFunction(() => document.getElementById("duo") && "ready" in document.getElementById("duo").dataset, null, { timeout: 20000 }).catch(() => {});
+    await p.click("#duo-go"); await settle(p, 1500);
+    const phase = await p.evaluate(() => document.getElementById("duo").dataset.phase), at = await key(p, "p", 1200);
+    chk(phase !== "start" && at === "/race-of-two/", "D. P in a race of two is the racers'", { phase, at });
+    await p.context().close();
+  }
   {
     const p = await open("/menu/compete/", { store: { "tt:session.v1": session() } });
     await p.evaluate(() => document.documentElement.setAttribute("data-child", ""));
