@@ -2,6 +2,17 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 1040: the Books page, 27 screens to under 3 (2026-12-26)
+
+- The Books page showed eight shelves and then every book, 27 screens of a phone. It is now the search, the books you have begun, the ways into the library, and one shelf (`src/library.njk`). The coordinating session approved the drawing in the owner's place (plans/quiet.md, December 26, 2026).
+- Four ways in: Kind (`/library/kinds/`, every genre with its count, and the eight themed shelves that stood on the front), Author, Length (`/library/lengths/`), and All books.
+- The list of every book moved from `/library/` to `/library/page/1/` and after (`src/library-all.njk`), a hundred to a page as before. Every address that was there stays: each book, `/library/page/2/` and on, and `/library/?genre=`, `?q=`, and `?status=`, which open the list in place. `#library-all` lands on All books.
+- **What is fetched, and when.** A first visit asks for no data file. The list of books and the script that draws it are asked for at a touch of the search or of Filters; at once when the address or the browser holds a search, or in a child's place, whose page is the list; and once after the page has loaded for someone who has typed in a book since their last visit. What is typed or chosen while the list is on its way counts. A list that does not come says so, and the next touch asks again.
+- `pages/library-boot.js` is now three files: `library-front.js` (the front), `library-list.js` (the list, for both), and `library-boot.js` (a page of all books). Continue reading and Recommended for you are kept in the browser with a mark of the record they came from, so that a visit with nothing new asks for nothing.
+- A list may say that it forgets (`forgets`, `partials/list-controls.njk`): the pages of all books keep no search for the next visit, so All books always means all of them.
+- In a child's place the ways in are hidden, and the page lists the child's books as before.
+- `library-shelves` holds all of this, with covers held back on a slow line keeping their room.
+
 ## Release 1039: The site's keyboard everywhere a person types (2026-12-26)
 
 - `plans/touch-keyboard.md`, release two. The owner, December 25, 2026: "yes, bring it up first in the other modes too". `FIRST` in `keyboards/touch-choice.js` has "text" beside "game", and taking it out is the way back.

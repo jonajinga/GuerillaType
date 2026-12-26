@@ -200,7 +200,11 @@ export function mountListControls(opts) {
     for (const el of filterEls) el.value = state.f[el.dataset.lcFilter] || "";
     sortEl.value = state.sort;
   }
+  /* A list whose bar says it forgets (`forgets`, partials/list-controls.njk)
+     keeps nothing for the next visit: the library's pages of all books. */
+  const forgets = root.hasAttribute("data-lc-forgets");
   function save() {
+    if (forgets) return;
     const qs = query(state);
     try { if (qs) localStorage.setItem(NS + page, qs); else localStorage.removeItem(NS + page); } catch {}
   }
@@ -528,7 +532,7 @@ export function mountListControls(opts) {
   }
   let stored = null;
   /* Nor may a search kept from last time hide the row an address names. */
-  if (!anyOurs(sp) && !named()) { try { stored = localStorage.getItem(NS + page); } catch {} }
+  if (!forgets && !anyOurs(sp) && !named()) { try { stored = localStorage.getItem(NS + page); } catch {} }
   Object.assign(state, fromParams(stored ? new URLSearchParams(stored) : sp));
   loadProgress();
   if (opts.prepare) { try { opts.prepare(rows); } catch (e) { console.warn("[list] prepare", e); } }

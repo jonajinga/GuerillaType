@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* The small covers of the shelves (partials/shelf.njk): the library's,
-   the stories', the plays', and the welcome's (src/welcome.njk). A shelf
+   the themed shelves', the stories', the plays', and the welcome's
+   (src/welcome.njk). A shelf
    shows a cover 109 px wide on a phone and 133 on a computer, and the
    cover's own file is 1,000 px wide, so each shelf cover has a copy 270 by
    405, sharp at 2x, in src/assets/img/shelf/, under the name of the file it
@@ -25,7 +26,8 @@ export const SMALL = [270, 405];
 /* Every cover the built shelves show, by file name. */
 export function shelfCovers(site = SITE) {
   const names = new Set();
-  for (const p of SHELF_PAGES) {
+  const themed = fs.readdirSync(path.join(site, "shelves"), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => `shelves/${d.name}`);
+  for (const p of [...SHELF_PAGES, ...themed]) {
     const file = path.join(site, p, "index.html");
     if (!fs.existsSync(file)) throw new Error(`${file} is not built`);
     for (const m of fs.readFileSync(file, "utf8").matchAll(/(?:author-book__|class="?welcome-)cover[^>]*>\s*<img\b[^>]*\ssrc="?[^" >]*\/([^/" >]+\.avif)/g)) names.add(m[1]);

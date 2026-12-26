@@ -136,7 +136,11 @@ const PAGES = [
   { key: "idiom", path: "/idioms/", many: "idioms", data: "idioms" },
   { key: "parable", path: "/parables/", many: "parables", data: "parables" },
   { key: "stories", path: "/stories/", many: "stories" },
-  { key: "library", path: "/library/", many: "books", paged: 100, pager: "library" },
+  /* Every book, a hundred to a page. A page shows its own hundred until
+     something is chosen (`rest`), and keeps no search for the next visit
+     (`forgets`); the front, /library/, holds no row until it is asked
+     (scripts/check-library-shelves.mjs, H). */
+  { key: "library", path: "/library/page/1/", many: "books", paged: 100, pager: "library", rest: 100, forgets: true },
   { key: "speeches", path: "/speeches/", many: "speeches" },
   { key: "correspondence", path: "/correspondence/", many: "letters", data: "correspondence" },
   { key: "myth", path: "/myths/", many: "myths", data: "myths" },
@@ -276,8 +280,8 @@ for (const pg of PAGES) {
   await waitDrawn(p);
   let s = await p.evaluate(READ, pg.key);
   /* How many rows stand there with nothing chosen. */
-  const atRest = pg.files ? pg.front : Math.min(total, pg.shows || 200);
-  chk(s.count.startsWith(`${fmt(total)} ${pg.many}`) && s.shown.length === atRest, `C0 with JavaScript: the whole count, and ${pg.files ? "its front" : `up to ${pg.shows === Infinity ? "every" : pg.shows || 200} rows`} shown`, `${s.count}; ${s.shown.length} shown`);
+  const atRest = pg.files ? pg.front : pg.rest || Math.min(total, pg.shows || 200);
+  chk(s.count.startsWith(`${fmt(total)} ${pg.many}`) && s.shown.length === atRest, `C0 with JavaScript: the whole count, and ${pg.files ? "its front" : `up to ${pg.rest || (pg.shows === Infinity ? "every" : pg.shows || 200)} rows`} shown`, `${s.count}; ${s.shown.length} shown`);
   const cls0 = await p.evaluate(() => window.__cls);
   /* ── N. a jump to the end ───────────────────────────────────────── */
   {
@@ -386,7 +390,7 @@ for (const pg of PAGES) {
         return c || a.i - b.i;
       }).map((o) => o.r.id);
     }
-    if (!same(s.shown, visibleOrder(want))) eBad.push(`${so.v || "default"}: ${s.shown.slice(0, 3).join(",")} for ${want.slice(0, 3).join(",")}`);
+    if (!same(s.shown, so.v || !pg.rest ? visibleOrder(want) : want.slice(0, pg.rest))) eBad.push(`${so.v || "default"}: ${s.shown.slice(0, 3).join(",")} for ${want.slice(0, 3).join(",")}`);
     if (so.v && new URLSearchParams(s.search).get("sort") !== so.v) eBad.push(`${so.v} not in the address`);
   }
   if (!pg.files) chk(eBad.length === 0, `E1 every sort (${sorts.length}) puts the rows in its order, and is in the address`, eBad.slice(0, 3).join("; "));
@@ -407,7 +411,10 @@ for (const pg of PAGES) {
     await p.goto(B + pg.path, { waitUntil: "load" });
     await waitDrawn(p);
     s = await p.evaluate(READ, pg.key);
-    chk(new URLSearchParams(s.search).get(f1.key) === f1.values[0] && (await p.inputValue(`[data-lc-filter="${f1.key}"]`)) === f1.values[0], "F2 the bare address brings back what this browser remembers, and shows it in the address", s.search);
+    if (pg.forgets) {
+      chk(s.search === "" && s.shown.length === atRest && (await p.inputValue(`[data-lc-filter="${f1.key}"]`)) === "", "F2 the bare address is the page's own rows: nothing is remembered here", s.search);
+      await choose(p, `[data-lc-filter="${f1.key}"]`, f1.values[0]);
+    } else chk(new URLSearchParams(s.search).get(f1.key) === f1.values[0] && (await p.inputValue(`[data-lc-filter="${f1.key}"]`)) === f1.values[0], "F2 the bare address brings back what this browser remembers, and shows it in the address", s.search);
     await p.click(".lc-summary [data-lc-clear]");
     await waitDrawn(p);
     s = await p.evaluate(READ, pg.key);
@@ -547,7 +554,7 @@ if (LIBRARY && (!ONLY || ONLY.has("library"))) {
   await waitDrawn(p);
   r = await look();
   const found = LIBRARY.books.filter((b) => fold(`${b[1]} ${b[2]}`).includes("the")).length;
-  chk(!r.pager && r.shown.length === Math.min(200, found) && /^[\d,]+ of 1,/.test(r.count), "M2 a search there looks through every book, without the pager", `${r.shown.length} shown; ${r.count}`);
+  chk(!r.pager && r.shown.length === Math.min(200, found) && /^[\d,]+ of /.test(r.count) && r.count.includes(` of ${fmt(LIBRARY.books.length)} `), "M2 a search there looks through every book, without the pager", `${r.shown.length} shown; ${r.count}`);
   /* To the last rows found: the footer's directory (release 155) is
      taller than a screen's worth of rows, so the page's very bottom
      shows few of them. */
