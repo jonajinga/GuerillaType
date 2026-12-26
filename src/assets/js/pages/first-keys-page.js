@@ -374,10 +374,11 @@ addEventListener("keydown", (e) => {
   if (root.dataset.state !== "home" || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || e.target.closest("a,button,input,select,textarea,dialog,[role=dialog],[role=button]") || document.querySelector("dialog[open]")) return;
   if (e.key !== "Enter" && !/^\p{L}$/u.test(e.key)) return;
   e.preventDefault();
-  /* The key that begins a stop is not also a key of its lesson. */
+  /* The key that begins a stop is not also a key of its lesson, nor one of the site's one-key shortcuts: a P or an R pressed here must not carry a child off to another page. So these two listeners hear a key first, and keep it. */
+  e.stopPropagation();
   began = e;
   open(nextStop());
-});
+}, true);
 let began = null;
 addEventListener("keydown", (e) => {
   if (e === began || root.dataset.state !== "play" || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
@@ -386,8 +387,9 @@ addEventListener("keydown", (e) => {
   if (ch === " " && e.target.tagName !== "BUTTON") e.preventDefault();
   if ([...ch].length !== 1 || ch === " ") return;
   e.preventDefault();
+  e.stopPropagation();
   press(ch);
-});
+}, true);
 
 $("fk-voice").checked = prefs().firstKeysVoice !== false;
 $("fk-sound").checked = prefs().firstKeysSound !== false;
