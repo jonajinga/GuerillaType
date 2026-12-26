@@ -42,4 +42,17 @@ A search of all 762 for the words at fault can point and not prove. "Burn" stand
 
 ## The mends
 
-The eleven are mended on the Facts page, in the reader, and on the practice page. Ten stand in rated sets, whose boards replay stored runs against frozen words. Those ten keep their old words for the board alone, as `boardText` in the set's file, until it is decided whether a board's words may change.
+The eleven are mended on the Facts page, in the reader, on the practice page, and on the boards. The coordinating session counted the live service's runs on December 26, 2026, and not one stood on any board of facts, so the nine frozen files could be written again. A second fresh reader read the eleven new wordings at their pages and passed ten. In lf-plants-0038 "it hardened" pointed to wood that was gone, and is now "they hardened".
+
+# The nine rated sets, read whole
+
+The coordinating session, deciding for the owner, asked for the other 422 facts of the nine rated sets to be read in the same way, one fresh reader to a set, two sets to a stage. The session that ran the reading then looked at the page's words for each fault, and the figures below are the ones left after that.
+
+| Stage | Set | Read | True | Loose | False in a detail | False |
+|---|---|---|---|---|---|---|
+| 1 | space-1 | 47 | 41 | 2 | 4 | 0 |
+| 1 | history-1 | 47 | 38 | 5 | 4 | 0 |
+
+**Stage 1.** False in a detail: lf-space-0016 (every flyby "added speed"), 0031 (the astronauts "called" the device the mailbox, a name the engineers gave it), 0033 (Rosetta "struck a field of pits", where the page has it near one), and 0045 (the Sun's pole seen "straight on", from 17 degrees); lf-history-0011 (the clerks "were told" the building was safe, where their chief was), 0014 (36 hours of walking, where the page has 36 hours without sleep), 0015 (nine patents for wire fences, where the encyclopedia has six more in 1867), and 0044 (Congress passed "it", the plan for 500,000 men, where it passed a smaller one). lf-history-0008 is true by its page, and lost the number of air holes, on which the encyclopedia differs.
+
+The reader of history-1 marked four more, 0012, 0016, 0028, and 0049, and was wrong through no fault of its own: the program that trimmed the pages had dropped short lines, and one page is drawn by a script and came empty. The whole page, or for 0012 the encyclopedia, bears each of them out. The program now keeps every line. Four pages of the Library of Congress are not open to programs and one did not answer, so lf-history-0003, 0004, 0005, 0010, and 0027 were judged on the encyclopedia. It is silent on some of their smaller claims.

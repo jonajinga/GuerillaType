@@ -2,10 +2,10 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
-## Release TBA (facts-fifty): eleven long facts mended (2026-12-26)
+## Release TBA (facts-fifty): long facts read again at their sources (2026-12-26)
 
 - Fifty of the 762 long facts live before release 1051, drawn by a seed written down first, were read at their sources (notes/fifty-live-facts.md): 39 true, nine loosely said, two false in a detail. All eleven are mended on the pages.
-- Ten stand in rated sets. A mended fact there keeps its old words as `boardText` in its set's file, and the frozen board files are as they were; `rating` checks them against those words.
+- Then the nine rated sets are read whole, two at a time, and mended as they are read. No run stands on any board of facts, so their frozen files are written again, and `rating` holds the new sums. **Count the runs again just before this goes live.**
 
 ## Release TBA (facts-topics): the long facts by topic, from the data host (2026-12-26)
 

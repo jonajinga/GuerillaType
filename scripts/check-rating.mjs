@@ -307,20 +307,21 @@ console.log("\n## E. The rated songs pool");
 
 /* First id, last id and checksum of each batch, as build-ranked-facts.mjs
    printed them. A batch is frozen, so a line here is never changed, but
-   for once: space-1, live since Release 604, was written again on December
-   22, 2026 (its first sum was 69d3af2c...), to correct five facts. No run,
-   ticket, duel or race stood on its board that day, so no proof replays
-   against the old words (notes/long-facts/space-1.md). */
+   while no run stands on any board of facts. Twice that was so: space-1
+   was written again on December 22, 2026, to correct five facts
+   (notes/long-facts/space-1.md), and all nine on December 26, 2026, when
+   every fact in them was read at its source (notes/fifty-live-facts.md).
+   The coordinating session counted the live service's runs each time. */
 const FACT_PINS = {
-  "space-1": ["lf-space-0001", "lf-space-0050", "bfd4c0d117fbd15bf1ceef892152a2061f7c099bc18538f9145fbcf8e3c55948"],
+  "space-1": ["lf-space-0001", "lf-space-0050", "d78318fdc37cee39de997703059676b7d00b4a10153152845dc075f5b27dd7b3"],
   "earth-1": ["lf-earth-0001", "lf-earth-0050", "77b49c8aa1fb954fb2aa6e8273ab004019f650e10f7c4d294b71db35f4fd3391"],
-  "flight-1": ["lf-flight-0001", "lf-flight-0050", "934f40f39e6b3bd882a9bd457f3d74642a2d6ddfbdb01fc80e088a6bb22123ad"],
-  "animals-1": ["lf-animals-0001", "lf-animals-0050", "2d991e5f208671780103e279660c11feec63d51510fc44ea665807b4a458b878"],
-  "history-1": ["lf-history-0001", "lf-history-0050", "84c94c8bc9107c9292d877a952aae2c77161575dc5588f042b7e8a9fffcafbde"],
+  "flight-1": ["lf-flight-0001", "lf-flight-0050", "887214ff3a15a45de8a52f742f2746e6d2d22df7b6c5decbf74a7a3cb343856f"],
+  "animals-1": ["lf-animals-0001", "lf-animals-0050", "a96746ffe124a2ae1d4f58fc2d36834c4b5be3bc9da9e0ef5fc1e2714b8e8347"],
+  "history-1": ["lf-history-0001", "lf-history-0050", "01735d06675556ceab38aca700d50f4115d6b9135985bf381adfc85e31fd689a"],
   "oceans-1": ["lf-oceans-0001", "lf-oceans-0050", "9166a5fe58941249fe6379dad7efbc5a756f74c96ebc59539b87d6426eef75fa"],
-  "plants-1": ["lf-plants-0001", "lf-plants-0050", "36f7bc7629d8daee66e58da9a799ba9953066eaab7be885e4493b6ca1dadb9d4"],
-  "inventions-1": ["lf-inventions-0001", "lf-inventions-0050", "acfda1501058dac7e17be1eb78257f6c0d6414861bc62c524d7458c169f0de58"],
-  "arts-1": ["lf-arts-0001", "lf-arts-0050", "a4ac745edc989f8f2f5728b80020ee09af04f8384dd5abddef829a4d9f78a940"],
+  "plants-1": ["lf-plants-0001", "lf-plants-0050", "ee2cf6c14733ace3a043a7688fd4da4f315275e211ccccd10fd4a065de446592"],
+  "inventions-1": ["lf-inventions-0001", "lf-inventions-0050", "6ed4a2fb556f28b87a4dbf3a3383526678503480a4118e218150ab094e48d997"],
+  "arts-1": ["lf-arts-0001", "lf-arts-0050", "25c9fad8a7ab0d4b6dbd4d8c52306e60fab9d6697503742b1f035041d31646d3"],
 };
 chk(FACT_BATCHES.map(([b]) => b).join() === Object.keys(ALL_FACTS).join() && FACT_BATCHES.map(([b]) => b).join() === Object.keys(FACT_PINS).join(), "every rated batch is listed (batches.js), loaded (all.js) and pinned here");
 for (const [batch] of FACT_BATCHES) {
@@ -333,7 +334,7 @@ for (const [batch] of FACT_BATCHES) {
   chk(batchNames().includes(batch) && signOff(batch).ok, `the batch is the owner's signed one (notes/long-facts/${batch}.md)`);
   /* The facts as the site builds them from the signed batch, in id order. */
   const built = {};
-  for (const shard of Object.values(buildTopics([batch], { board: true }))) Object.assign(built, shard);
+  for (const shard of Object.values(buildTopics([batch]))) Object.assign(built, shard);
   const want = Object.values(built).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   chk(Array.isArray(FACTS) && FACTS.length === 50 && FACTS.length === want.length, "50 facts in one list", String(FACTS.length));
   const strayedF = FACTS.filter((e, i) => {

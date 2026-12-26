@@ -67,17 +67,14 @@ export const signedBatches = () => batchNames().filter((n) => signOff(n).ok);
 /* Every signed fact, a file to a topic: { space: { <id>: record } }, each in
    the order of its ids. An id names its topic, and the pages find a fact's
    file by it, so one that names another stops the build. */
-/* A fact mended after its batch was rated keeps its old words as `boardText`:
-   the board's stored runs replay against them, so its frozen file holds them
-   (`board`), and the pages show the mended `text`. */
-export function buildTopics(names = signedBatches(), { board = false } = {}) {
-  const out = {}, said = (f) => (board && f.boardText) || f.text;
+export function buildTopics(names = signedBatches()) {
+  const out = {};
   const all = names.flatMap(readBatch).sort((a, b) => (a.id < b.id ? -1 : 1));
   for (const [topic] of TOPICS) {
     for (const f of all.filter((x) => x.topic === topic)) {
       if (longTopic(f.id) !== topic) throw new Error(`${f.id} is about ${topic}, and its id names another topic`);
       (out[topic] ||= {})[f.id] = {
-        id: f.id, text: typesetProse(said(f)), words: wordCount(said(f)), topic: f.topic, band: f.band, long: true,
+        id: f.id, text: typesetProse(f.text), words: wordCount(f.text), topic: f.topic, band: f.band, long: true,
         source: { title: f.source.title, publisher: f.source.publisher, url: f.source.url, checked: f.checked },
       };
     }

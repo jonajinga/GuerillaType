@@ -52,7 +52,7 @@ if (FROZEN && fs.existsSync(OUT)) {
 
 /* The facts as buildTopics gives them to the site, in id order. */
 const built = {};
-for (const shard of Object.values(buildTopics([batch], { board: true }))) Object.assign(built, shard);
+for (const shard of Object.values(buildTopics([batch]))) Object.assign(built, shard);
 const list = Object.values(built)
   .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
   .map((f) => ({ id: f.id, topic: f.topic, band: f.band, text: f.text, source: { title: f.source.title, publisher: f.source.publisher, url: f.source.url } }));
