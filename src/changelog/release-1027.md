@@ -1,7 +1,7 @@
 ---
 release: 1027
 date: 2026-12-26
-order: 1068
+order: 1069
 title: "Six walks on the Moon"
 labels: [games]
 ---

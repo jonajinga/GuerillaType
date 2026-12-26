@@ -38,6 +38,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
+import { cropBox, pixelsOf } from "./lib/picture-cut.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const arg = (name) => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : null; };
@@ -72,24 +73,8 @@ const cellOf = (p) => path.join(OUT, "cells", `${keyOf(p)}.png`);
 const have = (f) => fs.existsSync(f) && fs.statSync(f).size > 0;
 const done = (p) => have(fileOf(p, "wide")) && have(fileOf(p, "tall")) && have(cellOf(p)) && !!measured[keyOf(p)];
 
-/* The largest box of the target's shape inside the picture, centered on
-   the focus as far as the edges allow. */
-function cropBox(w, h, [tw, th], [fx, fy]) {
-  const target = tw / th;
-  let cw = w, ch = Math.round(w / target);
-  if (ch > h) { ch = h; cw = Math.round(h * target); }
-  const left = Math.max(0, Math.min(w - cw, Math.round(fx * w - cw / 2)));
-  const top = Math.max(0, Math.min(h - ch, Math.round(fy * h - ch / 2)));
-  return { left, top, width: cw, height: ch };
-}
-
 async function cut(p, input) {
-  let img = sharp(input, { limitInputPixels: false }).rotate().toColorspace("srgb").removeAlpha();
-  let { data, info } = await img.raw().toBuffer({ resolveWithObject: true });
-  if (info.channels === 1) ({ data, info } = await sharp(data, { raw: info }).toColorspace("srgb").raw().toBuffer({ resolveWithObject: true }));
-  const raw = { width: info.width, height: info.height, channels: info.channels };
-  const [t, r, b, l] = p.trim || [0, 0, 0, 0];
-  const area = { left: Math.round(raw.width * l), top: Math.round(raw.height * t), width: Math.round(raw.width * (1 - l - r)), height: Math.round(raw.height * (1 - t - b)) };
+  const { data, raw, area } = await pixelsOf(p, input);
   if (area.width < LEAST) throw new Error(`only ${area.width} pixels wide`);
   const m = {};
   for (const [shape, size] of Object.entries(SHAPES)) {
@@ -177,8 +162,9 @@ for (const g of src.groups) {
   }
 }
 for (const f of fs.readdirSync(path.join(DIR, "sheets"))) if (!names.has(f)) fs.rmSync(path.join(DIR, "sheets", f));
-/* Files of a picture taken off the list. */
-const keep = new Set(src.pictures.flatMap((p) => [path.basename(fileOf(p, "wide")), path.basename(fileOf(p, "tall"))]));
+/* Files of a picture taken off the list. A `sharp` cut is the game Coming to
+   Light's own (scripts/light-large.mjs). */
+const keep = new Set(src.pictures.flatMap((p) => [path.basename(fileOf(p, "wide")), path.basename(fileOf(p, "tall")), path.basename(fileOf(p, "sharp"))]));
 for (const f of fs.readdirSync(DIR)) if (f.endsWith(".avif") && !keep.has(f)) fs.rmSync(path.join(DIR, f));
 
 const holders = Object.fromEntries(Object.entries(src.holders).filter(([id]) => rows.some((r) => r.h === id)));

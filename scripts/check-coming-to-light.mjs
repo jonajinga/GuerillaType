@@ -34,8 +34,16 @@
         in any second at most, by the rule the other games are held to.
     10. Today names the day's picture and opens it.
     11. The list shows nineteen and Show all, which brings the rest.
+    12. The large picture, from a stand-in for the data host. The first key and
+        the whole of a round wait for it nowhere; nothing of it is laid within
+        300 ms of a key, though a round is typed without a pause; when it comes, the parts and
+        the end take it, and the end is itself, point for point; if it is not
+        there the library's wide one is asked for, and if neither is, the small
+        one stands and nothing is said; and a phone, and a device
+        that asks to save data, ask for neither.
 
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-coming-to-light.mjs */
+import sharp from "sharp";
 import { chromium } from "./lib/gate-browser.mjs";
 import { counter } from "./lib/flash.mjs";
 import { pathToFileURL, fileURLToPath } from "node:url";
@@ -83,8 +91,8 @@ console.log("\n2. The day's picture");
 if (B) {
   const browser = await chromium.launch();
   const open = async (view, id, extra = {}) => {
-    const { way, ...rest } = extra, ctx = await browser.newContext({ viewport: view, serviceWorkers: "block", ...rest }), p = await ctx.newPage(); p.errors = [];
-    p.on("pageerror", (e) => p.errors.push(e.message));
+    const { way, before, ...rest } = extra, ctx = await browser.newContext({ viewport: view, serviceWorkers: "block", ...rest }), p = await ctx.newPage(); p.errors = [];
+    p.on("pageerror", (e) => p.errors.push(e.message)); if (before) await before(p);
     await p.goto(`${B}/practice/coming-to-light/${id ? `?picture=${id}` : ""}`, { waitUntil: "load" }); await p.waitForFunction(() => !!window.__ttGame, null, { timeout: 15000 });
     if (way) await p.click(`[data-gx-way="${way}"]`);
     return p;
@@ -191,9 +199,43 @@ if (B) {
     chk(a.n === 20 && a.all && a.right && !early, `11. ${view.width} px: the list shows nineteen and Show all, and does not fetch the rest`, JSON.stringify([a, early]));
     chk(b.n === STORIES.length && !b.all && b.at === STORIES[19].id && b.right && got.length === 1, `11. ${view.width} px: Show all shows every picture, and goes to the first it brought`, JSON.stringify([b, got.length])); await p.context().close();
   };
+  /* The data host, played by the gate: the page is told of it, and it answers
+     with the small picture drawn larger, now, later, or not at all. */
+  const HOST = "http://127.0.0.1:9", big = async (id) => sharp(resolve(ROOT, `src/assets/img/coming-to-light/${id}.avif`)).resize(1600, 1000).avif({ quality: 40, effort: 1 }).toBuffer();
+  const larger = async (view, id, { saves = false, none = "", held = false, way = "both", ...rest } = {}) => {
+    const body = await big(id), asked = []; let free, gate = new Promise((ok) => { free = ok; }); if (!held) free();
+    const p = await open(view, id, { way, ...rest, before: async (p) => {
+      if (saves) await p.addInitScript(() => Object.defineProperty(navigator, "connection", { value: { saveData: true } }));
+      await p.route(/\/practice\/coming-to-light\//, async (r) => { const a = await r.fetch(), t = await a.text(); await r.fulfill({ response: a, body: t.replace(/<meta[^>]*gt-data[^>]*>/, `<meta name="gt-data" content="${HOST}">`) }); });
+      await p.route(`${HOST}/**`, async (r) => { const u = r.request().url(); if (!u.includes(STORIES.find((s) => s.id === id).pic)) return r.abort(); asked.push(u.match(/-(\w+)\.avif$/)[1]); await gate; return u.includes(none || "nothing") ? r.fulfill({ status: 404, headers: { "access-control-allow-origin": "*" }, body: "" }) : r.fulfill({ contentType: "image/avif", headers: { "access-control-allow-origin": "*" }, body }); });
+    } });
+    const now = () => p.evaluate(() => { const i = document.querySelector(".gx-ctl__whole"), c = [...document.querySelectorAll(".gx-ctl__sheet canvas")]; return { wide: i.naturalWidth, widest: Math.max(0, ...c.map((e) => e.width)), parts: c.length, told: document.querySelector('meta[name="gt-data"]').content }; });
+    return { p, asked, free, now };
+  };
+  const twoSizes = async () => {
+    const id = STORIES[0].id, big = { width: 1440, height: 900 }, until = (p) => p.waitForFunction(() => document.querySelector(".gx-ctl__whole").naturalWidth === 1600, null, { timeout: 15000 }).then(() => true, () => false);
+    { const { p, asked, free, now } = await larger(big, id, { held: true }); await begin(p); const a = await now(); await line(p); const s = await snap(p);
+      chk(a.told === HOST && a.wide === 960 && s.line === 1 && asked.join() === "sharp", "12. a round begins, and a line is typed, while the large picture is still on its way", JSON.stringify([a, s.line, asked]));
+      const seen = () => p.evaluate(() => [...document.querySelectorAll(".gx-ctl__sheet canvas")].map((c) => [c.style.opacity, c.style.visibility, c.style.left, c.style.top].join()).join("|")), was = await seen(); free(); const came = await until(p), b = await now();
+      chk(came && b.widest > a.widest && b.parts === a.parts && await seen() === was, "12. when it comes, each part is cut again from it, and shows as much as it did", JSON.stringify([a, b]));
+      await tell(p, [2]); await itself(p, "12. the large picture"); chk((await now()).wide === 1600 && !p.errors.length, "12. the end shows the large one", p.errors.join()); await p.context().close(); }
+    { const { p, free, now } = await larger(big, id, { held: true, way: "darkroom" }); await begin(p); await tell(p); await p.waitForTimeout(1600); const a = await now(); free(); const came = await until(p); await itself(p, "12. come after the end");
+      chk(a.wide === 960 && came && !p.errors.length, "12. a round ends without it, and the end takes it when it comes", JSON.stringify([a, p.errors])); await p.context().close(); }
+    { const { p, asked } = await larger(big, id, { none: "-sharp" }); await begin(p); chk(await until(p) && asked.join() === "sharp,wide", "12. where there is no such cut, the library's wide one is taken", asked.join()); await p.context().close(); }
+    { const { p, asked, now } = await larger(big, id, { none: "pictures/" }); await begin(p); await tell(p); await p.waitForTimeout(1600); const a = await now(), said = await p.textContent("#gx-live");
+      chk(a.wide === 960 && asked.join() === "sharp,wide" && !p.errors.length && !/not|could|error/i.test(said), "12. where there is neither, the small one stands and nothing is said", JSON.stringify([a, asked, said, p.errors])); await p.context().close(); }
+    { const { p, free, now } = await larger(big, id, { held: true }); await begin(p);
+      await p.evaluate(() => { window.__k = -1e9; window.__near = []; addEventListener("keydown", () => { window.__k = performance.now(); }, true); new MutationObserver((l) => { if (l.some((m) => m.addedNodes.length)) window.__near.push(Math.round(performance.now() - window.__k)); }).observe(document.querySelector(".gx-ctl__sheet"), { childList: true }); });
+      for (const [, text] of STORIES[0].lines) { await p.keyboard.type(text, { delay: 60 }); free(); } const came = await until(p), near = await p.evaluate(() => window.__near);
+      chk(came && near.length && near.every((n) => n >= 300) && (await now()).wide === 1600, "12. nothing of it is laid within 300 ms of a key, and the end takes it", near.join()); await p.context().close(); }
+    for (const [name, view, extra] of [["a phone", { width: 390, height: 844 }, { deviceScaleFactor: 3, isMobile: true, hasTouch: true, screen: { width: 390, height: 844 } }], ["a phone on its side", { width: 844, height: 390 }, { deviceScaleFactor: 3, isMobile: true, hasTouch: true, screen: { width: 844, height: 390 } }], ["a device that asks to save data", big, { saves: true }]]) {
+      const { p, asked, now } = await larger(view, id, extra); await begin(p); await tell(p); await p.waitForTimeout(1600); const a = await now(); await p.click('[data-ctl="full"]'); await p.waitForTimeout(500);
+      chk(a.told === HOST && a.wide === 960 && !asked.length, `12. ${name} keeps the small one, on the full screen too`, JSON.stringify([a, asked])); await p.context().close();
+    }
+  };
   const id = STORIES.map((s) => s.id), one = (v, c, i, w) => async () => { const p = await last(v, c, i, w); chk(!p.errors.length, `   no error in ${w}`, p.errors.join()); await p.context().close(); };
   const D = { width: 1440, height: 900 }, M = { width: 390, height: 844 };
-  const jobs = [() => lists(D), () => lists(M), stays, enters, ways, daily, () => blurs(D, "both"), () => blurs(M, "darkroom"), one(D, "dark", id[1], "darkroom"), one(D, "light", id[2], "parts"), one(M, "light", id[1], "both"), one(M, "dark", id[2], "darkroom"), one(M, "light", id[0], "parts"), () => fits({ width: 390, height: 460 }), () => fits({ width: 320, height: 640 }), () => fits(D), () => flash(D, "both", id[0]), () => flash(M, "darkroom", id[1]), () => flash(M, "parts", id[2]), () => flash(M, "both", id[6], 240)];
+  const jobs = [twoSizes, () => lists(D), () => lists(M), stays, enters, ways, daily, () => blurs(D, "both"), () => blurs(M, "darkroom"), one(D, "dark", id[1], "darkroom"), one(D, "light", id[2], "parts"), one(M, "light", id[1], "both"), one(M, "dark", id[2], "darkroom"), one(M, "light", id[0], "parts"), () => fits({ width: 390, height: 460 }), () => fits({ width: 320, height: 640 }), () => fits(D), () => flash(D, "both", id[0]), () => flash(M, "darkroom", id[1]), () => flash(M, "parts", id[2]), () => flash(M, "both", id[6], 240)];
   const wide = Number(process.env.JOBS) || 3; await Promise.all(Array.from({ length: wide }, async () => { for (let j; (j = jobs.shift());) try { await j(); } catch (e) { chk(false, "a part of the gate ran to its end", e.message.split("\n")[0]); } }));
   await browser.close();
 }

@@ -1,7 +1,7 @@
 ---
 release: 1032
 date: 2026-12-26
-order: 1073
+order: 1074
 title: "One strong drumbeat"
 labels: [lessons]
 ---

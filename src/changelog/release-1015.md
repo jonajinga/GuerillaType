@@ -1,7 +1,7 @@
 ---
 release: 1015
 date: 2026-12-26
-order: 1056
+order: 1057
 title: "Star Shooter and the bosses, as sharp as your screen"
 labels: [games]
 ---

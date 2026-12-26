@@ -12,13 +12,13 @@ export const LAYOUTS = [
 ];
 export const LAYOUT_NAME = Object.fromEntries(LAYOUTS);
 export const FORMS = {
-  60: { name: "60 percent", grade: "standard", note: "The keys you type with and no more: the board most people start with." },
+  60: { name: "60 percent", grade: "standard", note: "The keys you type with and no more." },
   75: { name: "75 percent", grade: "rare", note: "Adds the function row, the arrows and a column of navigation keys, close together." },
   tkl: { name: "Tenkeyless", grade: "rare", note: "The full board without the numpad: function row, navigation cluster and arrows in their own places." },
   full: { name: "Full size with numpad", grade: "rare", note: "Every key, the numpad included." },
   split: { name: "Split", grade: "unique", note: "Two halves, a gap between the hands; the 6, Y, H and N keys start the right hand, as on the site's split keyboard." },
-  ortho: { name: "Ortholinear", grade: "rare", note: "Every key in straight columns, as the site's matrix keyboard draws them." },
-  typewriter: { name: "Typewriter", grade: "unique", note: "Round caps on a sloped body, with chrome rings, after the writing machines of a century ago." },
+  ortho: { name: "Ortholinear", grade: "rare", note: "Every key in straight columns." },
+  typewriter: { name: "Typewriter", grade: "unique", note: "Round caps with chrome rings on a sloped body, after old writing machines." },
 };
 export const FORM_IDS = Object.keys(FORMS);
 export const PRICE = { standard: 50, rare: 150, unique: 400 };
@@ -31,9 +31,9 @@ export const LIGHTS = {
   afterglow: { name: "Afterglow", note: "Each key you press leaves a warm glow that fades slowly.", earned: true },
 };
 export const ALIVE = {
-  daylight: { name: "Daylight", id: "keyboard-alive-daylight", form: "75", colorway: "white", material: "acrylic", note: "Its lights follow the time of day on your own clock: a cool dawn, a bright day, a warm dusk, a dim night. They change slowly and never flash." },
-  carriage: { name: "Carriage typewriter", id: "keyboard-alive-carriage", form: "typewriter", colorway: "retro", note: "A carriage that moves along as you type and returns at the end of a line, with a soft bell when Sound is on." },
-  rhythm: { name: "Rhythm", id: "keyboard-alive-rhythm", form: "tkl", colorway: "carbon", material: "graphite", note: "Its underglow beats with the rhythm of your keys, slowly, and never faster than a gentle pulse." },
+  daylight: { name: "Daylight", id: "keyboard-alive-daylight", form: "75", colorway: "white", material: "acrylic", note: "Its lights follow your clock: a cool dawn, a bright day, a warm dusk, a dim night. They never flash." },
+  carriage: { name: "Carriage typewriter", id: "keyboard-alive-carriage", form: "typewriter", colorway: "retro", note: "A carriage moves as you type and returns at the end of a line, with a soft bell if Sound is on." },
+  rhythm: { name: "Rhythm", id: "keyboard-alive-rhythm", form: "tkl", colorway: "carbon", material: "graphite", note: "Its underglow beats with your keys, never faster than a gentle pulse." },
 };
 export const MATS = {
   olive: { name: "Olive", color: "#6B7A3A" },

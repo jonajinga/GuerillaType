@@ -1,7 +1,7 @@
 ---
 release: 1009
 date: 2026-12-26
-order: 1050
+order: 1051
 title: "Fifty-one more books"
 labels: [library]
 ---

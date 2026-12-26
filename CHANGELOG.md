@@ -9,6 +9,42 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - 35 translations are not listed. For 29 no source here names the language (_Carmen_ and _The Cossacks_ among them); for the others the source leaves it open which text the English was made from, or the book is old English with its spelling made modern. They stay in the library as before. `plans/library-growth.md` lists them, with the reason for each.
 - Danish and Norwegian are given as each source gives them, which is why Ibsen stands under both.
 
+## Two mends from the look at releases 995 to 1008 (2026-12-26)
+
+- On the page behind a race's link, Join the race stands clear of the list of racers. It lay two pixels over it since release 995.
+- In Everything in Compete, and in every menu with quick choices, a line that has wrapped no longer begins with the rule between two choices.
+
+## Release 1044: Subjects opens at once (2026-12-26)
+
+- `/courses/` held every unit's whole drawing, one for each card, and had grown to 3.1 MB; Lighthouse gave it 63 on a phone. A drawing holds every part it will ever show, so each cover is a small picture of its own now, one in each theme (`src/assets/img/drawings/`, `lib/drawings.js`), which the browser asks for when it is about to be seen. The page is under 150 KB, and `courses` holds it there. `/picture-stories/` had the same fault on a smaller scale and has the same mend.
+- `npm run drawings` makes the pictures from the drawings, and `scripts/lib/drawings.json` says which drawing each came from. The build stops where a unit has none, and `courses` and `picture-story` fail where one is old.
+- A folded subject's pictures are asked for as somebody reaches for it. Where the site is already kept in the browser, the rest are put by once the page is quiet, so that Subjects still opens with its pictures and no connection (`story/drawings.js`).
+- A unit's own page was at 90 on a phone, since its name waited for every level of its scripts and then for its data. The name comes with the page now, and the scripts and the data are asked for together (`preloadModules`), on a picture story's page too.
+
+## Release 1043: shorter notes on the workbench (2026-12-26)
+
+- The notes on the workbench, Your hands, the shelf and the keyboards for sale are cut to what a person needs. Nothing about coins, privacy, errors, or deleting is cut. The notes of the catalog are changed at their source, in `art/keyboards/` and `scripts/keyboards-art.mjs`.
+
+## Release 1042: sharper pictures in Coming to Light (2026-12-26)
+
+- plans/coming-to-light.md. The large picture the live site sent was the library's wide cut, blurred a little and pressed hard to lie behind a page. The game has a cut of its own now, 1,600 by 1,000, from the photograph's own file: `scripts/light-large.mjs`, fifty files of 6,702,019 bytes in all, for the data host. The crop is shared with `fetch-pictures.mjs` in `scripts/lib/picture-cut.mjs`, and a run of that script keeps the new files.
+- Every round opens with the 960 the site holds, and waited for the large one before. The large one is fetched as bytes and decoded away from the page's own thread, and laid in part by part only in a gap: a line's end, or a second without a key, and never within 300 ms of one. A round typed with no gap keeps the 960 to its end, and takes the large one with the finished picture. If it is not on the data host, the wide cut is asked for, as before.
+- Phones and devices that ask to save data keep the 960. A phone on its side was sent the wide cut before, though it draws the picture small.
+- Four lines are closer to the truth or to their page: ospreys eat mostly fish, in both osprey stories (with a note beside each source, since NASA says only), and the lines on lamps at Cyclops Rock and on the clear Red Sea. A story's best is kept by the story's name and the Daily by the deck, so neither changes.
+- Gate: `coming-to-light`, section 12, with a stand-in for the data host.
+
+## Release 1041: a competition with no account (2026-12-26)
+
+- `plans/competing.md`, release 6, its first part: guests, a visitor's making, and the end. Until now a visitor with the link was asked to sign in.
+- A guest: with no account, Join leads straight to the text. The run's page asks for a guest's ticket (`POST /comp/<code>/guest-ticket`, `comp/guests.ts`), which makes a codename for the visit and a row in `competition_guests` (migration 0133), and gives the browser a token it keeps under the code (`lb/comp-guest.js`). The run is replayed as a posted run is, with the same judge of timing, no run shorter than its note has existed, and no copy of a log a board holds (`POST /comp/<code>/guest-run`); it is scored by the rating's points (`pointsOfFixed`) and kept only on the guest's row. A guest is on no board and in no rating, so no run of a guest's waits for review.
+- The standings hold guests and accounts together, a guest marked Guest, with no picture and no rank. Places count both.
+- A visitor makes one: Make a competition on Compete's page shows without an account too (`POST /comp/guest-make`). Its code keeps a scrambled mark of the visit's token and no account. By network, as a race's limits are: ten made a day with nothing asked, then the contact form's check for each, none past sixty; forty guests a day with nothing asked, so that a class behind one address is not turned away, then the check, none past two hundred. The check is drawn where the press was: on Compete's page, on the competition's page, and on the run's panel. The plan's one open competition for a visitor is not held: a visitor has nothing to be known by.
+- The end: when its day is over the page keeps the final standings and its one button reads Again, which makes another with the same settings, for whoever presses it.
+- The hourly sweep deletes a guest's row, and a visitor's competition whole, 30 days after it ends.
+- Sign in stays on the page for a visitor, as the quiet button, and comes back to the competition.
+- Not in this release: the painted stand, and the mark on the page of each who placed.
+- Gates: `competition` (two browsers signed out: made, joined by the code, played, refused once, ended). Worker tests: `competitions.test.ts`.
+
 ## Release 1040: the Books page, 27 screens to under 3 (2026-12-26)
 
 - The Books page showed eight shelves and then every book, 27 screens of a phone. It is now the search, the books you have begun, the ways into the library, and one shelf (`src/library.njk`). The coordinating session approved the drawing in the owner's place (plans/quiet.md, December 26, 2026).
@@ -87,7 +123,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - The shared page measured the stage before a game's picture had widened it to the edges of the screen, so Boss raid and Tug of War were painted for 1123 px and stretched over 1440, and for 361 over 393. It measures once the game is made.
 - The layers of a boss's picture had taken their order from the page, so the beast stood in front of the shout, the name, and the health bar. This was in release 1015 and never live. The lair keeps its order to itself, and `boss` checks it.
-- `sharp.js`: one long slow spell goes down several steps and doubled the wait to come back at each; it counts once now. Every frame, as the large sheets, comes back only to a device that does the short sum quickly. `window.__ttSlowShow` holds a stage in its slow state.
+- `sharp.js`: one long slow spell goes down several steps and doubled the wait to come back at each; it counts once now. Every frame, as the large sheets, comes back only to a device that does the short sum quickly, by the middle of three tries, since the best of three let a slow device pass now and then. `window.__ttSlowShow` holds a stage in its slow state.
 - `boss-flash` counts the slow state of the bosses, Boss raid, and Tug of War. `games-sharp`, in the build with accounts, plays Boss raid with four and Tug of War with two and four a side.
 
 ## Release 1033: a competition in one press (2026-12-26)
@@ -278,6 +314,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - _Uncle Remus_ is among the short fiction and the myths, not on the children's shelf.
 - `child-start` counts Today's six picks without the daily picture, which stands beside them since release 938.
 - plans/library-growth.md says what a book's page from a function would cost, corrects two points of the older design, and recommends raising the limit of files sent instead.
+
+## Release 1008a: a page that uses a key keeps it (2026-12-26)
+
+- With accounts, a plain P goes to Play (release 991). Two pages hear their keys on the window, after the shortcut has had them, so a P in a lesson of First keys, or in a race of two, took the person to Play. A one-key shortcut now waits until every listener has had the key, and gives way to a page that used it (src/assets/js/shortcuts.js).
+- Gate: `play`, two new lines under D.
 
 ## Release 1008: Subjects, two to a row (2026-12-26)
 
