@@ -5,6 +5,7 @@ import { flagsByHandle } from "../social/codename-flag.js";
 import { raceNow, recordings, recordingsOf, waitLonger } from "./now.js";
 import { racePast, recentRaces } from "./past.js";
 import { raceAgain } from "./again.js";
+import { noteRaceCode } from "./codes.js";
 import { getOpenSwitch, getRoomOpen, listIfOpen, openRaces, setOpenSwitch, setRoomBoard, setRoomOpen } from "./open-rooms.js";
 import { dailyRace, getDailySwitch, setDailySwitch } from "./daily-race.js";
 import { online, onlineOne, getOnlineSwitch, setOnlineSwitch, getChallengeSwitch, setChallengeSwitch, spendChallenge } from "./online.js";
@@ -210,6 +211,8 @@ async function make(request: Request, env: Env, ctx: ExecutionContext): Promise<
   const watch = !(await optedOut(env, user.id, "live_watch"));
   const made = await room.open({ code, kind: kind as "duel" | "group", cap: seats, board: duel.board, maker: "u:" + user.id, watch });
   if (!made.ok) throw notOpen();
+  /* What this code is, for the page behind its link (codes.ts). */
+  await noteRaceCode(env, code, user.id, duel.ends_at);
   /* Open races (release 549): a group race newly made is listed while
      Make my races open is on. A duel starts unlisted, so a friend asked to
      it never finds the seat taken; Open race in its lobby lists it. */

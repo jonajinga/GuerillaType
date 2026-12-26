@@ -302,6 +302,7 @@ console.log("\n## F. The words");
   chk(["message-square", "volume-2", "volume-x", "chevron-down"].every((n) => new RegExp(`"${n}": "M`, "i").test(icons)), "the icons are ones already on the site: message-square, volume-2, volume-x and chevron-down");
   chk(has(sheet, ['<span class="glist__label">Live</span>', "On a fresh text."]) && /getLiveStatus/.test(read("src/assets/js/net/live-api.js")), "the sheet's Live switch and its line");
   chk(/\$\{who\} asks you to race now\./.test(inbox) && /action\("Join", "join"/.test(inbox) && /case "live_duel": return `\$\{by\} asks you to race now\.`/.test(pushRules) && /live_duel: "duels"/.test(pushRules), "the inbox says \"<codename> asks you to race now\" with Join, and a push says the same, in Duels and races");
+  chk(has(read("src/d.njk"), ['id="od-who"']) && /getCode\(code\)/.test(read("src/assets/js/pages/open-duel-page.js")) && /export const getCode = \(code\) => apiFetch\(`\/codes\/\$\{enc\(code\)\}`/.test(read("src/assets/js/net/live-api.js")) && /CREATE TABLE IF NOT EXISTS play_codes/.test(read("workers/api/migrations/0129_play_codes.sql")) && /export const KINDS: Record<string, KindAnswer> = \{ race: raceAnswer \};/.test(read("workers/api/src/live/codes.ts")), "what a code is: migration 0129's table, one route, GET /codes/<code>, a place for another kind, and the list of seats on /d/<code>");
   chk(has(read("src/d.njk"), ['id="od-join"', "Join the race"]) && /show\("A live race is waiting"/.test(read("src/assets/js/pages/open-duel-page.js")), "/d/<code> has one action, Join the race, while a room is open");
   chk(/\*\*Live duels\.\*\* When you and another signed-in person race a duel at the same time[^\n]*your place in the text is sent about twice a second to the others in the race and to anyone watching, with your codename and your picture\. The letters you type are not sent while you race\. When you finish, your keystroke log is sent once and replayed, as a duel's is\. The room forgets who was in it ten minutes after the race ends\. The results are kept, with how long after Go each racer's first key reached the service\. Live is a switch on the Duel sheet, and it starts on/.test(priv), "the privacy page says what a live race sends, who sees it (the others in the race and anyone watching), that the room forgets in ten minutes, that the results are kept (since December 16, 2026), and that Live is a switch that starts on");
   const at = priv.indexOf("**Live duels.**");
@@ -1040,6 +1041,31 @@ async function browserHalf() {
     await openDOn(pG, made2.code);
     await pG.waitForSelector("#od-join:not([hidden])", { timeout: 20000 });
     chk(await pG.evaluate(() => document.getElementById("od-join").textContent === "Join the race"), "signed out, /d/<code> with a room open offers Join the race");
+    /* Who is in it (release 995): the page behind the link lists each
+       seat as the room shows it, to somebody with no account too, with
+       one filled button and nothing that names an account's id. */
+    await pG.waitForSelector("#od-who:not([hidden]) > li", { timeout: 15000 }).catch(() => {});
+    const whoG = await pG.evaluate(() => ({
+      rows: [...document.querySelectorAll("#od-who > li")].map((li) => li.dataset.handle), status: document.getElementById("od-status").textContent,
+      filled: [...document.querySelectorAll("#od-page .btn--primary, .od-page .btn--primary")].filter((x) => x.checkVisibility()).map((x) => x.id), html: document.getElementById("od-who").innerHTML,
+    }));
+    chk(whoG.rows.length >= 1 && whoG.rows.every((h) => /^[A-Z][A-Za-z]+\d{3}$/.test(h || "")) && whoG.status === "" && whoG.filled.join() === "od-join" && !/[0-9a-f]{8}-[0-9a-f]{4}-/.test(whoG.html), "the page behind the link lists who is in the race, by codename, above its one filled button, Join the race", JSON.stringify({ rows: whoG.rows, status: whoG.status, filled: whoG.filled }));
+    chk((await fits(pG, "#od-who")).length === 0, "and the list fits at 390 px", (await fits(pG, "#od-who")).join(", "));
+    /* A race closed to watching names nobody to somebody outside it: the
+       page keeps its count, and has no list. Asked of the service as the
+       page asks it, with the maker's switch turned by the maker's page. */
+    {
+      const shut = (await apiCall(pA, "POST", "/duels/open", { board: "words-10" })).body;
+      await apiCall(pA, "POST", "/live/race", { code: shut.code, kind: "group", seats: 4 });
+      await pA.goto(`${BASE}/practice/?live=${shut.code}`, { waitUntil: "load" });
+      await pA.waitForSelector("#tt-lr-open-watch", { timeout: 20000 });
+      if ((await pA.getAttribute("#tt-lr-open-watch", "aria-checked")) === "true") await pA.click("#tt-lr-open-watch");
+      await pA.waitForFunction(() => document.getElementById("tt-lr-open-watch") && document.getElementById("tt-lr-open-watch").getAttribute("aria-checked") === "false", null, { timeout: 10000 }).catch(() => {});
+      const closed = await apiCall(pG, "GET", `/codes/${shut.code}`);
+      const facts = await apiCall(pG, "GET", `/live/race/${shut.code}`);
+      chk(closed.body && closed.body.kind === "race" && Array.isArray(closed.body.seats) && closed.body.seats.length === 0 && facts.body && facts.body.here === 1, "a race closed to watching gives the page a count and no names", JSON.stringify({ code: closed.body, here: facts.body && facts.body.here }));
+      await pA.goto(`${BASE}/practice/`, { waitUntil: "load" });
+    }
     await Promise.all([pG.waitForURL(/\/practice\/\?live=/, { timeout: 15000 }), pG.click("#od-join")]);
     await pB.click("#tt-lr-hold", { timeout: 9000 });
     await pG.waitForSelector("#tt-lr-leave", { timeout: 25000 });
