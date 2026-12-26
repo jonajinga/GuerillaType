@@ -581,6 +581,30 @@ if (B && built) {
       chk(seen.every((g) => g.shown && Math.abs(g.gap - g.want) <= 1), `the flag's pole stands the same share of the picture's width from its edge in every place (${width} px): ${seen.map((g) => `${g.name} ${g.px} px, ${g.gap} px`).join("; ")}`, JSON.stringify(seen));
     }
   }
+  /* On You, where a person's picture is their character's head, the whole
+     body stands in the picture's place and the round picture is hidden
+     (release 968), and with it the pole that stood beside it. The flag is
+     not lost: it is one of the things the picture wears, and the body wears
+     the same things, so the body flies it on a pole behind its head. Held
+     here so that it stays so: with a flag worn, the body on You shows it,
+     whole and inside the body's own frame; with none worn, it shows none. */
+  for (const width of [390, 1440]) {
+    const seen = async (worn) => {
+      const { ctx, p } = await open("/menu/you/", { width, theme: "light", own: ["flag-cc-jp", "head-cap"], worn });
+      await p.waitForFunction(() => { const s = document.querySelector("[data-you-body] svg"); return s && s.getBoundingClientRect().height > 20; }, null, { timeout: 15000 }).catch(() => {});
+      await p.waitForTimeout(700);
+      const got = await p.evaluate(() => {
+        const link = document.querySelector(".you-head__pic"), body = document.querySelector("[data-you-body] svg"), flag = body && body.querySelector('[data-gear^="flag-"]');
+        const b = body && body.getBoundingClientRect(), f = flag && flag.getBoundingClientRect();
+        return { alone: !!link && link.hasAttribute("data-body-alone"), body: !!body, flag: flag ? flag.dataset.gear : "", size: f ? [Math.round(f.width), Math.round(f.height)] : [0, 0], inside: !!(b && f && f.left >= b.left - 1 && f.top >= b.top - 1 && f.right <= b.right + 1 && f.bottom <= b.bottom + 1), cap: !!(body && body.querySelector('[data-gear="head-cap"]')) };
+      });
+      await ctx.close(); return got;
+    };
+    const flown = await seen(["flag-cc-jp", "head-cap"]), none = await seen(["head-cap"]);
+    chk(flown.alone && flown.body && flown.flag === "flag-cc-jp" && flown.size[0] > 6 && flown.size[1] > 6 && flown.inside && flown.cap, `You at ${width} px: where the body stands in the picture's place, it flies the flag the picture wears, whole and inside its frame`, JSON.stringify(flown));
+    chk(none.alone && none.body && none.flag === "" && none.cap, `and with no flag worn it flies none`, JSON.stringify(none));
+  }
+
   /* A flag a person wears is the pole beside the picture, and only that
      (the owner, December 7, 2026: "something on this page is overriding
      the flag placement ... it glitches and resets"). Where a pole is

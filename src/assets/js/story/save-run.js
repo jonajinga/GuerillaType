@@ -29,7 +29,7 @@ import { reportService, reportTime } from "../service-report.js";
 export function saveRun({ result, run, presses, mode, id, test = null }) {
   const opts = (test && test.opts) || {};
   const profile = (opts.profileId && getProfiles().find((p) => p.id === opts.profileId)) || getActive() || {};
-  const own = profile.preferences || {}, prefs = (test && test.prefs) || own, layout = (test ? (profile.settings || {}).layout : own.layout) || "qwerty";
+  const prefs = (test && test.prefs) || profile.preferences || {}, layout = (profile.settings || {}).layout || "qwerty";
   const model = new AdaptiveModel(profile, { layout });
   noteModelLoaded(model);
   for (const p of presses) model.record(...p);

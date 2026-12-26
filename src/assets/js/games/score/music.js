@@ -10,13 +10,15 @@
      mood: () => ({ danger: 0.7, progress: 0.4, last: false })
 
      danger    0 to 1: how near the worst is
-     progress  0 to 1: how far along, for a theme with drums
+     progress  0 to 1: how far along, for a theme with drums (under 0, none yet)
      last      the last life, or the last stretch
      theme     another theme from here on, and `next`, the one after it, which
                is made ready meanwhile
      beat      ms until the round's own beat falls, for a round that has one:
                the music's loops begin on it
-     hush      nothing may sound just now, as when a beast is down
+     hush      nothing may sound just now, as when a beast is down. A round
+               that hushes from its first key has its music when that ends, and
+               the theme's `rise` says over how many seconds
      over      true or false once the round is won or lost: the music is silent
                for a moment and then plays its end, which takes the place of the
                shell's win and lose
