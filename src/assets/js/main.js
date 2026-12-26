@@ -54,6 +54,12 @@ try {
   if (document.querySelector('meta[name="gt-api"]') && indexedDB.databases) (window.requestIdleCallback || ((f) => setTimeout(f, 3000)))(look);
 } catch {}
 
+/* Runs kept when the line went before they could be recorded
+   (engine/held-runs.js): looked for once the page is at rest. */
+try {
+  if (localStorage.getItem("tt:held-runs")) addEventListener("load", () => setTimeout(() => import("./engine/held-settle.js").then((m) => m.settleHeld()).catch((err) => { if (err instanceof SyntaxError) throw err; }), 1000));
+} catch {}
+
 /* A migration that cannot finish (a full disk, mostly) throws rather
    than advance the version marker past work it did not do, so the next
    page load tries again. The page still has to boot. */

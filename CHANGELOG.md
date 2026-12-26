@@ -8,7 +8,47 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The second unit of The body, Eating, for age 11 and up (art/stories/eat.mjs, art/subjects/body-eating.mjs). Twelve lines, six terms, and six questions, all twelve lines from one page of a public body, read against it by somebody who had not written them, and signed (notes/boards/stories/unit-eating.md). One bite of a sandwich is followed from the mouth to the end. Its starch is a chain of beads, its protein a chain of blocks, and its fat one piece, and each comes apart only where a page says so.
 - The third unit of The body, Seeing and hearing, for age 11 and up (art/stories/see.mjs, art/subjects/body-senses.mjs). Twelve lines, six terms, and six questions, from three pages of public bodies, one of them made for children, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-senses.md). One hand bell is rung once. Its light is followed through an eye and its sound through an ear, step for step alike, to the brain. The words tell what an eye and an ear do, and never what anybody sees or hears.
 - Subjects sets three folded cards to a row, since there are nine, and two where the text is large or the page very narrow. All of them are on the first screen, and the page is shorter than it was with eight. On a phone the arrow stands on the picture's corner, so that a name has the whole width.
-- Some movements in ten drawings, seven of them already on the site, were written and never seen: the picture came to the right place in one jump. The rule that fades every group counts for more than a rule for one group by its class. Each of those rules now names the element too, and check-courses and check-picture-story hold it (stuckMoves in lib/drawings.js).
+
+## Release tba: parts of seven drawings glide (2026-12-26)
+
+- Some movements in seven drawings of The Earth and Music were written and never seen: a part came to the right place in one jump. In each drawing the rule that fades every group (`g[class]`) counts for more than a rule for one group by its class. The rules now name the element too, `g.sail` and not `.sail`.
+- `courses` and `picture-story` fail on a movement written that way (`stuckMoves` in `lib/drawings.js`). On the old files it names these seven and no other. No still shows the fault, which is why nobody had seen it.
+
+## Release 1057: a letter is no shortcut while you type on (2026-12-26)
+
+- The results card's guard lets go after 2.5 seconds at most. A person still typing then could strike P or R in a word and be taken to Play or to a race, and / or ? opened a window. On the card a one-key shortcut now waits for a second with nothing typed (`typingOn` in `shortcuts.js`). Found because the coach gate, which types on past the end, stopped with accounts now and then.
+- `results-guard` types on for 3.6 seconds and then strikes a ?, and proves that the shortcuts come back after a pause.
+
+## Release 1056: the end of a run comes after its start (2026-12-26)
+
+- `/` and `/practice/` asked for 282 scripts, 648 KB as sent, before the engine could start. What only the end of a run needs is now one part, `pages/practice-end.js`, asked for once the engine runs: 235 scripts, 520 KB (`plans/front-page-speed.md`, step 1). The plan reckoned 218; the depot and a few others are wanted at the start by something else, and stay.
+- A run that ends before that part has come is written down at once in `tt:held-runs` (`engine/held-runs.js`), with the number it will have in the history. The page that typed it records it when the part comes. If the page is left first, the next page that opens records it (`engine/held-settle.js`): the history, bests, achievements, the drop, coins, points, and the replay. The number and a lock across tabs hold it to one count, and it is entered under the time it was typed.
+- The card shows its speed, accuracy, and buttons at once, and keeps the room of the rest. Without a connection it says that the run is kept here.
+- Before this, a page whose recorder had not come could lose the run.
+- Gate: `first-load`, section E: the part late, the part cut after the last key, three tabs opened at once, a reload, two runs, and a run of yesterday. Its ceilings go down to 235 files and 520 KB.
+
+## The welcome's story door shows its picture again (2026-12-26)
+
+- No change a visitor sees: nothing links to `/welcome/`. In the build without accounts, the "Type a story" door printed two words of an object where its picture belongs, since a story's cover became a small picture for each theme (`lib/drawings.js`) and the page still wrote it as markup. Those two words put the page over its calm ceiling at both widths. The door now draws the cover with `drawing.small`, as the shelf of picture stories does, and the story's own styles no longer load for it.
+- `welcome` part B fails a door whose picture is text or has no drawing in it.
+
+## Release 1055: the friends themselves at the fire (2026-12-26)
+
+- A person who played Keep the Fire with three others saw only their own gorilla. Each seat's own character now sits on its own side of the fire (`keepers` in `games/fire-stage.js`): the person's as the one keeper always was, a friend's from their picture and what it wears, and a plain gorilla in a bandana near the seat's mark's color for a seat the game plays. The two that sit behind and before the fire sit a little aside, so the flames hide nobody.
+- Each looks out over its side, turns to the word its person begins (`look`), throws at what its person scatters (`scatter`'s third argument), and is lit warm from the fire's side. The views are the sitting figure's side, front and back, which exist today; a person's body from the side will come through the same call.
+- How each seat's person looks comes from the room's `look` message, which the gorilla's body session wrote (the races' row: a codename and its picture, with what it wears, its flag and the person's own body). The page reads it once, when a round starts, through `wornBy` and `bodyBy` (`social/worn.js`), and `myBodyValue` for one's own seat, and keeps it for the round.
+- **A person's own body is held back** (the coordinating session, in the owner's place, December 26, 2026). The figure can draw a body from the front only, and a person who changed coat, build and posture as they turned would look like two people. So each is their head, their bandana and what they wear, the same from every side. What draws the body is written and stands behind one line (`BODIES` in `games/fire.js`): the stage takes the framed figure at the sitters' size, and a pale coat takes a third of the fire's warm light. The side view turns it on for every seat and for the player at once.
+- A sitter whose next picture is still being made is drawn as it last was, and never left out.
+- The seat's mark is on the ground under each sitter, and the person's own is larger, with a ring. The plates give way to the sitters as fixed things, a plate on its way does not pass over one, and where there is no room left a plate is moved clear of a sitter though it then lies on another plate.
+- The frame: each sitter is one still picture, its five layers laid down once for each way it looks, pose and step of the fire's light, and kept. Only the person's own character wears the night's mood on its face. On a device that falls behind (under about 25 frames a second) the friends are stills that do not turn; the person's own still turns, and a throw is still thrown.
+- Measured on a phone with four seats, the middle of three runs, keys at uneven gaps, the machine slowed before the page loads. Unslowed: the frame's own work is 1.6 ms at the 95th percentile (the gate's bar is 4). Slowed four times, in one build with the sitters on and off: a key's drawn answer comes at 278 ms at the median and 905 at the 95th percentile with four sitting, against 255 and 840 with the one keeper; the frame's own work is 5.1 and 20.9 ms against 4.4 and 18.3. The figures of the key's answer are from this session's own way of timing it and are for comparing the two, not for holding to a limit: no gate has one.
+- Gates: `together` (a sitter and a mark for each seat, one's own the plainest, and no word on a face, looked at through a whole night), `rooms` (section J: the friend has a picture, a cap the account holds and a body of their own, and all three reach the other's page).
+
+## Release 1054: a late picture holds up no key in Coming to Light (2026-12-26)
+
+- plans/coming-to-light.md. On a slow line the round's small picture can come after the typing has begun. All its parts were then cut and laid down at once, and a key typed in that moment waited 688 to 888 ms on a computer four times slowed, in 7 rounds of 40. The parts' outlines are worked out in the count of three now, before the picture is here, and each part is cut and laid down by itself while the page is idle, the one being typed first. In forty rounds by turns with the old way, the slowest key was 216 ms.
+- The whole sheet is there about half a second later than before when it comes late, but the part being typed comes first.
+- Gate: `coming-to-light`, section 13, in each of the three ways.
 
 ## A room of a game with friends carries how each seat looks (2026-12-26)
 
@@ -176,6 +216,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - `calm` counts the site's keyboard by itself, against a ceiling of its own (`scripts/lib/calm/keyboard-ceiling.json`): the controls and words of its bar, and its share of the screen at two sizes of phone. A page's ceilings are for the page. The coordinating session decided it (`plans/quiet.md`).
 - Measured against the train without this release. A key typed on a computer: over three runs by turns and 16 ways of typing, the slowest key in a hundred takes 0.75 ms with it and 0.77 without. The first paint on a phone, the median of nine on a processor slowed four times and a slow network: the front page 2,252 ms from 2,244, and a lesson 2,464 from 2,444; the largest thing on the page 2,420 from 2,364, and 2,620 from 2,552. Nothing more moves as they load.
 - Left with the device's keyboard: an answer typed in a course unit, search, and every form. First keys has large drawn keys of its own to press.
+- Mended before it went out: `body:has(#tt-key-card[open]) .vkbd`, which puts the keys below a lesson's card, was asked of the whole page whenever a game added a word. In Keep the Fire on a phone slowed four times, the slowest frame in a hundred took 11 ms with the keys up, from 4 in release 1038, and 4 with the keys put away. It is a mark now, `data-key-card` (`util/page-marks.js`), and the figure is 4 again, by turns and with the same seed. All Hands held sideways had seven rules of the same kind on its arena; they are a class. So is one older rule, which hid the pause button at the end of Coming to Light and cost every game 2 to 7 ms for each word added, 1.6 ms on the slowest frames. `page-marks` now refuses a `:has()` on a game's arena too.
 
 ## Release 1038: Keep the Fire with friends, one fire side by side (2026-12-26)
 
