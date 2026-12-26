@@ -34,7 +34,7 @@ import { beatsOf, countWords, linesOf, stateAt } from "../src/assets/js/story/sh
 import { momentOf } from "../src/assets/js/story/last-run.js";
 import { heard, labelOf, lineAt, mendsOf, named } from "../src/assets/js/story/mend.js";
 import { afterAnswers, afterCheck, dueUnits, mark, questionsFor, tidy, SHORT, TERM_DAYS, UNIT_DAYS } from "../src/assets/js/story/check.js";
-import { PITCH, isPitch, pluck, strikes, tuneOf } from "../src/assets/js/story/tune.js";
+import { PITCH, isPitch, render, strikes, tuneOf } from "../src/assets/js/story/tune.js";
 import { isBlocked } from "../src/assets/js/engine/wordfilter.js";
 
 const B = process.env.BASE_URL || "", DAY = 864e5, J = JSON.stringify;
@@ -120,12 +120,12 @@ for (const { s, u } of UNITS) {
     const beats = all.filter((x) => x && x.how === "round"), long = notes.reduce((n, x) => n + x[1], 0);
     chk(counted.length % notes.length === 0 && (round ? beats.length % long === 0 && beats.length === linesOf(story).slice(round.line - 1).join(" ").split(" ").length && beats.at(-1) === all.at(-1) : counted.at(-1) === all.at(-1)), "H. the last word sounds the last note of the tune", `${counted.length} notes of a tune of ${notes.length}`);
     /* The pitch of a string as it is heard: how long the wave takes to come round twenty times. */
-    const off = [...new Set(all.filter(Boolean).flatMap((x) => strikes(x).map((y) => y.id)).filter(isPitch))].map((n) => {
-      const x = pluck(PITCH(n)), at = (k) => { let sum = 0; for (let i = 8820; i < 26460; i++) sum += x[i] * x[i + k]; return sum; }, turn = (44100 * 20) / PITCH(n);
+    const off = [...new Set(all.filter(Boolean).flatMap((x) => strikes(x).map((y) => y.id)).filter((id) => isPitch(id.split(" ").at(-1))))].map((id) => {
+      const n = id.split(" ").at(-1), x = render(id), at = (k) => { let sum = 0; for (let i = 8820; i < 26460; i++) sum += x[i] * x[i + k]; return sum; }, turn = (44100 * 20) / PITCH(n);
       let best = 0, k = 0;
       for (let j = Math.floor(turn * 0.97); j <= turn * 1.03; j++) { const a = at(j); if (a > best) { best = a; k = j; } }
       const [a, b, c] = [at(k - 1), best, at(k + 1)];
-      return [n, 1200 * Math.log2(turn / (k + (a - c) / (2 * (a - 2 * b + c))))];
+      return [id, 1200 * Math.log2(turn / (k + (a - c) / (2 * (a - 2 * b + c))))];
     });
     chk(off.every(([, cents]) => Math.abs(cents) < 3), "H. each string is in tune", off.map(([n, c]) => `${n} ${c.toFixed(1)}`).join());
   }
@@ -371,7 +371,7 @@ else {
       await readUntil(() => read(p), (r) => r.state === "study" && r.ask);
       const loads = asked.length;
       const got = await p.evaluate(async (ids) => {
-        const m = await import("/assets/js/story/tune.js"), of = new Map(ids.map((id) => [(id === "knock" || id === "drum" ? m[id]() : m.pluck(m.PITCH(id))).slice(300, 340).join(), id]));
+        const m = await import("/assets/js/story/tune.js"), of = new Map(ids.map((id) => [m.render(id).slice(300, 340).join(), id]));
         return window.__heard.map((h) => [of.get(h.print) || "?", h.wait]);
       }, [...new Set(want)]);
       await c.close();
