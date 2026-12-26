@@ -23,7 +23,7 @@ Opening look: "A large sheet of paper on a wall, with the outline of a person dr
      page: D, "Your salivary glands make saliva , a digestive juice, which moistens food so it moves more easily"; L, "Your salivary glands are in your mouth"
    - Source: D, "break the food into smaller parts using" and "motion, such as chewing, squeezing, and mixing" and "which moistens food"
 2. **Saliva also begins to break down the starch in the food.** (11) [D]
-   - 7: "Starch is made of many simple sugars, strung together. It is drawn as a chain here. Bread is one of the foods that have it."
+   - 7: "Starch is made of many simple sugars, strung together, and is drawn as a chain here. Bread is one of the foods that have it. The pale shapes are other parts of the bite."
      page: C, "made of lots of simple sugars strung together" and "Starches include bread, cereal, and pasta"
    - 10: "A substance in the saliva, an enzyme, does this. A few links of the chain have come apart."
      page: D, "Saliva also has an enzyme that begins to break down starches in your food"
@@ -85,7 +85,7 @@ Opening look: "A large sheet of paper on a wall, with the outline of a person dr
 12. **The large intestine takes in water, and the waste leaves the body.** (12) [D]
     - 5: "Waste is made of parts of the food that were not digested, fluid, and old cells from the lining of the tract. As water goes out of it, it turns from a liquid into stool."
       page: D, "Waste products from the digestive process include undigested parts of food, fluid, and older cells from the lining of your GI tract. The large intestine absorbs water and changes the waste from liquid into stool"
-    - 11: "The lower end of the large intestine stores the stool, and then pushes it out of the body. That is the end of the long tube."
+    - 11: "The lower end of the large intestine stores the stool, and then pushes it out of the body. The long tube ends there."
       page: D, "The lower end of your large intestine, the rectum, stores stool until it pushes stool out of your anus" and "from the mouth to the anus"
     - look: "The sheet of paper on the wall again, with the outline of the person and the whole of the long tube, from the mouth to its end. The bite of the sandwich is gone. Small dots, the nutrients from it, are all through the body."
     - Source: D, "The large intestine absorbs water and changes the waste from liquid into stool" and "pushes stool out"

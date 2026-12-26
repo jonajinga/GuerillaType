@@ -29,7 +29,7 @@ No reader here has medical training. So:
 | 5. Seeing and hearing | light to the retina; sound to the cochlea | one bell that rings: its light and its sound | can be written |
 | 6. The brain and the nerves | signals, there and back | the message of a touch on a prickly leaf, with no hurt drawn | waits for a host |
 
-**The figure** is a plain person in outline on a sheet of paper, facing the reader, neither a boy nor a girl, with its parts as flat shapes laid on. Its right side is at the reader's left.
+**The figure** is a plain person in outline on a sheet of paper, facing the reader, with its head turned to the side in Eating, neither a boy nor a girl, with its parts as flat shapes laid on. Its right side is at the reader's left.
 
 ## The hosts
 

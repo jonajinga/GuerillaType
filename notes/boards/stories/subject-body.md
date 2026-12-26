@@ -7,7 +7,7 @@ The plan and the rule are in `plans/the-body.md`.
 | 1. Bones and muscles | to come, last | |
 | 2. The heart and the blood | four chambers; two pumps; the way through the lungs; arteries, capillaries, and veins; valves; how long a red blood cell lives | National Library of Medicine: its school page Circulation Station, and three pages of MedlinePlus, on blood, the electrocardiogram, and tests of the heart |
 | 3. Breathing | to come | |
-| 4. Eating | the way of the food; saliva, acid, bile, and enzymes; peristalsis; nutrients into the blood; what is left | one page of the National Institute of Diabetes and Digestive and Kidney Diseases (NIDDK) |
+| 4. Eating | the way of the food; saliva, acid, bile, and enzymes; peristalsis; nutrients into the blood; what is left | one page of the National Institute of Diabetes and Digestive and Kidney Diseases (NIDDK) for every line, and nine topic pages of MedlinePlus besides, for captions only |
 | 5. Seeing and hearing | to come | |
 | 6. The brain and the nerves | to come | |
 

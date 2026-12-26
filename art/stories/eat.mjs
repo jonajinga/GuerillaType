@@ -67,9 +67,9 @@ const TORSO = "M572 170C592 152 616 150 616 132V120H644V132C644 150 668 152 688 
 const HEADP = "M630 36C660 36 677 56 677 82C677 108 660 128 632 128C614 129 600 122 596 112C593 107 597 104 593 101C590 98 594 95 592 91L582 88C580 84 587 76 589 68C592 48 608 36 630 36Z";
 const OUTL = (c, w) => `<g fill="${v(c)}" stroke="${v(c)}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"><path d="${HEADP}"/><path d="${TORSO}"/><path fill="none" stroke-width="${34 + w}" d="${LIMBS}"/><ellipse cx="588" cy="590" rx="24" ry="10"/><ellipse cx="672" cy="590" rx="24" ry="10"/><circle cx="520" cy="404" r="19"/><circle cx="740" cy="404" r="19"/></g>`;
 const SHEET = (s) => `${FULL("wallp")}${[...Array(22)].map((_, i) => rect("wallpd", -60 + i * 66, -900, 3, 2600)).join("")}${rect("wallpd", 408, 18, 452, 600, 6)}${rect("paper", 402, 10, 452, 600, 6)}${s}${g("rotate(-8 420 22)", rect("tape", 386, 8, 70, 22, 2, ' opacity=".9"'))}${g("rotate(9 836 22)", rect("tape", 800, 8, 70, 22, 2, ' opacity=".9"'))}`;
-const TWAY = "M596 101C612 100 626 100 630 116V236", TSMALL = "M622 292C606 296 604 306 618 308H648C660 310 660 320 648 321H616C604 323 604 333 616 334H648C660 336 660 346 648 347H618C606 348 604 356 602 358", TLARGE = "M600 360V290C600 280 606 278 614 279H652C664 278 668 284 667 294V352C667 366 650 362 640 366C632 369 630 376 630 390";
+const TWAY = "M596 101C612 100 626 100 630 116V236", TSMALL = `M622 280C608 280 606 294 616 294${[0, 1, 2, 3, 4, 5, 6].map((i) => { const y = 294 + i * 8; return i % 2 ? `H616C607 ${y} 607 ${y + 8} 616 ${y + 8}` : `H649C658 ${y} 658 ${y + 8} 649 ${y + 8}`; }).join("")}H616C608 350 604 354 602 358`, TLARGE = "M600 360V290C600 280 606 278 614 279H652C664 278 668 284 667 294V352C667 366 650 362 640 366C632 369 630 376 630 390";
 const TSTOM = "M626 232H637C644 226 666 228 667 248C668 270 648 286 624 284V272C636 272 640 266 636 256C632 248 627 244 626 232Z";
-const TRACT = (a, d, w = 0) => `${l(d, 13 + w, TLARGE)}${l(a, 9 + w, TLARGE)}${l(d, 10 + w, TSMALL)}${l(a, 6.4 + w, TSMALL)}${ps(a, d, 2.4, TSTOM)}${l(d, 11 + w, TWAY)}${l(a, 7 + w, TWAY)}`;
+const TRACT = (a, d, w = 0) => `${l(d, 13 + w, TLARGE)}${l(a, 9 + w, TLARGE)}${l(d, 6.6 + w, TSMALL)}${l(a, 3.4 + w, TSMALL)}${ps(a, d, 2.4, TSTOM)}${l(d, 11 + w, TWAY)}${l(a, 7 + w, TWAY)}`;
 const DOTSB = [[610, 60], [652, 70], [600, 176], [660, 180], [588, 214], [676, 214], [566, 240], [698, 246], [546, 290], [716, 296], [534, 346], [728, 350], [522, 400], [738, 402], [596, 270], [674, 276], [606, 420], [656, 424], [602, 480], [660, 486], [598, 540], [662, 544], [634, 210], [640, 54], [600, 588], [668, 588]];
 const FIG = k("fig", SHEET(`${OUTL("skind", 7)}${OUTL("skin", 0)}${o("ink0", 606, 74, 4.2)}${l("ink0", 3, "M596 104C600 107 604 107 608 105")}
 ${k("brainy", `${ps("brain", "braind", 3, "M612 66C608 48 626 40 640 44C658 44 668 58 666 72C664 86 650 90 640 86C630 90 616 84 612 66Z")}${l("braind", 2.4, "M624 56C632 52 636 62 644 58M632 74C640 68 648 76 656 68")}<path d="M642 88C652 120 650 150 638 176" fill="none" stroke="${v("sig")}" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 12"/><path d="M640 160L636 182L654 172" fill="none" stroke="${v("sig")}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`)}
@@ -78,7 +78,7 @@ ${k("fwait", at(556, 100, 0.52, SANDW))}${k("fmid", `<circle cx="630" cy="190" r
 ${k("fgone", DOTSB.map(([x, y], i) => (i % 3 === 0 ? BEAD(x, y, 5) : i % 3 === 1 ? BLOCK(x, y, 4.4, 20) : at(x - 7, y, 0.17, STRIP(0, 0)))).join("") + ARROW(630, 404, 90, 34, 9))}`));
 
 /* ---------- The head, large, from its side ---------- */
-const GLAND = (x, y, a) => at(x, y, 1, [[-16, 0], [0, -9], [14, 0], [0, 9], [-4, -1]].map(([q, r]) => o("sal", q, r, 11, ` stroke="${v("sald")}" stroke-width="2.4"`)).join(""), a);
+const GLAND = (x, y, a, z = 1) => at(x, y, z, [[-16, 0], [0, -9], [14, 0], [0, 9], [-4, -1]].map(([q, r]) => o("sal", q, r, 11, ` stroke="${v("sald")}" stroke-width="2.4"`)).join(""), a);
 const TEETH = (y, down) => [0, 1, 2, 3, 4, 5].map((i) => { const x = 458 + i * 24, h = i < 2 ? 27 : 23; return rect("tooth", x, down ? y : y - h, 22, h, 6, ` stroke="${v("toothd")}" stroke-width="2.4"`); }).join("");
 const TNG = "M470 330C478 296 540 288 596 290C642 294 662 330 658 392C640 424 590 430 556 408C518 392 476 372 470 330Z", TNGB = "M486 332C500 306 556 298 590 276C628 256 662 284 662 344C664 376 660 390 656 396C638 426 594 430 556 408C522 392 484 370 486 332Z";
 const HEAD = k("head", `${FULL("page")}
@@ -87,7 +87,7 @@ ${o("ink0", 500, 104, 9)}${l("skind", 6, "M474 74C488 62 508 62 522 72")}
 ${ps("lum", "lumd", 5, "M428 262C450 250 470 236 500 224C560 206 640 210 672 236C676 220 676 170 690 150H748C756 200 762 330 772 392C784 420 786 460 786 900H736C736 520 736 470 730 440C728 424 716 414 706 414V900H660V440C660 420 644 412 630 408C560 390 440 330 428 276Z")}
 ${ps("air", "aird", 5, "M660 438C660 420 672 414 684 414C698 414 710 422 710 438V900H660Z")}${[470, 506, 542, 578, 614].map((y) => l("aird", 6, `M668 ${y}H702`)).join("")}
 ${k("tfront", ps("tongue", "tongued", 5, TNG))}${k("tback", ps("tongue", "tongued", 5, TNGB))}
-${GLAND(540, 372, 8)}${GLAND(644, 214, -10)}
+${GLAND(518, 400, 14, 0.62)}${GLAND(644, 214, -10)}
 ${TEETH(262, 0)}${TEETH(302, 1)}
 ${k("wetd", [[520, 336], [556, 330], [632, 244], [612, 256], [498, 288], [566, 284], [632, 274]].map(([x, y], i) => DROP("sal", "sald", x, y, i > 3 ? 0.7 : 0.9)).join(""))}
 ${k("up", ps("tongued", "ink0", 3, "M658 412C652 384 654 358 666 338C678 354 680 388 674 412Z"))}${k("down", ps("tongued", "ink0", 3, "M654 400C676 390 712 396 726 416C708 424 676 422 654 416Z"))}
@@ -99,7 +99,7 @@ const S1 = wave(17, 386, 150, 30, 26), S2 = S1.slice(0, 13);
 const P1 = wave(11, 396, 306, 32, 22);
 const PARTS = k("parts", `${FULL("lum")}${[[380, 60, 90], [880, 560, 110], [900, 80, 70], [360, 560, 80], [1100, 300, 120], [160, 300, 120]].map(([x, y, r]) => o("lumd", x, y, r, ' opacity=".4"')).join("")}
 ${k("whole", chain(S1, (x, y) => BEAD(x, y, 17), "stard", 9))}${k("some", `${chain(S2, (x, y) => BEAD(x, y, 17), "stard", 9)}${BEAD(808, 190, 17)}${BEAD(846, 146, 17)}${BEAD(884, 206, 17)}${BEAD(896, 112, 17)}${[[790, 112], [852, 240], [772, 214]].map(([x, y]) => DROP("sal", "sald", x, y, 1.9)).join("")}`)}
-${chain(P1, (x, y) => BLOCK(x, y, 15, 8), "prod", 9)}${FATP(480, 470, 1.35, -6)}${CRUMB(740, 440, 1.7)}${CRUMB(800, 500, 1.4)}${CRUMB(700, 520, 1.2)}`);
+<g opacity=".34">${chain(P1, (x, y) => BLOCK(x, y, 15, 8), "prod", 9)}${FATP(480, 470, 1.35, -6)}${CRUMB(740, 440, 1.7)}${CRUMB(800, 500, 1.4)}${CRUMB(700, 520, 1.2)}</g>`);
 
 /* ---------- A piece of the esophagus: the wide place goes down, and the squeeze behind it ---------- */
 const WIDE = (y) => { const near = (m, w, h) => h * Math.exp(-(((y - m) / w) ** 2)); return 32 - near(140, 62, 26) + near(272, 74, 42) + near(372, 80, 10); };
@@ -113,42 +113,42 @@ const GUT = k("gut", `${FULL("skin")}
 ${l("gutd", 124, "M560 -80V170M440 444H-80")}${l("gut", 114, "M560 -80V170M440 444H-80")}${ps("lum", "gutd", 58, STOM)}${ps("lum", "gut", 48, STOM)}${l("lum", 62, "M560 -80V190")}${l("lum", 60, "M470 446H-80")}
 <g class="et-churn">${l("gutd", 4, "M640 96C660 120 700 120 716 100M824 180C800 200 800 236 828 250M812 392C780 390 762 414 776 440M650 508C644 480 612 474 596 492")}${[[676, 122], [770, 132], [836, 216], [838, 314], [792, 400], [706, 470], [612, 470], [600, 300]].map(([x, y]) => DROP("acid", "acidd", x, y, 1.25)).join("")}</g>
 ${k("rshut", `${ps("gutd", "ink0", 3, "M520 158H557V190H520C512 180 512 168 520 158Z")}${ps("gutd", "ink0", 3, "M600 158H563V190H600C608 180 608 168 600 158Z")}`)}${k("ropen", `${ps("gutd", "ink0", 3, "M516 158H532V190H516C508 180 508 168 516 158Z")}${ps("gutd", "ink0", 3, "M604 158H588V190H604C612 180 612 168 604 158Z")}`)}
-${ps("gutd", "ink0", 3, "M452 408C462 416 462 438 456 442H448C442 438 442 416 452 408Z")}${ps("gutd", "ink0", 3, "M452 482C462 474 462 452 456 448H448C442 452 442 474 452 482Z")}
+
 ${k("babove", at(560, 92, 1.12, LUMP))}${k("bthrough", at(584, 236, 1.12, LUMP))}${k("bin", `${at(700, 300, 1.2, LUMP)}${at(752, 360, 0.7, LUMP, 60)}${at(650, 372, 0.8, LUMP, 140)}`)}
 ${k("lens", `${l("ink0", 4, "M650 372L486 250")}<circle cx="440" cy="190" r="112" fill="${v("ink0")}"/><circle cx="440" cy="190" r="107" fill="${v("lum")}"/>${chain(wave(5, 362, 176, 26, 14), (x, y) => BLOCK(x, y, 11, 8), "prod", 7)}${BLOCK(500, 210, 11, 30)}${BLOCK(520, 168, 11, -20)}${BLOCK(476, 240, 11, 50)}${DROP("acid", "acidd", 478, 130, 1.2)}${DROP("acid", "acidd", 400, 244, 1.2)}`)}`);
 
 /* ---------- The belly, large ---------- */
-const TORSOB = "M420 -300C440 -40 404 60 410 200C416 340 396 440 372 560C366 620 368 700 370 900H890C892 700 894 620 888 560C864 440 844 340 850 200C856 60 820 -40 840 -300Z";
-const DUO = "M590 268C556 262 536 284 538 316C540 346 562 354 596 352", COIL = "M596 352C640 350 660 372 636 388C600 396 556 380 548 402C544 424 590 418 640 420C700 414 730 396 734 424C734 446 690 444 640 446C590 448 546 436 546 462C548 484 600 472 646 474C700 474 736 458 736 486C734 508 680 500 630 502C590 502 552 494 550 516C556 534 590 524 610 536C622 548 560 552 510 544";
+const TORSOB = "M420 -300C430 -40 392 60 394 200C396 340 398 440 402 560C404 620 406 700 406 900H854C854 700 856 620 858 560C862 440 864 340 866 200C868 60 830 -40 840 -300Z";
+const DUO = "M590 268C556 262 536 284 538 316C540 346 562 354 596 352", COIL = `M596 352C650 350 752 360 752 386C752 404 740 405 728 405${[0, 1, 2, 3, 4, 5].map((i) => { const y = 405 + i * 20; return i % 2 ? `C600 ${y + 6} 670 ${y - 6} 728 ${y}C754 ${y} 754 ${y + 20} 728 ${y + 20}` : `C670 ${y + 6} 600 ${y - 6} 542 ${y}C516 ${y} 516 ${y + 20} 542 ${y + 20}`; }).join("")}C670 531 600 519 542 525C522 525 514 546 500 546`;
 const COLON = "M494 548C470 520 480 440 476 384C474 344 500 338 540 350C600 372 690 368 740 338C780 316 800 340 798 384C796 440 812 500 786 548C764 584 712 562 676 572C640 582 632 606 632 720";
 const LUMEN = (d, w, c, e) => l(e, w + 8, d) + l(c, w, d);
 const BELLY = k("belly", `${FULL("page")}${ps("skin", "skind", 8, TORSOB)}
 ${k("gpanc", `${ps("panc", "pancd", 4, "M552 322C548 300 570 292 596 300C660 306 720 286 776 258C796 252 806 268 792 284C740 320 660 338 600 340C574 344 556 342 552 322Z")}`)}
-${k("gsmall", `${LUMEN(DUO, 24, "gut", "gutd")}${LUMEN(COIL, 18, "gut", "gutd")}${l("gut", 24, DUO)}`)}
+${k("gsmall", `${LUMEN(DUO, 24, "gut", "gutd")}${LUMEN(COIL, 10, "gut", "gutd")}${l("gut", 24, DUO)}`)}
 ${k("glarge", `${LUMEN(COLON, 38, "big", "bigd")}<path d="${COLON}" fill="none" stroke="${v("bigd")}" stroke-width="38" stroke-dasharray="3 31"/>${l("bigl", 6, COLON, ' opacity=".55"')}`)}
 ${k("gstom", `${l("gutd", 34, "M632 -80V110")}${l("gut", 26, "M632 -80V110")}${ps("gut", "gutd", 5, "M616 108H648C654 74 700 54 744 72C800 96 806 178 772 226C736 278 662 294 590 288V248C640 250 664 236 656 200C650 170 620 150 616 108Z")}`)}
 ${k("gliver", `${ps("liver", "liverd", 5, "M424 150C420 90 500 56 590 66C650 72 690 92 676 116C650 150 610 160 580 190C548 222 520 262 476 264C436 262 426 204 424 150Z")}${l("liverd", 4, "M592 70C584 110 584 150 576 188")}`)}
 ${k("ggall", `${l("galld", 12, "M560 262C566 280 552 296 548 320M596 180C590 220 572 240 562 270")}${l("gall", 6, "M560 262C566 280 552 296 548 320M596 180C590 220 572 240 562 270")}${ps("gall", "galld", 4, "M556 254C538 262 516 256 512 238C510 222 526 214 540 224C552 232 560 240 556 254Z")}${l("pancd", 10, "M760 276C700 306 620 320 556 326")}${l("acid", 4, "M760 276C700 306 620 320 556 326")}`)}
-${k("gin", [[572, 268], [541, 306], [566, 351], [620, 356], [600, 390]].map(([x, y], i) => at(x, y, 0.42, LUMP, i * 50)).join(""))}
-${k("gjuice", [[578, 236, "gall"], [562, 290, "gall"], [549, 328, "gall"], [700, 302, "acid"], [640, 318, "acid"], [586, 326, "acid"]].map(([x, y, c]) => DROP(c, c === "gall" ? "galld" : "acidd", x, y, 0.8)).join("") + `${l("ink0", 4, "M640 388L720 470")}<circle cx="800" cy="506" r="112" fill="${v("ink0")}"/><circle cx="800" cy="506" r="107" fill="${v("lum")}"/>${chain(wave(3, 724, 466, 25, 8), (x, y) => BEAD(x, y, 9), "stard", 6)}${chain([[808, 452], [832, 462]], (x, y) => BEAD(x, y, 9), "stard", 6)}${BEAD(866, 464, 9)}${chain([[720, 516], [744, 522]], (x, y) => BLOCK(x, y, 8.5, 12), "prod", 6)}${chain([[778, 508], [800, 516]], (x, y) => BLOCK(x, y, 8.5, 12), "prod", 6)}${BLOCK(832, 500, 8.5, 30)}${BAR(750, 566, 0.62)}${STRIP(772, 552, 0.62, -10)}${STRIP(768, 572, 0.62, 8)}${STRIP(826, 540, 0.55, 24)}${CRUMB(870, 516, 0.8)}`)}
-${k("gwater", `${[[440, 430], [446, 500], [836, 420], [834, 500], [560, 398], [690, 398]].map(([x, y]) => DROP("sal", "sald", x, y, 1.3)).join("")}${ARROW(462, 456, 180, 58, 13)}${ARROW(812, 458, 0, 58, 13)}`)}`);
+${k("gin", [[572, 268], [540, 294], [544, 332], [582, 353]].map(([x, y], i) => at(x, y, 0.42, LUMP, i * 50)).join(""))}
+${k("gjuice", [[578, 236, "gall"], [562, 290, "gall"], [549, 328, "gall"], [700, 302, "acid"], [640, 318, "acid"], [586, 326, "acid"]].map(([x, y, c]) => DROP(c, c === "gall" ? "galld" : "acidd", x, y, 0.8)).join("") + `${l("ink0", 4, "M640 404L720 470")}<circle cx="800" cy="506" r="112" fill="${v("ink0")}"/><circle cx="800" cy="506" r="107" fill="${v("lum")}"/>${chain(wave(3, 724, 466, 25, 8), (x, y) => BEAD(x, y, 9), "stard", 6)}${chain([[808, 452], [832, 462]], (x, y) => BEAD(x, y, 9), "stard", 6)}${BEAD(866, 464, 9)}${chain([[720, 516], [744, 522]], (x, y) => BLOCK(x, y, 8.5, 12), "prod", 6)}${chain([[778, 508], [800, 516]], (x, y) => BLOCK(x, y, 8.5, 12), "prod", 6)}${BLOCK(832, 500, 8.5, 30)}${BAR(750, 566, 0.62)}${STRIP(772, 552, 0.62, -10)}${STRIP(768, 572, 0.62, 8)}${STRIP(826, 540, 0.55, 24)}${CRUMB(870, 516, 0.8)}`)}
+${k("gwater", `${[[440, 430], [446, 500], [836, 420], [834, 500], [560, 398], [690, 398]].map(([x, y]) => DROP("sal", "sald", x, y, 1.3)).join("")}${ARROW(456, 464, 180, 38, 13)}${ARROW(818, 464, 0, 38, 13)}`)}`);
 
 /* ---------- The wall of the small intestine, near ---------- */
 const CELLS = [...Array(17)].map((_, i) => { const x = 20 + i * 76; return `${rect("cell", x, 262, 70, 86, 16, ` stroke="${v("nuc")}" stroke-width="4"`)}${el("nuc", x + 35, 316, 12, 15)}`; }).join("");
 const FREE = (list) => list.map(([c, x, y, a = 0]) => (c === "s" ? BEAD(x, y, 13) : c === "a" ? BLOCK(x, y, 11, a) : c === "g" ? BAR(x, y, 0.62, a) : c === "f" ? STRIP(x, y, 0.6, a) : CRUMB(x, y, 1.15))).join("");
 const WALLI = k("wall", `${FULL("lum")}${rect("skin", -1500, 340, 4200, 1400)}${CELLS}
 ${LUMEN("M-1500 452H560C640 452 668 490 668 570V1500", 74, "red", "redd")}${LUMEN("M2700 452H860C790 452 764 490 764 570V1500", 62, "lymph", "lymphd")}
-${FREE([["c", 350, 60], ["c", 900, 210], ["c", 610, 40], ["s", 430, 210], ["a", 800, 70, 20], ["g", 720, 190, 40], ["f", 520, 220, -8]])}
-${k("pre", FREE([["s", 380, 140], ["s", 470, 90], ["s", 560, 150], ["a", 420, 40, 10], ["a", 660, 110, 40], ["a", 850, 150, -10], ["f", 700, 50, 12], ["f", 780, 226, -10], ["g", 600, 220, 20], ["s", 900, 60], ["s", 740, 130]]))}
+${FREE([["c", 350, 60], ["c", 900, 210], ["c", 610, 40], ["s", 430, 210], ["a", 800, 70, 20], ["g", 600, 200, 40], ["f", 790, 206, -8]])}
+${k("pre", FREE([["s", 380, 140], ["s", 470, 90], ["s", 560, 150], ["a", 420, 40, 10], ["a", 660, 110, 40], ["a", 850, 150, -10], ["f", 700, 50, 12], ["f", 500, 226, -10], ["g", 720, 196, 20], ["s", 900, 60], ["s", 740, 130]]))}
 ${k("post", `${FREE([["s", 352, 452], ["a", 410, 452, 20], ["s", 470, 452], ["g", 530, 452, 80], ["s", 590, 456], ["a", 646, 496, -10], ["s", 668, 560], ["s", 260, 452], ["a", 200, 452, 30], ["f", 850, 452, 0], ["f", 930, 452, 4], ["f", 1040, 452, -4], ["f", 764, 540, 90], ["s", 450, 304], ["a", 602, 300, 12], ["f", 890, 286, 90]])}${ARROW(398, 226, 90, 176, 15)}${ARROW(550, 226, 90, 176, 15)}${ARROW(830, 226, 90, 186, 15)}`)}`);
 
 const VIEWS = { fig: FIG, head: HEAD, parts: PARTS, pipe: PIPE, gut: GUT, belly: BELLY, wall: WALLI };
 const TAG = (x, y, t, z = 25) => { const w = t.length * z * 0.55 + 20; return rect("white", x - w / 2, y - z * 0.98, w, z * 1.38, 6) + T(x, y, z, t); };
 const NAMES = {
   sal: TAG(530, 446, "saliva"), starch: TAG(470, 226, "starch"), throat: TAG(828, 292, "throat"), two: `${TAG(574, 560, "windpipe")}${TAG(866, 560, "esophagus")}`, flap: `${l("ink0", 3, "M722 412L792 412")}${TAG(866, 420, "epiglottis", 23)}`,
-  muscle: TAG(856, 80, "muscle"), stom: TAG(742, 214, "stomach"), protein: TAG(440, 340, "protein"),
+  muscle: `${l("ink0", 3, "M742 72L810 72")}${TAG(856, 80, "muscle")}`, stom: TAG(742, 214, "stomach"), protein: TAG(440, 340, "protein"),
   small: `${TAG(742, 150, "stomach", 23)}${TAG(640, 600, "small intestine")}`, three: `${TAG(488, 130, "liver")}${TAG(404, 300, "gallbladder", 23)}${TAG(842, 250, "pancreas", 23)}`,
-  large: TAG(630, 470, "large intestine"), blood: `${TAG(470, 540, "blood", 25)}${TAG(866, 540, "lymph vessel", 22)}`,
+  large: TAG(630, 470, "large intestine"), blood: `${TAG(470, 540, "blood", 25)}${TAG(856, 540, "lymph vessel", 22)}`,
 };
 export const svg = `<svg class="et-pic" viewBox="0 0 1260 630" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
 ${Object.values(VIEWS).join("\n")}
@@ -193,7 +193,7 @@ export const story = {
       b(0, 5, { view: "head", at: "teeth" }, "The head is large here, and turned to its side. The bite of the sandwich is between the teeth. Teeth are made of a hard material, somewhat like bone.", "", "turn"),
       b(0, 11, { wet: 1 }, "Glands in the mouth make the saliva. It is a digestive juice, and moist food moves on more easily.", "", "pop")] },
     { lines: ["Saliva also begins to break down the starch in the food."], beats: [
-      b(0, 7, { view: "parts" }, "Starch is made of many simple sugars, strung together. It is drawn as a chain here. Bread is one of the foods that have it.", "", "turn"),
+      b(0, 7, { view: "parts" }, "Starch is made of many simple sugars, strung together, and is drawn as a chain here. Bread is one of the foods that have it. The pale shapes are other parts of the bite.", "", "turn"),
       b(0, 10, { loose: 1 }, "A substance in the saliva, an enzyme, does this. A few links of the chain have come apart.", "", "pop")] },
     { lines: ["When food is swallowed, the tongue pushes it into the throat."], beats: [
       b(0, 6, { view: "head", wet: 0, at: "back" }, "The tongue has pushed the bite out of the mouth.", "", "turn"),
@@ -224,7 +224,7 @@ export const story = {
       b(0, 11, { step: 1 }, "The blood carries sugars and amino acids to the liver, which sends nutrients on to the rest of the body. Fatty acids are taken in by other vessels, those of the lymph system.", "", "bright")] },
     { lines: ["The large intestine takes in water, and the waste leaves the body."], beats: [
       b(0, 5, { view: "belly", lit: "large" }, "Waste is made of parts of the food that were not digested, fluid, and old cells from the lining of the tract. As water goes out of it, it turns from a liquid into stool.", "", "turn"),
-      b(0, 11, { view: "fig", at: "gone" }, "The lower end of the large intestine stores the stool, and then pushes it out of the body. That is the end of the long tube.", "The sheet of paper on the wall again, with the outline of the person and the whole of the long tube, from the mouth to its end. The bite of the sandwich is gone. Small dots, the nutrients from it, are all through the body.", "bright")] },
+      b(0, 11, { view: "fig", at: "gone" }, "The lower end of the large intestine stores the stool, and then pushes it out of the body. The long tube ends there.", "The sheet of paper on the wall again, with the outline of the person and the whole of the long tube, from the mouth to its end. The bite of the sandwich is gone. Small dots, the nutrients from it, are all through the body.", "bright")] },
   ],
   cover: { ...START, view: "belly", lit: "all", at: "gone" },
   sounds: {
