@@ -23,6 +23,7 @@
    Shared, unchanged, by the account service (workers/api/src/social/
    groups.ts, which keeps and counts) and the site (pages/groups-page.js,
    which says it). Pure: no DOM. scripts/check-camps.mjs tests it. */
+import { isLine } from "../engine/run-counts.js";
 import { wpmText } from "../util/speed-figure.js";
 
 /* The colors a camp may have: every free bandana with a color, in the
@@ -84,7 +85,7 @@ export function memberWeek(profile, now = new Date()) {
   const start = monday.getTime();
   let best = null;
   for (const s of Array.isArray(p.sessions) ? p.sessions : []) {
-    if (!s || s.suspect || !(Number(s.chars) > 0)) continue;
+    if (!s || s.suspect || isLine(s) || !(Number(s.chars) > 0)) continue;
     const t = Date.parse(s.at);
     if (!(t >= start && t <= now.getTime())) continue;
     const w = Number(s.wpm);

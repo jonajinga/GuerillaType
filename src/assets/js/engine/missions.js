@@ -537,7 +537,7 @@ export const allNeeded = (kind, key) => !!ALL_FROM[kind] && String(key) >= ALL_F
    dates: one of 15 seconds, ten words, or a whole text
    (engine/run-counts.js, shared with the achievements). */
 export { MIN_MS, MIN_CHARS, WHOLE_TEXT_MODES, countsAsRun as countsForMissions } from "./run-counts.js";
-import { countsAsRun as countsForMissions, MIN_SECONDS } from "./run-counts.js";
+import { countsAsRun as countsForMissions, isLine, MIN_SECONDS } from "./run-counts.js";
 import { paidView } from "./paid.js";
 
 /* ---------------------------------------------------------------- *
@@ -698,7 +698,7 @@ export function missionText(tasks, all = true) {
  * ---------------------------------------------------------------- */
 
 const n0 = (v) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : 0);
-const counted = (s) => s && typeof s === "object" && !s.suspect && typeof s.at === "string" && n0(s.chars) > 0;
+const counted = (s) => s && typeof s === "object" && !s.suspect && !isLine(s) && typeof s.at === "string" && n0(s.chars) > 0;
 
 /* What the profile holds, by day, read once: { days: Map(day -> totals),
    runs: Map(day -> [run]), sorted: [run] oldest first }. Without the

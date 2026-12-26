@@ -7,11 +7,12 @@
    to { id, wpm, entries } with entries as the log reads ([character,
    milliseconds]), or null when no run has its keystrokes. */
 
+import { isLine } from "../engine/run-counts.js";
 import { getActive } from "../profiles.js";
 
 export async function bestLocalRun(p = getActive()) {
   const rows = Array.isArray(p && p.sessions)
-    ? p.sessions.filter((s) => s && typeof s.id === "string" && !s.suspect && Number.isFinite(s.wpm) && s.wpm > 0).sort((a, b) => b.wpm - a.wpm).slice(0, 25)
+    ? p.sessions.filter((s) => s && typeof s.id === "string" && !s.suspect && !isLine(s) && Number.isFinite(s.wpm) && s.wpm > 0).sort((a, b) => b.wpm - a.wpm).slice(0, 25)
     : [];
   if (!rows.length) return null;
   const { get } = await import("../engine/replay-store.js");

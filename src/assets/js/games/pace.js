@@ -27,6 +27,7 @@
               on the strip, and counted for the tip.
 
    No imports that touch the page, so the gates read it in Node. */
+import { isLine } from "../engine/run-counts.js";
 import { keptOf, keysOf } from "./kept.js";
 
 export const PACE = Object.freeze({ min: 15, max: 130, step: 5, start: 40 });
@@ -47,7 +48,7 @@ export const paceWeight = (pace) => (pace == null ? 1 : clampPace(pace) / PACE.s
 
 /* Where a person starts: the middle of their recent runs, or 40. */
 export function startPace(profile) {
-  const runs = ((profile || {}).sessions || []).filter((s) => s && !s.suspect && Number(s.wpm) > 0 && s.at)
+  const runs = ((profile || {}).sessions || []).filter((s) => s && !s.suspect && !isLine(s) && Number(s.wpm) > 0 && s.at)
     .sort((a, b) => (a.at < b.at ? 1 : -1)).slice(0, RUNS).map((s) => Number(s.wpm)).sort((a, b) => a - b);
   return runs.length < RUNS_LEAST ? PACE.start : clampPace(runs[runs.length >> 1]);
 }
