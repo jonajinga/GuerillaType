@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 1071: puzzles, dictation, and endurance come when asked for (2026-12-26)
+
+- `pages/puzzle-run.js`, `dictation-run.js`, and `endurance-run.js` are asked for by the address that names them, before its first text, and by no other run: 228 scripts in place of 234 (`plans/front-page-speed.md`, step 2). Speech stays: the test reader is there for every screen reader, and the rest shares its files.
+- `boot()` asks again for the puzzles' part if a change without a new page ends on a puzzle. If it cannot come, the page says so in the words it has.
+- A run that earns nothing, ended before the card's late parts had come, moved the buttons up by 58 px on a phone when they came, and one typed with Save results off moved the whole card down for its note. Both stay where they are now (`first-load`, section E).
+- Gate: `first-load`, section F. Its ceilings go down to 228 files and 502 KB.
+
 ## Release 1070: the long facts by topic, from the data host (2026-12-26)
 
 - plans/facts.md, "The Facts page and the data host". The long facts are kept a file to a topic and served from the data host. **Run `npm run r2-sync` before the deploy.**
