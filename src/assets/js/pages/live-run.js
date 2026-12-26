@@ -623,9 +623,9 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
      (release 978): a Race now waits for nobody. A page older than that may
      still ask the room to wait, and this one follows what the room says. */
   /* The one asked cannot race now (Asking): they said Not now, or the
-     wait ran out and they did not come. One sentence for both, so the
+     ask's 90 seconds ran out and they did not come. One sentence for both, so the
      asker never learns which. It stands while nobody else sits. */
-  const ASKED_WAIT_MS = 60_000;
+  const ASKED_WAIT_MS = 90_000;
   function cannot(handle) {
     if (typeof handle !== "string" || !handle || S.cannot === handle) return;
     S.cannot = handle;
