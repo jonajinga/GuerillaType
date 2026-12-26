@@ -67,16 +67,21 @@ function knuckle(t = 0, opt = {}) {
   const fly = Math.max(0, Math.sin((p - 0.3) * TAU * 2));
   return { quad: true, air: true, spine: 8 * Math.sin((p + 0.1) * TAU), head: -4 * Math.sin((p + 0.1) * TAU), handN: [a[0] + 0.12, a[1]], handF: [b[0] + 0.2, b[1]], footN: [c[0] + 0.02, c[1]], footF: [d[0] + 0.2, d[1]], armN: [0, 0], armF: [0, 0], legN: [20, -40], legF: [20, -40], dx: 0, dy: -22 * fly, board: "back" };
 }
-/* Upright on short bowed legs, the long arms held high for balance. */
+/* Upright on short bowed legs, the board carried before it in both hands:
+   arms held high for balance read as a wave, and arms let down drag. */
 function highArms(t) {
-  const p = wrap(t), s = Math.cos(p * TAU), n = step(p, 0.66, 0.34, 0.2), q = step(p + 0.5, 0.66, 0.34, 0.2);
-  return { spine: 13 + 3 * Math.cos(p * TAU * 2), head: 0, armN: [66 - 16 * s, 102 + 8 * s], armF: [-58 - 12 * s, -76 + 8 * s], legN: [30, -40], legF: [-10, -30], footN: [n[0] - 0.08, n[1]], footF: [q[0] + 0.12, q[1]], hipY: 0.06 + 0.05 * Math.cos(p * TAU * 2), dx: -0.06, dy: 0, board: "back" };
+  const p = wrap(t), n = step(p, 0.66, 0.3, 0.16), q = step(p + 0.5, 0.66, 0.3, 0.16), bob = Math.cos(p * TAU * 2);
+  return { spine: 9 + 2 * bob, head: -3, armN: [22 + 3 * bob, 64], armF: [30 + 3 * bob, 58], legN: [30, -40], legF: [-10, -30], footN: [n[0] - 0.04, n[1]], footF: [q[0] + 0.06, q[1]], hipY: 0.05 + 0.03 * bob, dx: 0, dy: 0, board: "hand" };
 }
 
 export const SIDE_POSES = Object.freeze({
+  /* Upright. A gorilla or a chimpanzee lets the arms hang, the board in the
+     near hand; a kind whose arms reach the ground holds the board before it
+     in both hands, since arms let down would lie along the ground and read
+     as leaning on them. */
   stand(t = 0, opt = {}) {
     const b = Math.sin(t * TAU), h = hangs(opt);
-    return { spine: 23 - b * 0.8, head: b, armN: h ? [2 + b, 52] : [7 + b, 12], armF: h ? [18 + b, 46] : [22 + b, 12], legN: [8, -16], legF: [22, -18], footN: [-0.34, 0], footF: [0.24, 0], hipY: 0.03 + 0.015 * b, dx: -0.12, dy: 0, board: "hand" };
+    return { spine: (h ? 8 : 6) - b * 0.6, head: -4 + b, armN: h ? [22 + b, 64] : [-6 + b, 26], armF: h ? [30 + b, 58] : [3 + b, 24], legN: [8, -16], legF: [22, -18], footN: [-0.1, 0], footF: [0.1, 0], hipY: (h ? 0.02 : 0.01) + 0.012 * b, dx: 0, dy: 0, board: "hand" };
   },
   knuckle,
   walk(t = 0, opt = {}) { return hangs(opt) ? highArms(t) : knuckle(t, { gait: "walk" }); },
