@@ -218,6 +218,27 @@ Phase F6, decided by the coordinating session on December 26, 2026, and built th
 
 `check-long-facts` holds the Facts page and each topic's page under 60 KB compressed. When a topic nears 300 long facts, its page and its file are to be split.
 
+### The split of Animals
+
+Planned on December 26, 2026, at the coordinating session's word, to be built before any more facts about animals are added. The page `/facts/animals/` is 56.3 KB compressed in the live build, with 138 facts, and the ceiling is 60. A page with no facts is about 22 KB, so a fact costs about a quarter of a KB, and some 15 more would fill it.
+
+**How they fall,** by a count of words and a look at each opening line, so within a few:
+
+| Group | Facts |
+|---|---|
+| Insects, spiders, snails, mites, and worms | about 40 |
+| The sea and fresh water: whales, seals, fish, crabs | about 25 |
+| Birds | about 20 |
+| The rest: mammals, reptiles, and frogs | about 50 |
+
+**Recommended: one new page, "Insects and other small animals".** It takes the largest group, and the line is the easiest to draw: an animal with no backbone that does not live in the sea. The two pages would then come to about 46 KB and 32 KB. Birds would take too few to help for long, and the sea has a topic of its own, Oceans, so a reader would not know which of the two to open.
+
+**What does not change.** A fact's id, its topic, and its file: `lf-animals-0070` stays in `animals.json`, since links, stored runs, and the board of animals name it so. The file is 29 KB compressed and may grow to about 60 before it must be split too.
+
+**What does.** A fact in a batch file may name a `shelf`, here `small-animals`. The Facts page shows it as a fold of its own after Animals, with its own count, and `/facts/small-animals/` is its plain page. Both folds read `animals.json`, which is fetched once. Next stays in the shelf. `check-long-facts` holds that every fact is on one shelf and that no page is over the ceiling. The guide's chart of topics is unchanged, as it counts the short facts.
+
+**The work:** a helper marks each of the 138, another checks the marks, and the code is a small change in `shorts/data.js`, `shorts/long-folds.js`, `facts.js`, and the two pages. No picture and no new look.
+
 ## Phases
 
 - **F1. The proof:** 200 facts across eight topics, with sources and the readings' records. Done on December 23, 2026.
