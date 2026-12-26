@@ -2221,9 +2221,9 @@ async function browserHalf() {
             watchErrors("R", pR);
             await pR.goto(BASE + "/menu/compete/", { waitUntil: "load" });
             await pR.waitForTimeout(800);
+            chk(/\| `R` \| Race now:/.test(read("src/_includes/partials/guide/keyboard-shortcuts.md")), "the guide's table of every shortcut holds R");
             await pR.evaluate(() => window.openShortcuts());
-            const rowR = await pR.evaluate(() => [...document.querySelectorAll("#shortcuts-overlay dt")].map((dt) => [dt.textContent.trim(), dt.nextElementSibling.textContent.trim()]).find(([k]) => k === "R"));
-            chk(!!rowR && rowR[1] === "Race now, on a page with no test or game", "the list of shortcuts holds R", JSON.stringify(rowR));
+            await pR.waitForTimeout(300);
             await pR.keyboard.press("r");
             await pR.waitForTimeout(500);
             chk(new URL(pR.url()).pathname === "/menu/compete/", "R does nothing over a dialog", pR.url());

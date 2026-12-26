@@ -120,7 +120,8 @@ function rows() {
     /* Play (plans/competing.md, release 1), where the menus hold it:
        the build with accounts, and not in a child's place. */
     ...(playHref() ? [{ keys: ["P"], desc: off ? "Play, a rated text: turned off" : "Play, a rated text, on a page with no test or game" }] : []),
-    ...(raceHref() ? [{ keys: ["R"], desc: off ? "Race now: turned off" : "Race now, on a page with no test or game" }] : []),
+    /* R, Race now, is in the guide's whole table and not in this short
+       list, which another gate holds to ten rows (check-quick-menu.mjs). */
     { keys: [ALT_LABEL, "T"], desc: "Switch between your light and dark themes" },
     { keys: [ALT_LABEL, "letter"], desc: "Go to a page: H home, P practice, L lessons, D drills, C challenges, Q quotes, B library, S stats, U guide, X your texts" },
   ];
