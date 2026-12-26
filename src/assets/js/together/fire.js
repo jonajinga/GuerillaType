@@ -62,7 +62,7 @@ export function fireSeat({ room, words, markOf, who, seats = 2, artOf = () => ({
         const lostTo = (c) => (c >= 0 && ROOM_CARDS[r.cards[c]].fire && r.by[c] >= 0 && r.by[c] !== n ? r.by[c] : -1);
         const k = lostTo(sent >= 0 ? sent : cardIx);
         if (k >= 0) { const c = sent >= 0 ? sent : cardIx; sent = cardIx = -1; s.card = null; s.cardAt = 0; s.slipped = false; note = `${who(k)} took ${r.cards[c]}. Take another.`; on("missed", { text: note }); }
-        else if (sent >= 0 && t - sentAt > 3000) { sent = -1; note = "Not taken. Type it again."; on("missed", { text: note }); }
+        else if (sent >= 0 && t - sentAt > 3000) { sent = -1; note = "Type it again."; on("missed", { text: note }); }
         const mineIx = r.took[n] >= 0 ? r.took[n] : sent;
         s.cards = r.cards;
         s.rest = {

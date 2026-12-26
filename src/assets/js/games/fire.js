@@ -312,7 +312,7 @@ export default {
       if (short) title(`Next wave in ${r.left}`, 1600);
       ui.rest.innerHTML = `<p class="gx-fire__ask"><span class="gx-fire__say${r.note ? " is-note" : ""}">${esc(r.note || (r.chosen ? "You have a card" : "Type a word to take it"))}</span> <span class="gx-fire__in">Next wave in ${r.left}</span></p><ul class="gx-fire__cards">${r.cards.map((c) => {
         const n = c.on ? s.cardAt : c.mine || c.spent ? c.word.length : 0, who = c.takers.length ? c.takers : c.begun;
-        const said = c.takers.length ? `Taken by ${c.takers.map((x) => x.name).join(", ")}.` : `${c.fire ? "For the fire: one of you takes it, for all." : "For the hands: each of you may take it."}${c.begun.length ? ` ${c.begun.map((x) => x.name).join(", ")} ${c.begun.length > 1 ? "are" : "is"} typing it.` : ""}`;
+        const said = c.takers.length ? `Taken by ${c.takers.map((x) => x.name).join(", ")}.` : `${c.fire ? "For all: one of you takes it." : "For you: each may take it."}${c.begun.length ? ` ${c.begun.map((x) => x.name).join(", ")} ${c.begun.length > 1 ? "are" : "is"} typing it.` : ""}`;
         return `<li class="gx-fire__card${c.on || c.mine ? " is-on" : ""}${c.spent ? " is-spent" : ""}"><span class="gx-fire__cardtop"><span class="gx-fire__cardname"><span class="gx-fire__done">${c.word.slice(0, n)}</span>${c.word.slice(n)}</span><span class="gx-fire__for" aria-hidden="true">${(who.length ? who.map((x) => `${x.mark}<span class="gx-fire__byname">${esc(x.name)}</span>`) : [`<span class="gx-fire__byname">${c.fire ? "For all" : "For you"}</span>`]).map((x, i) => `<span class="gx-fire__by${c.takers.length ? "" : c.begun.length ? " is-begun" : ""}">${i ? "" : c.fire ? FLAME : HAND}${x}</span>`).join("")}</span><span class="visually-hidden">${esc(said)}</span></span><span class="gx-fire__does">${esc(c.does)}</span></li>`;
       }).join("")}</ul>`;
       paintLine();
@@ -367,7 +367,7 @@ export default {
       const c = s.target, card = s.phase === "rest" ? s.card : null;
       const text = card || (s.flareAt ? "flare" : c ? c.text : ""), at = card ? s.cardAt : s.flareAt || (c ? c.done : 0);
       typedEl.innerHTML = text ? `<span class="gx-typed__text">${esc([...text].slice(0, at).join(""))}</span><span class="gx-typed__cursor"></span><span class="gx-fire__left">${esc([...text].slice(at).join(""))}</span>`
-        : `<span class="gx-typed__cursor"></span><span class="gx-typed__hint">${s.phase === "rest" ? (s.rest && s.rest.chosen ? "The next wave is coming" : "Type a card's word") : "Type a word you see"}</span>`;
+        : `<span class="gx-typed__cursor"></span><span class="gx-typed__hint">${s.phase === "rest" ? (s.rest && s.rest.chosen ? "Wait for the wave" : "Type a card's word") : "Type a word you see"}</span>`;
       line.toggleAttribute("data-bad", s.slipped);
     }
     function paintHud() {
