@@ -168,6 +168,8 @@ if (document.querySelector('meta[name="gt-api"]')) {
      signed in, by the session cache; signed out, nothing is loaded. */
   if (document.documentElement.hasAttribute("data-signed-in")) {
     import("./social/notice-dot.js").then((m) => m.bootNoticeDot()).catch(() => {});
+    /* An ask to race, as one line on the page you are on (social/ask-line.js). */
+    import("./social/ask-line.js").then((m) => m.bootAskLine()).catch(() => {});
     /* The friends feed (release 39): a personal best, a book finished or
        an achievement earned here goes to friends only while sharing is
        on (social/feed-share.js). */
