@@ -1024,6 +1024,30 @@ const LOOK = {
         },
       },
     },
+    /* The page the mark opens (src/_data/frontPage.js). Marked `front`: in
+       a build only with that switch on (scripts/lib/help-switch.mjs). */
+    {
+      id: "front-page",
+      title: null,
+      sub: null,
+      footnote: null,
+      guide: "look-settings",
+      front: true,
+      controls: {
+        "pref-frontPage": {
+          label: "Front page",
+          hint: null,
+          guide: "look-settings",
+          oldNames: [],
+          front: true,
+          choices: [
+            { value: "test", label: "Test" },
+            { value: "today", label: "Today" },
+            { value: "welcome", label: "Welcome" },
+          ],
+        },
+      },
+    },
     {
       id: "own-theme",
       title: "Your own theme",

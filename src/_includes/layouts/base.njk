@@ -141,6 +141,9 @@ if (t !== "light" && t !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t)) documen
 }catch(e){}})();
 </script>
 
+{%- if frontPage.on %}
+{% include "partials/front/head.njk" %}
+{% endif %}
 {# Pointer or keyboard, for the focus ring (partials/base.css). A page
    starts as the last one left off, and a new visit as a pointer's: Tab, an
    arrow, Home, End or a page key makes it the keyboard's, and a press of a
@@ -626,7 +629,7 @@ addEventListener("pageswap",function(e){var t=e.viewTransition;if(!t)return;q(t)
 <script>window.__cssVersion="{{ cssVersion }}";</script>
 <script type="module" src="/assets/js/main.js?v={{ cssVersion }}"></script>
 <script type="module" src="/assets/js/tooltips.js?v={{ cssVersion }}"></script>
-<script type="module" src="/assets/js/brand-flair.js?v={{ cssVersion }}"></script>{% if giftOn %}<script type="module" src="/assets/support/support.js?v={{ cssVersion }}" defer></script>{% endif %}
+<script type="module" src="/assets/js/brand-flair.js?v={{ cssVersion }}"></script>{% if frontPage.on %}{% include "partials/front/keep.njk" %}{% endif %}{% if giftOn %}<script type="module" src="/assets/support/support.js?v={{ cssVersion }}" defer></script>{% endif %}
 
 {# Links are prefetched on hover and touch by prefetch.js, which main.js
    imports. instant.page did the same from its own server until 31

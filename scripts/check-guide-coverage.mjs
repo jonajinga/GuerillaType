@@ -48,7 +48,7 @@ import { join, resolve, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { spawnSync } from "node:child_process";
 import { parse } from "./lib/command-index.mjs";
-import { helpOn, coachAskOn, QUARTERS_SHOWN } from "./lib/help-switch.mjs";
+import { helpOn, coachAskOn, QUARTERS_SHOWN, FRONT_ON } from "./lib/help-switch.mjs";
 
 /* The last release of the plan turns this to false: from then on a key no
    article claims fails the gate (plans/guide-wiki.md, 4.2). */
@@ -99,6 +99,8 @@ async function collect() {
     /* Ask the guide's switch (marked help) only while the guide is shown (src/_data/site.js, help). */
     const helpOnly = !!(cat.help || g.help || c.help);
     const coachOnly = !!(cat.coachAsk || g.coachAsk || c.coachAsk);   // Ask the coach's switch (site.coach.ask)
+    const frontOnly = !!(g.front || c.front);   // the Front page setting (src/_data/frontPage.js)
+    if (frontOnly && !FRONT_ON) { putAway.add(`setting:${id}`); continue; }
     if ((!only || ACCOUNTS) && (!helpOnly || helpOn(ACCOUNTS)) && (!coachOnly || coachAskOn(ACCOUNTS))) put(`setting:${id}`, "settings-copy.js");
     else if ((helpOnly && !helpOn(true)) || (coachOnly && !coachAskOn(true))) putAway.add(`setting:${id}`);
   }

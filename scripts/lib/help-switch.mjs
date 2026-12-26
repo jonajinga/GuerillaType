@@ -9,6 +9,7 @@
    <meta name="gt-help" content="on"> in every page's head when the guide
    is in it (layouts/base.njk). */
 import site from "../../src/_data/site.js";
+import frontPage from "../../src/_data/frontPage.js";
 import { ROOMS_ON } from "./rooms-switch.mjs";
 
 export const HELP_SHOWN = !!(site.help && site.help.shown);
@@ -30,8 +31,14 @@ export const QUARTERS_SHOWN = !!(site.quarters && site.quarters.shown);
 export const quartersOn = () => QUARTERS_SHOWN;
 export const quartersInBuilt = metaOn("gt-quarters");
 
+/* The Front page setting's switch (src/_data/frontPage.js), in both
+   builds: <meta name="gt-front" content="on">. GT_FRONT=1 builds with it on. */
+export const FRONT_ON = !!frontPage.on;
+export const frontInBuilt = metaOn("gt-front");
+
 /* A guide article, a group or a control of Settings marked `help` is in
    this build only when the guide is; one marked `coachAsk` only when
    Ask the coach is; one marked `quarters` only when Your room is;
+   one marked `front` only when the Front page setting is;
    one marked `rooms` only when friends can play together (rooms-switch.mjs). */
-export const helpShows = (x, accounts) => !x || ((!x.help || helpOn(accounts)) && (!x.coachAsk || coachAskOn(accounts)) && (!x.quarters || QUARTERS_SHOWN) && (!x.rooms || ROOMS_ON));
+export const helpShows = (x, accounts) => !x || ((!x.help || helpOn(accounts)) && (!x.coachAsk || coachAskOn(accounts)) && (!x.quarters || QUARTERS_SHOWN) && (!x.front || FRONT_ON) && (!x.rooms || ROOMS_ON));

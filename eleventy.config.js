@@ -61,6 +61,7 @@ import { articleBody as guideArticleBody } from "./scripts/lib/guide/article.mjs
 import { llmsText } from "./lib/llms.js";
 import { guideStructuredData } from "./scripts/lib/guide/structured.mjs";
 import guideWikiData from "./src/_data/guideWiki.js";
+import frontPage from "./src/_data/frontPage.js";
 const themesCss = themesData.themesCss;
 
 /* OneDrive + Eleventy race-condition guard. On Windows with this
@@ -1409,6 +1410,9 @@ export default async function (eleventyConfig) {
         }
       }
     }
+    /* The front page's own script goes out only with its switch on
+       (src/_data/frontPage.js). */
+    if (!frontPage.on) fs.rmSync(path.resolve("_site/assets/js/front"), { recursive: true, force: true });
     // Versioner runs INSIDE the eleventy.after hook so it executes
     // no matter how the build is invoked (npm run build, npx
     // @11ty/eleventy directly, or whatever Cloudflare Pages decides

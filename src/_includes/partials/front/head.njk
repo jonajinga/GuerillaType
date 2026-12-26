@@ -1,0 +1,36 @@
+{#- Which front page this browser has (src/_data/frontPage.js; plans/
+    home-page.md, section 5), before anything is painted:
+    html[data-front] is "test", "today", or "welcome".
+
+    tt:front is the answer kept by assets/js/front/front.js whenever a run
+    is recorded, a setting changes, or an account's profile arrives, so the
+    profiles, which can be hundreds of kilobytes, are not parsed here. It
+    counts only for the profile that is open (its `p`). Without it, the
+    profiles are searched as text for a run, which finds the first at once:
+    a browser with a run has the test, and one with none, or with nothing
+    stored, has the welcome.
+
+    The test is the answer whenever nothing can be read: a storage that is
+    shut, or profiles that are damaged. It is the front page as it always
+    was, it is whole for a newcomer too, and a person who came back to type
+    must never be shown the welcome by mistake.
+
+    A child's place has no front page of its own choosing: the script
+    leaves it alone, and the mark and `/` stay as they are there. -#}
+<meta name="gt-front" content="on">
+<script>{% minscript %}
+(function () {
+  var r = document.documentElement, f = "test";
+  if (r.hasAttribute("data-child")) return;
+  try {
+    var s = localStorage, id = s.getItem("tt:active-profile"), m = null, p;
+    try { m = JSON.parse(s.getItem("tt:front") || "null"); } catch (e) {}
+    if (m && m.v === 1 && id && m.p === id && /^(test|today|welcome)$/.test(m.f)) { f = m.f; window.__gtFront = m; }
+    else {
+      p = s.getItem("tt:profiles");
+      if (!p || p === "[]" || (p.charAt(0) === "[" && p.slice(-1) === "]" && !/"sessions":(\[\{|[1-9])/.test(p))) f = "welcome";
+    }
+  } catch (e) {}
+  r.setAttribute("data-front", f);
+})();
+{% endminscript %}</script>

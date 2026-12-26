@@ -58,6 +58,15 @@
   {#- Ask the guide's button (plans/live-help.md, L1): in a build with the
       account service only, which answers its questions. On. Only while
       the guide is shown (site.help.on; put away on December 15, 2026). -#}
+  {%- if frontPage.on %}
+  {#- Front page (src/_data/frontPage.js). A child's place has no such
+      choice. Until one is made, the row shows the page this person has
+      (assets/js/front/front.js, setting). -#}
+  {{ row.group("front-page", { row: "data-not-for-a-child" }) }}
+    {{ row.select("pref-frontPage", { selected: "test" }) }}
+  {{ row.endgroup("front-page") }}
+  {%- endif %}
+
   {%- if site.help.on %}
   {{ row.group("help-button") }}
     {{ row.toggle("pref-helpButton", { checked: true }) }}

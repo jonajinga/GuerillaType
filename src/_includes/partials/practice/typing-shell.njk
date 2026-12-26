@@ -826,6 +826,9 @@
     el.style.setProperty("--goal-share",String(Math.min(1,done/a)));if(met)el.setAttribute("data-met","");el.hidden=false;
   }catch(e){}})();
   {% endminscript %}</script>
+  {%- if page.url == "/" and frontPage.on %}
+{% include "partials/front/resume.njk" %}
+  {%- endif %}
   {%- if page.url == "/" %}
   {# New here? (the owner, December 15, 2026: "combine the take a tour and
      what is gorilla type buttons into one single button. Give them a
@@ -853,7 +856,7 @@
   <script>{% minscript %}
   (function(){try{
     var e=document.getElementById("tt-welcome"),t=localStorage.getItem("tt:tour")||"",g=function(k){return localStorage.getItem(k)==="no";};
-    if(g("tt:welcome")||(g("tt:tour-offer")&&g("tt:about-link"))||/"on":true/.test(t))return;
+    if(g("tt:welcome")||(g("tt:tour-offer")&&g("tt:about-link"))||/"on":true/.test(t){% if frontPage.on %}||!document.getElementById("front-resume").hidden{% endif %})return;
     e.hidden=false;
     e.querySelector("[data-welcome-x]").addEventListener("click",function(){try{localStorage.setItem("tt:welcome","no")}catch(x){}e.hidden=true;var i=document.getElementById("tt-input");if(i)try{i.focus({preventScroll:true})}catch(x){}});
   }catch(x){}})();

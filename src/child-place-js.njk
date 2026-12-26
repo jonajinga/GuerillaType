@@ -100,9 +100,9 @@
     "/data/quotes.json": function (d) { return d.filter(function (q) { return quotes[q.id]; }); },
     "/data/quotes-list.json": function (d) { d.rows = d.rows.filter(function (r) { return quotes[r[0]]; }); return d; },
     /* Settings a child's place has not are not found there. */
-    "/data/settings.json": function (d) { d.find = d.find.filter(function (r) { return open("/settings/" + r.group + "/"); }); return d; },
+    "/data/settings.json": function (d) { d.find = d.find.filter(function (r) { return{% if frontPage.on %} r.id !== "pref-frontPage" &&{% endif %} open("/settings/" + r.group + "/"); }); return d; },
     /* No switch to type out of Wikipedia, and none of a page turned away. */
-    "/data/commands.json": function (d) { d.rows = d.rows.filter(function (r) { return r.mod !== "wiki" && open(r.page || "/"); }); return d; },
+    "/data/commands.json": function (d) { d.rows = d.rows.filter(function (r) { return r.mod !== "wiki" &&{% if frontPage.on %} r.id !== "pref-frontPage" &&{% endif %} open(r.page || "/"); }); return d; },
     "/data/quotes-passages.json": function (d) { return some(d, quotes); },
   };
   var FAMILIES = [

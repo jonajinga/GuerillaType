@@ -1,0 +1,63 @@
+{#- Keeps tt:front true (partials/front/head.njk reads it; assets/js/
+    front/front.js works it out). The module is asked for only when there
+    is something for it to do: the profiles were saved, the copy is missing
+    or from an older build, or this page has the setting.
+
+    On a page that is typed on (data-typing-page) it waits until a key or a
+    press has been answered, and then until three seconds have passed with
+    neither and no run is going, so it never stands before a key. A page left before that puts a note in the copy (no `n`), and drops the
+    resume line where it may no longer be true; the next page sees to it.
+    The setting itself is kept at once (__gtFrontPage, called by
+    util/pref-write.js). -#}
+<script>{% minscript %}
+(function () {
+  var d = document, r = d.documentElement, K = "tt:front", typed = r.hasAttribute("data-typing-page"), open = !typed, due = false, was = false, sync = false, last = 0, t = 0, mod = null;
+  if (r.hasAttribute("data-child")) return;
+  var get = function () { try { return JSON.parse(localStorage.getItem(K) || "null"); } catch (e) { return null; } };
+  var load = function () { return mod || (mod = import("/assets/js/front/front.js?v={{ cssVersion }}")); };
+  var soon = function (ms) { clearTimeout(t); t = setTimeout(function () { (window.requestIdleCallback || setTimeout)(go); }, ms); };
+  var go = function () {
+    if (!due || !open || d.body.hasAttribute("data-running")) return;
+    var wait = typed ? last + 3000 - Date.now() : 0;
+    if (wait > 0) return soon(wait);
+    due = sync = false;
+    load().then(function (m) { return m.keep(); }).catch(function () { mod = null; });
+  };
+  var ask = function () { was = due; due = true; soon(700); };
+  var touched = function () { last = Date.now(); open = true; };
+  addEventListener("keydown", touched, true);
+  addEventListener("pointerdown", touched, true);
+  ["gt:profiles-saved", "gt:run-recorded", "gt:sync-profile-switched"].forEach(function (n) { addEventListener(n, ask); });
+  addEventListener("gt:synced", function (e) { if (e.detail && e.detail.changed) { sync = true; ask(); } });
+  addEventListener("pagehide", function () {
+    var m = due && get();
+    if (!m) return;
+    delete m.n;
+    if (sync || !typed || /[?&](lesson|book)=/.test(location.search)) m.r = null;
+    try { localStorage.setItem(K, JSON.stringify(m)); } catch (e) {}
+  });
+  /* A page the browser kept whole and shows again. */
+  addEventListener("pageshow", function (e) {
+    if (!e.persisted) return;
+    var m = get();
+    if (m && window.__gtMark && m.p === localStorage.getItem("tt:active-profile")) window.__gtMark(m.f);
+    if (due) ask();
+  });
+  window.__gtFrontPage = function (f) {
+    try {
+      var m = get() || {}, id = localStorage.getItem("tt:active-profile");
+      if (m.p !== id) m = { r: null };
+      m.v = 1; m.p = id; m.f = f;
+      localStorage.setItem(K, JSON.stringify(m));
+    } catch (e) {}
+    if (window.__gtMark) window.__gtMark(f);
+    /* The save that brought this changed nothing else. */
+    due = was;
+  };
+  try {
+    var m = get();
+    if (localStorage.getItem("tt:profiles") && !(m && m.n && m.b === "{{ cssVersion }}" && m.p === localStorage.getItem("tt:active-profile"))) ask();
+  } catch (e) {}
+  if (d.getElementById("pref-frontPage")) load().then(function (m) { m.setting(); }).catch(function () { mod = null; });
+})();
+{% endminscript %}</script>

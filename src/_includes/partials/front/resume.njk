@@ -1,0 +1,42 @@
+{#- The one line for a person who came back (src/_data/frontPage.js;
+    plans/home-page.md, section 5): their next lesson, or the book they
+    left, by its name, whichever they did last. It says it as the Library's
+    menu page and the lessons page do: "Continue" and the book, "Next
+    lesson" and the lesson; and a book opens its own page, as Continue does
+    there.
+
+    It stands under the text, in room the page already has: at 390 px the
+    test bar is in the header's row, which has no room for a name, and a
+    line above the text would push the words down. It takes the place of
+    New here? (the script after it), which is not a question for somebody
+    with a lesson passed or a book begun.
+
+    Drawn as the page is parsed, before the first paint, from the copy
+    assets/js/front/front.js keeps (tt:front), so nothing moves and nothing
+    is asked for. With nothing to go back to there is no line, and none on
+    a test an address names. It has no fill at rest, as in a story's bar:
+    the page asks for the typing and nothing else. Out of sight while a test runs, as the daily
+    goal is, and gone while the results card is up, which has its own. -#}
+<style>
+.front-resume{display:flex;justify-content:center;margin:var(--space-3) auto 0;max-width:100%}
+.front-resume[hidden],html[data-results-up] .front-resume,.practice-page[data-reading] > .front-resume{display:none}
+.front-resume .btn--quiet{background:transparent;border-color:transparent;box-shadow:none}
+.front-resume .btn{min-width:0;max-width:100%;white-space:normal;text-align:left;line-height:1.3}
+.front-resume .btn>span:not(.front-resume__title){flex:none}
+.front-resume .icon{flex:none;width:1.25rem;height:1.25rem}
+.front-resume__kicker{flex:none;color:var(--fg-2);font-weight:var(--fw-regular,400)}
+.front-resume__title{min-width:0;overflow-wrap:anywhere}
+.front-resume:not([data-kind="book"]) .front-resume__book,.front-resume:not([data-kind="lesson"]) .front-resume__lesson{display:none}
+.tt-stage[data-state="running"] ~ .front-resume{visibility:hidden}
+</style>
+<p class="front-resume" id="front-resume" hidden><a class="btn btn--quiet" href="/"><span class="front-resume__book">{% inlineSvg "book-open" %}</span><span class="front-resume__lesson">{% inlineSvg "lessons" %}</span><span class="front-resume__kicker front-resume__book">Continue</span><span class="front-resume__kicker front-resume__lesson">Next lesson</span> <span class="front-resume__title"></span></a></p>
+<script>{% minscript %}
+(function () { try {
+  var m = window.__gtFront, x = m && m.r, e = document.getElementById("front-resume"), a = e.firstChild;
+  if (!x || location.search || typeof x.t !== "string" || !x.t || !(x.k === "book" ? /^\/library\/[^\/?#]+\/$/ : /^\/practice\/\?lesson=\d+$/).test(x.h)) return;
+  a.setAttribute("href", x.h);
+  a.querySelector(".front-resume__title").textContent = x.t;
+  e.setAttribute("data-kind", x.k === "book" ? "book" : "lesson");
+  e.hidden = false;
+} catch (e) {} })();
+{% endminscript %}</script>

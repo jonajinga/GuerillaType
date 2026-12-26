@@ -31,7 +31,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, resolve, join } from "node:path";
 import { pageSource, pageFiles } from "./lib/page-source.mjs";
 import { settingsIndex, parse } from "./lib/command-index.mjs";
-import { helpInBuilt, coachAskInBuilt } from "./lib/help-switch.mjs";
+import { helpInBuilt, coachAskInBuilt, frontInBuilt } from "./lib/help-switch.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = resolve(process.env.SITE || join(ROOT, "_site"));
@@ -153,18 +153,20 @@ if (!existsSync(built)) {
   const helpShown = helpInBuilt(readFileSync(built, "utf8"));
   /* And one marked `coachAsk` only while Ask the coach is asked for (site.coach.ask; <meta name="gt-coach-ask">). */
   const coachShown = coachAskInBuilt(readFileSync(built, "utf8"));
+  /* And one marked `front` only with the Front page setting on (src/_data/frontPage.js; <meta name="gt-front">). */
+  const frontShown = frontInBuilt(readFileSync(built, "utf8"));
   /* Count my visits is on the page only when the build counts something:
      Umami (its tracker is on the page) or, with accounts, the site totals. */
   const counts = accounts || /id="?gt-umami/.test(readFileSync(built, "utf8"));
-  const due = ids.filter((id) => (counts || id !== "pref-countVisits") && (accounts || !controls[id].accountsOnly) && (helpShown || !controls[id].help) && (coachShown || !controls[id].coachAsk));
-  const hiddenHelp = ids.filter((id) => ((!helpShown && controls[id].help) || (!coachShown && controls[id].coachAsk)) && here.has(id));
-  chk(hiddenHelp.length === 0, "an entry marked help or coachAsk is not on the page while its feature is put away", few(hiddenHelp));
+  const due = ids.filter((id) => (counts || id !== "pref-countVisits") && (accounts || !controls[id].accountsOnly) && (helpShown || !controls[id].help) && (coachShown || !controls[id].coachAsk) && (frontShown || !controls[id].front));
+  const hiddenHelp = ids.filter((id) => ((!helpShown && controls[id].help) || (!coachShown && controls[id].coachAsk) || (!frontShown && controls[id].front)) && here.has(id));
+  chk(hiddenHelp.length === 0, "an entry marked help, coachAsk, or front is not on the page while its feature is put away", few(hiddenHelp));
   const gone = due.filter((id) => !here.has(id));
   chk(gone.length === 0, `every entry's control is on the page (${due.length})`, few(gone));
   const early = accounts ? [] : ids.filter((id) => controls[id].accountsOnly && here.has(id));
   chk(early.length === 0, "an entry marked accountsOnly is on the page only with accounts on", few(early));
   const cats = categories.filter((c) => (accounts || !c.accountsOnly) && (helpShown || !c.help));
-  const lost = [...cats.map((c) => c.id), ...cats.flatMap((c) => c.groups.filter((g) => (accounts || !g.accountsOnly) && (helpShown || !g.help)).map((g) => g.id))].filter((id) => !here.has(id));
+  const lost = [...cats.map((c) => c.id), ...cats.flatMap((c) => c.groups.filter((g) => (accounts || !g.accountsOnly) && (helpShown || !g.help) && (frontShown || !g.front)).map((g) => g.id))].filter((id) => !here.has(id));
   chk(lost.length === 0, "every category and group is on the page", few(lost));
 
   /* The page as the command line reads it: each setting's name and

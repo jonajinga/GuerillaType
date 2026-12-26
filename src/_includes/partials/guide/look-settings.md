@@ -35,6 +35,14 @@ Dimming, Blur, Brightness, Saturation, Opacity, and Fit stand under **How the pi
 
 The picture is left off when you print, and when your system uses a high contrast mode.
 
+{% if frontPage.on %}
+### The front page
+
+| Setting | What it does | Choices |
+|---|---|---|
+| **[Front page](/settings/look/#pref-frontPage)** | The page the GuerillaType mark opens, at the top left of every page. | Test; Today; Welcome. Starts at Welcome, and at Test once you have finished a run. |
+{% endif %}
+
 {% if site.help.on %}
 ### The help button
 

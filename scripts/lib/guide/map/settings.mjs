@@ -89,6 +89,7 @@ export default {
         slug: "look-settings", title: "Look",
         summary: "Every row of Look: the theme, the picture behind the page, and the help button, each with where it is told in full.",
         asks: ["look settings", "change the colors of the site", "dark mode", "background picture settings", "random theme", "dim the background", "picture behind the page"],
+        covers: ["setting:pref-frontPage"],
         also: ["themes", "your-own-theme", "background-pictures", "ask-the-guide"],
         open: [{ label: "Open Settings, Look", href: "/settings/look/" }],
       },

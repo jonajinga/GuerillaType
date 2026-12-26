@@ -12,7 +12,7 @@ Each row of the list at [Settings](/settings/) opens one group's page. The rows 
 | **[{{ settingsCopy.title(g.id) | safe }}]({{ g.href }})** | {{ g.description }} | [{{ settingsCopy.title(g.id) | safe }} in the guide](/guide/{{ g.id }}-settings/) |
 {%- endfor %}
 
-{% set groupRows = [] %}{% for g in settingsGroups.groups %}{% set ids = [] %}{% for c in settingsCopy.categories %}{% if c.newGroup == g.id %}{% for grp in c.groups %}{% for cid, ctl in grp.controls %}{% if (site.accounts.enabled or not ctl.accountsOnly) and not (cid in ["pref-hideUI", "pref-hideToolbar", "pref-stopOnError", "set-freedom"]) %}{% set ids = (ids.push(cid), ids) %}{% endif %}{% endfor %}{% endfor %}{% endif %}{% endfor %}{% set groupRows = (groupRows.push([settingsCopy.title(g.id), ids.length]), groupRows) %}{% endfor %}
+{% set groupRows = [] %}{% for g in settingsGroups.groups %}{% set ids = [] %}{% for c in settingsCopy.categories %}{% if c.newGroup == g.id %}{% for grp in c.groups %}{% for cid, ctl in grp.controls %}{% if (site.accounts.enabled or not ctl.accountsOnly) and (frontPage.on or not ctl.front) and not (cid in ["pref-hideUI", "pref-hideToolbar", "pref-stopOnError", "set-freedom"]) %}{% set ids = (ids.push(cid), ids) %}{% endif %}{% endfor %}{% endfor %}{% endif %}{% endfor %}{% set groupRows = (groupRows.push([settingsCopy.title(g.id), ids.length]), groupRows) %}{% endfor %}
 {% guideChart "Settings in each group", groupRows, "settings", "Group" %}
 
 The chart counts switches, lists and fields. A button, such as Export JSON, is not counted.

@@ -43,6 +43,9 @@ export function writePreference(key, value, { quiet = false } = {}) {
   });
   /* The copy of the speed unit the first paint reads (util/speed-unit.js). */
   if (key === "speedUnit" && saved) rememberUnit(value);
+  /* The page the mark opens: the copy the head reads (tt:front), and the
+     mark now, in a build that has the setting (partials/front/keep.njk). */
+  if (key === "frontPage" && saved && window.__gtFrontPage) window.__gtFrontPage(value);
   /* Recent searches (search.js, release S2): turned off, the list kept in
      this browser goes at that moment. */
   if (key === "recentSearches" && saved && value === false) {

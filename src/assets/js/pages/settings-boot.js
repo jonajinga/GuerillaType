@@ -478,7 +478,9 @@ export async function mountSettings({ signal } = {}) {
        the background picture's fit, and the command line's list. */
     "minBurstMode", "liveBurst", "tapeBy", "backgroundFit", "commandList",
     /* How the replay colors speed: each letter or each word (polish S2). */
-    "replayColors"];
+    "replayColors",
+    /* The page the mark opens, in a build that has it (src/_data/frontPage.js). */
+    "frontPage"];
   /* Lists whose values are numbers, saved as numbers: the timer and live
      numbers' strength, and the background picture's brightness,
      saturation and opacity, in percent. 100 when not chosen. */

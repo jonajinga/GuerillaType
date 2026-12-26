@@ -7,11 +7,12 @@
    ... {% endif %}, or {% if not site.accounts.enabled %}) is taken in the
    form this build shows. So is one only the build with Ask the guide
    shows ({% if site.help.on %}, or {% if not site.help.on %}; the
-   same for Your room ({% if site.quarters.on %}); the
+   same for Your room ({% if site.quarters.on %}) and for the Front page
+   setting ({% if frontPage.on %}, src/_data/frontPage.js); the
    switch in src/_data/site.js). Every other tag is taken out, and other
    {% if %} blocks are kept whole. */
 
-import { helpOn, QUARTERS_SHOWN } from "../help-switch.mjs";
+import { helpOn, QUARTERS_SHOWN, FRONT_ON } from "../help-switch.mjs";
 
 export const accountsOn = () => process.env.GT_ACCOUNTS === "1";
 
@@ -41,6 +42,7 @@ export function forThisBuild(md, accounts = accountsOn(), exact = false) {
       else if (/^not\s+site\.help\.on$/.test(c)) stack.push({ on: !helpOn(accounts) });
       else if (/^site\.quarters\.on$/.test(c)) stack.push({ on: QUARTERS_SHOWN });   // site.quarters.shown, put away on December 20, 2026
       else if (/^not\s+site\.quarters\.on$/.test(c)) stack.push({ on: !QUARTERS_SHOWN });
+      else if (/^frontPage\.on$/.test(c)) stack.push({ on: FRONT_ON });   // src/_data/frontPage.js
       else stack.push(null);
     } else if (kw === "else") {
       const f = stack[stack.length - 1];

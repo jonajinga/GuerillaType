@@ -121,6 +121,7 @@
           aria-label, so a screen reader hears the link as before. -#}
       <span class="site-brand__words"><span class="site-brand__name">{{ site.title }}</span><span class="site-brand__line" aria-hidden="true">Power to the typists</span></span>
     </a>
+    {%- if frontPage.on %}{% include "partials/front/mark.njk" %}{% endif %}
 
     {#- On a phone the typing test's controls sit here, in the header's own
         row (the owner's request of 1 November 2026: save the room a bar of

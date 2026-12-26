@@ -1,0 +1,10 @@
+{#- The mark opens the front page this browser has (partials/front/
+    head.njk), from the first paint. With scripts off, and in a child's
+    place, it is the plain link to `/`. __gtMark is asked again by
+    assets/js/front/front.js when the answer changes. -#}
+<script>{% minscript %}
+(function () {
+  var a = document.currentScript.previousElementSibling;
+  (window.__gtMark = function (f) { a.setAttribute("href", f === "today" || f === "welcome" ? "/" + f + "/" : "/"); })(document.documentElement.getAttribute("data-front"));
+})();
+{% endminscript %}</script>
