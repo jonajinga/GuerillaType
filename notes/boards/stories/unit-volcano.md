@@ -18,7 +18,7 @@ A child may live near a volcano, or have felt an earthquake. So the unit tells h
 | Thing | Figure |
 | --- | --- |
 | the gecko's cone | 40, 60, 100, and 300 meters, always at 32 degrees |
-| the three kinds, at one scale | a shield 160 by 10 kilometers, a composite volcano 16 by 4.3, a cinder cone 1 by 0.3 |
+| the three kinds, at one scale | a shield 160 by 10 kilometers, a composite volcano 16 by 4.3, a cinder cone 1 by 0.3, and again under a glass, 60 times larger |
 | the fault | 60 degrees, and 50 along it |
 | the block | the spring is drawn out by 60, and the block jumps 50, which is five teeth |
 | the dots | sixty, of which 57 lie on the edges of the plates: 95 in 100 |

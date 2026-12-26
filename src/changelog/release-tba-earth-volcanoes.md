@@ -1,7 +1,7 @@
 ---
 release: tba-earth-volcanoes
 date: 2026-12-26
-order: 9904
+order: 9905
 title: "A gecko, a small cone, and a block on a spring"
 labels: [lessons]
 ---

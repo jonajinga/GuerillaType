@@ -6,6 +6,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - The third unit of The Earth, Volcanoes and earthquakes, for age 11 and up (art/stories/volcano.mjs, art/subjects/earth-volcanoes.mjs). Twelve lines, six terms, and six questions, from ten pages of three public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-volcano.md). The cone keeps to 32 degrees at each of its four heights, the three kinds of volcano stand at one scale, and of the sixty dots on the ball 57 lie on the edges of the plates. It takes its ball, and two of its views, from Inside the Earth.
 
+## Release tba-subjects-row: Subjects, two to a row (2026-12-26)
+
+- The page of subjects (/courses/) grew with every subject. From 1024 pixels up, two folded cards now share a row, in the order they are read, and an open one spans both columns with its units under it (src/courses.njk, partials/pages/course.css). The markup's order, and so the Tab key's and a screen reader's, is as it was. A phone and a tablet held upright keep one card to a row.
+- An open card that stood on the right leaves the place beside the one before it empty. Filling it would put a later subject before an earlier one on the page and not for a screen reader.
+- With seven cards the page is 2 screens tall at 1440, from 2.5, and its ceilings go down to what was measured (plans/quiet.md).
+
 ## Release tba-earth-inside: an anteater cuts an Earth of clay (2026-12-26)
 
 - The second unit of The Earth, Inside the Earth, for age 11 and up (art/stories/inside.mjs, art/subjects/earth-inside.mjs). Twelve lines, six terms, and six questions, from eleven pages of three public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-inside.md). The layers of the ball are to scale. The coasts and the edges of the plates are points in degrees, put on the ball as it is seen from above 10 south and 20 west, and South America closes on Africa by one turn.

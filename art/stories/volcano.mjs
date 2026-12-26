@@ -6,7 +6,7 @@
 
    The ball, its coasts, the edges of the plates, and two of the views from the side are those of Inside the Earth, and
    come from its file. Of the sixty dots on the ball 57 lie on the edges, which is 95 in 100. The three kinds of volcano
-   stand on one line at one scale, 3.2 to the kilometer, and the cinder cone is a dot there, as it should be.
+   stand on one line at one scale, 3.2 to the kilometer, and the cinder cone is a dot there with a glass over it.
 
    The state, on the root:
      data-view    plain, deep, where, hot, comp, shield, three, flow, fault, bench, pen, dots
@@ -97,8 +97,12 @@ ${rect("rock", -1500, CB, 4200, 1200)}${rect("grassd", -1500, CB - 2, 4200, 8)}$
 const SHY = 400, DOME = (h, w) => `M${630 - w} ${SHY + 2}C${630 - w * 0.6} ${r1(SHY - h * 0.52)} ${630 - w * 0.24} ${SHY - h} 630 ${SHY - h}S${630 + w * 0.6} ${r1(SHY - h * 0.52)} ${630 + w} ${SHY + 2}Z`;
 const SHIELD = k("vo-shield", `${FULL("sky")}${rect("skyl", -1500, 170, 4200, 300)}${[[-90, 110, 1.5], [380, 90, 1.1], [860, 130, 1.4], [1120, 80, 1.2]].map(([x, y, s]) => g(`translate(${x} ${y}) scale(${s})`, `${o("steam", 0, 0, 16)}${o("steam", 22, -8, 20)}${o("steam", 46, 0, 15)}${rect("steam", -6, 0, 58, 15, 7)}`)).join("")}${PUFF(626, SHY - 58, 0.7)}${[64, 56, 48, 40, 31, 22, 12].map((h, i) => p(i % 2 ? "basl" : "bas", DOME(h, 640 - i * 34))).join("")}${l("mag", 5, `M640 ${SHY - 63}C700 ${SHY - 62} 760 ${SHY - 50} 830 ${SHY - 38}`)}${l("magl", 2, `M650 ${SHY - 63}C700 ${SHY - 62} 760 ${SHY - 50} 810 ${SHY - 42}`)}${rect("rock", -1500, SHY, 4200, 1200)}${rect("grassd", -1500, SHY - 2, 4200, 8)}${p("mag", `M624 540V${SHY - 62}H636V540Z`)}${el("magd", 630, 548, 120, 26)}${el("mag", 630, 548, 114, 21)}${l("rockl", 4, list(20, (i) => `M${20 + ((i * 211) % 1230)} ${430 + ((i * 67) % 180)}l18 3`), ' opacity=".7"')}`);
 /* 3.2 to the kilometer: 160 by 10.2, 16 by 4.3, and 1 by 0.3. */
-const KM = 3.2, BASE = 330;
-const THREE = k("vo-three", `${FULL("page")}${p("basl", `M324 ${BASE}C400 ${BASE - 17} 500 ${BASE - 32.6} 580 ${BASE - 32.6}S760 ${BASE - 17} 836 ${BASE}Z`)}${p("rockl", `M848 ${BASE}C860 ${BASE - 3} 868 ${BASE - 8} 872 ${BASE - 13.8}H875C879 ${BASE - 8} 887 ${BASE - 3} 899 ${BASE}Z`)}${p("ink", `M918.4 ${BASE}L919.6 ${BASE - 1.2}H920.4L921.6 ${BASE}Z`)}${l("ink", 3, `M322 ${BASE}H936`)}<circle cx="920" cy="${BASE - 1}" r="13" fill="none" stroke="${v("ink")}" stroke-width="3.4"/>${l("ink", 4, `M324 ${BASE + 96}H836M324 ${BASE + 86}V${BASE + 106}M836 ${BASE + 86}V${BASE + 106}`)}`);
+const KM = 3.2, BASE = 440, GX = 776, GY = 168, GRAD = 128;
+/* The three stand on one line under one sky. The glass shows the cinder cone 60 times larger, and the ring is where it stands. */
+const THREE = k("vo-three", `${FULL("sky")}${rect("skyl", -1500, 210, 4200, 260)}${rect("grass", -1500, BASE, 4200, 1200)}${rect("grassd", -1500, BASE, 4200, 5)}${p("bas", `M324 ${BASE}C400 ${BASE - 17} 500 ${BASE - 32.6} 580 ${BASE - 32.6}S760 ${BASE - 17} 836 ${BASE}Z`)}${l("basl", 2.4, `M400 ${BASE - 10}C470 ${BASE - 22} 530 ${BASE - 26} 580 ${BASE - 26}S700 ${BASE - 20} 760 ${BASE - 9}M480 ${BASE - 9}C530 ${BASE - 15} 640 ${BASE - 15} 690 ${BASE - 8}`)}${p("rockd", `M848 ${BASE}C860 ${BASE - 3} 868 ${BASE - 8} 872 ${BASE - 13.8}H875C879 ${BASE - 8} 887 ${BASE - 3} 899 ${BASE}Z`)}${p("cind", `M918.4 ${BASE}L919.6 ${BASE - 1.2}H920.4L921.6 ${BASE}Z`)}
+${l("ink0", 3, `M912 ${BASE - 11}L${GX - 40} ${GY + 122}M928 ${BASE - 11}L${GX + 104} ${GY + 76}`, ' opacity=".55"')}<circle cx="920" cy="${BASE - 1}" r="13" fill="none" stroke="${v("ink0")}" stroke-width="3.4"/>
+${g(`translate(${GX} ${GY})`, `<circle r="${GRAD + 11}" fill="${v("woodd")}"/><g clip-path="url(#~gz)">${rect("skyl", -140, -140, 280, 280)}${rect("plain", -140, 46, 280, 100)}${p("cin", "M-100 47L-8-11Q0-5 8-11L100 47Z")}${p("cind", "M8-11L100 47H30L3-7Z", ' opacity=".7"')}</g><circle r="${GRAD + 4}" fill="none" stroke="${v("woodl")}" stroke-width="7"/>${l("steam", 6, "M-92-58A109 109 0 0 1-44-100", ' opacity=".9"')}`)}
+${l("ink0", 4, `M324 ${BASE + 56}H836M324 ${BASE + 46}V${BASE + 66}M836 ${BASE + 46}V${BASE + 66}`)}`);
 
 /* ---------- The lava, and the same place after many years ---------- */
 const FLOWP = "M700 262C760 270 800 300 760 332C700 372 560 372 500 420C460 454 470 500 430 540C404 568 384 590 392 618C404 650 520 644 640 652S900 652 922 622C938 590 936 520 920 470C900 420 930 380 900 340C870 306 800 270 730 258Z";
@@ -140,12 +144,12 @@ const TAGN = (x, y, t, c = "ink", a = "middle") => T(x, y, 26, t, c, a), LEAD = 
 const NAMES = {
   conduit: `${LEAD(`M${C + 10} 440H${C + 62}`)}${TAGN(C + 70, 448, "conduit", "ink", "start")}`, vent: `${LEAD(`M${C - 10} ${topy("b") - 2}L${C - 66} ${topy("b") - 34}`, "ink0")}${TAGN(C - 72, topy("b") - 38, "vent", "ink0", "end")}`,
   bar: `${T(934, 206, 26, "300 m", "ink0", "end")}${T(C - 150, G - 14, 24, "32°", "white")}`,
-  three: `${TAGN(580, 270, "shield")}${TAGN(930, 298, "composite", "ink", "end")}${LEAD(`M914 ${BASE + 13}L900 ${BASE + 28}`)}${TAGN(930, BASE + 52, "cinder cone", "ink", "end")}${TAGN(580, BASE + 136, "160 km")}`,
+  three: `${TAGN(520, BASE - 52, "shield", "ink0")}${TAGN(842, BASE - 30, "composite", "ink0", "end")}${TAGN(GX, GY + 84, "cinder cone", "ink0")}${TAGN(580, BASE + 98, "160 km", "ink0")}`,
   fault: MORE(`${LEAD("M560 420L620 470")}${TAGN(628, 482, "fault", "ink", "start")}`),
 };
 const CLIP = (id, s) => `<clipPath id="~${id}">${s}</clipPath>`;
 export const svg = `<svg class="vo-pic" viewBox="0 0 1260 630" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-<defs>${CLIP("pn", '<rect width="1260" height="630"/>')}${CLIP("fr", '<path d="M780.6 20L313 830H2700V20Z"/>')}${CLIP("fl", '<path d="M780.6 20L313 830H-1500V20Z"/>')}${CLIP("fm", '<rect x="-138" y="-84" width="276" height="166"/>')}${CLIP("pp", '<rect x="344" y="312" width="457" height="112"/>')}<radialGradient id="~sh" cx=".36" cy=".32" r=".72"><stop offset=".5" stop-color="${v("ink0")}" stop-opacity="0"/><stop offset="1" stop-color="${v("ink0")}" stop-opacity=".3"/></radialGradient></defs>
+<defs>${CLIP("pn", '<rect width="1260" height="630"/>')}${CLIP("fr", '<path d="M780.6 20L313 830H2700V20Z"/>')}${CLIP("fl", '<path d="M780.6 20L313 830H-1500V20Z"/>')}${CLIP("fm", '<rect x="-138" y="-84" width="276" height="166"/>')}${CLIP("gz", `<circle r="${GRAD}"/>`)}${CLIP("pp", '<rect x="344" y="312" width="457" height="112"/>')}<radialGradient id="~sh" cx=".36" cy=".32" r=".72"><stop offset=".5" stop-color="${v("ink0")}" stop-opacity="0"/><stop offset="1" stop-color="${v("ink0")}" stop-opacity=".3"/></radialGradient></defs>
 ${Object.values(VIEWS).join("\n")}
 ${k("vo-names", Object.entries(NAMES).map(([n, s]) => k(`vo-n${n}`, s)).join(""))}</svg>`;
 
@@ -205,12 +209,12 @@ export const story = {
       b(0, 10, { step: 1 }, "Its lava is often thick and slow, and does not run far, so the sides are steep. Some of its eruptions throw ash high up, and in others lava only creeps out.", "", "low")] },
     { lines: ["A shield volcano is wide, with gentle slopes, since its lava is runny."], beats: [
       b(0, 7, { view: "shield" }, "Its eruptions are mostly quiet. The lava pours out, runs far, and sets in thin sheets, one over another.", "", "turn"),
-      b(0, 12, { view: "three" }, "The three kinds are drawn to one scale here. The largest shield volcano is about 160 kilometers wide and 10 kilometers tall, from the floor of the sea. The cinder cone is only a dot beside it.", "", "pop")] },
+      b(0, 12, { view: "three" }, "The three kinds are drawn to one scale here. The largest shield volcano is about 160 kilometers wide and 10 kilometers tall, from the floor of the sea. The cinder cone is only a dot beside it, so a glass shows it larger.", "", "pop")] },
     { lines: ["Lava may be as hot as 1,200 degrees Celsius, and it cools into new rock."], beats: [
       b(0, 8, { view: "flow", step: 0 }, "It glows because it is hot, and not because it burns. A dark crust soon forms on it, and the lava may run on underneath.", "", "low"),
       b(0, 14, { step: 1 }, "The new rock here is basalt, as it is in about 90% of all lava flows. After many years plants take root in it.", "", "bright")] },
     { lines: ["A fault is a crack in the crust along which rock has moved."], beats: [
-      b(0, 7, { view: "fault", step: 0 }, "These layers once lay straight across. On one side of the fault they are now lower than on the other.", "", "turn"),
+      b(0, 7, { view: "fault", step: 0 }, "These layers once lay straight across. On one side of the fault they are now lower than on the other. Either side may move, or both.", "", "turn"),
       b(0, 12, { step: 1 }, "The sides are pressed together, and no gap stands open. Some faults are very small, and others run for hundreds of kilometers.", "", "pop")] },
     { lines: ["The sides stick while the plates creep on, and when they slip, that is an earthquake."], beats: [
       b(0, 7, { view: "bench", step: 0 }, "Here a block stands for one side of a fault, and a spring for the rock, which bends. The spring is pulled slowly. The block is rough below, and stays where it is.", "", "turn"),
