@@ -225,6 +225,9 @@ html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--
 /* The name keeps its place beside the picture and wraps inside its own
    room, never under the picture (release 564). */
 .place-list__who > .place-list__name{flex:0 1 auto;min-width:0}
+/* The two of a duel, whole, facing each other above the list (pages/duel-run.js, standTwo). */
+.duel-pair{display:flex;justify-content:center;align-items:flex-end;gap:var(--space-5);margin:0 auto var(--space-3);--body-h:9rem}
+.duel-pair > span{display:block}
 .place-list__disc{width:32px;height:32px;flex:none;font-size:.85rem;margin:0}
 .place-list__disc + *{margin-inline-start:4px}
 .place-list__name{color:var(--fg-0);font-size:var(--fs-200);font-weight:var(--fw-semibold);overflow-wrap:break-word;max-width:100%}
