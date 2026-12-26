@@ -102,7 +102,7 @@ export function setRunTags(tags) {
    puts it on the runs to come. */
 export function addOwnTag(words, on = true) {
   const id = ownTagId(words);
-  if (!id) return { error: "A tag is 1 to 16 letters, numbers or spaces." };
+  if (!id) return { error: "A tag is 1 to 16 letters, numbers, or spaces." };
   const p0 = getActive();
   const own = ownTagsOf(p0);
   const had = own.find((t) => t.toLowerCase() === id.toLowerCase());
@@ -225,7 +225,7 @@ export function setItemFavorite(kind, id, on) {
   });
 }
 
-/* Rate a poem, an idiom or a parable 1..5, or 0 to clear the rating. */
+/* Rate a poem, an idiom, or a parable 1..5, or 0 to clear the rating. */
 export function setItemRating(kind, id, r) {
   const key = itemKey(kind, id);
   if (!isItemKey(key) || !isRating(r)) return null;

@@ -5,9 +5,9 @@
    line in partials/practice/typing-shell.njk).
 
    Node:
-     A. The link round-trips the setup: a timed, word or quote test, from
+     A. The link round-trips the setup: a timed, word, or quote test, from
         the practice page or the home page, becomes /practice/ with its
-        mode, length, word list, punctuation, numbers and modifiers and
+        mode, length, word list, punctuation, numbers, and modifiers and
         shared=1, and reads back as the same setup; nothing else in the
         address travels (no #, no id of a quote, no rules).
      B. Refused for a person's own words: one of your texts, a chapter of

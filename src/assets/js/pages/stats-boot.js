@@ -391,7 +391,7 @@ function paintSpeed(p, UNIT) {
 }
 
 /* All runs: by run (the last runs, stats/viz-trend-d3.js), or
-   the average of each day, week or month (stats/now-view.js) as a line
+   the average of each day, week, or month (stats/now-view.js) as a line
    with a ring where a test set a new best, and the same as a table. The
    choice is this report's own (plans/quiet.md, T5). */
 let progressUnit = "week";
@@ -989,7 +989,7 @@ function paintKb() {
   const shown = kbKey != null ? kbGroupOf(kbKey) : null;
   if (shown) for (const g of kbGroups()) g.setAttribute("tabindex", g === shown ? "0" : "-1");
 }
-/* Your board gives the key map its form, its case and its keycap
+/* Your board gives the key map its form, its case, and its keycap
    rims (release 306; keyboards/skin.js, stats/viz-keyboard.js). The skin
    kept at the last visit paints with the board at once; the module then
    checks it against the desk and the "Use the plain keyboard" switch, and

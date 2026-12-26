@@ -213,7 +213,7 @@ console.log("\n## C. The words");
     "the guide says how results correct a difficulty, each Monday, and that a season freezes (release 580)");
   chk(/id="rating-season"[^>]*hidden/.test(njk) && /data-season="last"/.test(njk) && /seg\.hidden = !previous/.test(read("src/assets/js/pages/rating-boot.js")), "This season and Last season, shown once a season has closed");
   chk(guide.includes("**Tests:** 15 seconds, 60 seconds, and 50 words, in every language, the Daily, the Weekly challenge, and the weekly hour."), "the guide lists the rated tests");
-  chk(priv.includes("your best run on it: its board, layout, speed, accuracy, length, difficulty, points and time, and the rating worked out from them."), "the privacy page says what the rating keeps");
+  chk(priv.includes("your best run on it: its board, layout, speed, accuracy, length, difficulty, points, and time, and the rating worked out from them."), "the privacy page says what the rating keeps");
   const words = [guide, njk, read("src/assets/js/pages/rating-boot.js"), read("src/u.njk"), read("src/assets/js/pages/u-boot.js"), priv.match(/\*\*The rating\.\*\*[^\n]*/)?.[0] || ""];
   chk(words.every((w) => !/\btiers?\b/i.test(w.replace(/\{#[\s\S]*?#\}/g, "").replace(/\/\*[\s\S]*?\*\//g, ""))), "no word of a tier is left on the rating's pages");
   const boot = read("src/assets/js/pages/rating-boot.js");

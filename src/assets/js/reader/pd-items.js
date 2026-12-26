@@ -1,4 +1,4 @@
-/* A myth, a recipe or a letter, found by its id, for the reader (release
+/* A myth, a recipe, or a letter, found by its id, for the reader (release
    281; the owner's request of December 5, 2026: Read for myths, recipes
    and letters, as for poems).
 

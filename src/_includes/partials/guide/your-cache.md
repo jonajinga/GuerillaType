@@ -4,7 +4,7 @@
 
 ### Wearing now, and In use
 
-**Wearing now** has a row for each thing on your picture, with **Take off**. **In use** has a row for your cursor, your effect, your nameplate and your background, with **Stop using it**, and one for your keyboard, which leads to [the workbench](/guide/the-workbench/). Under the picture is a count, such as "Wearing 5. Gear 4 of 4."
+**Wearing now** has a row for each thing on your picture, with **Take off**. **In use** has a row for your cursor, your effect, your nameplate, and your background, with **Stop using it**, and one for your keyboard, which leads to [the workbench](/guide/the-workbench/). Under the picture is a count, such as "Wearing 5. Gear 4 of 4."
 
 ### How to wear a thing
 
@@ -18,7 +18,7 @@ Your things stand in groups by kind, and each group says how many of its kind ar
 
 ### How many pieces you can wear
 
-You can wear four pieces of gear at once, such as a hat, face paint, dog tags and a pack strap, plus a frame, a bandana and your rank's patch. Beards, mustaches, scars and tattoos are part of your look and never count toward the four. A fifth piece takes the place of one you wear. Every item fits every character.
+You can wear four pieces of gear at once, such as a hat, face paint, dog tags, and a pack strap, plus a frame, a bandana, and your rank's patch. Beards, mustaches, scars, and tattoos are part of your look and never count toward the four. A fifth piece takes the place of one you wear. Every item fits every character.
 
 ### What shows on a small picture
 
@@ -36,4 +36,4 @@ Save what you wear as a kit to put it on again with one press. [Kits](/guide/kit
 
 ### Who sees what you wear
 
-{% if site.accounts.enabled %}Anyone who sees your picture on the site, while **Show what I wear** is on, in your items. It starts on. Friends, people you race and duel, the leaderboards and your public page all show your picture as you dressed it; turn the switch off and they see it without your gear. Others see only the things your account holds. The Signal flare frame, which is earned, shows only to you. A run you share shows your gear while your public page is on. Signed in, your coins, your gear{% if site.quarters.on %} and your room{% else %}, and your keyboards{% endif %} reach your other devices with your profile. Others see the small flag beside your codename while it is on.{% else %}Only you, wherever this browser draws your own picture. The runs you share show your picture without its gear.{% endif %}
+{% if site.accounts.enabled %}Anyone who sees your picture on the site, while **Show what I wear** is on, in your items. It starts on. Friends, people you race and duel, the leaderboards, and your public page all show your picture as you dressed it; turn the switch off and they see it without your gear. Others see only the things your account holds. The Signal flare frame, which is earned, shows only to you. A run you share shows your gear while your public page is on. Signed in, your coins, your gear{% if site.quarters.on %}, and your room{% else %}, and your keyboards{% endif %} reach your other devices with your profile. Others see the small flag beside your codename while it is on.{% else %}Only you, wherever this browser draws your own picture. The runs you share show your picture without its gear.{% endif %}

@@ -11,4 +11,4 @@ labels: [profiles, stats, library]
 - New: The rank at the top of your menu opens Ranks.
 {% endif -%}
 - Better: The line that said what a Library page holds, such as the number of quotes, is now in the window its information button opens, so the page starts with its list.
-- Better: Wikipedia, Today and Word lists have an information button too.
+- Better: Wikipedia, Today, and Word lists have an information button too.

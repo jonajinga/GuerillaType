@@ -269,7 +269,7 @@ if (B) {
     await p.reload({ waitUntil: "networkidle" });
     await p.waitForTimeout(800);
     const got = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll("#this-year [data-year]")].map((e) => [e.dataset.year, e.textContent.trim()])));
-    chk(got.words === "12,000" && got.days === "1" && got.hours === "1.5", "words, hours and days this year are the seeded day's", JSON.stringify(got));
+    chk(got.words === "12,000" && got.days === "1" && got.hours === "1.5", "words, hours, and days this year are the seeded day's", JSON.stringify(got));
     chk(got.wordsSub === "Next tier: 100,000 words. 0 of 3 reached.", "each names its next tier", got.wordsSub);
     chk(/^This month: /.test(got.monthGoal) && got.monthSub.endsWith("."), "the month's goal and its countdown", `${got.monthGoal} | ${got.monthSub}`);
     await ctx.close();

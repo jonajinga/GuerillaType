@@ -1508,7 +1508,7 @@ export class Renderer {
     // end-of-text in those modes; the unified path fixes that.
     const past = i >= n || !this.chars[i];
     const k = (past ? n - 1 : i) * 4;
-    /* Right to left (an Arabic, Hebrew, Persian or Urdu list; the page
+    /* Right to left (an Arabic, Hebrew, Persian, or Urdu list; the page
        sets dir="rtl" on the text): a letter's leading edge is its right
        side. A bar cursor stands there; a cursor drawn over the letter's
        cell (block, underline and the like) is drawn from its left side,

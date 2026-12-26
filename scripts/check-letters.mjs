@@ -27,7 +27,7 @@
         later; it is idempotent and does not depend on order; a reset
         drops what came before it.
      J. The stages after the letters (release 32): capitals,
-        punctuation, numbers and symbols, each the layout's own keys and
+        punctuation, numbers, and symbols, each the layout's own keys and
         each switched on at first; they open one at a time after the
         letters by the same rule, a stage switched off is passed over
         and kept, and the focus key is in every word (a mark or a sign

@@ -28,7 +28,7 @@ These shapes, and **Keys to draw**, are for the plain keyboard. A whole keyboard
 
 With **Fading**, every label shows until Stats shows you have learned that key, and then the key is blank. If you start to miss it, its label comes back. Choose **Lowercase** to keep every label. **Follow the Shift key** shows each key's Shift character while you hold Shift. **Blank keys** is for practice without reading them.
 
-**Letters** is the smallest drawing and the easiest to read on a phone. The full keyboard adds Tab, Caps Lock, Shift, Enter and Backspace, and a capital lights the Shift key of the other hand too.
+**Letters** is the smallest drawing and the easiest to read on a phone. The full keyboard adds Tab, Caps Lock, Shift, Enter, and Backspace, and a capital lights the Shift key of the other hand too.
 
 **Color-code keyboard by finger** tints each key with the color of the finger that types it, adds a legend strip, and pulses the next key when the keyboard lights it.
 
@@ -38,7 +38,7 @@ The finger colors and **Fading** both start on, for the plain keyboard. On a bui
 
 Mistakes show on the keys without a setting, while the keyboard lights keys. When you press a wrong key, the key you meant glows, and the key you pressed is outlined and gives a small shake. The keys where your index fingers rest carry a small bar, as on a real keyboard: F and J on QWERTY, and the keys in the same places on the other layouts.
 
-### Lights, motion and hiding
+### Lights, motion, and hiding
 
 - [**Lights while you type**](/settings/keyboard/#pref-keyboardEffects) is **Effects** or **Calm**, and it starts on Effects: the light you chose on the workbench plays during a test too. Calm keeps the keyboard to its quiet lights: the next key, a glow where you press, a fading trail, finger zones, and Heat. Any other light rests on Steady until the test ends, then comes back. [Keyboard lights](/guide/keyboard-lights/) lists them.
 - [**Keep the keyboard still**](/settings/keyboard/#pref-keyboardStill) shows a mistake as a steady mark with no shake, and stops the next key from pulsing. A device set to reduce motion gets this without the switch.
@@ -48,7 +48,7 @@ Nothing on the keyboard flashes more than three times a second, and a light that
 
 ### Your own keyboard's colors
 
-[**Use the plain keyboard**](/settings/keyboard/#pref-plainKeyboard) keeps the on-screen keyboard and the key map in Stats plain. Without it, the keyboard {% if site.quarters.on %}on your desk{% else %}in use{% endif %}, if you have one, gives them its form and its keycap and case colors, in the layout you type on. The key map takes the form, the caps and the case only, so its colors still mean what they did. See [Keyboards you own](/guide/keyboards-you-own/).
+[**Use the plain keyboard**](/settings/keyboard/#pref-plainKeyboard) keeps the on-screen keyboard and the key map in Stats plain. Without it, the keyboard {% if site.quarters.on %}on your desk{% else %}in use{% endif %}, if you have one, gives them its form and its keycap and case colors, in the layout you type on. The key map takes the form, the caps, and the case only, so its colors still mean what they did. See [Keyboards you own](/guide/keyboards-you-own/).
 
 **Build your keyboard** opens [the workbench](/guide/the-workbench/), one page for how the keyboard looks and feels: its form, its legends, how a key goes down, and its light. The keyboard under your text is the one you build there, part for part.
 
@@ -60,4 +60,4 @@ Nothing on the keyboard flashes more than three times a second, and a light that
 
 ### The keyboard on a phone or tablet
 
-The keyboard shows on phones and tablets too, drawn to the width of the screen under the text. While your phone's own keyboard covers it, it is out of sight. While the typing keyboard is up, it takes this drawing's place; see [A physical keyboard on a phone or tablet](/guide/physical-keyboard-on-a-phone/). The drawing comes from the same table that [Emulate a layout](/guide/emulate-a-layout/) types from, so every layout, the national, Cyrillic, Greek, Arabic and Hebrew ones among them, shows what its keys type.
+The keyboard shows on phones and tablets too, drawn to the width of the screen under the text. While your phone's own keyboard covers it, it is out of sight. While the typing keyboard is up, it takes this drawing's place; see [A physical keyboard on a phone or tablet](/guide/physical-keyboard-on-a-phone/). The drawing comes from the same table that [Emulate a layout](/guide/emulate-a-layout/) types from, so every layout, the national, Cyrillic, Greek, Arabic, and Hebrew ones among them, shows what its keys type.

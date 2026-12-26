@@ -20,10 +20,10 @@ It keeps your recent speed and errors for every character and every pair of lett
 
 - **Errors first.** A key is judged first on how often you miss it. A key with few presses is drawn toward your own usual error rate, so one slip does not make it your weakest.
 - **Speed second.** Only then does speed count, and a key is called slow only against the other keys of the same finger, since a pinky's reach is slower than an index finger's for everyone.
-- **Kinds of keys.** Lowercase letters, capitals, digits and symbols are ranked apart, so a rare symbol does not push the letters' numbers around.
+- **Kinds of keys.** Lowercase letters, capitals, digits, and symbols are ranked apart, so a rare symbol does not push the letters' numbers around.
 
 These are the keys **Work on next** shows on the [stats page](/stats/).
 
 ### What an adaptive run counts for
 
-An adaptive run is saved to your history and shows in [Stats](/stats/) as Adaptive. It sets no personal best. The assists and the mistake settings apply as they do in a test. Difficulty and the minimums apply only when you add zen, adaptive and letter practice under [Also in practice](/settings/typing-test/#pref-failRulesAlso); see [Difficulty and minimums](/guide/difficulty-and-minimums/).
+An adaptive run is saved to your history and shows in [Stats](/stats/) as Adaptive. It sets no personal best. The assists and the mistake settings apply as they do in a test. Difficulty and the minimums apply only when you add zen, adaptive, and letter practice under [Also in practice](/settings/typing-test/#pref-failRulesAlso); see [Difficulty and minimums](/guide/difficulty-and-minimums/).

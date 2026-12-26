@@ -20,7 +20,7 @@ board -> count
 - If Post my runs to the boards is on, the run was not ended early and it has 95% accuracy or better, it is sent.
 - The server replays the keystrokes against the text it gave you and puts its own numbers on the board.
 - A run that is not posted still counts as practice, and the card says why it was not posted.
-- A posted run counts toward the rating, the leagues and time typed, as each of those pages says.
+- A posted run counts toward the rating, the leagues, and time typed, as each of those pages says.
 {% endguideFlow %}
 
 ### Verified
@@ -35,11 +35,11 @@ Until December 17, 2026, speed counted every right character on its own, so a wo
 
 ### The switch that sends your runs
 
-Post my runs to the boards, on You → [Account](/you/account/) and under More on the leaderboards page, starts on. Turn it off and no run of yours is sent, on any device. A ranked run still works, and its card says it was not posted, with a link to the switch; there is no button to post it anyway. Runs typed while it is off do not count toward the rating, the leagues or time typed either, and they cannot be posted later. Entries already on a board stay until Remove my entries takes them off.
+Post my runs to the boards, on You → [Account](/you/account/) and under More on the leaderboards page, starts on. Turn it off and no run of yours is sent, on any device. A ranked run still works, and its card says it was not posted, with a link to the switch; there is no button to post it anyway. Runs typed while it is off do not count toward the rating, the leagues, or time typed either, and they cannot be posted later. Entries already on a board stay until Remove my entries takes them off.
 
 ### Windows and resets
 
-Each board is kept for this week, this month, this season and all time. Weeks start on Monday, the seasons are the calendar quarters (January to March, April to June, July to September and October to December), and every window starts empty at 00:00 UTC. The Daily's board is kept by the day, the Weekly challenge's by the week, and the text of the year's by the year.
+Each board is kept for this week, this month, this season and all time. Weeks start on Monday, the seasons are the calendar quarters (January to March, April to June, July to September, and October to December), and every window starts empty at 00:00 UTC. The Daily's board is kept by the day, the Weekly challenge's by the week, and the text of the year's by the year.
 
 ### Quote boards
 
@@ -47,7 +47,7 @@ Of the site's {{ quotes.length | num }} [quotes](/quotes/), {{ quoteFacets.board
 
 ### Racing a run is practice
 
-A row shows the rank, the codename, the speed and the accuracy. Race opens the run's own page and starts the same text at once, with that run as a second, fainter cursor. A race is practice: it is never sent to a board. Your own place and what the next place takes are in the card at the top of the leaderboards page. When you are past the top ten, the board shows the five places either side of yours. [A run to beat](/guide/a-run-to-beat/) says more.
+A row shows the rank, the codename, the speed, and the accuracy. Race opens the run's own page and starts the same text at once, with that run as a second, fainter cursor. A race is practice: it is never sent to a board. Your own place and what the next place takes are in the card at the top of the leaderboards page. When you are past the top ten, the board shows the five places either side of yours. [A run to beat](/guide/a-run-to-beat/) says more.
 
 ### How many people you were faster than
 

@@ -4,7 +4,7 @@ The site keeps the pages you open in your browser, so you can open them again wi
 
 ### What works offline
 
-Every page you open while you are connected is kept in your browser, with what it needs to run, so you can open it again without a connection. That includes the word lists, lessons and books you have used. The Wikipedia articles you opened are kept too, so you can read and type them. Your profiles and your texts are already on your device, so a page that is kept works with them as usual.
+Every page you open while you are connected is kept in your browser, with what it needs to run, so you can open it again without a connection. That includes the word lists, lessons, and books you have used. The Wikipedia articles you opened are kept too, so you can read and type them. Your profiles and your texts are already on your device, so a page that is kept works with them as usual.
 
 If you open a page you have never opened while offline, the site shows a page that says "You're offline" and reloads it by itself when the connection returns.
 

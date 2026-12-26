@@ -11,7 +11,7 @@
    so are accents, "the" at the start and "&" for "and".
 
    A run is 10 or 20 questions, or 1 or 2 minutes. Its results are the
-   answers right, the time and the accuracy (the share of answers given
+   answers right, the time, and the accuracy (the share of answers given
    that were right). Each quiz keeps a best of its own for each choice
    and length (profile.puzzleBests, by kinds.js bestKey), the more
    answers right, then the quicker (or, in a timed run, the more

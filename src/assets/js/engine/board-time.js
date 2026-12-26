@@ -1,5 +1,5 @@
 /* Marks a keyboard earns by use: how long a person has typed on each
-   whole keyboard they own, and the marks at 10, 50 and 100 hours. They are
+   whole keyboard they own, and the marks at 10, 50, and 100 hours. They are
    earned by typing alone, never sold, listed or lost, and nothing is paid
    for one.
 

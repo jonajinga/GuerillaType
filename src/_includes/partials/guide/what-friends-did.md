@@ -4,15 +4,15 @@ Your friends' activity lists what they did in the last 14 days: a personal best,
 
 ### Where to see it
 
-You → Friends lists your friends' personal bests, books finished and achievements from the last 14 days. Press **Activity** on [Friends](/you/friends/) for the list. Each friend in the main list also shows one short line: a personal best this week, or the last day they shared something. A friend who shares nothing shows their rank alone.
+You → Friends lists your friends' personal bests, books finished, and achievements from the last 14 days. Press **Activity** on [Friends](/you/friends/) for the list. Each friend in the main list also shows one short line: a personal best this week, or the last day they shared something. A friend who shares nothing shows their rank alone.
 
 ### What you share
 
-Yours go to your friends while Share with friends is on there, as it starts, and the switches beneath it choose which kinds go. Turning one off deletes what it shared. The three kinds are **Personal bests**, **Books finished** and **Achievements**, under **What your friends see**.
+Yours go to your friends while Share with friends is on there, as it starts, and the switches beneath it choose which kinds go. Turning one off deletes what it shared. The three kinds are **Personal bests**, **Books finished**, and **Achievements**, under **What your friends see**.
 
 ### What an item holds
 
-An item holds only a speed, a book or an achievement. The page writes the words itself from the site's own lists, so nothing anyone typed is in it.
+An item holds only a speed, a book, or an achievement. The page writes the words itself from the site's own lists, so nothing anyone typed is in it.
 
 ### How long items stay
 

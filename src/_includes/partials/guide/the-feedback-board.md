@@ -1,16 +1,16 @@
 ## The feedback board
 
-[Feedback](/board/) lists the ideas, problems and requests for things to type that I have published, each with its status and my response. It shows what people asked for and what I plan to do.
+[Feedback](/board/) lists the ideas, problems, and requests for things to type that I have published, each with its status and my response. It shows what people asked for and what I plan to do.
 
 ### What is on the board
 
-Each post sits on one of three boards: Ideas, Problems or Things to type. A post comes from a message sent on the [contact page](/contact/), or from work I plan myself. I write it in my words, or in the sender's words if the sender ticked the box that allows it. A post never shows who sent it, and a problem about security or privacy is never published.
+Each post sits on one of three boards: Ideas, Problems, or Things to type. A post comes from a message sent on the [contact page](/contact/), or from work I plan myself. I write it in my words, or in the sender's words if the sender ticked the box that allows it. A post never shows who sent it, and a problem about security or privacy is never published.
 
 Open Feedback from the footer, or from the row under You.
 
 ### How to find a post
 
-The switch under the title picks Everything, Ideas, Problems or To type. **Search posts** finds a post by its words, and **Filters** narrow the list by board, label and status. The list sorts by Newest first or By status{% if site.accounts.enabled %}, or by Most votes{% endif %}.
+The switch under the title picks Everything, Ideas, Problems, or To type. **Search posts** finds a post by its words, and **Filters** narrow the list by board, label, and status. The list sorts by Newest first or By status{% if site.accounts.enabled %}, or by Most votes{% endif %}.
 
 ### What a status means
 

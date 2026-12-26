@@ -249,5 +249,5 @@ export const WORDS = {
   notACode: "A class code is three letters and four numbers, such as QTR-4827.",
   miswritten: "A code never has a 0, a 1, an I, an L, or an O. Look at it again.",
   gone: "This class was closed, or you were taken out of it.",
-  sees: "Your teacher will see your lessons passed, your speed and accuracy, your minutes this week and your five weakest keys. Nothing you type, and nobody else in the class.",
+  sees: "Your teacher will see your lessons passed, your speed and accuracy, your minutes this week, and your five weakest keys. Nothing you type, and nobody else in the class.",
 };

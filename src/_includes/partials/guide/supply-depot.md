@@ -17,11 +17,11 @@ Standard gear costs {{ depotPrices.standard | num }} coins, Rare gear {{ depotPr
 
 ### How the Shop is laid out
 
-The Shop opens on your character and your coins, with a switch for its parts: {% if site.quarters.on %}You, Typing, Keyboards, or Room{% else %}You, Typing, or Keyboards{% endif %}. Every shelf in a part is open and shows its first items, each with its picture, its grade and its price. An item you cannot buy yet says how many more coins it takes. A shelf moves sideways on a phone. **All**, with the number on the shelf, shows the rest in place.
+The Shop opens on your character and your coins, with a switch for its parts: {% if site.quarters.on %}You, Typing, Keyboards, or Room{% else %}You, Typing, or Keyboards{% endif %}. Every shelf in a part is open and shows its first items, each with its picture, its grade, and its price. An item you cannot buy yet says how many more coins it takes. A shelf moves sideways on a phone. **All**, with the number on the shelf, shows the rest in place.
 
-- **You** holds Head, Face, Neck, Back, Flag, Country flags, Looks, Frame, Bandana, Background and Nameplate.
+- **You** holds Head, Face, Neck, Back, Flag, Country flags, Looks, Frame, Bandana, Background, and Nameplate.
 - **Typing** holds Cursor and Effects.
-- **Keyboards** holds whole keyboards {% if site.quarters.on %}for your desk{% else %}to use{% endif %} and the parts of a keyboard: keycaps, cases, artisan keys, cables, wrist rests, profiles, voices, lights and mats, which any build in the workbench can wear.
+- **Keyboards** holds whole keyboards {% if site.quarters.on %}for your desk{% else %}to use{% endif %} and the parts of a keyboard: keycaps, cases, artisan keys, cables, wrist rests, profiles, voices, lights, and mats, which any build in the workbench can wear.
 {% if site.quarters.on %}- **Room** holds Furniture, Walls and floors, Outside, Pets, Kinds and styles, and Art frames.
 {% endif %}
 A part starts with **Within your coins**, a mix of what you can buy now, and then what is in season. It ends with **Earned, never sold**.

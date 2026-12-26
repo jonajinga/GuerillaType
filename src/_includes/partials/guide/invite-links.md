@@ -8,7 +8,7 @@ On [People](/you/friends/people/), under **Invite a friend**, press **Make a lin
 
 ### Share it
 
-The page shows a QR code, **Your code** such as ABCD-EFGH, and three buttons: **Share the link**, **Copy the link** and **Cancel this link**. Cancel ends it at once.
+The page shows a QR code, **Your code** such as ABCD-EFGH, and three buttons: **Share the link**, **Copy the link**, and **Cancel this link**. Cancel ends it at once.
 
 ### Use someone's code
 

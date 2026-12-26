@@ -12,7 +12,7 @@ Press **List something of yours**, under **Yours**, or List in Trades in the she
 
 ### How offers work
 
-**Listed now** holds what others have listed, each with the Shop price beside what is wanted, and once there are more than a few you can find one by name, choose a kind, or sort them. **For you** comes first when a listing asks for something you have. Press one to open its card, which shows what is wanted, the coins you would have left, and the way to the trader's page; the i button says what the Shop asks and what the item sells back for. **Trade** trades on its terms. **Make an offer** offers an item of yours, or coins, up to twice the Shop price of the item. In 30 days a person can take 1,600 coins from accounts less than 30 days old; past that, trade an item instead. You can have 20 offers waiting at once. An offer made to you opens the same card, with Accept, Ask for more and No thanks. The trader accepts your offer, asks once for more, in coins or in items, or says no thanks, and you answer the same way. There is no chat. A notice in your inbox tells you of an offer on your listing, a counter to your offer, and a finished trade.
+**Listed now** holds what others have listed, each with the Shop price beside what is wanted, and once there are more than a few you can find one by name, choose a kind, or sort them. **For you** comes first when a listing asks for something you have. Press one to open its card, which shows what is wanted, the coins you would have left, and the way to the trader's page; the i button says what the Shop asks and what the item sells back for. **Trade** trades on its terms. **Make an offer** offers an item of yours, or coins, up to twice the Shop price of the item. In 30 days a person can take 1,600 coins from accounts less than 30 days old; past that, trade an item instead. You can have 20 offers waiting at once. An offer made to you opens the same card, with Accept, Ask for more, and No thanks. The trader accepts your offer, asks once for more, in coins or in items, or says no thanks, and you answer the same way. There is no chat. A notice in your inbox tells you of an offer on your listing, a counter to your offer, and a finished trade.
 
 ### How a trade is made
 
@@ -20,7 +20,7 @@ Both sides confirm: the trader by listing, or by asking for more, and you by pre
 
 ### The grades of an item
 
-Every item carries its grade's mark: Standard, Rare, Unique or Revolutionary. Standard, Rare and Unique gear is sold in the Shop; Revolutionary gear is earned by feats, never sold: the Signal flare frame for 100 days of practice, the Aurora effect for reaching Legend rank, and the three keyboard things named in [Gear you earn](/guide/gear-you-earn/). No item is numbered or made scarce: everyone may have any of them.
+Every item carries its grade's mark: Standard, Rare, Unique, or Revolutionary. Standard, Rare, and Unique gear is sold in the Shop; Revolutionary gear is earned by feats, never sold: the Signal flare frame for 100 days of practice, the Aurora effect for reaching Legend rank, and the three keyboard things named in [Gear you earn](/guide/gear-you-earn/). No item is numbered or made scarce: everyone may have any of them.
 
 ### How to change a price, or take a listing down
 

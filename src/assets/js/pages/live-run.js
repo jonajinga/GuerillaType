@@ -918,7 +918,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
       const grp = el("div", "glist__group");
       const t = el("p", "glist__title", "This race");
       const rows = el("div", "glist__rows");
-      /* The race's length (release 990): 10, 25, 50 or 100 words, as the
+      /* The race's length (release 990): 10, 25, 50, or 100 words, as the
          sheet that made races offered, chosen here before the first
          start. Not a Race now, whose text comes with its recordings. */
       if (!S.rn && (!S.guest || S.noDuel)) rows.append(wordsRow());
@@ -2858,7 +2858,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
 
   /* The finish's actions (release 564; the duels and race board): one
      primary button, Race again, then three quiet buttons of one width,
-     Replay, Share and Say, so two filled buttons never stand side by
+     Replay, Share, and Say, so two filled buttons never stand side by
      side. Add friend is a row of that racer's sheet. Share is the run's
      own Share on the card, which Your run folds away. */
   function renderActions() {

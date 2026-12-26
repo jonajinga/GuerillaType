@@ -92,7 +92,7 @@ const CLASSIC_CHALLENGES = ["sprint", "marathon", "word-100", "word-500", "quote
 /* A challenge is cleared under its own id or an old id that opens it
    (engine/catalog.js, CHALLENGE_ALIASES): the achievements named for
    the first challenges read either. */
-const FAMILY_NOUN = { nofix: "no-fixing", stop: "stop-on-error", second: "second-wind", language: "language", marks: "numbers, symbols or capitals", texts: "real-text", yours: "your-keys" };
+const FAMILY_NOUN = { nofix: "no-fixing", stop: "stop-on-error", second: "second-wind", language: "language", marks: "numbers, symbols, or capitals", texts: "real-text", yours: "your-keys" };
 const wonIds = (p) => new Set(Object.keys(p.challengeBests || {}).map((id) => CHALLENGE_ALIASES[id] || id));
 const won = (p, old) => !!(p.challengeBests || {})[old] || !!(p.challengeBests || {})[CHALLENGE_ALIASES[old]];
 const challengesWon = (p) => wonIds(p).size;
@@ -611,11 +611,11 @@ export const ALL_ACHIEVEMENTS = [
     test: (p) => drillsDone(p).size >= 100 },
   { id: "drills-250", name: "Drill hall", desc: "Finish 250 different drills at 95% accuracy or better.", group: "Drills",
     test: (p) => drillsDone(p).size >= 250 },
-  { id: "drill-places", name: "Under the fingers", desc: "Finish a drill of a key, a row or a finger, on your own layout.", group: "Drills",
+  { id: "drill-places", name: "Under the fingers", desc: "Finish a drill of a key, a row, or a finger, on your own layout.", group: "Drills",
     test: (p) => drillFamilyDone(p, "places") },
   { id: "drill-pairs", name: "Pairs and groups", desc: "Finish a drill of a letter pair or group.", group: "Drills",
     test: (p) => drillFamilyDone(p, "pairs") },
-  { id: "drill-yours", name: "Your own keys", desc: "Finish a drill made from your own weakest keys, pairs or missed words.", group: "Drills",
+  { id: "drill-yours", name: "Your own keys", desc: "Finish a drill made from your own weakest keys, pairs, or missed words.", group: "Drills",
     test: (p) => drillFamilyDone(p, "yours") },
   /* The month's goal and the year's ladders (engine/periodic.js), added
      up from the day buckets, so any calendar year counts. A game's round

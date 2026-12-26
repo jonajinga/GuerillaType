@@ -15,7 +15,7 @@
      only the bandana keeps its color (CLAUDE.md).
    - Quiet weekly totals: for the week (Monday to Sunday, the week the
      account service keeps time typed in, social/groups.ts weekOf), the
-     camp's time typed, its runs and its best run, added up from what
+     camp's time typed, its runs, and its best run, added up from what
      each member's browser sends. No member is ranked against another.
      A member who turns off "Count me in camp totals" sends nothing and
      is left out of every total.

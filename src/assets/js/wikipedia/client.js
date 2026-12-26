@@ -139,7 +139,7 @@ export function failureText(kind, onWikipedia) {
   const link = onWikipedia ? ` You can also <a href="${onWikipedia}" rel="noopener">read it on Wikipedia</a>.` : "";
   if (kind === "offline") return `You are offline. Articles you opened before are under <a href="/wikipedia/">Recent articles</a>.`;
   if (kind === "missing") return `Wikipedia has no article at this address. <a href="/wikipedia/">Search for another</a>.`;
-  if (kind === "empty") return `This article has no paragraphs to read here: it may be a list, a table or a page that points to others.${link || ` <a href="/wikipedia/">Search for another</a>.`}`;
+  if (kind === "empty") return `This article has no paragraphs to read here: it may be a list, a table, or a page that points to others.${link || ` <a href="/wikipedia/">Search for another</a>.`}`;
   return `Wikipedia cannot be reached through this site right now. Try again in a few minutes.${link}`;
 }
 

@@ -233,7 +233,7 @@ export function replayEngineOptions({ host, textEl, liveEl = null, text = "", fu
      keystroke lands before its buzzer. */
   const bellMs = (model.dur || 0) * 1000;
   const deadlineMs = bellFor(model, duration, stopped) || Math.max(bellMs, duration + 1);
-  /* An Arabic, Hebrew, Persian or Urdu list replays right to left, as it
+  /* An Arabic, Hebrew, Persian, or Urdu list replays right to left, as it
      was typed (practice-boot.js sets the same on the typist's text). Set
      before the engine draws, so it measures the text that way. */
   if (textEl) {

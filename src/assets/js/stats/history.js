@@ -546,7 +546,7 @@ export function mountHistory(root, sessions, opts = {}) {
       <td class="r">${consistencyHtml(r.cons, false)}</td>
       <td class="r">${r.chars}</td>
       <td class="r history__cs" data-tip="correct / incorrect / extra / missed, as the text stood when the run ended. A run recorded before these were kept says not kept.">${csText}</td>
-      <td>${r.pb ? '<span class="history__pb" data-tip="Your fastest test with this setup (length, word list, extras, rules and keyboard layout) among the runs kept here.">best</span>' : ""}</td>
+      <td>${r.pb ? '<span class="history__pb" data-tip="Your fastest test with this setup (length, word list, extras, rules, and keyboard layout) among the runs kept here.">best</span>' : ""}</td>
       <td class="history__setup">${r.setup ? htmlEscape(r.setup) : '<span class="muted" data-tip="This run was recorded before its extras and rules were kept.">not kept</span>'}</td>
       <td class="r">${htmlEscape(r.timeLabel)}</td>
       <td class="history__tags">${(r.tags || []).map((t) => `<span class="history__tag">${htmlEscape(tagLabel(t))}</span>`).join(" ")}</td>

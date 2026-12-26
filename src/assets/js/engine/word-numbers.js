@@ -29,7 +29,7 @@ function placeOf(word) {
 
 /* The text of a plain words run as an array of integers, or null when
    it is not one: anything but lowercase words and single spaces, a word
-   the list does not hold, or a count other than 10, 25, 50 or 100. */
+   the list does not hold, or a count other than 10, 25, 50, or 100. */
 export function numbersOf(text) {
   if (typeof text !== "string" || !/^[a-z]+( [a-z]+)*$/.test(text)) return null;
   const words = text.split(" ");
@@ -43,7 +43,7 @@ export function numbersOf(text) {
   return out;
 }
 
-/* Are these numbers a run's words: 10, 25, 50 or 100 integers, each a
+/* Are these numbers a run's words: 10, 25, 50, or 100 integers, each a
    place in the list. */
 export function validNumbers(numbers) {
   return Array.isArray(numbers) && WORD_COUNTS.includes(numbers.length)

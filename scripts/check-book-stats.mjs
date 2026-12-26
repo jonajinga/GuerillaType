@@ -7,7 +7,7 @@
    (stats/works-view.js).
 
    Node:
-     A. Which work a run came from: a book, a story or a play by its slug,
+     A. Which work a run came from: a book, a story, or a play by its slug,
         a first or last line as its book, a Wikipedia article, a song, a
         rhyme, a tongue twister, a self-talk line, a fact, a quote, an
         idiom, a poem, a parable, a dialogue passage as its book; never a
@@ -416,7 +416,7 @@ if (B) {
     kinds: [...document.querySelectorAll("#by-work-kind option")].map((o) => o.textContent),
     sideways: document.documentElement.scrollWidth - innerWidth,
   }));
-  chk(rep.shown && rep.rows.length === 3 && /^Pride and Prejudice Book · Jane Austen · 95% · 20 min 52\.86 wpm$/.test(rep.rows[0]), "the works, the last typed first, each with its kind, speed, accuracy and time", j(rep.rows));
+  chk(rep.shown && rep.rows.length === 3 && /^Pride and Prejudice Book · Jane Austen · 95% · 20 min 52\.86 wpm$/.test(rep.rows[0]), "the works, the last typed first, each with its kind, speed, accuracy, and time", j(rep.rows));
   chk(rep.hrefs[0] === "/library/pride-and-prejudice/" && rep.hrefs.includes(`/stories/${story}/`) && rep.hrefs.includes("/poetry/p-blake-tyger/"), "each links to its page", j(rep.hrefs));
   chk(rep.italic.includes("Pride and Prejudice") && rep.italic.includes("The Tyger"), "titles of works in italics");
   chk(rep.kinds.join() === "Every kind,Books,Stories,Poems" && rep.sideways <= 0, "a kind to narrow it, offering only the kinds typed", j(rep.kinds));

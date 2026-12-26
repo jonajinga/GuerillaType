@@ -267,7 +267,7 @@ console.log("\n## C. The site's source");
   const priv = read("src/privacy.md");
   const para = (priv.match(/\*\*Camps\.\*\*[^\n]+/) || [""])[0];
   chk(para && priv.indexOf(para) > priv.indexOf('id="if-you-sign-in"') && priv.indexOf(para) < priv.indexOf("{% endif %}## Cookies"), "the privacy page's paragraph on camps, only with accounts");
-  chk(/banner's color/.test(para) && /time typed, its runs and the speed of its best run, added up with nobody named/.test(para) && /Count me in camp totals/.test(para) && /deletes your week's numbers at once/.test(para) && !GROUP.test(para),
+  chk(/banner's color/.test(para) && /time typed, its runs, and the speed of its best run, added up with nobody named/.test(para) && /Count me in camp totals/.test(para) && /deletes your week's numbers at once/.test(para) && !GROUP.test(para),
     "and it says what is kept, who sees it, and how to turn it off");
   chk(/Count me in camp totals is at the foot of the Camps page/.test(priv), "Turn off what others see names the switch");
   const priParas = priv.split("\n").filter((l) => /^\*\*(The camp league|Brackets and relays|A shared boss)\.\*\*/.test(l));

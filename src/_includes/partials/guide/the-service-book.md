@@ -8,7 +8,7 @@ Press the logbook beside your coins at the top of [You](/menu/you/), or the same
 
 ### What the service book shows
 
-Four figures come first: This week, Last week, All time, and Next milestone, with a bar for how far you are from it and the coins it earns. Under them is a chart, The last twelve weeks, with Show as a table beside it for the same numbers in columns: the week, its points, its milestones and its coins.
+Four figures come first: This week, Last week, All time, and Next milestone, with a bar for how far you are from it and the coins it earns. Under them is a chart, The last twelve weeks, with Show as a table beside it for the same numbers in columns: the week, its points, its milestones, and its coins.
 
 Under the chart every run is a row, newest first, with the points it earned and the week's total once it was counted. Press a row to open the run. Show more brings the older rows.
 

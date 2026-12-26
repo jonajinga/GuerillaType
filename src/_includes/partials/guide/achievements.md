@@ -8,7 +8,7 @@ Each asks for something you type or play: a speed, an accuracy, a number of runs
 
 ### What counts toward an achievement
 
-Everything you type that is saved counts toward the ones it fits: tests, lessons, drills, challenges, quotes, books and the rounds of the games. A run counts when it lasts {{ achievementFamilies.minSeconds }} seconds, types {{ achievementFamilies.minWords }} words, or finishes a whole text, such as a quote, an idiom or a poem, at any length. A one-word test or a two-second burst counts for nothing.
+Everything you type that is saved counts toward the ones it fits: tests, lessons, drills, challenges, quotes, books, and the rounds of the games. A run counts when it lasts {{ achievementFamilies.minSeconds }} seconds, types {{ achievementFamilies.minWords }} words, or finishes a whole text, such as a quote, an idiom, or a poem, at any length. A one-word test or a two-second burst counts for nothing.
 
 Some runs count toward no achievement, or toward no speed achievement:
 
@@ -32,7 +32,7 @@ Open [Stats](/stats/) and then **Achievements**. The page shows:
 4. **Ribbons**, once you hold one.
 {% if site.accounts.enabled %}5. **Together**, once you have earned something with a friend. See [Achievements together](/guide/achievements-together/).
 {% endif %}
-Hover or focus a card, a mark or a line to see what it asks for and the day you earned it. A screen reader reads the same in words. An achievement you have earned shows a brass badge in its family's shape, and one you have not earned is an outline. A badge grows richer as you climb a ladder: <span class="badge-row" role="img" aria-label="Five brass badges in a row, from a plain piece to one with rays behind it and a polished field.">{{ badgeRow | safe }}</span> Hidden achievements you have not earned are one line that says how many are left. There are {{ achievementFamilies.hidden }} in this build.
+Hover or focus a card, a mark, or a line to see what it asks for and the day you earned it. A screen reader reads the same in words. An achievement you have earned shows a brass badge in its family's shape, and one you have not earned is an outline. A badge grows richer as you climb a ladder: <span class="badge-row" role="img" aria-label="Five brass badges in a row, from a plain piece to one with rays behind it and a polished field.">{{ badgeRow | safe }}</span> Hidden achievements you have not earned are one line that says how many are left. There are {{ achievementFamilies.hidden }} in this build.
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}

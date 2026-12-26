@@ -8,7 +8,7 @@ The field quarters are everyone's. There are {{ quartersGuide.kinds.others }} ot
 
 {% for k in quartersGuide.kinds.earnedLines %}- The {{ k.name | lower }}, earned with the achievement {{ k.how }}
 {% endfor %}
-A kind covers all {{ quartersGuide.stepCount }} steps and gives each step a name of its own. The field quarters go {{ quartersGuide.kinds.fieldSteps | join(", ") }}. Each other kind has its own names for them. Each kind also has its own walls, floor, window and view inside.
+A kind covers all {{ quartersGuide.stepCount }} steps and gives each step a name of its own. The field quarters go {{ quartersGuide.kinds.fieldSteps | join(", ") }}. Each other kind has its own names for them. Each kind also has its own walls, floor, window, and view inside.
 
 ### Choosing a kind
 

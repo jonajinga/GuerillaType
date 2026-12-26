@@ -4,7 +4,7 @@ Two boards on the [leaderboards](/leaderboards/) page, under Time and skill, ran
 
 ### Time typed
 
-Time typed counts how long you typed in runs the server checked itself: ranked runs, duels and camp races, as the server's replay measured them, with a gap between keys counting one second at most, as everywhere on the site. A run needs 95% accuracy or better. A run that overlaps one already counted counts nothing, since nobody types two runs at once, and so does a run sent to a quote's own board, which can be sent again. There is no daily limit. More filters chooses Today, This week, This month or This year; each starts empty at 00:00 UTC, and the board opens on this week.
+Time typed counts how long you typed in runs the server checked itself: ranked runs, duels, and camp races, as the server's replay measured them, with a gap between keys counting one second at most, as everywhere on the site. A run needs 95% accuracy or better. A run that overlaps one already counted counts nothing, since nobody types two runs at once, and so does a run sent to a quote's own board, which can be sent again. There is no daily limit. More filters chooses Today, This week, This month, or This year; each starts empty at 00:00 UTC, and the board opens on this week.
 
 ### Skill
 

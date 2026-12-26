@@ -35,7 +35,7 @@ Every lesson that brings in a new key opens on a card like it, with the new key 
 
 | Choice | What it does |
 | --- | --- |
-| In the lessons that teach the keys | Shows the hands, the keyboard and the cards in the stages above. This is how it starts. |
+| In the lessons that teach the keys | Shows the hands, the keyboard, and the cards in the stages above. This is how it starts. |
 | Always | Shows the hands in every test, and the keyboard and the cards in those lessons. |
 | Off | Shows no hands and no cards, and leaves the keyboard to its own setting. |
 

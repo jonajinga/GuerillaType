@@ -43,7 +43,7 @@ Letter practice sets no personal best. It counts toward your stats, measured spe
 
 ### The order the letters unlock in
 
-The letters unlock in the order your language uses them most, read from its word list, from the home row of your keyboard layout outward. The first six are the common letters that make the most real words together, so the order differs between QWERTY, Dvorak and Colemak.
+The letters unlock in the order your language uses them most, read from its word list, from the home row of your keyboard layout outward. The first six are the common letters that make the most real words together, so the order differs between QWERTY, Dvorak, and Colemak.
 
 ### Where the words of letter practice come from
 
@@ -59,4 +59,4 @@ Under the targets, in [Settings](/settings/typing-test/#letters-unlock-all), **U
 
 ### What comes after the letters
 
-Once every letter is unlocked, training goes on through four stages: **Capitals**, **Punctuation**, **Numbers** and **Symbols**, in that order. Each unlocks its keys one at a time by the same rule. A capital in focus starts every word and a number takes the place of every word; a mark in focus ends, opens or wraps every other word, and a symbol joins every other word to the next. The keys are your layout's own: the capitals it has keys for, its punctuation, its digits, and its other signs, the nearest to the home row first. Every stage is on at first; switch any of them off in Settings, under **After the letters**: [Capitals](/settings/typing-test/#pref-lettersCapitals), [Punctuation](/settings/typing-test/#pref-lettersPunctuation), [Numbers](/settings/typing-test/#pref-lettersNumbers) and [Symbols](/settings/typing-test/#pref-lettersSymbols).
+Once every letter is unlocked, training goes on through four stages: **Capitals**, **Punctuation**, **Numbers**, and **Symbols**, in that order. Each unlocks its keys one at a time by the same rule. A capital in focus starts every word and a number takes the place of every word; a mark in focus ends, opens, or wraps every other word, and a symbol joins every other word to the next. The keys are your layout's own: the capitals it has keys for, its punctuation, its digits, and its other signs, the nearest to the home row first. Every stage is on at first; switch any of them off in Settings, under **After the letters**: [Capitals](/settings/typing-test/#pref-lettersCapitals), [Punctuation](/settings/typing-test/#pref-lettersPunctuation), [Numbers](/settings/typing-test/#pref-lettersNumbers), and [Symbols](/settings/typing-test/#pref-lettersSymbols).

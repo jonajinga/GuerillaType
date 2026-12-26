@@ -151,7 +151,7 @@ export async function makeRunVideo({ url, onProgress } = {}) {
     }
   }
 
-  /* A line written right to left (an Arabic, Hebrew, Persian or Urdu
+  /* A line written right to left (an Arabic, Hebrew, Persian, or Urdu
      list). Its letters join, so it is drawn whole, from the right edge,
      never a letter at a time: first faint, then the part typed in ink
      (clipped to the width of the typed letters), a wrong letter in red

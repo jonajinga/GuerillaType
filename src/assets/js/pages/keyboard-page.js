@@ -9,7 +9,7 @@
    question, asked in the same sheet, since that is gone for good. The line
    under the keyboard is typed with real keys and shows the build at work.
 
-   TRYING. Any board, part, light or voice can be chosen, owned or not. One
+   TRYING. Any board, part, light, or voice can be chosen, owned or not. One
    that is not owned is a trial: `trial` holds it, for this page alone. It is
    laid over the build for the drawing and the sound (viewer(), shownBuild())
    and is never written to the profile, so it cannot be kept, sent, shown to

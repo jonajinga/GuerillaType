@@ -66,7 +66,7 @@ process.on("unhandledRejection", (err) => {
 
 const WORD = "Zephyrine";   // a word no other text of the site holds
 const SENTENCES = [
-  "This saves a file with the text: its title, its words and its chapters. Your place, your numbers, your notes and your folder are not in it.",
+  "This saves a file with the text: its title, its words, and its chapters. Your place, your numbers, your notes, and your folder are not in it.",
   "Pass the file on yourself, any way you like. Sending does not go through the site, which keeps no copy for anyone else and has no link to a text. Anyone with the file can read it.",
   "Send only a text you may share.",
 ];
@@ -596,7 +596,7 @@ console.log("\n## K. The guide");
   for (const sentence of [
     "Sending does not go through this site, which keeps no copy for anyone else and has no link to a text.",
     "send only a text you may share.",
-    "The page shows its title, its length and its first lines, and saves nothing until you choose.",
+    "The page shows its title, its length, and its first lines, and saves nothing until you choose.",
     "Type once types it without saving it",
     "A text too long for that is saved first.",
     "A damaged file is refused, and the page says why.",

@@ -73,9 +73,9 @@ const PRIVACY = [
   "Once they are on, every kind starts on, and Settings turns off any you do not want.",
   "For each device that turns them on, the account service keeps the address your browser's push service gave it, the device's own keys, the kinds you chose, your quiet hours with your time zone, and when it last told the device and how many notices wait for the next notification.",
   "A notification is carried to your device by your browser maker's push service (Google's for Chrome, Mozilla's for Firefox, Apple's for Safari, Microsoft's for Edge), encrypted for that one device, so that service cannot read it; it sees only that something was sent, and when.",
-  "A notification says who and what, such as \"BraveFinch sent you a duel.\", and never a message's words or a run's: only a codename, a camp's name, a message's reference or a post's status.",
+  "A notification says who and what, such as \"BraveFinch sent you a duel.\", and never a message's words or a run's: only a codename, a camp's name, a message's reference, or a post's status.",
   "At most one comes every 15 minutes, and none in your quiet hours.",
-  "Turning notifications off on a device deletes what is kept for it at once, and so do signing out of that device, Sign out everywhere and deleting your account; so does a push service that says the device is gone.",
+  "Turning notifications off on a device deletes what is kept for it at once, and so do signing out of that device, Sign out everywhere, and deleting your account; so does a push service that says the device is gone.",
   "What is kept for a device's notifications goes when that device's sign-in ends, or sooner when you turn them off there.",
 ];
 

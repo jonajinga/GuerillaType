@@ -10,7 +10,7 @@
      a friend               POST /duels { to, board }   -> /practice/?duel=<id>
 
    The run just typed is the duel (D5) when the account service can
-   rebuild it: a plain words test of 10, 25, 50 or 100 words, every word
+   rebuild it: a plain words test of 10, 25, 50, or 100 words, every word
    in the site's own list, that this browser's own replay accepts. The
    sheet is then given `run`, { numbers, log, wpm }, reads "This run: 25
    words, 87 wpm", and choosing a row sends the run, its words as
@@ -37,7 +37,7 @@
      a friend               POST /duels { to, board, log }   or  { to, board }
 
    The board is the length of the test just typed when a duel can be that
-   long (10, 25, 50 or 100 words), and 25 words otherwise. Signed out,
+   long (10, 25, 50, or 100 words), and 25 words otherwise. Signed out,
    the sheet says what a duel needs and offers Sign in; nothing is asked
    of the account service.
 

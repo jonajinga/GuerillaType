@@ -86,7 +86,7 @@
         practice and Adaptive practice from Practice to Learn's Training
         group, without changing the total. Each section's groups are
         named exactly as the board draws them. The footer is exactly
-        Guide, What's new, Contact, Privacy and Site map (N.3, which
+        Guide, What's new, Contact, Privacy, and Site map (N.3, which
         changes the owner's decision of 8 November 2026 on its seven
         links; Terms and License are on the site map and at the foot of
         the privacy page, two clicks away).

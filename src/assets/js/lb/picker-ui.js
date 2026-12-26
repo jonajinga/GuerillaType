@@ -1,6 +1,6 @@
 /* The leaderboards page's three choices (release 275; the owner's design
    of December 1, 2026, "Boards, Redesigned"), in the Change board sheet:
-   What, Which and Language, each a pop-up button (a real select under
+   What, Which, and Language, each a pop-up button (a real select under
    a label, so the list is the browser's own); and
    the period as tabs over the board. lb/picker.js says what
    each choice offers; the markup is in src/leaderboards.njk.

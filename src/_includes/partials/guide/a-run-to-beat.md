@@ -14,10 +14,10 @@ On a leaderboard row, **Watch** plays the run's replay. Press a row for more, an
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-{% guideShot "share-page", "phone", "A shared run on a phone: Someone typed this, 62.00 wpm, New personal best, the test, raw speed, accuracy and consistency, and the buttons Try this yourself and More.", "A shared run as the person who opens the link sees it, on a phone. This link carries no text, so it offers Try this yourself." %}
+{% guideShot "share-page", "phone", "A shared run on a phone: Someone typed this, 62.00 wpm, New personal best, the test, raw speed, accuracy, and consistency, and the buttons Try this yourself and More.", "A shared run as the person who opens the link sees it, on a phone. This link carries no text, so it offers Try this yourself." %}
 {% endguideTab %}
 {% guideTab "On a computer" %}
-{% guideShot "share-page", "computer", "A shared run on a computer: Someone typed this, 62.00 wpm, New personal best, the test, raw speed, accuracy and consistency, and the buttons Try this yourself and More.", "A shared run as the person who opens the link sees it, on a computer. This link carries no text, so it offers Try this yourself." %}
+{% guideShot "share-page", "computer", "A shared run on a computer: Someone typed this, 62.00 wpm, New personal best, the test, raw speed, accuracy, and consistency, and the buttons Try this yourself and More.", "A shared run as the person who opens the link sees it, on a computer. This link carries no text, so it offers Try this yourself." %}
 {% endguideTab %}
 {% endguideTabs %}
 

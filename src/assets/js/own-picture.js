@@ -26,7 +26,7 @@
  * says so, and loading finds nothing. */
 
 export const OWN_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"];
-export const OWN_TYPE_NAMES = "JPEG, PNG, WebP, GIF or AVIF";
+export const OWN_TYPE_NAMES = "JPEG, PNG, WebP, GIF, or AVIF";
 export const MAX_FILE_MB = 25;
 export const MAX_SIDE = 2560;
 const SAMPLE_SIDE = 200;

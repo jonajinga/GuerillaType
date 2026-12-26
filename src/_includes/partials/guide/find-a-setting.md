@@ -9,7 +9,7 @@ Type a word in **Find a setting**, above the list at [Settings](/settings/), and
 3. Read the list. Each match shows its group, and a setting whose name holds your words comes first.
 4. Choose one, or press `Enter` to open the first. The group's page opens at that setting, and the row lights for a moment.
 
-`Escape`, or **Clear search**, brings the list of groups back. With nothing found, the page says so and suggests a shorter word, or another word for the same thing, such as font, sound or keyboard.
+`Escape`, or **Clear search**, brings the list of groups back. With nothing found, the page says so and suggests a shorter word, or another word for the same thing, such as font, sound, or keyboard.
 
 ### From a group's page
 

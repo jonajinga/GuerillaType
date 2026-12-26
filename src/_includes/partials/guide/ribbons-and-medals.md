@@ -1,6 +1,6 @@
 ## Ribbons and medals
 
-Each family of achievements has a ribbon, and your first achievement in a family gives you its ribbon. Brass keycaps on a ribbon show how much of its family you hold, and a medal comes at the top. Ribbons and medals are earned only: they are never sold, traded or given.
+Each family of achievements has a ribbon, and your first achievement in a family gives you its ribbon. Brass keycaps on a ribbon show how much of its family you hold, and a medal comes at the top. Ribbons and medals are earned only: they are never sold, traded, or given.
 
 ### Devices
 

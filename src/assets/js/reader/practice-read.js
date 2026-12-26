@@ -7,7 +7,7 @@
    shows this, and types again from the spot it is handed back.
 
    The text read is the one typed: the run's own target for a quote, an
-   idiom, a poem or a parable (reader/doc.js turns it into paragraphs,
+   idiom, a poem, or a parable (reader/doc.js turns it into paragraphs,
    with where each one starts), and for a book page the whole chapter it
    is in, so a person can read on past the page. A poem's stanzas and an
    item's author come from the item's file, which the practice page has
@@ -22,7 +22,7 @@ import { isPdKind, loadPdItem } from "./pd-items.js";
 async function itemFor(kind, id, part) {
   /* A poem from the shared files, and the part of it being typed. */
   if (kind === "poem" && isShared(id)) return poemById(id).then((p) => partOf(p, part)).catch(() => null);
-  /* A myth, a recipe or a letter is in files of its own (pd-items.js). */
+  /* A myth, a recipe, or a letter is in files of its own (pd-items.js). */
   if (isPdKind(kind)) {
     try { const got = await loadPdItem(kind, id); return got ? got.item : null; } catch { return null; }
   }

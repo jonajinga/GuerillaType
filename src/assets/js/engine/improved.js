@@ -11,7 +11,7 @@
    - Only ranked runs the account service replayed and accepted count
      (POST /lb/submit), on a board of a test whose words are fresh on
      every run: timed, word, quote, punctuation and code runs. The Daily,
-     the Weekly challenge and the text of the year are left out, since
+     the Weekly challenge, and the text of the year are left out, since
      their text is the same all day, week or year, and a quote's own
      board, since it is one quote: typing one text again and again would
      measure memory, not speed.

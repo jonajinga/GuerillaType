@@ -4,7 +4,7 @@ Online now lists the people signed in on the site right now, so you can race som
 
 ### What a row on Online now shows
 
-Each person's picture, codename and rank, and the average speed of their last ten ranked runs, when they have any. A friend's row says Friend. A person stays on the list for five minutes after they last used the site. Press a row to open their public page.
+Each person's picture, codename, and rank, and the average speed of their last ten ranked runs, when they have any. A friend's row says Friend. A person stays on the list for five minutes after they last used the site. Press a row to open their public page.
 
 ### Race someone
 

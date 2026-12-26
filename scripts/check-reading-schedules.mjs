@@ -65,7 +65,7 @@ const squash = (s) => s.replace(/\s+/g, " ");
 
 /* The sentences the privacy page and the guide hold, accounts on. */
 const PRIVACY = [
-  "Reading together keeps the book a camp types, its number of chapters and the Monday it began, and for each member the furthest chapter they have reached and whether they typed the book to its end.",
+  "Reading together keeps the book a camp types, its number of chapters, and the Monday it began, and for each member the furthest chapter they have reached and whether they typed the book to its end.",
   "Your browser works yours out from your own typing in that book, and sends it after you type in it or open the Reading together page.",
   "Only the camp sees it, and nobody is sent a message.",
   "When everyone in the camp has typed the book to its end, the camp keeps the book and the date as its mark, and everyone's place in it is deleted.",

@@ -1,6 +1,6 @@
 /* By work (the owner, 23 November 2026: "track accuracy, wpm and other
    stats per book/work"): every work this profile has typed, with its
-   average speed, accuracy and time, each linking to its page, sorted by
+   average speed, accuracy, and time, each linking to its page, sorted by
    the last typed, the speed, the accuracy or the time, and narrowed by
    kind. The figures are the work's totals (engine/work-stats.js), all
    time, which outlast the thousand runs Stats keeps.

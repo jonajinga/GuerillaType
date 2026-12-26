@@ -8,7 +8,7 @@ On a computer, press the pin button in the test bar, beside **Options**. On a ph
 
 ### How to pin a setup
 
-1. Set the test up as you like it: the mode, length, word list, punctuation, numbers and modifiers.
+1. Set the test up as you like it: the mode, length, word list, punctuation, numbers, and modifiers.
 2. Open **Pinned and recent**.
 3. Switch **Pin this setup** on.
 

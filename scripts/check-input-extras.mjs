@@ -30,7 +30,7 @@
         (all of English 1k in a 1,000-word test), the first paint draws
         them too, a Spanish list and a lesson are left alone, the card
         and the saved run carry the setup, and off is American again.
-     D. Highlight: off, the current word, and the next one, two or three
+     D. Highlight: off, the current word, and the next one, two, or three
         words, drawn on the band with no letter moving and no layout
         shift; the first paint has it; an old profile's true is the
         current word.

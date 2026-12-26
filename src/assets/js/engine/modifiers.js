@@ -47,9 +47,9 @@ export const ALL_MODIFIERS = [
   { id: "capitals", kind: "words", name: "Capitals", label: "capitals",
     hint: "Every word starts with a capital letter." },
   { id: "morePunct", kind: "words", name: "More punctuation", label: "more punctuation",
-    hint: "Brackets, quotes, colons and other marks on far more words than the punctuation extra puts them." },
+    hint: "Brackets, quotes, colons, and other marks on far more words than the punctuation extra puts them." },
   { id: "moreNumbers", kind: "words", name: "Numbers mixed in", label: "numbers mixed in",
-    hint: "Years, times, prices, percentages and other numbers among the words." },
+    hint: "Years, times, prices, percentages, and other numbers among the words." },
   { id: "madeUp", kind: "words", name: "Made-up words", label: "made-up words",
     hint: "Made-up words, built from the letter pairs of the word list." },
   { id: "growing", kind: "words", name: "Growing words", label: "growing words",
@@ -71,7 +71,7 @@ export const ALL_MODIFIERS = [
   { id: "readAhead", kind: "view", name: "Read ahead", label: "read ahead",
     hint: "The word you are on is hidden, so you type it from memory while you read on." },
   { id: "memory", kind: "view", name: "Memory", label: "memory",
-    hint: "The words show for a few seconds, then hide. For word, quote, dialogue and dictionary tests." },
+    hint: "The words show for a few seconds, then hide. For word, quote, dialogue, and dictionary tests." },
   /* Added 9 November 2026 (notes/modifiers.md): the rest of what other
      typing tests offer, written fresh, each within the house rules. */
   { id: "allCaps", kind: "words", name: "All capitals", label: "all capitals",
@@ -93,9 +93,9 @@ export const ALL_MODIFIERS = [
   { id: "randomLetters", kind: "words", name: "Random letters", label: "random letters",
     hint: "Strings of random letters from the list's alphabet, so no word can be typed from memory." },
   { id: "symbols", kind: "words", name: "Random symbols", label: "random symbols",
-    hint: "Short strings of the symbol keys: brackets, slashes, signs and marks." },
+    hint: "Short strings of the symbol keys: brackets, slashes, signs, and marks." },
   { id: "randomChars", kind: "words", name: "Random characters", label: "random characters",
-    hint: "Short strings of any key on the keyboard: letters, digits and symbols mixed." },
+    hint: "Short strings of any key on the keyboard: letters, digits, and symbols mixed." },
   { id: "binary", kind: "words", name: "Binary", label: "binary",
     hint: "Numbers in binary, made of 0 and 1." },
   { id: "hex", kind: "words", name: "Hexadecimal", label: "hexadecimal",
@@ -175,7 +175,7 @@ export const modifierById = (id) => BY_ID.get(id) || null;
    its warning (notes/modifiers.md). */
 const EVERY_TEST = "For every test in the test bar.";
 export const MODIFIER_GROUPS = [
-  { kind: "words", title: "The words", tests: "For timed and word tests, zen and adaptive practice. Quotes, dialogue, and dictionary entries keep their own words.", footnote: null },
+  { kind: "words", title: "The words", tests: "For timed and word tests, zen, and adaptive practice. Quotes, dialogue, and dictionary entries keep their own words.", footnote: null },
   { kind: "view", title: "The view", tests: EVERY_TEST, footnote: null },
   { kind: "motion", title: "Motion", tests: EVERY_TEST,
     footnote: "Warning: these move the text or the page all through a run, which can make people with vestibular disorders or motion sickness dizzy or ill. None moves while your device is set to reduce motion." },
@@ -370,7 +370,7 @@ export function activeIds(set, mode) {
 export function idleReason(id, mode, set = null) {
   const m = BY_ID.get(id);
   if (!m || appliesTo(id, mode, set)) return "";
-  if (id === "memory" && VIEW_MODES.has(mode)) return "Memory works on word, quote, dialogue and dictionary tests.";
+  if (id === "memory" && VIEW_MODES.has(mode)) return "Memory works on word, quote, dialogue, and dictionary tests.";
   if (m.kind === "words" && mode === "quote") return "This text keeps its own words.";
   if (m.kind === "words" && mode === "dialogue") return "This text keeps its own words.";
   if (m.kind === "words" && mode === "dictionary") return "This text keeps its own words.";

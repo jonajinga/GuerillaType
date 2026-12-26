@@ -37,13 +37,13 @@ Two more settings sit beside it. [Command line list](/settings/accessibility/#pr
 
 ### Less motion
 
-To make the animations stop, turn off [Motion](/settings/accessibility/#pref-motion). If your device asks for less motion, or Motion is off, nothing on the site eases or fades: pages, menus and windows change at once. A device that asks for less motion gets this already, and the switch then shows off. In the games the play itself still moves, since that is the game, but the flashes, fades and fireworks stop.
+To make the animations stop, turn off [Motion](/settings/accessibility/#pref-motion). If your device asks for less motion, or Motion is off, nothing on the site eases or fades: pages, menus, and windows change at once. A device that asks for less motion gets this already, and the switch then shows off. In the games the play itself still moves, since that is the game, but the flashes, fades, and fireworks stop.
 
-### Contrast, themes and fonts
+### Contrast, themes, and fonts
 
-In every one of the site's {{ themes.length }} themes, typed text and untyped text reach a contrast of 4.5 to 1 against the page, and the color of a wrong key, the cursor and the focus ring reach 3 to 1, the ratios level AA of the Web Content Accessibility Guidelines (WCAG) 2.2 asks for. The build stops if a theme falls short. In a few themes, typed and untyped text are still too alike; those are being fixed.
+In every one of the site's {{ themes.length }} themes, typed text and untyped text reach a contrast of 4.5 to 1 against the page, and the color of a wrong key, the cursor, and the focus ring reach 3 to 1, the ratios level AA of the Web Content Accessibility Guidelines (WCAG) 2.2 asks for. The build stops if a theme falls short. In a few themes, typed and untyped text are still too alike; those are being fixed.
 
 [Theme](/settings/look/#theme) holds the high-contrast themes, **High contrast light** and **High contrast dark**, and **Large Print**. These typing settings make the text easier to read:
 
-- [Typing font](/settings/while-you-type/#pref-typingFont) has a group, **Made to be easy to read**, with fonts such as Atkinson Hyperlegible, Lexend and OpenDyslexic.
+- [Typing font](/settings/while-you-type/#pref-typingFont) has a group, **Made to be easy to read**, with fonts such as Atkinson Hyperlegible, Lexend, and OpenDyslexic.
 - [Text size](/settings/while-you-type/#pref-fontSize) and [Line width](/settings/while-you-type/#pref-maxLineWidth) set how big the text is and how wide a line runs.

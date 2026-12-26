@@ -22,7 +22,7 @@ Your friends see your picture always, beside your codename. They also see what y
 
 ### The three dots
 
-Behind each friend's three dots you find **Duel**, **Send a phrase**, **Suggest something**, **Study partner**, **Block** and **Report**. **Duel** is in [Duels](/guide/duels/), and **Study partner** in [Study partners and rivals](/guide/study-partners-and-rivals/).
+Behind each friend's three dots you find **Duel**, **Send a phrase**, **Suggest something**, **Study partner**, **Block**, and **Report**. **Duel** is in [Duels](/guide/duels/), and **Study partner** in [Study partners and rivals](/guide/study-partners-and-rivals/).
 
 ### Send a phrase
 
@@ -30,7 +30,7 @@ Behind each friend's three dots you find **Duel**, **Send a phrase**, **Suggest 
 
 ### Suggest something
 
-Suggest to a friend sends a friend one of the site's books, quotes, poems, shelves, themes or tests: it is in a book's details, the More of a poem and of a quote in the reader, a test's results card, a shelf's Filters, and Settings, under Look. Behind a friend's three dots under You → Friends → People, Suggest something opens the Library, and a press on a book sends it to them. A friend gets suggestions unless they turned off Suggestions from friends on the inbox. You can send five a day.
+Suggest to a friend sends a friend one of the site's books, quotes, poems, shelves, themes, or tests: it is in a book's details, the More of a poem and of a quote in the reader, a test's results card, a shelf's Filters, and Settings, under Look. Behind a friend's three dots under You → Friends → People, Suggest something opens the Library, and a press on a book sends it to them. A friend gets suggestions unless they turned off Suggestions from friends on the inbox. You can send five a day.
 
 ### Block and Report
 

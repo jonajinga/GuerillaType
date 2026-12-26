@@ -17,11 +17,11 @@ Press the coin at the top of [You](/menu/you/), or the coin in your picture's me
 
 ### The entries
 
-Each day has a heading: Today, Yesterday, or the date. Under it each entry shows what it was, the coins it earned or spent, and the balance once it was counted. Press an entry to open where its coins came from or went. An older mission or milestone sits at the end of its day, week, month or year, and an older achievement sits under Earlier, since it has no date.
+Each day has a heading: Today, Yesterday, or the date. Under it each entry shows what it was, the coins it earned or spent, and the balance once it was counted. Press an entry to open where its coins came from or went. An older mission or milestone sits at the end of its day, week, month, or year, and an older achievement sits under Earlier, since it has no date.
 
 ### Finding an entry
 
-All, Earned and Spent choose which entries show. The kind menu narrows them to one kind: Missions, Achievements, Supply drops, Service milestones, {% if site.quarters.on %}Shop, Room{% if site.accounts.enabled %}, or Trades{% endif %}{% else %}{% if site.accounts.enabled %}Shop, or Trades{% else %}or Shop{% endif %}{% endif %}. A filter that matches nothing says so.
+All, Earned, and Spent choose which entries show. The kind menu narrows them to one kind: Missions, Achievements, Supply drops, Service milestones, {% if site.quarters.on %}Shop, Room{% if site.accounts.enabled %}, or Trades{% endif %}{% else %}{% if site.accounts.enabled %}Shop, or Trades{% else %}or Shop{% endif %}{% endif %}. A filter that matches nothing says so.
 
 ### Taking the list with you
 

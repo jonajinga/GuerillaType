@@ -15,7 +15,7 @@ const unescape = (s) => s.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n
 const textOf = (html) => unescape(String(html).replace(/<script\b[\s\S]*?<\/script>/gi, " ").replace(/<style\b[\s\S]*?<\/style>/gi, " ").replace(/<figure\b[\s\S]*?<\/figure>/gi, " ").replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").replace(/\s+([.,;:!?])/g, "$1").trim();
 
 /* A heading that names one task whose numbered list is its steps, in order.
-   ("Switch, add and rename" is three tasks in one list, and is left out.) */
+   ("Switch, add, and rename" is three tasks in one list, and is left out.) */
 const TASK = /^(how to\b|the steps$|what to do$|make\b|add\b|turn\b|type a\b|match\b|keep\b)/i;
 /* A heading that is only a placeholder, so the article's title names it. */
 const GENERIC = /^(the steps|what to do)$/i;

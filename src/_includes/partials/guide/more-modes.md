@@ -22,7 +22,7 @@ Every mode is a way to type in the typing test, from a plain timed test to pi, M
 
 The [Every mode page](/modes/) has seven groups: Words and sayings, Numbers, Quizzes, Endless runs, Counting, Sprints, and Games of words. Press a group to open it, then a row, and the mode opens in the typing test. The information button beside the title says in a line what each mode is.
 
-On the typing test, the first button of the test bar, **Mode**, opens the same list, with the tests first. A mode's choices are beside the test, not on the list. Some rows say how many proverbs, riddles, sentences, recipes, articles, countries, elements or ladders the mode holds. The rows of Endless runs, Counting and Sprints show your best on this device, once you have one.
+On the typing test, the first button of the test bar, **Mode**, opens the same list, with the tests first. A mode's choices are beside the test, not on the list. Some rows say how many proverbs, riddles, sentences, recipes, articles, countries, elements, or ladders the mode holds. The rows of Endless runs, Counting, and Sprints show your best on this device, once you have one.
 
 ### How many texts each mode holds
 
@@ -41,10 +41,10 @@ Guided practice has its own articles: [Adaptive practice](/guide/adaptive-practi
 |---|---|---|
 {% for g in modeGroups %}{% for r in g.rows %}| {{ g.title }} | {{ r.name }} | {{ r.line }} See [{{ r.name }}](/guide/{{ where[r.id] or "endless-runs" }}/). |
 {% endfor %}{% endfor %}
-Correspondence, Myths and Recipes are long texts: [Correspondence](/guide/correspondence/), [Myths](/guide/myths/) and [Recipes](/guide/recipes/) tell how they run. [Encyclopedia mode](/guide/encyclopedia-mode/) types the opening paragraph of a 1911 article drawn at random.
+Correspondence, Myths, and Recipes are long texts: [Correspondence](/guide/correspondence/), [Myths](/guide/myths/) and [Recipes](/guide/recipes/) tell how they run. [Encyclopedia mode](/guide/encyclopedia-mode/) types the opening paragraph of a 1911 article drawn at random.
 
 ### What a mode keeps
 
-Proverbs, Riddles, Fill in the blank, Morse code, Correspondence, Myths and Recipes run under your own rules, and **Next** on the results card brings another of the same kind. Their runs are practice: saved, counted toward your stats, measured speed, and streak, and kept as their own mode in your history. Each keeps a best of its own for each set of rules. The cards for Proverbs, Riddles and Recipes add only a note when you showed words.
+Proverbs, Riddles, Fill in the blank, Morse code, Correspondence, Myths, and Recipes run under your own rules, and **Next** on the results card brings another of the same kind. Their runs are practice: saved, counted toward your stats, measured speed, and streak, and kept as their own mode in your history. Each keeps a best of its own for each set of rules. The cards for Proverbs, Riddles, and Recipes add only a note when you showed words.
 
 An [endless run](/guide/endless-runs/) keeps only a best. [Quizzes](/guide/quizzes/) say what they keep in their own article.

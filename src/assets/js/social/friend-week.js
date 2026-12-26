@@ -4,7 +4,7 @@
    (GET /feed), which holds only what a friend chose to share in the
    last 14 days (workers/api/src/social/feed.ts). So a friend who shares
    nothing has no line, and a line never says more than an item they
-   shared: a personal best, a book finished or an achievement earned,
+   shared: a personal best, a book finished, or an achievement earned,
    each of which means they were typing that day.
 
      "112 wpm best this week"        a personal best shared in the last 7 days

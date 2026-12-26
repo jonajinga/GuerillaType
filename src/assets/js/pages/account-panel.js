@@ -1168,7 +1168,7 @@ mounted.add(card);
     ev.preventDefault();
     const handle = fr.input.value.trim();
     if (!HANDLE_RE.test(handle)) {
-      frSay("A codename is letters, digits and hyphens, like BrassKestrel482. Type it exactly as it is shown.");
+      frSay("A codename is letters, digits, and hyphens, like BrassKestrel482. Type it exactly as it is shown.");
       fr.input.focus();
       return;
     }

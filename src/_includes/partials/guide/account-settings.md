@@ -1,6 +1,6 @@
 <h2 id="account-settings">Account settings</h2>
 
-Account is the group for signing in and for notifications on this device. An account is optional, and nothing here is locked behind one. Friends, your public page and the rest of your account are on their own pages under You.
+Account is the group for signing in and for notifications on this device. An account is optional, and nothing here is locked behind one. Friends, your public page, and the rest of your account are on their own pages under You.
 
 ### Where Account leads
 

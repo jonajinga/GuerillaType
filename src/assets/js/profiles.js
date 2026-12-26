@@ -283,7 +283,7 @@ const DEFAULT_PREFERENCES = {
        replayColors      "letters" | "words": how the replay colors speed
                          (share/replay.js; polish S2)
        fpsLimit          0 (none) | 60 | 30 | 15: frames a second for the
-                         live numbers, the timer bar and the pace cursor
+                         live numbers, the timer bar, and the pace cursor
        errorSoundAlone   the error sound plays with the key sounds off
        backgroundFit     "cover" | "contain" | "stretch"
        backgroundUrl     the address of a picture, used when background is "url"

@@ -95,7 +95,7 @@ console.log("\nB. no prompt in CSS; the live numbers are silent");
   }
   chk(prompts.length === 0, "no sentence is written in a CSS content property", prompts.join(" | "));
   const live = read("src/_includes/partials/practice/live-stats.njk");
-  chk(/id="tt-live"[^>]*aria-live="off"/.test(live), "the live speed, accuracy and time are not a live region");
+  chk(/id="tt-live"[^>]*aria-live="off"/.test(live), "the live speed, accuracy, and time are not a live region");
   const kb = read("src/_includes/partials/practice/live-keyboard.njk");
   chk(/id="tt-live-keyboard-finger"[^>]*aria-live="off"/.test(kb), "nor is the on-screen keyboard's finger line, which changes with every key");
 }

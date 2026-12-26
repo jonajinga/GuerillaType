@@ -14,7 +14,7 @@ A board is kept for this week and for all time, and your best run in each is you
 
 ### How a run is counted
 
-The server plays each run's keys again, on the same rules and against the same digits, numbers and names, and puts its own count on the board, never the page's. It keeps none of the keys. The board keeps your codename, how far you came, the time and the count of corrections.
+The server plays each run's keys again, on the same rules and against the same digits, numbers, and names, and puts its own count on the board, never the page's. It keeps none of the keys. The board keeps your codename, how far you came, the time, and the count of corrections.
 
 ### When a run is not posted
 

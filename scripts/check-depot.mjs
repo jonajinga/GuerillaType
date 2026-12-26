@@ -6,7 +6,7 @@
      A. The drawings and the catalog: lib/og/depot-art.js and
         engine/depot-catalog.js are what scripts/depot-art.mjs writes
         from art/depot/; every item has a drawing, a slot and a grade.
-     B. The catalog on sale: Standard, Rare and Unique, all at once with
+     B. The catalog on sale: Standard, Rare, and Unique, all at once with
         no rotation (the owner's answer C5 and D1), on every day of two
         years; never a Revolutionary item; every item of a sold grade
         out of season is on sale every day; holiday gear only in its season (the season dates of
@@ -187,8 +187,8 @@ for (let d = new Date(2026, 0, 1); d < new Date(2028, 0, 1); d = new Date(d.getF
   }
 }
 const sold = new Set(D.catalogNow(new Date(2026, 6, 4)).map((it) => it.grade));
-chk(!soldWrong.length && soldDays === 730, "on every day of 2026 and 2027, every Standard, Rare and Unique item out of season at 50, 150 and 400, and no Revolutionary item", soldWrong.slice(0, 5).join(", "));
-chk(sold.has("standard") && sold.has("rare") && sold.has("unique"), "Standard, Rare and Unique gear are on sale together", [...sold].join(", "));
+chk(!soldWrong.length && soldDays === 730, "on every day of 2026 and 2027, every Standard, Rare, and Unique item out of season at 50, 150 and 400, and no Revolutionary item", soldWrong.slice(0, 5).join(", "));
+chk(sold.has("standard") && sold.has("rare") && sold.has("unique"), "Standard, Rare, and Unique gear are on sale together", [...sold].join(", "));
 chk(!seasonWrong.length, "holiday gear is sold on the days of its season, and only then", seasonWrong.slice(0, 5).join(", "));
 /* The berets join the Depot (the owner's answer C2, November 24, 2026):
    the red and gold beret Unique at 400, the olive, navy and sand berets

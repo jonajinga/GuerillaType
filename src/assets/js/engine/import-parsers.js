@@ -30,7 +30,7 @@ async function fflate() {
     try { _fflate = await import(/* @vite-ignore */ FFLATE_CDN); }
     catch (e) {
       if (typeof process === "object" && process.versions && process.versions.node) _fflate = await import("fflate");
-      else throw new Error("The file reader did not load. Check your connection, reload the page and try again.");
+      else throw new Error("The file reader did not load. Check your connection, reload the page, and try again.");
     }
   }
   return _fflate;

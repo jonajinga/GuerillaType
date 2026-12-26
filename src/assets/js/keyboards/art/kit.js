@@ -13,7 +13,7 @@ export const LAYOUTS = [
 export const LAYOUT_NAME = Object.fromEntries(LAYOUTS);
 export const FORMS = {
   60: { name: "60 percent", grade: "standard", note: "The keys you type with and no more." },
-  75: { name: "75 percent", grade: "rare", note: "Adds the function row, the arrows and a column of navigation keys, close together." },
+  75: { name: "75 percent", grade: "rare", note: "Adds the function row, the arrows, and a column of navigation keys, close together." },
   tkl: { name: "Tenkeyless", grade: "rare", note: "The full board without the numpad: function row, navigation cluster and arrows in their own places." },
   full: { name: "Full size with numpad", grade: "rare", note: "Every key, the numpad included." },
   split: { name: "Split", grade: "unique", note: "Two halves, a gap between the hands; the 6, Y, H and N keys start the right hand, as on the site's split keyboard." },

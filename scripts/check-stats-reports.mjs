@@ -188,7 +188,7 @@ console.log("\n## F. Library");
   chk(all.longest && all.longest.title === "Long Book" && all.longest.words === 5000, "the longest book finished, by its words", JSON.stringify(all.longest));
   chk(all.paras === 22 && all.ms === 80000, "paragraphs by their marks (a speech's too), time from book, story and poem runs", JSON.stringify({ paras: all.paras, ms: all.ms }));
   chk(all.pages === 7, "a page counts once every paragraph on it is marked: two and two in the whole books, the first of the half-typed one, and a one-page story and speech when whole", String(all.pages));
-  chk(!all.finished.some((x) => x.id === "a-speech"), "a speech counts its pages and paragraphs, and is not listed among the books, stories and poems");
+  chk(!all.finished.some((x) => x.id === "a-speech"), "a speech counts its pages and paragraphs, and is not listed among the books, stories, and poems");
   const month = libraryReport(P, "30", lists, NOW);
   chk(month.books === 1 && month.paras === 14 && month.pages === 5 && !month.finished.some((x) => x.id === "long-book"), "a text and a page count in the range they were finished in", JSON.stringify({ b: month.books, paras: month.paras, pages: month.pages }));
 }

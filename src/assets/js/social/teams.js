@@ -8,7 +8,7 @@
    only sign (65.4 A).
 
    A team's score for a week is the characters its members typed
-   correctly in runs the server replayed (ranked runs, duels and group
+   correctly in runs the server replayed (ranked runs, duels, and group
    races), divided by the number of its members who typed that week, so
    a bigger team has no edge (65.3 A). A score shows only once at least
    MIN_TYPISTS of a team's members typed that week, so it never stands

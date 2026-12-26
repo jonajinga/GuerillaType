@@ -67,12 +67,12 @@ function chk(ok, label, detail = "") {
 const PRIVACY = [
   "Share my progress, in Stats, is off until you make a link.",
   "Make a link sends the account service a few of your stats from the profile you have open: your speed and accuracy over your last 30 runs, the days you practiced, and your five weakest keys, each with its accuracy and speed.",
-  "Nothing you typed, none of your own texts, no keystrokes, no name and no codename.",
+  "Nothing you typed, none of your own texts, no keystrokes, no name, and no codename.",
   "Nothing kept with them says who made the link: no account, no IP address.",
   "A link lasts 30 days.",
   "Update with my latest stats replaces the numbers and starts the 30 days again, and Withdraw deletes them at once.",
   "A link past its end stops opening at once, and its numbers are deleted within the hour.",
-  "Signed out, pressing Share, making a progress link and being in a class or a family are the only ways anything about your typing leaves this device",
+  "Signed out, pressing Share, making a progress link, and being in a class or a family are the only ways anything about your typing leaves this device",
 ];
 
 const L = await import(pathToFileURL(join(ROOT, "src/assets/js/social/progress-link.js")).href);

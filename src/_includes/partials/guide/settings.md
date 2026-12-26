@@ -15,7 +15,7 @@ Each row of the list at [Settings](/settings/) opens one group's page. The rows 
 {% set groupRows = [] %}{% for g in settingsGroups.groups %}{% set ids = [] %}{% for c in settingsCopy.categories %}{% if c.newGroup == g.id %}{% for grp in c.groups %}{% for cid, ctl in grp.controls %}{% if (site.accounts.enabled or not ctl.accountsOnly) and not (cid in ["pref-hideUI", "pref-hideToolbar", "pref-stopOnError", "set-freedom"]) %}{% set ids = (ids.push(cid), ids) %}{% endif %}{% endfor %}{% endfor %}{% endif %}{% endfor %}{% set groupRows = (groupRows.push([settingsCopy.title(g.id), ids.length]), groupRows) %}{% endfor %}
 {% guideChart "Settings in each group", groupRows, "settings", "Group" %}
 
-The chart counts switches, lists and fields. A button, such as Export JSON, is not counted.
+The chart counts switches, lists, and fields. A button, such as Export JSON, is not counted.
 
 Three parts of the page share another group's page. Modifiers are in Typing test, and [Text and cursor](/guide/text-and-cursor-settings/) is in While you type. [Privacy](/guide/privacy-settings/) is in Profile and data.
 
@@ -27,11 +27,11 @@ A row shows a setting's name and its value. What a setting does is told in this 
 
 ### Settings over the page you are on
 
-Settings opens over the page you are on, as Stats does: from Settings in You's menu, the Menu on a phone, or the search, it fills the screen and leaves the page underneath as it was, with a test paused, not ended. The theme, the background picture, the typing font and the sounds change on that page at once. Under a typing test the rest of a change shows when you close Settings: a test you have not begun starts again with the same words and the new settings, and a paused test keeps the rules it began with until the next one. A group's page opens in the same place. Close, Escape or Back closes Settings. The address /settings/ still opens it as a page of its own.
+Settings opens over the page you are on, as Stats does: from Settings in You's menu, the Menu on a phone, or the search, it fills the screen and leaves the page underneath as it was, with a test paused, not ended. The theme, the background picture, the typing font, and the sounds change on that page at once. Under a typing test the rest of a change shows when you close Settings: a test you have not begun starts again with the same words and the new settings, and a paused test keeps the rules it began with until the next one. A group's page opens in the same place. Close, Escape, or Back closes Settings. The address /settings/ still opens it as a page of its own.
 
 ### The small windows in your menu
 
-Your picture at the top right opens your menu, where **Settings** and **Sound** each open a small window. Settings holds Theme (Light, Dark or System), Keyboard layout, Word list, Typing font and Live speed, with **All settings** at its foot. Sound holds every sound on or off, the key sound and its volume, and the background sound with its volume and Play or Pause. Each control changes the same setting as the one in Settings. Esc or a click outside closes a window. The first visit follows your system's light or dark setting, and your choice is remembered.
+Your picture at the top right opens your menu, where **Settings** and **Sound** each open a small window. Settings holds Theme (Light, Dark, or System), Keyboard layout, Word list, Typing font, and Live speed, with **All settings** at its foot. Sound holds every sound on or off, the key sound and its volume, and the background sound with its volume and Play or Pause. Each control changes the same setting as the one in Settings. Esc or a click outside closes a window. The first visit follows your system's light or dark setting, and your choice is remembered.
 
 ### Going from a group to the list
 

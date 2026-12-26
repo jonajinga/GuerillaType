@@ -1,6 +1,6 @@
 ## Missions
 
-[Missions](/you/missions/), under You, are short sets of orders beside your [daily goal](/guide/daily-goal/), which stays as it is. There is a mission for each day, each week, each month and each year. Each one is two or three tasks, such as "Type for 15 minutes, and type three quotes at 95% accuracy or better", and a mission is done when all its tasks are done.
+[Missions](/you/missions/), under You, are short sets of orders beside your [daily goal](/guide/daily-goal/), which stays as it is. There is a mission for each day, each week, each month, and each year. Each one is two or three tasks, such as "Type for 15 minutes, and type three quotes at 95% accuracy or better", and a mission is done when all its tasks are done.
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
@@ -21,7 +21,7 @@ Your year's mission runs from the day you first typed to the day before that day
 
 ### What the tasks ask for
 
-The tasks ask for time, runs, days, kinds of practice and accuracy, which anyone can reach by slowing down, and they reach the whole library: the dictionary, proverbs, riddles, Wikipedia, dictation, numbers and dates, code, fables and parables, rhymes, the number pad, and each of the games. From December 7, 2026, the daily and weekly missions come from all of it, and from January 2027 the monthly ones and the year's; every mission before then stays the one it was.
+The tasks ask for time, runs, days, kinds of practice, and accuracy, which anyone can reach by slowing down, and they reach the whole library: the dictionary, proverbs, riddles, Wikipedia, dictation, numbers and dates, code, fables and parables, rhymes, the number pad, and each of the games. From December 7, 2026, the daily and weekly missions come from all of it, and from January 2027 the monthly ones and the year's; every mission before then stays the one it was.
 
 ### Tasks that measure you against yourself
 
@@ -52,7 +52,7 @@ Any five days of a week with the daily mission done complete that week's campaig
 
 ### What counts toward a mission
 
-Everything you type that is saved counts, as it does for the daily goal: tests, lessons, drills, challenges, books, quotes, poems, your texts and the rounds of the games. Since November 29, 2026, a run counts toward a mission or an achievement when it lasts 15 seconds, types 10 words, or finishes a whole text, such as a quote, an idiom, or a poem. A run that fails a rule is not saved and does not count, and neither does a run flagged as faster than a person types. A day of practice is a day with a run in it; a day of games alone is not one, as with your [streak](/guide/streaks/). The day, week and month begin at midnight by your device's clock.
+Everything you type that is saved counts, as it does for the daily goal: tests, lessons, drills, challenges, books, quotes, poems, your texts, and the rounds of the games. Since November 29, 2026, a run counts toward a mission or an achievement when it lasts 15 seconds, types 10 words, or finishes a whole text, such as a quote, an idiom, or a poem. A run that fails a rule is not saved and does not count, and neither does a run flagged as faster than a person types. A day of practice is a day with a run in it; a day of games alone is not one, as with your [streak](/guide/streaks/). The day, week, and month begin at midnight by your device's clock.
 
 When a run completes a mission, one line on its results card says so, such as "Weekly mission done." or, for the daily mission, "Tuesday's campaign day done: 4 of 5.", with the coins it earns beside it. It links to Missions.
 

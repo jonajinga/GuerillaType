@@ -38,7 +38,7 @@
         on into the site search, with the menu closed, and Escape there
         returns to your picture.
      E. The Settings window: Theme (Light, Dark, System), Keyboard
-        layout, Word list, Typing font and Live speed change the very
+        layout, Word list, Typing font, and Live speed change the very
         settings Settings shows; Escape closes the window alone, with
         focus back on its button.
      F. The Sound window: the Sound switch, Key sound, its volume and the

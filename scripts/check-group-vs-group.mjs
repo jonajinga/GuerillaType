@@ -80,7 +80,7 @@ const GUIDE = [
   "Each camp on Camps has a Camp league row, which opens the Camp league.",
   "Every camp of 5 or more is in it unless the person who made the camp turns off Enter the camp league there.",
   "Each week a camp's score is the characters its members typed correctly in ranked runs, divided by the number of members, whether they typed or not, so a bigger camp has no edge.",
-  "Everyone signed in sees each camp's name, place and score, and nobody sees who is in a camp or how many.",
+  "Everyone signed in sees each camp's name, place, and score, and nobody sees who is in a camp or how many.",
   "Until a camp first enters, the person who made it can get a new name for it; after that, the name stays.",
 ];
 const PRIVACY = [

@@ -22,7 +22,7 @@ Each switch is in [Settings, After a run](/settings/after-a-run/#pref-autoAdvanc
 | [Poems](/settings/after-a-run/#pref-autoAdvance-poem) | The next poem you have not completed. |
 | [Parables](/settings/after-a-run/#pref-autoAdvance-parable) | The next parable you have not completed. |
 
-A few other kinds of practice, such as dialogue passages, dictionary entries, Wikipedia articles, songs, rhymes and facts, have the switch in the test's Options only.
+A few other kinds of practice, such as dialogue passages, dictionary entries, Wikipedia articles, songs, rhymes, and facts, have the switch in the test's Options only.
 
 ### When the card still shows
 
@@ -43,7 +43,7 @@ more -> next
 - A run ends.
 - With the switch off, the results card shows.
 - A ranked run, a run you end with Esc or End test, a run that is not saved, and a run where a break reminder falls due all show the card.
-- At the end of a text, a book, the course or a list there is nothing next, so the card shows.
+- At the end of a text, a book, the course, or a list there is nothing next, so the card shows.
 - Otherwise the next run starts at once.
 {% endguideFlow %}
 

@@ -24,10 +24,10 @@ import site from "./site.js";
 const ACCOUNTS = site.accounts.enabled;
 
 const ALL = [
-  { id: "account", icon: "circle-user", value: "account", accountsOnly: true, parts: ["account"], description: "Sign in, friends and your public page." },
-  { id: "profile-and-data", icon: "user-check", value: "profile", parts: ["profile-and-data", "privacy"], description: "Profiles, backups and privacy." },
-  { id: "typing-test", icon: "timer", value: "set-language", parts: ["typing-test", "modifiers"], description: "Rules, mistakes and modifiers." },
-  { id: "while-you-type", icon: "gauge", value: "pref-typingFont", parts: ["while-you-type", "text-and-cursor"], description: "Live numbers, text and cursor." },
+  { id: "account", icon: "circle-user", value: "account", accountsOnly: true, parts: ["account"], description: "Sign in, friends, and your public page." },
+  { id: "profile-and-data", icon: "user-check", value: "profile", parts: ["profile-and-data", "privacy"], description: "Profiles, backups, and privacy." },
+  { id: "typing-test", icon: "timer", value: "set-language", parts: ["typing-test", "modifiers"], description: "Rules, mistakes, and modifiers." },
+  { id: "while-you-type", icon: "gauge", value: "pref-typingFont", parts: ["while-you-type", "text-and-cursor"], description: "Live numbers, text, and cursor." },
   { id: "after-a-run", icon: "flag", parts: ["after-a-run"], description: "Results card and daily goal." },
   { id: "look", icon: "palette", value: "theme", parts: ["look"], description: "Theme and background picture." },
   { id: "reading", icon: "book-open", parts: ["reading"], description: "The reader, highlights, and notes." },

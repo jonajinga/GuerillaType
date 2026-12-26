@@ -23,7 +23,7 @@ There are {{ keyboardsGuide.lights.count }} lights: {{ keyboardsGuide.lights.all
 
 A light you do not own is listed in the Lights row with its price, and cannot be chosen until it is yours. {{ keyboardsGuide.lights.soldCount }} lights are sold, and {{ keyboardsGuide.lights.free }} are free.
 
-### Color, brightness and speed
+### Color, brightness, and speed
 
 The {{ keyboardsGuide.lights.colors }} are the colors on offer. Site color and ink follow your theme. Wave takes two colors. Brightness is {{ keyboardsGuide.lights.brightness }}. The lights that move, {{ keyboardsGuide.lights.moving }}, take a speed: {{ keyboardsGuide.lights.speeds }}.
 

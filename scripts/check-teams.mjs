@@ -76,15 +76,15 @@ const squash = (s) => s.replace(/\s+/g, " ");
 /* The sentences the guide and the privacy page hold. */
 const GUIDE = [
   "You → Together → Teams.",
-  "Pick one of four bandana colors, Red, Gold, Green or Blue, or press Choose for me, and the site picks one of the teams with the fewest members.",
-  "Each week a team's score is the characters its members typed correctly in runs the site replayed (ranked runs, duels and camp races), divided by the number who typed, so a bigger team has no edge; it shows once 3 have typed.",
+  "Pick one of four bandana colors, Red, Gold, Green, or Blue, or press Choose for me, and the site picks one of the teams with the fewest members.",
+  "Each week a team's score is the characters its members typed correctly in runs the site replayed (ranked runs, duels, and camp races), divided by the number who typed, so a bigger team has no edge; it shows once 3 have typed.",
   "Nobody sees who is on a team, or how many are.",
   "You can change team once a season, and leaving and joining again counts as that change.",
 ];
 const PRIVACY = [
-  "You → Together → Teams is where you can join one of four teams, Red, Gold, Green or Blue, by picking one or letting the site pick; nothing is kept until you do.",
+  "You → Together → Teams is where you can join one of four teams, Red, Gold, Green, or Blue, by picking one or letting the site pick; nothing is kept until you do.",
   "The account service then keeps your team, whether the site chose it, when you joined, and the season you last changed team.",
-  "While you are on a team, it keeps for each week the characters you typed correctly in runs it replayed (ranked runs, duels and camp races) and how many runs, nothing else about them.",
+  "While you are on a team, it keeps for each week the characters you typed correctly in runs it replayed (ranked runs, duels, and camp races) and how many runs, nothing else about them.",
   "Everyone signed in sees each team's score, its characters that week divided by the number of its members who typed, once 3 have typed; nobody sees who is on a team, how many are, or anyone's own typing.",
   "Leaving the team deletes your weekly typing at once, and the account service keeps that you left until the season ends, so that joining again counts as your change.",
   "A team stays yours until you leave it or delete your account. A week's typing for your team is deleted within an hour of the end of the week after it, or at once when you leave, and the record that you left goes within an hour of the end of that season.",

@@ -59,7 +59,7 @@ const ID_RE = /^[A-Za-z0-9_-]{8,64}$/;
 /* What keeps a run from counting (workers/api/src/social/replay.ts). */
 const REFUSED = new Set(["board", "empty", "too_long", "bad_log", "skip", "paused", "stopped", "short", "overrun", "speed"]);
 const speed = (wpm) => speedText(Number(wpm) || 0, speedUnit());
-/* The length of a duel's text, from its board (10, 25, 50 or 100 words;
+/* The length of a duel's text, from its board (10, 25, 50, or 100 words;
    25 when the board has no count of its own). A quote's own board
    (release 476, D9) has the quote's own count, once its frozen text is
    loaded, which a run's page does before it names the test. */

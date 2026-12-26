@@ -44,7 +44,7 @@
            cursor moves at each block's speed (api.pace, which
            pages/practice-boot.js gives the PaceCaret, shown whatever
            the pace cursor's setting), and the line under the text
-           names the block, its time left and its pace in place of the
+           names the block, its time left, and its pace in place of the
            minute's split. The run is an endurance run of its length in
            every other way: saved, resumed and recorded the same. */
 
@@ -226,7 +226,7 @@ export function createEndurance({ params, state, restart, updateActive, getActiv
       hoursSaid = Math.floor(c.ms / HOUR_MS);
       say(`${hoursSaid} ${hoursSaid === 1 ? "hour" : "hours"} of typing. Take a break whenever you like: Pause, or close the page, and the run waits.`);
     }
-    /* A training run: the block, its time left and its pace, each
+    /* A training run: the block, its time left, and its pace, each
        second, counted over the whole run (a resumed part goes on). */
     if (train) say(phaseLine(phaseAt(blocks, (base ? base.ms : 0) + c.ms), speedText));
     if (Date.now() - lastSave >= SAVE_EVERY_MS) { lastSave = Date.now(); save(c); }

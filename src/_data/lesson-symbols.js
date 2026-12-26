@@ -19,7 +19,7 @@ export default [
   L(504, "plus and equals", "+ =", "2 + 2 = 4, and 7 + 5 = 12. Add the tip: $20 + $4 = $24. A dozen eggs plus six more: 12 + 6 = 18. Children 12 and up pay the adult fare, 12+."),
   L(505, "minus and times", "- *", "10 - 4 = 6, and 9 - 9 = 0. Three boxes of 8 is 3 * 8 = 24. The rent minus the deposit: $900 - $150 = $750. Twelve rows of 5 seats: 12 * 5 = 60."),
   L(506, "division and fractions", "/", "Split the bill four ways: $48 / 4 = $12 each. Add 1/2 cup of sugar and 3/4 cup of flour. The tank is 1/4 full. Half of 30 is 30 / 2 = 15."),
-  L(507, "dates", "/", "The meeting moved from 11/30/2026 to 12/02/2026. Her birthday is 4/17. Rent is due on 1/1, 2/1 and 3/1. The form asks for the date as 05/09/1990."),
+  L(507, "dates", "/", "The meeting moved from 11/30/2026 to 12/02/2026. Her birthday is 4/17. Rent is due on 1/1, 2/1, and 3/1. The form asks for the date as 05/09/1990."),
   L(508, "times", ":", "The store opens at 9:30 a.m. and closes at 6:00 p.m. My train leaves at 7:42 and arrives at 8:15. The show starts at 8:00 sharp, so be there by 7:45."),
   L(509, "scores", "-", "We won the game 3-2 in overtime. Last week they lost 0-1. The final score was 21-14. After three sets the match stood at 6-4, 3-6, 7-5."),
   L(510, "ratios", ":", "Mix the paint 1:4 with water. The odds were 3:1 against us. Use rice and water at 1:2. The class has a teacher for every 15 students, a ratio of 1:15."),

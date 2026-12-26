@@ -84,7 +84,7 @@ const PRIVACY = [
   "Until it has counted three of your ranked runs, it goes by the ranked runs it already keeps for the leaderboards, only to choose your rival.",
   "When no one else can be paired with you, your rival may be the site's owner, who stands in until someone else can be; the owner may stand in for many people at once, and sees only how many.",
   "Where not even the owner can stand in, a sparring rival is worked out in your browser from the runs on this device, and nothing about it is sent.",
-  "Your rival sees your rank, your codename, your speed this week and last week, and whether you typed today, on their Rival page and on Play, and nothing else: no picture, no link and no way to send you anything.",
+  "Your rival sees your rank, your codename, your speed this week and last week, and whether you typed today, on their Rival page and on Play, and nothing else: no picture, no link, and no way to send you anything.",
   "Either of you can end the pairing, which deletes it, and the other is told only that it ended; each of you keeps the other as your last rival, so you are not paired again straight away.",
   "Turning the switch off ends it too, and deletes everything kept for it.",
   "A rival stays until either of you ends it, turns Find me a rival off or deletes their account, or until your speeds move apart and someone nearer is free; the owner standing in stays until someone else can be paired with you. Block deletes either, and a week's count of your ranked runs is deleted five weeks after the week began.",

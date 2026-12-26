@@ -6,7 +6,7 @@
    type (plans/quiet.md, section 7, answer 4), one quiet line under it
    (an idiom's meaning, a parable's source, a poem's poet and year; a
    poem's and a parable's line ends with its typing time, as the lists of
-   books, stories and speeches do, partials/time.njk: the owner's answer
+   books, stories, and speeches do, partials/time.njk: the owner's answer
    of 14 November 2026, plans/boards.md), a space kept for its marks, and Read, which opens the piece's own page,
    where saving and sharing are.
 
@@ -124,7 +124,7 @@
         {%- if lib.kind == "riddle" %}
         <div class="riddle-reveal"><button type="button" class="riddle-show btn btn--small" data-show-answer aria-expanded="false" aria-controls="answer-{{ it.id }}" aria-describedby="t-{{ it.id }}">Answer{% inlineSvg "chevron-down" %}</button><p class="lib-item__line riddle-answer" id="answer-{{ it.id }}" hidden>{{ it.answer }}</p></div>
         {%- endif %}
-        {#- A myth, a recipe and a letter have no page of their own: Read
+        {#- A myth, a recipe, and a letter have no page of their own: Read
             opens them in the reader (release 281), as a song's does. -#}
         {%- if lib.kind in ["correspondence", "myth", "recipe"] %}
         <a class="btn btn--small lib-item__type" href="/read/?{{ lib.kind }}={{ it.id }}" aria-describedby="t-{{ it.id }}">Read</a>

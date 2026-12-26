@@ -8,7 +8,7 @@ The mission log in Stats keeps the record of the missions you have done. It is a
 
 ### The months
 
-Under the figures, By month lists each month, newest first, with its missions, such as "12 missions: 9 daily, 2 weekly and 1 monthly", and the campaigns finished in it.
+Under the figures, By month lists each month, newest first, with its missions, such as "12 missions: 9 daily, 2 weekly, and 1 monthly", and the campaigns finished in it.
 
 ### How the log is counted
 

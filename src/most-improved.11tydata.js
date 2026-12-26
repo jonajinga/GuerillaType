@@ -5,7 +5,7 @@
 
    improvedTests: the ranked runs whose boards count (engine/improved.js),
    in the groups the leaderboards' Filters list them in, for this page's
-   Filters. The Daily, the Weekly challenge and the text of the year are
+   Filters. The Daily, the Weekly challenge, and the text of the year are
    left out. */
 import site from "./_data/site.js";
 import { TEST_GROUPS, boardName } from "./assets/js/lb/boards.js";

@@ -673,7 +673,7 @@ try {
   chk(v.best === "88.50" && v.bestVerified, "Best speed is the verified run, with its check mark", `${v.best} ${v.bestVerified}`);
   chk(v.bars === 52 && v.barsOn >= 1 && v.barsOn <= 2, "the year is 52 weekly bars, and only the weeks with runs stand up (P2)", `${v.bars} ${v.barsOn}`);
   chk(v.into === "on QWERTY (US)" && v.tileSpeed === "61.20 wpm", "the layout the level is on, and the measured speed under Standing", `${v.into} ${v.tileSpeed}`);
-  chk(/As recorded in the owner.s browser/.test(v.selfLabel) && /Level, measured speed, streak and achievements are of this kind/.test(v.selfLabel), "and those four are said to be as recorded in the owner's browser, behind the information button", v.selfLabel);
+  chk(/As recorded in the owner.s browser/.test(v.selfLabel) && /Level, measured speed, streak, and achievements are of this kind/.test(v.selfLabel), "and those four are said to be as recorded in the owner's browser, behind the information button", v.selfLabel);
   chk(v.badges.includes("Early adopter"), "the badge", v.badges.join(","));
   const row = (kind, key) => v.rows.find((r) => r.kind === kind && r.key === key);
   chk(row("verified", "time-60") && row("verified", "time-60").wpm === "88.50" && /Verified: replayed by the server/.test(row("verified", "time-60").label), "the verified 60-second run, labelled verified", JSON.stringify(row("verified", "time-60")));

@@ -241,7 +241,7 @@ console.log("\n## I. The maker hears at once, and may answer (the source)");
   const priv = read("src/privacy.md");
   chk(/\*\*Rematches from people I dueled\.\*\* It starts on:/.test(priv) && /Turn it off, in Settings under Privacy, and only friends can ask\./.test(priv) && priv.indexOf("**Rematches from people I dueled.**") > priv.indexOf("**The list of open duels.**") && priv.indexOf("**Rematches from people I dueled.**") < priv.indexOf("**The inbox.**"),
     "the privacy page says what the switch does and how to turn it off, beside the open duels' sentences");
-  chk(/as soon as the first counted run is in, with your codename, your speed and theirs/.test(priv), "and what the maker is told, and when");
+  chk(/as soon as the first counted run is in, with your codename, your speed, and theirs/.test(priv), "and what the maker is told, and when");
   const inbox = read("src/assets/js/pages/inbox-page.js");
   chk(/took your duel: \$\{speed\(d\.wpm\)\} to your \$\{speed\(d\.theirs\)\}\./.test(inbox), "the inbox says \"CedarHeron219 took your duel: 91 wpm to your 87 wpm.\"");
   chk(/\$\{m\} more \$\{m === 1 \? "person" : "people"\} took your duel\./.test(inbox) && /\$\{d\.best\.handle\} is fastest\./.test(inbox), "and \"4 more people took your duel. CedarHeron219 is fastest.\" (\"1 more person\")");

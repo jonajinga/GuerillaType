@@ -492,7 +492,7 @@ console.log("\n## G. A flagged run enters no accuracy figure and adds nothing to
   });
   chk(g.listed === 2 && g.flagged, "the flagged run is recorded and listed", JSON.stringify(g));
   /* The owner, November 22, 2026: and it is left out of the lifetime
-     totals, the runs, characters and time Stats shows under Totals. */
+     totals, the runs, characters, and time Stats shows under Totals. */
   chk(g.sessions === 1 && g.chars === g.charsBefore && g.ms === g.msBefore, "and it adds no run, no characters and no time to the totals", JSON.stringify(g));
   const line = await p.evaluate(() => { const el = document.getElementById("totals-flagged"); return el ? el.textContent.trim() : ""; });
   chk(line === "Runs flagged as faster than a person types are not counted here.", "Stats says so, in one line under Totals", line);

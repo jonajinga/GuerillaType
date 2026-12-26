@@ -12,5 +12,5 @@ labels: [library]
 - Better: On a phone a book's page is one column: the cover, the title, the author, how far you are, the two buttons, then the description.
 - Better: An author's page has the way back to Authors above the name, their dates and where they were from on one line, and the note on them in full.
 - New: An author's books are shown as covers, each with its year and how much you have typed.
-- Better: An author's stories, poems, speeches, quotes and other texts each have a heading of their own, and each number is said once. Their first few quotes are on the page, each ready to type.
+- Better: An author's stories, poems, speeches, quotes, and other texts each have a heading of their own, and each number is said once. Their first few quotes are on the page, each ready to type.
 - Better: The note on an author with no page of their own is at the foot of their book's page.

@@ -32,7 +32,7 @@ build -> built
 2. When both coins and achievements are met, the button, such as **Build the Hut**, is ready. Press it.
 3. The coins are spent at once, and the new step stands in place of the old one.
 
-Your coins come from missions, achievements and supply drops. [GuerillaCoin](/guide/guerillacoin/) says how they are earned.
+Your coins come from missions, achievements, and supply drops. [GuerillaCoin](/guide/guerillacoin/) says how they are earned.
 
 ### What building keeps and gives
 

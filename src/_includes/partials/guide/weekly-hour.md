@@ -12,4 +12,4 @@ Anyone can type it, with the button on the page. Without an account, or once you
 
 ### The results
 
-When the hour closes, the page shows its board: the top ten by speed and how many typed it, and, signed in, your own speed, accuracy and place. The count and your place show however few typed it; the list of the ten fastest shows only when 10 or more did. The board shows until the next hour closes. Remove my entries, under More on the leaderboards page, takes your runs of the hour off it too.
+When the hour closes, the page shows its board: the top ten by speed and how many typed it, and, signed in, your own speed, accuracy, and place. The count and your place show however few typed it; the list of the ten fastest shows only when 10 or more did. The board shows until the next hour closes. Remove my entries, under More on the leaderboards page, takes your runs of the hour off it too.

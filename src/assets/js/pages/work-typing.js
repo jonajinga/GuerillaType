@@ -1,6 +1,6 @@
 /* "Your typing" on a work's own page (the owner, 23 November 2026): a
    book's, a story's, a speech's or a play's page (partials/book-reader.njk)
-   and a poem's, a parable's or an idiom's (partials/corpus/detail-actions.njk).
+   and a poem's, a parable's, or an idiom's (partials/corpus/detail-actions.njk).
 
    The Apple way (plans/apple-sitewide.md): four large numbers and few
    words, from the totals this profile keeps for the work

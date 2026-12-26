@@ -8,7 +8,7 @@ On [Your public page](/you/page/), you choose what the page shows, in four group
 
 | Switch | What a visitor sees |
 |---|---|
-| Show my level and streak | Your level with the keyboard layout it is on, your measured speed and your current streak |
+| Show my level and streak | Your level with the keyboard layout it is on, your measured speed, and your current streak |
 | Show my best runs | Your best speed for timed and word-count tests, each with the accuracy of that run. Your entries on the leaderboards stay there when this is off |
 | Show my endurance | Your best speed for each length from 1 minute to 1 hour |
 | Show my leaderboard places | Your places on the leaderboards |
@@ -33,7 +33,7 @@ Your friends see your picture always, beside your codename, with what it wears w
 
 ### What anyone can see on a board
 
-A leaderboard row is a codename and numbers: the place, the speed, the accuracy and the time. It never carries words of yours. Press a row for its details, and anyone can watch the replay of any entry.
+A leaderboard row is a codename and numbers: the place, the speed, the accuracy, and the time. It never carries words of yours. Press a row for its details, and anyone can watch the replay of any entry.
 
 ### The owner is your friend
 

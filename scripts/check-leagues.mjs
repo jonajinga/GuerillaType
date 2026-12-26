@@ -68,17 +68,17 @@ const squash = (s) => s.replace(/\s+/g, " ");
 /* The sentences the guide and the privacy page hold. */
 const GUIDE = [
   "puts you on a board with about 30 typists near your rating each week. Everyone signed in starts in one; to leave, press Leave weekly leagues on the same page.",
-  "There are five leagues: Lowland, Foothill, Ridge, Highland and Summit. Everyone starts in Lowland.",
+  "There are five leagues: Lowland, Foothill, Ridge, Highland, and Summit. Everyone starts in Lowland.",
   "each league's typists are sorted by their rating this season and cut into boards of about 30. In a season's first week, a typist with fewer than 5 rated runs is sorted by last season's final rating.",
   "A board that would have fewer than 10 typists joins the board nearest to it in rating, and when fewer than 10 are placed in all, they share one board.",
   "Your score for the week is your best rated run of the week, in points, so a hard text is no handicap. A run counts when it is on a rated board; [Rating](/guide/rating/) lists them.",
   "When the week ends, the top 5 on a board move up a league and the bottom 5 move down. A board with fewer than 25 typists listed moves one in six each way, rounded up, and a typist listed alone moves nowhere. Nobody moves up from Summit or down from Lowland. A week without a rated run keeps your league, and you are not listed that week.",
-  "in three groups: Moves up, Stays and Moves down. Nothing else about anyone is shown, and nothing can be sent to anyone from a board. The people you blocked are hidden for you.",
+  "in three groups: Moves up, Stays, and Moves down. Nothing else about anyone is shown, and nothing can be sent to anyone from a board. The people you blocked are hidden for you.",
 ];
 const PRIVACY = [
   "Boards are cut by your rating. Your score, your best rated run of the week in points, comes from the runs kept for Most improved, with the points each one earned, so nothing more about your runs is kept for it.",
   "from the start: the first Monday after a week with a ranked run you submitted, you are placed on a board. While you are in them, the server keeps your league, when you joined, your last move between leagues, and which board you were placed on this week and last week.",
-  "Others on your board see your rank, your codename and your best score of the week, and nothing else; the people you blocked are hidden for you. Leave weekly leagues deletes all of it at once and keeps only that you left, so you are not placed again until you join; deleting your account deletes it too.",
+  "Others on your board see your rank, your codename, and your best score of the week, and nothing else; the people you blocked are hidden for you. Leave weekly leagues deletes all of it at once and keeps only that you left, so you are not placed again until you join; deleting your account deletes it too.",
   "A week's place on a league board is deleted within an hour of the end of the week after it, or sooner when you leave weekly leagues.",
 ];
 
@@ -125,9 +125,9 @@ console.log("\n## B. The words");
   chk(movedText({ dir: "up", from: "lowland" }) === "Last week you moved up from Lowland." && movedText({ dir: "down", from: "ridge" }) === "Last week you moved down from Ridge." && movedText({ dir: "up", from: "bronze" }) === "Last week you moved up from Lowland." && movedText(null) === "",
     "one line after a move (55.3 A), and none without one");
   chk(introText(5, 5) === "Each Monday I place you on a board of about 30 typists near your rating. When the week ends, the top 5 move up a league and the bottom 5 move down.", "what the leagues are, before you join", introText(5, 5));
-  chk(NOTE === "Others on your board see only your rank, your codename and your best score of the week. Nothing can be sent to you from a board. You can leave in one step.", "what others see, and that nothing can be sent", NOTE);
+  chk(NOTE === "Others on your board see only your rank, your codename, and your best score of the week. Nothing can be sent to you from a board. You can leave in one step.", "what others see, and that nothing can be sent", NOTE);
   chk(SIGNED_OUT === "This needs an account." && /^You have no board this week\./.test(NO_BOARD) && /post a rated run this week/.test(UNLISTED) && /^Nobody on your board/.test(EMPTY), "the lines for signed out, no board, not listed and an empty board");
-  chk(GROUPS.map((g) => g[1]).join() === "Moves up,Stays,Moves down", "three groups, Moves up, Stays and Moves down (55.2 A)");
+  chk(GROUPS.map((g) => g[1]).join() === "Moves up,Stays,Moves down", "three groups, Moves up, Stays, and Moves down (55.2 A)");
   const g = groupsOf([{ rank: 1, move: "up" }, { rank: 2, move: "stay" }, { rank: 3, move: "down" }, { rank: 4 }]);
   chk(g.up.length === 1 && g.stay.length === 2 && g.down.length === 1, "each row in its group");
   chk(entryLabel({ rank: 3, handle: "QuietOtter" }) === "3rd QuietOtter" && entryLabel({ rank: 1, handle: "QuietOtter", me: true }) === "1st You", "a row is a place and a handle, You for your own");
@@ -324,7 +324,7 @@ if (B && built && API) {
     chk((await p.textContent("#wl-heading")).trim() === "Foothill league" && (await p.textContent("#wl-moved")).trim() === "Last week you moved up from Lowland.", "a member: the league, and last week's move in one line (55.3 A)");
     const up = await rows(p, "#wl-up-rows"), stay = await rows(p, "#wl-stay-rows"), down = await rows(p, "#wl-down-rows");
     chk(up.length === 2 && /^1st BraveFinch = 71\.2 points$/.test(up[0]) && /^2nd You = 69\.0 points$/.test(up[1]) && stay.length === 1 && /^3rd CalmHeron = 66\.0 points$/.test(stay[0]) && down.length === 1 && /^4th SlowMoth = 50\.0 points$/.test(down[0]),
-      "three groups, Moves up, Stays and Moves down, each row a place, a handle and the week's best points (55.2 A)", JSON.stringify({ up, stay, down }));
+      "three groups, Moves up, Stays, and Moves down, each row a place, a handle and the week's best points (55.2 A)", JSON.stringify({ up, stay, down }));
     chk((await p.getAttribute("#wl-up-rows li:nth-child(2) .glist__row", "aria-current")) === "true", "your own row is marked");
     chk((await p.$$eval("#wl-up-rows a, #wl-up-rows button, #wl-stay-rows a, #wl-stay-rows button, #wl-down-rows a, #wl-down-rows button", (x) => x.length)) === 0, "nothing on a row to press: nothing can be sent from a board");
     chk(/^Resets in (3 d 0 h|2 d 23 h)$/.test((await p.textContent("#wl-reset")) || "") && !(await vis(p, "#wl-unlisted")), "the week's reset, by the service's clock", await p.textContent("#wl-reset"));

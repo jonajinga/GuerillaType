@@ -1,6 +1,6 @@
 ## Quizzes
 
-Capitals, Element symbols and Spelling bee are quizzes: a question is shown or said, and you type the answer. They run in the typing test, and each answer is judged whole when you press <kbd>Space</kbd>.
+Capitals, Element symbols, and Spelling bee are quizzes: a question is shown or said, and you type the answer. They run in the typing test, and each answer is judged whole when you press <kbd>Space</kbd>.
 
 ### How to run a quiz
 
@@ -16,11 +16,11 @@ Type the answer and press <kbd>Space</kbd> or <kbd>Enter</kbd>: the answer is ju
 
 ### What counts as a right answer in a quiz
 
-Capital letters, accents and punctuation do not count, nor does a "the" at the start, and "&" counts as "and". So `cote divoire` is Côte d'Ivoire. Each quiz also accepts the common other names and spellings of its answers.
+Capital letters, accents, and punctuation do not count, nor does a "the" at the start, and "&" counts as "and". So `cote divoire` is Côte d'Ivoire. Each quiz also accepts the common other names and spellings of its answers.
 
 ### What the quiz card shows
 
-The live numbers above the question are the answers right and missed, and the time. The results card shows how many answers were right, the time, your speed and your corrections, and each question you missed with its answer.
+The live numbers above the question are the answers right and missed, and the time. The results card shows how many answers were right, the time, your speed, and your corrections, and each question you missed with its answer.
 
 ### Where your quiz best is kept
 

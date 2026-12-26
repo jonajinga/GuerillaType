@@ -69,7 +69,7 @@ export function roomSpots(step, places = {}) {
 /* The outside: the way in (a door, a flap, a hatch), the Door, Roof,
    Yard and Country flag places, and where the next step's scaffolding
    stands. `art` is a kind or a style from art/kinds.js; `o` the options
-   sceneBody takes. Every kind draws a door, a roof and a yard at every
+   sceneBody takes. Every kind draws a door, a roof, and a yard at every
    step (release 261: a raft's shelter, a balloon's basket, a float, a
    deck above the clouds, a ledge on the sea floor), and the country
    flag has a pole or a staff at every one (kinds.js COUNTRY_FLAG), so

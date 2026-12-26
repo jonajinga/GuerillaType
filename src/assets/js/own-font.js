@@ -27,7 +27,7 @@ import { dbName } from "./room.js";
 import { OWN_FONT_FAMILY } from "./engine/typing-fonts.js";
 
 export const FONT_EXTENSIONS = ["woff2", "woff", "ttf", "otf"];
-export const FONT_TYPE_NAMES = "WOFF2, WOFF, TTF or OTF";
+export const FONT_TYPE_NAMES = "WOFF2, WOFF, TTF, or OTF";
 export const MAX_FONT_MB = 10;
 
 const DB_NAME = "gt-own-font";

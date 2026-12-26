@@ -936,10 +936,10 @@ console.log("\n## P. A removed text, and the guide");
     "More, which holds Start over, Edit, Duplicate, Move to folder, Rename, Export, Send as a file and Remove.",
     "Edit, in More on a text's page, opens the text in the same box that adds one.",
     "Your place goes with the words.",
-    "A paragraph you changed, added or split is untyped again.",
+    "A paragraph you changed, added, or split is untyped again.",
     "When you changed words in the paragraph you stopped in, your spot moves with the words around it, or goes to the start of your change if the change covers it.",
     "Not found in the current text",
-    "Duplicate, in More, makes a second text with the same words, chapters and folder",
+    "Duplicate, in More, makes a second text with the same words, chapters, and folder",
   ]) chk(guide.includes(sentence), `P. the guide says: ${sentence.slice(0, 70)}`);
   chk(ACCOUNTS ? /an edit goes to your account like any other change/.test(guide) && /the copy goes to your account like any new text/.test(guide) : !/an edit goes to your account/.test(guide) && !/the copy goes to your account/.test(guide), "P. the account sentences are in the build with accounts and only there");
   await ctx.close();

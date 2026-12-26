@@ -67,13 +67,13 @@ const GUIDE = [
   "The person who made the camp picks one of Boss Battle's five bosses, and it comes at once, then every week, Monday to Sunday (UTC), until they stop it.",
   "Its health is 2,000 for each member, so a small camp can win.",
   "Each character you type correctly in a counted run does one point of damage, up to 500 a run, so one long run cannot carry the week.",
-  "A counted run is one the site replays to check: a ranked run (not one sent to a quote's own board), a duel or a camp race.",
+  "A counted run is one the site replays to check: a ranked run (not one sent to a quote's own board), a duel, or a camp race.",
   "Each member sees the camp's total and their own part, never anyone else's.",
   "If the boss falls by Sunday, the camp keeps a mark, under Bosses beaten. If not, nothing is lost, and it comes back at full health on Monday.",
 ];
 const PRIVACY = [
   "**A shared boss.** When the person who made a camp starts a boss, the account service keeps which of Boss Battle's bosses it is and the week it first came.",
-  "For each member it keeps one number a week: the damage done by their ranked runs, duels and camp race runs, which the server counts by replaying the keystrokes it already checks.",
+  "For each member it keeps one number a week: the damage done by their ranked runs, duels, and camp race runs, which the server counts by replaying the keystrokes it already checks.",
   "Nothing else about those runs is kept for it, and nothing is sent for it.",
   "Only the camp sees the boss, and each member sees the camp's total and their own part, never anyone else's.",
   "The weeks the boss fell are kept as the camp's mark.",

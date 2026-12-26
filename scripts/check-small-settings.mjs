@@ -166,7 +166,7 @@ console.log("B. Readout style");
       base = { h: row0.h, size: st.size };
     }
     if (style === "bar") {
-      chk(st.bars.length === 3 && st.bars.every(Boolean), "B. bar: the time, speed and accuracy bars show", JSON.stringify(st.bars));
+      chk(st.bars.length === 3 && st.bars.every(Boolean), "B. bar: the time, speed, and accuracy bars show", JSON.stringify(st.bars));
       chk(st.time > 0 && st.time < 1 && st.wpm > 0 && st.acc > 0.5, "B. bar: the bars fill (time, speed, accuracy)", `${st.time} ${st.wpm} ${st.acc}`);
     }
     if (style === "corner") {
@@ -248,7 +248,7 @@ console.log("D. Reset settings");
   chk(pr.autoAdvance && pr.autoAdvance.time === false && pr.autoAdvance.quote === false, "D. each auto-advance switch is turned off, not dropped", JSON.stringify(pr.autoAdvance));
   chk(se.caret === "line" && se.language === "en-1k", "D. the Practice settings are back", JSON.stringify([se.caret, se.language]));
   chk(se.layout === "dvorak" && pr.layoutEmulate === true && pr.physicalKeyboard === true, "D. the keyboard layout, emulation and the physical keyboard answer stay", JSON.stringify([se.layout, pr.layoutEmulate, pr.physicalKeyboard]));
-  chk(p.sessions.length === 2 && p.presets && p.presets.A && p.tagDefs && p.tagDefs.tired && Array.isArray(pr.customThemes) && pr.customThemes.length === 1, "D. runs, presets, result tags and saved themes stay");
+  chk(p.sessions.length === 2 && p.presets && p.presets.A && p.tagDefs && p.tagDefs.tired && Array.isArray(pr.customThemes) && pr.customThemes.length === 1, "D. runs, presets, result tags, and saved themes stay");
   chk(!!(p.preferencesAt && p.preferencesAt.timerStyle && p.settingsAt && p.settingsAt.caret), "D. every reset setting is stamped, so sync carries the reset");
   const ui = await page.evaluate(() => ({ style: document.getElementById("pref-liveStyle").value, caps: document.getElementById("pref-capsLockWarning").checked, toast: document.body.innerText.includes("Every setting is back to its default.") }));
   chk(ui.style === "text" && ui.caps === true, "D. the page shows the defaults", JSON.stringify(ui));

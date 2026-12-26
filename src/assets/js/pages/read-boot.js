@@ -220,7 +220,7 @@ async function openItem(kind, id) {
   soundButton();
 }
 
-/* What a quote, an idiom, a poem or a parable adds to the reader's More
+/* What a quote, an idiom, a poem, or a parable adds to the reader's More
    (plans/quiet.md, answer 7, as on the item's own page,
    partials/corpus/detail-actions.njk): Save to my texts, Share, and a
    quote's favorite and rating (marks-ui.js). No quote has a page of its
@@ -621,7 +621,7 @@ async function openEb(id) {
   /* The page opens as a book's does: the title with its information
      button, one quiet line of how far it is typed, and the two ways to
      type it, the whole article first. What the article is, where it was
-     printed, its length and the time left are one press down, in the
+     printed, its length, and the time left are one press down, in the
      information sheet. */
   const place0 = share.done === 0 ? "Not typed yet." : share.done >= share.total ? "Typed to its end." : `${share.pct}% typed.`;
   lead.innerHTML = `<p class="reader__eb-place" data-eb-place>${esc(place0)}</p>`
@@ -847,7 +847,7 @@ async function openRhyme(kind, id) {
   soundButton();
 }
 
-/* ── A myth, a recipe or a letter (release 281) ──
+/* ── A myth, a recipe, or a letter (release 281) ──
    Opened as a song is, by its address: ?myth=<id>, ?recipe=<id> or
    ?correspondence=<id>. Their own pages are the lists, so the way back
    is the list. A myth is read whole, as it is typed (release 392), with

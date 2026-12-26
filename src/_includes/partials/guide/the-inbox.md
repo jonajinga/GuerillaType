@@ -8,7 +8,7 @@ Press your picture at the top right and choose **Inbox**, the first row, which s
 
 ### How a notice looks
 
-Notices are listed newest first, one row each, with who it is from, the subject and the time. Press a row to open it. Each opens to what to do next, such as **Open**, **Accept**, **Decline** or **Race**. Nothing in a notice is anybody's own words: the site builds each from numbers and its own short phrases.
+Notices are listed newest first, one row each, with who it is from, the subject, and the time. Press a row to open it. Each opens to what to do next, such as **Open**, **Accept**, **Decline**, or **Race**. Nothing in a notice is anybody's own words: the site builds each from numbers and its own short phrases.
 
 ### The kinds of notice
 
@@ -26,7 +26,7 @@ Notices are listed newest first, one row each, with who it is from, the subject 
 | Posts you follow | A post on the board you vote for or follow changed its status or has an update. |
 | Starred boards reset | When leaderboards you starred reset, one notice says so, however many reset at once. |
 | Trades | An offer on gear you listed, a counter to your offer, or a trade the other trader finished. |
-| Suggestions | A friend suggests a book, a quote, a poem, a shelf, a theme or a test from the site. A friend can send five a day. |
+| Suggestions | A friend suggests a book, a quote, a poem, a shelf, a theme, or a test from the site. A friend can send five a day. |
 | Achievements together | You and a friend earned an achievement together. |
 | Field reports | Each Monday, the week before in figures: the time you typed, your best run, your rank, one key to work on, and your missions. |
 | Welcome | One notice, when your account is made. It comes once. |

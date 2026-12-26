@@ -4,7 +4,7 @@ You can sign out of one device, sign out of every device at once, or delete the 
 
 ### Sign out
 
-**Sign out** ends your sign-in on this device. A message says "Signed out. Your progress stays on this device." Your runs, bests and settings stay in this browser, and you can sign in again whenever you like.
+**Sign out** ends your sign-in on this device. A message says "Signed out. Your progress stays on this device." Your runs, bests, and settings stay in this browser, and you can sign in again whenever you like.
 
 ### Sign out everywhere
 

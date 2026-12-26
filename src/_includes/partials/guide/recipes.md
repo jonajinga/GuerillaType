@@ -1,6 +1,6 @@
 <h2 id="recipes-mode">Recipes</h2>
 
-Recipes mode gives you a recipe from an old cookbook to type: its title, its ingredients one to a line, and its method, in the book's own words. It is practice for figures, fractions and measures, such as `1 1/2 teaspoons salt`.
+Recipes mode gives you a recipe from an old cookbook to type: its title, its ingredients one to a line, and its method, in the book's own words. It is practice for figures, fractions, and measures, such as `1 1/2 teaspoons salt`.
 
 ### How to open a recipe
 
@@ -20,6 +20,6 @@ A recipe with a sign no key types, such as a degree sign, is left out, and so is
 
 ### The bar for a recipe
 
-Recipes is a long text, as a poem is. Its test bar has no Mode button, but it has a way back to the list, Options, Pin, **Restart paragraph**, **Skip sentence**, **Skip paragraph**, **Read** and Restart. **Next recipe** on the results card brings another.
+Recipes is a long text, as a poem is. Its test bar has no Mode button, but it has a way back to the list, Options, Pin, **Restart paragraph**, **Skip sentence**, **Skip paragraph**, **Read**, and Restart. **Next recipe** on the results card brings another.
 
 The rules are your own, so a run is assisted only when an assist of yours is on. A recipe run is practice: saved, counted toward your stats, measured speed, and streak, and kept as its own mode in your history. Recipes keeps a best of its own for each set of rules: your fastest run typed to its end. See [Personal bests](/guide/personal-bests/) for how test bests are kept, apart from it.

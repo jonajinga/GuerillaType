@@ -39,7 +39,7 @@
         its accuracy, or with no answer in a second, earns as any run.
      H. A ranked 15-second run: submitted, and its proof on /r/ carries
         only the part of the 400-word text that was reached.
-     I. A second account sees Add friend, Report and Block in the sheet
+     I. A second account sees Add friend, Report, and Block in the sheet
         of the first one's row; a report is accepted (the sheet closes
         first: no dialog opens over another); the Friends filter shows
         nobody else; Add friend sends a request (release 83); Block hides the first account's
@@ -812,7 +812,7 @@ try {
     return { mine: tr.classList.contains("is-me"), me: `${document.getElementById("lb-stand-place").textContent} | ${document.getElementById("lb-stand-title").textContent}`, go: document.getElementById("lb-stand-go").textContent };
   }, handleA);
   const sheetB = await openRow(pb, handleA);
-  chk(sheetB.watch && sheetB.follow && sheetB.report && sheetB.block && !seenByB.mine && sheetB.title === handleA, "someone else's row opens a sheet with Watch, Add friend, Report and Block", JSON.stringify(sheetB));
+  chk(sheetB.watch && sheetB.follow && sheetB.report && sheetB.block && !seenByB.mine && sheetB.title === handleA, "someone else's row opens a sheet with Watch, Add friend, Report, and Block", JSON.stringify(sheetB));
   chk(seenByB.me === "Not on it yet | Your place this week · 50 words · English" && seenByB.go === "Get ranked", "and the top of the page says I am not on the board, with Get ranked (release 275)", JSON.stringify(seenByB));
   await pb.click("#lb-entry-report");
   await pb.waitForSelector("#lb-report[open]", { timeout: 5000 });

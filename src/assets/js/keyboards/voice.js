@@ -5,7 +5,7 @@
    reads both for the engine (engine/sounds.js loads it only when that
    sound is the chosen one):
 
-     feel      linear, tactile or clicky: the active build's, as the
+     feel      linear, tactile, or clicky: the active build's, as the
                workbench decides it (keyboards/build.js, resolveBuild);
      case      plastic, wood, metal or acrylic: the material of the case the
                active build wears (a case the person owns, keyboards/

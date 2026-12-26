@@ -1,6 +1,6 @@
 ## The workbench
 
-The workbench is one page for how your on-screen keyboard looks and feels: its board, its case and keycaps, its legends, its lights, its voice and its feel. You keep your choices as builds, and you can type on the keyboard to try it.
+The workbench is one page for how your on-screen keyboard looks and feels: its board, its case and keycaps, its legends, its lights, its voice, and its feel. You keep your choices as builds, and you can type on the keyboard to try it.
 
 ### Opening it
 
@@ -40,7 +40,7 @@ Each row opens to its choices, shown as pictures:
 - **Single keys**: [a job for any key](#the-fn-key), and an artisan key on Escape. One of them shows [your picture](/guide/your-picture/), and changes when you change it.
 - **Lights**: see [Keyboard lights](/guide/keyboard-lights/).
 - **Voice**: how the keys sound. **Hear it** plays a few keys in that voice, with Sound on or off.
-- **Extras**: a cable, a wrist rest and a mat. They show here, under your typing text{% if site.accounts.enabled %}, on your public page{% endif %}, and in a saved picture.
+- **Extras**: a cable, a wrist rest, and a mat. They show here, under your typing text{% if site.accounts.enabled %}, on your public page{% endif %}, and in a saved picture.
 - **Feel**: how a key goes down, {{ keyboardsGuide.feels }}, and how deep, {{ keyboardsGuide.depths }}.
 
 What is the site's own is free, and what you own from the [Shop](/guide/supply-depot/) is marked **Yours**. If you sell a part, your builds go back to the site's own until you have it again.

@@ -37,7 +37,7 @@ cache -> sell
 cache -> trade
 {% endif -%}
 sell => coins
-- Missions, campaigns, achievements, service milestones and supply drops earn coins.
+- Missions, campaigns, achievements, service milestones, and supply drops earn coins.
 - The coins you earned, less the coins you spent, are your coins.
 - Buy spends coins in the Shop at once.
 - What you buy goes to your items.

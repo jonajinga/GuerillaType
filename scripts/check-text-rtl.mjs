@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Right-to-left texts (plans/your-texts.md, release 13; finding 30). A text
-   of your own in Arabic, Hebrew, Persian or Urdu is drawn and typed right
+   of your own in Arabic, Hebrew, Persian, or Urdu is drawn and typed right
    to left on the practice page, as a word list in those languages is, and
    every place that shows its words reads the right way. Each paragraph
    takes its direction from its own letters (engine/text-direction.js,
@@ -547,7 +547,7 @@ console.log("\n## I. The guide");
   await p.goto(B + "/guide/your-texts/", { waitUntil: "domcontentloaded" });
   const guide = (await p.evaluate(() => document.body.textContent)).replace(/\s+/g, " ").replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
   for (const sentence of [
-    "A text in Arabic, Hebrew, Persian or Urdu is drawn and typed right to left",
+    "A text in Arabic, Hebrew, Persian, or Urdu is drawn and typed right to left",
     "Each paragraph goes the way its own letters do",
     "Code always runs left to right",
   ]) chk(guide.includes(sentence), `I. the guide says: ${sentence.slice(0, 70)}`);

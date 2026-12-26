@@ -2,7 +2,7 @@
 
 On the [911 dispatcher page](/dispatcher/), a made-up caller reports an emergency in your device's voice, and you type what you hear into a call taker's fields. It is typing practice in the shape of the work, not training for the job and no qualification for it.
 
-There are {{ dispatcher.calls }} calls, each given a new made-up address, callback number and caller's name every time it comes. The streets, numbers and names are invented, and every phone number is in the range 555-0100 to 555-0199, which is kept for fiction. No call is a recording, none is graphic, and no call asks you to give instructions: the mode is taking the call only. Every call comes once before any comes again.
+There are {{ dispatcher.calls }} calls, each given a new made-up address, callback number, and caller's name every time it comes. The streets, numbers, and names are invented, and every phone number is in the range 555-0100 to 555-0199, which is kept for fiction. No call is a recording, none is graphic, and no call asks you to give instructions: the mode is taking the call only. Every call comes once before any comes again.
 
 ### Starting a call
 
@@ -52,4 +52,4 @@ The points follow the sample score sheets of the national quality-assurance stan
 
 {% guideChart "What each part of a call is worth", [["Address", dispatcher.points.address], ["Callback number", dispatcher.points.callback], ["What happened", dispatcher.points.what], ["How many need care", dispatcher.points.hurt], ["Caller's name", dispatcher.points.name], ["Every field and detail", dispatcher.points.complete], ["Key words spelled right", dispatcher.points.accurate]], "points", "Part of the call" %}
 
-The card shows the time beside the standard's target: {{ dispatcher.target.high }} seconds from the start of a call to help being ready to send when there is a threat to life, a serious injury or a risk to property, and {{ dispatcher.target.other }} seconds for any other call. Your speed counts every character you typed, over the time from the start of the call, so listening counts too. The calls and your scores stay on this device and are not kept in your stats. The time you spend typing a call does count: it adds to the time you typed in Stats, and to Service.
+The card shows the time beside the standard's target: {{ dispatcher.target.high }} seconds from the start of a call to help being ready to send when there is a threat to life, a serious injury, or a risk to property, and {{ dispatcher.target.other }} seconds for any other call. Your speed counts every character you typed, over the time from the start of the call, so listening counts too. The calls and your scores stay on this device and are not kept in your stats. The time you spend typing a call does count: it adds to the time you typed in Stats, and to Service.

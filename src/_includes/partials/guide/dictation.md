@@ -6,11 +6,11 @@ On the [dictation page](/dictation/), a voice on your device reads a text aloud,
 
 Choose three things, then press **Start dictation**:
 
-- **Text:** a short, medium or long quote, or 10, 25 or 50 words. The quotes are in English. The words come from the word list chosen in the test bar and are read in that list's language.
+- **Text:** a short, medium, or long quote, or 10, 25, or 50 words. The quotes are in English. The words come from the word list chosen in the test bar and are read in that list's language.
 - **Read:** a sentence at a time, with a long one cut every 12 words, a few words at a time, five at most, or one word at a time. A word list has no sentences, so A sentence reads it a few words at a time.
 - **Type punctuation and capitals:** a voice says neither, so both are passed over for you unless you turn this on. With them passed over, the run counts as assisted and keeps bests of its own.
 
-**One of your texts** comes in from its own page. Open it under [Your texts](/texts/), press **Dictation** under **Ways to type**, and this page opens with that text in place of the quotes and the words. There is no list of texts here. A few sentences of prose, or a few lines of verse or a list, are read from the first paragraph you have not typed, and your place and typed marks stay as they were. A voice cannot say a line break, so verse and a list are read a line at a time (**A sentence** means a line for them), and the break is neither said nor typed. Code is not read, and a chapter's title never is. The run counts toward none of the text's speed, accuracy or time. The voice is chosen from the text's alphabet, and the page says if your browser has none for it.
+**One of your texts** comes in from its own page. Open it under [Your texts](/texts/), press **Dictation** under **Ways to type**, and this page opens with that text in place of the quotes and the words. There is no list of texts here. A few sentences of prose, or a few lines of verse or a list, are read from the first paragraph you have not typed, and your place and typed marks stay as they were. A voice cannot say a line break, so verse and a list are read a line at a time (**A sentence** means a line for them), and the break is neither said nor typed. Code is not read, and a chapter's title never is. The run counts toward none of the text's speed, accuracy, or time. The voice is chosen from the text's alphabet, and the page says if your browser has none for it.
 
 ### What you can do while you type a dictation
 

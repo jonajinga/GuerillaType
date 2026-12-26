@@ -82,7 +82,7 @@ const GUIDE = [
 ];
 const PRIVACY = [
   "Signed out, the request carries no cookie and nothing about you. Signed in, starting your ranked run of the hour records the week and the time you started, so you have one;",
-  "the server keeps its own measure of the speed, raw speed, accuracy, consistency and length, and the time, but not your keystrokes.",
+  "the server keeps its own measure of the speed, raw speed, accuracy, consistency, and length, and the time, but not your keystrokes.",
   "Nothing of the hour is shown before it closes. Then its page shows how many typed it, however few, and, to you alone, your own result and place. It shows the codenames and speeds of the ten fastest only when 10 or more typed it.",
   "or sooner with Remove my entries. A run of the weekly hour is deleted in the same way.",
 ];

@@ -14,7 +14,7 @@ permalink: "/shelves/"
     is in the guide, behind the information button. -#}
 <div class="section-page shelves-page" id="shelves">
   {% import "partials/apple.njk" as apple %}
-  {{ apple.title("Shelves", { id: "shelves-title", back: "Library", backHref: "/menu/library/", lede: (shelves.all.length | num) + " shelves of texts, gathered by theme, by length and by period.", info: { label: "About the shelves", guide: "shelves", tip: true } }) }}
+  {{ apple.title("Shelves", { id: "shelves-title", back: "Library", backHref: "/menu/library/", lede: (shelves.all.length | num) + " shelves of texts, gathered by theme, by length, and by period.", info: { label: "About the shelves", guide: "shelves", tip: true } }) }}
   <div class="glist ap-rows">
     {%- for g in shelves.groups %}
     <section class="glist__group" aria-labelledby="shelves-group-{{ g.id }}">

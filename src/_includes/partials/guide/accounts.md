@@ -1,17 +1,17 @@
 ## Accounts
 
-An account keeps your runs, bests and settings on every device, and opens the leaderboards, friends, duels, camps and the rest of Compete. It is optional and locks nothing.
+An account keeps your runs, bests, and settings on every device, and opens the leaderboards, friends, duels, camps, and the rest of Compete. It is optional and locks nothing.
 
 ### What an account adds
 
-- Your runs, bests and settings on every device. [Sync between devices](/guide/sync-between-devices/) says how.
+- Your runs, bests, and settings on every device. [Sync between devices](/guide/sync-between-devices/) says how.
 - The [leaderboards](/guide/leaderboards/), [friends](/guide/friends/) and [duels](/guide/duels/).
 - A [public page](/guide/your-public-page/) of your own, which you can turn off.
 - A [codename](/guide/your-codename/) made for you, and no password.
 
 ### Optional, and nothing is locked
 
-Signing in is optional, needs no password (Google, GitHub, or a link sent to your email), and locks nothing. Your codename is made for you; you never type one. Every test, lesson, game, text and setting works the same without an account, and your progress stays in this browser until you sign in. [Signing in](/guide/signing-in/) shows the steps, and [Sign in](/you/account/) is the page itself.
+Signing in is optional, needs no password (Google, GitHub, or a link sent to your email), and locks nothing. Your codename is made for you; you never type one. Every test, lesson, game, text, and setting works the same without an account, and your progress stays in this browser until you sign in. [Signing in](/guide/signing-in/) shows the steps, and [Sign in](/you/account/) is the page itself.
 
 ### The card after a good run
 

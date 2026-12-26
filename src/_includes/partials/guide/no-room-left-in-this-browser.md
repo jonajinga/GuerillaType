@@ -17,7 +17,7 @@ The page shows how much room the site's data uses, as "KB used" and a share of a
 
 ### What the site trims on its own
 
-A profile keeps its last 1,000 runs. When a browser is nearly full, the site trims every profile in it, oldest runs first, to 500 runs, then to 250, then to 100, before it refuses a run. The run you just typed is never the one trimmed. Your personal bests, totals, streak and achievements are kept whole. What goes is the oldest rows of your history and your lessons' trends.
+A profile keeps its last 1,000 runs. When a browser is nearly full, the site trims every profile in it, oldest runs first, to 500 runs, then to 250, then to 100, before it refuses a run. The run you just typed is never the one trimmed. Your personal bests, totals, streak, and achievements are kept whole. What goes is the oldest rows of your history and your lessons' trends.
 
 ### Why a browser fills
 

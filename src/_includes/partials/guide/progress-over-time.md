@@ -1,16 +1,16 @@
 ## Progress over time
 
-Under **All runs** in the Speed section of [Stats](/stats/), the choices **Day**, **Week** and **Month** draw the average speed of your runs in each period. They show how your speed moved over months, and when a test set a personal best.
+Under **All runs** in the Speed section of [Stats](/stats/), the choices **Day**, **Week**, and **Month** draw the average speed of your runs in each period. They show how your speed moved over months, and when a test set a personal best.
 
 ### Where the period charts are
 
-The page has no section called Progress over time; it is a set of choices in Speed. Open [Stats](/stats/), then **Progress**, and find **Speed**. Before you have a measured speed, the section shows the runs alone and opens on **Week**. After that, press **All runs**. The choices **Run**, **Day**, **Week** and **Month** are under it; [Speed trend](/guide/speed-trend/) covers **Run**.
+The page has no section called Progress over time; it is a set of choices in Speed. Open [Stats](/stats/), then **Progress**, and find **Speed**. Before you have a measured speed, the section shows the runs alone and opens on **Week**. After that, press **All runs**. The choices **Run**, **Day**, **Week**, and **Month** are under it; [Speed trend](/guide/speed-trend/) covers **Run**.
 
 ### What each period shows
 
-**Day**, **Week** and **Month** draw the last 30 days, 26 weeks or 24 months, from your first period with a run if that is later. A week starts on Monday. Every period has its place, so a gap in the line is time when you did not type, and the note says how many periods the chart spans.
+**Day**, **Week**, and **Month** draw the last 30 days, 26 weeks, or 24 months, from your first period with a run if that is later. A week starts on Monday. Every period has its place, so a gap in the line is time when you did not type, and the note says how many periods the chart spans.
 
-A ring marks a period in which a test set a new personal best. **Show as a table** gives each period with runs: its runs, speed and accuracy, and whether it holds a new best. A flagged run counts toward none of them.
+A ring marks a period in which a test set a new personal best. **Show as a table** gives each period with runs: its runs, speed, and accuracy, and whether it holds a new best. A flagged run counts toward none of them.
 
 ### How the averages are worked out
 

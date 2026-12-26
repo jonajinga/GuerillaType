@@ -5,7 +5,7 @@ order: 109
 title: "A share card that shows your whole run"
 labels: [sharing, typing-test]
 ---
-- New: The card you share shows your speed in your own unit, raw speed, accuracy, consistency and time, a line of your speed through the run, the test, and a personal best mark.
+- New: The card you share shows your speed in your own unit, raw speed, accuracy, consistency, and time, a line of your speed through the run, the test, and a personal best mark.
 {% if site.accounts.enabled -%}
 - New: Signed in, the card shows your handle and picture, unless you share without your name.
 {% endif -%}

@@ -1,6 +1,6 @@
 <h2 id="history-in-stats">History</h2>
 
-History is a table of every run Stats keeps, with a filter, saved filters, a chart of your speeds and an export to a file. It is where to look for one run, or for a pattern across many.
+History is a table of every run Stats keeps, with a filter, saved filters, a chart of your speeds, and an export to a file. It is where to look for one run, or for a pattern across many.
 
 ### Where to find History
 
@@ -15,7 +15,7 @@ Each row is a run. Press a column's name to sort by it.
 | **When**, **Mode**, **List**, **Length** | The day and time, the mode, the word list, and the length you chose. An endurance run is a link to its own page. |
 | Your speed unit, **raw** | Your speed and your raw speed. A flagged run has a warning mark. |
 | **accuracy**, **cons** | Accuracy and consistency. Consistency shows a dash for a run of fewer than two finished words. |
-| **chars**, **c / i / e / m** | The characters you typed, then the correct, incorrect, extra and missed characters as the text stood at the end. A run from before these were kept says "not kept". |
+| **chars**, **c / i / e / m** | The characters you typed, then the correct, incorrect, extra, and missed characters as the text stood at the end. A run from before these were kept says "not kept". |
 | **best** | A mark on the fastest test of each setup among the runs kept here. |
 | **Setup** | The extras and rules, such as "punctuation · assisted", or "standard". A run from before they were kept says "not kept". |
 | **Time** | The length of a timed test, and the time any other run took. |

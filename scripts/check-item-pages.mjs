@@ -2,7 +2,7 @@
 /* Per-item corpus pages: /idioms/<id>/,
    /parables/<id>/, /poetry/<id>/.
  *
- * 1,547 pages exist so that a poem, an idiom or a parable has (a quote has none since 8 November 2026: notes/quotes.md)
+ * 1,547 pages exist so that a poem, an idiom, or a parable has (a quote has none since 8 November 2026: notes/quotes.md)
  * a public address of its own -- one a share card can point at, one a
  * search engine can index, and one that opens the exact piece in the
  * typing engine. All three of those depend on things that are easy to

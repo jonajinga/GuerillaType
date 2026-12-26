@@ -10,7 +10,7 @@
         when told; engine/backgrounds.js reads the picture's filters
         tolerantly, never picks your picture at random, and its contrast
         plan, fitted to a picture's own lightest and darkest pixels
-        through its brightness, saturation and opacity, holds every
+        through its brightness, saturation, and opacity, holds every
         checked color at its ratio, by this file's own arithmetic (a
         copy, so a bug there cannot vouch for itself); and the hint's
         limits are the code's.
@@ -40,7 +40,7 @@
         shows no picture and says so, a random picture after each run
         never picks it, and Delete your picture deletes it.
      E. Over your picture the text keeps its contrast, with the dimming,
-        blur, brightness, saturation and opacity applied as chosen; a
+        blur, brightness, saturation, and opacity applied as chosen; a
         mid-gray picture moves fewer colors than the plan for any
         picture.
      F. A high contrast mode hides the picture and shows the numbers in
@@ -543,7 +543,7 @@ const backdropState = (page) => page.evaluate(() => {
   /* The page shows a name and a value (plans/quiet.md, decision 3):
      what Your picture is and where it is kept is said in the guide. */
   const hint = await page.evaluate(async (guideUrl) => { const d = new DOMParser().parseFromString(await (await fetch(guideUrl)).text(), "text/html"); return ([...d.querySelectorAll("p")].find((x) => /^Your picture, above the kinds/.test(x.textContent)) || { textContent: "" }).textContent; }, GUIDE_ALL);
-  chk(/JPEG, PNG, WebP, GIF or AVIF/.test(hint) && /25 MB/.test(hint) && /2,560 pixels/.test(hint) && /never uploaded and never synced/.test(hint) && /backups and the settings file leave it out/.test(hint), "D. the guide states the kinds of file, the size limit, the size it is made, and where it is kept", hint);
+  chk(/JPEG, PNG, WebP, GIF, or AVIF/.test(hint) && /25 MB/.test(hint) && /2,560 pixels/.test(hint) && /never uploaded and never synced/.test(hint) && /backups and the settings file leave it out/.test(hint), "D. the guide states the kinds of file, the size limit, the size it is made, and where it is kept", hint);
   /* The chooser: Your picture above the kinds, and no file buttons until
      there is something to do with them. */
   /* The cards are drawn as the chooser comes into view; under load the
@@ -571,7 +571,7 @@ const backdropState = (page) => page.evaluate(() => {
   chk(rec && !/name|file|date|lastModified/i.test(rec.keys.replace(/blob/, "")), "D. neither the file's name nor its date is kept", rec && rec.keys);
   chk(pr.background === "own" && bd.attr === "own" && bd.src.startsWith("blob:") && bd.loaded && bd.nw === 2560, "D. it is chosen, and shown behind the page from a blob: address", JSON.stringify(bd));
   const status = await page.evaluate(() => ({ s: document.getElementById("own-picture-status").textContent, del: !document.getElementById("own-picture-delete").hidden, actions: !document.querySelector("#bg-grid .own-picture__actions").hidden, another: document.getElementById("own-picture-choose").textContent, pressed: document.querySelector('#bg-grid [data-first="own"]').getAttribute("aria-pressed"), cards: document.querySelectorAll("#bg-grid .bg-card__pick[aria-pressed=true]").length, rows: ["pref-backgroundDim-row", "pref-backgroundBlur-row", "pref-backgroundBrightness-row", "pref-backgroundSaturation-row", "pref-backgroundOpacity-row"].map((id) => !document.getElementById(id).hidden) }));
-  chk(/kept in this browser, 2560 by 1707 pixels/.test(status.s) && status.del && status.actions && status.another === "Choose another picture" && status.pressed === "true" && status.cards === 0 && status.rows.every(Boolean), "D. Settings says it is kept, offers another and Delete, marks Your picture and no card, and shows the dimming, blur, brightness, saturation and opacity", JSON.stringify(status));
+  chk(/kept in this browser, 2560 by 1707 pixels/.test(status.s) && status.del && status.actions && status.another === "Choose another picture" && status.pressed === "true" && status.cards === 0 && status.rows.every(Boolean), "D. Settings says it is kept, offers another and Delete, marks Your picture and no card, and shows the dimming, blur, brightness, saturation, and opacity", JSON.stringify(status));
   const after = requests.slice(before);
   const carried = after.filter((r) => r.body > 2000 || r.method !== "GET" && r.body > 0 && !/umami|gateway/.test(r.url));
   chk(!carried.length && after.every((r) => r.url.startsWith(origin) || (!!dataHost && r.url.startsWith(dataHost)) || r.url.startsWith("blob:") || /umami/.test(r.url)) && !after.some((r) => r.body > 2000), "D. no request carries it: nothing sent with a body of any size, and nothing to another host", JSON.stringify(after.filter((r) => r.body || !r.url.startsWith(origin)).slice(0, 4)));

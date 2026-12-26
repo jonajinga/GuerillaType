@@ -2,7 +2,7 @@
    decisions of 1 November 2026, plans/options.md section 7, and
    notes/test-mode-proposal.md section 4.3).
 
-   A TEST is a timed, word or quote run from the mode bar, with a setup
+   A TEST is a timed, word, or quote run from the mode bar, with a setup
    fixed before the first key. Everything else is practice: zen,
    adaptive, lessons, drills, challenges, books, your texts, poems,
    idioms, parables, Practice my mistakes and slow words, a ranked run
@@ -205,8 +205,8 @@ export const FAIL_RULES = ["difficulty", "minWpm", "minAcc", "minBurst"];
 export const RULE_GROUPS = [
   { id: "lessons", label: "Lessons", noun: "lessons" },
   { id: "drills", label: "Drills", noun: "drills" },
-  { id: "texts", label: "Books, poems, idioms, parables and your texts", noun: "books, poems, idioms, parables and your texts" },
-  { id: "zen", label: "Zen, adaptive and letters", noun: "zen, adaptive and letter practice" },
+  { id: "texts", label: "Books, poems, idioms, parables, and your texts", noun: "books, poems, idioms, parables, and your texts" },
+  { id: "zen", label: "Zen, adaptive, and letters", noun: "zen, adaptive, and letter practice" },
   { id: "mistakes", label: "Practice my mistakes and slow words", noun: "Practice my mistakes and slow words" },
   { id: "shared", label: "Type this test, on a shared run's page", noun: "Type this test" },
 ];

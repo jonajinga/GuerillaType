@@ -32,7 +32,7 @@ known -> merged
 
 ### What the file holds
 
-The file holds every profile in full, and each profile's highlights and notes. It does not hold your texts or keystroke replays, nor your word lists, your own background picture or your own font file. [What is kept in this browser](/guide/kept-in-this-browser/) says where those live.
+The file holds every profile in full, and each profile's highlights and notes. It does not hold your texts or keystroke replays, nor your word lists, your own background picture, or your own font file. [What is kept in this browser](/guide/kept-in-this-browser/) says where those live.
 
 ### Your texts as a second file
 

@@ -2,7 +2,7 @@
 release: 321
 date: 2026-12-06
 order: 349
-title: "One count for a run, its replay and its chart"
+title: "One count for a run, its replay, and its chart"
 labels: [typing-test, stats, compete]
 ---
 - Fixed: A replay of a run shows the same speed and accuracy as the run's own card, to the last digit shown.

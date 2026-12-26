@@ -295,7 +295,7 @@ async function paintText(model, fragText) {
 
   if (fragText) {
     box.textContent = fragText;
-    /* Words in Arabic, Hebrew, Persian or Urdu run right to left. */
+    /* Words in Arabic, Hebrew, Persian, or Urdu run right to left. */
     box.setAttribute("dir", "auto");
     box.hidden = false;
     if (label) { label.textContent = "What they typed"; label.hidden = false; }

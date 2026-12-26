@@ -2,7 +2,7 @@
 release: 155
 date: 2026-11-23
 order: 178
-title: "Settings, the games and the footer, made simpler"
+title: "Settings, the games, and the footer, made simpler"
 labels: [settings, games]
 ---
 - Better: On a computer, a group of Settings shows every group at its left, each with its value, so you can move between them in one press. Find a setting sits above them. A phone keeps the list and its pages.

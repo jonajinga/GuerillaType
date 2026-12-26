@@ -72,7 +72,7 @@ const PRIVACY = [
   "A pupil joins with the class's code and needs no account, and none is sent.",
   "The service picks a name for the pupil, which only the teacher and that pupil see, and keeps it with a hash of a key this browser keeps.",
   "your lessons passed, your speed and accuracy over your last 30 runs, your minutes typed this week, your five weakest keys, and whether you have done the work set.",
-  "Nothing you typed, no run, no keystrokes, no codename and no IP address. The service keeps only the last summary, and only the teacher sees it.",
+  "Nothing you typed, no run, no keystrokes, no codename, and no IP address. The service keeps only the last summary, and only the teacher sees it.",
   "Leave the class deletes your place and your summary at once, and so does the teacher taking you out.",
   "A class nobody has visited for a year is deleted within the hour.",
   "Making a progress link, or being in a class or a family, sends a few of your stats, with or without an account.",
@@ -82,7 +82,7 @@ const GUIDE = [
   "Pupils type the code on Join a class, with no account; the site picks a name for each, which only the teacher and that pupil see.",
   "The teacher sees each pupil's lessons passed, speed and accuracy, minutes typed this week and five weakest keys, and nothing they type.",
   "Each pupil on a shared computer has a place of their own.",
-  "The other pupil's place, runs and numbers stay as they are.",
+  "The other pupil's place, runs, and numbers stay as they are.",
   "A pupil can leave at any time, and their numbers are deleted at once. A class is kept until its teacher closes it, or for a year after anyone last visited it.",
 ];
 
@@ -124,7 +124,7 @@ console.log("## A. The shared rules");
     && workDone({ kind: "adaptive" }, set, profile({ sessions: [{ at: iso(Date.UTC(2026, 9, 2)), mode: "adaptive" }] })), "Training and adaptive practice by one run");
   chk(workHref({ kind: "stage", stage: 1 }, p) === `/practice/?lesson=${stageLessons(1).find((id) => !(p.lessonBests || {})[id])}` && workHref({ kind: "test", mode: "words", n: 25 }) === "/practice/?mode=words&words=25"
     && workHref({ kind: "test", mode: "time", n: 60 }) === "/practice/?mode=time&duration=60" && workHref({ kind: "training" }) === "/practice/?mode=letters" && workHref({ kind: "adaptive" }) === "/practice/?mode=adaptive",
-    "Start it goes to the stage's first lesson not passed, the test, Training or adaptive practice");
+    "Start it goes to the stage's first lesson not passed, the test, Training, or adaptive practice");
   const s = buildSummary(p, { id: "w".repeat(16), at: set, work: { kind: "test", mode: "time", n: 30 } });
   chk(s && J(Object.keys(s).sort()) === J([...CLASS_FIELDS].sort()), "the summary has the parts S.4 A allows, and no other", J(s));
   chk(s && s.lessons === 3 && s.wpm === 40 && s.acc === 95 && s.mins === 25 && s.done === "w".repeat(16) && Array.isArray(s.keys),

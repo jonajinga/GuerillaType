@@ -2,9 +2,9 @@
 layout: layouts/base.njk
 title: "Rhymes"
 eleventyComputed:
-  description: "Nursery rhymes, limericks, nonsense verse, counting-out rhymes and riddles in verse, all printed before {{ publicDomain.before }}. Read one or type its words."
+  description: "Nursery rhymes, limericks, nonsense verse, counting-out rhymes, and riddles in verse, all printed before {{ publicDomain.before }}. Read one or type its words."
 ogImage: "/og/rhymes.png"
-ogImageAlt: "Rhymes on GuerillaType: nursery rhymes, limericks and riddles to type"
+ogImageAlt: "Rhymes on GuerillaType: nursery rhymes, limericks, and riddles to type"
 ---
 {% import "partials/list-controls.njk" as lc %}
 {% import "partials/apple.njk" as apple %}
@@ -24,7 +24,7 @@ ogImageAlt: "Rhymes on GuerillaType: nursery rhymes, limericks and riddles to ty
 {%- set colOpts = [] %}{% for src in rhymeSources.rhymes %}{% set colOpts = (colOpts.push([src.key, src.book]), colOpts) %}{% endfor %}
 {%- set writers = [] %}{% for s in rhymes | sort(false, false, "writer") %}{% if s.writer not in writers %}{% set writers = (writers.push(s.writer), writers) %}{% endif %}{% endfor %}
 {%- set writerOpts = [] %}{% for w in writers %}{% set writerOpts = (writerOpts.push([w | slugify, w]), writerOpts) %}{% endfor %}
-{% set cfg = { key: "rhymes", one: "rhyme", many: "rhymes", search: "Search titles, writers and words", placeholder: "Search rhymes", searchId: "rhymes-search", countId: "rhymes-count", total: rhymes.length,
+{% set cfg = { key: "rhymes", one: "rhyme", many: "rhymes", search: "Search titles, writers, and words", placeholder: "Search rhymes", searchId: "rhymes-search", countId: "rhymes-count", total: rhymes.length,
   filters: [
     { key: "kind", label: "Kind", all: "Every kind", options: kindOpts },
     { key: "from", label: "Collection", all: "Every collection", options: colOpts },

@@ -11,7 +11,7 @@ This is advice about your body, not about the site: how to sit, where to put the
 
 ### If it hurts
 
-Pain in the wrists, forearms or fingers usually means bent wrists, raised shoulders, or too long without a break. Stop, stretch, fix the chair or the screen, and come back. Pain that returns the next day, or lasts more than a few hours, is worth a visit to a doctor.
+Pain in the wrists, forearms, or fingers usually means bent wrists, raised shoulders, or too long without a break. Stop, stretch, fix the chair or the screen, and come back. Pain that returns the next day, or lasts more than a few hours, is worth a visit to a doctor.
 
 ### When to take a break
 

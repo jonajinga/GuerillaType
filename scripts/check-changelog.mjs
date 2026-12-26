@@ -186,7 +186,7 @@ console.log("\nA. the entries");
 chk(entries.length >= 45, `the entries are read (${entries.length} in ${DIR})`);
 chk(LABELS.length >= 10 && new Set(LABELS.map((l) => l.id)).size === LABELS.length && LABELS.every((l) => /^[a-z]+(?:-[a-z]+)*$/.test(l.id) && l.name),
   "the labels are one list of unique ids with names (src/_data/changeLabels.js)", `${LABELS.length} labels`);
-chk(JSON.stringify(KINDS.map((k) => k.name)) === JSON.stringify(["New", "Better", "Fixed"]), "the kinds are New, Better and Fixed");
+chk(JSON.stringify(KINDS.map((k) => k.name)) === JSON.stringify(["New", "Better", "Fixed"]), "the kinds are New, Better, and Fixed");
 chk(entries.every((e) => !e.bad || e.bad.length === 0), "every line of every entry is a kind and its words, and every if has its endif",
   some(entries.filter((e) => e.bad && e.bad.length).map((e) => `${e.file}: ${e.bad[0]}`)));
 const dateOk = (d) => d instanceof Date || /^\d{4}-\d\d-\d\d$/.test(String(d));

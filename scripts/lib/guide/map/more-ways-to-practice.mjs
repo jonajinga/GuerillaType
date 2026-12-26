@@ -119,7 +119,7 @@ export default {
     { title: "Quizzes", articles: [
       {
         slug: "quizzes", title: "Quizzes",
-        summary: "How Capitals, Element symbols and Spelling bee run: the length, how to answer and pass, what counts as right, and what a quiz keeps.",
+        summary: "How Capitals, Element symbols, and Spelling bee run: the length, how to answer and pass, what counts as right, and what a quiz keeps.",
         asks: ["quizzes", "quiz modes", "pass a question", "how are quiz answers judged", "quiz best", "end a quiz", "are quiz runs saved"],
         also: ["capitals", "element-symbols", "spelling-bee", "word-chain", "word-ladder"],
         open: [{ label: "Open More modes", href: "/modes/" }],

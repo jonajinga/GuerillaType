@@ -39,7 +39,7 @@ eleventyComputed:
 </nav>
 {% set countText = (bl.total | num) + " lines" %}
 {% if bl.pages.length > 1 %}{% set countText = countText + ", " + ((bl.from + 1) | num) + " to " + ((bl.from + bl.rows.length) | num) + " on this page" %}{% endif %}
-{% set cfg = { key: bl.which + "-lines", page: 150 if bl.at else 75, countText: countText, one: "line", many: "lines", search: "Search lines, titles and authors", placeholder: "Search lines", searchId: "lines-search", countId: "lines-count", total: bl.total,
+{% set cfg = { key: bl.which + "-lines", page: 150 if bl.at else 75, countText: countText, one: "line", many: "lines", search: "Search lines, titles, and authors", placeholder: "Search lines", searchId: "lines-search", countId: "lines-count", total: bl.total,
   filters: [
     { key: "genre", label: "Genre", all: "Every genre", options: bl.genres },
     { key: "length", label: "Length", all: "Any length", options: [["short", "Under 15 words"], ["medium", "15 to 39 words"], ["long", "40 words or more"]] }

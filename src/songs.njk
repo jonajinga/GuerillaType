@@ -4,7 +4,7 @@ title: "Songs"
 eleventyComputed:
   description: "Folk songs, ballads, sea shanties, Gilbert and Sullivan, Burns and patriotic songs, all published before {{ publicDomain.before }}. Read one or type its words."
 ogImage: "/og/songs.png"
-ogImageAlt: "Songs on GuerillaType: folk songs, ballads and shanties to type"
+ogImageAlt: "Songs on GuerillaType: folk songs, ballads, and shanties to type"
 ---
 {% import "partials/list-controls.njk" as lc %}
 {% import "partials/apple.njk" as apple %}
@@ -29,7 +29,7 @@ ogImageAlt: "Songs on GuerillaType: folk songs, ballads and shanties to type"
 {%- set countryOpts = [] %}{% for c in countries %}{% set countryOpts = (countryOpts.push([c | slugify, c]), countryOpts) %}{% endfor %}
 {%- set writers = [] %}{% for s in songs | sort(false, false, "writer") %}{% if s.writer not in writers %}{% set writers = (writers.push(s.writer), writers) %}{% endif %}{% endfor %}
 {%- set writerOpts = [] %}{% for w in writers %}{% set writerOpts = (writerOpts.push([w | slugify, w]), writerOpts) %}{% endfor %}
-{% set cfg = { key: "songs", one: "song", many: "songs", search: "Search titles, writers and words", placeholder: "Search songs", searchId: "songs-search", countId: "songs-count", total: songs.length,
+{% set cfg = { key: "songs", one: "song", many: "songs", search: "Search titles, writers, and words", placeholder: "Search songs", searchId: "songs-search", countId: "songs-count", total: songs.length,
   filters: [
     { key: "kind", label: "Kind", all: "Every kind", options: kindOpts },
     { key: "era", label: "Published", all: "Any time", options: ERAS },

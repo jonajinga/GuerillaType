@@ -14,14 +14,14 @@ The pets that are earned and never sold, each with an achievement, are:
 
 {% for p in quartersGuide.pets.earned %}- The {{ p.name | lower }}, earned with the achievement {{ p.how }}
 {% endfor %}
-Each pet has a home that suits it: a bed, a tank, a hammock, a perch, a box, a stack of books or a piece of cork bark.
+Each pet has a home that suits it: a bed, a tank, a hammock, a perch, a box, a stack of books, or a piece of cork bark.
 
 ### How to dress a pet
 
 Press the pet's bed in your room, then **Your pet**, or press the **Your pet** row in List view. There you can choose:
 
 - its name, from a list of {{ quartersGuide.pets.namesCount }};
-- its coat, such as plain, spotted or striped;
+- its coat, such as plain, spotted, or striped;
 - its bed or home, from the beds you own for that animal;
 - the cloth of its bed, in plain colors and prints;
 - a collar, for the animals that wear one.

@@ -51,9 +51,9 @@ const has = (place) => THINGS.some((t) => t.place === place);
    of several places, or the kinds and the styles together. */
 const shelf = (slot, head, places, note) => ({ slot, head, places: places.filter(has), note });
 export const SECTIONS = [
-  shelf("q-furniture", "Furniture", ["shelf", "library", "desk", "wall", "window", "floor", "light"], "Things for the trophy shelf, the library shelf, the desk, the wall, the window, the floor and the lights. Each says where it goes."),
+  shelf("q-furniture", "Furniture", ["shelf", "library", "desk", "wall", "window", "floor", "light"], "Things for the trophy shelf, the library shelf, the desk, the wall, the window, the floor, and the lights. Each says where it goes."),
   shelf("q-walls", "Walls and floors", ["wallpaper", "flooring"], "Wallpaper for the walls and flooring for the floor."),
-  shelf("q-outside", "Outside", ["door", "roof", "yard"], "What visitors see with your room: the door, the roof and the yard."),
+  shelf("q-outside", "Outside", ["door", "roof", "yard"], "What visitors see with your room: the door, the roof, and the yard."),
   shelf("q-pets", "Pets", ["pet", "home"], "Pets for your room, and beds and homes for them. A pet is yours to name, and sleeps at night. Three pets are earned, never sold."),
   { slot: "q-kinds", head: "Kinds and styles", note: "A kind changes how your room looks, inside and out, at all five steps, and keeps every step and every thing in its place. A style changes only the outside of one step of the field quarters." },
   { slot: "q-art", head: "Art frames", note: "A frame holds the art on your room's wall. The plain wood frame is yours already." },
@@ -89,7 +89,7 @@ export function entriesOf(slot, p, things = new Set(ownedThings(p))) {
     for (const t of THINGS.filter((x) => x.place === place)) {
       const a = petOfThing(t.id);
       out.push({ key: t.id, id: t.id, name: t.name, grade: t.grade, ...(t.earn ? { earn: t.earn } : {}), mine: things.has(t.id), what: t.kind === "home" ? "home" : "thing", place,
-        line: a ? `${a.line} Lives in ${low(a.lives)}.` : t.kind === "home" ? `A bed or home for ${t.home === "bamboo" || t.home === "ring" ? "a parrot" : "a dog, a cat, a tortoise, a panther cub or a gorilla pup"}. Choose it under Your pet.` : `For the ${low(pl.name)} place.` });
+        line: a ? `${a.line} Lives in ${low(a.lives)}.` : t.kind === "home" ? `A bed or home for ${t.home === "bamboo" || t.home === "ring" ? "a parrot" : "a dog, a cat, a tortoise, a panther cub, or a gorilla pup"}. Choose it under Your pet.` : `For the ${low(pl.name)} place.` });
     }
   }
   return out;

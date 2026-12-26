@@ -4,11 +4,11 @@ Numbers and dates shows five numbers, years or dates in figures, and you type ea
 
 ### How a run of numbers and dates goes
 
-[Numbers and dates](/practice/?mode=numbers) is a row of Numbers on the [More modes page](/modes/), and the Practice menu names it too. Each run shows five items, a mix of counts, years and dates, and you type each in words with one space between them. A count is from 0 to 9,999,999, and a year has four digits.
+[Numbers and dates](/practice/?mode=numbers) is a row of Numbers on the [More modes page](/modes/), and the Practice menu names it too. Each run shows five items, a mix of counts, years, and dates, and you type each in words with one space between them. A count is from 0 to 9,999,999, and a year has four digits.
 
 The words stay hidden as a riddle's answer does, and the one you are on is marked. Capitals and punctuation count, so a run is under your own rules. **Show the word**, or <kbd>Ctrl</kbd> <kbd>Enter</kbd>, shows the word you are on, and the card counts it. At the end the card shows each item with its words, and **Next set of numbers** brings another.
 
-### How numbers, years and dates are said
+### How numbers, years, and dates are said
 
 The words follow one house rule, in American English:
 

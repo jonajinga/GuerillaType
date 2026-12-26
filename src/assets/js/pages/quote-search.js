@@ -93,7 +93,7 @@ function build() {
       <button type="button" class="dialog__close rules-dialog__close" data-qs-close aria-label="Close">${icon("x")}</button>
     </div>
     <div class="quote-search__body">
-      <label class="quote-search__label" for="tt-qs-q">Words, an author, a work or a year</label>
+      <label class="quote-search__label" for="tt-qs-q">Words, an author, a work, or a year</label>
       <input class="quote-search__box" type="search" id="tt-qs-q" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-controls="tt-qs-list" aria-describedby="tt-qs-count tt-qs-keys">
       <p class="quote-search__keys" id="tt-qs-keys">Press Down to move into the list, and Enter to type the quote.</p>
       <div class="quote-search__filters">

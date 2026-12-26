@@ -1,8 +1,8 @@
 <h2 id="your-profiles">Profiles</h2>
 
-A profile is one person's settings, runs, bests and progress in this browser. You can keep several, one for each person who uses the computer or for each purpose, and the test always uses the profile you have open.
+A profile is one person's settings, runs, bests, and progress in this browser. You can keep several, one for each person who uses the computer or for each purpose, and the test always uses the profile you have open.
 
-### Switch, add and rename
+### Switch, add, and rename
 
 Everything is under **Profiles** in [Settings, Profile and data](/settings/profile-and-data/#profiles).
 
@@ -16,8 +16,8 @@ A run going in another tab blocks a switch, and the page says so. Finish the run
 
 Make a profile for each person. With an account signed in, each profile chooses whether it speaks for that account.
 
-- **One that speaks** counts for the account. Others see its picture, rank and runs, its points and coins are the account's, and its runs go on the boards.
-- **One that does not** keeps its runs, bests and coins to itself. A page where that matters, such as Ranked runs or Race, says so and offers to change profile.
+- **One that speaks** counts for the account. Others see its picture, rank, and runs, its points and coins are the account's, and its runs go on the boards.
+- **One that does not** keeps its runs, bests, and coins to itself. A page where that matters, such as Ranked runs or Race, says so and offers to change profile.
 
 When you make a profile, the site asks whether it is for you or for someone else. Yours speaks, and someone else's does not. If you have a profile for each language or keyboard, turn them all on. The switches are under **Profiles that speak for your account**, on [You, Account](/you/account/#speaks), once this browser has two profiles.
 

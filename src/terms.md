@@ -30,7 +30,7 @@ Every feature is free for every visitor. Nothing on the site costs money.
 
 ## Leaderboards
 
-- A ranked run is typed by you, at your keyboard, in one go: no scripts, macros, autotypers, replayed recordings or someone else's hands. One account per person on the boards.
+- A ranked run is typed by you, at your keyboard, in one go: no scripts, macros, autotypers, replayed recordings, or someone else's hands. One account per person on the boards.
 - The server replays every submission and refuses runs that fail its checks. Passing them does not guarantee an entry stays.
 - Entries are removed, and accounts kept off the boards or removed, where a run looks typed by a program, is not humanly possible, or breaks these rules. Reports go to the site's owner, who decides. If you think an entry of yours was removed by mistake, write through the [contact form](/contact/).
 - Everything on a board is public: your codename, your numbers, the date, and a replay of your keystrokes. Remove my entries, under More on the leaderboards page, takes all of it down at any time.

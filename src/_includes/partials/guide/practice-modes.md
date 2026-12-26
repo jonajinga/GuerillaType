@@ -9,7 +9,7 @@ The typing test on the [home page](/) and on the [practice page](/practice/) is 
 {% guideShot "practice", "phone", "The typing test on a phone: the line Tap to type, lines of words to type, and a New here? button.", "The typing test on a phone." %}
 {% endguideTab %}
 {% guideTab "On a computer" %}
-{% guideShot "practice", "computer", "The typing test on a computer: the mode bar with Time, the lengths 15, 30, 60 and 120 seconds, Custom, Options and a pin, then lines of words to type.", "The typing test on a computer." %}
+{% guideShot "practice", "computer", "The typing test on a computer: the mode bar with Time, the lengths 15, 30, 60, and 120 seconds, Custom, Options, and a pin, then lines of words to type.", "The typing test on a computer." %}
 {% endguideTab %}
 {% endguideTabs %}
 
@@ -19,11 +19,11 @@ On a phone one button names the test, such as "Time · 30 s". It opens a sheet t
 
 ### The Mode list
 
-The list opens in groups. **Tests** comes first: [Time](/guide/time-test/), [Words](/guide/words-test/), [Quote](/guide/quote-test/), [Dialogue](/guide/dialogue-test/), [Dictionary](/guide/dictionary-test/), and [Zen](/guide/zen/), which is practice. The groups after it are Words and sayings, Numbers, Quizzes, Endless runs, Counting and Sprints; [More modes](/guide/more-modes/) tells about them. [Letter practice](/practice/?mode=letters) and [Adaptive practice](/practice/?mode=adaptive) are in Learn, and [Adaptive practice](/guide/adaptive-practice/) and [Letter practice](/guide/letter-practice/) describe them.
+The list opens in groups. **Tests** comes first: [Time](/guide/time-test/), [Words](/guide/words-test/), [Quote](/guide/quote-test/), [Dialogue](/guide/dialogue-test/), [Dictionary](/guide/dictionary-test/), and [Zen](/guide/zen/), which is practice. The groups after it are Words and sayings, Numbers, Quizzes, Endless runs, Counting, and Sprints; [More modes](/guide/more-modes/) tells about them. [Letter practice](/practice/?mode=letters) and [Adaptive practice](/practice/?mode=adaptive) are in Learn, and [Adaptive practice](/guide/adaptive-practice/) and [Letter practice](/guide/letter-practice/) describe them.
 
 <h3 id="tests-and-practice">Test or practice?</h3>
 
-A timed, word, quote, dialogue or dictionary test chosen in the mode bar is a test. Practice is zen, adaptive practice, letter practice, lessons, drills, challenges, books, your texts, poems, idioms, parables, the other modes in the Mode list, [Practice my mistakes](/guide/practice-my-mistakes/), and **Type this test** on a shared run's page.
+A timed, word, quote, dialogue, or dictionary test chosen in the mode bar is a test. Practice is zen, adaptive practice, letter practice, lessons, drills, challenges, books, your texts, poems, idioms, parables, the other modes in the Mode list, [Practice my mistakes](/guide/practice-my-mistakes/), and **Type this test** on a shared run's page.
 
 Practice is saved. It counts toward your stats, measured speed, and streak. It never sets a test's personal best, and it never fails for a test's difficulty or minimums unless you add that kind of practice to them in Test rules. [Personal bests](/guide/personal-bests/) tells when a test sets one.
 
@@ -31,7 +31,7 @@ Difficulty and the minimums in **Test rules** apply to tests only, unless you ad
 
 ### What the address remembers
 
-The address follows your choice, with the word list, punctuation and numbers, so you can bookmark a test or send it to someone and it opens the same. An address opens its test without changing your own choices. Choose a list, or switch punctuation or numbers, in Options to keep that choice. Your last mode and length are kept for your next visit.
+The address follows your choice, with the word list, punctuation, and numbers, so you can bookmark a test or send it to someone and it opens the same. An address opens its test without changing your own choices. Choose a list, or switch punctuation or numbers, in Options to keep that choice. Your last mode and length are kept for your next visit.
 
 ### What the page does while you type
 

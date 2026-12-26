@@ -19,7 +19,7 @@
    KEPT      With the run (E6): its minutes, grouped 5 or 15 to a split
              past 240 of them, and the tired keys, about 100
              characters (engine/session-recorder.js, `sp` and `en`).
-   CURVE     The best average speed held for 1, 5, 10, 20, 30 and 60
+   CURVE     The best average speed held for 1, 5, 10, 20, 30, and 60
              minutes (E8), from any counted run (E9): a timed test of
              that length, or the best stretch of a long run's minutes. */
 

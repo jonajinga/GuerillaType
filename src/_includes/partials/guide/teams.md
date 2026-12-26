@@ -4,11 +4,11 @@ A team is one of four bandana colors, and your typing counts toward its score ea
 
 ### Join a team
 
-You → Together → [Teams](/teams/). Pick one of four bandana colors, Red, Gold, Green or Blue, or press Choose for me, and the site picks one of the teams with the fewest members. Press **Join a team** to confirm. Teams need an account.
+You → Together → [Teams](/teams/). Pick one of four bandana colors, Red, Gold, Green, or Blue, or press Choose for me, and the site picks one of the teams with the fewest members. Press **Join a team** to confirm. Teams need an account.
 
 ### How a team scores
 
-Each week a team's score is the characters its members typed correctly in runs the site replayed (ranked runs, duels and camp races), divided by the number who typed, so a bigger team has no edge; it shows once 3 have typed. A week runs from Monday 00:00 UTC, as on the leaderboards.
+Each week a team's score is the characters its members typed correctly in runs the site replayed (ranked runs, duels, and camp races), divided by the number who typed, so a bigger team has no edge; it shows once 3 have typed. A week runs from Monday 00:00 UTC, as on the leaderboards.
 
 ### What the teams page shows
 

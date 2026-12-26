@@ -1,7 +1,7 @@
 ---
 layout: layouts/base.njk
 title: "Correspondence"
-description: "Famous letters in the public domain, each whole, from Lincoln, Abigail and John Adams, Keats, Jane Austen, Darwin, Franklin, Jefferson and more. Pick one and type it."
+description: "Famous letters in the public domain, each whole, from Lincoln, Abigail and John Adams, Keats, Jane Austen, Darwin, Franklin, Jefferson, and more. Pick one and type it."
 ogImage: "/og/correspondence.png"
 ogImageAlt: "Correspondence on GuerillaType: famous letters to type"
 ---
@@ -18,7 +18,7 @@ ogImageAlt: "Correspondence on GuerillaType: famous letters to type"
 {% import "partials/time.njk" as time %}
 {{ apple.title("Correspondence", { cls: "lc-head ap-kind", back: "Library", backHref: "/menu/library/", info: { label: "About the letters", guide: "correspondence-mode", opens: "correspondence-about", tip: true } }) }}
 
-{% set lib = { kind: "correspondence", search: "Search letters, writers and years", label: "Search letters", random: "Random letter" } %}
+{% set lib = { kind: "correspondence", search: "Search letters, writers, and years", label: "Search letters", random: "Random letter" } %}
 {% include "partials/corpus/list.njk" %}
 
 {% infoSheet "correspondence-about", "About the letters", "correspondence-mode" %}

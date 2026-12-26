@@ -1,6 +1,6 @@
 ## Camp league
 
-The camp league places camps against each other each week by what their members typed. Everyone signed in sees each camp's name, place and score, and nobody sees who is in a camp or how many.
+The camp league places camps against each other each week by what their members typed. Everyone signed in sees each camp's name, place, and score, and nobody sees who is in a camp or how many.
 
 ### Enter the league
 
@@ -12,7 +12,7 @@ Each week a camp's score is the characters its members typed correctly in ranked
 
 ### What the league page shows
 
-Everyone signed in sees each camp's name, place and score, and nobody sees who is in a camp or how many.
+Everyone signed in sees each camp's name, place, and score, and nobody sees who is in a camp or how many.
 
 ### The camp's name
 

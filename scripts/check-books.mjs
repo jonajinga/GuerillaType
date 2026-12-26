@@ -11,7 +11,7 @@
         catalog's only where none was kept; a trade with the other
         trader's codename, an older one "Trade"; each entry's link to
         its source; the CSV's columns, one row an entry.
-     B. The Service book: this week, last week and all time are
+     B. The Service book: this week, last week, and all time are
         totalsOf's; each week's runs and its rest row add up to the
         week's total, the "Week after" counting back from it; earlier
         weeks one row each; the date of the first run that carries its
@@ -182,7 +182,7 @@ chk(BK.payCsv([{ at: "", kind: "trade", what: 'A, "b"', sub: "", coins: 1, bal: 
 console.log("\n## B. The Service book");
 const sb = BK.serviceBook(P, +NOW);
 const T = S.totalsOf(P, +NOW);
-chk(sb.summary.week === T.week.pts && sb.summary.last === T.last.pts && sb.summary.all === T.all.pts, "this week, last week and all time are the profile's totals", JSON.stringify(sb.summary));
+chk(sb.summary.week === T.week.pts && sb.summary.last === T.last.pts && sb.summary.all === T.all.pts, "this week, last week, and all time are the profile's totals", JSON.stringify(sb.summary));
 const thisWeek = S.weekOf(+NOW);
 const wkRows = sb.runs.filter((r) => r.week === thisWeek);
 chk(wkRows.reduce((a, r) => a + r.pts, 0) === T.week.pts && wkRows[0].after === T.week.pts && wkRows.every((r, i) => i === 0 || r.after === wkRows[i - 1].after - wkRows[i - 1].pts), "this week's runs and its rest row add up to its total, the week after counting back from it");

@@ -1,12 +1,12 @@
 <h2 id="keyboard-settings">Keyboard settings</h2>
 
-These settings tell the site which layout your keyboard has, draw a keyboard under the text, and say whether this device has a physical keyboard. Your layout decides how the heatmap, the on-screen keyboard and the finger report are drawn.
+These settings tell the site which layout your keyboard has, draw a keyboard under the text, and say whether this device has a physical keyboard. Your layout decides how the heatmap, the on-screen keyboard, and the finger report are drawn.
 
 ### Your layout
 
 | Setting | What it does | Choices |
 |---|---|---|
-| **[Keyboard layout](/settings/keyboard/#set-layout)** | Tells the heatmap, the live keyboard and the finger stats which key carries which character. Unless Emulate this layout is on, typing itself follows your operating system's layout, so set this to match it. Told in [Keyboard layouts](/guide/keyboard-layouts/). | A list of layouts, grouped by family. Starts at QWERTY. |
+| **[Keyboard layout](/settings/keyboard/#set-layout)** | Tells the heatmap, the live keyboard, and the finger stats which key carries which character. Unless Emulate this layout is on, typing itself follows your operating system's layout, so set this to match it. Told in [Keyboard layouts](/guide/keyboard-layouts/). | A list of layouts, grouped by family. Starts at QWERTY. |
 | **[Emulate this layout](/settings/keyboard/#pref-layoutEmulate)** | Types as if the chosen layout were installed: each physical key types that layout's character, whatever your operating system is set to. Told in [Emulate a layout](/guide/emulate-a-layout/). | On or off. Starts off. |
 
 ### Drawing the keyboard under the text

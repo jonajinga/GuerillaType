@@ -1,7 +1,7 @@
 /* Passkeys in the browser (release 28; the Worker's side is
    workers/api/src/auth/passkey.ts). A passkey is added from the Account
    card by someone already signed in, and then signs them in with the
-   device's fingerprint, face or screen lock. Sign-in asks for no name:
+   device's fingerprint, face, or screen lock. Sign-in asks for no name:
    the browser offers the passkeys it holds for this site.
 
    Nothing here runs until a button is pressed, so a visitor who never

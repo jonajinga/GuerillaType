@@ -4,7 +4,7 @@ In a live duel, two people type the same text at the same time and watch each ot
 
 ### Start a live duel
 
-After a words test, press **Duel** on the results card. A live duel is on a words test of 10, 25, 50 or 100 words, and it uses a fresh text, not the run you just typed. The sheet shows **Live** on top. With it on, a press on **Anyone with the link**, or on a friend, opens a lobby on the typing page instead of a recorded duel. A friend you ask gets a notice, such as "BrassKestrel482 asks you to race now", with **Join**.
+After a words test, press **Duel** on the results card. A live duel is on a words test of 10, 25, 50, or 100 words, and it uses a fresh text, not the run you just typed. The sheet shows **Live** on top. With it on, a press on **Anyone with the link**, or on a friend, opens a lobby on the typing page instead of a recorded duel. A friend you ask gets a notice, such as "BrassKestrel482 asks you to race now", with **Join**.
 
 To race more than one person, or anyone with the link, press **Make a race** on [Race](/race/), under Compete. [Live group races](/guide/live-group-races/) says how.
 
@@ -18,10 +18,10 @@ The other person's cursor moves through the same text, under their mark. Each ra
 
 ### The limits of a live duel
 
-- A live duel is for a words test of 10, 25, 50 or 100 words. A quote cannot be raced live.
+- A live duel is for a words test of 10, 25, 50, or 100 words. A quote cannot be raced live.
 - A lobby that stays empty of a second person closes after 15 minutes, and the page says so.
 - A live duel between two signed-in people adds one result to your [duel record](/guide/duels/), unless either of you turned that off.
-- A live duel on 50 words counts toward each signed-in person's [rating](/guide/rating/), as any run does, with nothing extra for winning, and the rows say **Verified**. A duel of 10, 25 or 100 words is not rated.
+- A live duel on 50 words counts toward each signed-in person's [rating](/guide/rating/), as any run does, with nothing extra for winning, and the rows say **Verified**. A duel of 10, 25, or 100 words is not rated.
 - If a lobby cannot open, the page says so and offers the recorded duel instead. Turn **Live** off on the sheet, and any duel is a recorded one.
 
 ### What a live duel keeps

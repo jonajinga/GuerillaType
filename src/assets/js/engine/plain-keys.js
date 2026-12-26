@@ -10,7 +10,7 @@
        three-em dashes of a name left out);
      - ' types a curly apostrophe or single quotation mark;
      - " types a curly double quotation mark;
-     - in library texts (a book, story, quote, poem, parable or idiom)
+     - in library texts (a book, story, quote, poem, parable, or idiom)
        and in lessons, and in a passage or Hard words run of a text of your
        own, a plain letter types its accented form (e types é), and o types ø.
 

@@ -12,7 +12,7 @@
    - Your boards, signed in: up to four, from your own runs and pins,
      each with your place, the gap, Start and Board.
    - Every board, in three choices (lb/picker.js, lb/picker-ui.js):
-     What, Which and Language, rows of chips that never wrap; a box that
+     What, Which, and Language, rows of chips that never wrap; a box that
      finds a board by words; and the boards of the What chosen, the ones
      with typists first, then the empty ones, marked Open, with Take 1st
      place.

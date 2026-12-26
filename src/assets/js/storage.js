@@ -453,7 +453,7 @@ function migrateV9ToV10() {
 
    Release 44 (TODO.md, item 44; plans/boards.md, releases 42 to 45). A
    collection held quotes only, as `ids: [quoteId, ...]`; it now holds
-   `items: [{ kind, id }]`, a quote, a poem, an idiom or a parable
+   `items: [{ kind, id }]`, a quote, a poem, an idiom, or a parable
    (engine/collection-items.js). Every quote collection moves over
    unchanged: each quote it held becomes { kind: "quote", id } in the same
    place, and its id, name and createdAt stay. sync's stored base, a copy

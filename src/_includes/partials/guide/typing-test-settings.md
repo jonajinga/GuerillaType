@@ -6,13 +6,13 @@ These settings decide what you type and how strict a test is, from the word list
 
 | Setting | What it does | Told in |
 |---|---|---|
-| **[Word list](/settings/typing-test/#set-language)** | The word list that time, words, zen, adaptive and letters tests draw from. | [Word lists](/guide/word-lists/) |
+| **[Word list](/settings/typing-test/#set-language)** | The word list that time, words, zen, adaptive, and letters tests draw from. | [Word lists](/guide/word-lists/) |
 | **[British spelling](/settings/typing-test/#pref-britishSpelling)** | Shows an English list's words in British spelling. A test in British spelling is a setup of its own, with its own personal bests. | [Word lists](/guide/word-lists/) |
 | **[Modifiers](/settings/typing-test/#modifiers-open)** | Opens the picker of the test's modifiers, the same picker a test's own Modifiers opens. | [Modifiers](/guide/test-modifiers/) |
 | **[Restart](/settings/typing-test/#restart-open)** | Opens the restart settings, below. | [Restart keys](/guide/restart-keys/) |
 | **[Letter training](/settings/typing-test/#letters-open)** | Opens the targets and the lesson length for letter practice, below. | [Letter practice](/guide/letter-practice/) |
 
-### Rule level, assists and difficulty
+### Rule level, assists, and difficulty
 
 | Setting | What it does | Told in |
 |---|---|---|
@@ -21,7 +21,7 @@ These settings decide what you type and how strict a test is, from the word list
 | **[Ignore capitalization](/settings/typing-test/#pref-ignoreCapitalization)** | A capital and its small letter count as the same key. | [Assists](/guide/assists/) |
 | **[Skip punctuation](/settings/typing-test/#pref-skipPunctuation)** | The punctuation marks in the text are passed over for you. | [Assists](/guide/assists/) |
 | **[Accents optional](/settings/typing-test/#pref-lazyMode)** | A plain letter counts for its accented one. | [Assists](/guide/assists/) |
-| **[Difficulty](/settings/typing-test/#pref-difficulty)** | What fails a test: Normal, Expert or Master. | [Difficulty and minimums](/guide/difficulty-and-minimums/) |
+| **[Difficulty](/settings/typing-test/#pref-difficulty)** | What fails a test: Normal, Expert, or Master. | [Difficulty and minimums](/guide/difficulty-and-minimums/) |
 | **[Opposite-hand Shift](/settings/typing-test/#pref-oppositeShift)** | Counts a capital only when you hold the Shift on the other hand from its letter. | [Difficulty and minimums](/guide/difficulty-and-minimums/) |
 | **[Minimums](/settings/typing-test/#minimums-open)** | Opens the minimums and where they apply, below. | [Difficulty and minimums](/guide/difficulty-and-minimums/) |
 
@@ -36,7 +36,7 @@ These settings decide what you type and how strict a test is, from the word list
 | **[Stop cursor on error](/settings/typing-test/#pref-stopOnError)** | An older control, now Stop on error set to Each letter. It stays so that an old address still lands. | [Mistakes](/guide/mistakes/) |
 | **[Allow forward typing past errors](/settings/typing-test/#set-freedom)** | An older control, now Stop on error set to Off. It stays so that an old address still lands. | [Mistakes](/guide/mistakes/) |
 
-### One level down: Advanced mistakes, Minimums, Restart and Letter training
+### One level down: Advanced mistakes, Minimums, Restart, and Letter training
 
 These rows sit on pages that open from the rows above.
 
@@ -55,7 +55,7 @@ These rows sit on pages that open from the rows above.
 | **[Minimum burst](/settings/typing-test/#pref-minBurst)** | A test fails when a single word is typed slower than this. Empty is off. | [Difficulty and minimums](/guide/difficulty-and-minimums/) |
 | **[Burst for long words](/settings/typing-test/#pref-minBurstMode)** | Holds every word to the same burst, or lowers it for a long word. | [Difficulty and minimums](/guide/difficulty-and-minimums/) |
 | **[Also in practice](/settings/typing-test/#pref-failRulesAlso)** | The kinds of practice that difficulty and the minimums apply to as well as tests. | [Difficulty and minimums](/guide/difficulty-and-minimums/) |
-| **[Quick restart](/settings/typing-test/#pref-quickRestart)** | Lets one key restart a test: Tab, Esc or Enter. | [Restart keys](/guide/restart-keys/) |
+| **[Quick restart](/settings/typing-test/#pref-quickRestart)** | Lets one key restart a test: Tab, Esc, or Enter. | [Restart keys](/guide/restart-keys/) |
 | **[Restart paragraph](/settings/typing-test/#pref-paragraphRestart)** | Lets Tab take the cursor back to the start of the paragraph in a long text. | [Restart keys](/guide/restart-keys/) |
 | **[Repeat quotes](/settings/typing-test/#pref-repeatQuotes)** | A restart in the middle of a quote brings the same quote back. | [Restart keys](/guide/restart-keys/) |
 | **[Target speed for each letter](/settings/typing-test/#pref-lettersWpm)** | The speed the newest letter needs before the next one unlocks. | [Letter practice](/guide/letter-practice/) |

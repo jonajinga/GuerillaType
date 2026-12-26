@@ -186,7 +186,7 @@ export function parseHtmlDoc(html, filename = "") {
   else body = (src.match(/<body\b[\s\S]*<\/body\s*>/i) || [src])[0];
   const around = body.length < src.length * 0.98;
   body = body.replace(/<(nav|header|footer|aside|form|button|select)\b[\s\S]*?<\/\1\s*>/gi, () => "");
-  if (around) notes.push({ id: "page-furniture", label: "The page's menus, header and footer left out; the article kept", count: 0 });
+  if (around) notes.push({ id: "page-furniture", label: "The page's menus, header, and footer left out; the article kept", count: 0 });
 
   // Chapters from h1/h2, whichever level divides the page.
   const level = (body.match(/<h1\b/gi) || []).length >= 2 ? 1 : (body.match(/<h2\b/gi) || []).length >= 2 ? 2 : 0;

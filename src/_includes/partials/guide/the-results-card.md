@@ -14,7 +14,7 @@ Pressing `Esc` before the first key opens no card. A run you end early shows the
 
 ### The buttons
 
-**Next test**, the first button, is the one `Enter` presses. On another kind of run it says what comes next: **Next quote**, **Next passage**, **Next word**, **Next lesson**, **Next drill**, **Next challenge**, **Next pick**, **Next poem** and the like, **Drill again**, **New words**, **Try again** or **Continue**. Where only the same text can come next, it is **Repeat**.
+**Next test**, the first button, is the one `Enter` presses. On another kind of run it says what comes next: **Next quote**, **Next passage**, **Next word**, **Next lesson**, **Next drill**, **Next challenge**, **Next pick**, **Next poem** and the like, **Drill again**, **New words**, **Try again**, or **Continue**. Where only the same text can come next, it is **Repeat**.
 
 **Share** makes a link, a picture and, for some runs, a video; see [Sharing a run](/guide/sharing-a-run/). **Repeat** types the same words again. **Practice my mistakes** is a short run of the words you hit a wrong key in; after a run with none, **Practice slow words** takes its place, or, on a quote, **Add to favorites**. After a run under 25 wpm or 90% accuracy, **Start the lessons** opens the course. [Practice my mistakes](/guide/practice-my-mistakes/) tells the rest.
 
@@ -32,18 +32,18 @@ The sections, in order:
 | **Against your record** | The run against your own runs of the same test, once you have 3 to stand it beside: a chart with a dot for each, this one filled, and lines across it at your usual speed and your best. Your usual is the middle of your last 10. **Speed** or **Accuracy** chooses what it draws, **Show** how many runs, and **Table** lists them by date. Under it are this run, your usual, your best, your accuracy, and the time you have typed today{% if site.accounts.enabled %}, with lines about other typists{% endif %}. |
 | **Speed** | Your speed through the run, from the first whole word, with the raw line and the mistakes marked. In a run over 30 seconds one cross stands for each five seconds that had a mistake. Point at the chart, drag a finger along it, or use the arrow keys, to read any second. **Show** turns each line on or off, your usual speed among them once you have 3 earlier runs of the test. Under **Compare with** it draws your best run or your last run of the same test beside this one, while this browser still has its keystrokes. **Table** gives the same figures second by second, to sort by any column. **Seconds** or **Words** measures the chart by the clock or word by word. In a longer run, drag across a stretch with a mouse, pinch it, or pull the handles under the chart to look closer; plus and minus do the same from the keyboard, and 0 or **Whole run** shows all of it. Under the chart are your raw speed, your consistency, which is how even your speed was from word to word, and your fastest second. |
 | **Words** | The words you missed and your three slowest, by name, each with a button to practice them. Then your mistakes and characters, and every word, **In order**, tinted by its speed, or as a **Table**, the slowest first. A wavy line marks a mistake left in, and a dotted line one you fixed. |
-| **Replay** | Your run again, at 0.5x to 4x. Its speed, accuracy and words left show once it plays. With Speed open too, the chart's line follows the replay, and pressing a place on the chart moves the replay there. |
+| **Replay** | Your run again, at 0.5x to 4x. Its speed, accuracy, and words left show once it plays. With Speed open too, the chart's line follows the replay, and pressing a place on the chart moves the replay there. |
 | **Earned** | The coins, measured speed, service points, and achievements the run earned, and what each was for. |
 | **Missions** | The tasks of your missions that the run moved, the nearest to its end first, each with the mission it belongs to and what that pays. One may have a button that starts the run to finish it. A run that moved none shows the task nearest its end. |
 | **Run log** | The record of the run: the text, with where it comes from, a quote's heart and stars, and the way back to it; the keyboard and the rules you typed it under; the date and time; its tags; and a note, if you write one. |
 
 The replay colors each letter by how fast you typed it against the rest of the run; Replay speed colors, in Settings under After a run, switches it to whole words. Under the text, a keyboard warms as keys are pressed, and a list of your mistakes shows what each one cost you; press one to jump the replay to it.
 
-Tags are words such as "warm-up" or "tired" that you put on a run, and a note is a few words of your own. See [Tags, pins and favorites](/guide/tags-pins-and-favorites/).
+Tags are words such as "warm-up" or "tired" that you put on a run, and a note is a few words of your own. See [Tags, pins, and favorites](/guide/tags-pins-and-favorites/).
 
 ### Choose what the card shows
 
-**Arrange this card**, or [Settings, After a run](/settings/after-a-run/#pref-resultsCard), picks a layout: Minimal, Standard, Everything or Custom. Standard is the first choice. Custom lets you choose which numbers sit in the top row, which parts show, and how tall and how smooth the chart is.
+**Arrange this card**, or [Settings, After a run](/settings/after-a-run/#pref-resultsCard), picks a layout: Minimal, Standard, Everything, or Custom. Standard is the first choice. Custom lets you choose which numbers sit in the top row, which parts show, and how tall and how smooth the chart is.
 
 The card can show coaching; [Settings, After a run](/settings/after-a-run/#pref-cardSection-coaching) has the switch.
 
@@ -68,9 +68,9 @@ The fireworks have [a sound](/settings/after-a-run/#pref-bestSound) and [a switc
 
 **Save results**, in [Settings, After a run](/settings/after-a-run/#pref-saveResults) and in the test's **Options**, is on at first. Turn it off to type without keeping score: a run you finish on the typing test shows its card, headed **Not saved**, and is then forgotten, and so is a round of a game.
 
-It is not in your stats, and it counts toward no personal best, {% if site.accounts.enabled %}board, {% endif %}mission, coin, Service, streak, daily goal or achievement. Nothing about it is sent anywhere.
+It is not in your stats, and it counts toward no personal best, {% if site.accounts.enabled %}board, {% endif %}mission, coin, Service, streak, daily goal, or achievement. Nothing about it is sent anywhere.
 
-While it is off, one line above the test says so, with **Turn saving on**, and a line on each game's start screen says so too, so you never forget.{% if site.accounts.enabled %} Ranked runs, duels and races always count, since typing one is the choice to send it.{% endif %}
+While it is off, one line above the test says so, with **Turn saving on**, and a line on each game's start screen says so too, so you never forget.{% if site.accounts.enabled %} Ranked runs, duels, and races always count, since typing one is the choice to send it.{% endif %}
 
 ### Why a run set no best
 

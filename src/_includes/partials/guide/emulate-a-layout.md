@@ -19,7 +19,7 @@ own -> sys
 own -> lay
 - You press a key in a test.
 - With Emulate this layout off, the character your system makes is typed.
-- With it on, a shortcut, an AltGr character or an input method still goes to your system.
+- With it on, a shortcut, an AltGr character, or an input method still goes to your system.
 - Any other key types the character the chosen layout has on that key.
 {% endguideFlow %}
 
@@ -32,7 +32,7 @@ It covers the plain layer and the Shift layer. It also composes the layout's dea
 - Shortcuts with <kbd>Ctrl</kbd>, <kbd>Alt</kbd> or <kbd>Cmd</kbd> are shortcuts, not text.
 - AltGr characters keep using your system layout.
 - Phone keyboards and input methods keep using your system. A keyboard attached to a phone is emulated.
-- Space, Enter, Tab, Backspace and the number pad pass through as they are.
+- Space, Enter, Tab, Backspace, and the number pad pass through as they are.
 - The Numpad layout has no table to emulate.
 - The games read the keyboard themselves, so they keep using your system layout.
 
@@ -40,7 +40,7 @@ On Chrome for Linux, if your system's own layout has dead keys, the letter after
 
 ### Emulation and the heatmap
 
-With emulation off, typing uses whatever your system produces, so choose the layout your system uses and the heatmap will match your fingers. With it on, choose the layout you are learning, and the heatmap, the on-screen keyboard and the finger report follow it.
+With emulation off, typing uses whatever your system produces, so choose the layout your system uses and the heatmap will match your fingers. With it on, choose the layout you are learning, and the heatmap, the on-screen keyboard, and the finger report follow it.
 
 **Layout cycling**, one of the [layout modifiers](/guide/layout-modifiers/), reads your keys through the layouts you choose for it, whatever this switch says.
 

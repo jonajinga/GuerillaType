@@ -1,6 +1,6 @@
 /* Stats' Endurance report (src/stats.njk, #endurance-report; release 33,
    plans/boards.md, E7 to E9): the best average speed held for 1, 5, 10,
-   20, 30 and 60 minutes, as six bars, each a record of its own;
+   20, 30, and 60 minutes, as six bars, each a record of its own;
    then the long runs, newest first, each opening its page (/long-run/).
    The report has its own range, all time at first.
    Every figure is worked out from the runs kept

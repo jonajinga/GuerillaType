@@ -81,7 +81,7 @@ console.log("## R. The rules and the owner's list");
     [[vote("x", "2026-02-30", "2026-03-07")], "a day that is not a day"],
     [[vote("x", "2026-12-07", "2026-12-01")], "a vote that closes before it opens"],
     [[vote("x", "2026-12-01", "2026-12-07"), vote("y", "2026-12-07", "2026-12-14")], "two votes open at once"],
-    [[vote("X Y", "2026-12-01", "2026-12-07")], "an id that is not lower-case letters, digits and hyphens"],
+    [[vote("X Y", "2026-12-01", "2026-12-07")], "an id that is not lower-case letters, digits, and hyphens"],
     [[vote("x", "2026-12-01", "2026-12-07", { question: "?".repeat(R.QUESTION_MAX + 1) })], "a question too long"],
     [[vote("x", "2026-12-01", "2026-12-07", { answers: [{ id: "a", label: "" }, { id: "b", label: "Two" }] })], "an empty answer"],
   ];

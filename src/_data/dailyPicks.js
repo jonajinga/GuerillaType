@@ -171,7 +171,7 @@ function hash(str) {
   return h >>> 0;
 }
 
-/* One whole paragraph of a book, a story or a speech to type on its
+/* One whole paragraph of a book, a story, or a speech to type on its
    own, or null: not in front or back matter, MIN_PASSAGE_WORDS to
    MAX_WORDS long, beginning with a capital (or a quotation mark before
    one) and ending a sentence, with every quotation it opens closed.

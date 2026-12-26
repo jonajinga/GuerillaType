@@ -8,7 +8,7 @@ Each camp on You → Together → Camps has a Boss row. The person who made the 
 
 ### How damage works
 
-Its health is 2,000 for each member, so a small camp can win. Each character you type correctly in a counted run does one point of damage, up to 500 a run, so one long run cannot carry the week. A counted run is one the site replays to check: a ranked run (not one sent to a quote's own board), a duel or a camp race.
+Its health is 2,000 for each member, so a small camp can win. Each character you type correctly in a counted run does one point of damage, up to 500 a run, so one long run cannot carry the week. A counted run is one the site replays to check: a ranked run (not one sent to a quote's own board), a duel, or a camp race.
 
 ### What each member sees
 

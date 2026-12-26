@@ -15,7 +15,7 @@
         keys, a speed over the flag, keystrokes faster than a person
         types at the service).
      B. The weeks: Monday 00:00 UTC, the boards' own weeks (ranked.js),
-        across years; this week, last week and all time from a profile;
+        across years; this week, last week, and all time from a profile;
         the season a week belongs to; the UTC day (Today's board), its
         key and its end, apart from the weeks' keys.
      C. The milestones: 20 coins for every 3,600 points in a week, up to
@@ -173,7 +173,7 @@ console.log("\n## B. The weeks");
   chk(isDayKey("2026-12-13") && !isDayKey("2026-02-30") && !isDayKey("2026-W50") && !isDayKey("2026-Q4") && !isDayKey("all") && !isDayKey("") && dayEnd("2026-W50") === null, "a day key is a real date, and never a week, a season or all time");
   chk(!isWeekKey("2026-12-13") && !isWeekKey("2026-Q4") && !isDayKey(weekOf(now)) && !isDayKey(seasonOfWeek(weekOf(now))), "and a week's key is never a day's");
   chk(same(Object.keys(weeksOf({ service: { "2026-12-13": { pts: 5 }, [weekOf(now)]: { pts: 7 } } })), [weekOf(now)]), "the profile keeps weeks only: a day key in it is ignored");
-  chk(same(SERVICE_WINDOWS, ["day", "week", "last", "all"]) && SERVICE_WINDOW_NAMES.day === "Today" && SERVICE_WINDOW_NAMES.week === "This week", "the board's windows: Today first, then this week, last week and all time");
+  chk(same(SERVICE_WINDOWS, ["day", "week", "last", "all"]) && SERVICE_WINDOW_NAMES.day === "Today" && SERVICE_WINDOW_NAMES.week === "This week", "the board's windows: Today first, then this week, last week, and all time");
   let dayBad = 0;
   for (let d = -400; d < 800; d++) { const ms = Date.UTC(2026, 0, 1) + d * DAY + 7 * 3600_000; const k = dayOf(ms); if (!isDayKey(k) || dayEnd(k) !== Date.parse(`${k}T00:00:00Z`) + DAY || dayEnd(k) <= ms || dayEnd(k) - ms > DAY) dayBad++; }
   chk(dayBad === 0, "every day of three years has a key, and ends within a day", String(dayBad));

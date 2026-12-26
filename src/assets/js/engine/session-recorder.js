@@ -412,7 +412,7 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
      (engine/test-rules.js): ended early, paused, idle at the end, a
      repeat, shorter than the floor, from a link, ranked, typed with
      modifiers, or practice.
-     Kept on the run for a timed, word or quote run only: every other
+     Kept on the run for a timed, word, or quote run only: every other
      mode is practice by its name, and a session record is uploaded
      whole by sync, so the word it would carry is left off. */
   const noBest = noBestReason(result);
@@ -615,7 +615,7 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
         day.as = (Number(day.as) || 0) + Math.round(Number(entry.acc) * 10);
         day.wn = (Number(day.wn) || 0) + 1;
       }
-      /* A ranked run, a duel or a race (the page's context "ranked",
+      /* A ranked run, a duel, or a race (the page's context "ranked",
          as noBest has it), counted for the ranked missions
          (engine/missions.js, release 206). Only when there is one, so a
          day without has no such field. */

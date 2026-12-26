@@ -7,7 +7,7 @@
    parable. Its key says which, in the form the reading marks already use
    (sync/merge.js, READ_KEY):
 
-     book:<slug>          a book, a story, a speech or a play (one list of
+     book:<slug>          a book, a story, a speech, or a play (one list of
                           slugs, /data/books/<slug>/); a first or last
                           line and a dialogue passage count toward the
                           text they come from

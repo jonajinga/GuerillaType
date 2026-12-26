@@ -9,7 +9,7 @@ labels: [typing-test, stats, profiles]
 {% if site.accounts.enabled -%}
 - New: Service points join that line when your run earns them.
 {% endif -%}
-- New: Press the line and it opens a new Earned section of More about this run. It lists where the coins came from, the XP, the achievements and your balance before and after.
+- New: Press the line and it opens a new Earned section of More about this run. It lists where the coins came from, the XP, the achievements, and your balance before and after.
 - Better: More about this run is six sections: Earned, Words, Chart, Keys, Compared with you, and This run. Each opens and closes on its own, and the card remembers your choice. Settings, under After a run, can hide any of them.
 - Better: The supply drop's crate still falls and opens, and its coins now count in the line.
 {% if site.accounts.enabled -%}

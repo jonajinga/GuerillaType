@@ -1,6 +1,6 @@
 /* Your collections: named lists of the site's texts, typed in the order
    you set. Each collection is { id, name, createdAt, items: [{ kind, id }] }
-   (engine/collection-items.js): a quote, a poem, an idiom or a parable,
+   (engine/collection-items.js): a quote, a poem, an idiom, or a parable,
    since release 44; before schema 9 a collection held quotes only, as
    `ids`, and the step moved each quote over unchanged.
 

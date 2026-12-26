@@ -620,7 +620,7 @@ function buildActions() {
   action("rules", ["test rules", "rules"], "difficulty strict mistakes assists fail",
     () => ({ title: "Open Test rules", sub: "Action · how strict the test is" }), () => hooks().openRules(), () => !!hooks() && hooks().canRules() && !running());
   action("mods", ["modifiers", "test modifiers"], "mods fun",
-    () => ({ title: "Open Modifiers", sub: "Action · change the test's words, view or layout" }), () => hooks().openMods(), () => !!hooks() && hooks().canMods() && !running());
+    () => ({ title: "Open Modifiers", sub: "Action · change the test's words, view, or layout" }), () => hooks().openMods(), () => !!hooks() && hooks().canMods() && !running());
   action("quote-search", ["search quotes", "find a quote", "quote search"], "quote author book passage",
     () => ({ title: "Search quotes", sub: "Action · find a quote and type it" }), () => hooks().openQuoteSearch(), () => !!hooks() && typeof hooks().canSearchQuotes === "function" && hooks().canSearchQuotes() && !running());
   action("shortcuts", ["keyboard shortcuts", "shortcuts", "show the keyboard shortcuts"], "keys hotkeys help",

@@ -185,7 +185,7 @@ function paint() {
   put(ct, c.done ? "Complete." : c.count ? countHtml(c.count, c.need, "days done") : "");
   ct.hidden = !ct.textContent;
 
-  /* The week, the month and the year. */
+  /* The week, the month, and the year. */
   for (const k of ["weekly", "monthly", "annual"]) {
     put(q(`[data-missions-tasks="${k}"]`), rows(m[k], speed, false));
     put(q(`[data-missions-swapbtn="${k}"]`), swapButton(m[k]));

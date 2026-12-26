@@ -1,12 +1,12 @@
 ## Contact and suggestions
 
-The [contact page](/contact/) is one form for everything you want to tell me: a problem, an idea, something to type, a review, a thank you or a question. It comes straight to me, and nothing is published unless you tick a box that says so.
+The [contact page](/contact/) is one form for everything you want to tell me: a problem, an idea, something to type, a review, a thank you, or a question. It comes straight to me, and nothing is published unless you tick a box that says so.
 
 ### Where an idea or a problem goes
 
 Have an idea, or found a problem? Bring it to [Feedback](/board/): suggest an idea, report a problem, and {% if site.accounts.enabled %}vote on{% else %}see{% endif %} what I build next.
 
-- **Feedback:** [Feedback](/board/), first in the footer and a row under You, shows the ideas, problems and requests for things to type that I have published, each with its status and my response. [The feedback board](/guide/the-feedback-board/) says how to read it.
+- **Feedback:** [Feedback](/board/), first in the footer and a row under You, shows the ideas, problems, and requests for things to type that I have published, each with its status and my response. [The feedback board](/guide/the-feedback-board/) says how to read it.
 - **Roadmap:** [the roadmap](/roadmap/) shows the posts I plan to build, those I am building, and the newest of those that went live in the last 60 days, each opening its post.
 
 ### What the form asks
@@ -41,7 +41,7 @@ Choose **Ask a question**, and the guide's sections most like your words are off
 
 ### Suggest something to type
 
-Choose **Suggest something to type**, then the kind: a quote, a poem, an idiom, a parable or fable, a short story, a speech, a play, a scene, a book or a drill. A text must be in the public domain, and you tick a box to say it is. A suggestion's source is checked before anything is added.
+Choose **Suggest something to type**, then the kind: a quote, a poem, an idiom, a parable or fable, a short story, a speech, a play, a scene, a book, or a drill. A text must be in the public domain, and you tick a box to say it is. A suggestion's source is checked before anything is added.
 
 A **Suggest** link in the guide's sections on texts opens the form at the matching choice. The choice **Give feedback on a test** asks which test you mean.
 

@@ -58,7 +58,7 @@ export function settingPresetsOf(profile) {
    replaced } or { error } with a sentence that says why not. */
 export function saveSettingPreset(words) {
   const name = cleanPresetName(words);
-  if (!name) return { error: `A name is 1 to ${PRESET_NAME_MAX} letters, numbers or spaces.` };
+  if (!name) return { error: `A name is 1 to ${PRESET_NAME_MAX} letters, numbers, or spaces.` };
   const p0 = getActive() || {};
   const list = settingPresetsOf(p0);
   const replaced = list.some((x) => keyOf(x.name) === keyOf(name));

@@ -200,7 +200,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
 
   {# Speed: your measured speed (release 256; stats/measured-view.js),
      the default, or All runs: by run (the last runs, stats/viz-trend-d3.js)
-     or by day, week or month (stats/now-view.js). The older parts keep
+     or by day, week, or month (stats/now-view.js). The older parts keep
      their ids. #}
   <section class="stats-section" id="trend">
     {{ head("speed-trend", "Speed", "speed-trend-in-stats", "the speed charts", '<span class="stats-section__note" id="speed-note"></span>') }}
@@ -548,7 +548,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
     {{ head("per-finger-errors-title", "Fingers", "fingers-in-stats", "the fingers") }}
     <p class="stats-section__lede" id="perfinger-summary"></p>
     <div class="chart" aria-hidden="true"><svg id="perfinger-svg" class="chart__svg"></svg></div>
-    <table class="visually-hidden"><caption>Each finger's error rate, average key time and presses</caption><thead><tr><th scope="col">Finger</th><th scope="col">Error rate</th><th scope="col">Average key time</th><th scope="col">Presses</th></tr></thead><tbody id="perfinger-rows"></tbody></table>
+    <table class="visually-hidden"><caption>Each finger's error rate, average key time, and presses</caption><thead><tr><th scope="col">Finger</th><th scope="col">Error rate</th><th scope="col">Average key time</th><th scope="col">Presses</th></tr></thead><tbody id="perfinger-rows"></tbody></table>
   </section>
 
 </section>
@@ -692,7 +692,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
 {# ───────────── By work (stats/works-view.js) ─────────────
    Every work typed (the owner, 23 November 2026): a book, a story, a
    speech, a play, an article, a poem, a song, a rhyme, a quote or any
-   other text of the site with a name, with its speed, accuracy and time,
+   other text of the site with a name, with its speed, accuracy, and time,
    each a link to its page. Its totals are kept as sums
    (engine/work-stats.js), all time, so it has no range: a kind to narrow
    it, and a sort. #}

@@ -9,7 +9,7 @@
    - modifiers: the thirty modifiers of 9 November 2026 (release 16),
      which wait in HELD_MODIFIERS (src/assets/js/engine/modifiers.js);
      this switch picks the guide's and privacy page's words for them.
-   - rtl: Arabic, Hebrew, Persian and Urdu, typed right to left, and their
+   - rtl: Arabic, Hebrew, Persian, and Urdu, typed right to left, and their
      layouts (release 29). Their lists are marked hidden in
      src/_data/languages.js and the layouts wait in HELD_LAYOUTS
      (src/assets/js/engine/layout-registry.js); this switch picks the

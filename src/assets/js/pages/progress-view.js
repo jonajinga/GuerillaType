@@ -1,4 +1,4 @@
-/* A private progress link as a teacher, a parent or a friend sees it,
+/* A private progress link as a teacher, a parent, or a friend sees it,
    /p/<code> (release 73; src/p.njk, plans/boards.md, "Release 73, a
    private progress link").
 

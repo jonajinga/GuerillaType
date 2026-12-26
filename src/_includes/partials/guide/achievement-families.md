@@ -1,6 +1,6 @@
 ## Achievement families
 
-The {{ achievementCatalog.count | num }} achievements of this build are sorted into {{ achievementCatalog.families }} families, such as Speed, Accuracy and Library. Each family is a row on the Achievements page and has a ribbon of its own.
+The {{ achievementCatalog.count | num }} achievements of this build are sorted into {{ achievementCatalog.families }} families, such as Speed, Accuracy, and Library. Each family is a row on the Achievements page and has a ribbon of its own.
 
 ### What each family holds
 
@@ -16,7 +16,7 @@ The counts come from the build you are on. With accounts, some families hold mor
 
 Open a family on [Stats](/stats/), under **Achievements**, and it shows its achievements in one of three ways.
 
-- Where achievements count the same thing, such as speed, runs or days in a row, one card holds them all. It marks each tier and names the next one with a bar.
+- Where achievements count the same thing, such as speed, runs, or days in a row, one card holds them all. It marks each tier and names the next one with a bar.
 - Where they are different things to collect, such as the course stages or a first of each kind of text, one card holds them too. It counts how many you have, like 4/15, has a small mark for each, and names the next one.
 - The rest are one line each.
 

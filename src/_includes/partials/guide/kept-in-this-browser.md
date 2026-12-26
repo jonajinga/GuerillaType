@@ -1,6 +1,6 @@
 <h2 id="kept-in-this-browser">What is kept in this browser</h2>
 
-The site keeps your typing, your settings and what you made in your browser, on this device. This article lists it in plain words, so you know what clearing your browser data would take.
+The site keeps your typing, your settings, and what you made in your browser, on this device. This article lists it in plain words, so you know what clearing your browser data would take.
 
 ### Where your data is
 
@@ -8,20 +8,20 @@ The site keeps your typing, your settings and what you made in your browser, on 
 
 ### What it keeps for you
 
-- Your [profiles](/guide/what-a-profile-holds/): settings, runs, bests, achievements, coins and progress.
+- Your [profiles](/guide/what-a-profile-holds/): settings, runs, bests, achievements, coins, and progress.
 - Your texts and your word lists. [Your texts](/guide/your-texts/) says how they are made.
 - Highlights and notes, for each profile.
 - Your own background picture and your own font file, for each profile. They never leave the device, and a backup does not hold them.
 - The Wikipedia articles you opened, so you can read and type them offline.
 - Your letter practice: for each language and keyboard layout, the letters you unlocked and each letter's recent speed and accuracy. The Coach reads these stats here{% if site.coach.askOn %}, and only a question you ask the coach sends anything, as the [privacy page](/privacy/#ask-the-coach) says{% else %} and sends nothing{% endif %}.
-- The search, filters and sort you last chose on the lists of challenges, drills, lessons, word lists, quotes, poems, idioms, parables, stories and speeches.
+- The search, filters, and sort you last chose on the lists of challenges, drills, lessons, word lists, quotes, poems, idioms, parables, stories, and speeches.
 - Your pins, and Recent, the last five things you started.
 - The last three results you opened in Search, unless you turned [Recent searches](/settings/accessibility/#pref-recentSearches) off.
 - Your light or dark choice, and the keyboard layout you picked.
 - The keys that can delete the short links this browser made, and the Mastodon server you share to, if you gave one.
 {% if site.accounts.enabled %}- The key that updates or withdraws a progress link you made, your place in a class or a family if you joined one, and your answer to whether you are 13 or older, if you were asked.
 {% endif %}
-{% if site.accounts.enabled %}Signed in, your profiles, word lists and texts also go to your own account.{% endif %}
+{% if site.accounts.enabled %}Signed in, your profiles, word lists, and texts also go to your own account.{% endif %}
 
 ### What it keeps for this tab only
 

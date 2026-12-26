@@ -427,7 +427,7 @@ export function idKind(id, today) {
 }
 
 /* Every mission and campaign done, counted from the profile as of `now`:
-   a Set of ids. Each day the profile keeps, each week, month and year
+   a Set of ids. Each day the profile keeps, each week, month, and year
    that holds one of them. */
 /* `skip` (optional): ids not to work out, such as those already banked.
    ledgerOf passes the banked ids, since a banked id is counted whether

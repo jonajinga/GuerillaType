@@ -21,7 +21,7 @@ Standard is the first choice. Any change you make below turns the layout into Cu
 
 ### The top row
 
-The top row holds up to four numbers, and the first is drawn large. [First number](/settings/after-a-run/#pref-cardHead1), [Second number](/settings/after-a-run/#pref-cardHead2), [Third number](/settings/after-a-run/#pref-cardHead3) and [Fourth number](/settings/after-a-run/#pref-cardHead4) each take None, Speed, Characters per minute (cpm), Accuracy, Raw speed, Consistency, Mistakes, Time or Measured speed. A number can fill one place only. Choosing it in a second place takes it out of the first, and a number you had hidden comes back.
+The top row holds up to four numbers, and the first is drawn large. [First number](/settings/after-a-run/#pref-cardHead1), [Second number](/settings/after-a-run/#pref-cardHead2), [Third number](/settings/after-a-run/#pref-cardHead3) and [Fourth number](/settings/after-a-run/#pref-cardHead4) each take None, Speed, Characters per minute (cpm), Accuracy, Raw speed, Consistency, Mistakes, Time, or Measured speed. A number can fill one place only. Choosing it in a second place takes it out of the first, and a number you had hidden comes back.
 
 ### The parts
 
@@ -37,7 +37,7 @@ Each part has a switch that shows or hides it, and arrows, or a handle you drag,
 | [Personal best](/settings/after-a-run/#pref-cardShow-pb) | The line under the speed: a new personal best and what it beat, or how far the run was from your usual. | Shown |
 | [Earned](/settings/after-a-run/#pref-cardShow-earned) | What the run earned, on one button: coins, service points, and achievements. | Shown |
 | [Details](/settings/after-a-run/#pref-cardShow-details) | What to train, how the run stands against your record, its speed, your words, the replay, what it earned, your missions, and a log of the run. | Shown |
-| [Actions](/settings/after-a-run/#pref-cardShow-actions) | Next test, Repeat and the rest. Hidden, <kbd>Enter</kbd> still starts the next test, and on a touch screen the first button stays. | Shown |
+| [Actions](/settings/after-a-run/#pref-cardShow-actions) | Next test, Repeat, and the rest. Hidden, <kbd>Enter</kbd> still starts the next test, and on a touch screen the first button stays. | Shown |
 
 A number you hide is gone from the top row too.
 
@@ -47,7 +47,7 @@ The chart shows your run second by second. [Speed line on the chart](/settings/a
 
 **Show**, on the chart itself, has the same three switches, and a change in one place is a change in both. They are the chart's own: turning a line off leaves your layout as it is, and the line is off on a run you open in Stats too. The chart in Stats and on a shared run's page always has one line at least.
 
-[**Chart smoothing**](/settings/after-a-run/#pref-cardChartSmooth) sets how much the raw line is evened out: Off draws each second as it was, Light averages over three seconds, and Strong over seven. Light is the first choice. [**Chart height**](/settings/after-a-run/#pref-cardChartHeight) is Short, Medium or Tall, and Medium is the first choice.
+[**Chart smoothing**](/settings/after-a-run/#pref-cardChartSmooth) sets how much the raw line is evened out: Off draws each second as it was, Light averages over three seconds, and Strong over seven. Light is the first choice. [**Chart height**](/settings/after-a-run/#pref-cardChartHeight) is Short, Medium, or Tall, and Medium is the first choice.
 
 ### Show or hide the sections of Details
 
@@ -68,4 +68,4 @@ Keys had a switch of its own once. If you hid it, it is still hidden. To bring i
 
 ### What it does not change
 
-The layout changes only what the card shows. Nothing measured, saved or shared changes, and the picture a shared run makes keeps its own layout.
+The layout changes only what the card shows. Nothing measured, saved, or shared changes, and the picture a shared run makes keeps its own layout.

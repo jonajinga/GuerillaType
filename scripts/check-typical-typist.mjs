@@ -6,7 +6,7 @@
    workers/api/test/totals.test.ts.
 
    Node:
-     A. The record names a site text (a quote, poem, parable or idiom of
+     A. The record names a site text (a quote, poem, parable, or idiom of
         the site's own) only for a finished run, by a key of its kind and
         id; a person's own texts have no key, and nothing else is added.
      B. The service takes the key only on a finished run's record, and

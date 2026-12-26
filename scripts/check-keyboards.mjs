@@ -36,7 +36,7 @@
         "Coins"): the keycap sets, cases, artisan keys, cables and wrist
         rests are the parts, and the forms are not; the new profiles
         (Sculpted and Round, Rare 150), voices (Deep, Quiet and Typewriter,
-        Rare 150) and desk mats (olive, navy, sand and charcoal, Standard
+        Rare 150) and desk mats (olive, navy, sand, and charcoal, Standard
         50) are Depot items that sell back at half; a build wears a part
         only while it is owned, one of each kind, and one sold or traded
         away reads as the site's own without its id being taken out; each

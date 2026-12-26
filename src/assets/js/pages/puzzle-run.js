@@ -460,7 +460,7 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing, on
     if (o.best) lines.push(bestChipHtml(o.prevBest ? `A new best for these choices: ${n(o.best.kph)} KPH, past ${n(o.prevBest.kph)}.` : `Your first best for these choices: ${n(o.best.kph)} KPH.`));
     else if (o.counts && o.prevBest) lines.push(bestChipHtml(`Your best for these choices: ${n(o.prevBest.kph)} KPH.`));
     else if (!o.done) lines.push(esc(r.secs ? "Let the clock run out to set a best." : "Enter every figure to set a best."));
-    lines.push(esc("KPH is keystrokes per hour: the digits, points and Enters you typed right, for each hour of typing, the measure many data-entry tests use."));
+    lines.push(esc("KPH is keystrokes per hour: the digits, points, and Enters you typed right, for each hour of typing, the measure many data-entry tests use."));
     return `<section class="results__puzzle" id="tt-puzzle-card" aria-labelledby="tt-puzzle-title" data-kind="numpad">
       <h3 class="results__letters-title" id="tt-puzzle-title">Number pad</h3>
       ${lines.map((t, i) => `<p class="results__note"${i === 0 ? ' id="tt-puzzle-reveal"' : ""}>${t}</p>`).join("")}

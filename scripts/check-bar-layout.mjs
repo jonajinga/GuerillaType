@@ -201,7 +201,7 @@ for (const [w, h] of WIDTHS) {
       let bad = "";
       for (let i = 1; i < ranked.length; i++) if (RANK[ranked[i].role] < RANK[ranked[i - 1].role]) bad = `${ranked[i].role} after ${ranked[i - 1].role}`;
       chk(!bad, `${name} ${w}: back, Mode, lengths, Options, Pin, paragraph actions, Read, Restart, in that order`, bad);
-      chk(left.every((x) => RANK[x.role] <= RANK.pin) && right.every((x) => RANK[x.role] >= RANK.para), `${name} ${w}: Options and Pin on the left, the paragraph actions, Read and Restart on the right`, c.map((x) => `${x.role}:${x.where}`).join(" "));
+      chk(left.every((x) => RANK[x.role] <= RANK.pin) && right.every((x) => RANK[x.role] >= RANK.para), `${name} ${w}: Options and Pin on the left, the paragraph actions, Read, and Restart on the right`, c.map((x) => `${x.role}:${x.where}`).join(" "));
     }
   }
   await ctx.close();

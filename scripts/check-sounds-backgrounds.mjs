@@ -678,7 +678,7 @@ if (!BASE) {
     });
     chk(!r.threw, "Your keyboard plays without an error", r.threw);
     chk(Object.values(r.feel).every((n) => n >= 2 && n <= 8), `each feel is a few nodes a key (${JSON.stringify(r.feel)})`);
-    chk(r.key[" "] > r.key.a && r.key.Enter > r.key.a && r.key.Shift > r.key.a && r.key.Backspace > r.key.a, `the space bar, Enter, Shift and Backspace add a rattle (${JSON.stringify(r.key)})`);
+    chk(r.key[" "] > r.key.a && r.key.Enter > r.key.a && r.key.Shift > r.key.a && r.key.Backspace > r.key.a, `the space bar, Enter, Shift, and Backspace add a rattle (${JSON.stringify(r.key)})`);
     chk(r.material.metal > r.material.plastic && r.material.acrylic > r.material.plastic && r.material.wood >= 2, `metal rings and acrylic sounds hollow, with a note more than plastic (${JSON.stringify(r.material)})`);
     chk(["deep", "quiet", "typewriter"].every((t) => Object.values(r.tone[t]).every((n) => n >= 2 && n <= 8) && r.toneUp[t] >= 1 && r.toneUp[t] <= 3) && r.toneUnknown, `each sold voice is a few nodes a key, down and up, and a voice that is not one is the feel's own (${JSON.stringify(r.tone)})`);
     chk(r.tone.typewriter.space !== r.tone.typewriter.a && r.tone.deep.metal > r.tone.deep.a && r.tone.quiet.a === 2, `Typewriter's space bar is its own sound, the case still colors a voice, and Quiet is the lightest, two nodes (${JSON.stringify(r.tone)})`);
@@ -1502,7 +1502,7 @@ if (!BASE) {
     chk(fetched.length === 1, "one cover file is fetched, no more", fetched.join(" "));
     chk(!!on.credit && on.credit.text.includes(pooh[11] || "") && /CC0/.test(on.credit.text) && on.credit.href === `https://standardebooks.org/ebooks/${pooh[0].replace(/_/g, "/")}` && on.museumCredits === 0,
       "its credit shows under the picker, where a museum picture's does, with its painter, CC0 and a link to the edition", JSON.stringify(on.credit));
-    chk(!on.dimHidden, "the dimming, blur, brightness, saturation and opacity rows appear for a cover");
+    chk(!on.dimHidden, "the dimming, blur, brightness, saturation, and opacity rows appear for a cover");
     /* The text over it, at the default dimming, on a light and a dark theme. */
     for (const theme of ["light", "dark"]) {
       await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
@@ -1628,7 +1628,7 @@ if (!BASE) {
     const straight = (t) => t.replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
     chk(!!on.credit && on.others === 1 && straight(on.credit.text).includes(straight(pick.credit)) && on.credit.links.includes(SP.spacePage(pick)) && on.credit.links.includes("https://creativecommons.org/licenses/by/4.0/") && /CC BY 4\.0/.test(on.credit.text),
       "its credit shows under the picker: the credit line as its page gives it, a link to the page and to CC BY 4.0", JSON.stringify(on.credit));
-    chk(!on.dimHidden, "the dimming, blur, brightness, saturation and opacity rows appear for a Space picture");
+    chk(!on.dimHidden, "the dimming, blur, brightness, saturation, and opacity rows appear for a Space picture");
     for (const theme of ["light", "dark"]) {
       await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
       await page.waitForTimeout(200);
@@ -1809,7 +1809,7 @@ if (!BASE) {
     await settled(page);
     const hint = await page.evaluate(() => ({ text: "", opts: [...document.getElementById("pref-backgroundDim").options].map((o) => o.value) }));
     hint.text = said("pref-backgroundDim");
-    chk(/None shows the picture at full strength/.test(hint.text) && /At Strong, Medium and Light/.test(hint.text), "the Dimming hint names None and says what it does", hint.text);
+    chk(/None shows the picture at full strength/.test(hint.text) && /At Strong, Medium, and Light/.test(hint.text), "the Dimming hint names None and says what it does", hint.text);
     chk(JSON.stringify(hint.opts) === JSON.stringify(B.DIM_LEVELS.map((d) => d.id)), "the Dimming choices are Strong, Medium, Light and None", hint.opts.join(" "));
     chk(errors.length === 0, "no uncaught error", errors.join(" | "));
     await context.close();
@@ -1829,7 +1829,7 @@ if (!BASE) {
     chk(missing.length === 0, "/license/ credits every recorded set and every picture, with links", missing.join(" "));
     const straight = (t) => t.replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
     const spaceMissing = SP.SPACE_BACKGROUNDS.filter((b) => !text.includes(straight(b.title)) || !text.includes(straight(b.credit)) || !links.includes(SP.spacePage(b))).map((b) => b.id);
-    chk(spaceMissing.length === 0 && links.includes("https://creativecommons.org/licenses/by/4.0/") && /does not mean that NASA, ESA or the Canadian Space Agency endorses/.test(text),
+    chk(spaceMissing.length === 0 && links.includes("https://creativecommons.org/licenses/by/4.0/") && /does not mean that NASA, ESA, or the Canadian Space Agency endorses/.test(text),
       "/license/ credits every Space picture with its credit line and a link to its page, links CC BY 4.0, and says no agency endorses the site", spaceMissing.join(" "));
     await context.close();
   }

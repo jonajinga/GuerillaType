@@ -1,6 +1,6 @@
 ## Time ranges
 
-The summary at the top of [Stats](/stats/) covers one of four times: **7 days**, **30 days**, **12 months** or **All time**. Some reports have the same four choices of their own, apart from the summary's.
+The summary at the top of [Stats](/stats/) covers one of four times: **7 days**, **30 days**, **12 months**, or **All time**. Some reports have the same four choices of their own, apart from the summary's.
 
 ### What each range covers
 
@@ -23,7 +23,7 @@ runs -> kept
 runs -> none
 kept -> shown
 kept -> none
-- You choose 7 days, 30 days or 12 months. All time has nothing before it to compare with, so it shows no change.
+- You choose 7 days, 30 days, or 12 months. All time has nothing before it to compare with, so it shows no change.
 - Each of the two times needs 5 runs.
 - The earlier time must be wholly kept, since part of it would compare with its newest runs only.
 - When both hold, the change is shown. Otherwise the line says nothing.

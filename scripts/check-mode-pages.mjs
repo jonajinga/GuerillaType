@@ -3,7 +3,7 @@
    util/list-controls.js; the owner's request of 8 November 2026: "sort,
    search and filter on each mode page"): /challenges/, /drills/,
    /lessons/, /wordlists/, and the library's lists of books, quotes,
-   poems, idioms, parables, stories and speeches.
+   poems, idioms, parables, stories, and speeches.
 
      A. The data: each mode page's rows are its catalog, every one, and
         each filter value a row carries is one of the filter's options
@@ -26,7 +26,7 @@
      G. The person's record: a cleared challenge, a typed drill, a passed
         lesson and a practiced word list show their best, filter as done,
         and sort first by best and by recently played.
-     H. A phone: one line on top, the search, Filters and Random (at
+     H. A phone: one line on top, the search, Filters, and Random (at
         every width since 14 November 2026, plans/quiet.md, section 7,
         answer 4), the sort and the fields in a sheet with their labels,
         the count on the sheet's button, Escape closes it and focus comes
@@ -309,7 +309,7 @@ for (const pg of PAGES) {
     }));
     const row1 = await p.evaluate(() => [...document.querySelectorAll(".lc-bar__row > *")].filter((el) => el.offsetParent).map((el) => { const r = (el.querySelector("input,select") || el).getBoundingClientRect(); return Math.round(r.top + r.height / 2); }));
     chk(h.length > 1 && h.every(([x]) => Math.abs(x - h[0][0]) <= 1 && x >= 44 && x <= 52) && row1.every((y) => Math.abs(y - row1[0]) <= 1),
-      "L1 the search, Filters and Random are one height, on one line", JSON.stringify({ h: h.map((x) => x[0]), row1 }));
+      "L1 the search, Filters, and Random are one height, on one line", JSON.stringify({ h: h.map((x) => x[0]), row1 }));
   }
   const all = (whole || s.rows).slice().sort((a, b) => pg.order.get(a.id) - pg.order.get(b.id));
   const visibleOrder = (ids) => ids.slice(0, pg.shows || 200);
@@ -478,7 +478,7 @@ for (const pg of PAGES) {
         width: document.documentElement.scrollWidth,
       };
     });
-    chk(bar.btn >= 44 && bar.search >= 44 && bar.fontSize >= 16 && bar.fields && bar.line && bar.width <= 390, "H1 one line on top: the search, Filters and Random, 44 px, 16 px text, the sort and the fields in the sheet, no sideways scroll", JSON.stringify(bar));
+    chk(bar.btn >= 44 && bar.search >= 44 && bar.fontSize >= 16 && bar.fields && bar.line && bar.width <= 390, "H1 one line on top: the search, Filters, and Random, 44 px, 16 px text, the sort and the fields in the sheet, no sideways scroll", JSON.stringify(bar));
     /* A row is one target, 48 px tall at least on a touch screen: its
        Start where Start covers the row (lessons, drills, challenges),
        its title's link everywhere else, stretched over the row. A

@@ -4,7 +4,7 @@ The Habits report shows when you type and how fast you are then: by the hour, by
 
 ### Where to find Habits
 
-Open [Stats](/stats/#habits) and choose **Habits**, under Speed and progress. The time range opens on **30 days**; **7 days**, **12 months** and **All time** change it. One run is enough to draw the bars. The report counts the last {{ site.sessionsCap | num }} runs, and a note under the range says so when your range reaches back past them.
+Open [Stats](/stats/#habits) and choose **Habits**, under Speed and progress. The time range opens on **30 days**; **7 days**, **12 months**, and **All time** change it. One run is enough to draw the bars. The report counts the last {{ site.sessionsCap | num }} runs, and a note under the range says so when your range reaches back past them.
 
 ### How the hours and days are worked out
 

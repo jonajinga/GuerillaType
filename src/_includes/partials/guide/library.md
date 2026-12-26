@@ -59,7 +59,7 @@ With an account, the details may also list **Popular passages**, the passages of
 
 ### Your typing in a book
 
-**Your typing**, at the foot of a book's page once you have typed in it, gives your average speed with your best, your accuracy, the time you typed it with your runs, and how much of it is typed, then your speed in each chapter you typed. A story, a speech, a play, a poem, a fable and an idiom have it on their pages too. **Reset progress** leaves it as it is: it is what you typed. [By work](#by-work-in-stats), in Stats, lists every work you typed.
+**Your typing**, at the foot of a book's page once you have typed in it, gives your average speed with your best, your accuracy, the time you typed it with your runs, and how much of it is typed, then your speed in each chapter you typed. A story, a speech, a play, a poem, a fable, and an idiom have it on their pages too. **Reset progress** leaves it as it is: it is what you typed. [By work](#by-work-in-stats), in Stats, lists every work you typed.
 
 <details class="article-more">
 <summary>Suggest a book</summary>
@@ -70,6 +70,6 @@ Know a public-domain book that belongs here? [Suggest a book](/contact/?about=ty
 
 ### Covers, larger
 
-Click a cover in a list, or a fable's picture, to see it larger, with one line of credit under it: the work, the artist and the year. The i beside it says where the picture comes from and why it may be shown here. On a fable's page `Enter` opens it too. Close it with the X, `Esc`, a click outside, or a swipe down on a touch screen.
+Click a cover in a list, or a fable's picture, to see it larger, with one line of credit under it: the work, the artist, and the year. The i beside it says where the picture comes from and why it may be shown here. On a fable's page `Enter` opens it too. Close it with the X, `Esc`, a click outside, or a swipe down on a touch screen.
 
 Today's picks and the shelves have their own articles: [Today's picks](/guide/todays-picks/) and [Shelves](/guide/shelves/).

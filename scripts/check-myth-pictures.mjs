@@ -130,7 +130,7 @@ console.log("\n## C. The reading view");
   }
   chk(seen.every((s) => s && s.src === pic.src && s.alt === pic.alt && s.loaded), "a myth opened by its address and by an old part's shows the same picture, loaded", JSON.stringify(seen));
   chk(seen.every((s) => s && s.w === String(pic.w) && s.h === String(pic.h)), "its width and height are set");
-  chk(seen.every((s) => s && s.credits === 1 && s.credit === creditOf(pic)), "one line of credit: the work, the artist and the year", JSON.stringify(seen[0] && seen[0].credit));
+  chk(seen.every((s) => s && s.credits === 1 && s.credit === creditOf(pic)), "one line of credit: the work, the artist, and the year", JSON.stringify(seen[0] && seen[0].credit));
   chk(seen.every((s) => s && s.top && s.info === "About this picture's rights"), "the picture is at the top of the text, above its title, with a named i button", JSON.stringify(seen[0]));
   await p.click(".myth-pic__info");
   await p.waitForSelector("#myth-pic-rights[open]", { timeout: 5000 });

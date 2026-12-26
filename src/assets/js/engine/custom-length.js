@@ -66,7 +66,7 @@ const say = (v) => v.toLocaleString("en-US");
 
 /* The line under a field, before anything is typed. */
 export function hintLine(kind) {
-  if (kind === "duration") return "Seconds, or a length like 1h30m, 90m or 45s. 0 starts zen, with no end.";
+  if (kind === "duration") return "Seconds, or a length like 1h30m, 90m, or 45s. 0 starts zen, with no end.";
   if (kind === "words") return "A number of words. 0 starts zen, with no end.";
   return "";
 }

@@ -236,7 +236,7 @@ window.applyTypingSizing = applyTypingSizing;
      textJustify    true: both edges of a line straight       data-text-justify
    And for long texts:
      readingFont    "typing": the reader's text in the typing font too;
-                    "site": a book, a quote or a poem typed on the
+                    "site": a book, a quote, or a poem typed on the
                     practice page in the book face, EB Garamond, as
                     in the reader (unset or "test": the typing font
                     as you type, EB Garamond in the reader)

@@ -5,7 +5,7 @@ order: 781
 title: "One card for everything"
 labels: [profiles]
 ---
-- Better: The card of a thing holds its picture, its price and the coins you would have left. The i button tells the rest.
+- Better: The card of a thing holds its picture, its price, and the coins you would have left. The i button tells the rest.
 - Better: What you can do with a thing is now a row of buttons, each with its icon.
 {% if site.accounts.enabled -%}
 - New: Try on a thing in Trades before you trade for it.

@@ -32,7 +32,7 @@
           into engine/layout-langs.js (trainingList).
 
    STAGES After the letters, four stages a person may switch off
-          (release 32): capitals, punctuation, numbers and symbols, in
+          (release 32): capitals, punctuation, numbers, and symbols, in
           that order (STAGES). Each stage's keys come from the layout:
           the capitals of the letters it has keys for, in the letters'
           order; the

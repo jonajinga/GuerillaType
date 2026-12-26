@@ -75,7 +75,7 @@
           <div class="mode-bar__group" role="radiogroup" aria-labelledby="tt-mb-quote" data-group="quote">
             <span class="mode-bar__label" id="tt-mb-quote">Quote length</span>
             {#- "very long" is a passage of 400 characters or more from a
-                book, a story or a speech on the site (engine/quotes.js,
+                book, a story, or a speech on the site (engine/quotes.js,
                 bucket); "any" is any of the other three. -#}
             {% for q in (["short", "medium", "long", "very-long", "any"] if held.passages else ["short", "medium", "long", "any"]) %}
             <button type="button" class="mode-bar__opt" role="radio" aria-checked="{{ 'true' if q == 'medium' else 'false' }}" tabindex="{{ '0' if q == 'medium' else '-1' }}" data-quote="{{ q }}">{{ q | replace("-", " ") | capitalize }}</button>

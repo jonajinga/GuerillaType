@@ -8,7 +8,7 @@
      H.1 The phone, before a run: the header holds the mark, the mode
          label in full ("Time · 15 s", "Dialogue · medium"), sound and
          the Menu, never an ellipsis, and no Restart. At the first key
-         the label fades (150 ms) and Restart, Pause and End test take
+         the label fades (150 ms) and Restart, Pause, and End test take
          the room it leaves, between the mark and sound; when the run
          ends the label is back and they are gone. While the run goes
          the header goes faint (0.12, the board's H1, the Apple way,
@@ -147,7 +147,7 @@ for (const w of [320, 390]) {
       await startRun(p, true);
       await p.waitForTimeout(450);
       const during = await look(p, ["tt-mode-summary", "tt-restart", "tt-bar-pause", "tt-bar-stop", "section-button-you", "tt-text", "site-header", "tt-live-restart"]);
-      chk(/0\.15s/.test(fade) && !during["tt-mode-summary"].shown && during["tt-restart"].shown && during["tt-bar-pause"].shown && during["tt-bar-stop"].shown, `H.1 ${w} px: at the first key the label fades over 150 ms, and Restart, Pause and End test show`, JSON.stringify({ fade, during }));
+      chk(/0\.15s/.test(fade) && !during["tt-mode-summary"].shown && during["tt-restart"].shown && during["tt-bar-pause"].shown && during["tt-bar-stop"].shown, `H.1 ${w} px: at the first key the label fades over 150 ms, and Restart, Pause, and End test show`, JSON.stringify({ fade, during }));
       const mark = await p.evaluate(() => Math.round(document.querySelector(".site-brand").getBoundingClientRect().right));
       const trio = [during["tt-bar-pause"], during["tt-bar-stop"], during["tt-restart"]];
       chk(trio.every((b) => b.l >= mark - 1 && b.r <= during["section-button-you"].l + 1) && trio[0].r <= trio[1].l + 1 && trio[1].r <= trio[2].l + 1, `H.1 ${w} px: they stand in the room the label left, between the mark and your picture (back in the header during a run, in Search's place: release 400)`, JSON.stringify({ mark, trio, pic: during["section-button-you"] }));
@@ -186,7 +186,7 @@ for (const w of [320, 390]) {
       await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 10000 }).catch(() => {});
       await p.waitForTimeout(400);
       const after = await look(p, ["tt-mode-summary", "tt-restart", "tt-bar-pause", "tt-bar-stop"]);
-      chk(after["tt-mode-summary"].shown && !after["tt-restart"].shown && !after["tt-bar-pause"].shown && !after["tt-bar-stop"].shown && (await shift(p)) - s0 === 0, `H.1 ${w} px: when the run ends the label is back, Restart, Pause and End test are gone, and nothing shifted`, JSON.stringify(after));
+      chk(after["tt-mode-summary"].shown && !after["tt-restart"].shown && !after["tt-bar-pause"].shown && !after["tt-bar-stop"].shown && (await shift(p)) - s0 === 0, `H.1 ${w} px: when the run ends the label is back, Restart, Pause, and End test are gone, and nothing shifted`, JSON.stringify(after));
       const whole = await p.evaluate(() => Number(getComputedStyle(document.getElementById("site-header")).opacity));
       chk(whole === 1, `H.1 ${w} px: and the header is whole again`, String(whole));
       await p.goto(B + url, { waitUntil: "load" });
@@ -248,7 +248,7 @@ console.log("\nThe computer at 1440 px");
   const during = await look(p, ids);
   chk(fades.every((f) => /0\.15s/.test(f)) && during["site-header"].op === 0 && during["tt-bar"].op === 0, "H.3 at the first key the header and the mode bar fade out over 150 ms", JSON.stringify({ fades, header: during["site-header"].op, bar: during["tt-bar"].op }));
   const rest = await p.evaluate(() => { const o = (s) => { const e = document.querySelector(s); return e ? Number(getComputedStyle(e).opacity) : null; }; return { acts: o(".tt-live-acts"), keys: o(".practice-page__bottom"), footer: o(".site-footer"), timer: o("#tt-live"), text: o("#tt-text"), stage: o("#tt-stage") }; });
-  chk(rest.acts === 0 && rest.keys === 0 && rest.footer === 0 && rest.timer === 0.75 && rest.text === 1 && rest.stage === 1, "H.3 the run's buttons, the key hints and the footer fade too; the timer stays at three quarters strength, the text whole", JSON.stringify(rest));
+  chk(rest.acts === 0 && rest.keys === 0 && rest.footer === 0 && rest.timer === 0.75 && rest.text === 1 && rest.stage === 1, "H.3 the run's buttons, the key hints, and the footer fade too; the timer stays at three quarters strength, the text whole", JSON.stringify(rest));
   const line = await p.evaluate(() => {
     const probe = document.createElement("span"); probe.style.color = "var(--fg-2)"; document.body.appendChild(probe);
     const muted = getComputedStyle(probe).color; probe.remove();

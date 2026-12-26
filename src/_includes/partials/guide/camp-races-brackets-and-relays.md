@@ -28,4 +28,4 @@ Anyone can leave either at any time: in a bracket, their opponent goes through, 
 
 ### Who sees them
 
-Only the people in the camp see them. A camp race counts toward a [team's](/guide/teams/) score, Time typed and a [shared boss](/guide/a-shared-boss/).
+Only the people in the camp see them. A camp race counts toward a [team's](/guide/teams/) score, Time typed, and a [shared boss](/guide/a-shared-boss/).

@@ -278,15 +278,15 @@ const MUST = [
      sentence is pinned in the parts that hold whichever is on. */
   ["/privacy/", "Signed out, nothing leaves your device unless you press Share, race, look up a Wikipedia article (the Wikipedia modifier looks one up for you),", "on"],
   ["/privacy/", "apart from the anonymous requests for the site totals,", "on"],
-  ["/privacy/", "a ranked board's spread of speeds, a quote's board, today's daily board and the weekly hour's text.", "on"],
+  ["/privacy/", "a ranked board's spread of speeds, a quote's board, today's daily board, and the weekly hour's text.", "on"],
   ["/privacy/", "Making a progress link, or being in a class or a family, sends a few of your stats, with or without an account.", "on"],
-  ["/privacy/", "Signed out, pressing Share, making a progress link and being in a class or a family are the only ways anything about your typing leaves this device", "on"],
-  ["/privacy/", "Wikipedia sees this site's request, not your address, your browser, your cookies or anything else about you: nothing from your request is passed on. This site keeps no record of who asked for what."],
+  ["/privacy/", "Signed out, pressing Share, making a progress link, and being in a class or a family are the only ways anything about your typing leaves this device", "on"],
+  ["/privacy/", "Wikipedia sees this site's request, not your address, your browser, your cookies, or anything else about you: nothing from your request is passed on. This site keeps no record of who asked for what."],
   ["/privacy/", "Search words and the names of articles never reach the analytics."],
   /* Release 41c: word lists and texts go to the account too. */
-  ["/privacy/", "Signed in, your profiles, word lists and texts also go to your own account", "on"],
+  ["/privacy/", "Signed in, your profiles, word lists, and texts also go to your own account", "on"],
   /* The rating (release 37, Q10): what it keeps and who sees it. */
-  ["/privacy/", "For each season the server keeps, for each text you typed, your best run on it: its board, layout, speed, accuracy, length, difficulty, points and time, and the rating worked out from them.", "on"],
+  ["/privacy/", "For each season the server keeps, for each text you typed, your best run on it: its board, layout, speed, accuracy, length, difficulty, points, and time, and the rating worked out from them.", "on"],
   ["/privacy/", "Turn Show my rating off and only you see your rating;", "on"],
   ["/privacy/", "If you sign in", "on"],
   ["/privacy/", "Google and GitHub also offer your name and their picture of you. Neither is stored.", "on"],
@@ -330,7 +330,7 @@ const MUST = [
      switch, which the service holds for every device. */
   ["/privacy/", "Turn it off and no run of yours reaches a board, from any device: the server keeps that you turned it off, and the time, and refuses every run you send until you turn it back on.", "on"],
   ["/privacy/", "your runs on the leaderboards, your public page, your rating", "on"],
-  ["/privacy/", "Posting a run sends its numbers, its keystroke log and the keyboard layout chosen in Settings.", "on"],
+  ["/privacy/", "Posting a run sends its numbers, its keystroke log, and the keyboard layout chosen in Settings.", "on"],
   /* Release 31: "faster than N%" compares a run with a board's spread
      in the browser; the request carries nothing about the run. */
   ["/privacy/", "your speed is not sent, and the comparison is made in your browser.", "on"],
@@ -347,7 +347,7 @@ const MUST = [
      answer 2): what that request is, and that nothing of it is kept. */
   ["/privacy/", "Opening the leaderboards page asks the account service for the board on screen: its entries.", "on"],
   ["/privacy/", "Signed out, each request carries no cookie and nothing about you, and the service keeps no record of it", "on"],
-  ["/privacy/", "Report on someone's entry, or on someone's race run, duel run or open duel run, sends one of three fixed reasons, never words of your own, and so does Report on a public page.", "on"],
+  ["/privacy/", "Report on someone's entry, or on someone's race run, duel run, or open duel run, sends one of three fixed reasons, never words of your own, and so does Report on a public page.", "on"],
   ["/privacy/", "Block hides a person's entries from you and ends any follow between you", "on"],
   /* The inbox (release 35): what a notice is, what it keeps, who can
      send which, the daily limit, and how long a notice lasts. */
@@ -362,7 +362,7 @@ const MUST = [
   ["/privacy/", "At most 5 of them can be suggestions, counted the same way.", "on"],
   /* Handicap duels (release 58): the average kept, and who sees it. */
   ["/privacy/", "The other player sees your average only after you accept the handicap, and declining ends the duel.", "on"],
-  ["/privacy/", "One account can send at most 20 notices, camp invitations and asks to be a study partner or to type a book together a day, friend requests among them", "on"],
+  ["/privacy/", "One account can send at most 20 notices, camp invitations, and asks to be a study partner or to type a book together a day, friend requests among them", "on"],
   ["/privacy/", "A notice in the inbox is deleted 30 days after it was made, or sooner when you delete it. A duel and a best of three are kept.", "on"],
   ["/privacy/", "a run of your own text never could.", "on"],
   ["/privacy/", "The inbox's Tell, a duel, and a camp race send a run only when you use them", "on"],
@@ -377,12 +377,12 @@ const MUST = [
   ["/privacy/", "Only your friends see it, and never anyone you have blocked or who has blocked you.", "on"],
   ["/privacy/", "Turning Share with friends off deletes everything you shared, and turning a kind off deletes what it shared.", "on"],
   ["/privacy/", "An item in the friends feed is deleted 14 days after it was made, or as soon as you turn off Share with friends or its kind.", "on"],
-  ["/privacy/", "your friends see a personal best, a book finished or an achievement unless you turn off Share with friends", "on"],
+  ["/privacy/", "your friends see a personal best, a book finished, or an achievement unless you turn off Share with friends", "on"],
   /* Release 67: a group whose maker enters it in the group league is
      seen by name, score and place. */
   ["/privacy/", "Nobody else sees the camp at all, except by its name in the camp league, which every camp of 5 or more is in unless the person who made it turns that off (see The camp league).", "on"],
   ["/privacy/", "three numbers for the week. The account service keeps them only while you are in a camp, and only while Count me in camp totals is on.", "on"],
-  ["/privacy/", "a week's time typed, runs and best run for your camps are deleted two weeks after the week began, as soon as you are in no camp, or when you turn off Count me in camp totals.", "on"],
+  ["/privacy/", "a week's time typed, runs, and best run for your camps are deleted two weeks after the week began, as soon as you are in no camp, or when you turn off Count me in camp totals.", "on"],
   /* A group race (release 41e): what it keeps, who sees it, how long. */
   ["/privacy/", "A camp race keeps each member's speed, which the server works out by replaying the keystrokes, and only the camp sees it.", "on"],
   ["/privacy/", "closes it or deletes their account, and a race in it is kept until then;", "on"],
@@ -391,7 +391,7 @@ const MUST = [
   ["/you/friends/", "Each item is deleted after 14 days.", "on"],
   /* Study partners and books together (release 39, F9 and F10). */
   ["/privacy/", "the last day each of you typed, as your own device dates it; your browser sends that date when you type, and only while you have a partner.", "on"],
-  ["/privacy/", "Your partner sees your rank, your codename and whether you typed today, at the top of You, and nothing else.", "on"],
+  ["/privacy/", "Your partner sees your rank, your codename, and whether you typed today, at the top of You, and nothing else.", "on"],
   ["/privacy/", "the chapter each of you has reached, which your browser sends when you type in that book or open Books together or the book's page.", "on"],
   ["/privacy/", "Only the two of you see it, on Books together and on the book's page.", "on"],
   ["/privacy/", "A study partner, and a book typed together, stays until either of you ends it or deletes their account, or until you stop being friends; Block deletes every one between you.", "on"],
@@ -415,7 +415,7 @@ const MUST = [
   ["/terms/", "Remove my entries, under More on the leaderboards page, takes all of it down at any time.", "on"],
   /* The FAQ joined the guide on 8 November 2026: its answers are in the
      sections they repeated, and the rest are under Questions and answers. */
-  [GUIDE_ALL, "and opens the leaderboards, friends, duels, camps and the rest of Compete.", "on"],
+  [GUIDE_ALL, "and opens the leaderboards, friends, duels, camps, and the rest of Compete.", "on"],
   [GUIDE_ALL, "Any other run is sent as soon as it ends: the server replays your keystrokes, puts its own numbers on the board", "on"],
   [GUIDE_ALL, "Why no leaderboards?", "off"],
   // Moved from the leaderboards heading to the guide on 31 October 2026.
@@ -438,9 +438,9 @@ const MUST = [
      share/share-handle.js). */
   ["/privacy/", "Then the mode, the word list, the keyboard layout, whether the run was a personal best, whether a challenge was cleared, the date, your picture unless you chose No picture, a version number for the link format, and a public content id", "off"],
   ["/privacy/", "Then the mode, the word list, the keyboard layout, whether the run was a personal best, whether a challenge was cleared, the date, your picture unless you chose No picture, your codename and rank when you share signed in, a version number for the link format, and a public content id", "on"],
-  ["/privacy/", "Signed in, a run you share names you by default: its link carries your codename, your rank and your picture. The page it opens shows your codename and your picture, with Add friend, and says the run was shared under that name and that the name has not been checked.", "on"],
+  ["/privacy/", "Signed in, a run you share names you by default: its link carries your codename, your rank, and your picture. The page it opens shows your codename and your picture, with Add friend, and says the run was shared under that name and that the name has not been checked.", "on"],
   ["/privacy/", "It says you typed the run, and shows your rank, only when the account service keeps that run on a leaderboard under your codename.", "on"],
-  ["/privacy/", "the page asks the account service for that run, by its codename, its board and its dates, to check it.", "on"],
+  ["/privacy/", "the page asks the account service for that run, by its codename, its board, and its dates, to check it.", "on"],
   ["/privacy/", "To share without your name, turn on Share without my name on the share sheet; it stays on in this browser until you turn it off, and the link then carries your picture alone.", "on"],
   ["/privacy/", "Signed out, a run carries your picture, unless you chose No picture, and no name.", "on"],
   ["/privacy/", "A run you share carries your picture, unless you chose No picture, and no name, and the page it opens shows it.", "off"],
@@ -478,7 +478,7 @@ const MUST = [
      or a lesson stage passed. */
   /* Release 363: asking the guide and writing to me in chat send what you write. */
   [GUIDE_ALL, "Signed out, nothing leaves your device unless you press Share, race on the Race page or from a race's link, make a progress link, join a class or a family, look up a Wikipedia article,", "on"],
-  [GUIDE_ALL, "apart from an anonymous count of each run for the site totals, which may name one word of the site's own word lists, an anonymous note when you read a book of the library to its end or pass a lesson stage, and anonymous requests for what everyone shares, such as how a ranked board is spread across speeds, the typical typist's speed on a text, the day's count of personal bests, the words everyone misses or the runs on today's daily board, which carry nothing you typed.", "on"],
+  [GUIDE_ALL, "apart from an anonymous count of each run for the site totals, which may name one word of the site's own word lists, an anonymous note when you read a book of the library to its end or pass a lesson stage, and anonymous requests for what everyone shares, such as how a ranked board is spread across speeds, the typical typist's speed on a text, the day's count of personal bests, the words everyone misses, or the runs on today's daily board, which carry nothing you typed.", "on"],
   ["/why-contribute/", "The one other way is a run that goes to a leaderboard: signed in, a ranked run posts itself when it ends", "on"],
   [GUIDE_ALL, "The words reach anyone else only by a file you send or a share link you build yourself."],
   [GUIDE_ALL, "The text stays on your device unless you share a run of it or send it as a file", "off"],
@@ -516,13 +516,13 @@ const MUST = [
   [GUIDE_ALL, "A run of your own text never gets a short link."],
   [GUIDE_ALL, "a short link keeps a run of a public text on this site for a year"],
   [GUIDE_ALL, "A run of one of your texts keeps the long link, with its words after the #."],
-  [GUIDE_ALL, "A run of a public text, such as a word list, a quote or a lesson, may get a short link instead"],
+  [GUIDE_ALL, "A run of a public text, such as a word list, a quote, or a lesson, may get a short link instead"],
   /* Release 41a, part 2 (plans/boards.md, 41a.4): privacy sentences came
      off the screens, down to one plain fact where a person must act or
      could lose something. Each fact a screen gave up stays here. */
   ["/privacy/", "If you add a passkey, the site stores its id and public key, a name taken from your browser, such as Chrome on Windows, and the dates it was added and last used.", "on"],
   ["/privacy/", "Under You → Inbox, the account service keeps notices for you, and only you see them.", "on"],
-  ["/privacy/", "Report on someone's entry, or on someone's race run, duel run or open duel run, sends one of three fixed reasons, never words of your own, and so does Report on a public page. It records who reported which entry, run or page, the reason and the time, and only the site's owner sees it.", "on"],
+  ["/privacy/", "Report on someone's entry, or on someone's race run, duel run, or open duel run, sends one of three fixed reasons, never words of your own, and so does Report on a public page. It records who reported which entry, run, or page, the reason, and the time, and only the site's owner sees it.", "on"],
   ["/privacy/", "Your browser then loads it from that site on every page, so that site sees your IP address and when you visit, as with any picture on the web."],
   ["/privacy/", "The passages you highlight and the notes you write are kept in this browser's IndexedDB storage"],
   ["/privacy/", "Nobody else can see them."],

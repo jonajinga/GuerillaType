@@ -12,7 +12,7 @@ The calendar opens on this month. A week starts on Monday. A day with no run is 
 
 ### What a day shows
 
-Choose a day. A panel opens with the date, a line that sums the day up (runs, characters, minutes, your best speed and your average accuracy), and a strip of the 24 hours of the day, shaded by when you typed. A screen reader hears each hour's runs and minutes. Under them is each run of that day, newest first. **Close** hides the panel.
+Choose a day. A panel opens with the date, a line that sums the day up (runs, characters, minutes, your best speed, and your average accuracy), and a strip of the 24 hours of the day, shaded by when you typed. A screen reader hears each hour's runs and minutes. Under them is each run of that day, newest first. **Close** hides the panel.
 
 A flagged run, over {{ site.flagWpm }} wpm, is listed and marked, and left out of the day's figures. A day from before your last {{ site.sessionsCap | num }} runs says "Runs from this day are no longer kept in detail." A day with no runs says "No runs that day."
 

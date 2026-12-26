@@ -155,7 +155,7 @@ export default {
         also: ["sharing-a-run", "privacy"],
       },
       {
-        slug: "tags-pins-and-favorites", title: "Tags, pins and favorites", part: "tags-pins-and-favorites.md",
+        slug: "tags-pins-and-favorites", title: "Tags, pins, and favorites", part: "tags-pins-and-favorites.md",
         summary: "Tags you put on a run, pins that restart a setup, and favorites and ratings for the texts you like.",
         asks: ["tag a run", "result tags", "favorite a quote", "rate a quote", "heart on a quote", "favorites"],
         also: ["pinned-and-recent", "the-results-card", "quote-test"],

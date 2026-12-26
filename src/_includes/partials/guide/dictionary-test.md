@@ -4,7 +4,7 @@ A dictionary test is typing one entry of *Webster's Revised Unabridged Dictionar
 
 ### What you type
 
-One sense of a word, with the word, its part of speech, and the sense's number when it has more than one, on one line, such as "lucid (adj.) 1: Shining; bright; resplendent." An old sense keeps the dictionary's own label, such as [Obs.] for obsolete. The mode holds the whole dictionary, names, phrases and old senses among them, except what is left out below.
+One sense of a word, with the word, its part of speech, and the sense's number when it has more than one, on one line, such as "lucid (adj.) 1: Shining; bright; resplendent." An old sense keeps the dictionary's own label, such as [Obs.] for obsolete. The mode holds the whole dictionary, names, phrases, and old senses among them, except what is left out below.
 
 Left out are the pronunciation marks and the word's history in brackets, entries that only send you to another word, abbreviations, definitions with Greek or other characters a key cannot type, definitions the word filter holds back, and definitions the transcription broke.
 

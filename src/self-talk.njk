@@ -2,7 +2,7 @@
 layout: layouts/base.njk
 title: "Self-talk"
 eleventyComputed:
-  description: "Steadying, encouraging lines to say to yourself, from Marcus Aurelius, Epictetus, Emerson, James Allen and other writers published before {{ publicDomain.before }}. Read one or type it."
+  description: "Steadying, encouraging lines to say to yourself, from Marcus Aurelius, Epictetus, Emerson, James Allen, and other writers published before {{ publicDomain.before }}. Read one or type it."
 ogImage: "/og/self-talk.png"
 ogImageAlt: "Self-talk on GuerillaType: encouraging lines from old books to type"
 ---
@@ -21,7 +21,7 @@ ogImageAlt: "Self-talk on GuerillaType: encouraging lines from old books to type
 {% import "partials/list-controls.njk" as lc %}
 {%- set THEMES = [["calm", "Calm"], ["courage", "Courage"], ["persistence", "Persistence"], ["focus", "Focus"], ["kindness", "Kindness"], ["growth", "Growth"]] %}
 {%- set writerOpts = [] %}{%- set lastWriter = "" %}{% for s in selfTalk.sources %}{% if s.writer != lastWriter %}{% set writerOpts = (writerOpts.push([s.writer | slugify, s.writer]), writerOpts) %}{% endif %}{% set lastWriter = s.writer %}{% endfor %}
-{% set cfg = { key: "self-talk", one: "line", many: "lines", search: "Search lines, writers and works", placeholder: "Search lines", searchId: "self-talk-search", countId: "self-talk-count", total: selfTalk.lines.length,
+{% set cfg = { key: "self-talk", one: "line", many: "lines", search: "Search lines, writers, and works", placeholder: "Search lines", searchId: "self-talk-search", countId: "self-talk-count", total: selfTalk.lines.length,
   filters: [
     { key: "by", label: "Writer", all: "Every writer", options: writerOpts },
     { key: "theme", label: "Theme", all: "Every theme", options: THEMES },

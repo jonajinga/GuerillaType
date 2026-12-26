@@ -352,9 +352,9 @@ export function ratingOf(profile, id) {
 }
 export const isRating = (r) => Number.isInteger(r) && r >= 0 && r <= 5;
 
-/* ---------------- favourite poems, idioms and parables, and ratings ----------------
+/* ---------------- favourite poems, idioms, and parables, and ratings ----------------
 
-   The owner's answer of 14 November 2026: a poem, an idiom or a parable
+   The owner's answer of 14 November 2026: a poem, an idiom, or a parable
    can be a favourite and be rated from its page's More, as a quote can.
    They are kept apart from the quotes' (profile.favorites and
    profile.ratings stay exactly as they were, quotes only), under two

@@ -77,7 +77,7 @@ const PRIVACY = [
   "The name of a class or a family that was closed, or that you were taken out of, for each profile, until it has been shown to you.",
   "A family nobody has visited for a year is deleted within the hour.",
   "Making a progress link, or being in a class or a family, sends a few of your stats, with or without an account.",
-  "Signed out, pressing Share, making a progress link and being in a class or a family are the only ways anything about your typing leaves this device",
+  "Signed out, pressing Share, making a progress link, and being in a class or a family are the only ways anything about your typing leaves this device",
 ];
 const GUIDE = [
   "Families, from You → Together, works the same way for a household.",

@@ -31,7 +31,7 @@ import { icon } from "./util/icons.js";
 const WORDS = {
   /* A time takes letters (h, m and s), so its keyboard is the full
      one; a count asks for the number keypad. */
-  duration: { name: "Custom length, in seconds, minutes or hours", hint: "Seconds", mode: "time", keys: 'inputmode="text" autocapitalize="off" spellcheck="false"' },
+  duration: { name: "Custom length, in seconds, minutes, or hours", hint: "Seconds", mode: "time", keys: 'inputmode="text" autocapitalize="off" spellcheck="false"' },
   words: { name: "Custom number of words", hint: "Words", mode: "words", keys: 'inputmode="numeric" pattern="[0-9]*"' },
 };
 let made = 0;

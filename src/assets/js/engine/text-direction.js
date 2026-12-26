@@ -1,5 +1,5 @@
 /* Which way a word list's words run. The languages written right to
-   left (Arabic, Hebrew, Persian and Urdu, added 2026-11-09) by their
+   left (Arabic, Hebrew, Persian, and Urdu, added 2026-11-09) by their
    list prefix, as src/_data/languages.js names them by script ("Arab",
    "Hebr"); scripts/check-word-lists.mjs holds the two together. A
    pure module, so the build and the page read the same set. */

@@ -12,7 +12,7 @@ Only a test chosen in the mode bar sets one, typed to its end, at least 15 secon
 
 ### Does it work offline?
 
-Yes, for every page you have opened before: the test, your stats and your saved texts work without a connection. [Offline and installing](/guide/offline-and-installing/) says what needs one.
+Yes, for every page you have opened before: the test, your stats, and your saved texts work without a connection. [Offline and installing](/guide/offline-and-installing/) says what needs one.
 
 {% if not site.accounts.enabled %}### Why no leaderboards?
 
@@ -20,7 +20,7 @@ Leaderboards need accounts, and this site runs without them. Your personal bests
 
 {% endif %}### Can I message other people?
 
-{% if site.accounts.enabled %}Not in your own words. Signed in, friends can send each other set phrases, runs, duels and suggestions, which arrive in the inbox, but nobody can write a message of their own to another person. The [contact form](/contact/) reaches me, and reviews and [Feedback](/guide/the-feedback-board/) show only what I choose to publish. My replies are in [Messages](/guide/messages/).{% else %}No. People cannot send messages to one another here. The [contact form](/contact/) reaches me, and reviews and [Feedback](/guide/the-feedback-board/) show only what I choose to publish. My replies are in [Messages](/guide/messages/).{% endif %}
+{% if site.accounts.enabled %}Not in your own words. Signed in, friends can send each other set phrases, runs, duels, and suggestions, which arrive in the inbox, but nobody can write a message of their own to another person. The [contact form](/contact/) reaches me, and reviews and [Feedback](/guide/the-feedback-board/) show only what I choose to publish. My replies are in [Messages](/guide/messages/).{% else %}No. People cannot send messages to one another here. The [contact form](/contact/) reaches me, and reviews and [Feedback](/guide/the-feedback-board/) show only what I choose to publish. My replies are in [Messages](/guide/messages/).{% endif %}
 
 ### Why an editorial style instead of pure mono?
 

@@ -14,7 +14,7 @@ const site = {
      description is the tagline and one plain sentence, so a search
      result still says what the site is. */
   tagline: "Power to the typists.",
-  description: "Power to the typists. Lessons, tests, books and games, free for everyone, with no account needed.",
+  description: "Power to the typists. Lessons, tests, books, and games, free for everyone, with no account needed.",
   url: process.env.SITE_URL || "https://guerillatype.com",
   author: "GuerillaType contributors",
   language: "en",

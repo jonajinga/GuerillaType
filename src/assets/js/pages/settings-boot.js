@@ -154,7 +154,7 @@ export async function mountSettings({ signal } = {}) {
       title: "Delete this profile?",
       message: synced
         ? "This profile is in your account. Deleting it removes it from your account and from every device you sign in on, the next time each one syncs. This cannot be undone."
-        : "Its runs, achievements and settings will be deleted from this browser. This cannot be undone.",
+        : "Its runs, achievements, and settings will be deleted from this browser. This cannot be undone.",
       confirmLabel: "Delete profile",
       danger: true,
       typed: "delete",
@@ -1435,7 +1435,7 @@ export async function mountSettings({ signal } = {}) {
   $("#reset-settings")?.addEventListener("click", async () => {
     const ok = await confirmModal({
       title: "Reset every setting?",
-      message: "Every setting on this page goes back to its default, the theme included. The keyboard layout, Emulate this layout and This device has a physical keyboard stay as they are, and so do your runs, personal bests, presets, result tags and saved themes.",
+      message: "Every setting on this page goes back to its default, the theme included. The keyboard layout, Emulate this layout, and This device has a physical keyboard stay as they are, and so do your runs, personal bests, presets, result tags, and saved themes.",
       confirmLabel: "Reset settings",
       danger: true,
     });
@@ -1449,7 +1449,7 @@ export async function mountSettings({ signal } = {}) {
   $("#reset-model")?.addEventListener("click", async () => {
     const ok = await confirmModal({
       title: "Forget which keys give you trouble?",
-      message: "Practice will stop favoring your weak keys until you have typed for a while. Your runs, achievements and personal bests stay.",
+      message: "Practice will stop favoring your weak keys until you have typed for a while. Your runs, achievements, and personal bests stay.",
       confirmLabel: "Forget them",
       danger: true,
       typed: "forget",
@@ -1495,7 +1495,7 @@ export async function mountSettings({ signal } = {}) {
     try { inFamily = !!localStorage.getItem("tt:families"); } catch {}
     const ok = await confirmModal({
       title: "Delete everything in this browser?",
-      message: "Every profile, run, achievement, replay and saved text will be deleted, with the picture books typed here, your theme, your background picture, the Wikipedia articles kept here and lesson bests. This cannot be undone."
+      message: "Every profile, run, achievement, replay, and saved text will be deleted, with the picture books typed here, your theme, your background picture, the Wikipedia articles kept here and lesson bests. This cannot be undone."
         + (signedIn ? " It also signs you out of your account on this device." : "")
         + (inAccount ? " Your account is not touched: the profiles in it stay there and come back when you sign in again." : "")
         + (shortLinks ? " The short links you made stay on this site until they expire, and this browser can no longer delete them." : "")

@@ -4,7 +4,7 @@
      A. Reading and typing times (util/time-text.js, util/time-fill.js):
         the words, the rounding, the recent speed (the middle of the last
         20 runs, 40 wpm with fewer than 3), in node.
-     B. Similar books, stories and speeches (scripts/lib/similar.mjs,
+     B. Similar books, stories, and speeches (scripts/lib/similar.mjs,
         src/_data/books.js): at most six, never the text itself, no
         repeats, at most two by one author, each with its reason, and
         quick enough to build.
@@ -98,7 +98,7 @@ console.log("A. reading and typing times");
 }
 
 /* ── B ── */
-console.log("\nB. similar books, stories and speeches");
+console.log("\nB. similar books, stories, and speeches");
 {
   const t0 = Date.now();
   const books = (await mod("src/_data/books.js")).default;
@@ -224,7 +224,7 @@ console.log("\nD. a book's page");
   chk(/^About [\d.]+ hours$/.test(r0) && /^About [\d,.]+ hours$/.test(t0) && true, "D. a new visitor: at 40 wpm", `${r0} | ${t0}`);
   const [pr, pt] = await cells("book-time-page");
   const [cr, ct] = await cells("book-time-chapter");
-  chk(pr && pt && cr && ct && (await page.$$eval("#book-times tbody th", (h) => h.map((x) => x.textContent.trim()))).join() === "Book,Chapter,Page", "D. the table has rows for the book, the chapter and the page", [pr, pt, cr, ct].join(" | "));
+  chk(pr && pt && cr && ct && (await page.$$eval("#book-times tbody th", (h) => h.map((x) => x.textContent.trim()))).join() === "Book,Chapter,Page", "D. the table has rows for the book, the chapter, and the page", [pr, pt, cr, ct].join(" | "));
   await seed(page, RUNS + " p.preferences.speedUnit = 'cpm';", 60);
   await page.reload({ waitUntil: "networkidle" });
   const t1 = (await cells("book-time"))[1];
@@ -305,7 +305,7 @@ console.log("\nE. the library");
 }
 
 /* ── F ── */
-console.log("\nF. the reader, poems, parables, stories and speeches");
+console.log("\nF. the reader, poems, parables, stories, and speeches");
 {
   const { ctx, page, errors } = await fresh();
   for (const [list, item] of [["/poetry/", "/poetry/"], ["/parables/", "/parables/"]]) {

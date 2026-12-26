@@ -9,7 +9,7 @@
    Node:
      A. The picker: the date alone chooses a mission, the same every
         time; a week's seven dailies are seven different missions; a
-        week, a month or a year never has the mission of the one before;
+        week, a month, or a year never has the mission of the one before;
         the month's and the year's tasks are counted from each day's
         totals only; every task has words, a count's unit and, where it
         is done somewhere, a link; no dash in the site's words.
@@ -114,7 +114,7 @@ console.log("## A. The picker");
     if (M.pickOf("monthly", key) === M.pickOf("monthly", prev)) repeat.push(key);
   }
   for (let y = 2026; y < 2060; y++) if (M.pickOf("annual", String(y)) === M.pickOf("annual", String(y - 1))) repeat.push(String(y));
-  chk(!repeat.length, "a week, a month or a year never has the same mission as the one before", repeat.join(", "));
+  chk(!repeat.length, "a week, a month, or a year never has the same mission as the one before", repeat.join(", "));
   /* Every mission of each pool is chosen sometimes. */
   const seen = { daily: new Set(), weekly: new Set(), monthly: new Set(), annual: new Set() };
   for (let i = 0; i < 400; i++) { seen.daily.add(M.pickOf("daily", iso(add(monday, i)))); seen.weekly.add(M.pickOf("weekly", iso(add(monday, i * 7)))); }
@@ -125,7 +125,7 @@ console.log("## A. The picker");
      personal best in profile.testBests, which no cap trims. */
   const DAILY_ONLY = new Set(["minutes", "runs", "words", "days", "games", "dailies", "campaigns", "ranked", "game", "gameKinds", "pb"]);
   chk([...M.POOLS.monthly, ...M.POOLS.annual].flat().flatMap((t) => (t.instead ? [t, t.instead] : [t])).every((t) => DAILY_ONLY.has(t.t)), "the month's and the year's tasks, and their equals, count each day's totals, never the runs list, which is capped");
-  /* Release 206 (plans/coins.md, C1): ranked runs, duels and races join
+  /* Release 206 (plans/coins.md, C1): ranked runs, duels, and races join
      the weekly and monthly pools, each with an equal anyone can do. A
      past week's or month's mission never changes: these are the picks
      the pools gave before they grew, for every week and month of 2026
@@ -162,7 +162,7 @@ console.log("## A. The picker");
     const rkAll = M.indexProfile(profile({ days: { [r]: { sessions: n, timeMs: 120 * 60000, chars: 300 * n, ranked: n, games: 30, gameMs: 30 * 60000, gameChars: 9000 } } }));
     const aOff = M.progressOf(off, rkAll, add(day(2026, 11, 30), 400)), aOn = M.progressOf(on, rkAll, add(day(2026, 11, 30), 400));
     chk(off.all && on.all && pOff.done === pOn.done && !pOn.done && aOff.done && aOn.done && pOn.tasks.find((t) => t.t === "ranked").met && pOff.tasks.filter((t) => t.met).length === 1 && pOff.tasks.find((t) => t.met).t === "ranked" && pOff.tasks.length === off.tasks.length, "a ranked task met counts the same whether it is shown or not, so the coins are the same; a hidden task met takes its equal's place as Done; the mission needs its other task too", `${pOff.done} ${pOn.done} ${aOff.done} ${aOn.done} ${pOff.tasks.map((t) => t.t + (t.met ? "+" : "")).join(",")}`);
-    chk(M.progressOf(on, ranked3, add(day(2026, 11, 30), 400)).tasks.find((t) => t.t === "ranked").count === 3, "ranked runs, duels and races are counted from each day's `ranked`");
+    chk(M.progressOf(on, ranked3, add(day(2026, 11, 30), 400)).tasks.find((t) => t.t === "ranked").count === 3, "ranked runs, duels, and races are counted from each day's `ranked`");
   }
   {
     const { ADDITIVE } = await import("../src/assets/js/sync/merge.js");
@@ -331,7 +331,7 @@ console.log("\n## C. The field report");
 }
 
 /* ------------------------------------------------- C2. Every task */
-console.log("\n## C2. Every task, from this day, week, month and year");
+console.log("\n## C2. Every task, from this day, week, month, and year");
 {
   /* The owner, November 29, 2026: "Make both required", and "Same for
      this week and this month and this year". */
@@ -405,7 +405,7 @@ console.log("\n## M1. Missions widened (release 223, plans/missions.md)");
 
   /* 1. The pools reach the whole library, in step. */
   chk(M.ERAS.daily[1].n >= 28 && M.ERAS.daily[1].n <= 32 && M.POOLS.daily.length >= 38 && M.POOLS.daily.length <= 42 && M.POOLS.weekly.length > 20 && M.POOLS.monthly.length > 15 && M.POOLS.annual.length > 5,
-    "the pools: about 30 dailies (about 40 from the operations of release 270), and the week's, the month's and the year's grown in step", M.KINDS.map((k) => `${k} ${M.POOLS[k].length}`).join(", "));
+    "the pools: about 30 dailies (about 40 from the operations of release 270), and the week's, the month's, and the year's grown in step", M.KINDS.map((k) => `${k} ${M.POOLS[k].length}`).join(", "));
   const modes = new Set(flat.filter((t) => t.t === "mode").map((t) => t.mode));
   const LIB = ["dictionary", "proverb", "riddle", "wikipedia", "numbers", "parable", "rhyme", "numpad"];
   chk(LIB.every((m) => modes.has(m)) && flat.some((t) => t.t === "dict") && flat.some((t) => t.t === "code"), "the library: the dictionary, proverbs, riddles, Wikipedia, dictation, numbers, code, fables, rhymes and the number pad", [...modes].join(", "));
@@ -459,7 +459,7 @@ console.log("\n## M1. Missions widened (release 223, plans/missions.md)");
     chk(D.withSwap(swapped, "daily", now) === null, "a swap is made once");
     chk(D.withSwap({ ...prof, depot: { banked: { [P.daily.id]: 1 } } }, "daily", now) === null, "a mission done (banked) cannot be swapped, so nothing earned is taken back");
     const W = D.withSwap(prof, "weekly", now), Mo = D.withSwap(prof, "monthly", now), An = D.withSwap(prof, "annual", now);
-    chk(W && Mo && An && W.swaps[P.weekly.id] && Mo.swaps[P.monthly.id] && An.swaps[P.annual.id], "the week's, the month's and the year's mission swap the same way");
+    chk(W && Mo && An && W.swaps[P.weekly.id] && Mo.swaps[P.monthly.id] && An.swaps[P.annual.id], "the week's, the month's, and the year's mission swap the same way");
     /* The ledger counts the swapped mission's tasks. */
     const alt = M.POOLS.daily[M.altOf("daily", P.daily.key)];
     chk(M.missionOf(P.daily, false, M.indexProfile(swapped)).tasks.map((t) => t.t).join() === alt.map((t) => (t.instead || t).t).join(), "the ledger and the campaign count the mission swapped to (missionOf reads the swap)");
@@ -544,7 +544,7 @@ console.log("\n## M1. Missions widened (release 223, plans/missions.md)");
     chk(/import \{ REWARDS, DROP_COINS \} from "\.\.\/assets\/js\/engine\/depot\.js";\s*export default \{ \.\.\.REWARDS, drop: DROP_COINS \};/.test(data), "the pages read the rewards table itself (src/_data/rewards.js)");
     const marks = page.match(/depotArt\.coin\(16, "GuerillaCoin"\) \| safe \}\}<span>\{\{ rewards[.[]/g) || [];
     chk(marks.length === 3 && /rewards\.daily/.test(page) && /rewards\.campaign/.test(page) && /rewards\[m\[0\]\]/.test(page) && !/>\s*(10|50|200|1,000|100)\s*</.test(page),
-      "Missions: the coin drawing and the number beside today's mission, the campaign, and the week's, the month's and the year's, none written by hand", marks.length);
+      "Missions: the coin drawing and the number beside today's mission, the campaign, and the week's, the month's, and the year's, none written by hand", marks.length);
     chk(["daily", "weekly", "monthly", "annual", "campaign"].every((k) => guide.includes(`{{ rewards.${k} | num }}`)) && (guide.match(/depotArt\.coin\(16, "GuerillaCoin"\)/g) || []).length === 5,
       "the guide's table: the drawing and the number of each, from the table");
     chk(/freshIds\(missionsBefore, after\)\.reduce\(\(n, id\) => n \+ \(REWARDS\[id\.split\(":"\)\[0\]\] \|\| 0\), 0\)/.test(read("src/assets/js/pages/practice-boot.js")), "the results card's mission line: what it earns, from the table");

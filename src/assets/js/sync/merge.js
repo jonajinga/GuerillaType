@@ -112,7 +112,7 @@ export const ADDITIVE = {
   /* games, gameMs and gameChars: a game's rounds, for the daily goal
      (engine/daily-goal.js, games/shell.js), sparse, so a day without
      games has none of them. */
-  /* ranked: a day's ranked runs, duels and races, for the ranked
+  /* ranked: a day's ranked runs, duels, and races, for the ranked
      missions, and short: its runs too short to count toward a mission
      or an achievement (engine/run-counts.js, release 206), sparse in the
      same way, in an hour as in a day. g_<game>: each game's rounds,
@@ -734,7 +734,7 @@ export function toBlob(profile, deviceId, nowIso) {
     presets: obj(p.presets),
     favorites: arr(p.favorites),
     ratings: obj(p.ratings),
-    /* The same for a poem, an idiom or a parable (14 November 2026),
+    /* The same for a poem, an idiom, or a parable (14 November 2026),
        under keys of their own; an older build ignores them. */
     itemFavorites: arr(p.itemFavorites),
     itemRatings: obj(p.itemRatings),

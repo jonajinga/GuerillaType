@@ -1,6 +1,6 @@
 <h2 id="run-detail">Run detail</h2>
 
-Run detail is what Stats shows when you open one run: its figures, a chart of each second and the speed of each word. You reach it from a day in Activity.
+Run detail is what Stats shows when you open one run: its figures, a chart of each second, and the speed of each word. You reach it from a day in Activity.
 
 ### How to open a run
 
@@ -12,12 +12,12 @@ The [pay book](/guide/the-pay-book/) and [the Service book](/guide/the-service-b
 
 ### What a run's row shows
 
-Closed, a row gives the time, the mode and length, the speed and the accuracy. Open, it adds the figures that apply to the run:
+Closed, a row gives the time, the mode and length, the speed, and the accuracy. Open, it adds the figures that apply to the run:
 
 - speed and raw speed, in your speed unit;
 - accuracy and consistency;
 - the time the run took;
-- the characters, as correct, incorrect, extra and missed;
+- the characters, as correct, incorrect, extra, and missed;
 - the word list, for a run that used one;
 - the tags you put on the run;
 - a note, for a flagged run: that it is over {{ site.flagWpm }} wpm, so it counts toward nothing.

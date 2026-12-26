@@ -4,7 +4,7 @@ Element symbols shows an element's symbol, such as Fe, and you type its name, `i
 
 ### Which elements are in the quiz
 
-[Element symbols](/practice/?mode=elements) has all {{ puzzleModes.counts.elements | num }} elements, named in American spelling: aluminum, cesium and sulfur.
+[Element symbols](/practice/?mode=elements) has all {{ puzzleModes.counts.elements | num }} elements, named in American spelling: aluminum, cesium, and sulfur.
 
 ### Other spellings of an element's name
 

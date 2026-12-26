@@ -1,6 +1,6 @@
 <h2 id="progress-link">Share my progress</h2>
 
-**Share my progress** makes a link to a page of a few of your stats, for a teacher, a parent or a friend. They can read it and cannot change anything. You do not need to sign in to make one.
+**Share my progress** makes a link to a page of a few of your stats, for a teacher, a parent, or a friend. They can read it and cannot change anything. You do not need to sign in to make one.
 
 ### What a progress link shows
 

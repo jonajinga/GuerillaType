@@ -79,7 +79,7 @@ console.log("B. Intervals and tempo runs");
   chk(phaseAt(iv, 0).kind === "fast" && phaseAt(iv, 20 * MIN) === null, "B. a run starts fast and has no block after its end");
   chk(clockText(80000) === "1:20" && clockText(79001) === "1:20" && clockText(500) === "0:01" && clockText(0) === "0:00", "B. the time left is minutes and seconds, rounded up");
   const fastAt = phaseAt(iv, 40000);
-  chk(phaseLine(fastAt) === "Fast block, 1:20 left. Pace 75 wpm.", "B. the line under the text names the block, its time left and its pace", phaseLine(fastAt));
+  chk(phaseLine(fastAt) === "Fast block, 1:20 left. Pace 75 wpm.", "B. the line under the text names the block, its time left, and its pace", phaseLine(fastAt));
   chk(phaseLine(phaseAt(tempo, 10 * MIN), (w) => `${w * 5} cpm`) === "Tempo, 20:00 left. Pace 350 cpm.", "B. a tempo run's line, in the person's unit", phaseLine(phaseAt(tempo, 10 * MIN), (w) => `${w * 5} cpm`));
   chk(phaseLine(null) === "", "B. no block, no line");
 }

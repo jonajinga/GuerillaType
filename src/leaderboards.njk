@@ -1,7 +1,7 @@
 ---
 layout: layouts/base.njk
 title: "Leaderboards"
-description: "Every leaderboard on one page: the daily, weekly and yearly texts, timed and word tests, quotes, code, time typed, and skill, each with its leader and how many are on it. Every number was measured by the server from the run's keystrokes."
+description: "Every leaderboard on one page: the daily, weekly, and yearly texts, timed and word tests, quotes, code, time typed, and skill, each with its leader and how many are on it. Every number was measured by the server from the run's keystrokes."
 pageSlug: leaderboards
 ---
 {#
@@ -29,7 +29,7 @@ pageSlug: leaderboards
     named for its board and opening it at once.
   - The board's name, with Change board beside it. Change board opens
     every board in one sheet (#lb-find, a modal dialog; lb/finder.js):
-    a box that finds a board by words, What, Which and Language,
+    a box that finds a board by words, What, Which, and Language,
     each a pop-up list, and the list of the boards of the What chosen: the
     boards with typists first, then the empty ones, marked Open, with
     Take 1st place. Quote boards are reached from the quote itself, not
@@ -246,7 +246,7 @@ pageSlug: leaderboards
       <span class="visually-hidden" id="lb-search-said" role="status"></span>
       <ul class="lb-search__results" id="lb-search-results" hidden></ul>
     </div>
-    {#- What, Which and Language are pop-up lists; the script (lb/picker-ui.js) fills What and Which. -#}
+    {#- What, Which, and Language are pop-up lists; the script (lb/picker-ui.js) fills What and Which. -#}
     <div class="lb__controls" id="lb-controls" hidden>
       <div class="lb__field" id="lb-what">
         <span class="lb__field-label" id="lb-kind-label">What</span>

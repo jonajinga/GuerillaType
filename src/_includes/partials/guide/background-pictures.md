@@ -1,6 +1,6 @@
 ## Background pictures
 
-A background picture sits behind every page of the site: a photograph, a painting, a print, a textile, a decorated paper, a picture from space or a book cover. Until you choose, a new one comes each day, on every page but those you type on. You choose one, or none, under [Picture behind the page](/settings/look/#pref-background-open) in Settings, Look, where **How the picture looks** sets the rest.
+A background picture sits behind every page of the site: a photograph, a painting, a print, a textile, a decorated paper, a picture from space, or a book cover. Until you choose, a new one comes each day, on every page but those you type on. You choose one, or none, under [Picture behind the page](/settings/look/#pref-background-open) in Settings, Look, where **How the picture looks** sets the rest.
 
 ### A new picture each day
 
@@ -18,7 +18,7 @@ While the switch is on, the kind and the tone you choose above it are the ones t
 
 You can choose one of {{ pictureLibrary.all | num }} pictures, all free of copyright in the United States: {{ backgrounds.length }} paintings, prints, textiles, and decorated papers from {% for m in backgrounds.sources %}{% if loop.last %}and {% endif %}the {{ m.name }}{% if not loop.last %}, {% endif %}{% endfor %}{% if pictureLibrary.on %}, and {{ pictureLibrary.count | num }} photographs, paintings, and maps from {% for h in pictureLibrary.holders %}{% if loop.last %}and {% endif %}{% if h.id != "nasa" %}the {% endif %}{{ h.name }}{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}. They are sorted into {{ pictureLibrary.kinds.length }} kinds.
 
-After them comes **Space**: {{ spaceBackgrounds.length }} pictures of nebulae, galaxies, planets and the Earth from the James Webb and Hubble space telescopes and from NASA. Last come the covers on the site, which can be the picture behind the page too: {{ coverSheets.counts["book-covers"] | num }} book covers, {{ coverSheets.counts["story-covers"] | num }} covers of the collections the short stories come from, and {{ coverSheets.counts["fable-pictures"] | num }} pictures of the fables, each with its book's or fable's title beside it.
+After them comes **Space**: {{ spaceBackgrounds.length }} pictures of nebulae, galaxies, planets, and the Earth from the James Webb and Hubble space telescopes and from NASA. Last come the covers on the site, which can be the picture behind the page too: {{ coverSheets.counts["book-covers"] | num }} book covers, {{ coverSheets.counts["story-covers"] | num }} covers of the collections the short stories come from, and {{ coverSheets.counts["fable-pictures"] | num }} pictures of the fables, each with its book's or fable's title beside it.
 
 {% guideChart "Pictures to choose from", [["Pictures by kind", pictureLibrary.all], ["Space pictures", spaceBackgrounds.length], ["Book covers", coverSheets.counts["book-covers"]], ["Story covers", coverSheets.counts["story-covers"]], ["Fable pictures", coverSheets.counts["fable-pictures"]]], "pictures", "Kind" %}
 
@@ -29,7 +29,7 @@ After them comes **Space**: {{ spaceBackgrounds.length }} pictures of nebulae, g
 
 ### Pick a picture
 
-Press **Picture behind the page** to open the chooser. It shows one row of each kind. Press a kind's name, or choose it from **All kinds**, to see all of it. **All**, **Light** and **Dark** narrow what shows, and **Find a picture** finds a title, a maker, a place, a kind, a book, or the name of a nebula or galaxy. Press a picture, or press <kbd>Enter</kbd> or <kbd>Space</kbd>, to choose it. The arrow keys move between pictures.
+Press **Picture behind the page** to open the chooser. It shows one row of each kind. Press a kind's name, or choose it from **All kinds**, to see all of it. **All**, **Light**, and **Dark** narrow what shows, and **Find a picture** finds a title, a maker, a place, a kind, a book, or the name of a nebula or galaxy. Press a picture, or press <kbd>Enter</kbd> or <kbd>Space</kbd>, to choose it. The arrow keys move between pictures.
 
 The credit of the picture behind the page shows in the chooser: its title, its place where one is known, its maker, and its date. The button beside it tells where the picture is from and why it is free, with a link to its own page there. Only the picture behind the page is downloaded, apart from the small pictures in the chooser, which load as they come into view. The picture is left off when you print, and when your system uses a high contrast mode.
 
@@ -45,9 +45,9 @@ While there is a picture, press **How the picture looks** in the chooser to open
 | [**Saturation**](/settings/look/#pref-backgroundSaturation) | {% for d in backgrounds.saturation %}{{ d.name }}{% if not loop.last %}; {% endif %}{% endfor %} | 100% |
 | [**Opacity**](/settings/look/#pref-backgroundOpacity) | {% for d in backgrounds.opacity %}{{ d.name }}{% if not loop.last %}; {% endif %}{% endfor %} | 100% |
 
-**Dimming** sets how much of the page color covers the picture. At Strong, Medium and Light, faint text and the cursor turn a little brighter, or darker on a light theme, where they need to, so every word stays easy to read. None shows the picture at full strength and gives the words a thin edge of the page color. Text can be harder to read over a busy part of the picture.
+**Dimming** sets how much of the page color covers the picture. At Strong, Medium, and Light, faint text and the cursor turn a little brighter, or darker on a light theme, where they need to, so every word stays easy to read. None shows the picture at full strength and gives the words a thin edge of the page color. Text can be harder to read over a busy part of the picture.
 
-**Blur** softens the picture, so it pulls the eye away from the text less. **Brightness** makes it darker or brighter, **Saturation** makes its colors grayer or richer, and **Opacity** lets the page color show through it. The text keeps its contrast whatever you choose for dimming, brightness and saturation. Under opacity, it does too, except when dimming is None.
+**Blur** softens the picture, so it pulls the eye away from the text less. **Brightness** makes it darker or brighter, **Saturation** makes its colors grayer or richer, and **Opacity** lets the page color show through it. The text keeps its contrast whatever you choose for dimming, brightness, and saturation. Under opacity, it does too, except when dimming is None.
 
 ### Fit the picture to the window
 
@@ -65,7 +65,7 @@ While there is a picture, press **How the picture looks** in the chooser to open
 
 ### A picture from your device
 
-**Your picture**, above the kinds, puts a picture of your own behind the page: a {{ backgrounds.ownTypes }} file from your device, of up to {{ backgrounds.ownMaxMb }} MB. Your browser makes it smaller, to at most {{ backgrounds.ownMaxSide | num }} pixels on its long side, and keeps it in its own storage for this profile. It is never uploaded and never synced, and backups and the settings file leave it out, so on another device the profile has no picture until you choose one there. The dimming, blur, brightness, saturation and opacity work on it as on any picture, and the colors of the text are fitted to its own lightest and darkest parts.
+**Your picture**, above the kinds, puts a picture of your own behind the page: a {{ backgrounds.ownTypes }} file from your device, of up to {{ backgrounds.ownMaxMb }} MB. Your browser makes it smaller, to at most {{ backgrounds.ownMaxSide | num }} pixels on its long side, and keeps it in its own storage for this profile. It is never uploaded and never synced, and backups and the settings file leave it out, so on another device the profile has no picture until you choose one there. The dimming, blur, brightness, saturation, and opacity work on it as on any picture, and the colors of the text are fitted to its own lightest and darkest parts.
 
 **Choose a picture** picks the file. Once you have one, the button reads **Choose another picture** and replaces it, and **Delete your picture** deletes it from the browser. The file on your device stays.
 

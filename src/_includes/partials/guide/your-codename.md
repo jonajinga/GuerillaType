@@ -16,4 +16,4 @@ A new codename changes the address of your [public page](/guide/your-public-page
 
 ### What it hides
 
-A codename is not your name. The site never shows your email, your profile's name or anything you typed beside it.
+A codename is not your name. The site never shows your email, your profile's name, or anything you typed beside it.

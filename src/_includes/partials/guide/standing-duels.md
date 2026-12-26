@@ -4,7 +4,7 @@ A standing duel is made for you when you set a personal best on a plain words te
 
 ### How a standing duel is made
 
-Nothing to press. When you set a personal best on a words test of 10, 25, 50 or 100 words, the site makes a duel from that run. There is one for each length. A run typed with your own settings for what a key means makes none, and neither does a test of any other kind.
+Nothing to press. When you set a personal best on a words test of 10, 25, 50, or 100 words, the site makes a duel from that run. There is one for each length. A run typed with your own settings for what a key means makes none, and neither does a test of any other kind.
 
 ### Where a standing duel shows
 

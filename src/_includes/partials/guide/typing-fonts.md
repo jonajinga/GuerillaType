@@ -24,7 +24,7 @@ A few fonts have no letters for some languages. If the word list you type in has
 
 ### Your font file
 
-**Your font file** is a font of your own. Press **Choose a font file** and pick a WOFF2, WOFF, TTF or OTF file of up to 10 MB. Your browser keeps it for this profile. It is never uploaded or synced, and backups and the settings file leave it out, so another device shows JetBrains Mono until you choose a file there. **Delete your font file** deletes it from the browser, and the file on your device stays.
+**Your font file** is a font of your own. Press **Choose a font file** and pick a WOFF2, WOFF, TTF, or OTF file of up to 10 MB. Your browser keeps it for this profile. It is never uploaded or synced, and backups and the settings file leave it out, so another device shows JetBrains Mono until you choose a file there. **Delete your font file** deletes it from the browser, and the file on your device stays.
 
 ### A font installed on your computer
 

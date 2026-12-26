@@ -10,7 +10,7 @@ An author with only one text here has no page. The note on them is at the foot o
 
 ### An author's page
 
-An author's page opens on their name, their dates and where they were from in one line, where the data has one, and a short note on them. Under it, each kind of text has a heading of its own:
+An author's page opens on their name, their dates, and where they were from in one line, where the data has one, and a short note on them. Under it, each kind of text has a heading of its own:
 
 - **Books**, as covers, each with its year and how much of it you have typed.
 - **Short stories**, **Poems**, and **Speeches**, as lists of up to 12, with **Show all** for the rest.

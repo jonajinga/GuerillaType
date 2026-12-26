@@ -81,7 +81,7 @@ console.log("\nA. each form, read once for both fields");
     limitT: L.customLine("duration", time("4")), limitW: L.customLine("words", words("1001")),
     none: L.customLine("duration", null), fine: L.customLine("duration", time("10h")),
   };
-  chk(lines.hintT === "Seconds, or a length like 1h30m, 90m or 45s. 0 starts zen, with no end." && lines.hintW === "A number of words. 0 starts zen, with no end.",
+  chk(lines.hintT === "Seconds, or a length like 1h30m, 90m, or 45s. 0 starts zen, with no end." && lines.hintW === "A number of words. 0 starts zen, with no end.",
     "the line under each field says what it takes, and that 0 starts zen", JSON.stringify([lines.hintT, lines.hintW]));
   chk(/can't be read\. Type /.test(lines.unreadT) && /can't be read\. Type /.test(lines.unreadW) && lines.limitT === "Type a length of 5 seconds or more, or 0 for zen." && lines.limitW === "Type from 1 to 1,000 words, or 0 for zen." && lines.none === lines.limitT && lines.fine === "",
     "an error says what happened and what to type instead", JSON.stringify(lines));

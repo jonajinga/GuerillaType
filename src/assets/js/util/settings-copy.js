@@ -920,14 +920,14 @@ const LOOK = {
         },
         "pref-randomBackground": {
           label: "Random picture after each run",
-          hint: "Each time a run is saved, the picture behind the page changes to one picked at random from this set, even when None or your own picture is chosen. Your own picture is never picked: choose it in the grid. Any picture means the paintings, prints and papers; the Space pictures join in only with A space picture, and the covers join in only with A cover or Any picture or cover. Your dimming and blur stay as they are, and only the new picture is downloaded, with the list of covers the first time a cover is picked.",
+          hint: "Each time a run is saved, the picture behind the page changes to one picked at random from this set, even when None or your own picture is chosen. Your own picture is never picked: choose it in the grid. Any picture means the paintings, prints, and papers; the Space pictures join in only with A space picture, and the covers join in only with A cover or Any picture or cover. Your dimming and blur stay as they are, and only the new picture is downloaded, with the list of covers the first time a cover is picked.",
           guide: "look-settings",
           oldNames: [],
           choicesFrom: "src/_data/backgrounds.js",
         },
         "pref-backgroundDim": {
           label: "Dimming",
-          hint: "How much of the page color covers the picture. At Strong, Medium and Light, faint text and the cursor turn a little brighter, or darker on a light theme, where they need to, so every word stays easy to read. None shows the picture at full strength, with a thin edge of the page color around the words; text can be harder to read over a busy part of the picture.",
+          hint: "How much of the page color covers the picture. At Strong, Medium, and Light, faint text and the cursor turn a little brighter, or darker on a light theme, where they need to, so every word stays easy to read. None shows the picture at full strength, with a thin edge of the page color around the words; text can be harder to read over a busy part of the picture.",
           guide: "look-settings",
           oldNames: [],
           choicesFrom: "src/_data/backgrounds.js",
@@ -1064,7 +1064,7 @@ const READING = {
         },
         "pref-readingFont": {
           label: "Font for books",
-          hint: 'The font you type a book, a quote or a poem in: your typing font, as in a test, or EB Garamond, as in the reader. The reader keeps EB Garamond unless you choose your typing font there too. The typing font is chosen under <a href="#pref-typingFont">Typing font</a>.',
+          hint: 'The font you type a book, a quote, or a poem in: your typing font, as in a test, or EB Garamond, as in the reader. The reader keeps EB Garamond unless you choose your typing font there too. The typing font is chosen under <a href="#pref-typingFont">Typing font</a>.',
           guide: "reading-settings",
           oldNames: ["Font for books and long texts"],
           choices: [
@@ -1075,7 +1075,7 @@ const READING = {
         },
         "pref-readerWidth": {
           label: "Text width in the reader",
-          hint: 'How wide a line of the reader may run, at any text size. Kept on this device, since a width suits a screen. Line height, paragraph spacing, justify and indent are under <a href="#text-layout">Text layout</a>.',
+          hint: 'How wide a line of the reader may run, at any text size. Kept on this device, since a width suits a screen. Line height, paragraph spacing, justify, and indent are under <a href="#text-layout">Text layout</a>.',
           guide: "reading-settings",
           oldNames: [],
           choices: [
@@ -1093,7 +1093,7 @@ const READING = {
         },
         "pref-swipePages": {
           label: "Swipe to turn pages",
-          hint: "On a touch screen, swipe left for the next page, paragraph or text, and right for the one before, wherever you read. The Next and Previous buttons work either way.",
+          hint: "On a touch screen, swipe left for the next page, paragraph, or text, and right for the one before, wherever you read. The Next and Previous buttons work either way.",
           guide: "reading-settings",
           oldNames: [],
         },
@@ -1512,7 +1512,7 @@ const SOUND = {
       controls: {
         "pref-bgSound": {
           label: "Background sound",
-          hint: "A steady sound under your typing and reading. It never starts by itself: press Play here, or in Sound in your picture's menu. Once it plays, it goes on from page to page; Firefox and Safari wait for your first key, click or tap on each new page. The sounds made in your browser download nothing and work offline. A recording downloads from this site the first time you play it.",
+          hint: "A steady sound under your typing and reading. It never starts by itself: press Play here, or in Sound in your picture's menu. Once it plays, it goes on from page to page; Firefox and Safari wait for your first key, click, or tap on each new page. The sounds made in your browser download nothing and work offline. A recording downloads from this site the first time you play it.",
           guide: "sound-settings",
           oldNames: [],
           choices: [
@@ -1772,8 +1772,8 @@ const AFTER_A_RUN = {
       controls: {
         "pref-saveResults": {
           label: "Save results",
-          hint: "Off, a run you finish on the typing test, and a round of a game, is shown and then forgotten: it is not in your stats and counts toward nothing: no personal best, mission, coin, Service, streak or achievement. A line above the test says so while it is off. On by default.",
-          hintAccounts: "Off, a run you finish on the typing test, and a round of a game, is shown and then forgotten: it is not in your stats and counts toward nothing: no personal best, board, mission, coin, Service, streak or achievement. A line above the test says so while it is off. Ranked runs, duels and races always count. On by default.",
+          hint: "Off, a run you finish on the typing test, and a round of a game, is shown and then forgotten: it is not in your stats and counts toward nothing: no personal best, mission, coin, Service, streak, or achievement. A line above the test says so while it is off. On by default.",
+          hintAccounts: "Off, a run you finish on the typing test, and a round of a game, is shown and then forgotten: it is not in your stats and counts toward nothing: no personal best, board, mission, coin, Service, streak, or achievement. A line above the test says so while it is off. Ranked runs, duels, and races always count. On by default.",
           guide: "saving-results",
           oldNames: [],
         },
@@ -1802,7 +1802,7 @@ const AFTER_A_RUN = {
         "pref-resultsCard": {
           label: "Layout",
           spoken: " of the results card",
-          hint: "Minimal shows the speed, accuracy and the actions; Standard is the usual card; Everything shows every part; Custom is your own layout. Any change below makes the layout Custom. Choosing another layout keeps yours, and Custom brings it back.",
+          hint: "Minimal shows the speed, accuracy, and the actions; Standard is the usual card; Everything shows every part; Custom is your own layout. Any change below makes the layout Custom. Choosing another layout keeps yours, and Custom brings it back.",
           guide: "after-a-run-settings",
           oldNames: [],
           choices: [
@@ -1903,7 +1903,7 @@ const AFTER_A_RUN = {
         "pref-cardShow-actions": {
           label: "Actions",
           spoken: " on the results card",
-          hint: "Next test, Repeat and the rest. Hidden, Enter still starts the next test, and on a touch screen the first button stays.",
+          hint: "Next test, Repeat, and the rest. Hidden, Enter still starts the next test, and on a touch screen the first button stays.",
           guide: "after-a-run-settings",
           oldNames: [],
         },
@@ -2100,13 +2100,13 @@ const AFTER_A_RUN = {
       controls: {
         "pref-bestFireworks": {
           label: "Fireworks on a new best",
-          hint: "A show behind the card when a run, a game or a mode sets a new personal best, larger for a larger one. It never runs while you type. When your device asks for less motion, one still shell stands behind the number instead. On by default.",
+          hint: "A show behind the card when a run, a game, or a mode sets a new personal best, larger for a larger one. It never runs while you type. When your device asks for less motion, one still shell stands behind the number instead. On by default.",
           guide: "after-a-run-settings",
           oldNames: [],
         },
         "pref-bestSound": {
           label: "Sound of the fireworks",
-          hint: "The lift, the boom and the crackle of the fireworks on a new best, made in your browser at a low volume. Mute all sounds silences them too. On by default.",
+          hint: "The lift, the boom, and the crackle of the fireworks on a new best, made in your browser at a low volume. Mute all sounds silences them too. On by default.",
           guide: "after-a-run-settings",
           oldNames: [],
         },
@@ -2138,7 +2138,7 @@ const AFTER_A_RUN = {
         },
         "pref-teasing": {
           label: "Teasing remarks",
-          hint: "A short joke about the run under the numbers, by how it went: fast, slow, careful, careless, a new best or a fail. It teases the run, never you. Off by default.",
+          hint: "A short joke about the run under the numbers, by how it went: fast, slow, careful, careless, a new best, or a fail. It teases the run, never you. Off by default.",
           guide: "after-a-run-settings",
           oldNames: [],
         },
@@ -2154,7 +2154,7 @@ const AFTER_A_RUN = {
         },
         "pref-glarses": {
           label: "Results in the console",
-          hint: "The card hides your speed, accuracy and chart, and writes them to your browser's console instead, for when you would rather not see them after each run. The run is saved as usual, and your stats show it. Off by default.",
+          hint: "The card hides your speed, accuracy, and chart, and writes them to your browser's console instead, for when you would rather not see them after each run. The run is saved as usual, and your stats show it. Off by default.",
           guide: "after-a-run-settings",
           oldNames: [],
         },
@@ -2168,7 +2168,7 @@ const AFTER_A_RUN = {
       controls: {
         "pref-dailyGoal": {
           label: "Daily goal",
-          hint: "A quiet line under the test, on the results card and on Stats shows how far you are today. Everything you type counts: tests, lessons, drills, challenges, books, your texts, and the rounds of the games. A word is five characters, as in wpm. Off by default.",
+          hint: "A quiet line under the test, on the results card, and on Stats shows how far you are today. Everything you type counts: tests, lessons, drills, challenges, books, your texts, and the rounds of the games. A word is five characters, as in wpm. Off by default.",
           guide: "daily-goal-in-stats",
           oldNames: [],
           choices: [
@@ -2305,7 +2305,7 @@ const ACCESSIBILITY = {
       controls: {
         "pref-motion": {
           label: "Motion",
-          hint: "Fades and slides when pages, menus and windows open, and the pictures that move. Off, everything changes at once. A device set to reduce motion gets this already.",
+          hint: "Fades and slides when pages, menus, and windows open, and the pictures that move. Off, everything changes at once. A device set to reduce motion gets this already.",
           guide: "accessibility-settings",
           oldNames: [],
         },
@@ -2332,8 +2332,8 @@ const PRIVACY = {
     {
       id: "privacy-counting",
       title: null,
-      sub: `What is kept: your profiles, runs, settings and texts, in this browser's storage on this device. What is not: no cookies of any kind, no ads, and nothing sold or shared. <a href="/privacy/">The privacy page</a> has the whole of it.`,
-      subAccounts: `What is kept: your profiles, runs, settings and texts, in this browser's storage on this device, and in your account too if you sign in. What is not: no cookie for tracking, ever (signed in, one cookie holds your sign-in and nothing else), no ads, and nothing sold or shared. <a href="/privacy/">The privacy page</a> has the whole of it.`,
+      sub: `What is kept: your profiles, runs, settings, and texts, in this browser's storage on this device. What is not: no cookies of any kind, no ads, and nothing sold or shared. <a href="/privacy/">The privacy page</a> has the whole of it.`,
+      subAccounts: `What is kept: your profiles, runs, settings, and texts, in this browser's storage on this device, and in your account too if you sign in. What is not: no cookie for tracking, ever (signed in, one cookie holds your sign-in and nothing else), no ads, and nothing sold or shared. <a href="/privacy/">The privacy page</a> has the whole of it.`,
       footnote: "No tracking cookie, no ads, and nothing sold or shared.",
       guide: "privacy-settings",
       controls: {
@@ -2348,7 +2348,7 @@ const PRIVACY = {
         /* Popular passages (release 74; engine/popular-passages.js). */
         "pref-countPassages": {
           label: "Count passages",
-          hint: "On, this device counts a passage of a book on this site once when you highlight it or type it to the end, for the popular passages in a book's details. It sends the book and the passage's number, never a name, an account or any text. It sends nothing while Count my visits is off. On by default, and kept on this device only.",
+          hint: "On, this device counts a passage of a book on this site once when you highlight it or type it to the end, for the popular passages in a book's details. It sends the book and the passage's number, never a name, an account, or any text. It sends nothing while Count my visits is off. On by default, and kept on this device only.",
           guide: "privacy-settings",
           oldNames: [],
           accountsOnly: true,
@@ -2382,14 +2382,14 @@ const PRIVACY = {
       controls: {
         "privacy-discover": {
           label: "Show me in Discover",
-          hint: "On, other signed-in people can find you in Discover, with your codename, picture and rank, and the reason you are suggested. Off, you are never suggested. You still see who is suggested to you.",
+          hint: "On, other signed-in people can find you in Discover, with your codename, picture, and rank, and the reason you are suggested. Off, you are never suggested. You still see who is suggested to you.",
           guide: "privacy-settings",
           oldNames: [],
           accountsOnly: true,
         },
         "privacy-open-listed": {
           label: "List my open duels",
-          hint: "On, an open duel you made is listed on the open duels page for anyone to take, with your codename, picture and speed. Off, none of yours is listed, and each link still works.",
+          hint: "On, an open duel you made is listed on the open duels page for anyone to take, with your codename, picture, and speed. Off, none of yours is listed, and each link still works.",
           guide: "privacy-settings",
           oldNames: [],
           accountsOnly: true,
@@ -2416,7 +2416,7 @@ const PRIVACY = {
            account service (GET and PUT /duels/daily/sharing). */
         "privacy-daily-duel": {
           label: "Let others duel my daily run",
-          hint: "On, one other person a day may type the daily text against your run of it, as Today's duel, and sees your codename, picture and speed, and your run's cursor as it moved. Off, yours is never chosen. A duel already made keeps its opponent.",
+          hint: "On, one other person a day may type the daily text against your run of it, as Today's duel, and sees your codename, picture, and speed, and your run's cursor as it moved. Off, yours is never chosen. A duel already made keeps its opponent.",
           guide: "privacy-settings",
           oldNames: [],
           accountsOnly: true,
@@ -2425,7 +2425,7 @@ const PRIVACY = {
            account service (GET and PUT /duels/standing/switch). */
         "privacy-standing-duel": {
           label: "Standing duels",
-          hint: "On, when you set a personal best on a words test of 10, 25, 50 or 100 words, the site makes a duel from that run, one for each length, and anyone with its link or on your public page can take it. A faster best replaces it. Off, none is made, and the ones you have are deleted with the runs taken against them.",
+          hint: "On, when you set a personal best on a words test of 10, 25, 50, or 100 words, the site makes a duel from that run, one for each length, and anyone with its link or on your public page can take it. A faster best replaces it. Off, none is made, and the ones you have are deleted with the runs taken against them.",
           guide: "privacy-settings",
           oldNames: [],
           accountsOnly: true,
@@ -2471,7 +2471,7 @@ const PRIVACY = {
            /live/challenge-switch). */
         "privacy-online": {
           label: "Show me as online",
-          hint: "On, while you use the site signed in, you are listed under Online now on the Race page and on Duels, with your codename, picture, rank and recent speed, so others can ask you to race. Off, you are never listed.",
+          hint: "On, while you use the site signed in, you are listed under Online now on the Race page and on Duels, with your codename, picture, rank, and recent speed, so others can ask you to race. Off, you are never listed.",
           guide: "privacy-settings",
           oldNames: [],
           accountsOnly: true,
@@ -2480,7 +2480,7 @@ const PRIVACY = {
            the account service (GET and PUT /live/open-switch). */
         "privacy-live-open": {
           label: "Make my races open",
-          hint: "On, a live group race you make is listed under Open races on the Race page until it starts, with your codename, picture and recent speed, so anyone signed in can join. Open race, in each lobby, changes it for that race. Off, every race you make starts unlisted.",
+          hint: "On, a live group race you make is listed under Open races on the Race page until it starts, with your codename, picture, and recent speed, so anyone signed in can join. Open race, in each lobby, changes it for that race. Off, every race you make starts unlisted.",
           guide: "privacy-settings",
           oldNames: [],
           accountsOnly: true,

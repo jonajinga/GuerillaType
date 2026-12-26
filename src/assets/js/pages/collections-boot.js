@@ -1,6 +1,6 @@
 /* Your collections (src/you-collections.njk; plans/quiet.md, section 7,
    answer 4; release 44). A collection is a list of the site's texts you
-   choose, a quote, a poem, an idiom or a parable, typed in the order you
+   choose, a quote, a poem, an idiom, or a parable, typed in the order you
    set, kept in the profile (engine/collections.js). Each one shows its
    texts, which move up and down and come out, and Type in order, Add
    quotes (the list of quotes, filling this one: /quotes/?collect=<id>,

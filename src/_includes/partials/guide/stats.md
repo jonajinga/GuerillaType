@@ -4,7 +4,7 @@ The [stats page](/stats/) adds up your runs into a summary of four numbers and o
 
 ### What the summary shows
 
-The summary covers the time you choose with **7 days**, **30 days**, **12 months** or **All time**. [Time ranges](/guide/time-ranges/) tells how that choice works.
+The summary covers the time you choose with **7 days**, **30 days**, **12 months**, or **All time**. [Time ranges](/guide/time-ranges/) tells how that choice works.
 
 | Number | What it is |
 | --- | --- |
@@ -15,7 +15,7 @@ The summary covers the time you choose with **7 days**, **30 days**, **12 months
 
 A speed is in your unit, wpm unless you chose another. A run flagged as faster than a person can type counts toward no average or total on this page.
 
-Under the numbers is a chart of your speed by day, week or month, drawn from zero unless you turn off [Speed charts start at zero](/settings/after-a-run/#pref-graphsFromZero).
+Under the numbers is a chart of your speed by day, week, or month, drawn from zero unless you turn off [Speed charts start at zero](/settings/after-a-run/#pref-graphsFromZero).
 
 ### What Work on next names
 
@@ -54,7 +54,7 @@ Under the summary, the reports stand in three groups, and each row shows one fig
 
 ### Reports that wait for something to show
 
-**Endurance**, **Training**, **By work** and **Games** stay out of the list until there is something to show in them. Training shows once you have done a Training lesson, and Games once you have played a round. {% if site.accounts.enabled %}**People like you** is in the list only in this build, since the groups come from the account service. {% endif %}The other reports are always in the list, and say what they need when they are empty.
+**Endurance**, **Training**, **By work**, and **Games** stay out of the list until there is something to show in them. Training shows once you have done a Training lesson, and Games once you have played a round. {% if site.accounts.enabled %}**People like you** is in the list only in this build, since the groups come from the account service. {% endif %}The other reports are always in the list, and say what they need when they are empty.
 
 ### The rest of Progress
 
@@ -62,7 +62,7 @@ Progress also holds [Level and measured speed](/guide/xp-and-levels/), [Missions
 
 <h3 id="this-year-in-stats">This year</h3>
 
-The month's goal and the year's three ladders, the same for everyone, from the [challenges page](/challenges/): words, hours and days of practice, each with its next tier.
+The month's goal and the year's three ladders, the same for everyone, from the [challenges page](/challenges/): words, hours, and days of practice, each with its next tier.
 
 <h3 id="daily-goal-in-stats">Daily goal</h3>
 

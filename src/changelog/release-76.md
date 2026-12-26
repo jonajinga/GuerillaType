@@ -10,7 +10,7 @@ labels: [help]
 - Better: Your picture is a row under You, in Yours, with Pinned and Your collections.
 {% if site.accounts.enabled -%}
 - New: Compete has three groups: Boards, This week and Together. Weekly hour, Your rival and Teams are rows of their own. Signed in, Your rival says whether your rival practiced today, and Teams says where your team stands this week.
-- Better: Site totals moved to Library, in The whole site, beside Today, Shelves and This season's book. Your rival moved from You to Compete, and Share my progress is under You too.
+- Better: Site totals moved to Library, in The whole site, beside Today, Shelves, and This season's book. Your rival moved from You to Compete, and Share my progress is under You too.
 - Better: Each group on Groups has a Group race row, beside Reading together and the rest of what a group does.
 {% endif -%}
-- Better: The footer is one line of five links: Guide, What's new, Contact, Privacy and Site map. Terms and License are on the site map and at the foot of the privacy page.
+- Better: The footer is one line of five links: Guide, What's new, Contact, Privacy, and Site map. Terms and License are on the site map and at the foot of the privacy page.

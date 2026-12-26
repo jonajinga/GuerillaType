@@ -14,10 +14,10 @@ Each of these starts the tour where you last stopped, or at the first step if yo
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-{% guideShot "tour", "phone", "The first step of the tour on a phone: the typing test on the home page, and a card at the bottom of the screen titled The typing test, with Back, Next and Leave.", "The first step of the tour on a phone." %}
+{% guideShot "tour", "phone", "The first step of the tour on a phone: the typing test on the home page, and a card at the bottom of the screen titled The typing test, with Back, Next, and Leave.", "The first step of the tour on a phone." %}
 {% endguideTab %}
 {% guideTab "On a computer" %}
-{% guideShot "tour", "computer", "The first step of the tour on a computer: the time choices above the typing test, and a card at the lower left titled The typing test, with Back, Next and Leave.", "The first step of the tour on a computer." %}
+{% guideShot "tour", "computer", "The first step of the tour on a computer: the time choices above the typing test, and a card at the lower left titled The typing test, with Back, Next, and Leave.", "The first step of the tour on a computer." %}
 {% endguideTab %}
 {% endguideTabs %}
 
@@ -28,7 +28,7 @@ Each card has a title, a sentence or two, and a link, **More in the guide**, to 
 3. **Your results.** Type ten words to see your results card.
 4. **Lessons.** The course, which nothing locks.
 5. **The library.** Public-domain books to type.
-6. **Stats.** Your speed, accuracy and streak.
+6. **Stats.** Your speed, accuracy, and streak.
 {%- if site.accounts.enabled %}
 7. **An account, if you want one.** What signing in adds.
 8. **The guide.** Where the rest is told, and how to search.
@@ -48,4 +48,4 @@ On the last step, **Next** reads **Done**. Press it and the tour is finished; th
 
 ### Where the card sits
 
-On a computer, the card sits below, beside or above the control it describes, never over it. On a phone, it sits at the bottom of the screen, above the tab bar, and the page scrolls so the control shows above it. Nothing on the card moves.
+On a computer, the card sits below, beside, or above the control it describes, never over it. On a phone, it sits at the bottom of the screen, above the tab bar, and the page scrolls so the control shows above it. Nothing on the card moves.

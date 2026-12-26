@@ -14,7 +14,7 @@
    so while it is off, with a button that turns saving back on, and so
    does the top of the results card.
 
-   Neither applies to a ranked run, a duel or a race, which always
+   Neither applies to a ranked run, a duel, or a race, which always
    count: there the rows are hidden and the line says nothing of saving.
 
    Everything is drawn with DOM calls; every word is fixed here or is a

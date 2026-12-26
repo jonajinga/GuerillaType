@@ -1,7 +1,7 @@
 ---
 layout: layouts/base.njk
 title: "Add a text"
-description: "Add a text of your own to type: paste it, or add a Word, EPUB, PDF, Markdown or plain-text file. It stays in this browser."
+description: "Add a text of your own to type: paste it, or add a Word, EPUB, PDF, Markdown, or plain-text file. It stays in this browser."
 permalink: /texts/add/
 ---
 {#- Adding a text (plans/your-texts.md, release 3), and editing one (release
@@ -42,7 +42,7 @@ permalink: /texts/add/
     <div class="uploader__row">
       {# A real button, so the file picker can be reached by keyboard. #}
       <button type="button" class="btn btn--small uploader__browse" id="uploader-browse">{% inlineSvg "file-plus" %}Choose a file</button>
-      <span class="uploader__hint" id="uploader-hint">Plain text, Word, OpenDocument, RTF, Markdown, web page, EPUB or PDF. Or drop a file on the box.</span>
+      <span class="uploader__hint" id="uploader-hint">Plain text, Word, OpenDocument, RTF, Markdown, web page, EPUB, or PDF. Or drop a file on the box.</span>
     </div>
     <input class="uploader__file" id="uploader-file" type="file" tabindex="-1" aria-hidden="true" accept=".txt,.text,.md,.markdown,.docx,.odt,.rtf,.html,.htm,.xhtml,.epub,.pdf,.json,application/json,text/plain,text/markdown,text/html,application/rtf,application/epub+zip,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.oasis.opendocument.text">
     <p class="uploader__over" aria-hidden="true">Drop the file to read it</p>

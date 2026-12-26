@@ -35,7 +35,7 @@ Pupils type the code on [Join a class](/classes/join/), with no account; the sit
 
 ### A computer pupils share
 
-Each pupil on a shared computer has a place of their own. Join a class, and the class's card on Practice, say whose place is open, with **Not you?** beside the name. Press it to open a new profile and join with the code, or to choose your own name if you have typed here before. The other pupil's place, runs and numbers stay as they are. A profile made this way stays in that browser.
+Each pupil on a shared computer has a place of their own. Join a class, and the class's card on Practice, say whose place is open, with **Not you?** beside the name. Press it to open a new profile and join with the code, or to choose your own name if you have typed here before. The other pupil's place, runs, and numbers stay as they are. A profile made this way stays in that browser.
 
 ### What the teacher sees
 
@@ -43,7 +43,7 @@ The teacher sees each pupil's lessons passed, speed and accuracy, minutes typed 
 
 ### Set work for pupils
 
-The teacher can set one piece of work at a time, new keys such as D and K, a lesson stage, a test, Training or adaptive practice, and it shows at the top of each pupil's Practice until they have done it. New keys and a lesson stage are done when every lesson in them is passed; a test, Training or adaptive practice when the pupil has typed it once since the teacher set it.
+The teacher can set one piece of work at a time, new keys such as D and K, a lesson stage, a test, Training, or adaptive practice, and it shows at the top of each pupil's Practice until they have done it. New keys and a lesson stage are done when every lesson in them is passed; a test, Training, or adaptive practice when the pupil has typed it once since the teacher set it.
 
 ### Leave or close a class
 

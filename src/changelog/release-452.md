@@ -11,4 +11,4 @@ labels: [profiles]
 {% endif -%}
 - Better: Each has a new address to match, and every old address still opens the right page.
 - Better: Search finds each place by its old name as well as its new one.
-- Better: Nothing you own, wear or have placed has changed.
+- Better: Nothing you own, wear, or have placed has changed.

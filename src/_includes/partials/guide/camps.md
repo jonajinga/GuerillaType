@@ -28,7 +28,7 @@ Each camp shows This week: the camp's runs and best run since Monday, with no on
 
 ### Count me in camp totals
 
-Count me in camp totals, at the foot of Camps, is on until you turn it off; off, nothing of your week is kept for your camps. On, your time typed, runs and best run this week count toward each camp you are in.
+Count me in camp totals, at the foot of Camps, is on until you turn it off; off, nothing of your week is kept for your camps. On, your time typed, runs, and best run this week count toward each camp you are in.
 
 ### With a friend in a camp
 
@@ -38,7 +38,7 @@ In a camp, Duel and Type a book together start a duel or a book with a member wh
 
 Reading together, in each camp, is a book the camp types one chapter a week: the person who made the camp chooses it, a new chapter opens each Monday (UTC), and the chapters before it stay open. Each member sees the others' chapter, and when everyone has typed the book to its end, the camp earns a mark.
 
-### Races, brackets, relays and the boss
+### Races, brackets, relays, and the boss
 
 A camp can also race, play a bracket or a relay, fight a shared boss, and enter the camp league. [Camp races, brackets, and relays](/guide/camp-races-brackets-and-relays/), [A shared boss](/guide/a-shared-boss/) and [Camp league](/guide/camp-league/) say how.
 

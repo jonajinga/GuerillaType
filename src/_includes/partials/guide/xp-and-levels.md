@@ -10,11 +10,11 @@ Each level belongs to a rank. [Ranks](/guide/ranks/) lists them, and tells how y
 
 ### What counts toward your level
 
-Every word list, in every language, and also code, books, quotes, lessons and your texts. Your level is measured in the language you type most on a layout. Each keyboard layout has its own level, as do typing on a touch screen and typing in Cyrillic or Greek.
+Every word list, in every language, and also code, books, quotes, lessons, and your texts. Your level is measured in the language you type most on a layout. Each keyboard layout has its own level, as do typing on a touch screen and typing in Cyrillic or Greek.
 
 ### What does not count toward your level
 
-Runs with assists or modifiers, flagged runs, failed runs, runs under 10 seconds, and runs in an alphabet other than Latin, Cyrillic or Greek. Only runs of {{ rankRules.paceSeconds }} seconds or longer set your speed.
+Runs with assists or modifiers, flagged runs, failed runs, runs under 10 seconds, and runs in an alphabet other than Latin, Cyrillic, or Greek. Only runs of {{ rankRules.paceSeconds }} seconds or longer set your speed.
 
 ### How measured speed is worked out
 

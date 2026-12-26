@@ -12,7 +12,7 @@ Press the Art place to open **Art**. The pictures the site already has fill a ga
 
 ### How often the art changes
 
-**Change the art** has four choices: Never, Each visit, Every hour and Every day. Every day is where it starts. With Never, the first picture you chose stays up. With one picture chosen, nothing changes.
+**Change the art** has four choices: Never, Each visit, Every hour, and Every day. Every day is where it starts. With Never, the first picture you chose stays up. With one picture chosen, nothing changes.
 
 {% if site.accounts.enabled %}### Who sees the art
 

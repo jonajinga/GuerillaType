@@ -8,7 +8,7 @@ permalink: "{{ entry.href }}"
 layout: layouts/base.njk
 eleventyComputed:
   title: "{% if entry.hub %}Settings{% else %}{{ settingsCopy.title(entry.id) | safe }} settings{% endif %}"
-  description: "{% if entry.hub %}Choose how tests look, sound and behave, manage your profiles, and save or restore a copy of your progress.{% else %}{{ entry.description }}{% endif %}"
+  description: "{% if entry.hub %}Choose how tests look, sound, and behave, manage your profiles, and save or restore a copy of your progress.{% else %}{{ entry.description }}{% endif %}"
   # The head's description (the search audit, December 16, 2026): a group's
   # own line is too short for a search result, so it is said with the page's
   # name and the site's; the page itself keeps the short line.

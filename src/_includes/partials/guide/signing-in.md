@@ -27,7 +27,7 @@ Signing in brings you back to the page you were on.
 | Continue with Google | Signs you in with your Google account. |
 | Continue with GitHub | Signs you in with your GitHub account. |
 | Email me a link | Sends a one-time link to your email. The link works for 15 minutes. |
-| Sign in with a passkey | Uses your fingerprint, face or screen lock. It shows only where your browser supports passkeys, and only once you have [added one](/guide/passkeys/). |
+| Sign in with a passkey | Uses your fingerprint, face, or screen lock. It shows only where your browser supports passkeys, and only once you have [added one](/guide/passkeys/). |
 
 **Sign in** never makes an account. If nothing matches the way you choose, the page says so, and you can try another way or press **Create an account**.
 

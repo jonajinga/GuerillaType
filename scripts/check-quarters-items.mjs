@@ -13,7 +13,7 @@
         Every outside place (Door, Roof, Yard and Country flag) is drawn
         at every step of every kind and in every style (release 261: the
         owner's acceptance of December 1, 2026), its spot inside the
-        scene: a door, a roof and a yard from the kind's own drawing, and
+        scene: a door, a roof, and a yard from the kind's own drawing, and
         a pole or a staff for the country flag (kinds.js COUNTRY_FLAG).
    Browser (BASE_URL), in the build served there, accounts on or off:
      B. Inside, at every step (and at the first step of every shelter and
@@ -119,7 +119,7 @@ chk(Q.FRAMES.length === FR.FRAMES.length && Q.FRAMES.every((f) => FR.FRAMES.some
   `${Q.FRAMES.length} frames for the Art place, each drawn, with a spot at every step from the Hut`);
 chk(Q.KINDS.length === KD.KINDS.length && Q.STYLES.length === KD.STYLES.length && Q.KINDS.every((k) => KD.KINDS.some((a) => a.id === k.id)), `${Q.KINDS.length} kinds (${Q.KINDS.filter((k) => k.earn).map((k) => k.name).join(" and ")} earned) and ${Q.STYLES.length} styles, each drawn`);
 /* Every outside place at every step of every kind and in every style
-   (release 261): the kind's drawing returns a door, a roof and a yard
+   (release 261): the kind's drawing returns a door, a roof, and a yard
    inside the scene, COUNTRY_FLAG has a pole or a staff for it, and
    outsideSpots gives each place its spot inside the scene. */
 {

@@ -53,7 +53,7 @@ export const PAGE = {
   /* The letter, in the owner's voice, signed as the maker. */
   letter: [
     "I build GuerillaType on my own time. It has no ads, it sells nothing, and every part of it is free for everyone. It will stay that way.",
-    "Building it still costs money: the servers and services it runs on, and the hours that go into every lesson, book and game.",
+    "Building it still costs money: the servers and services it runs on, and the hours that go into every lesson, book, and game.",
     "So once a year, from Giving Tuesday to the end of December, I ask the people who use it for help. If GuerillaType has been useful to you, a small gift helps it keep growing.",
   ],
   signature: "The maker of GuerillaType",
@@ -69,7 +69,7 @@ export const PAGE = {
     items: [
       "Tell a friend or a class about the site.",
       "Send an idea or a problem through Feedback.",
-      "Send a text, a quote or a correction through Contact.",
+      "Send a text, a quote, or a correction through Contact.",
     ],
   },
 };
@@ -79,13 +79,13 @@ export const PAGE = {
 export const QUESTIONS_TITLE = "About giving";
 export const QUESTIONS = [
   { q: "Why does a free site ask for money?", a: "Building and running the site has real costs: the servers and services it runs on, and the time it takes. I would rather ask once a year than show ads or sell anything." },
-  { q: "Is GuerillaType in trouble?", a: "No. I ask so it can keep growing: more lessons, more books and more games." },
+  { q: "Is GuerillaType in trouble?", a: "No. I ask so it can keep growing: more lessons, more books, and more games." },
   { q: "Where does a gift go?", a: "To the cost of building the site: its servers and services, and the time it takes to make new things for it." },
   { q: "Why no ads?", a: "Ads would watch you and get in the way of your typing. The site is better without them." },
   { q: "How much should I give?", a: "Whatever suits you. The price of a coffee is plenty." },
   { q: "Can I give every month, and stop?", a: "Yes. Ko-fi lets you give once or every month, and you can stop a monthly gift on Ko-fi at any time." },
   { q: "Is giving safe?", a: "Ko-fi and its payment services take the payment. This site never sees your card details." },
-  { q: "Does anything change for people who give?", a: "No. Giving buys, unlocks and marks nothing. Every feature stays free for everyone, and nobody can tell who gave." },
+  { q: "Does anything change for people who give?", a: "No. Giving buys, unlocks, and marks nothing. Every feature stays free for everyone, and nobody can tell who gave." },
   { q: "Why do I see a note at the top of the page?", a: "From Giving Tuesday to December 31 a short note asks for help. Close hides it for the rest of the day. After you give, the thank you page hides it on this device until next December." },
   /* With accounts only: without them, the site has no accounts to ask about. */
   { q: "Do I need an account to give?", a: "No. You can give without an account, and an account changes nothing about giving.", accounts: true },
@@ -99,7 +99,7 @@ export const THANKS = {
   description: "Thank you for helping with the cost of building GuerillaType.",
   heading: "Thank you",
   body: [
-    "Thank you for helping with the cost of building GuerillaType. It goes into the next lessons, books and games.",
+    "Thank you for helping with the cost of building GuerillaType. It goes into the next lessons, books, and games.",
     "The note at the top of the page will stay away on this device until next December.",
   ],
   /* With accounts, signed in. */

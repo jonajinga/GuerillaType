@@ -78,7 +78,7 @@ eleventyComputed:
      list's own file says too (lib/word-sources.js). #}
   {% set src = list.source %}
   {% if src %}<p class="wordlist-detail__source"><span class="wordlist-detail__term">Source:</span>
-  {%- if src.type == "tatoeba" %} sentences by {{ src.attribution }}, <a href="{{ src.homeUrl }}" rel="noopener">tatoeba.org</a> ({{ src.name }}), licensed <a href="{{ src.licenceTextUrl or src.licenceUrl }}" rel="noopener">{{ src.licence }}</a>. GuerillaType counted, filtered and ranked the words; no sentence is reproduced.
+  {%- if src.type == "tatoeba" %} sentences by {{ src.attribution }}, <a href="{{ src.homeUrl }}" rel="noopener">tatoeba.org</a> ({{ src.name }}), licensed <a href="{{ src.licenceTextUrl or src.licenceUrl }}" rel="noopener">{{ src.licence }}</a>. GuerillaType counted, filtered, and ranked the words; no sentence is reproduced.
   {%- elif src.type == "wordfreq" %} <a href="{{ src.homeUrl }}" rel="noopener">wordfreq</a> by {{ src.attribution }} ({{ src.said }}), licensed <a href="{{ src.licenceTextUrl }}" rel="noopener">{{ src.licence }}</a>, which draws on {{ src.includes }}. GuerillaType filtered the words, and this list is shared under {{ src.licence }}.
   {%- elif src.type == "frequencywords" %} <a href="{{ src.homeUrl }}" rel="noopener">FrequencyWords</a> by {{ src.attribution }} ({{ src.name }}), counted from {{ src.includes }}, licensed <a href="{{ src.licenceTextUrl }}" rel="noopener">{{ src.licence }}</a>. GuerillaType filtered the words, and this list is shared under {{ src.licence }}.
   {%- elif src.type == "wikipedia" %} most of the words are from Wikipedia's <a href="{{ src.url }}" rel="noopener">Commonly misspelled English words</a>, by {{ src.attribution }}, licensed <a href="{{ src.licenceTextUrl }}" rel="noopener">{{ src.licence }}</a>. GuerillaType chose the words and added some, and this list is shared under {{ src.licence }}.
@@ -92,7 +92,7 @@ eleventyComputed:
       reader who finds a wrong or missing word reports it here. The form
       opens on Report a problem with this page filled in. -#}
   {%- if list.report %}
-  <p class="wordlist-detail__report"><a id="wordlist-report" data-report href="/contact/?about=problem&amp;page={{ page.url }}">Report a word</a> that is wrong, missing or misspelled.</p>
+  <p class="wordlist-detail__report"><a id="wordlist-report" data-report href="/contact/?about=problem&amp;page={{ page.url }}">Report a word</a> that is wrong, missing, or misspelled.</p>
   {%- endif %}
   {#- Favorite (release 614), kept with the poems' (engine/social.js): it
       puts the list at the head of Find a list and of /wordlists/. Here,

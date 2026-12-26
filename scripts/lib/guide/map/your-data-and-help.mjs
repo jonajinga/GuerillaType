@@ -117,7 +117,7 @@ export default {
     { title: "Help", articles: [
       {
         slug: "contact-and-suggestions", title: "Contact and suggestions",
-        summary: "How to send a problem, an idea, something to type, a review, a thank you or a question through the contact page, and what happens after Send.",
+        summary: "How to send a problem, an idea, something to type, a review, a thank you, or a question through the contact page, and what happens after Send.",
         asks: ["contact the owner", "report a bug", "suggest an idea", "suggest a quote or a book", "leave a review", "say thank you", "how do I reach you", "send feedback"],
         covers: ["page:/contact/"],
         also: ["the-feedback-board", "messages", "ask-the-guide", "troubleshooting"],

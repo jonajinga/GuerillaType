@@ -891,7 +891,7 @@
      A test whose text is fixed by its address is drawn from the data
      the page asked for in its head (src/practice.njk): today's quote,
      a quote by its id (and a quote of a chosen length, picked here), a
-     book page, a lesson's set text, a poem, parable or idiom by its id.
+     book page, a lesson's set text, a poem, parable, or idiom by its id.
      With it come the title above and the caption under the text, which
      are what a phone painted last (the largest paint at four to five
      seconds, 1 November 2026). A lesson whose words are made from its
@@ -1715,7 +1715,7 @@
           return;
         }
 
-        /* ── A poem, parable or idiom by its id ── */
+        /* ── A poem, parable, or idiom by its id ── */
         var cm = q.get("mode"), pin = q.get(cm === "idiom" ? "iid" : "pid");
         var files = { poem: "/data/poetry.json", parable: "/data/parables.json", idiom: "/data/idioms.json" };
         /* A poem from the shared files is not in that list: practice-boot.js
@@ -1764,7 +1764,7 @@
      rel="noopener", not rel="license": the licence covers the source,
      not this page. #}
   <template id="tt-list-credits">
-    <span data-credit-kind="tatoeba">Words counted from sentences by the contributors of <a href="https://tatoeba.org" rel="noopener">Tatoeba</a>, licensed <a href="https://creativecommons.org/licenses/by/2.0/fr/" rel="noopener">CC BY 2.0 FR</a>; GuerillaType counted, filtered and ranked them.</span>
+    <span data-credit-kind="tatoeba">Words counted from sentences by the contributors of <a href="https://tatoeba.org" rel="noopener">Tatoeba</a>, licensed <a href="https://creativecommons.org/licenses/by/2.0/fr/" rel="noopener">CC BY 2.0 FR</a>; GuerillaType counted, filtered, and ranked them.</span>
     <span data-credit-kind="wordfreq">Words ranked by <a href="https://github.com/rspeer/wordfreq" rel="noopener">wordfreq</a> by Robyn Speer, licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a>; GuerillaType filtered them, and the list is shared under the same license.</span>
     <span data-credit-kind="frequencywords">Words counted from OpenSubtitles.org subtitles by Hermit Dave's <a href="https://github.com/hermitdave/FrequencyWords" rel="noopener">FrequencyWords</a>, licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a>; GuerillaType filtered them, and the list is shared under the same license.</span>
     <span data-credit-kind="webster">Words from <cite class="work">Webster’s Revised Unabridged Dictionary</cite> (1913), in the public domain, from the text of <a href="https://www.gutenberg.org/ebooks/29765" rel="noopener">Project Gutenberg</a>; GuerillaType chose the words that books still print.</span>

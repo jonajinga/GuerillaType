@@ -1,6 +1,6 @@
 ## Arranging a room
 
-You put the things you own in the places of your room, and you change them when you like. You can do it with the keyboard, the mouse or a touch screen.
+You put the things you own in the places of your room, and you change them when you like. You can do it with the keyboard, the mouse, or a touch screen.
 
 ### Going in and out
 
@@ -20,6 +20,6 @@ To take a thing out of its place, press the place and choose **Nothing**, or pre
 
 ### Outside
 
-Outside, each place opens when you press it. The door, the roof and the yard each hold one thing. The country flag you wear in your [picture](/guide/your-picture/) flies beside your room for free, and **Nothing** in its place takes it down.
+Outside, each place opens when you press it. The door, the roof, and the yard each hold one thing. The country flag you wear in your [picture](/guide/your-picture/) flies beside your room for free, and **Nothing** in its place takes it down.
 
 The information button at the top of the page opens **How your room works**.

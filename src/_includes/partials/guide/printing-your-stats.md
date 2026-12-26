@@ -13,7 +13,7 @@
 
 The first page is a cover with the site's name, "Typing statistics", the date, your profile's name, if it has one, and the site's address. Then comes the summary, and after it every report, one after another, each starting on a new page.
 
-The printout is ink on white whatever theme you use. It leaves out the buttons, the choices of time, the links back and the information buttons, since a page cannot press them. Where your browser supports it, each page after the cover carries the site's name at the top and its number at the bottom.
+The printout is ink on white whatever theme you use. It leaves out the buttons, the choices of time, the links back, and the information buttons, since a page cannot press them. Where your browser supports it, each page after the cover carries the site's name at the top and its number at the bottom.
 
 ### What to do with a printout
 

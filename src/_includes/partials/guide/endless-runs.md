@@ -42,7 +42,7 @@ An endless run has two rules, **Stop on error** and **Sudden death**, in place o
 
 <h3 id="endless-card">How far you came, and your best</h3>
 
-The results card is the test's card, and its large number says how far you came, in digits, numbers, letters, words, elements or countries, or for a finished sprint its time in seconds. Under it are the time, from your first key to your last right one; your speed, in your speed unit; and how many corrections you made.
+The results card is the test's card, and its large number says how far you came, in digits, numbers, letters, words, elements, or countries, or for a finished sprint its time in seconds. Under it are the time, from your first key to your last right one; your speed, in your speed unit; and how many corrections you made.
 
 Your best of each run is the farthest, and the faster of two that came as far. A sprint's is its fastest finish. The keyboard's rows keep a best for each layout. Pi from memory and each rule keep a best of their own. Your bests are kept on this device{% if site.accounts.enabled %}, and with an account they sync to your other devices{% endif %}. An endless run is not saved to your history, so it keeps only your best.
 

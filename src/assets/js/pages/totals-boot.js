@@ -7,7 +7,7 @@
    deployed again. Under the title, the quiet ticker's one line
    (release 72), set once with the numbers.
 
-   By period (22 November 2026): Day, Week, Month, Year and All time, or
+   By period (22 November 2026): Day, Week, Month, Year, and All time, or
    two dates, choose the span, and every chart is drawn from the
    service's answer for it (GET /totals?period= or ?from=&to=;
    engine/site-totals.js, summarizeSpan). Each answer is asked once a
@@ -18,7 +18,7 @@ import { themedName } from "../engine/themed-lists.js";
 const root = document.querySelector("[data-totals]");
 const MODES = {
   time: "Timed tests", words: "Word tests", quote: "Quotes", zen: "Zen", adaptive: "Adaptive practice", letters: "Letters",
-  tape: "Timed tests on tape", "tape-zen": "Zen on tape", lesson: "Lessons", drill: "Drills", book: "Books, stories and speeches",
+  tape: "Timed tests on tape", "tape-zen": "Zen on tape", lesson: "Lessons", drill: "Drills", book: "Books, stories, and speeches",
   custom: "Your texts", poem: "Poems", idiom: "Idioms", parable: "Parables", wikipedia: "Wikipedia",
 };
 const fmt = (n) => Math.round(n).toLocaleString("en-US");

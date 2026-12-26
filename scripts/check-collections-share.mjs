@@ -213,7 +213,7 @@ console.log("\n## F. The wiring");
   const page = read("src/collections-shared.njk");
   chk(/permalink: "\/collections\/shared\/"/.test(page) && !/noindex/.test(page) && /noThirdPartyScripts: true/.test(page), "the shared page is /collections/shared/, open to search engines as every page is (the owner, December 16, 2026), and loads no analytics");
   const privacy = read("src/privacy.md");
-  chk(/\*\*A collection\.\*\* A collection you share carries in its address which quotes, poems, idioms and parables it holds, in their order, and a name of two words this site chose, never the name you gave it\./.test(privacy),
+  chk(/\*\*A collection\.\*\* A collection you share carries in its address which quotes, poems, idioms, and parables it holds, in their order, and a name of two words this site chose, never the name you gave it\./.test(privacy),
     "the privacy page says what a shared collection's link carries");
   const pages = read("scripts/lib/calm/pages.mjs");
   chk(/slug: "collection-shared"/.test(pages) && /slug: "open-collect-sheet"/.test(pages), "calm measures the shared page and the sheet");

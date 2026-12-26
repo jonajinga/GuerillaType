@@ -178,9 +178,9 @@ eleventyImport:
       <li><a href="/songs/">Songs</a>: {{ songs.length | num }} songs published in {{ publicDomain.lastYear }} or earlier, opened in the reader.</li>
       <li><a href="/self-talk/">Self-talk</a>: {{ selfTalk.lines.length | num }} encouraging lines from writers published in {{ publicDomain.lastYear }} or earlier, opened in the reader.</li>
       <li><a href="/facts/">Facts</a>: {{ facts.list.length | num }} short facts, each checked against a named source, opened in the reader.</li>
-      <li><a href="/rhymes/">Rhymes</a>: {{ rhymes.length | num }} nursery rhymes, limericks, nonsense verse, counting-out rhymes and riddles printed in {{ publicDomain.lastYear }} or earlier, opened in the reader.</li>
+      <li><a href="/rhymes/">Rhymes</a>: {{ rhymes.length | num }} nursery rhymes, limericks, nonsense verse, counting-out rhymes, and riddles printed in {{ publicDomain.lastYear }} or earlier, opened in the reader.</li>
       <li><a href="/tongue-twisters/">Tongue twisters</a>: {{ twisters.length | num }} tongue twisters printed in {{ publicDomain.lastYear }} or earlier, opened in the reader.</li>
-      <li><a href="/quotes/">Quotes</a>: {{ quotes.length | num }} quotes from books, poems, plays and speeches, opened in the reader, with your own collections.</li>
+      <li><a href="/quotes/">Quotes</a>: {{ quotes.length | num }} quotes from books, poems, plays, and speeches, opened in the reader, with your own collections.</li>
       {%- for n in range(2, (quotes.length / 150) | round(0, "ceil") + 1) %}
       <li><a href="/quotes/page/{{ n }}/">Quotes, page {{ n }}</a></li>
       {%- endfor %}
@@ -188,8 +188,8 @@ eleventyImport:
       <li><a href="/idioms/">Idioms</a>: {{ idioms.length | num }} English idioms with their meanings.</li>
       <li><a href="/parables/">Fables and parables</a>: {{ parables.length | num }} fables and short moral stories, public domain.</li>
       <li><a href="/correspondence/">Correspondence</a>: {{ correspondence.items.length | num }} famous letters, each whole, from editions printed before {{ publicDomain.before }}.</li>
-      <li><a href="/myths/">Myths</a>: {{ myths.items.length | num }} Greek and Roman, Norse and Arthurian myths as Thomas Bulfinch told them.</li>
-      <li><a href="/myths/credits/">Pictures for the myths</a>: the artist, year and source of each picture shown with the myths.</li>
+      <li><a href="/myths/">Myths</a>: {{ myths.items.length | num }} Greek and Roman, Norse, and Arthurian myths as Thomas Bulfinch told them.</li>
+      <li><a href="/myths/credits/">Pictures for the myths</a>: the artist, year, and source of each picture shown with the myths.</li>
       <li><a href="/wikipedia/">Wikipedia</a>: read and type articles from English Wikipedia.</li>
       <li><a href="/library/encyclopedia/">The 1911 encyclopedia</a>: {{ eb1911.total | num }} articles of the encyclopedia of 1911, A to Z, as printed, each typed whole a section at a time or by its opening paragraph.</li>
       <li><a href="/wordlists/">Word lists</a>: every list and every word in it.</li>
@@ -271,7 +271,7 @@ eleventyImport:
       <li><a href="/stats/#runs-and-bests">Runs and bests</a></li>
       <li><a href="/stats/#achievements-grid">Achievements</a>: every unlockable badge.</li>
       <li><a href="/stats/#mode-bests">Personal bests</a>: one for each test setup, each with the runs that raised it, one for each quote, and your zen bests.</li>
-      <li><a href="/stats/#heatmap">Keyboard heatmap</a>: speed, accuracy and mastery by key, and every character as a table.</li>
+      <li><a href="/stats/#heatmap">Keyboard heatmap</a>: speed, accuracy, and mastery by key, and every character as a table.</li>
       <li><a href="/stats/#trend">Speed trend</a>: your last {{ site.trendRuns }} runs, plotted.</li>
       <li><a href="/stats/#contribution">Daily activity</a>: contribution-style grid.</li>
     </ul>
@@ -300,7 +300,7 @@ eleventyImport:
       {% if site.accounts.enabled %}<li><a href="/settings/account/">Account</a></li>{% endif %}
       <li><a href="/settings/while-you-type/#pref-typingFont">Typing fonts</a>: {{ typingFonts.length - 1 }}, {% for g in typingFontGroups %}{{ g.label | lower }}{% if not loop.last %}, {% endif %}{% endfor %}.</li>
       <li><a href="/settings/while-you-type/#own-font">Your font file</a></li>
-      <li><a href="/settings/while-you-type/#text-layout">Text layout</a>: justify, paragraph indent, line height, paragraph spacing and letter spacing.</li>
+      <li><a href="/settings/while-you-type/#text-layout">Text layout</a>: justify, paragraph indent, line height, paragraph spacing, and letter spacing.</li>
       {# Every keyboard layout, from src/_data/layouts.js, with the
          setting that selects it: the only page that names them all. #}
       <li><a href="/settings/keyboard/#set-layout">Keyboard layouts</a>: {{ layouts | length }}, drawn and emulated.
@@ -344,7 +344,7 @@ eleventyImport:
     <h3>Get in touch</h3>
     <ul>
       <li><a href="/contact/">Contact</a>: one form for everything below.</li>
-      <li><a href="/contact/?about=type">Suggest something to type</a>: a quote, poem, idiom, parable, book or drill.</li>
+      <li><a href="/contact/?about=type">Suggest something to type</a>: a quote, poem, idiom, parable, book, or drill.</li>
       <li><a href="/contact/?about=problem">Report a problem</a></li>
       <li><a href="/contact/?about=idea">Suggest an idea</a></li>
       <li><a href="/contact/?about=game">Suggest a game</a></li>

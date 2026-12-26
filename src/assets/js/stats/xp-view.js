@@ -122,7 +122,7 @@ const SKIPPED = {
   flagged: "This run was flagged as unusual, so it counts toward nothing.",
   assisted: "Runs with assists count toward your stats but not your level.",
   modified: "Runs with modifiers count toward your stats but not your level.",
-  script: "Runs in this alphabet count toward your stats but not a level. Levels are kept for the Latin, Cyrillic and Greek alphabets.",
+  script: "Runs in this alphabet count toward your stats but not a level. Levels are kept for the Latin, Cyrillic, and Greek alphabets.",
   short: "A run needs 10 seconds of typing to count toward your level.",
   failed: "A failed run counts toward nothing.",
 };

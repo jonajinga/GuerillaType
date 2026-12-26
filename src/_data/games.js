@@ -42,8 +42,8 @@ export default withPlaceIcons([
       { id: "defuse", pace: true, length: "90", key: "catch-defuse-90", label: "Defuse", line: "One word at a time, with a bar that runs out. Three lives, and less time with every word." },
       /* Classic and Defuse as they were, with no pace and no end, on the
          keys they always had. */
-      { id: "classic-endless", endlessOf: "classic", key: "catch-classic", label: "Classic, endless", line: "Three lives, no pace and no end. It gets faster the longer you last." },
-      { id: "defuse-endless", endlessOf: "defuse", key: "catch-defuse", label: "Defuse, endless", line: "Three lives, no pace and no end. Each word has less time than the last." },
+      { id: "classic-endless", endlessOf: "classic", key: "catch-classic", label: "Classic, endless", line: "Three lives, no pace, and no end. It gets faster the longer you last." },
+      { id: "defuse-endless", endlessOf: "defuse", key: "catch-defuse", label: "Defuse, endless", line: "Three lives, no pace, and no end. Each word has less time than the last." },
     ],
     aliases: { endless: "classic-endless", shooter: "classic", asteroids: "classic", tower: "classic", stroop: "classic", "combo-sprint": "sprint", bomb: "defuse" },
     howto: [
@@ -132,15 +132,15 @@ export default withPlaceIcons([
     why: "It trains the punctuation keys.",
     folds: ["modes"],
     modes: [
-      { id: "mixed", pace: true, length: "90", key: "storm-mixed-90", label: "Mixed", line: "Every kind of fragment: quotes, brackets, citations, prose and code." },
-      { id: "prose", pace: true, length: "90", key: "storm-prose-90", label: "Prose", line: "Quotes, brackets, citations and sentences." },
-      { id: "code", pace: true, length: "90", key: "storm-code-90", label: "Code", line: "Braces, operators and paths, as code writes them." },
-      { id: "numbers", pace: true, key: "storm-numbers", label: "Numbers", line: "Sums, times, prices, fractions and dates, for the top row." },
+      { id: "mixed", pace: true, length: "90", key: "storm-mixed-90", label: "Mixed", line: "Every kind of fragment: quotes, brackets, citations, prose, and code." },
+      { id: "prose", pace: true, length: "90", key: "storm-prose-90", label: "Prose", line: "Quotes, brackets, citations, and sentences." },
+      { id: "code", pace: true, length: "90", key: "storm-code-90", label: "Code", line: "Braces, operators, and paths, as code writes them." },
+      { id: "numbers", pace: true, key: "storm-numbers", label: "Numbers", line: "Sums, times, prices, fractions, and dates, for the top row." },
       /* The storm as it was, with no end, chosen beside 90 seconds: the
          keys, and so the bests and boards, are the ones it always had. */
       { id: "mixed-endless", endlessOf: "mixed", key: "storm", label: "Mixed, endless", line: "Every kind of fragment, with no pace and no end: the storm goes on until it wins." },
-      { id: "prose-endless", endlessOf: "prose", key: "storm-prose", label: "Prose, endless", line: "The endless storm, of quotes, brackets, citations and sentences." },
-      { id: "code-endless", endlessOf: "code", key: "storm-code", label: "Code, endless", line: "The endless storm, of braces, operators and paths." },
+      { id: "prose-endless", endlessOf: "prose", key: "storm-prose", label: "Prose, endless", line: "The endless storm, of quotes, brackets, citations, and sentences." },
+      { id: "code-endless", endlessOf: "code", key: "storm-code", label: "Code, endless", line: "The endless storm, of braces, operators, and paths." },
     ],
     aliases: {},
     howto: [
@@ -199,7 +199,7 @@ export default withPlaceIcons([
       "The line you type is the line the ball flies. A ring shows where it will come down: in the cup at par, and farther from it with each stroke over.",
       "A wrong key is typed in red and struck through, and the right key goes on. Each mistake is one stroke over par. Taking back a right letter costs a stroke, and typing it again another.",
       "A hole scores 3 points at par, 2 at one over (a bogey), 1 at two over, and none for more. Your score is the points of the round, so 27 is a perfect card.",
-      "There is no clock. After the ninth hole a scorecard shows each hole's par, your strokes and the result.",
+      "There is no clock. After the ninth hole a scorecard shows each hole's par, your strokes, and the result.",
       "The daily course changes at midnight UTC. Only the first round you finish on a device each day counts toward your best; play it again for practice.",
       "Curly quotes and apostrophes type with their plain keys.",
     ],
@@ -246,13 +246,13 @@ export default withPlaceIcons([
     why: "It trains you to keep typing while you think, and to see a word from a few of its letters.",
     folds: ["modes"],
     modes: [
-      { id: "classic", key: "ciphers-classic", label: "Classic", line: "Five dispatches, each a little harder than the last. Points for every right key, every letter you decode and your speed." },
+      { id: "classic", key: "ciphers-classic", label: "Classic", line: "Five dispatches, each a little harder than the last. Points for every right key, every letter you decode, and your speed." },
       { id: "sprint", key: "ciphers-sprint", label: "Sprint", line: "60 seconds. Decode as many dispatches as you can." },
       { id: "daily", key: "ciphers-daily", label: "Daily", line: "One dispatch a day, the same for everyone, chosen by the date." },
     ],
     aliases: {},
     howto: [
-      "A dispatch is a short sentence, a proverb or a line of the game's own, in a cipher: each letter stands for another, and the same cipher letter always stands for the same plain letter. Each cipher letter is shown small, under the place its plain letter goes.",
+      "A dispatch is a short sentence, a proverb, or a line of the game's own, in a cipher: each letter stands for another, and the same cipher letter always stands for the same plain letter. Each cipher letter is shown small, under the place its plain letter goes.",
       "Some letters are given at the start. Type the sentence from the start, its letters and spaces; punctuation is passed over. Type the right letter where one is still hidden and it shows in every place that cipher letter stands.",
       "The key under the sentence lists the pairs found so far. Press <kbd>Enter</kbd> to show the hidden letter at the cursor, for no points, and <kbd>?</kbd> to hear the word at the cursor read aloud.",
       "A wrong key costs 5 points and nothing moves. Each right key scores 10 points, and each letter you decode yourself 25 more. In Classic and Daily a dispatch also scores up to 100 points for speed, 2 fewer for each second it takes.",
@@ -375,7 +375,7 @@ export default withPlaceIcons([
     keepsMode: true,
     aliases: {},
     howto: [
-      "The fire has five logs. A creature that reaches it takes one, a boar takes two and the Elder three. With no logs left the fire is out.",
+      "The fire has five logs. A creature that reaches it takes one, a boar takes two, and the Elder three. With no logs left the fire is out.",
       "The first letter you type picks the creature whose word starts with it, and the last letter scatters it. A wrong key is counted and not typed, and it breaks your combo. Press <kbd>Enter</kbd> to let go of a word and pick another.",
       "Moths are quick and carry short words, beetles are steady, and boars are slow. Gnats come in a bunch, each with one letter: type a letter and every gnat that carries it is gone.",
       "Inside the ring of light a creature slows down. The word <code>flare</code>, in the corner, scatters everything in the light. You have one to start with.",

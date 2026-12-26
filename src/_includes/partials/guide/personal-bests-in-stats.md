@@ -8,7 +8,7 @@ Open [Stats](/stats/#mode-bests) and choose **Runs and bests**, under Records. T
 
 ### How the list is grouped
 
-The bests come in groups, and a group shows only when you have a best in it: **Timed tests**, **Word tests**, **Quotes**, **Dialogue** and **Dictionary**. Inside a group they are ordered by length, shortest first. Under **Quotes**, **By quote** lists the best for each quote you have typed, named by its first words and its author. A quote taken off the site keeps its place and says "No longer on the site".
+The bests come in groups, and a group shows only when you have a best in it: **Timed tests**, **Word tests**, **Quotes**, **Dialogue**, and **Dictionary**. Inside a group they are ordered by length, shortest first. Under **Quotes**, **By quote** lists the best for each quote you have typed, named by its first words and its author. A quote taken off the site keeps its place and says "No longer on the site".
 
 ### What a best's card shows
 

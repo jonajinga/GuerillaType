@@ -1,6 +1,6 @@
 <h2 id="fingers-in-stats">Fingers</h2>
 
-**Fingers** gives each finger's error rate, average key time and number of presses, so you can see which finger needs work.
+**Fingers** gives each finger's error rate, average key time, and number of presses, so you can see which finger needs work.
 
 ### Where the finger chart is
 
@@ -8,7 +8,7 @@ Open [Stats](/stats/) and choose **Keys and fingers**. **Fingers** is below **Sl
 
 ### What the bars show
 
-A bar's length is the finger's error rate, and its number says the error rate, the average key time and the presses, such as "1.2%, 160 ms, 120". The darker a bar, the slower that finger's average press. A screen reader reads the same from a table.
+A bar's length is the finger's error rate, and its number says the error rate, the average key time, and the presses, such as "1.2%, 160 ms, 120". The darker a bar, the slower that finger's average press. A screen reader reads the same from a table.
 
 Above the chart one sentence names your weakest finger, such as "Left ring is your weakest finger, with a 2.1% error rate over all 120 of its samples." It needs 50 samples on a finger. If every such finger is under a 1% error rate, it says so.
 

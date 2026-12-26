@@ -24,7 +24,7 @@
         the line under its title and the words said; the list's pop-up
         with counts; the filter; a row's folder line; rename; delete (its
         texts stay); the chosen folder kept for the tab only.
-     H. A phone (390 px): Search, the order and Add on one line, the
+     H. A phone (390 px): Search, the order, and Add on one line, the
         folder inside the order's menu as a second group, every control 44
         px, nothing cut off and nothing sideways, at 390 and 1440.
      I. Export all carries the folders and each text's folder; reading the
@@ -520,7 +520,7 @@ console.log("\n## H. A phone");
   await p.waitForSelector(".saved-item");
   const top = (sel) => p.evaluate((s) => Math.round(document.querySelector(s).getBoundingClientRect().top), sel);
   const t = [await top("#texts-find"), await top(ORDER_BTN), await top("#texts-add")];
-  chk(Math.max(...t) - Math.min(...t) <= 2, "H. Search, the order and Add are on one line", t.join());
+  chk(Math.max(...t) - Math.min(...t) <= 2, "H. Search, the order, and Add are on one line", t.join());
   chk(!(await shown(p, ".texts-pop--folder")), "H. the folder is not on the line");
   chk((await heights(p, ["#texts-search", ORDER_BTN, "#texts-add"])).every((h) => h >= 44), "H. each is at least 44 px tall", (await heights(p, ["#texts-search", ORDER_BTN, "#texts-add"])).join());
   chk((await sideways(p)) <= 0, "H. nothing runs sideways at 390 px", String(await sideways(p)));

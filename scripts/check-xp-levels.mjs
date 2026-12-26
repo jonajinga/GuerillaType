@@ -436,7 +436,7 @@ console.log("\n## 4. Colemak with Russian runs in between");
   const arabic = { ...run(r, { layout: "colemak", wpm: 40 }), skillPresses: [..."مرحبا بالعالم هذا نص ".repeat(4)].map((ch, j, a) => ({ prev: j ? a[j - 1] : null, ch, ok: true, ms: 200 })) };
   const before = JSON.stringify(profiles.getActive().skill.tracks);
   const ar = atClock(() => recordSession(arabic, null)).meta.xp;
-  chk(ar.skipped === "script" && JSON.stringify(profiles.getActive().skill.tracks) === before && /Levels are kept for the Latin, Cyrillic and Greek alphabets/.test(xpResultHtml(ar)), "H. a run in an alphabet with no level feeds nothing, and the card says why", xpResultHtml(ar));
+  chk(ar.skipped === "script" && JSON.stringify(profiles.getActive().skill.tracks) === before && /Levels are kept for the Latin, Cyrillic, and Greek alphabets/.test(xpResultHtml(ar)), "H. a run in an alphabet with no level feeds nothing, and the card says why", xpResultHtml(ar));
   kept.colemak = JSON.parse(JSON.stringify(profiles.getActive()));
 }
 

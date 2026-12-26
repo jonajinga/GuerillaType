@@ -16,10 +16,10 @@ A letter keeps its own spelling and punctuation, its dashes and curly quotes too
 
 ### What you see while you type
 
-Over the text is the person the letter was written to. Under it are the writer, the date and the edition. The results card names the edition and links to it.
+Over the text is the person the letter was written to. Under it are the writer, the date, and the edition. The results card names the edition and links to it.
 
 ### The bar for a letter
 
-Correspondence is a long text, as a poem is. Its test bar has no Mode button, but it has a way back to the list, Options, Pin, **Restart paragraph**, **Skip sentence**, **Skip paragraph**, **Read** and Restart. Read works on the practice page as it does for a poem. **Next letter** on the results card brings another.
+Correspondence is a long text, as a poem is. Its test bar has no Mode button, but it has a way back to the list, Options, Pin, **Restart paragraph**, **Skip sentence**, **Skip paragraph**, **Read**, and Restart. Read works on the practice page as it does for a poem. **Next letter** on the results card brings another.
 
 A letter run is practice: saved, counted toward your stats, measured speed, and streak, and kept as its own mode in your history. Correspondence keeps a best of its own for each set of rules: your fastest run typed to its end. See [Personal bests](/guide/personal-bests/) for how test bests are kept, apart from it.

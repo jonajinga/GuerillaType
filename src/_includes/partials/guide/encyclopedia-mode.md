@@ -8,7 +8,7 @@ Press **Mode** in the typing test's bar and choose **Encyclopedia** under Words 
 
 ### What happens when the text loads
 
-The address changes to that article's own opening paragraph. So Restart, a reload and a link you share all type the same article, not a new draw.
+The address changes to that article's own opening paragraph. So Restart, a reload, and a link you share all type the same article, not a new draw.
 
 ### Where to find a particular article
 

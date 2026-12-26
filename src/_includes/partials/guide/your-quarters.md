@@ -18,7 +18,7 @@ A step is never lost. A missed day takes nothing away, and the coins for a step 
 
 ### What stands in the room
 
-The room has {{ quartersGuide.places }} places: {{ quartersGuide.placeNames }}. Outside there are {{ quartersGuide.outside }} more: the {{ quartersGuide.outsideNames }}. The Tent opens the desk, floor, lighting, pet's bed and flooring. The Hut adds the trophy shelf, library shelf, wall, wallpaper, art and window. The Bungalow adds the keyboard on the desk.
+The room has {{ quartersGuide.places }} places: {{ quartersGuide.placeNames }}. Outside there are {{ quartersGuide.outside }} more: the {{ quartersGuide.outsideNames }}. The Tent opens the desk, floor, lighting, pet's bed, and flooring. The Hut adds the trophy shelf, library shelf, wall, wallpaper, art, and window. The Bungalow adds the keyboard on the desk.
 
 Each place holds one thing you own, apart from Art, which has [a page of its own](/guide/quarters-art/). Things for sale cost {{ quartersGuide.prices.standard }}, {{ quartersGuide.prices.rare }} or {{ quartersGuide.prices.unique }} coins, by grade, in the [Shop](/guide/supply-depot/). What you buy goes to [your items](/guide/your-cache/), and from there you place it. [Arranging a room](/guide/arranging-a-room/) says how.
 

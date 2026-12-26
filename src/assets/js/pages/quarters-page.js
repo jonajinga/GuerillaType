@@ -101,8 +101,8 @@ const artKind = (id) => KIND_ART.find((k) => k.id === id) || KIND_ART[0];
 const stepName = (kind, n) => (kind.steps && kind.steps[n - 1]) || STEPS[n - 1].name;
 const FIELD_LINES = {
   1: "A canvas tent with a crate for a desk.",
-  2: "A hut with a window, a shelf of trophies and a shelf of books.",
-  3: "A bungalow with a desk, a rug and a low bookcase.",
+  2: "A hut with a window, a shelf of trophies, and a shelf of books.",
+  3: "A bungalow with a desk, a rug, and a low bookcase.",
   4: "A lodge with a bookcase and room on the wall.",
   5: "Field headquarters, the whole bookcase and eight trophies.",
 };

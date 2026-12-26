@@ -1,4 +1,4 @@
-<h2 id="tags-pins-and-favorites">Tags, pins and favorites</h2>
+<h2 id="tags-pins-and-favorites">Tags, pins, and favorites</h2>
 
 A tag says how a run went, a pin keeps something you start so you can start it again with one press, a preset saves all your settings, and a favorite keeps a text you like, with its rating.
 
@@ -8,7 +8,7 @@ On a results card, open **Details**, and under **Run log** press **Add a tag**. 
 
 Once you have used tags, the three you use most stand as buttons, each with the number of your kept runs that carry it, and **More tags** opens the list. Under a tag that other runs carry too, a button opens those runs in Stats, beside your usual speed in the same test with that tag once 3 runs of it have one.
 
- Tags are words such as warm-up, focused, tired or new keyboard, for the things that explain a slow day or a fast one. A run can carry up to 8. In your stats you can filter your history by a tag.
+ Tags are words such as warm-up, focused, tired, or new keyboard, for the things that explain a slow day or a fast one. A run can carry up to 8. In your stats you can filter your history by a tag.
 
 **Result tags**, in [Settings, After a run](/settings/after-a-run/), chooses which tags are offered, up to 16 of them.
 
@@ -48,6 +48,6 @@ The lettered presets of before are pins now; see [Pinned and recent setups](/gui
 
 ### Favorites and ratings
 
-A quote's results card, the reader's More, and the More on a poem's, an idiom's or a parable's page have a heart. Press it to add the text to your favorites. The stars rate the text from 1 to 5; press the same star again to clear it. A poem, an idiom or a parable keeps a heart in its list too. A word list has a heart behind its information button, and your favorites lead [Find a list](/guide/word-lists/).
+A quote's results card, the reader's More, and the More on a poem's, an idiom's, or a parable's page have a heart. Press it to add the text to your favorites. The stars rate the text from 1 to 5; press the same star again to clear it. A poem, an idiom, or a parable keeps a heart in its list too. A word list has a heart behind its information button, and your favorites lead [Find a list](/guide/word-lists/).
 
 The quotes page's **Favorites** filter and **Type my favorites** hold quotes only. See [Quote test](/guide/quote-test/).

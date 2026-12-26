@@ -7,9 +7,9 @@ Mental math shows a problem, such as 17 × 6, and you type its answer, `102`, th
 [Mental math](/practice/?mode=math) is a row of Numbers on the [More modes page](/modes/). Choose in the test bar and under Options:
 
 - **Operations**, in the test bar: addition, subtraction, multiplication, division, squares, square roots, and percentages. Choose one or more; with more than one, each problem is drawn from one of them at random. With none chosen, the run does not start, and a line says to choose one.
-- **Size of the numbers**, under Options: one, two or three digits. Addition and subtraction take two numbers of that size. Multiplication takes a number of that size and one with a digit fewer, never less than one digit. Division is a multiplication turned around, so every answer is a whole number. A square is of a number of that size, and a square root's answer is one. A percentage is of a round number, up to 100 at one digit, 1,000 at two, and 10,000 at three, and its answer is always whole.
-- **Numbers below zero**, under Options: without them, subtraction puts the larger number first. With them, a number in addition, subtraction, multiplication or division may be below zero, and so may an answer.
-- **Length**: 30, 60 or 120 seconds in the test bar, or 10, 20 or 50 problems under Options, which take the place of the seconds.
+- **Size of the numbers**, under Options: one, two, or three digits. Addition and subtraction take two numbers of that size. Multiplication takes a number of that size and one with a digit fewer, never less than one digit. Division is a multiplication turned around, so every answer is a whole number. A square is of a number of that size, and a square root's answer is one. A percentage is of a round number, up to 100 at one digit, 1,000 at two, and 10,000 at three, and its answer is always whole.
+- **Numbers below zero**, under Options: without them, subtraction puts the larger number first. With them, a number in addition, subtraction, multiplication, or division may be below zero, and so may an answer.
+- **Length**: 30, 60, or 120 seconds in the test bar, or 10, 20, or 50 problems under Options, which take the place of the seconds.
 
 The test starts with addition and subtraction of two-digit numbers, with no numbers below zero, for 60 seconds, and then keeps the choices of your last run. On a phone, all of them are in the test's sheet.
 

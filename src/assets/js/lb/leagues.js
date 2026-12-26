@@ -31,7 +31,7 @@ export function movedText(moved) {
 export function introText(up, down) {
   return `Each Monday I place you on a board of about ${SIZE} typists near your rating. When the week ends, the top ${up} move up a league and the bottom ${down} move down.`;
 }
-export const NOTE = "Others on your board see only your rank, your codename and your best score of the week. Nothing can be sent to you from a board. You can leave in one step.";
+export const NOTE = "Others on your board see only your rank, your codename, and your best score of the week. Nothing can be sent to you from a board. You can leave in one step.";
 export const SIGNED_OUT = "This needs an account.";
 export const NO_BOARD = "You have no board this week. Each Monday I place everyone who posted a ranked run the week before and has not left the leagues.";
 export const UNLISTED = "You are listed once you post a rated run this week.";

@@ -45,7 +45,7 @@ eleventyImport:
 {% set cfg = { key: "changelog", one: "change", many: "changes", search: "Search What's new", placeholder: "Search changes", page: 9, searchId: "changelog-search", countId: "changelog-count", total: entries.length,
   filters: [
     { key: "label", label: "Label", all: "Every label", options: labelOpts },
-    { key: "kind", label: "New, better or fixed", all: "New, better and fixed", options: kindOpts }
+    { key: "kind", label: "New, better, or fixed", all: "New, better, and fixed", options: kindOpts }
   ],
   sorts: [["", "Newest first", 1], ["oldest", "Oldest first", 1]] } %}
 {{ lc.bar(cfg) }}

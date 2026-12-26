@@ -1,6 +1,6 @@
 ## Characters and faces
 
-Your picture is built from four choices: a character, a cut, a face and a bandana. The Character, Face and Bandana tabs on [Your picture](/you/picture/) hold them. This page lists what each tab offers.
+Your picture is built from four choices: a character, a cut, a face, and a bandana. The Character, Face, and Bandana tabs on [Your picture](/you/picture/) hold them. This page lists what each tab offers.
 
 ### The characters
 

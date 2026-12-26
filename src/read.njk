@@ -1,7 +1,7 @@
 ---
 layout: layouts/base.njk
 title: "Reader"
-description: "Read a quote, idiom, poem, parable, myth, recipe, letter, song, rhyme, tongue twister, self-talk line, fact or book from the library as plain prose, and type it from any paragraph."
+description: "Read a quote, idiom, poem, parable, myth, recipe, letter, song, rhyme, tongue twister, self-talk line, fact, or book from the library as plain prose, and type it from any paragraph."
 permalink: /read/
 pageSlug: read
 hideBreadcrumbs: true
@@ -12,8 +12,8 @@ headScript: "partials/read/early.njk"
    with its kind and id in the address (/read/?poem=<id>,
    /read/?book=<slug>&ch=2, with &p=5&view=paragraph for one paragraph
    alone), a Wikipedia article by its language and page id
-   (/read/?wiki=en:736), and a song, a rhyme or a tongue twister by its id
-   (/read/?song=<id>, ?rhyme=<id>, ?twister=<id>), a myth, a recipe or a letter by its id (/read/?myth=<id>, ?recipe=<id>, ?correspondence=<id>), and an article of the
+   (/read/?wiki=en:736), and a song, a rhyme, or a tongue twister by its id
+   (/read/?song=<id>, ?rhyme=<id>, ?twister=<id>), a myth, a recipe, or a letter by its id (/read/?myth=<id>, ?recipe=<id>, ?correspondence=<id>), and an article of the
    1911 encyclopedia by its id (/read/?eb=<id>), which have no page of
    their own. In the sitemap and open to search engines, as every page is
    (the owner, December 16, 2026: "I want all pages indexed and on the
@@ -44,7 +44,7 @@ headScript: "partials/read/early.njk"
         if (/^[a-z0-9-]{1,80}$/.test(q.get("fact") || "")) { a.href = "/facts/"; l.textContent = "Back to facts"; return; }
         if (/^[a-z0-9-]{1,80}$/.test(q.get("rhyme") || "")) { a.href = "/rhymes/"; l.textContent = "Back to rhymes"; return; }
         if (/^[a-z0-9-]{1,80}$/.test(q.get("twister") || "")) { a.href = "/tongue-twisters/"; l.textContent = "Back to tongue twisters"; return; }
-        /* A myth, a recipe or a letter: their own pages are the lists. */
+        /* A myth, a recipe, or a letter: their own pages are the lists. */
         var pd = { myth: ["myths", "myths"], recipe: ["recipes", "recipes"], correspondence: ["correspondence", "correspondence"] };
         for (var j in pd) if (/^[a-z0-9-]{1,90}$/.test(q.get(j) || "")) { a.href = "/" + pd[j][0] + "/"; l.textContent = "Back to " + pd[j][1]; return; }
         var slug = q.get("book");

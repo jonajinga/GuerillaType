@@ -8,7 +8,7 @@ Open [Settings, After a run](/settings/after-a-run/#pref-dailyGoal) and choose *
 
 ### What the goal line says
 
-With a goal set, a quiet line under the test, on the results card and on Stats says how far today has come, such as "Daily goal: 6 of 10 minutes today." When the goal is met, it says so, such as "Daily goal met: 12 minutes today." On Stats, a thin bar shows the share done.
+With a goal set, a quiet line under the test, on the results card, and on Stats says how far today has come, such as "Daily goal: 6 of 10 minutes today." When the goal is met, it says so, such as "Daily goal met: 12 minutes today." On Stats, a thin bar shows the share done.
 
 ### What counts toward it
 

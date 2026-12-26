@@ -4,7 +4,7 @@ The Training report shows how many letters of [Letter practice](/guide/letter-pr
 
 ### Where Training is
 
-Open [Stats](/stats/#training-report) and choose **Training**, under Speed and progress. The row appears once you have had a Training lesson. The time range opens on **30 days**; **7 days**, **12 months** and **All time** change it.
+Open [Stats](/stats/#training-report) and choose **Training**, under Speed and progress. The row appears once you have had a Training lesson. The time range opens on **30 days**; **7 days**, **12 months**, and **All time** change it.
 
 ### The line at the top
 

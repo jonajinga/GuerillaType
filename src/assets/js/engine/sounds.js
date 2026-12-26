@@ -661,7 +661,7 @@ function playRecorded(row) {
      tactile  a soft bump partway down, and the bottom a moment after;
      clicky   a bright click as it passes the click point, then the bottom.
 
-   The space bar, Enter, Shift and Backspace are bigger keys: lower, with a
+   The space bar, Enter, Shift, and Backspace are bigger keys: lower, with a
    faint rattle of the stabilizer. Every key is pitched a little differently
    (the same key always the same, a hair of chance on top), so a line of text
    never sounds like one recording. The case colors all of it: wood warm and

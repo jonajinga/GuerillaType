@@ -10,7 +10,7 @@ The fastest ways to begin are to open the lessons, to type the test on the home 
 
 ### Where your progress is kept
 
-{% if site.accounts.enabled %}You do not need an account to use anything on the site. Without one, your runs, settings and progress are kept in this browser, on this device. Signing in is optional and locks nothing; it keeps your runs on every device you sign in on and puts your runs on the leaderboards.{% else %}The site has no sign-up. Your runs, settings and progress are kept in this browser, on this device.{% endif %}
+{% if site.accounts.enabled %}You do not need an account to use anything on the site. Without one, your runs, settings, and progress are kept in this browser, on this device. Signing in is optional and locks nothing; it keeps your runs on every device you sign in on and puts your runs on the leaderboards.{% else %}The site has no sign-up. Your runs, settings, and progress are kept in this browser, on this device.{% endif %}
 
 Clearing the browser's site data clears them too. Make a copy first with **Backup and transfer**, in [Settings under Profile and data](/settings/profile-and-data/).
 

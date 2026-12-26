@@ -1,6 +1,6 @@
 ## Your public page
 
-Your public page is the one address where anyone can see what you chose to show: your level, your streak, your best runs and more. It starts on when you sign in, and you can turn it off.
+Your public page is the one address where anyone can see what you chose to show: your level, your streak, your best runs, and more. It starts on when you sign in, and you can turn it off.
 
 ### Turn it on or off
 
@@ -18,7 +18,7 @@ Open your own page while you are signed in and a bar at the top leads to **Edit 
 
 ### What you will find on it
 
-The head holds your picture, your rank, your level and your ribbons, then your rating, your best speed and your streak. Under it come your standing, honors, what you wear, your keyboard, your activity, your reading and your favorites. A part with nothing in it is left out. **All standing** opens every best run, what makes your rating, your endurance, and your places on the leaderboards.
+The head holds your picture, your rank, your level, and your ribbons, then your rating, your best speed, and your streak. Under it come your standing, honors, what you wear, your keyboard, your activity, your reading, and your favorites. A part with nothing in it is left out. **All standing** opens every best run, what makes your rating, your endurance, and your places on the leaderboards.
 
 ### Which profile it shows
 
@@ -42,4 +42,4 @@ On someone else's page, the button with three dots opens **Block** and **Report*
 
 ### Never on it
 
-Never your email, your profile's name or anything you typed. What each part shows, and the switch for each, is in [What others can see](/guide/what-others-can-see/).
+Never your email, your profile's name, or anything you typed. What each part shows, and the switch for each, is in [What others can see](/guide/what-others-can-see/).

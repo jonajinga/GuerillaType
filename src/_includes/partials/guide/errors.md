@@ -29,7 +29,7 @@ Only runs that kept their wrong keys count. A run typed before this report began
 
 ### Early and late in a run
 
-**Early and late in a run** compares your errors per 1,000 keys in the first half of each run's time with the second half. It says whether you make more, fewer or about the same errors in the second half. **Speed, second half** compares the keys you typed in each half, which take equal time, so it is the change in your raw speed as a run goes on: "5% slower" means you tire, "3% faster" that you warm up.
+**Early and late in a run** compares your errors per 1,000 keys in the first half of each run's time with the second half. It says whether you make more, fewer, or about the same errors in the second half. **Speed, second half** compares the keys you typed in each half, which take equal time, so it is the change in your raw speed as a run goes on: "5% slower" means you tire, "3% faster" that you warm up.
 
 The errors need 200 keys in each half, over the time chosen. **Speed, second half** also needs 5 runs.
 

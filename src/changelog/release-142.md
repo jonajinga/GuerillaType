@@ -9,5 +9,5 @@ labels: [profiles, sharing]
 - New: The orangutans keep their orange hair in the light and the dark theme, as a bandana keeps its color. A colored bandana gets a dark edge on it, so it still stands out.
 - Better: A run you share carries the character you chose, and its card draws it.
 {% if site.accounts.enabled -%}
-- Better: Your friends, your public page and the leaderboards show the character you chose, with your rank's patch where it always sits.
+- Better: Your friends, your public page, and the leaderboards show the character you chose, with your rank's patch where it always sits.
 {% endif -%}

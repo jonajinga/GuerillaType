@@ -1,7 +1,7 @@
 /* /authors/ (src/authors.njk; lib/authors.js). The list of every author
    runs on the list controls every list page shares; with ?a=<slug> the
    page is one author's page instead: their life and the note on them,
-   their books as covers, their short stories, poems and speeches, each
+   their books as covers, their short stories, poems, and speeches, each
    linked to its page, and their quotes and the rest, each linked to its
    list chosen by them. The page comes from
    /data/authors/<n>.json (src/authors-shards.njk), a sixteenth of the

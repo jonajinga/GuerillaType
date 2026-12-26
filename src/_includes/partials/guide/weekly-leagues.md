@@ -4,7 +4,7 @@
 
 ### The five leagues
 
-There are five leagues: Lowland, Foothill, Ridge, Highland and Summit. Everyone starts in Lowland.
+There are five leagues: Lowland, Foothill, Ridge, Highland, and Summit. Everyone starts in Lowland.
 
 ### How you are placed
 
@@ -20,4 +20,4 @@ When the week ends, the top 5 on a board move up a league and the bottom 5 move 
 
 ### What a league board shows
 
-The board lists, by codename, the typists on it who posted a rated run this week, with their best score of the week, in three groups: Moves up, Stays and Moves down. Nothing else about anyone is shown, and nothing can be sent to anyone from a board. The people you blocked are hidden for you. After a move, one line at the top of the page says which league you came from.
+The board lists, by codename, the typists on it who posted a rated run this week, with their best score of the week, in three groups: Moves up, Stays, and Moves down. Nothing else about anyone is shown, and nothing can be sent to anyone from a board. The people you blocked are hidden for you. After a move, one line at the top of the page says which league you came from.

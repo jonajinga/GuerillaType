@@ -14,7 +14,7 @@
         three groups with no control (49.1 A); the /roadmap redirects are
         gone from src/_redirects and menu-coverage no longer counts
         /roadmap/ as removed; the footer does not link it (49.2 A), and
-        What's new, the board and the guide do.
+        What's new, the board, and the guide do.
    On the built site (_site), in either build:
      C. /roadmap/ is public (in the sitemap, not noindex), with Planned,
         Building and Live lately in that order; every row opens a post the
@@ -111,7 +111,7 @@ chk(!/"\/roadmap\/"/.test((/const REMOVED = \[[\s\S]*?\];/.exec(src("scripts/che
 const nav = (await mod("src/_data/navigation.js")).default;
 chk(!nav.footer.some((i) => i.href === "/roadmap/"), "the footer does not link the roadmap (49.2 A)", nav.footer.map((i) => i.href).join(" "));
 chk(/href="\/roadmap\/">Roadmap</.test(src("src/changelog.njk")) && /href="\/roadmap\/"/.test(src("src/board.njk")) && /\]\(\/roadmap\/\)/.test(src("src/_includes/partials/guide/contact-and-suggestions.md")),
-  "What's new, the board and the guide link the roadmap (49.2 A)");
+  "What's new, the board, and the guide link the roadmap (49.2 A)");
 chk(existsSync(join(ROOT, "src/changelog/release-49.md")), "49 has its entry for What's new");
 
 if (!existsSync(join(SITE, "roadmap", "index.html"))) {
@@ -146,7 +146,7 @@ chk(copy ? state === "" : state === "No posts to show.", "the line above the gro
 const builtRedirects = read("_redirects") || "";
 chk(!/^\/roadmap\b/m.test(builtRedirects), "the built _redirects sends /roadmap nowhere");
 const linksRoadmap = (html) => /<a\b[^>]*href="?\/roadmap\/"?[\s>]/.test(html || "");
-chk(linksRoadmap(read("changelog/index.html")) && linksRoadmap(board) && linksRoadmap(read(GUIDE_ALL_FILE)), "What's new, the board and the guide link /roadmap/");
+chk(linksRoadmap(read("changelog/index.html")) && linksRoadmap(board) && linksRoadmap(read(GUIDE_ALL_FILE)), "What's new, the board, and the guide link /roadmap/");
 const footer = (/<footer\b[\s\S]*?<\/footer>/.exec(read(GUIDE_ALL_FILE) || "") || [""])[0];
 chk(!!footer && !linksRoadmap(footer), "the footer does not (49.2 A)");
 /* Battle Plans since 22 November 2026 (the owner's rename): the page's

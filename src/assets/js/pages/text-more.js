@@ -260,7 +260,7 @@ export async function exportOne(id, format) {
    person's texts are kept in their own account, which is not sending. */
 export const SEND_TITLE = "Send this text as a file";
 export const SEND_LINES = [
-  "This saves a file with the text: its title, its words and its chapters. Your place, your numbers, your notes and your folder are not in it.",
+  "This saves a file with the text: its title, its words, and its chapters. Your place, your numbers, your notes, and your folder are not in it.",
   "Pass the file on yourself, any way you like. Sending does not go through the site, which keeps no copy for anyone else and has no link to a text. Anyone with the file can read it.",
   "Send only a text you may share.",
 ];

@@ -26,7 +26,7 @@
    each task has come, is counted from what the profile already holds:
      profile.daily     each day's runs, time and characters, the
                        games' rounds, time and characters, and the
-                       ranked runs, duels and races (`ranked`, since
+                       ranked runs, duels, and races (`ranked`, since
                        release 206)
                        (engine/session-recorder.js, games/shell.js);
      profile.sessions  the runs themselves (mode, speed, accuracy, when),
@@ -50,9 +50,9 @@
    1,000 an annual and 100 a campaign) without changing anything here.
 
    Repeatable play (release 206; the owner's decision of November 29,
-   2026, plans/coins.md, C1): games, ranked runs, duels and races pay
+   2026, plans/coins.md, C1): games, ranked runs, duels, and races pay
    only through missions, at the mission's usual reward, never per play.
-   Games were in the pools from the start. Ranked runs, duels and races
+   Games were in the pools from the start. Ranked runs, duels, and races
    join the weekly and monthly pools from the week of November 30, 2026
    and from December 2026 (ERAS, below), so every period before keeps
    the mission it had. They are one task, since a profile records them
@@ -67,7 +67,7 @@
 
    Release 223 (plans/missions.md, M1): the pools reach the whole
    library, from the dictionary to the games one by one, in step for the
-   day, the week, the month and the year (ERAS: every period before
+   day, the week, the month, and the year (ERAS: every period before
    keeps the mission it had). Three tasks are measured against your own
    record: your weak keys' practice (`weak`), last week's accuracy
    (`lastacc`) and a new personal best (`pb`). With no record yet, the
@@ -210,7 +210,7 @@ export const daysFrom = (from, to) => daysIn(from, to).slice();
      kinds     different kinds of practice (each mode, and the games)
      dailies   days whose daily mission is done
      campaigns campaigns completed (weeks whose Sunday is in the period)
-     ranked    ranked runs, duels and races (accounts only: each names its
+     ranked    ranked runs, duels, and races (accounts only: each names its
                equal, `instead`, for everyone else)
    From release 223 (M1):
      dict      dictations (pages/dictation-run.js: the run's `dict`)

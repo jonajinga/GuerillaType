@@ -40,7 +40,7 @@ export function problems(list) {
   const ids = new Set();
   for (const v of list) {
     const name = (v && typeof v.id === "string" && v.id) || "a vote";
-    if (!v || !ID_RE.test(v.id || "")) out.push(`${name}: its id is not lower-case letters, digits and hyphens.`);
+    if (!v || !ID_RE.test(v.id || "")) out.push(`${name}: its id is not lower-case letters, digits, and hyphens.`);
     else if (ids.has(v.id)) out.push(`${name}: its id is used twice.`);
     else ids.add(v.id);
     if (!v || typeof v.question !== "string" || !v.question.trim() || v.question.length > QUESTION_MAX) out.push(`${name}: the question is empty or longer than ${QUESTION_MAX} characters.`);
@@ -48,7 +48,7 @@ export function problems(list) {
     if (answers.length < MIN_ANSWERS || answers.length > MAX_ANSWERS) out.push(`${name}: it needs ${MIN_ANSWERS} to ${MAX_ANSWERS} answers.`);
     const aIds = new Set();
     for (const a of answers) {
-      if (!a || !ID_RE.test(a.id || "") || aIds.has(a.id)) out.push(`${name}: an answer's id is missing, malformed or used twice.`);
+      if (!a || !ID_RE.test(a.id || "") || aIds.has(a.id)) out.push(`${name}: an answer's id is missing, malformed, or used twice.`);
       else aIds.add(a.id);
       if (!a || typeof a.label !== "string" || !a.label.trim() || a.label.length > LABEL_MAX) out.push(`${name}: an answer is empty or longer than ${LABEL_MAX} characters.`);
     }

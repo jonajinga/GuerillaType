@@ -1,6 +1,6 @@
 ## Background sounds
 
-**Background sound** plays a steady sound under your typing and reading: noise, rain, a fan or waves made in your browser, recordings of real places, or music. It never starts by itself: press **Play**.
+**Background sound** plays a steady sound under your typing and reading: noise, rain, a fan, or waves made in your browser, recordings of real places, or music. It never starts by itself: press **Play**.
 
 ### What you can choose
 
@@ -39,7 +39,7 @@ Press **Play** in Settings, or in the **Sound** window of your picture's menu. T
 
 ### From page to page
 
-The sound goes on from where it was when you follow a link. Chrome and Edge let it go on by itself. Firefox and Safari wait for your first key, click or tap on each new page, as any browser may after an address you typed. Then it goes on from the same spot.
+The sound goes on from where it was when you follow a link. Chrome and Edge let it go on by itself. Firefox and Safari wait for your first key, click, or tap on each new page, as any browser may after an address you typed. Then it goes on from the same spot.
 
 On a page with no sound button of its own, a small one sits in the bottom left corner while the sound plays, so you can pause it anywhere. In [Zen reading](/guide/reading/) the button sits in the top left corner. Paused, it stays paused from page to page.
 

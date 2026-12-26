@@ -1,6 +1,6 @@
 <h2 id="totals-in-stats">Totals</h2>
 
-Totals counts what you have done in all: your runs, your best speed, your accuracy and your days of practice, then how many characters and hours you have typed in all, and how many runs you started, finished, and restarted. The figures are for the profile you are on.
+Totals counts what you have done in all: your runs, your best speed, your accuracy, and your days of practice, then how many characters and hours you have typed in all, and how many runs you started, finished, and restarted. The figures are for the profile you are on.
 
 ### Where to find Totals
 
@@ -31,7 +31,7 @@ Runs started is never fewer than runs finished, since a finished run was started
 
 ### What is left out
 
-A run flagged as faster than a person types, over {{ site.flagWpm }} wpm, adds nothing to Runs, Characters typed, Time typed or Days practiced. It stays in [History](/guide/run-history/), marked.
+A run flagged as faster than a person types, over {{ site.flagWpm }} wpm, adds nothing to Runs, Characters typed, Time typed, or Days practiced. It stays in [History](/guide/run-history/), marked.
 
 ### Reading your totals
 

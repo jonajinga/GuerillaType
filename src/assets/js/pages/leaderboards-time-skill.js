@@ -5,7 +5,7 @@
    head, Filters and pinned row, with a table of its own.
 
    - Time typed: the time typed in runs the server replayed (ranked
-     runs, duels and group races), in the window chosen in Filters:
+     runs, duels, and group races), in the window chosen in Filters:
      Today, This week (where it opens), This month or This year, each as
      it runs now, with "Resets in" by the service's clock.
    - Skill: measured speed from replayed ranked runs, in the language and the
@@ -250,7 +250,7 @@ function render(data) {
     : "Nobody is on this board yet.";
   paintMe(data, entries);
   el.note.textContent = kind === "time"
-    ? "Time typed counts ranked runs, duels and camp races the server replayed, at 95% accuracy or better, with a gap between keys counting one second at most. A run that overlaps one already counted counts nothing."
+    ? "Time typed counts ranked runs, duels, and camp races the server replayed, at 95% accuracy or better, with a gap between keys counting one second at most. A run that overlaps one already counted counts nothing."
     : `Skill ranks measured speed, worked out by the server from each person's last ranked runs of 30 seconds or more on timed and word tests in ${langName()}, on the layout chosen in Settings, so it can differ from the measured speed on your Stats.`;
   el.note.hidden = false;
   paintPlay();
@@ -288,7 +288,7 @@ function paintMe(data, entries) {
 function whyLine(data) {
   if (kind === "time") {
     if (data.why === "no_entry") return "You are not on this board yet. Your time counts from your first run on a board.";
-    return `You are not on this board yet. Ranked runs, duels and camp races you type ${span === "day" ? "today" : `this ${span}`} count here.`;
+    return `You are not on this board yet. Ranked runs, duels, and camp races you type ${span === "day" ? "today" : `this ${span}`} count here.`;
   }
   const have = data.mine || { runs: 0, keys: 0 };
   const runs = Math.min(SKILL_MIN_RUNS, Number(have.runs) || 0);

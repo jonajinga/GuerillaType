@@ -77,7 +77,7 @@ console.log("\n## A. Every text has its source and its credit");
   const noRef = M.items.filter((x) => !(x.title && x.story && trad.has(x.tradition) && /^The Age of (Fable|Chivalry)/.test(x.chapter) && /^Project Gutenberg ebook 4928, line \d+$/.test(x.ref) && x.story === x.title && x.part == null && x.parts == null && !/, part \d+ of \d+$/.test(x.title)));
   chk(M.items.length > 0 && noRef.length === 0, `each of the ${M.items.length} myths names its telling, its tradition, its chapter in Bulfinch and the line it was cut from, and is one whole myth, never a part (release 392)`, noRef.slice(0, 5).map((x) => x.id).join(", "));
   chk(new Set(M.items.map((x) => x.story)).size === M.items.length, "one myth, one entry: no telling is listed twice");
-  chk(["greek", "norse", "arthurian"].every((t) => M.items.some((x) => x.tradition === t)) && trad.size === 3, "Greek and Roman, Norse and Arthurian, each with its myths");
+  chk(["greek", "norse", "arthurian"].every((t) => M.items.some((x) => x.tradition === t)) && trad.size === 3, "Greek and Roman, Norse, and Arthurian, each with its myths");
 }
 
 console.log("\n## B. Inside their bounds, none empty");

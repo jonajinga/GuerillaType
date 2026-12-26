@@ -311,7 +311,7 @@ export function mountReader(host, opts) {
   document.addEventListener("pointerdown", outside, true);
   moreWrap.addEventListener("focusout", (e) => { if (e.relatedTarget && !moreWrap.contains(e.relatedTarget)) closeMore({ focus: false }); });
 
-  /* The typed and read marks of a quote, an idiom, a poem or a parable,
+  /* The typed and read marks of a quote, an idiom, a poem, or a parable,
      on the reader page (answer 7): a quiet line after the text, and the
      ways to take each off at the end of More. */
   const marked = typing && !isBook && MARK_KINDS.has(kind);

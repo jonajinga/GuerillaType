@@ -1,6 +1,6 @@
 ## Passkeys
 
-A passkey signs you in with your fingerprint, face or screen lock, with no email to wait for. You add one after you are signed in, and an account holds up to 10.
+A passkey signs you in with your fingerprint, face, or screen lock, with no email to wait for. You add one after you are signed in, and an account holds up to 10.
 
 ### Add a passkey
 
@@ -12,11 +12,11 @@ The button shows only in a browser that supports passkeys. Each passkey's name c
 
 ### Sign in with a passkey
 
-On the sign-in page, press **Sign in with a passkey**. Your device asks for your fingerprint, face or screen lock, and you are in. It works in any browser that supports passkeys.
+On the sign-in page, press **Sign in with a passkey**. Your device asks for your fingerprint, face, or screen lock, and you are in. It works in any browser that supports passkeys.
 
 ### If you lose the device
 
-Sign in with the emailed link, Google or GitHub, and remove its passkey. Press **Remove** beside it, and type "delete" to confirm. The passkey then no longer signs anyone in. Your device may still list it, so delete it there too. Your other ways of signing in are not affected.
+Sign in with the emailed link, Google, or GitHub, and remove its passkey. Press **Remove** beside it, and type "delete" to confirm. The passkey then no longer signs anyone in. Your device may still list it, so delete it there too. Your other ways of signing in are not affected.
 
 ### How many you can have
 

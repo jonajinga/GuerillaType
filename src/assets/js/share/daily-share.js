@@ -97,7 +97,7 @@ function build() {
 /* `about` and `file` are for another picture shared through this sheet
    (share/today-share.js): its sentence under the picture, and the name
    of its saved file. The daily run's are the defaults. */
-const DAILY_ABOUT = "The picture shows your speed, your accuracy and the blocks. It has no name and none of the words.";
+const DAILY_ABOUT = "The picture shows your speed, your accuracy, and the blocks. It has no name and none of the words.";
 export function openSheet({ blob, url, link, day, returnTo, picture = null, about = DAILY_ABOUT, file = fileName(day) }) {
   sheet ||= build();
   sheet.querySelector("#daily-share-about").textContent = about;

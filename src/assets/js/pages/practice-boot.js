@@ -1242,10 +1242,10 @@ const state = {
   duration: parseInt((fromUrl ? params.get("duration") : remembered && remembered.d) || "30", 10) || 30,
   words: parseInt((fromUrl ? params.get("words") : remembered && remembered.w) || "25", 10) || 25,
   quote: publicParam(fromUrl ? params.get("quote") : remembered && remembered.q) || "medium",
-  /* Dialogue's length: short, medium, long or any (engine/dialogue.js);
+  /* Dialogue's length: short, medium, long, or any (engine/dialogue.js);
      kept in tt:first-test as dl. */
   dialogue: (() => { const v = fromUrl ? params.get("dialogue") : remembered && remembered.dl; return DIALOGUE_CHOICES.includes(v) ? v : "medium"; })(),
-  /* Dictionary's choice: today's word, or short, medium, long or any
+  /* Dictionary's choice: today's word, or short, medium, long, or any
      (engine/dictionary.js); kept in tt:first-test as xl. */
   dictionary: (() => { const v = fromUrl ? params.get("dictionary") : remembered && remembered.xl; return v === "today" || DICTIONARY_CHOICES.includes(v) ? v : "medium"; })(),
   quoteTag: params.get("tag") || "",
@@ -1778,15 +1778,15 @@ function speakAt() {
 let runPrefs = prefs;
 
 /* Which kind of run this is, for the fail rules (engine/test-rules.js,
-   "Where the fail rules apply"): "test" for a timed, word or quote test
+   "Where the fail rules apply"): "test" for a timed, word, or quote test
    from the mode bar (a Repeat of one too), the group of a kind of
    practice, or null for a challenge or a ranked run, which bring rules
    of their own. Read the way autoAdvanceKey() reads the page: a text of
    yours opened by chapter, or pinned as a lesson, is one of your texts. */
 const TEXT_MODES = new Set(["custom", "book", "idiom", "poem", "parable", "fable"]);
-/* A myth, a recipe or a letter is a long text as a poem is (release 281,
+/* A myth, a recipe, or a letter is a long text as a poem is (release 281,
    the owner's request of December 5, 2026): the bar has no Mode button
-   for it, but Options, Pin, the paragraph actions, Read and Restart. They
+   for it, but Options, Pin, the paragraph actions, Read, and Restart. They
    run as puzzle modes (pages/puzzle-run.js) for their texts and bests. */
 const LONG_PD_MODES = new Set(["myth", "recipe", "correspondence"]);
 function ruleScope() {
@@ -4045,7 +4045,7 @@ function startEngine(target) {
   warned = false;
   stopFlash();
   applySpeedUnit();
-  /* An Arabic, Hebrew, Persian or Urdu list runs right to left. Set
+  /* An Arabic, Hebrew, Persian, or Urdu list runs right to left. Set
      before the engine draws the text, so the renderer measures it
      that way from the first letter. A mix of lists that run both ways
      takes its direction from its words, and each word keeps its own,
@@ -6050,7 +6050,7 @@ function renderBackLink() {
   else if (state.mode === "idiom") { place = "idioms"; href = "/idioms/"; listBack = true; }
   else if (state.mode === "poem") { place = "poetry"; href = "/poetry/"; listBack = true; }
   else if (state.mode === "parable") { place = "parables"; href = "/parables/"; listBack = true; }
-  /* Myths, recipes and letters are long texts, as a poem is (release
+  /* Myths, recipes, and letters are long texts, as a poem is (release
      281): a way back to their list, whether or not the address says
      where the test came from. */
   else if (state.mode === "myth") { place = "myths"; href = "/myths/"; }
@@ -6592,7 +6592,7 @@ function nextBookUrl() {
 }
 
 /* The site text on screen, as the site totals name it (release 51;
-   engine/site-totals.js, siteTextKey): a quote, poem, parable or idiom
+   engine/site-totals.js, siteTextKey): a quote, poem, parable, or idiom
    of the site's own, typed in its own mode. Null for anything else,
    a person's own texts above all (a quote saved to My texts keeps its
    id, but is typed as a text of one's own). */
@@ -7266,7 +7266,7 @@ function renderResults(r) {
     const fresh = (label, tip) => ({ icon: ICONS.next, label, tip, attrs: restartAttrs });
     const link = (label, href, tip) => ({ icon: ICONS.next, label, tip, href });
     const again = (tip) => ({ icon: ICONS.repeat, label: "Repeat", tip, attrs: repeatAttrs, repeat: true });
-    if (ranked) return fresh("Next test", "Start again, with the same kind of test, length and word list.");
+    if (ranked) return fresh("Next test", "Start again, with the same kind of test, length, and word list.");
     // A challenge, lesson or drill is what the run is, whatever text it uses.
     /* Cleared or done, the next one takes the first place and Enter, and
        Try again or Drill again moves to where Next stood (the owner's
@@ -7301,7 +7301,7 @@ function renderResults(r) {
       if (state.quote === "daily" || params.get("qid")) return link("Next quote", "/practice/?mode=quote&quote=random", "Type another quote, chosen at random.");
       if (params.get("collection")) return step("Type the next quote in this collection.");
       if (state.quote === "favorites") return step("Type another of your favorite quotes.");
-      if (/^(short|medium|long|very-long)$/.test(state.quote || "")) return step(state.quote === "very-long" ? "Type another very long quote, a passage from a book, a story or a speech." : `Type another ${state.quote} quote.`);
+      if (/^(short|medium|long|very-long)$/.test(state.quote || "")) return step(state.quote === "very-long" ? "Type another very long quote, a passage from a book, a story, or a speech." : `Type another ${state.quote} quote.`);
       return step("Type another quote, chosen at random.");
     }
     /* Dialogue (release 82): another passage of the length chosen; after
@@ -7357,7 +7357,7 @@ function renderResults(r) {
       if (ownWay() === "hard") return fresh("Drill again", "The words you missed most in this text, again, with any you have mastered gone.");
       return params.get("cm") === "1" ? fresh("New words", "Another draw of words from this text.") : again("Type this text again from the start.");
     }
-    return fresh("Next test", "Start again, with the same kind of test, length and word list.");
+    return fresh("Next test", "Start again, with the same kind of test, length, and word list.");
   }
   const row = [];
   /* The card's other buttons, each beside what it acts on (the owner,
@@ -7402,7 +7402,7 @@ function renderResults(r) {
   const stoppedShort = (Number(r.endCursor) || 0) < (Number(r.targetLen) || 0) && (Number(r.endCursor) || 0) > 0;
   /* A pick of the day's set (today/marks.js), whatever its kind: the
      next pick of that day, the same text again, and, after a paragraph
-     of a book, a story or a speech, the whole text in More. */
+     of a book, a story, or a speech, the whole text in More. */
   const pickStep = todayStep();
   if (pickStep) {
     row.push(wrap(ICONS.next, pickStep.label, { tag: "a", attrs: `id="tt-next-pick" href="${htmlEscape(pickStep.href)}"` }, pickStep.tip, true));
@@ -7565,7 +7565,7 @@ function renderResults(r) {
       : wrap(ICONS.swords, "Duel", { attrs: `id="tt-duel" type="button" aria-haspopup="dialog" data-signed-in-only` }, "Challenge a friend, or anyone with a link, to the same length of test."));
   }
   /* A standing duel (release 477, D10): a personal best on a plain words test
-     of 10, 25, 50 or 100 words, under every exclusion of the Duel button,
+     of 10, 25, 50, or 100 words, under every exclusion of the Duel button,
      is sent to the account service without being asked, quietly: no line
      on the card, no error shown, no second try. The service replays it and
      judges whether it is the best; a person who turned Standing duels off
@@ -9486,7 +9486,7 @@ function pinTarget() {
 /* Keep these settings, on the line of a test link (release 228;
    pages/test-link.js): the link's test becomes the visitor's own, as if
    chosen in the bar: the mode and its length are the test the page opens
-   on next, and the word list, punctuation, numbers and modifiers are
+   on next, and the word list, punctuation, numbers, and modifiers are
    stored in the profile. Nothing was stored until this press. */
 function keepAddressTest() {
   const m = barMode();
@@ -11664,7 +11664,7 @@ async function typeFromSpot(spec) {
     /* From the top of the page: the same page, not the saved spot. */
     if (!(at > 0)) lastSpotKey = key;
   } else if (LONG_PD_MODES.has(kind)) {
-    /* A myth, a recipe or a letter: pinned by its id (?pz=), as a poem is
+    /* A myth, a recipe, or a letter: pinned by its id (?pz=), as a poem is
        by its own, so the next run types the same one from the spot. */
     const sid = readItemId();
     if (params.get("pz") !== sid) {

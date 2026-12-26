@@ -4,7 +4,7 @@
 
 ### How to turn them on
 
-Open **Options** in the test bar and switch **Punctuation**, **Numbers**, or both. They are offered for time and words tests. A quote, dialogue or dictionary test has its own text, and zen does not take them. The choice is kept, and the address of the test carries it, so a link opens the test the same.
+Open **Options** in the test bar and switch **Punctuation**, **Numbers**, or both. They are offered for time and words tests. A quote, dialogue, or dictionary test has its own text, and zen does not take them. The choice is kept, and the address of the test carries it, so a link opens the test the same.
 
 ### What Numbers adds
 
@@ -14,7 +14,7 @@ About one word in nine becomes a number of one to four digits. The test keeps it
 
 The words are cut into sentences of 4 to 12 words. Each sentence opens with a capital and ends with a period, most of the time, or a question mark or an exclamation mark. Inside a sentence, a word now and then takes a comma, is wrapped in double quotes, or is joined to the next word with a hyphen. The last word always closes its sentence, so a test never ends in the middle of one.
 
-A list in Arabic, Persian or Urdu takes that language's own comma and question mark, since its keyboard has no key for the Latin ones. Persian also takes its own quotation marks and digits.
+A list in Arabic, Persian, or Urdu takes that language's own comma and question mark, since its keyboard has no key for the Latin ones. Persian also takes its own quotation marks and digits.
 
 ### What they do to a personal best
 

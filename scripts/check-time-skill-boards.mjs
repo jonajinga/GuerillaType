@@ -60,12 +60,12 @@ const chk = (ok, n, x = "") => {
 const read = (p) => readFileSync(join(ROOT, p), "utf8").replace(/\r\n/g, "\n");
 const squash = (s) => s.replace(/\s+/g, " ");
 
-const GUIDE_TIME = "Time typed counts how long you typed in runs the server checked itself: ranked runs, duels and camp races, as the server's replay measured them, with a gap between keys counting one second at most, as everywhere on the site. A run needs 95% accuracy or better.";
+const GUIDE_TIME = "Time typed counts how long you typed in runs the server checked itself: ranked runs, duels, and camp races, as the server's replay measured them, with a gap between keys counting one second at most, as everywhere on the site. A run needs 95% accuracy or better.";
 const GUIDE_SKILL = "The server measures a whole run, not each key and word, so your measured speed here is close to the one on Stats but not the same.";
 const GUIDE_WHO = "You are on these two boards while you have an entry on one of the others";
-const PRIVACY = "**Time typed and skill.** While you have an entry on a board and Post my runs to the boards is on, a ranked run the server accepts, a duel's run and a camp race's run also count toward Time typed.";
-const PRIVACY_LONG = "A day's, week's, month's or year's time typed is deleted within an hour of its end; the runs kept for Skill stay until Remove my entries or your account's deletion.";
-const TIME_NOTE = "Time typed counts ranked runs, duels and camp races the server replayed, at 95% accuracy or better, with a gap between keys counting one second at most. A run that overlaps one already counted counts nothing.";
+const PRIVACY = "**Time typed and skill.** While you have an entry on a board and Post my runs to the boards is on, a ranked run the server accepts, a duel's run, and a camp race's run also count toward Time typed.";
+const PRIVACY_LONG = "A day's, week's, month's, or year's time typed is deleted within an hour of its end; the runs kept for Skill stay until Remove my entries or your account's deletion.";
+const TIME_NOTE = "Time typed counts ranked runs, duels, and camp races the server replayed, at 95% accuracy or better, with a gap between keys counting one second at most. A run that overlaps one already counted counts nothing.";
 
 console.log("\n## A. The rules");
 {

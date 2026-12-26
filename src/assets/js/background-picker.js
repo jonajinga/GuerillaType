@@ -314,7 +314,7 @@ export function mountBackgroundPicker(root, { select, onChoose, onOwn } = {}) {
       if (h) h.hidden = !any;
     }
     if (status) {
-      if (!shown) status.textContent = q ? "No picture or cover has that name, author or painter." : "No picture of that kind.";
+      if (!shown) status.textContent = q ? "No picture or cover has that name, author, or painter." : "No picture of that kind.";
       else status.textContent = filter === "all" && !q ? "" : `${shown} ${shown === 1 ? "picture" : "pictures"} shown.`;
     }
     if (!rover || rover.hidden) setRover(chosen && !chosen.hidden ? chosen : cards.find((c) => !c.hidden) || null);

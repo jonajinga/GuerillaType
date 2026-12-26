@@ -23,7 +23,7 @@ Under the pickers, a small preview shows sample text, a primary button, a plain 
 
 When the text and the background have less than the 4.5:1 contrast that body text needs, a line under the pickers says so and gives the number. It only warns. You can still save the theme.
 
-### Save, name and apply it
+### Save, name, and apply it
 
 Type a name in **Theme name**, up to 40 letters, and press **Save theme**. Without a name it is called Untitled theme. Saving makes it the theme in use. Your saved themes are listed under **Your themes**, each with its colors, **Apply** and **Delete**. **Delete** asks you to type the word delete to confirm.
 

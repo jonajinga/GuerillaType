@@ -16,7 +16,7 @@ Press **Play a sample**, or type in the box under the picker, to hear a sound be
 
 ### Your keyboard as a key sound
 
-**Your keyboard** sounds like the keyboard you built in [the workbench](/guide/the-workbench/): a linear, tactile or clicky feel, and a deeper sound for the space bar, Enter, Shift and Backspace. The case your build wears colors the tone, or, without a build, the case of the keyboard {% if site.quarters.on %}on your desk{% else %}in use{% endif %}: wood is warm, metal is bright with a short ring, acrylic is bright and hollow, and plastic is as it is. A voice from the [Shop](/guide/supply-depot/) that your build wears, Deep, Quiet or Typewriter, takes the place of the feel's own sound. It plays during a test, with your volume and your error sound.
+**Your keyboard** sounds like the keyboard you built in [the workbench](/guide/the-workbench/): a linear, tactile, or clicky feel, and a deeper sound for the space bar, Enter, Shift, and Backspace. The case your build wears colors the tone, or, without a build, the case of the keyboard {% if site.quarters.on %}on your desk{% else %}in use{% endif %}: wood is warm, metal is bright with a short ring, acrylic is bright and hollow, and plastic is as it is. A voice from the [Shop](/guide/supply-depot/) that your build wears, Deep, Quiet, or Typewriter, takes the place of the feel's own sound. It plays during a test, with your volume and your error sound.
 
 [**Sound as a key comes up**](/settings/sound/#pref-soundRelease) adds a quieter sound as each key rises. It shows only when Your keyboard is the key sound, and it starts on.
 
@@ -31,10 +31,10 @@ Press **Play a sample**, or type in the box under the picker, to hear a sound be
 
 [**Error sound with the key sounds off**](/settings/sound/#pref-errorSoundAlone) plays the error sound on a wrong key even when the key sound is Off, so only mistakes make a sound. It starts off.
 
-### Volume, warning and buzz
+### Volume, warning, and buzz
 
 - [**Volume**](/settings/sound/#pref-soundVolume) sets the key sounds, 50% at first. The background sound has its own volume; see [Background sounds](/guide/background-sound/).
-- [**Time warning**](/settings/sound/#pref-timeWarning) plays a soft double tick, once in a run, 5, 10 or 15 seconds before a timed test ends. It needs a key sound other than Off.
+- [**Time warning**](/settings/sound/#pref-timeWarning) plays a soft double tick, once in a run, 5, 10, or 15 seconds before a timed test ends. It needs a key sound other than Off.
 - [**Buzz on a mistake**](/settings/sound/#pref-haptics) gives a short buzz when you press a wrong key, on a phone that can buzz, with the sound on or off. It starts off. With Your keyboard as the key sound, each key buzzes in a short pattern for its feel.
 
 {% if site.gameSounds %}### The sounds of the games

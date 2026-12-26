@@ -191,7 +191,7 @@ console.log("\n## A. The rules");
   chk(mayStart(ok) === true && !wrong.length, "a browser hands over after a clean sync, from the account's one folded profile, with something to count, and not otherwise", wrong.join(", "));
   chk(/const kept = keptPurse\(\);\s*if \(kept\) \{/.test(src) && /await openTradingPost\(\{ still \}\)/.test(src) && !/startTrade/.test(src), "and takes up a purse that has started, instead of starting another");
   const priv = read("src/privacy.md"), on = /export const HANDS_OVER_EARLY = true;/.test(read("src/assets/js/social/hand-over-switch.js"));
-  chk(["whether or not you ever open Trades, your browser sends the gear", "missions, campaigns, achievements and supply drops it counted, once", "It does this so your account can say what is yours when others see it", "it waits until you open Trades"].every((w) => priv.includes(w)) === on, "the privacy page says what is sent, when and why");
+  chk(["whether or not you ever open Trades, your browser sends the gear", "missions, campaigns, achievements, and supply drops it counted, once", "It does this so your account can say what is yours when others see it", "it waits until you open Trades"].every((w) => priv.includes(w)) === on, "the privacy page says what is sent, when and why");
   chk(/export const RECORD_NEEDED: boolean = false;/.test(read("workers/api/src/social/holds.ts")), "an account with no record is still believed");
 }
 

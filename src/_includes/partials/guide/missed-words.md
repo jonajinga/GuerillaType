@@ -12,7 +12,7 @@ A word goes on the list when a wrong key lands in it in a run, even if you fixed
 
 ### How the words are scored
 
-A word's score is how many times you missed it, halved for every 14 days since you last missed it, so recent misses rank higher. Sort the list by **Score**, **Count**, **Recent** or **A to Z**. Each row shows the word, a bar for its count, "2 misses" and when you last missed it.
+A word's score is how many times you missed it, halved for every 14 days since you last missed it, so recent misses rank higher. Sort the list by **Score**, **Count**, **Recent**, or **A to Z**. Each row shows the word, a bar for its count, "2 misses" and when you last missed it.
 
 ### What to do with your missed words
 

@@ -13,7 +13,7 @@ These settings change how the words you type and the cursor look. The preview at
 
 ### Layout of the words
 
-**Text layout** opens a page of settings for the text you type and the text you read in the reader. Each starts as the page has it. Poems, songs, rhymes, tongue twisters, quotes and a fable's moral keep their own shape. None of them changes what you type, and the cursor stays on its letter in a word test, a book, the tape and the reader alike.
+**Text layout** opens a page of settings for the text you type and the text you read in the reader. Each starts as the page has it. Poems, songs, rhymes, tongue twisters, quotes, and a fable's moral keep their own shape. None of them changes what you type, and the cursor stays on its letter in a word test, a book, the tape, and the reader alike.
 
 | Setting | What it does | Choices |
 |---|---|---|
@@ -25,12 +25,12 @@ These settings change how the words you type and the cursor look. The preview at
 
 ### How the text looks
 
-**How the text looks** opens a page of settings. Each starts off or at its plain choice, and none of them moves the text. With Motion off in Accessibility, or a system set to reduce motion, there is no sliding, fading or glow.
+**How the text looks** opens a page of settings. Each starts off or at its plain choice, and none of them moves the text. With Motion off in Accessibility, or a system set to reduce motion, there is no sliding, fading, or glow.
 
 | Setting | What it does | Choices |
 |---|---|---|
 | **[Smooth line scrolling](/settings/while-you-type/#pref-smoothLines)** | Slides the lines up at a new line instead of jumping. | On or off. Starts off. |
-| **[Highlight](/settings/while-you-type/#pref-highlightWord)** | Puts the word you are typing on a soft band, and, if you choose, the next one, two or three words with it. | Off; The current word; And the next word; And the next two; And the next three. Starts at Off. |
+| **[Highlight](/settings/while-you-type/#pref-highlightWord)** | Puts the word you are typing on a soft band, and, if you choose, the next one, two, or three words with it. | Off; The current word; And the next word; And the next two; And the next three. Starts at Off. |
 | **[Flip the colors](/settings/while-you-type/#pref-flipColors)** | Makes the text still to type bright and the typed text dim. | On or off. Starts off. |
 | **[Colorful words](/settings/while-you-type/#pref-colorfulWords)** | Gives the bright text the theme's accent color, or the nearest color that is still easy to read. | On or off. Starts off. |
 | **[Typed letters](/settings/while-you-type/#pref-typedEffect)** | Fades each letter into its typed color, or makes each right letter glow for a moment. | No effect; Fade; Glow. Starts at No effect. |
@@ -43,7 +43,7 @@ With the key sounds on, Firecracker gives a faint crack and Ink stamp a soft thu
 
 ### The cursor
 
-Cursor styles, colors and the settings under **Advanced** are told in [Cursor styles](/guide/cursor-styles/). The first two are on the group's page, and the rest are under **Advanced**:
+Cursor styles, colors, and the settings under **Advanced** are told in [Cursor styles](/guide/cursor-styles/). The first two are on the group's page, and the rest are under **Advanced**:
 
 | Setting | What it does | Choices |
 |---|---|---|
@@ -53,7 +53,7 @@ Cursor styles, colors and the settings under **Advanced** are told in [Cursor st
 | **[My cursor color](/settings/while-you-type/#pref-cursorColorCustom)** | A color of your own for the cursor. It shows only when the color is set to your own. Under Advanced. | A color. |
 | **[Cursor blink](/settings/while-you-type/#pref-cursorBlink)** | How the cursor blinks. It holds still while you type and starts to blink again a second after your last key. Under Advanced. | Normal; Slow; Fast; Fade; Off. Starts at Normal. |
 | **[Cursor glide speed](/settings/while-you-type/#pref-caretSmoothSpeed)** | How fast the cursor glides when smooth cursor motion is on. Under Advanced. | Fast; Medium; Slow. Starts at Fast. |
-| **[Cursor thickness](/settings/while-you-type/#pref-cursorThickness)** | The thickness of the bars, the I-beam, the outline, the box, the brackets and the underline, in pixels. Under Advanced. | Automatic; 1 pixel; 2 pixels; 3 pixels; 4 pixels; 6 pixels. Starts at Automatic. |
+| **[Cursor thickness](/settings/while-you-type/#pref-cursorThickness)** | The thickness of the bars, the I-beam, the outline, the box, the brackets, and the underline, in pixels. Under Advanced. | Automatic; 1 pixel; 2 pixels; 3 pixels; 4 pixels; 6 pixels. Starts at Automatic. |
 | **[Cursor height](/settings/while-you-type/#pref-cursorHeight)** | How tall the bars and the shapes around the character are. Under Advanced. | Text; Full line; Letter. Starts at Text. |
 | **[Color the next character](/settings/while-you-type/#pref-cursorLetter)** | Gives the character under the cursor the cursor's color, or the nearest color to it that is easy to read. Under Advanced. | On or off. Starts off. |
 | **[Show a mistake in the cursor](/settings/while-you-type/#pref-cursorShowsErrors)** | Turns the cursor to the error color while the word you are typing holds a mistake. Under Advanced. | On or off. Starts off. |

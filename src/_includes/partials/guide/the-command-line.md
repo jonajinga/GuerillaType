@@ -41,4 +41,4 @@ The first five work on the typing test, so Search offers them only there. `test 
 
 ### While a run is going
 
-During a run, Search pauses nothing, and a setting you change there waits until the run ends. The note says so. Starting a test, restarting and repeating act at once.
+During a run, Search pauses nothing, and a setting you change there waits until the run ends. The note says so. Starting a test, restarting, and repeating act at once.

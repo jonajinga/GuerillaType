@@ -11,6 +11,6 @@ labels: [your-texts]
 - Fixed: Ligatures such as ﬁ and ﬂ are spelled as their letters, so every key you have can type them. The preview counts them.
 - Better: Text pasted from a scan, or added as a plain-text file, loses its running heads, its page numbers on lines of their own, and a contents list set with dotted lines. The preview counts each, and the cleanup switch turns it off.
 - Better: The list of changes names every mark the scan cleanup removes, footnote marks and daggers included.
-- Better: A single text you export as plain text or Markdown comes back as it was: the same title, chapters and words, with no title typed twice and no extra chapter. Verse and code come back as verse and code.
+- Better: A single text you export as plain text or Markdown comes back as it was: the same title, chapters, and words, with no title typed twice and no extra chapter. Verse and code come back as verse and code.
 - Fixed: A poem whose lines start in lower case is now guessed as verse, with its stanzas and indentation kept. Text wrapped at one width stays prose.
 - Fixed: A PDF whose own title is a web address, such as about:blank, is named for its file instead.

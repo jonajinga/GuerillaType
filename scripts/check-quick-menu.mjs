@@ -4,7 +4,7 @@
    2026 (release 80, "a quieter test header": the test's More menu is
    gone, plans/boards.md).
 
-     A. Restart, Pause and End test in a phone's header. Before a run
+     A. Restart, Pause, and End test in a phone's header. Before a run
         the header holds the button that names the test and sound, with
         no Restart; while a run goes that button fades and Restart,
         Pause and End test take its room, and when the run ends it is
@@ -102,7 +102,7 @@ const box = (p, sel) => p.evaluate((sel) => {
 const same = (a, b) => !!a && !!b && a.l === b.l && a.t === b.t && a.w === b.w && a.h === b.h;
 
 /* ── A and B: the phone header ───────────────────────────────────── */
-console.log("\nA. Restart, Pause and End test in a phone's header");
+console.log("\nA. Restart, Pause, and End test in a phone's header");
 for (const [w, h, path, label] of [[390, 844, "/practice/?mode=time&duration=30", "a timed test at 390 px"], [320, 640, "/practice/?mode=time&duration=30", "a timed test at 320 px"], [320, 640, "/practice/?lesson=1", "a lesson at 320 px"], [390, 844, "/", "the home page at 390 px"]]) {
   const { ctx, p } = await fresh(phone(w, h));
   await p.goto(B + path, { waitUntil: "load" });
@@ -129,7 +129,7 @@ for (const [w, h, path, label] of [[390, 844, "/practice/?mode=time&duration=30"
   await p.waitForTimeout(400);
   const during = await state();
   const pos1 = { sound: await box(p, "#section-button-you"), menu: await box(p, "#section-button-you"), header: await box(p, "#site-header"), text: await box(p, "#tt-text"), back: await box(p, "#tt-back-link"), pause: await box(p, "#tt-bar-pause"), stop: await box(p, "#tt-bar-stop"), restart: await box(p, "#tt-restart"), mark: await box(p, ".site-brand") };
-  chk(during.pause && during.stop && during.restart && during.sound && !during.search && !during.summary, `A. ${label}: while the run goes, Restart, Pause and End test take the mode button's room, and your picture takes Search's place (release 400)`, JSON.stringify(during));
+  chk(during.pause && during.stop && during.restart && during.sound && !during.search && !during.summary, `A. ${label}: while the run goes, Restart, Pause, and End test take the mode button's room, and your picture takes Search's place (release 400)`, JSON.stringify(during));
   chk(same(pos0.sound, pos1.sound) && same(pos0.menu, pos1.menu) && same(pos0.header, pos1.header) && same(pos0.text, pos1.text),
     `A. ${label}: your picture takes Search's place exactly, and the header and the text do not move (release 400)`, JSON.stringify({ pos0, pos1 }));
   chk(pos1.pause && pos1.stop && pos1.restart && [pos1.pause, pos1.stop, pos1.restart].every((b) => b.w >= 44 && b.h >= 44) && pos1.restart.l + pos1.restart.w <= pos1.sound.l + 0.5 && pos1.stop.l + pos1.stop.w <= pos1.restart.l + 0.5 && pos1.pause.l + pos1.pause.w <= pos1.stop.l + 0.5,
@@ -226,7 +226,7 @@ console.log("\nC. The help window is gone, and so is the test's More");
   chk(!/info-modal/.test(main), "C. the site's script no longer loads the help window");
   const guide = await (await p.request.get(B + GUIDE_ALL)).text();
   const plain = guide.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
-  chk(!/help and feedback/.test(plain) && !/With no Esc key on a phone, an End test button/.test(plain) && !/shortcuts overlay/.test(plain) && !/Quick settings/.test(plain) && /opens over the test, leaving it as it was/.test(plain) && /Restart, Pause and End test take its place/.test(plain),
+  chk(!/help and feedback/.test(plain) && !/With no Esc key on a phone, an End test button/.test(plain) && !/shortcuts overlay/.test(plain) && !/Quick settings/.test(plain) && /opens over the test, leaving it as it was/.test(plain) && /Restart, Pause, and End test take its place/.test(plain),
     "C. the guide no longer mentions the help window or Quick settings, and says Settings opens over the test and what the header does during a run");
   await p.goto(B + await guideHrefAt("keyboard-shortcuts", B), { waitUntil: "load" });
   await p.waitForTimeout(400);
