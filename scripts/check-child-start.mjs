@@ -202,7 +202,7 @@ else {
     const q = await open();
     /* The two switches are on the sheet behind the i, where a child does not press them by chance. */
     await q.p.click("#fk .info-btn"); await q.p.uncheck("#fk-voice"); await q.p.keyboard.press("Escape");
-    chk(!(await q.p.isVisible("#fk-voice")) && await q.p.locator("#fk-home input, #fk-play input").count() === 0, "Voice and Sound are on the sheet, and nothing but the path stands on the page");
+    chk(await readUntil(() => q.p.isVisible("#fk-voice"), (v) => !v) === false && await q.p.locator("#fk-home input, #fk-play input").count() === 0, "Voice and Sound are on the sheet, and nothing but the path stands on the page");
     await toName(q.p); await q.p.fill("#fk-name", "Al"); await q.p.click("#fk-go"); await until(q.p, "Find the A.");
     await q.p.waitForTimeout(400);
     chk(!(await said(q.p)).length && await q.p.getAttribute("#fk-ask", "role") === "status", "turned off it says nothing, and a screen reader is told instead");
